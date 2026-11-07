@@ -58,7 +58,7 @@ Rectangle {
         spacing: 0
         highlightMoveDuration: MatusMotion.durationShort2
         highlightMoveVelocity: -1
-        layer.enabled: true
+        layer.enabled: listViewRef.visible && listViewRef.height > 0 && listViewRef.contentHeight > listViewRef.height
         layer.effect: MatusFadeEffect {
             view: listViewRef
             fadeLeft: false
