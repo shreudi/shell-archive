@@ -31,6 +31,9 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property bool isBottom: MatusConfig.bar.position === "bottom"
+    readonly property bool isVertical: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
+    readonly property bool isLeftBar: MatusConfig.bar.position === "left"
+    readonly property bool isRightBar: MatusConfig.bar.position === "right"
     readonly property bool isTransparent: MatusConfig.bar.mode === "transparent"
     readonly property bool isFloat: MatusConfig.bar.mode === "float"
     readonly property bool isFloatFree: isFloat && MatusConfig.bar.floatStyle !== "isolated"
@@ -46,12 +49,19 @@ Item {
     readonly property bool isIslandPill: isIslandActive && !isIslandNotch
     readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property real bottomPad: isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
+    readonly property real leftPad: isLeftBar ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
+    readonly property real rightPad: isRightBar ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property real islandPad: isIslandPill ? MatusConfig.bar.island.edgeMargin : 0
     readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
+    readonly property real barThickness: Theming.barHeight
+    readonly property real contentWidth: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
+    readonly property real insetHeight: root.height - 2 * frameInset
     // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise
     readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.bar.width / 100
+    // Vertical analog of barWidth: bar.width is percent of screen height when vertical.
+    readonly property real barLength: isHugging ? insetHeight : insetHeight * MatusConfig.bar.width / 100
     readonly property bool mergedWithFrame: (isHugging || isWaterdrop || isConnectedIsolated) && frameInset > 0
     readonly property color barColor: Theming.surface
 
@@ -75,6 +85,9 @@ Item {
     // barTopY / barBottomY: Y coordinates of the bar's top and bottom edges; used by overlays to anchor.
     readonly property real barTopY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + topPad)
     readonly property real barBottomY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad)
+    // Side twins for Phase 1 contentArea rotation; 0 on horizontal keeps misuse obvious.
+    readonly property real barLeftX: isVertical ? (isRightBar ? (root.width - ((mergedWithFrame ? 0 : frameInset) + contentWidth + rightPad)) : ((mergedWithFrame ? 0 : frameInset) + leftPad)) : 0
+    readonly property real barRightX: isVertical ? (isRightBar ? (root.width - ((mergedWithFrame ? 0 : frameInset) + rightPad)) : ((mergedWithFrame ? 0 : frameInset) + contentWidth + leftPad)) : 0
     // Island far edge: distance from the active screen edge to the island's
     // far edge. Single source for clearance, reservation, and hide distance —
     // bottom/top Ys derive from it so the two orientations can't drift.
@@ -87,6 +100,10 @@ Item {
     readonly property real clearanceTopY: isIslandPill ? Math.min(barTopY, islandTopY) : barTopY
     // Clearance as a distance from the active edge (bottom-anchored overlays need the distance, not the Y).
     readonly property real clearanceDistance: isBottom ? (root.height - clearanceTopY) : clearanceBottomY
+    // Side distance for Phase 1 side-anchored overlays; unused on horizontal.
+    readonly property real clearanceLeftX: isVertical ? barLeftX : 0
+    readonly property real clearanceRightX: isVertical ? barRightX : 0
+    readonly property real clearanceDistanceX: isVertical ? (isLeftBar ? clearanceRightX : (root.width - clearanceLeftX)) : 0
     readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0)
 
     // --- Screen & Monitor State ---
@@ -119,11 +136,13 @@ Item {
     property real revealProgress: 0
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
+    readonly property real revealTranslateX: isVertical ? ((1 - Math.min(1, revealProgress)) * (isRightBar ? 1 : -1) * (contentWidth + (isRightBar ? rightPad : leftPad) + Math.round(10 * Theming.paddingMultiplier))) : 0
     // Island hide distance is its far edge plus overshoot: a lowered island
     // must travel far enough to fully leave the screen even when shorter
     // than the bar row.
     readonly property real islandRevealTranslateY: isIslandPill ? ((1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY
     property real orientationOffsetX: 0
+    property real orientationOffsetY: 0
 
     // --- Functions ---
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
@@ -149,6 +168,30 @@ Item {
             return Math.max(Theming.barPadding, contentCenter - panelWidth / 2 - overshootBuffer)
         else
             return contentLeft
+    }
+
+    function getSectionAnchorY(section, panelHeight, overshootBuffer) {
+        if (isIsolated) {
+            const sideMargin = frameInset + islandSideMargin
+            if (section === "right") {
+                const bottomIslandBottom = root.height - sideMargin
+                return Math.max(Theming.barPadding, bottomIslandBottom - panelHeight - overshootBuffer)
+            } else if (section === "middle") {
+                return Math.max(Theming.barPadding, (root.height - panelHeight) / 2 - overshootBuffer)
+            } else {
+                return sideMargin
+            }
+        }
+        const barTop = !isHugging ? ((root.height - barLength) / 2) : frameInset
+        const contentTop = barTop + Theming.barPadding
+        const contentBottom = barTop + barLength - Theming.barPadding
+        const contentCenter = barTop + barLength / 2
+        if (section === "right")
+            return Math.max(Theming.barPadding, contentBottom - panelHeight - overshootBuffer)
+        else if (section === "middle")
+            return Math.max(Theming.barPadding, contentCenter - panelHeight / 2 - overshootBuffer)
+        else
+            return contentTop
     }
 
     function getSectionForWidget(widgetId) {
