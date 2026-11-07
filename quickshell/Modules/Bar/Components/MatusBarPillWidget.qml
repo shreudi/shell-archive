@@ -19,10 +19,12 @@ Item {
     property bool vertical: false
 
     // --- Layout ---
-    // Horizontal breathing room; customizable per widget, defaults to 12 * paddingMultiplier.
+    // Breathing room; customizable per widget, defaults to 12 * paddingMultiplier.
     property int padH: Math.round(12 * Theming.paddingMultiplier)
     property int padLeft: padH
     property int padRight: padH
+    property int padTop: padH
+    property int padBottom: padH
 
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
@@ -32,26 +34,34 @@ Item {
     signal pressed(real mouseX, real mouseY)
 
     clip: true
-    implicitWidth: rowLayout.implicitWidth + padLeft + padRight
-    implicitHeight: Theming.barPillHeight
+    implicitWidth: root.vertical ? Theming.barPillHeight : (rowLayout.implicitWidth + padLeft + padRight)
+    implicitHeight: root.vertical ? (rowLayout.implicitHeight + padTop + padBottom) : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
-    Layout.alignment: Qt.AlignVCenter
+    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
-    // Pill width morph — the group chrome follows the widget
+    // Pill morph — the group chrome follows the widget
     Behavior on implicitWidth {
         MatusAnim {
             type: MatusAnim.Standard
         }
     }
 
-    // Inner layout — children land here via contentData alias
-    RowLayout {
+    Behavior on implicitHeight {
+        MatusAnim {
+            type: MatusAnim.Standard
+        }
+    }
+
+    // Inner layout — children land here via contentData alias. Grid transposes
+    // Row into Column when vertical so stacked children share one layout.
+    GridLayout {
         id: rowLayout
 
-        anchors.left: parent.left
-        anchors.leftMargin: root.padLeft
-        anchors.verticalCenter: parent.verticalCenter
+        columns: root.vertical ? 1 : -1
+        rows: root.vertical ? -1 : 1
+        x: root.vertical ? ((parent.width - width) / 2) : root.padLeft
+        y: root.vertical ? root.padTop : ((parent.height - height) / 2)
         spacing: Theming.spacingSm
         z: 1
     }

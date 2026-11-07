@@ -68,17 +68,32 @@ Item {
         if (visibleLayout.length === 0)
             return 0
         if (!centerPinned)
-            return normalRow.implicitWidth
+            return section.vertical ? normalCol.implicitWidth : normalRow.implicitWidth
+        if (section.vertical) {
+            const topW = leftCol.implicitWidth + groupSpacing
+            const bottomW = rightCol.implicitWidth + groupSpacing
+            return Math.max(leftHalf.length > 0 ? topW : 0, rightHalf.length > 0 ? bottomW : 0, middleGroup.implicitWidth)
+        }
         const leftW = leftHalf.length > 0 ? (leftRow.implicitWidth + groupSpacing) : 0
         const rightW = rightHalf.length > 0 ? (rightRow.implicitWidth + groupSpacing) : 0
         return 2 * Math.max(leftW, rightW) + middleGroup.implicitWidth
+    }
+    readonly property real contentHeight: {
+        if (visibleLayout.length === 0)
+            return 0
+        if (!centerPinned)
+            return section.vertical ? normalCol.implicitHeight : normalRow.implicitHeight
+        if (section.vertical)
+            return 0
+        return Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)
     }
 
     // --- Functions ---
     function getWidgetItem(widgetId) {
         if (!section.centerPinned) {
-            for (let i = 0; i < normalRepeater.count; i++) {
-                const slot = normalRepeater.itemAt(i)
+            const repeater = section.vertical ? normalColRepeater : normalRepeater
+            for (let i = 0; i < repeater.count; i++) {
+                const slot = repeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
                     return slot.widgetItem
             }
@@ -87,13 +102,15 @@ Item {
                 if (middleLoader && middleLoader.item)
                     return middleLoader.item
             }
-            for (let i = 0; i < leftRepeater.count; i++) {
-                const slot = leftRepeater.itemAt(i)
+            const topRepeater = section.vertical ? leftColRepeater : leftRepeater
+            for (let i = 0; i < topRepeater.count; i++) {
+                const slot = topRepeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
                     return slot.widgetItem
             }
-            for (let i = 0; i < rightRepeater.count; i++) {
-                const slot = rightRepeater.itemAt(i)
+            const bottomRepeater = section.vertical ? rightColRepeater : rightRepeater
+            for (let i = 0; i < bottomRepeater.count; i++) {
+                const slot = bottomRepeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
                     return slot.widgetItem
             }
@@ -105,8 +122,8 @@ Item {
     // In pinned mode the section collapses to zero width so its horizontal
     // center (where the caller anchors) coincides with the middle widget; the
     // halves extend past the section edges and need no width declared here.
-    implicitWidth: centerPinned ? 0 : normalRow.implicitWidth
-    implicitHeight: centerPinned ? Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight) : normalRow.implicitHeight
+    implicitWidth: centerPinned ? (section.vertical ? section.contentWidth : 0) : (section.vertical ? normalCol.implicitWidth : normalRow.implicitWidth)
+    implicitHeight: centerPinned ? (section.vertical ? 0 : Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)) : (section.vertical ? normalCol.implicitHeight : normalRow.implicitHeight)
     width: implicitWidth
     height: implicitHeight
 
@@ -114,15 +131,31 @@ Item {
     Row {
         id: normalRow
 
-        visible: !section.centerPinned
+        visible: !section.centerPinned && !section.vertical
         spacing: section.groupSpacing
 
         Repeater {
             id: normalRepeater
 
-            model: section.centerPinned ? [] : section.visibleLayout
+            model: section.centerPinned || section.vertical ? [] : section.visibleLayout
             delegate: GroupSlot {
                 runCount: normalRepeater.count
+            }
+        }
+    }
+
+    Column {
+        id: normalCol
+
+        visible: !section.centerPinned && section.vertical
+        spacing: section.groupSpacing
+
+        Repeater {
+            id: normalColRepeater
+
+            model: section.centerPinned || !section.vertical ? [] : section.visibleLayout
+            delegate: GroupSlot {
+                runCount: normalColRepeater.count
             }
         }
     }
@@ -131,7 +164,7 @@ Item {
     Row {
         id: leftRow
 
-        visible: section.centerPinned
+        visible: section.centerPinned && !section.vertical
         spacing: section.groupSpacing
         anchors.verticalCenter: parent.verticalCenter
         anchors.right: middleGroup.left
@@ -140,9 +173,29 @@ Item {
         Repeater {
             id: leftRepeater
 
-            model: section.leftHalf
+            model: section.centerPinned && !section.vertical ? section.leftHalf : []
             delegate: GroupSlot {
                 runCount: leftRepeater.count
+            }
+        }
+    }
+
+    // Top half — anchored to the middle widget's top edge
+    Column {
+        id: leftCol
+
+        visible: section.centerPinned && section.vertical
+        spacing: section.groupSpacing
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: middleGroup.top
+        anchors.bottomMargin: section.groupSpacing
+
+        Repeater {
+            id: leftColRepeater
+
+            model: section.centerPinned && section.vertical ? section.leftHalf : []
+            delegate: GroupSlot {
+                runCount: leftColRepeater.count
             }
         }
     }
@@ -153,6 +206,7 @@ Item {
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
+        vertical: section.vertical
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -175,6 +229,8 @@ Item {
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
+                if (item && ("vertical" in item))
+                    item.vertical = Qt.binding(() => section.vertical)
                 if (item && ("slotStartRadius" in item)) {
                     item.slotStartRadius = Qt.binding(() => middleGroup.startRadius)
                     item.slotEndRadius = Qt.binding(() => middleGroup.endRadius)
@@ -190,7 +246,7 @@ Item {
     Row {
         id: rightRow
 
-        visible: section.centerPinned
+        visible: section.centerPinned && !section.vertical
         spacing: section.groupSpacing
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: middleGroup.right
@@ -199,9 +255,29 @@ Item {
         Repeater {
             id: rightRepeater
 
-            model: section.rightHalf
+            model: section.centerPinned && !section.vertical ? section.rightHalf : []
             delegate: GroupSlot {
                 runCount: rightRepeater.count
+            }
+        }
+    }
+
+    // Bottom half — anchored to the middle widget's bottom edge
+    Column {
+        id: rightCol
+
+        visible: section.centerPinned && section.vertical
+        spacing: section.groupSpacing
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: middleGroup.bottom
+        anchors.topMargin: section.groupSpacing
+
+        Repeater {
+            id: rightColRepeater
+
+            model: section.centerPinned && section.vertical ? section.rightHalf : []
+            delegate: GroupSlot {
+                runCount: rightColRepeater.count
             }
         }
     }
@@ -220,9 +296,11 @@ Item {
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
+        vertical: section.vertical
         positionIndex: slot.index
         positionCount: slot.runCount
-        y: (parent.height - height) / 2
+        x: section.vertical ? ((parent.width - width) / 2) : 0
+        y: section.vertical ? 0 : ((parent.height - height) / 2)
 
         Loader {
             id: slotLoader
@@ -242,6 +320,8 @@ Item {
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
+                if (item && ("vertical" in item))
+                    item.vertical = Qt.binding(() => section.vertical)
                 // Seam-aware slot corners so the widget's press ripple clips to
                 // the chrome shape instead of a full pill (segmented seams).
                 if (item && ("slotStartRadius" in item)) {
