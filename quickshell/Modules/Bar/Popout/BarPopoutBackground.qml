@@ -44,14 +44,19 @@ Item {
         // --- Derived Overlay Geometry ---
         readonly property var popout: root.hasOverlay ? root.activeOverlay : null
         readonly property bool isBottom: popout ? popout.isBottom : (MatusConfig.bar.position === "bottom")
+        readonly property bool isVertical: popout ? popout.isVertical : false
+        readonly property bool isLeftBar: popout ? popout.isLeftBar : false
         readonly property real filletSize: popout ? popout.roundedCornerRadius : 0
-        readonly property bool flareLeft: !!popout && (popout.isRight || popout.doubleRoundedCorners)
-        readonly property bool flareRight: !!popout && (popout.isLeft || popout.doubleRoundedCorners)
+        readonly property bool flareLeft: !isVertical && !!popout && (popout.isRight || popout.doubleRoundedCorners)
+        readonly property bool flareRight: !isVertical && !!popout && (popout.isLeft || popout.doubleRoundedCorners)
+        readonly property bool flareTop: isVertical && !!popout && (popout.isDockedBottom || popout.doubleRoundedCorners)
+        readonly property bool flareBottom: isVertical && !!popout && (popout.isDockedTop || popout.doubleRoundedCorners)
         // Body x: inset one fillet radius when the left side connects with a concave corner
-        readonly property real bodyX: connectedBg.flareLeft ? connectedBg.filletSize : 0
+        readonly property real bodyX: isVertical ? 0 : (connectedBg.flareLeft ? connectedBg.filletSize : 0)
+        readonly property real bodyY: isVertical ? (connectedBg.flareTop ? connectedBg.filletSize : 0) : (isBottom ? bottomInset : 0)
         // Height eaten by the hugging-mode outer corner as it grows in
         readonly property real bottomInset: popout ? popout.bottomCornerSize * popout.contentSpatialProgress : 0
-        readonly property real bodyHeight: Math.max(0, connectedBg.height - connectedBg.bottomInset)
+        readonly property real bodyHeight: isVertical ? Math.max(0, connectedBg.height - connectedBg.bodyY - (connectedBg.flareBottom ? connectedBg.filletSize : 0)) : Math.max(0, connectedBg.height - connectedBg.bottomInset)
         // Chrome follows the bar: bezel black only when the bar itself is connected
         readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
 
@@ -61,21 +66,21 @@ Item {
         MatusConcavedRect {
             anchors.fill: parent
             color: connectedBg.chromeColor
-            connectTop: !connectedBg.isBottom
-            connectBottom: connectedBg.isBottom
-            connectLeft: connectedBg.flareLeft
-            connectRight: connectedBg.flareRight
+            connectTop: connectedBg.isVertical ? false : !connectedBg.isBottom
+            connectBottom: connectedBg.isVertical ? false : connectedBg.isBottom
+            connectLeft: connectedBg.isVertical ? connectedBg.isLeftBar : connectedBg.flareLeft
+            connectRight: connectedBg.isVertical ? !connectedBg.isLeftBar : connectedBg.flareRight
             bodyX: connectedBg.bodyX
-            bodyY: connectedBg.isBottom ? connectedBg.bottomInset : 0
-            bodyWidth: parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0)
+            bodyY: connectedBg.bodyY
+            bodyWidth: connectedBg.isVertical ? parent.width : (parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0))
             bodyHeight: connectedBg.bodyHeight
-            topLeftRadius: connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0
-            topRightRadius: connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0
-            bottomLeftRadius: !connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0
-            bottomRightRadius: !connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0
+            topLeftRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? 0 : Theming.radiusLg) : (connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
+            topRightRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? Theming.radiusLg : 0) : (connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
+            bottomLeftRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? 0 : Theming.radiusLg) : (!connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
+            bottomRightRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? Theming.radiusLg : 0) : (!connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
             fillets: {
                 const p = connectedBg.popout
-                if (!p)
+                if (!p || connectedBg.isVertical)
                     return []
                 const r = connectedBg.filletSize
                 const fs = []
@@ -118,7 +123,7 @@ Item {
 
         // Extra concave corner for Hugging mode: side corner when anchored to left section
         RoundCorner {
-            visible: !!connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging
+            visible: !connectedBg.isVertical && !!connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging
             x: 0
             y: connectedBg.isBottom ? 0 : connectedBg.bodyHeight
             width: connectedBg.filletSize
@@ -130,7 +135,7 @@ Item {
 
         // Extra concave corner for Hugging mode: side corner when anchored to right section
         RoundCorner {
-            visible: !!connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging
+            visible: !connectedBg.isVertical && !!connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging
             x: connectedBg.width - connectedBg.filletSize
             y: connectedBg.isBottom ? 0 : connectedBg.bodyHeight
             width: connectedBg.filletSize
