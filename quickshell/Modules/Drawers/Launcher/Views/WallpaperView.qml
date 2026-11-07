@@ -173,6 +173,10 @@ Item {
         root.indexSeeded = false
     }
 
+    function cancelPending() {
+        searchDebounce.stop()
+    }
+
     function selectUp() {
         carousel.decrementCurrentIndex()
     }

@@ -72,6 +72,10 @@ Item {
         updateFilteredEmojis()
     }
 
+    function dismiss() {
+        searchDebounce.stop()
+    }
+
     onFilterTextChanged: searchDebounce.restart()
 
     implicitHeight: filteredEmojis.length === 0 ? emptyText.height : emojiList.height

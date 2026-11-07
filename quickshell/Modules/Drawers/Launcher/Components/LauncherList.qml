@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import qs.Core
+import qs.Components.Visual
 
 // Scrollable results list capped to maxVisibleItems rows — shared by all
 // launcher views.
@@ -56,5 +58,16 @@ Rectangle {
         spacing: 0
         highlightMoveDuration: MatusMotion.durationShort2
         highlightMoveVelocity: -1
+        layer.enabled: listViewRef.visible && listViewRef.height > 0 && listViewRef.contentHeight > listViewRef.height
+        layer.effect: MatusFadeEffect {
+            view: listViewRef
+            fadeLeft: false
+            fadeRight: false
+        }
+
+        // scrollbar
+        ScrollBar.vertical: MatusScrollBar {
+            flickable: listViewRef
+        }
     }
 }
