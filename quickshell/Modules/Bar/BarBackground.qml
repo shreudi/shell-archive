@@ -28,11 +28,20 @@ Item {
         return bar.screen === targetScreen
     }
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
+    readonly property bool isVertical: bar ? bar.isVertical : false
+    readonly property bool isLeftBar: bar ? bar.isLeftBar : false
+    readonly property bool isRightBar: bar ? bar.isRightBar : false
     readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.contentHeight : 0
     readonly property real barWidth: bar ? bar.barWidth : 0
+    readonly property real barLength: bar ? bar.barLength : 0
+    readonly property real barContentWidth: bar ? bar.contentWidth : 0
     readonly property real barTopPad: bar ? (isBottom ? bar.bottomPad : bar.topPad) : 0
+    readonly property real barSidePad: bar ? (isLeftBar ? bar.leftPad : bar.rightPad) : 0
     readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
+    readonly property real barTranslateX: bar ? bar.revealTranslateX : 0
+    readonly property real barOffsetX: bar ? bar.orientationOffsetX : 0
+    readonly property real barOffsetY: bar ? bar.orientationOffsetY : 0
     readonly property bool isFloat: bar && bar.isFloat
     readonly property bool isFloatFree: bar && bar.isFloatFree
     readonly property bool isFloatIsolated: bar && bar.isFloatIsolated
@@ -51,14 +60,14 @@ Item {
 
         visible: root.hasBar && root.isFloatFree
         opacity: Theming.floatSurfaceOpacity
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
-        width: root.barWidth
-        height: root.barContentHeight
+        x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : ((parent.width - width) / 2)
+        y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
+        width: root.isVertical ? root.barContentWidth : root.barWidth
+        height: root.isVertical ? root.barLength : root.barContentHeight
 
         transform: Translate {
-            x: root.bar ? root.bar.orientationOffsetX : 0
-            y: root.barTranslateY
+            x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
+            y: root.isVertical ? root.barOffsetY : root.barTranslateY
         }
 
         Rectangle {
@@ -77,19 +86,19 @@ Item {
         anchors.fill: parent
 
         transform: Translate {
-            x: root.bar ? root.bar.orientationOffsetX : 0
-            y: root.barTranslateY
+            x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
+            y: root.isVertical ? root.barOffsetY : root.barTranslateY
         }
 
-        // Left island
+        // Top island (left section)
         Rectangle {
             id: leftIslandBg
 
             visible: root.bar ? root.bar.hasLeftSection : false
-            y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
-            x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-            width: root.bar ? root.bar.leftIslandWidth : 0
-            height: root.barContentHeight
+            x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
+            y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
+            width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.leftIslandWidth : 0)
+            height: root.isVertical ? (root.bar ? root.bar.leftIslandWidth : 0) : root.barContentHeight
             radius: MatusConfig.bar.floatRadius
             color: root.barColor
         }
@@ -99,30 +108,29 @@ Item {
             id: middleIslandBg
 
             visible: root.bar ? root.bar.hasMiddleSection : false
-            y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: root.bar ? root.bar.middleIslandWidth : 0
-            height: root.barContentHeight
+            x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : ((parent.width - width) / 2)
+            y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
+            width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.middleIslandWidth : 0)
+            height: root.isVertical ? (root.bar ? root.bar.middleIslandWidth : 0) : root.barContentHeight
             radius: MatusConfig.bar.floatRadius
             color: root.barColor
         }
 
-        // Right island
+        // Bottom island (right section)
         Rectangle {
             id: rightIslandBg
 
             visible: root.bar ? root.bar.hasRightSection : false
-            y: !root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad))
-            anchors.right: parent.right
-            anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-            width: root.bar ? root.bar.rightIslandWidth : 0
-            height: root.barContentHeight
+            x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (parent.width - width - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)))
+            y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
+            width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.rightIslandWidth : 0)
+            height: root.isVertical ? (root.bar ? root.bar.rightIslandWidth : 0) : root.barContentHeight
             radius: MatusConfig.bar.floatRadius
             color: root.barColor
         }
     }
 
-    // Waterdrop mode: centered pill merging into the frame ring flush at y=0 or bottom.
+    // Waterdrop mode: centered pill merging into the frame ring.
     Item {
         id: waterdropBarBgContainer
 
@@ -132,41 +140,45 @@ Item {
         anchors.fill: parent
 
         transform: Translate {
-            x: root.bar ? root.bar.orientationOffsetX : 0
+            x: root.isVertical ? 0 : root.barOffsetX
+            y: root.isVertical ? root.barOffsetY : 0
         }
 
         Item {
             id: waterdropBarClip
 
             readonly property real cornerSize: MatusConfig.bar.roundCornerSize
-            readonly property real pillWidth: root.barWidth + 2
+            readonly property real pillWidth: root.isVertical ? root.barLength + 2 : root.barWidth + 2
 
-            width: pillWidth + 2 * cornerSize
+            width: root.isVertical ? ((root.barContentHeight + cornerSize) * root.barRevealProgress) : (pillWidth + 2 * cornerSize)
             // add cornerSize padding so bottom/top rounded corners aren't clipped by FBO boundaries when fully revealed
-            height: (root.barContentHeight + cornerSize) * root.barRevealProgress
-            x: (parent.width - width) / 2
-            y: !root.isBottom ? 0 : (parent.height - height)
+            height: root.isVertical ? (pillWidth + 2 * cornerSize) : ((root.barContentHeight + cornerSize) * root.barRevealProgress)
+            x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
+            y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? 0 : (parent.height - height))
             // same as drawer use clipping to hide it
             clip: true
 
-            // Full-height concaved card pinned at the top/bottom of the animated clip —
+            // Full concaved card pinned at the edge of the animated clip —
             // the shape never moves. The clipping hides it when hiding.
             MatusConcavedRect {
-                y: !root.isBottom ? 0 : (parent.height - height)
-                width: parent.width
-                height: root.barContentHeight
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
+                y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+                width: root.isVertical ? root.barContentHeight : parent.width
+                height: root.isVertical ? parent.height : root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: !root.isBottom
-                connectBottom: root.isBottom
-                connectLeft: true
-                connectRight: true
-                bodyX: waterdropBarClip.cornerSize
-                bodyWidth: width - 2 * waterdropBarClip.cornerSize
-                bottomLeftRadius: !root.isBottom ? waterdropBarClip.cornerSize : 0
-                bottomRightRadius: !root.isBottom ? waterdropBarClip.cornerSize : 0
-                topLeftRadius: root.isBottom ? waterdropBarClip.cornerSize : 0
-                topRightRadius: root.isBottom ? waterdropBarClip.cornerSize : 0
-                fillets: waterdropBarClip.cornerSize <= 0 ? [] : (!root.isBottom ? [
+                connectTop: root.isVertical ? false : !root.isBottom
+                connectBottom: root.isVertical ? false : root.isBottom
+                connectLeft: root.isVertical ? root.isLeftBar : true
+                connectRight: root.isVertical ? root.isRightBar : true
+                bodyX: root.isVertical ? (root.isLeftBar ? waterdropBarClip.cornerSize : 0) : waterdropBarClip.cornerSize
+                bodyY: root.isVertical ? waterdropBarClip.cornerSize : 0
+                bodyWidth: root.isVertical ? (width - waterdropBarClip.cornerSize) : (width - 2 * waterdropBarClip.cornerSize)
+                bodyHeight: root.isVertical ? (height - 2 * waterdropBarClip.cornerSize) : height
+                bottomLeftRadius: root.isVertical ? (root.isRightBar ? waterdropBarClip.cornerSize : 0) : (!root.isBottom ? waterdropBarClip.cornerSize : 0)
+                bottomRightRadius: root.isVertical ? (root.isLeftBar ? waterdropBarClip.cornerSize : 0) : (!root.isBottom ? waterdropBarClip.cornerSize : 0)
+                topLeftRadius: root.isVertical ? (root.isRightBar ? waterdropBarClip.cornerSize : 0) : (root.isBottom ? waterdropBarClip.cornerSize : 0)
+                topRightRadius: root.isVertical ? (root.isLeftBar ? waterdropBarClip.cornerSize : 0) : (root.isBottom ? waterdropBarClip.cornerSize : 0)
+                fillets: (waterdropBarClip.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
                         {
                             "x": 0,
                             "y": root.frameThickness - 1,
@@ -207,37 +219,40 @@ Item {
         anchors.fill: parent
 
         transform: Translate {
-            x: root.bar ? root.bar.orientationOffsetX : 0
+            x: root.isVertical ? 0 : root.barOffsetX
+            y: root.isVertical ? root.barOffsetY : 0
         }
 
-        // Left island
+        // Top island (left section)
         Item {
             id: leftIslandClip
 
             visible: root.bar ? root.bar.hasLeftSection : false
-            anchors.left: parent.left
-            anchors.right: parent.right
-            y: !root.isBottom ? 0 : (parent.height - height)
-            height: (root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress
+            x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
+            y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (!root.isBottom ? 0 : (parent.height - height))
+            width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
+            height: root.isVertical ? ((root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
             clip: true
 
             MatusConcavedRect {
-                y: !root.isBottom ? 0 : (parent.height - height)
-                x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-                width: (root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize
-                height: root.barContentHeight
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
+                y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+                width: root.isVertical ? root.barContentHeight : ((root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
+                height: root.isVertical ? parent.height : root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: !root.isBottom
-                connectBottom: root.isBottom
-                connectLeft: true
-                connectRight: true
-                bodyX: 0
-                bodyWidth: width - connectedIsolatedBarBg.cornerSize
-                topLeftRadius: 0
-                topRightRadius: root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                bottomLeftRadius: 0
-                bottomRightRadius: !root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                fillets: connectedIsolatedBarBg.cornerSize <= 0 ? [] : (!root.isBottom ? [
+                connectTop: root.isVertical ? false : !root.isBottom
+                connectBottom: root.isVertical ? false : root.isBottom
+                connectLeft: root.isVertical ? root.isLeftBar : true
+                connectRight: root.isVertical ? root.isRightBar : true
+                bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : 0
+                bodyY: root.isVertical ? 0 : 0
+                bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
+                bodyHeight: root.isVertical ? height : height
+                topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
                         {
                             "x": width - connectedIsolatedBarBg.cornerSize,
                             "y": root.frameThickness - 1,
@@ -272,29 +287,31 @@ Item {
             id: middleIslandClip
 
             visible: root.bar ? root.bar.hasMiddleSection : false
-            anchors.left: parent.left
-            anchors.right: parent.right
-            y: !root.isBottom ? 0 : (parent.height - height)
-            height: (root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress
+            x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
+            y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? 0 : (parent.height - height))
+            width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
+            height: root.isVertical ? ((root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
             clip: true
 
             MatusConcavedRect {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: !root.isBottom ? 0 : (parent.height - height)
-                width: (root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize
-                height: root.barContentHeight
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
+                y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+                width: root.isVertical ? root.barContentHeight : ((root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize)
+                height: root.isVertical ? parent.height : root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: !root.isBottom
-                connectBottom: root.isBottom
-                connectLeft: true
-                connectRight: true
-                bodyX: connectedIsolatedBarBg.cornerSize
-                bodyWidth: width - 2 * connectedIsolatedBarBg.cornerSize
-                topLeftRadius: root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                topRightRadius: root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                bottomLeftRadius: !root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                bottomRightRadius: !root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                fillets: connectedIsolatedBarBg.cornerSize <= 0 ? [] : (!root.isBottom ? [
+                connectTop: root.isVertical ? false : !root.isBottom
+                connectBottom: root.isVertical ? false : root.isBottom
+                connectLeft: root.isVertical ? root.isLeftBar : true
+                connectRight: root.isVertical ? root.isRightBar : true
+                bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
+                bodyY: 0
+                bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - 2 * connectedIsolatedBarBg.cornerSize)
+                bodyHeight: root.isVertical ? (height - 2 * connectedIsolatedBarBg.cornerSize) : height
+                topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
                         {
                             "x": 0,
                             "y": root.frameThickness - 1,
@@ -324,35 +341,36 @@ Item {
             }
         }
 
-        // Right island
+        // Bottom island (right section)
         Item {
             id: rightIslandClip
 
             visible: root.bar ? root.bar.hasRightSection : false
-            anchors.left: parent.left
-            anchors.right: parent.right
-            y: !root.isBottom ? 0 : (parent.height - height)
-            height: (root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress
+            x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
+            y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (!root.isBottom ? 0 : (parent.height - height))
+            width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
+            height: root.isVertical ? ((root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
             clip: true
 
             MatusConcavedRect {
-                anchors.right: parent.right
-                anchors.rightMargin: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-                y: !root.isBottom ? 0 : (parent.height - height)
-                width: (root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize
-                height: root.barContentHeight
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - width - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)))
+                y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+                width: root.isVertical ? root.barContentHeight : ((root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
+                height: root.isVertical ? parent.height : root.barContentHeight
                 color: Theming.connectedSurface
-                connectTop: !root.isBottom
-                connectBottom: root.isBottom
-                connectLeft: true
-                connectRight: true
-                bodyX: connectedIsolatedBarBg.cornerSize
-                bodyWidth: width - connectedIsolatedBarBg.cornerSize
-                topLeftRadius: root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                topRightRadius: 0
-                bottomLeftRadius: !root.isBottom ? connectedIsolatedBarBg.cornerSize : 0
-                bottomRightRadius: 0
-                fillets: connectedIsolatedBarBg.cornerSize <= 0 ? [] : (!root.isBottom ? [
+                connectTop: root.isVertical ? false : !root.isBottom
+                connectBottom: root.isVertical ? false : root.isBottom
+                connectLeft: root.isVertical ? root.isLeftBar : true
+                connectRight: root.isVertical ? root.isRightBar : true
+                bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
+                bodyY: 0
+                bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
+                bodyHeight: root.isVertical ? height : height
+                topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
                         {
                             "x": 0,
                             "y": root.frameThickness - 1,
@@ -389,16 +407,14 @@ Item {
 
         // Faded once by the shellBackground layer overlaps the frame ring
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: root.barInset
-        anchors.rightMargin: root.barInset
-        y: !root.isBottom ? root.barInset : (parent.height - height - root.barInset)
-        height: root.barContentHeight
+        x: root.isVertical ? (root.isLeftBar ? root.barInset : (parent.width - width - root.barInset)) : root.barInset
+        y: root.isVertical ? root.barInset : (!root.isBottom ? root.barInset : (parent.height - height - root.barInset))
+        width: root.isVertical ? root.barContentHeight : (parent.width - 2 * root.barInset)
+        height: root.isVertical ? (parent.height - 2 * root.barInset) : root.barContentHeight
 
         transform: Translate {
-            x: root.bar ? root.bar.orientationOffsetX : 0
-            y: root.barTranslateY
+            x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
+            y: root.isVertical ? root.barOffsetY : root.barTranslateY
         }
 
         Rectangle {
