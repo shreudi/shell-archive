@@ -413,7 +413,7 @@ Item {
 
             visible: root.isIslandActive
             anchors.horizontalCenter: parent.horizontalCenter
-            y: !root.isBottom ? (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.topPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.islandPad - root.topPad))) : (root.isIslandNotch ? (parent.height - height - (-Math.floor(Theming.barPadding / 2) - root.bottomPad)) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.bottomPad - root.islandPad)))
+            y: root.isVertical ? ((root.isIslandNotch ? 0 : root.topPad) - parent.y) : (!root.isBottom ? (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.topPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.islandPad - root.topPad))) : (root.isIslandNotch ? (parent.height - height - (-Math.floor(Theming.barPadding / 2) - root.bottomPad)) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.bottomPad - root.islandPad))))
             width: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
             height: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
             transform: Translate {
@@ -497,7 +497,7 @@ Item {
 
         active: root.isIslandActive
         anchors.horizontalCenter: parent.horizontalCenter
-        y: !root.isBottom ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))))
+        y: root.isVertical ? (root.isIslandNotch ? 0 : root.topPad) : (!root.isBottom ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
         z: 10
 
         sourceComponent: DynamicIsland {

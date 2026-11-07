@@ -13,7 +13,8 @@ Item {
     // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
     readonly property alias contentWidth: rowLayout.implicitWidth
-    property alias spacing: rowLayout.spacing
+    // Plain property so GridLayout column/row spacing can both follow it.
+    property real spacing: Theming.spacingSm
     property alias hovered: ma.containsMouse
     property bool clickable: true
     property bool vertical: false
@@ -62,7 +63,8 @@ Item {
         rows: root.vertical ? -1 : 1
         x: root.vertical ? ((parent.width - width) / 2) : root.padLeft
         y: root.vertical ? root.padTop : ((parent.height - height) / 2)
-        spacing: Theming.spacingSm
+        columnSpacing: root.spacing
+        rowSpacing: root.spacing
         z: 1
     }
 

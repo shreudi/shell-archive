@@ -95,6 +95,8 @@ MouseArea {
         id: colForm
 
         Item {
+            id: colRoot
+
             readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
             readonly property bool isMaterial: root.clockStyle === "material"
 
@@ -125,7 +127,7 @@ MouseArea {
                 Rectangle {
                     id: colTimePill
 
-                    visible: root.isMaterial
+                    visible: colRoot.isMaterial
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: colTimeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                     implicitHeight: Math.round(28 * Theming.paddingMultiplier)
@@ -191,7 +193,7 @@ MouseArea {
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 }
 
                 MatusText {
@@ -203,7 +205,7 @@ MouseArea {
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 }
 
                 MatusText {
@@ -213,7 +215,7 @@ MouseArea {
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 }
 
                 // Hover pop — staggered cascade across date → dot → time on the
@@ -276,7 +278,7 @@ MouseArea {
 
                     visible: root.showDate
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     text: root.dateString
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
@@ -285,13 +287,13 @@ MouseArea {
                 }
 
                 RowLayout {
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     spacing: 0
                     layoutDirection: Qt.LeftToRight
 
                     // Time pill — primary background, tabular digits
                     Rectangle {
-                        Layout.alignment: Qt.AlignVCenter
+                        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                         implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                         implicitHeight: Math.round(28 * Theming.paddingMultiplier)
@@ -317,7 +319,7 @@ MouseArea {
                         visible: root.meridian !== ""
                         z: 1
 
-                        Layout.alignment: Qt.AlignVCenter
+                        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                         Layout.leftMargin: -Math.round(10 * Theming.paddingMultiplier)
                         implicitWidth: meridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                         implicitHeight: Math.round(28 * Theming.paddingMultiplier)

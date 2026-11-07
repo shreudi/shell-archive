@@ -173,7 +173,8 @@ Item {
         y: root.vertical ? root.currentTopMargin : ((parent.height - height) / 2)
         width: root.vertical ? parent.width : implicitWidth
         height: root.vertical ? implicitHeight : parent.height
-        spacing: root.itemSpacing
+        columnSpacing: root.itemSpacing
+        rowSpacing: root.itemSpacing
 
         // Compact-mode expand/collapse arrow toggle
         Item {
@@ -245,20 +246,11 @@ Item {
 
             columns: root.vertical ? 1 : -1
             rows: root.vertical ? -1 : 1
-            spacing: root.itemSpacing
+            columnSpacing: root.itemSpacing
+            rowSpacing: root.itemSpacing
             clip: true
-            width: root.vertical ? parent.width : {
-                if (!MatusConfig.bar.widgets.tray.compact)
-                    return root.itemsWidth
-
-                return root.expanded ? root.itemsWidth : 0
-            }
-            height: root.vertical ? {
-                if (!MatusConfig.bar.widgets.tray.compact)
-                    return root.itemsHeight
-
-                return root.expanded ? root.itemsHeight : 0
-            } : parent.height
+            width: root.vertical ? parent.width : (!MatusConfig.bar.widgets.tray.compact ? root.itemsWidth : (root.expanded ? root.itemsWidth : 0))
+            height: root.vertical ? (!MatusConfig.bar.widgets.tray.compact ? root.itemsHeight : (root.expanded ? root.itemsHeight : 0)) : parent.height
             opacity: {
                 if (!MatusConfig.bar.widgets.tray.compact)
                     return 1

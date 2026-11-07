@@ -57,6 +57,8 @@ MouseArea {
         id: colForm
 
         Item {
+            id: colRoot
+
             readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
             readonly property string shortTemp: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
 
@@ -82,7 +84,7 @@ MouseArea {
                 MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     horizontalAlignment: Text.AlignHCenter
-                    text: parent.shortTemp
+                    text: colRoot.shortTemp
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
@@ -130,7 +132,7 @@ MouseArea {
                 // condition-themed burst (built-in M3 shape morph, duration
                 // follows the speed scale)
                 MaterialShape {
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                     implicitWidth: weatherIcon.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
                     implicitHeight: Math.round(26 * Theming.paddingMultiplier)
@@ -159,7 +161,7 @@ MouseArea {
                 MatusText {
                     id: tempText
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.surfaceOn
@@ -206,7 +208,7 @@ MouseArea {
                 MatusIcon {
                     id: textIcon
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     text: MatusWeatherService.iconName
                     color: Theming.primary
                     font.pixelSize: Theming.iconSize
@@ -215,7 +217,7 @@ MouseArea {
                 MatusText {
                     id: tempText
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall

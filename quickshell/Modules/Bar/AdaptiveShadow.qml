@@ -21,6 +21,7 @@ PanelWindow {
     readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
     readonly property int pad: bar ? (isVertical ? (isLeftBar ? bar.leftPad : bar.rightPad) : (isBottom ? bar.bottomPad : bar.topPad)) : 0
     readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.fullscreen : false)
+    readonly property bool strongAtStart: isVertical ? isLeftBar : !isBottom
 
     visible: true
     screen: bar && bar.screen ? bar.screen : null
@@ -29,8 +30,8 @@ PanelWindow {
     // Top layer: above the wallpaper (Background), below the Overlay-layer shell.
     WlrLayershell.namespace: "matushell:adaptiveshadow"
     WlrLayershell.layer: WlrLayer.Top
-    anchors.top: !root.isBottom && !root.isVertical
-    anchors.bottom: root.isBottom
+    anchors.top: root.isVertical || !root.isBottom
+    anchors.bottom: root.isVertical || root.isBottom
     anchors.left: !root.isVertical ? true : root.isLeftBar
     anchors.right: !root.isVertical ? true : !root.isLeftBar
     implicitWidth: root.isVertical ? Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier) : 0
@@ -55,29 +56,31 @@ PanelWindow {
         }
 
         gradient: Gradient {
+            orientation: root.isVertical ? Gradient.Horizontal : Gradient.Vertical
+
             GradientStop {
                 position: 0.0
-                color: root.isBottom ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * root.shadowFactor)
+                color: !root.strongAtStart ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * root.shadowFactor)
             }
             GradientStop {
                 position: 0.25
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root.shadowFactor)
             }
             GradientStop {
                 position: 0.50
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root.shadowFactor)
             }
             GradientStop {
                 position: 0.72
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root.shadowFactor)
             }
             GradientStop {
                 position: 0.88
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root.shadowFactor)
             }
             GradientStop {
                 position: 1.0
-                color: root.isBottom ? Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * root.shadowFactor) : "transparent"
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 1.0 * root.shadowFactor) : "transparent"
             }
         }
     }

@@ -43,7 +43,7 @@ MatusBarPillWidget {
         MatusSwapText {
             Layout.fillWidth: !root.vertical
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             readonly property bool appOnly: MatusConfig.bar.widgets.activeWindow.showMode === "app"
 
             visible: !root.vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "title"
@@ -58,7 +58,7 @@ MatusBarPillWidget {
         MatusSwapText {
             Layout.fillWidth: !root.vertical
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             visible: !root.vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "app"
             horizontalAlignment: root.textAlign
             verticalAlignment: Text.AlignVCenter

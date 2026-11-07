@@ -46,8 +46,11 @@ Item {
     readonly property string effectiveAnchorSection: {
         if (root.positionMode === BarPopout.PositionMode.Centered)
             return "middle"
-        if (root.isAnchored)
+        if (root.isAnchored) {
+            if (root.isVertical && root.toggleWidgetId !== "" && root.bar)
+                return bar.getSectionForWidget(toggleWidgetId)
             return "middle"
+        }
         return root.anchorSection
     }
     readonly property bool isHugging: bar ? bar.isHugging : false

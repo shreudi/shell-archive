@@ -148,7 +148,7 @@ MatusBarPillWidget {
             color: Theming.surfaceOn
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             // Optical centering: bare text reads a touch high without a ring/icon to anchor it.
             Layout.topMargin: slot.percentOnly ? Math.round(1 * Theming.paddingMultiplier) : 0
         }

@@ -96,7 +96,7 @@ MatusBarPillWidget {
     }
 
     Loader {
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         sourceComponent: root.ringStyle === "material" ? materialComp : (root.ringStyle === "filled" ? filledComp : outlineComp)
     }
 
@@ -104,7 +104,7 @@ MatusBarPillWidget {
     // Ring modes only — the material mode shows its own empty state instead.
     // Vertical is icon-only: texts hide, the ring alone carries the state.
     MatusText {
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -115,7 +115,7 @@ MatusBarPillWidget {
     // Single-line title/artist only for the ring modes — the material mode
     // stacks them inside MaterialMedia instead.
     MatusSwapText {
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
@@ -126,7 +126,7 @@ MatusBarPillWidget {
     }
 
     MatusText {
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
@@ -135,7 +135,7 @@ MatusBarPillWidget {
     }
 
     MatusSwapText {
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
@@ -192,12 +192,12 @@ MatusBarPillWidget {
             fallbackIconSize: Theming.iconSizeMd
             // move it closer to edge
             Layout.leftMargin: -Math.round(4 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         }
 
         MatusSwapText {
             Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             size: Theming.fontSizeSmall
             color: Theming.surfaceOn
             verticalAlignment: Text.AlignVCenter
@@ -211,7 +211,7 @@ MatusBarPillWidget {
             visible: !root.vertical
             implicitWidth: capsule.width
             implicitHeight: root.materialCookieSize
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
             Rectangle {
                 id: capsule

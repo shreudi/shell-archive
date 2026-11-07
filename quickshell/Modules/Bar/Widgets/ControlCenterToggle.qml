@@ -76,11 +76,12 @@ Item {
             columns: root.vertical ? 1 : -1
             rows: root.vertical ? -1 : 1
             Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            columnSpacing: Math.round(8 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(8 * Theming.spacingMultiplier)
 
             // Network status
             MatusIcon {
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
@@ -90,7 +91,7 @@ Item {
 
             // Bluetooth status
             MatusIcon {
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
@@ -100,7 +101,7 @@ Item {
 
             // Audio status
             MatusIcon {
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
@@ -115,7 +116,7 @@ Item {
             text: "•"
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             color: Theming.surfaceOn
         }
 
@@ -129,12 +130,13 @@ Item {
             columns: root.vertical ? 1 : -1
             rows: root.vertical ? -1 : 1
             Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            spacing: Math.round(6 * Theming.spacingMultiplier)
+            columnSpacing: Math.round(6 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(6 * Theming.spacingMultiplier)
 
             // Night Light indicator
             MatusIcon {
                 visible: MatusNightLightService.nightLightEnabled
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
@@ -145,7 +147,7 @@ Item {
             // Keep Awake indicator
             MatusIcon {
                 visible: MatusIdleService.idleInhibited
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
@@ -156,7 +158,7 @@ Item {
             // DND indicator
             MatusIcon {
                 visible: MatusNotificationService.dndEnabled
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm

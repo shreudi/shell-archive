@@ -173,8 +173,8 @@ HubPageBase {
 
         first: false
         last: root.barHeightStepperLast
-        title: "Bar height"
-        subtitle: "Inner height of the status bar"
+        title: root.isVertical ? "Bar thickness" : "Bar height"
+        subtitle: root.isVertical ? "Inner thickness of the status bar" : "Inner height of the status bar"
         iconName: "height"
         value: MatusConfig.bar.height
         from: 20
@@ -193,8 +193,8 @@ HubPageBase {
         visible: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle !== "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop")
         first: false
         last: root.barWidthStepperLast
-        title: "Bar width"
-        subtitle: "Percentage of screen width"
+        title: root.isVertical ? "Bar length" : "Bar width"
+        subtitle: root.isVertical ? "Percentage of screen height" : "Percentage of screen width"
         iconName: "unfold_less"
         value: MatusConfig.bar.width
         from: 20

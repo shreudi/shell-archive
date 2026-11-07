@@ -80,8 +80,28 @@ Item {
             bottomRightRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? Theming.radiusLg : 0) : (!connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
             fillets: {
                 const p = connectedBg.popout
-                if (!p || connectedBg.isVertical)
+                if (!p)
                     return []
+                if (connectedBg.isVertical) {
+                    const r = connectedBg.filletSize
+                    const fs = []
+                    const fx = connectedBg.isLeftBar ? 0 : (parent.width - r)
+                    if (connectedBg.flareTop)
+                        fs.push({
+                            "x": fx,
+                            "y": 0,
+                            "size": r,
+                            "corner": connectedBg.isLeftBar ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                        })
+                    if (connectedBg.flareBottom)
+                        fs.push({
+                            "x": fx,
+                            "y": parent.height - r,
+                            "size": r,
+                            "corner": connectedBg.isLeftBar ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                        })
+                    return fs
+                }
                 const r = connectedBg.filletSize
                 const fs = []
                 if (!connectedBg.isBottom) {
