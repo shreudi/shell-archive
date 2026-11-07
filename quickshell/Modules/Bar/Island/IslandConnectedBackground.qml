@@ -17,7 +17,7 @@ Item {
 
     // --- Local State ---
     readonly property var dynamicIsland: bar ? bar.dynamicIsland : null
-    readonly property bool active: bar && bar.isConnectedIsolated && bar.isIslandActive && dynamicIsland
+    readonly property bool active: bar && bar.isIslandActive && dynamicIsland && (bar.isConnectedIsolated || (bar.isVertical && MatusConfig.bar.mode === "connected"))
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
     readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
@@ -30,6 +30,7 @@ Item {
 
     transform: Translate {
         x: root.bar ? root.bar.orientationOffsetX : 0
+        y: root.bar && root.bar.isVertical ? 0 : 0
     }
 
     // Melt-hide clipping container: stays anchored at y=0 or bottom while reveal progress shrinks

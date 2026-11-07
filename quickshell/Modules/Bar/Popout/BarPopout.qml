@@ -14,7 +14,8 @@ Item {
     enum PositionMode {
         Anchored,
         Sectioned,
-        Centered
+        Centered,
+        EdgeAnchoredTop
     }
 
     property int positionMode: BarPopout.PositionMode.Anchored
@@ -54,10 +55,12 @@ Item {
     readonly property bool isVertical: bar ? bar.isVertical : false
     readonly property bool isLeftBar: bar ? bar.isLeftBar : false
     readonly property bool isRightBar: bar ? bar.isRightBar : false
-    readonly property bool isDockedLeft: !isVertical && isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
-    readonly property bool isDockedRight: !isVertical && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
-    readonly property bool isDockedTop: isVertical && isHugging && isConnected && (isAnchored ? (popoutHost.y <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
-    readonly property bool isDockedBottom: isVertical && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.y >= bar.screen.height - bar.frameInset - shadowMargin - popupHeight - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
+    readonly property bool isEdgeAnchored: positionMode === BarPopout.PositionMode.EdgeAnchoredTop
+    readonly property bool isSideOpen: isVertical && !isEdgeAnchored
+    readonly property bool isDockedLeft: !isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
+    readonly property bool isDockedRight: !isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
+    readonly property bool isDockedTop: isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.y <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
+    readonly property bool isDockedBottom: isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.y >= bar.screen.height - bar.frameInset - shadowMargin - popupHeight - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
 
     readonly property bool isRight: isHugging && !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
     readonly property bool isLeft: isHugging && (isDockedLeft || (!isAnchored && effectiveAnchorSection === "left"))
@@ -68,7 +71,7 @@ Item {
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property bool hasBottomCorner: isHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
-    readonly property bool hasSideCorner: isVertical && isHugging && isConnected && (isDockedTop || isDockedBottom || (!isAnchored && (effectiveAnchorSection === "left" || effectiveAnchorSection === "right")))
+    readonly property bool hasSideCorner: isSideOpen && isHugging && isConnected && (isDockedTop || isDockedBottom || (!isAnchored && (effectiveAnchorSection === "left" || effectiveAnchorSection === "right")))
     readonly property int sideCornerSize: hasSideCorner ? roundedCornerRadius : 0
 
     // Frame tuck: exact-edge adjacency leaves both AA'd
@@ -91,10 +94,10 @@ Item {
     // --- Background Geometry (exposed for unified shellBackground) ---
     // Connected mode applies the 1px tuck: bg slides under the bar's edge
     // and, for hugging side sections, under the frame ring's inner edge.
-    readonly property real bgX: isVertical ? (popoutHost.x + root.shadowMargin - (isConnected ? 1 : 0)) : (popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0))
-    readonly property real bgY: isVertical ? (popoutHost.y + root.shadowMargin - (tuckTop ? 1 : 0)) : (root.isBottom ? (bar ? (root.isConnected ? (bar.barTopY + 1 - bgHeight) : (bar.barTopY - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin)))
-    readonly property real bgWidth: isVertical ? (Math.max(0, (popupWidth + sideCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)) : (popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0))
-    readonly property real bgHeight: isVertical ? (contentHeight + connectionPadding + ((tuckTop || tuckBottom) ? 1 : 0)) : (Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0))
+    readonly property real bgX: isSideOpen ? (popoutHost.x + root.shadowMargin - (isConnected ? 1 : 0)) : (popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0))
+    readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin - (tuckTop ? 1 : 0)) : (root.isBottom ? (bar ? (root.isConnected ? (bar.barTopY + 1 - bgHeight) : (bar.barTopY - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin)))
+    readonly property real bgWidth: isSideOpen ? (Math.max(0, (popupWidth + sideCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)) : (popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0))
+    readonly property real bgHeight: isSideOpen ? (contentHeight + connectionPadding + ((tuckTop || tuckBottom) ? 1 : 0)) : (Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0))
 
     // Parallax pan contract
     property bool fixedMiddlePan: positionMode === BarPopout.PositionMode.Centered
@@ -145,6 +148,8 @@ Item {
         const screen = bar.screen
         if (!screen)
             return popoutHost.x
+        if (isEdgeAnchored)
+            return Math.round((screen.width - (popupWidth + connectionPadding + 2 * root.shadowMargin)) / 2)
 
         // Horizontal anchoring differs by bar silhouette:
         // - Hugging: the bar spans edge-to-edge, so popout is directly next to the frame inset
@@ -196,6 +201,8 @@ Item {
     function computeTargetY() {
         if (!bar)
             return popoutHost.y
+        if (isEdgeAnchored)
+            return Math.round(isConnected ? bar.frameInset : (bar.frameInset + Theming.barPadding - root.shadowMargin))
         return Math.round(root.isBottom ? (root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin)))
     }
 
@@ -248,7 +255,7 @@ Item {
 
     function reanchor() {
         if (isOpen && popoutHost.visible && bar) {
-            if (isVertical) {
+            if (isSideOpen) {
                 popoutHost.x = Math.round(computeTargetXVertical())
                 popoutHost.y = Math.round(computeTargetYVertical())
             } else {
@@ -268,7 +275,7 @@ Item {
             anchorSection = bar.getSectionForWidget(toggleWidgetId)
         }
 
-        if (root.isVertical) {
+        if (root.isSideOpen) {
             popoutHost.x = Math.round(computeTargetXVertical())
             popoutHost.y = Math.round(computeTargetYVertical())
         } else {
@@ -374,10 +381,10 @@ Item {
 
         visible: false
         anchors.fill: parent
-        anchors.topMargin: root.isVertical ? 0 : (!root.isBottom && root.bar ? root.bar.barBottomY : 0)
-        anchors.bottomMargin: root.isVertical ? 0 : (root.isBottom && root.bar && root.bar.screen ? (root.bar.screen.height - root.bar.barTopY) : 0)
-        anchors.leftMargin: root.isVertical && root.isLeftBar && root.bar ? root.bar.barRightX : 0
-        anchors.rightMargin: root.isVertical && root.isRightBar && root.bar && root.bar.screen ? (root.bar.screen.width - root.bar.barLeftX) : 0
+        anchors.topMargin: root.isSideOpen ? 0 : (!root.isBottom && root.bar && !root.isEdgeAnchored ? root.bar.barBottomY : 0)
+        anchors.bottomMargin: root.isSideOpen ? 0 : (root.isBottom && root.bar && root.bar.screen ? (root.bar.screen.height - root.bar.barTopY) : 0)
+        anchors.leftMargin: root.isSideOpen && root.isLeftBar && root.bar ? root.bar.barRightX : 0
+        anchors.rightMargin: root.isSideOpen && root.isRightBar && root.bar && root.bar.screen ? (root.bar.screen.width - root.bar.barLeftX) : 0
 
         MouseArea {
             anchors.fill: parent
@@ -406,10 +413,10 @@ Item {
             Item {
                 id: animatedWrapper
 
-                x: root.isVertical ? (root.isLeftBar ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin
-                y: root.isVertical ? root.shadowMargin : (root.isBottom ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin))
-                width: root.isVertical ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth + root.connectionPadding
-                height: root.isVertical ? Math.max(0, root.contentHeight + root.connectionPadding) : Math.max(0, root.contentHeight * root.contentSpatialProgress)
+                x: root.isSideOpen ? (root.isLeftBar ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin
+                y: root.isSideOpen ? root.shadowMargin : (root.isBottom ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin))
+                width: root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth + root.connectionPadding
+                height: root.isSideOpen ? Math.max(0, root.contentHeight + root.connectionPadding) : Math.max(0, root.contentHeight * root.contentSpatialProgress)
 
                 // Consume clicks inside the card and return focus to the wrapper.
                 // hoverEnabled turns this into a full-card hover sink: every hover
@@ -440,10 +447,10 @@ Item {
                 Item {
                     id: contentClip
 
-                    x: root.isVertical ? 0 : (root.isConnected && (root.isRight || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0)
-                    y: root.isVertical ? (root.isConnected && (root.isDockedBottom || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0) : 0
-                    width: root.isVertical ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth
-                    height: root.isVertical ? root.contentHeight : Math.max(0, root.contentHeight * root.contentSpatialProgress)
+                    x: root.isSideOpen ? 0 : (root.isConnected && (root.isRight || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0)
+                    y: root.isSideOpen ? (root.isConnected && (root.isDockedBottom || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0) : 0
+                    width: root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth
+                    height: root.isSideOpen ? root.contentHeight : Math.max(0, root.contentHeight * root.contentSpatialProgress)
                     clip: true
 
                     // Sliding content host, frosted mid-slide (arrives
@@ -456,7 +463,7 @@ Item {
 
                         width: root.popupWidth
                         height: root.contentHeight
-                        x: root.isVertical ? (root.isLeftBar ? (-root.popupWidth * (1 - root.contentSpatialProgress)) : 0) : 0
+                        x: root.isSideOpen ? (root.isLeftBar ? (-root.popupWidth * (1 - root.contentSpatialProgress)) : 0) : 0
                         y: root.isBottom ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))
                         opacity: root.isOpen ? 1 : root.contentSpatialProgress
                         visible: opacity > 0
@@ -469,12 +476,12 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                visible: !root.isBottom && !root.isVertical
+                visible: !root.isBottom && !root.isSideOpen
                 onClicked: root.closeRequested()
             }
 
             MouseArea {
-                visible: root.isVertical
+                visible: root.isSideOpen
                 x: root.isLeftBar ? (animatedWrapper.x + animatedWrapper.width) : 0
                 width: root.isLeftBar ? (parent.width - animatedWrapper.x - animatedWrapper.width) : animatedWrapper.x
                 anchors.top: parent.top

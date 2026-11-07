@@ -212,7 +212,7 @@ Item {
 
             // Dynamic Island connected notch frame cutout (when island IS active)
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.bar.isIslandActive && root.frameRingVisible
+                readonly property bool active: root.hasBar && root.bar.isIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.isVertical)
                 readonly property real islandW: (active && root.bar.dynamicIsland) ? (root.bar.dynamicIsland.width > 0 ? root.bar.dynamicIsland.width : root.bar.dynamicIsland.currentWidth) : 0
 
                 anchors.horizontalCenter: parent.horizontalCenter

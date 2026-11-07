@@ -42,10 +42,10 @@ Item {
     readonly property bool isHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool isConnectedIsolated: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated"
     readonly property bool isIsolated: isFloatIsolated || isConnectedIsolated || isTransparent
-    readonly property bool isIslandSupported: isIsolated
+    readonly property bool isIslandSupported: isVertical || isIsolated
     readonly property bool isIslandActive: isIslandSupported && MatusConfig.bar.island.enabled
     readonly property bool isIsland: isIslandActive
-    readonly property bool isIslandNotch: isIslandActive && (isConnectedIsolated || MatusConfig.bar.islandStyle === "notch")
+    readonly property bool isIslandNotch: isIslandActive && (isConnectedIsolated || (isVertical && MatusConfig.bar.mode === "connected") || MatusConfig.bar.islandStyle === "notch")
     readonly property bool isIslandPill: isIslandActive && !isIslandNotch
     readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property real bottomPad: isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
@@ -466,7 +466,8 @@ Item {
                 id: middleSection
 
                 bar: root
-                visible: !root.isIslandActive
+                // Vertical island anchors top-center, so the middle column stays.
+                visible: !root.isIslandActive || root.isVertical
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true

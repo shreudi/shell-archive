@@ -44,7 +44,7 @@ Item {
         // --- Derived Overlay Geometry ---
         readonly property var popout: root.hasOverlay ? root.activeOverlay : null
         readonly property bool isBottom: popout ? popout.isBottom : (MatusConfig.bar.position === "bottom")
-        readonly property bool isVertical: popout ? popout.isVertical : false
+        readonly property bool isVertical: popout ? popout.isSideOpen : false
         readonly property bool isLeftBar: popout ? popout.isLeftBar : false
         readonly property real filletSize: popout ? popout.roundedCornerRadius : 0
         readonly property bool flareLeft: !isVertical && !!popout && (popout.isRight || popout.doubleRoundedCorners)

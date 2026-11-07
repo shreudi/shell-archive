@@ -50,11 +50,11 @@ Item {
 
     anchors.fill: parent
 
-    // Big panel overlay always anchored to the middle bar section
+    // Big panel overlay: middle bar section, or screen top-center when the bar is vertical.
     BarPopout {
         id: overlay
 
-        positionMode: BarPopout.PositionMode.Centered
+        positionMode: (root.bar && root.bar.isVertical) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
         fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2

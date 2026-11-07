@@ -37,7 +37,7 @@ Region {
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIslandActive && !root.barContent.isVertical) ? root.barContent.islandHitbox : null
+        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIslandActive) ? root.barContent.islandHitbox : null
     }
 
     Region {
