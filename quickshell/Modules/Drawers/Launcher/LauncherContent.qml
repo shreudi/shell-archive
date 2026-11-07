@@ -228,7 +228,7 @@ Item {
             if (root.activeCommand && root.activeCommand.placeholder)
                 return root.activeCommand.placeholder
 
-            return "Search Applications | Type > for commands"
+            return "Search..."
         }
         placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         color: Theming.surfaceOn

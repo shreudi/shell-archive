@@ -9,7 +9,7 @@ import qs.Components.Visual
 import qs.Modules.Drawers.Launcher
 import qs.Modules.Drawers.Launcher.Components
 
-// Apps view: application search results plus ">command" suggestions.
+// Apps view: categorised search for application and commands
 Item {
     id: root
 
@@ -21,6 +21,7 @@ Item {
     property point lastCursorPos: Qt.point(-1, -1)
     property var foundEntries: DesktopEntries.applications.values
     property var filteredCommands: []
+    property var unifiedModel: []
 
     readonly property bool commandMode: filterText.length > 0 && filterText.charAt(0) === '>'
 
@@ -28,40 +29,59 @@ Item {
     signal commandActivated(var cmd)
 
     // --- Selection ---
+    function firstSelectable() {
+        for (let i = 0; i < unifiedModel.length; i++) {
+            if (!unifiedModel[i].header)
+                return i
+        }
+        return -1
+    }
+
+    // Section headers are non-interactive — skip them in keyboard navigation.
+    function stepSelectable(dir) {
+        const count = unifiedModel.length
+        if (count === 0)
+            return
+        let idx = list.currentIndex + dir
+        while (idx >= 0 && idx < count) {
+            if (!unifiedModel[idx].header) {
+                list.currentIndex = idx
+                list.positionViewAtIndex(idx, ListView.Contain)
+                return
+            }
+            idx += dir
+        }
+    }
+
     function selectUp() {
-        if (commandMode)
-            commandList.decrementCurrentIndex()
-        else
-            entriesList.decrementCurrentIndex()
+        stepSelectable(-1)
     }
 
     function selectDown() {
-        if (commandMode)
-            commandList.incrementCurrentIndex()
-        else
-            entriesList.incrementCurrentIndex()
+        stepSelectable(1)
     }
 
     function activateCurrent() {
-        if (commandMode) {
-            if (commandList.currentIndex >= 0 && commandList.currentIndex < filteredCommands.length)
-                commandActivated(filteredCommands[commandList.currentIndex])
-        } else if (entriesList.currentIndex >= 0 && entriesList.currentIndex < foundEntries.length) {
-            const entry = foundEntries[entriesList.currentIndex]
-            if (entry) {
-                // Explicit cwd — same fix as MatusTaskbarService.launchApp
-                Quickshell.execDetached({
-                    command: entry.command,
-                    workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
-                })
-                MatusLogger.log("Launcher", "Launched: " + entry.name)
-                closeRequested()
-            }
+        const item = unifiedModel[list.currentIndex]
+        if (!item || item.header)
+            return
+        if (item.kind === "cmd") {
+            commandActivated(item.cmd)
+            return
+        }
+        const entry = item.entry
+        if (entry) {
+            Quickshell.execDetached({
+                command: entry.command,
+                workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
+            })
+            MatusLogger.log("Launcher", "Launched: " + entry.name)
+            closeRequested()
         }
     }
 
     // --- Search ---
-    function updateFoundEntries() {
+    function filterApps() {
         const query = filterText.toLowerCase().trim()
         if (query.length === 0) {
             foundEntries = DesktopEntries.applications.values
@@ -82,12 +102,10 @@ Item {
             }
             foundEntries = results
         }
-        entriesList.currentIndex = foundEntries.length > 0 ? 0 : -1
-        entriesList.positionViewAtIndex(0, ListView.Beginning)
     }
 
-    function updateCommandSuggestions() {
-        const query = commandMode ? filterText.substring(1).toLowerCase().trim() : ""
+    function filterCommands() {
+        const query = commandMode ? filterText.substring(1).toLowerCase().trim() : filterText.toLowerCase().trim()
         filteredCommands = LauncherCommands.commands.filter(function (c) {
             const nameMatch = c.name.toLowerCase().indexOf(query) !== -1
             const shorthandMatch = (c.shorthands || []).some(function (s) {
@@ -95,32 +113,63 @@ Item {
             })
             return nameMatch || shorthandMatch
         })
-        commandList.currentIndex = filteredCommands.length > 0 ? 0 : -1
-        commandList.positionViewAtIndex(0, ListView.Beginning)
+    }
+
+    // Flat model for the single categorized list: section headers interleaved
+    // with their rows (header = { header, title, icon }; row = app/cmd item).
+    function rebuildModel() {
+        const m = []
+        if (!commandMode && foundEntries.length > 0) {
+            m.push({
+                "header": true,
+                "title": "Applications",
+                "icon": "apps"
+            })
+            for (let i = 0; i < foundEntries.length; i++) {
+                const e = foundEntries[i]
+                m.push({
+                    "header": false,
+                    "kind": "app",
+                    "name": e.name,
+                    "iconSource": Quickshell.iconPath(e.icon, true),
+                    "subtitle": e.genericName || "",
+                    "entry": e
+                })
+            }
+        }
+        if (filteredCommands.length > 0) {
+            m.push({
+                "header": true,
+                "title": "Commands",
+                "icon": "terminal"
+            })
+            for (let i = 0; i < filteredCommands.length; i++) {
+                const c = filteredCommands[i]
+                m.push({
+                    "header": false,
+                    "kind": "cmd",
+                    "name": c.name,
+                    "iconText": c.icon,
+                    "subtitle": c.description || "",
+                    "cmd": c
+                })
+            }
+        }
+        unifiedModel = m
+        list.currentIndex = firstSelectable()
+        if (list.currentIndex >= 0)
+            list.positionViewAtIndex(list.currentIndex, ListView.Beginning)
     }
 
     // View contract entry point — re-filter from the current filterText.
     function refresh() {
-        if (commandMode)
-            updateCommandSuggestions()
-        else
-            updateFoundEntries()
+        filterApps()
+        filterCommands()
+        rebuildModel()
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
-    implicitHeight: {
-        let h = 0
-        if (commandMode) {
-            if (filteredCommands.length > 0)
-                h = commandList.height
-        } else {
-            if (foundEntries.length > 0)
-                h = entriesList.height
-            else if (filterText.length > 0)
-                h = noResultsText.height
-        }
-        return h
-    }
+    implicitHeight: unifiedModel.length === 0 ? noResultsText.height : list.height
 
     // Debounces keystrokes before re-filtering.
     Timer {
@@ -130,19 +179,59 @@ Item {
         onTriggered: root.refresh()
     }
 
-    // Application search results.
+    // Categorized results: Applications section, then Commands section.
     LauncherList {
-        id: entriesList
+        id: list
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root.commandMode ? [] : root.foundEntries
-        delegate: ResultRow {
-            list: entriesList
-            iconSource: modelData ? Quickshell.iconPath(modelData.icon, true) : ""
-            subtitleText: modelData ? (modelData.genericName || "") : ""
+        model: root.unifiedModel
+
+        delegate: Item {
+            id: rowItem
+
+            required property int index
+            required property var modelData
+
+            width: ListView.view.width
+            height: rowItem.modelData.header ? Theming.iconSizeXl : Theming.rowHeightTall
+
+            // Section header — app/command group label, non-interactive.
+            // Anchored (not layout) so it stays flush with the row content.
+            MatusIcon {
+                id: headerIcon
+
+                visible: rowItem.modelData.header
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                text: rowItem.modelData.icon
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                font.pixelSize: Theming.iconSizeLg
+            }
+
+            MatusText {
+                visible: rowItem.modelData.header
+                anchors.left: headerIcon.right
+                anchors.leftMargin: Theming.spacingSm
+                anchors.verticalCenter: parent.verticalCenter
+                text: rowItem.modelData.title
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                size: Theming.fontSizeSmallie
+                weight: MatusText.Weight.DemiBold
+            }
+
+            ResultRow {
+                visible: !rowItem.modelData.header
+                index: rowItem.index
+                modelData: rowItem.modelData
+                list: list
+                iconSource: rowItem.modelData.kind === "app" ? rowItem.modelData.iconSource : ""
+                iconText: rowItem.modelData.kind === "cmd" ? rowItem.modelData.iconText : ""
+                subtitleText: rowItem.modelData.subtitle || ""
+            }
         }
     }
 
@@ -154,28 +243,12 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: Theming.rowHeightTall
-        visible: !root.commandMode && root.foundEntries.length === 0 && root.filterText.length > 0
-        text: "No applications found"
+        visible: root.unifiedModel.length === 0 && root.filterText.length > 0
+        text: root.commandMode ? "No commands found" : "No applications found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeNormal
         weight: MatusText.Weight.DemiBold
         horizontalAlignment: Text.AlignHCenter
-    }
-
-    // ">command" suggestions.
-    LauncherList {
-        id: commandList
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
-        maxVisibleItems: root.maxVisibleItems
-        model: root.commandMode ? root.filteredCommands : []
-        delegate: ResultRow {
-            list: commandList
-            iconText: modelData ? modelData.icon : ""
-            subtitleText: modelData ? (modelData.description || "") : ""
-        }
     }
 
     // Shared result row: app icon or command symbol, name, subtitle, and the
