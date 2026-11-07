@@ -35,7 +35,7 @@ Item {
 
         if (fullscreen) {
             if (barHovered || drawerHovered)
-                return Math.max(barRevealProgress, drawerRevealProgress)
+                return Math.max(barRevealProgress, panelRevealProgress)
 
             return 0
         }
@@ -62,7 +62,7 @@ Item {
             if (!barHovered && !drawerHovered)
                 return 0
 
-            return MatusConfig.appearance.screenCornerRadius * Math.max(barRevealProgress, drawerRevealProgress)
+            return MatusConfig.appearance.screenCornerRadius * Math.max(barRevealProgress, panelRevealProgress)
         }
         return MatusConfig.appearance.screenCornerRadius
     }
@@ -88,7 +88,7 @@ Item {
 
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
-    readonly property real drawerRevealProgress: drawerBg.drawerRevealProgress
+    readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
     // --- Child Objects ---
     Item {

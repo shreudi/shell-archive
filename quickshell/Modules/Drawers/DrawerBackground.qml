@@ -17,43 +17,36 @@ Item {
     readonly property int frameInset: drawers ? drawers.frameInset : 0
     readonly property real roundedCornerRadius: drawers ? drawers.roundedCornerRadius : MatusConfig.dock.roundCornerRadius
     readonly property real drawerRadius: Theming.radiusLg
-    // Float capsule corner radius — raw px like bar.floatRadius; connected mode always uses drawerRadius
     readonly property real floatRadius: MatusConfig.dock.floatRadius
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    readonly property real drawerShapeHeight: Math.max(drawerRadius + roundedCornerRadius, drawerHeight)
-    property real drawerWidth: drawers ? drawers.targetWidth : 0
-    property real drawerHeight: drawers ? drawers.targetHeight : 0
-    property real drawerRevealProgress: drawers ? drawers.targetRevealProgress : 0
-    // Whether the mirror is animated (used for the initial reveal animation)
-    property bool mirrorAnimated: false
-
-    onDrawersChanged: {
-        if (drawers !== null)
-            Qt.callLater(function () {
-                mirrorAnimated = true
-            })
-    }
+    // Motion comes from DrawerMotion (latched at open); shape stays
+    // config-driven (isFloat), no radii are animated. Curtain/rigid
+    // rendering follows the bar shape config, not the latched motion.
+    readonly property bool isSlide: drawers ? drawers.isSlide : false
+    readonly property bool useCurtain: !isFloat
+    readonly property bool useRigidSlide: isFloat
+    readonly property real panelShapeHeight: Math.max(drawerRadius + roundedCornerRadius, panelHeight)
+    property real panelWidth: drawers ? drawers.panelWidth : 0
+    property real panelHeight: drawers ? drawers.panelHeight : 0
+    property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
     anchors.fill: parent
 
     // --- Animations ---
-    Behavior on drawerWidth {
+    // Slide motions skip size width animations
+    Behavior on panelWidth {
+        enabled: !root.isSlide || root.panelRevealProgress >= 1
+
         MatusAnim {
             type: MatusAnim.SlowEffects
         }
     }
 
-    Behavior on drawerHeight {
+    Behavior on panelHeight {
+        enabled: !root.isSlide || root.panelRevealProgress >= 1
+
         MatusAnim {
             type: MatusAnim.DefaultSpatial
-        }
-    }
-
-    Behavior on drawerRevealProgress {
-        enabled: root.mirrorAnimated
-
-        MatusAnim {
-            type: MatusAnim.SlowEffects
         }
     }
 
@@ -61,30 +54,32 @@ Item {
     Item {
         id: drawerVisuals
 
-        readonly property real pillWidth: root.drawerWidth + 2
+        readonly property real pillWidth: root.panelWidth + 2
 
         width: pillWidth + 2 * root.roundedCornerRadius
-        // Float mode keeps full height and slides rigidly; connected mode grows a clip curtain.
-        height: root.isFloat ? root.drawerShapeHeight : (root.drawerShapeHeight + root.roundedCornerRadius) * root.drawerRevealProgress
+        // Curtain keeps the shape static and clips it by reveal progress;
+        // float keeps full height and translates rigidly.
+        height: root.useCurtain ? (root.panelShapeHeight + root.roundedCornerRadius) * root.panelRevealProgress : root.panelShapeHeight
         // Float self-fades (keeps the user fade in bezel mode); connected is faded
         // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
         y: !root.dockAtTop ? (parent.height - height - (root.isFloat ? root.frameInset : root.frameInset - 1)) : (root.isFloat ? root.frameInset : root.frameInset - 1)
         anchors.horizontalCenter: parent.horizontalCenter
 
-        // use clipping to hide (connected curtain only — float hides by translating off-screen)
-        clip: !root.isFloat
+        // use clipping to hide on the curtain (connected fused chrome only —
+        // float capsule hides by translating off-screen)
+        clip: root.useCurtain
 
         transform: Translate {
             x: root.drawers ? root.drawers.orientationOffsetX : 0
-            y: root.isFloat ? ((root.dockAtTop ? -1 : 1) * (1 - root.drawerRevealProgress) * (root.drawerHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
+            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.panelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {
             id: drawerShapes
 
             width: parent.width
-            height: root.drawerShapeHeight
+            height: root.panelShapeHeight
             y: !root.dockAtTop ? (parent.height - height) : 0
 
             // Float mode: plain rounded capsule, detached from the screen edge
@@ -92,8 +87,8 @@ Item {
                 visible: root.isFloat
                 y: !root.dockAtTop ? (parent.height - height) : 0
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: root.drawerWidth
-                height: root.drawerHeight
+                width: root.panelWidth
+                height: root.panelHeight
                 radius: root.floatRadius
                 color: Theming.surface
             }

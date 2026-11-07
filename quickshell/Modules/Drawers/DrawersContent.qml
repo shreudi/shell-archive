@@ -23,6 +23,7 @@ Item {
     readonly property alias dockBufferHitbox: topBufferArea
     readonly property alias dockPreviewHitbox: dockPreview
     readonly property alias dockWidget: dockInstance
+    readonly property alias isSlide: drawerMotion.isSlide
 
     // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
     // DrawersContent fills the window, so these coordinates are window
@@ -48,9 +49,15 @@ Item {
     // Hidden travel below the visible drawer so overshoot animations never clip.
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    // Float mode reveal: rigid slide below/above the screen edge (mirrors bar float revealTranslateY).
-    // Consumes the animated drawerContent.height (not instant targetHeight) so content and the
-    // background capsule — which translates by the identically-animated drawerHeight — stay glued
+    // Motion comes from DrawerMotion (latched at open): Morph for dock
+    // presents, Slide for dock-less slide-outs. Slide rendering follows
+    // the live isFloat config, not the latched motion.
+    // Float slide reveal: whole clipped viewport translates off/on the edge.
+    // The float capsule always uses this; connected chrome uses the
+    // curtain below (mirrors bar float revealTranslateY).
+    // Consumes the animated drawerContent.height (not instant panelHeight)
+    // so content and the background capsule — which translates by the
+    // identically-animated panelHeight — stay glued
     // during launcher open/close height transitions.
     readonly property real floatTranslateY: (dockAtTop ? -1 : 1) * (1 - Math.min(1, revealProgress)) * (drawerContent.height + frameInset + Math.round(10 * Theming.paddingMultiplier))
     // Bottom paint headroom so connected-mode running dots can overhang the
@@ -61,22 +68,31 @@ Item {
     readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
     readonly property real roundedCornerRadius: MatusConfig.dock.roundCornerRadius
 
-    // Instant reveal target — DrawerBackground binds an animated mirror to this
-    // (see its drawerRevealProgress Behavior for the cross-FBO rationale).
+    // Instant reveal target — DrawerBackground binds to the animated
+    // revealProgress below, so content and background share one clock.
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (launcherActive || showDock)
     property real revealProgress: 0
-    readonly property real targetRevealProgress: reveal ? 1 : 0
     property real orientationOffsetX: 0
-    // Launcher views may declare implicitWidth (wallpaper carousel); clamp to
-    // the screen so wide views can't overflow the monitor.
-    readonly property int targetWidth: {
-        if (!launcherActive)
+    // Panel size: dock width/height at rest, launcher view size while open
+    // or sliding out (clamped to the screen for wide views).
+    readonly property int panelWidth: {
+        if (!launcherActive && !drawerMotion.isSlide)
             return dockInstance.desiredWidth
+        if (!launcherActive && drawerMotion.slideWidth > 0) {
+            const maxSlideW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
+            return maxSlideW > 0 ? Math.min(drawerMotion.slideWidth, maxSlideW) : drawerMotion.slideWidth
+        }
         const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth
         const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
         return maxW > 0 ? Math.min(desired, maxW) : desired
     }
-    readonly property int targetHeight: launcherActive ? (launcherLoader.item ? launcherLoader.item.implicitHeight : 400) : Theming.dockHeight
+    readonly property int panelHeight: {
+        if (launcherActive)
+            return launcherLoader.item ? launcherLoader.item.implicitHeight : 400
+        if (drawerMotion.isSlide)
+            return drawerMotion.slideHeight > 0 ? drawerMotion.slideHeight : (launcherLoader.item ? launcherLoader.item.implicitHeight : 400)
+        return Theming.dockHeight
+    }
 
     // --- Local State ---
     readonly property bool dockHovered: bottomEdgeZone.hovered || contentHoverZone.hovered || topBufferZone.hovered || dockPreview.hovered
@@ -87,6 +103,7 @@ Item {
         // would steal keystrokes from the auth input.
         if (MatusPolkitService.isActive)
             return
+        drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher")
     }
 
@@ -99,6 +116,7 @@ Item {
     function toggleCommand(name) {
         if (MatusPolkitService.isActive)
             return
+        drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
     }
 
@@ -172,7 +190,7 @@ Item {
         z: 9999
         y: !root.dockAtTop ? (parent.height - height) : 0
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.targetWidth
+        width: root.panelWidth
         height: root.reveal ? root.frameInset : (root.frameInset + 6)
 
         transform: Translate {
@@ -184,15 +202,26 @@ Item {
         }
     }
 
+    // Open-motion state (Morph or Slide, latched at open).
+    DrawerMotion {
+        id: drawerMotion
+
+        dockEnabled: MatusConfig.dock.enabled
+        launcherActive: root.launcherActive
+        revealProgress: root.revealProgress
+        launcherItem: launcherLoader.item
+    }
+
     // Clipped drawer viewport — hosts dock + launcher. The clip rect is the animated
     // background silhouette: content squeezed/overflowing during height morphs (the
-    // launcher's bottom-anchored stack) is cut at the card edge in both modes. Connected
-    // mode reveals via a height curtain (content slides inside the clip); float mode
-    // slides the whole clipped viewport rigidly off the screen edge (BarPopout contentClip pattern).
+    // launcher's bottom-anchored stack) is cut at the card edge in both modes. The
+    // clipping curtain (height*progress + clip, content sliding inside) reveals
+    // dock and launcher slide sessions; the float dock reveal instead slides the
+    // whole clipped viewport rigidly off the screen edge (BarPopout contentClip pattern).
     Item {
         id: drawerViewport
 
-        width: root.targetWidth
+        width: root.panelWidth
         height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
         y: !root.dockAtTop ? (parent.height - height - (root.frameInset - root.dotOverhangBuffer)) : (root.frameInset - root.dotOverhangBuffer)
         anchors.horizontalCenter: parent.horizontalCenter
@@ -219,7 +248,7 @@ Item {
             x: 0
             y: root.isFloat ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
             width: parent.width
-            height: root.targetHeight
+            height: root.panelHeight
 
             Dock {
                 id: dockInstance
@@ -259,14 +288,21 @@ Item {
                 }
             }
 
+            // Slide motions skip size animations (off-screen snaps + frozen
+            // exit); size animates in Morph sessions and in-launcher switches.
             Behavior on height {
+                enabled: !drawerMotion.isSlide || root.revealProgress >= 1
+
                 MatusAnim {
                     type: MatusAnim.DefaultSpatial
                 }
             }
         }
 
+        // See Behavior on height above.
         Behavior on width {
+            enabled: !drawerMotion.isSlide || root.revealProgress >= 1
+
             MatusAnim {
                 type: MatusAnim.SlowEffects
             }
@@ -281,7 +317,7 @@ Item {
         z: 9999
         y: !root.dockAtTop ? (drawerViewport.y - height) : (drawerViewport.y + drawerViewport.height)
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.targetWidth
+        width: root.panelWidth
         height: Math.round(Theming.dockHeight / 2)
 
         HoverHandler {
@@ -361,7 +397,7 @@ Item {
         enabled: MatusOverlays.shellReady
 
         MatusAnim {
-            type: MatusAnim.SlowEffects
+            type: drawerMotion.isSlide ? MatusAnim.DefaultSpatial : MatusAnim.SlowEffects
         }
     }
 }
