@@ -51,6 +51,19 @@ Item {
     signal closeRequested
 
     // --- Mode Switching ---
+    function cancelAllPending() {
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader]
+        for (let i = 0; i < loaders.length; i++) {
+            const item = loaders[i].item
+            if (!item)
+                continue
+            if (item.cancelPending)
+                item.cancelPending()
+            else if (item.dismiss)
+                item.dismiss()
+        }
+    }
+
     function playViewAnims() {
         fieldAnim.reset()
         fieldAnim.start()
@@ -76,6 +89,7 @@ Item {
             // Force an instant refresh so a reused AppView doesn't height-jump on open.
             appLoader.item.refresh()
         }
+        cancelAllPending()
     }
 
     function switchToCommandMode(cmd, initialText, isOpening) {
@@ -97,6 +111,7 @@ Item {
             // Force an instant refresh so a reused view doesn't height-jump on open.
             targetLoader.item.refresh()
         }
+        cancelAllPending()
         MatusLogger.log("Launcher", "Activated command: " + cmd.name)
     }
 
@@ -112,20 +127,15 @@ Item {
     }
 
     // Called by Launcher.close() — lets the active view pause live effects
-    // while it sits retained-but-hidden until the next open, and drops the
-    // search so warm views never resurrect a stale filter. Mode/loader swap
-    // waits for present() to avoid flashing AppView over the fading view.
+    // while it sits retained-but-hidden until the next open. Search clearing
+    // waits for present() (same frame as isOpen = true) so closing never
+    // re-filters or rebuilds models mid-animation.
     function notifyClosed() {
         const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader]
         for (let i = 0; i < loaders.length; i++) {
             if (loaders[i].item && loaders[i].item.dismiss)
                 loaders[i].item.dismiss()
         }
-        modeSwitching = true
-        searchField.text = ""
-        commandFilterText = ""
-        activeCommand = null
-        modeSwitching = false
     }
 
     // --- Public Entry Points ---

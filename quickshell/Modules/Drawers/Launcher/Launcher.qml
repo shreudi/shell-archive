@@ -48,9 +48,10 @@ Item {
 
     function present(commandName, initialText) {
         isOpen = true
-        launcherContent.reset()
         if (commandName !== "")
             launcherContent.openCommand(commandName, initialText || "", true)
+        else
+            launcherContent.reset()
         Qt.callLater(function () {
             launcherContent.forceSearchFocus()
         })

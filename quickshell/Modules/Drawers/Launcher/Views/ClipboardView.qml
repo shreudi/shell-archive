@@ -168,6 +168,10 @@ Item {
             MatusDaemonService.send("get_clipboard_history")
     }
 
+    function dismiss() {
+        searchDebounceTimer.stop()
+    }
+
     onFilterTextChanged: searchDebounceTimer.restart()
     Component.onCompleted: root.refresh()
 

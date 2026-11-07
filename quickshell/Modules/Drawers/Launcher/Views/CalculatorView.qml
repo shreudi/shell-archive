@@ -44,6 +44,10 @@ Item {
     function refresh() {
     }
 
+    function dismiss() {
+        debounceTimer.stop()
+    }
+
     // --- Evaluation ---
     function firstLine(text) {
         const lines = text.split("\n")

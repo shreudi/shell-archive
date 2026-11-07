@@ -173,6 +173,10 @@ Item {
         rebuildModel()
     }
 
+    function dismiss() {
+        searchDebounceTimer.stop()
+    }
+
     onFilterTextChanged: searchDebounceTimer.restart()
     implicitHeight: (unifiedModel.length === 0 && filterText.length > 0) ? noResultsText.height : list.height
 
@@ -327,7 +331,7 @@ Item {
 
                 // Name and subtitle
                 MatusText {
-                    text: row.modelData ? row.modelData.name : ""
+                    text: row.modelData ? (row.modelData.name || "") : ""
                     color: row.list && row.index === row.list.currentIndex ? Theming.primary : Theming.surfaceOn
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
