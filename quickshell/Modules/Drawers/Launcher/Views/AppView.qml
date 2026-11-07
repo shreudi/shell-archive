@@ -9,8 +9,7 @@ import qs.Components.Visual
 import qs.Modules.Drawers.Launcher
 import qs.Modules.Drawers.Launcher.Components
 
-// Apps view: categorised search for application and commands
-Item {
+// Apps view: one scrolling list of apps followed by commands.
     id: root
 
     // --- Public API ---
@@ -119,12 +118,15 @@ Item {
     // with their rows (header = { header, title, icon }; row = app/cmd item).
     function rebuildModel() {
         const m = []
+        const searching = filterText.trim().length > 0
         if (!commandMode && foundEntries.length > 0) {
-            m.push({
-                "header": true,
-                "title": "Applications",
-                "icon": "apps"
-            })
+            if (searching) {
+                m.push({
+                    "header": true,
+                    "title": "Applications",
+                    "icon": "apps"
+                })
+            }
             for (let i = 0; i < foundEntries.length; i++) {
                 const e = foundEntries[i]
                 m.push({
@@ -138,11 +140,13 @@ Item {
             }
         }
         if (filteredCommands.length > 0) {
-            m.push({
-                "header": true,
-                "title": "Commands",
-                "icon": "terminal"
-            })
+            if (searching) {
+                m.push({
+                    "header": true,
+                    "title": "Commands",
+                    "icon": "terminal"
+                })
+            }
             for (let i = 0; i < filteredCommands.length; i++) {
                 const c = filteredCommands[i]
                 m.push({
@@ -158,7 +162,7 @@ Item {
         unifiedModel = m
         list.currentIndex = firstSelectable()
         if (list.currentIndex >= 0)
-            list.positionViewAtIndex(list.currentIndex, ListView.Beginning)
+            list.positionViewAtIndex(0, ListView.Beginning)
     }
 
     // View contract entry point — re-filter from the current filterText.
