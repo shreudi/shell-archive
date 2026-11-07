@@ -14,6 +14,8 @@ Agent Navigation Card:
 
 The Status Bar renders its interactive widgets, hover hitboxes, and layout sections on the unified shell surface (`matushell:shell`, `WlrLayer.Overlay`). Visual background shapes are drawn inside `ShellBackgrounds.qml` via `BarBackground.qml`.
 
+**Vertical bars (`bar.position: "left"|"right"`).** The same modes mirror across the horizontal axis: `BarContent` exposes `isVertical`/`isLeftBar`/`isRightBar` and the axis twins `barLength`, `contentWidth`, `barLeftX`/`barRightX`, `clearanceDistanceX`, `revealTranslateX`, and `getSectionAnchorY`. `bar.width` becomes % of screen height; `bar.height` is always the thickness. `MatusBarSection` uses `Column` (top/middle/bottom sections), `MatusBarGroup` seam radii rotate (start=top, end=bottom), and `MatusBarPillWidget` transposes its inner layout. Dashboard and Island both anchor screen top-center and are mutually exclusive (`bar.island.enabled` picks the island; otherwise Dashboard opens as `BarPopout.PositionMode.EdgeAnchoredTop`). Connected silhouettes fuse to the left/right frame ring via `connectLeft/Right`; concave swoop fillets are omitted on the side edge until a visual pass restores them.
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ Status Bar Layout Modes & Silhouettes                                       │

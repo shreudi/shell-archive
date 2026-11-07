@@ -76,7 +76,7 @@ HubPageBase {
         iconName: "splitscreen"
         title: "Widget popout mode"
         active: true
-        subtitle: (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")) ? "Floating (Connected Popout Mode is unavailable in isolated/transparent bars)" : (MatusConfig.appearance.popoutMode === "connected" ? "Popouts emerge from the bar edge" : "Popouts float below the bar")
+        subtitle: (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")) ? "Floating (Connected Popout Mode is unavailable in isolated/transparent bars)" : (MatusConfig.appearance.popoutMode === "connected" ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Popouts emerge from the side edge" : "Popouts emerge from the bar edge") : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Popouts float beside the bar" : "Popouts float below the bar"))
 
         rightChildren: [
             MatusConnectedButton {

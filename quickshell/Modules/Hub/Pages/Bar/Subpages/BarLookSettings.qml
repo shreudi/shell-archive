@@ -10,7 +10,8 @@ HubPageBase {
     id: root
 
     // --- Local State ---
-    readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
+    readonly property bool isVertical: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
+    readonly property bool islandSupported: root.isVertical || MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
     readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
 
@@ -31,15 +32,15 @@ HubPageBase {
         iconName: "vertical_align_center"
         title: "Bar position"
         active: true
-        subtitle: MatusConfig.bar.position === "bottom" ? "Placed at the bottom of the screen (dock moves to top)" : "Placed at the top of the screen (dock at bottom)"
+        subtitle: MatusConfig.bar.position === "bottom" ? "Placed at the bottom of the screen (dock moves to top)" : MatusConfig.bar.position === "left" ? "Placed at the left of the screen" : MatusConfig.bar.position === "right" ? "Placed at the right of the screen" : "Placed at the top of the screen (dock at bottom)"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Top", "Bottom"]
-                currentIndex: MatusConfig.bar.position === "bottom" ? 1 : 0
+                model: ["Top", "Bottom", "Left", "Right"]
+                currentIndex: MatusConfig.bar.position === "bottom" ? 1 : MatusConfig.bar.position === "left" ? 2 : MatusConfig.bar.position === "right" ? 3 : 0
                 onSelected: function (index) {
-                    const pos = index === 1 ? "bottom" : "top"
+                    const pos = ["top", "bottom", "left", "right"][index]
                     MatusConfig.bar.position = pos
                     MatusLogger.log("Set", "Bar position: " + pos)
                 }
