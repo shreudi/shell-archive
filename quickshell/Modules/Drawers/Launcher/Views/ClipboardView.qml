@@ -67,6 +67,7 @@ Item {
         MatusDaemonService.send("wipe_clipboard")
         root.entries = []
         root.filteredEntries = []
+        clipList.currentIndex = -1
         if (launcherContent)
             launcherContent.decodedImages = {}
         else

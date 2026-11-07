@@ -10,6 +10,7 @@ import qs.Modules.Drawers.Launcher
 import qs.Modules.Drawers.Launcher.Components
 
 // Apps view: one scrolling list of apps followed by commands.
+Item {
     id: root
 
     // --- Public API ---
@@ -173,7 +174,7 @@ import qs.Modules.Drawers.Launcher.Components
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
-    implicitHeight: unifiedModel.length === 0 ? noResultsText.height : list.height
+    implicitHeight: (unifiedModel.length === 0 && filterText.length > 0) ? noResultsText.height : list.height
 
     // Debounces keystrokes before re-filtering.
     Timer {
@@ -211,7 +212,7 @@ import qs.Modules.Drawers.Launcher.Components
                 anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
-                text: rowItem.modelData.icon
+                text: rowItem.modelData.icon || ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 font.pixelSize: Theming.iconSizeLg
             }
@@ -221,7 +222,7 @@ import qs.Modules.Drawers.Launcher.Components
                 anchors.left: headerIcon.right
                 anchors.leftMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
-                text: rowItem.modelData.title
+                text: rowItem.modelData.title || ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 size: Theming.fontSizeSmallie
                 weight: MatusText.Weight.DemiBold
@@ -248,7 +249,7 @@ import qs.Modules.Drawers.Launcher.Components
         anchors.top: parent.top
         height: Theming.rowHeightTall
         visible: root.unifiedModel.length === 0 && root.filterText.length > 0
-        text: root.commandMode ? "No commands found" : "No applications found"
+        text: root.commandMode ? "No commands found" : "No results found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeNormal
         weight: MatusText.Weight.DemiBold
