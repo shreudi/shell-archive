@@ -84,6 +84,7 @@ Item {
     readonly property bool isRightBar: bar ? bar.isRightBar : false
     readonly property bool barHovered: bar && bar.reveal
     readonly property real barRevealProgress: bar ? bar.revealProgress : 1
+    readonly property real islandRevealProgress: (bar && isVertical && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : barRevealProgress
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -218,11 +219,12 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.isBottom ? parent.height - height : 0
                 width: active ? islandW : 0
-                height: active ? ((root.isBottom ? root.bottomThickness : root.topThickness) + 2) * root.barRevealProgress : 0
+                height: active ? ((root.isBottom ? root.bottomThickness : root.topThickness) + 2) * root.islandRevealProgress : 0
                 color: "white"
 
                 transform: Translate {
-                    x: root.bar ? root.bar.orientationOffsetX : 0
+                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
                 }
             }
 

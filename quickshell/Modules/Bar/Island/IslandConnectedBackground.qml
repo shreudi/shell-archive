@@ -23,14 +23,14 @@ Item {
     readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
     readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
-    readonly property real revealProgress: bar ? bar.revealProgress : 1
+    readonly property real revealProgress: (bar && bar.isVertical && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : (bar ? bar.revealProgress : 1)
 
     anchors.fill: parent
     visible: root.active
 
     transform: Translate {
-        x: root.bar ? root.bar.orientationOffsetX : 0
-        y: root.bar && root.bar.isVertical ? 0 : 0
+        x: root.bar && root.bar.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+        y: root.bar && root.bar.isVertical ? root.bar.orientationOffsetY : 0
     }
 
     // Melt-hide clipping container: stays anchored at y=0 or bottom while reveal progress shrinks
