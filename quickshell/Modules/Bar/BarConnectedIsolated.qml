@@ -13,23 +13,91 @@ Item {
     property var bar: null
     property real frameThickness: 0
 
-    // --- Geometry Mappings (temporary; Phase 3 split of BarBackground) ---
-    readonly property bool isBottom: bar && bar.isBottom
-    readonly property bool isVertical: bar && bar.isVertical
-    readonly property bool isLeftBar: bar && bar.isLeftBar
-    readonly property bool isRightBar: bar && bar.isRightBar
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real barContentHeight: bar ? bar.contentHeight : 0
-    readonly property real barOffsetX: bar ? bar.orientationOffsetX : 0
-    readonly property real barOffsetY: bar ? bar.orientationOffsetY : 0
-    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
+    // --- Along-Across Geometry ---
+    // Each island clip melts out across the bezel while its along length is
+    // fixed; cards are pinned inside. Mirrors BarGeometry.Orientation.Vertical.
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
+    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.orientation === 1 : false
+    readonly property bool isStartEdge: bar && bar.geometry ? bar.geometry.edge === 0 : true
+    readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
+    readonly property real windowAcross: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
+    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.islandSideMargin) : 0
+    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
+    readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftIslandHeight : bar.leftIslandWidth) : 0
+    readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleIslandHeight : bar.middleIslandWidth) : 0
+    readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightIslandHeight : bar.rightIslandWidth) : 0
+    readonly property real clipAcrossSize: bar && bar.geometry ? ((bar.geometry.thickness + root.cornerSize + 2) * root.barRevealProgress) : 0
+    readonly property real leftClipAlongSize: bar && bar.geometry ? (root.isVertical ? (root.leftAlongSize + root.cornerSize) : root.windowAlong) : 0
+    readonly property real middleClipAlongSize: bar && bar.geometry ? (root.isVertical ? (root.middleAlongSize + 2 * root.cornerSize) : root.windowAlong) : 0
+    readonly property real rightClipAlongSize: bar && bar.geometry ? (root.isVertical ? (root.rightAlongSize + root.cornerSize) : root.windowAlong) : 0
+    readonly property var leftClipRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.isVertical ? root.sideMargin : 0,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.clipAcrossSize),
+        alongSize: root.leftClipAlongSize,
+        acrossSize: root.clipAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var middleClipRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.isVertical ? ((root.windowAlong - root.middleClipAlongSize) / 2) : 0,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.clipAcrossSize),
+        alongSize: root.middleClipAlongSize,
+        acrossSize: root.clipAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var rightClipRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.isVertical ? (root.windowAlong - root.rightClipAlongSize - root.sideMargin) : 0,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.clipAcrossSize),
+        alongSize: root.rightClipAlongSize,
+        acrossSize: root.clipAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var leftCardRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.isVertical ? 0 : root.sideMargin,
+        acrossPos: root.isStartEdge ? 0 : (root.clipAcrossSize - (root.isVertical ? (bar.geometry.thickness + root.cornerSize) : bar.geometry.thickness)),
+        alongSize: root.leftAlongSize + root.cornerSize,
+        acrossSize: root.isVertical ? (bar.geometry.thickness + root.cornerSize) : bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var middleCardRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.isVertical ? 0 : ((root.middleClipAlongSize - (root.middleAlongSize + 2 * root.cornerSize)) / 2),
+        acrossPos: root.isStartEdge ? 0 : (root.clipAcrossSize - (root.isVertical ? (bar.geometry.thickness + 2 * root.cornerSize) : bar.geometry.thickness)),
+        alongSize: root.middleAlongSize + 2 * root.cornerSize,
+        acrossSize: root.isVertical ? (bar.geometry.thickness + 2 * root.cornerSize) : bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var rightCardRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.isVertical ? 0 : (root.rightClipAlongSize - (root.rightAlongSize + root.cornerSize) - root.sideMargin),
+        acrossPos: root.isStartEdge ? 0 : (root.clipAcrossSize - (root.isVertical ? (bar.geometry.thickness + root.cornerSize) : bar.geometry.thickness)),
+        alongSize: root.rightAlongSize + root.cornerSize,
+        acrossSize: root.isVertical ? (bar.geometry.thickness + root.cornerSize) : bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property real bodyAcrossPos: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+    readonly property var leftBodyRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: 0,
+        acrossPos: root.bodyAcrossPos,
+        alongSize: root.leftAlongSize,
+        acrossSize: bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var middleBodyRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.cornerSize,
+        acrossPos: root.bodyAcrossPos,
+        alongSize: root.middleAlongSize,
+        acrossSize: bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var rightBodyRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.cornerSize,
+        acrossPos: root.bodyAcrossPos,
+        alongSize: root.rightAlongSize,
+        acrossSize: bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property real alongOffset: bar ? (root.isVertical ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.alongOffset,
+        acrossPos: 0,
+        alongSize: 0,
+        acrossSize: 0
+    }) : Qt.rect(0, 0, 0, 0)
 
     anchors.fill: parent
 
     transform: Translate {
-        x: isVertical ? 0 : barOffsetX
-        y: isVertical ? barOffsetY : 0
+        x: root.offsetDelta.x
+        y: root.offsetDelta.y
     }
 
     // Top island (left section)
@@ -37,67 +105,67 @@ Item {
         id: leftIslandClip
 
         visible: bar ? bar.hasLeftSection : false
-        x: isVertical ? (isLeftBar ? 0 : (parent.width - width)) : 0
-        y: isVertical ? (barInset + (bar ? bar.islandSideMargin : 0)) : (!isBottom ? 0 : (parent.height - height))
-        width: isVertical ? ((barContentHeight + cornerSize + 2) * barRevealProgress) : parent.width
-        height: isVertical ? ((bar ? bar.leftIslandHeight : 0) + cornerSize) : ((barContentHeight + cornerSize + 2) * barRevealProgress)
+        x: root.leftClipRect.x
+        y: root.leftClipRect.y
+        width: root.leftClipRect.width
+        height: root.leftClipRect.height
         clip: true
 
         MatusConcavedRect {
-            x: isVertical ? (isLeftBar ? 0 : (parent.width - width)) : (barInset + (bar ? bar.islandSideMargin : 0))
-            y: isVertical ? 0 : (!isBottom ? 0 : (parent.height - height))
-            width: isVertical ? (barContentHeight + cornerSize) : ((bar ? bar.leftIslandWidth : 0) + cornerSize)
-            height: isVertical ? parent.height : barContentHeight
+            x: root.leftCardRect.x
+            y: root.leftCardRect.y
+            width: root.leftCardRect.width
+            height: root.leftCardRect.height
             color: Theming.connectedSurface
-            connectTop: isVertical ? false : !isBottom
-            connectBottom: isVertical ? false : isBottom
-            connectLeft: isVertical ? isLeftBar : true
-            connectRight: isVertical ? isRightBar : true
-            bodyX: isVertical ? (isLeftBar ? 0 : cornerSize) : 0
-            bodyY: 0
-            bodyWidth: width - cornerSize
-            bodyHeight: isVertical ? (height - cornerSize) : height
-            topLeftRadius: isVertical ? (isRightBar ? cornerSize : 0) : 0
-            topRightRadius: isVertical ? 0 : (isBottom ? cornerSize : 0)
-            bottomLeftRadius: isVertical ? (isRightBar ? cornerSize : 0) : 0
-            bottomRightRadius: isVertical ? (isLeftBar ? cornerSize : 0) : (!isBottom ? cornerSize : 0)
-            fillets: cornerSize <= 0 ? [] : (isVertical ? [
+            connectTop: !root.isVertical && root.isStartEdge
+            connectBottom: !root.isVertical && !root.isStartEdge
+            connectLeft: root.isVertical ? root.isStartEdge : true
+            connectRight: root.isVertical ? !root.isStartEdge : true
+            bodyX: root.leftBodyRect.x
+            bodyY: root.leftBodyRect.y
+            bodyWidth: root.leftBodyRect.width
+            bodyHeight: root.leftBodyRect.height
+            topLeftRadius: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+            topRightRadius: !root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+            bottomLeftRadius: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+            bottomRightRadius: root.isStartEdge ? root.cornerSize : 0
+            fillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
                     {
-                        "x": isLeftBar ? (frameThickness - 1) : (width - frameThickness - cornerSize + 1),
-                        "y": height - cornerSize,
-                        "size": cornerSize,
-                        "corner": isLeftBar ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
+                        "y": height - root.cornerSize,
+                        "size": root.cornerSize,
+                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
                     },
                     {
-                        "x": isLeftBar ? (width - cornerSize) : 0,
+                        "x": root.isStartEdge ? (width - root.cornerSize) : 0,
                         "y": 0,
-                        "size": cornerSize,
-                        "corner": isLeftBar ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                        "size": root.cornerSize,
+                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
                     }
-                ] : (!isBottom ? [
+                ] : (root.isStartEdge ? [
                         {
-                            "x": width - cornerSize,
-                            "y": frameThickness - 1,
-                            "size": cornerSize,
+                            "x": width - root.cornerSize,
+                            "y": root.frameThickness - 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.TopLeft
                         },
                         {
                             "x": 0,
                             "y": height,
-                            "size": cornerSize,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.TopLeft
                         }
                     ] : [
                         {
-                            "x": width - cornerSize,
-                            "y": height - frameThickness - cornerSize + 1,
-                            "size": cornerSize,
+                            "x": width - root.cornerSize,
+                            "y": height - root.frameThickness - root.cornerSize + 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.BottomLeft
                         },
                         {
                             "x": 0,
-                            "y": -cornerSize,
-                            "size": cornerSize,
+                            "y": -root.cornerSize,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.BottomLeft
                         }
                     ]))
@@ -109,67 +177,67 @@ Item {
         id: middleIslandClip
 
         visible: bar ? bar.hasMiddleSection : false
-        x: isVertical ? (isLeftBar ? 0 : (parent.width - width)) : 0
-        y: isVertical ? ((parent.height - height) / 2) : (!isBottom ? 0 : (parent.height - height))
-        width: isVertical ? ((barContentHeight + cornerSize + 2) * barRevealProgress) : parent.width
-        height: isVertical ? ((bar ? bar.middleIslandHeight : 0) + 2 * cornerSize) : ((barContentHeight + cornerSize + 2) * barRevealProgress)
+        x: root.middleClipRect.x
+        y: root.middleClipRect.y
+        width: root.middleClipRect.width
+        height: root.middleClipRect.height
         clip: true
 
         MatusConcavedRect {
-            x: isVertical ? (isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
-            y: isVertical ? 0 : (!isBottom ? 0 : (parent.height - height))
-            width: isVertical ? (barContentHeight + 2 * cornerSize) : ((bar ? bar.middleIslandWidth : 0) + 2 * cornerSize)
-            height: isVertical ? parent.height : barContentHeight
+            x: root.middleCardRect.x
+            y: root.middleCardRect.y
+            width: root.middleCardRect.width
+            height: root.middleCardRect.height
             color: Theming.connectedSurface
-            connectTop: isVertical ? false : !isBottom
-            connectBottom: isVertical ? false : isBottom
-            connectLeft: isVertical ? isLeftBar : true
-            connectRight: isVertical ? isRightBar : true
-            bodyX: isVertical ? (isLeftBar ? 0 : cornerSize) : cornerSize
-            bodyY: isVertical ? cornerSize : 0
-            bodyWidth: width - 2 * cornerSize
-            bodyHeight: isVertical ? (height - 2 * cornerSize) : height
-            topLeftRadius: isVertical ? (isRightBar ? cornerSize : 0) : (isBottom ? cornerSize : 0)
-            topRightRadius: isVertical ? (isLeftBar ? cornerSize : 0) : (isBottom ? cornerSize : 0)
-            bottomLeftRadius: isVertical ? (isRightBar ? cornerSize : 0) : (!isBottom ? cornerSize : 0)
-            bottomRightRadius: isVertical ? (isLeftBar ? cornerSize : 0) : (!isBottom ? cornerSize : 0)
-            fillets: cornerSize <= 0 ? [] : (isVertical ? [
+            connectTop: !root.isVertical && root.isStartEdge
+            connectBottom: !root.isVertical && !root.isStartEdge
+            connectLeft: root.isVertical ? root.isStartEdge : true
+            connectRight: root.isVertical ? !root.isStartEdge : true
+            bodyX: root.middleBodyRect.x
+            bodyY: root.middleBodyRect.y
+            bodyWidth: root.middleBodyRect.width
+            bodyHeight: root.middleBodyRect.height
+            topLeftRadius: !root.isStartEdge ? root.cornerSize : 0
+            topRightRadius: root.isVertical ? (root.isStartEdge ? root.cornerSize : 0) : (!root.isStartEdge ? root.cornerSize : 0)
+            bottomLeftRadius: root.isVertical ? (!root.isStartEdge ? root.cornerSize : 0) : (root.isStartEdge ? root.cornerSize : 0)
+            bottomRightRadius: root.isStartEdge ? root.cornerSize : 0
+            fillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
                     {
-                        "x": isLeftBar ? (frameThickness - 1) : (width - frameThickness - cornerSize + 1),
+                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
                         "y": 0,
-                        "size": cornerSize,
-                        "corner": isLeftBar ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                        "size": root.cornerSize,
+                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
                     },
                     {
-                        "x": isLeftBar ? (frameThickness - 1) : (width - frameThickness - cornerSize + 1),
-                        "y": height - cornerSize,
-                        "size": cornerSize,
-                        "corner": isLeftBar ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
+                        "y": height - root.cornerSize,
+                        "size": root.cornerSize,
+                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
                     }
-                ] : (!isBottom ? [
+                ] : (root.isStartEdge ? [
                         {
                             "x": 0,
-                            "y": frameThickness - 1,
-                            "size": cornerSize,
+                            "y": root.frameThickness - 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.TopRight
                         },
                         {
-                            "x": width - cornerSize,
-                            "y": frameThickness - 1,
-                            "size": cornerSize,
+                            "x": width - root.cornerSize,
+                            "y": root.frameThickness - 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.TopLeft
                         }
                     ] : [
                         {
                             "x": 0,
-                            "y": height - frameThickness - cornerSize + 1,
-                            "size": cornerSize,
+                            "y": height - root.frameThickness - root.cornerSize + 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.BottomRight
                         },
                         {
-                            "x": width - cornerSize,
-                            "y": height - frameThickness - cornerSize + 1,
-                            "size": cornerSize,
+                            "x": width - root.cornerSize,
+                            "y": height - root.frameThickness - root.cornerSize + 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.BottomLeft
                         }
                     ]))
@@ -181,67 +249,67 @@ Item {
         id: rightIslandClip
 
         visible: bar ? bar.hasRightSection : false
-        x: isVertical ? (isLeftBar ? 0 : (parent.width - width)) : 0
-        y: isVertical ? (parent.height - height - (barInset + (bar ? bar.islandSideMargin : 0))) : (!isBottom ? 0 : (parent.height - height))
-        width: isVertical ? ((barContentHeight + cornerSize + 2) * barRevealProgress) : parent.width
-        height: isVertical ? ((bar ? bar.rightIslandHeight : 0) + cornerSize) : ((barContentHeight + cornerSize + 2) * barRevealProgress)
+        x: root.rightClipRect.x
+        y: root.rightClipRect.y
+        width: root.rightClipRect.width
+        height: root.rightClipRect.height
         clip: true
 
         MatusConcavedRect {
-            x: isVertical ? (isLeftBar ? 0 : (parent.width - width)) : (parent.width - width - (barInset + (bar ? bar.islandSideMargin : 0)))
-            y: isVertical ? 0 : (!isBottom ? 0 : (parent.height - height))
-            width: isVertical ? (barContentHeight + cornerSize) : ((bar ? bar.rightIslandWidth : 0) + cornerSize)
-            height: isVertical ? parent.height : barContentHeight
+            x: root.rightCardRect.x
+            y: root.rightCardRect.y
+            width: root.rightCardRect.width
+            height: root.rightCardRect.height
             color: Theming.connectedSurface
-            connectTop: isVertical ? false : !isBottom
-            connectBottom: isVertical ? false : isBottom
-            connectLeft: isVertical ? isLeftBar : true
-            connectRight: isVertical ? isRightBar : true
-            bodyX: isVertical ? (isLeftBar ? 0 : cornerSize) : cornerSize
-            bodyY: isVertical ? cornerSize : 0
-            bodyWidth: width - cornerSize
-            bodyHeight: isVertical ? (height - cornerSize) : height
-            topLeftRadius: isVertical ? (isRightBar ? cornerSize : 0) : (isBottom ? cornerSize : 0)
-            topRightRadius: isVertical ? (isLeftBar ? cornerSize : 0) : 0
-            bottomLeftRadius: isVertical ? (isRightBar ? cornerSize : 0) : (!isBottom ? cornerSize : 0)
+            connectTop: !root.isVertical && root.isStartEdge
+            connectBottom: !root.isVertical && !root.isStartEdge
+            connectLeft: root.isVertical ? root.isStartEdge : true
+            connectRight: root.isVertical ? !root.isStartEdge : true
+            bodyX: root.rightBodyRect.x
+            bodyY: root.rightBodyRect.y
+            bodyWidth: root.rightBodyRect.width
+            bodyHeight: root.rightBodyRect.height
+            topLeftRadius: !root.isStartEdge ? root.cornerSize : 0
+            topRightRadius: root.isVertical && root.isStartEdge ? root.cornerSize : 0
+            bottomLeftRadius: root.isVertical ? (!root.isStartEdge ? root.cornerSize : 0) : (root.isStartEdge ? root.cornerSize : 0)
             bottomRightRadius: 0
-            fillets: cornerSize <= 0 ? [] : (isVertical ? [
+            fillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
                     {
-                        "x": isLeftBar ? (frameThickness - 1) : (width - frameThickness - cornerSize + 1),
+                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
                         "y": 0,
-                        "size": cornerSize,
-                        "corner": isLeftBar ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                        "size": root.cornerSize,
+                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
                     },
                     {
-                        "x": isLeftBar ? (width - cornerSize) : 0,
-                        "y": height - cornerSize,
-                        "size": cornerSize,
-                        "corner": isLeftBar ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                        "x": root.isStartEdge ? (width - root.cornerSize) : 0,
+                        "y": height - root.cornerSize,
+                        "size": root.cornerSize,
+                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
                     }
-                ] : (!isBottom ? [
+                ] : (root.isStartEdge ? [
                         {
                             "x": 0,
-                            "y": frameThickness - 1,
-                            "size": cornerSize,
+                            "y": root.frameThickness - 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.TopRight
                         },
                         {
-                            "x": width - cornerSize,
+                            "x": width - root.cornerSize,
                             "y": height,
-                            "size": cornerSize,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.TopRight
                         }
                     ] : [
                         {
                             "x": 0,
-                            "y": height - frameThickness - cornerSize + 1,
-                            "size": cornerSize,
+                            "y": height - root.frameThickness - root.cornerSize + 1,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.BottomRight
                         },
                         {
-                            "x": width - cornerSize,
-                            "y": -cornerSize,
-                            "size": cornerSize,
+                            "x": width - root.cornerSize,
+                            "y": -root.cornerSize,
+                            "size": root.cornerSize,
                             "corner": MatusConcavedRect.CornerEnum.BottomRight
                         }
                     ]))
