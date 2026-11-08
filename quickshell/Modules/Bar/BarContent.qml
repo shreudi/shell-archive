@@ -711,17 +711,38 @@ Item {
 
     // Island input mask: root-level twin of the loader below, so the mask
     // rect equals the island rect by construction in every orientation.
+    // Projected in along/across space: vertical islands anchor top-center,
+    // horizontal ones center on the bar row (same top-center family).
     Item {
         id: dynamicIslandHitbox
 
+        readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
+        readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
+        readonly property real islandAlongPos: geometry.orientation === 1 ? (root.isIslandNotch ? 0 : root.topPad) : ((geometry.windowWidth - islandWidth) / 2)
+        readonly property real islandAcrossPos: geometry.orientation === 1 ? ((geometry.windowWidth - islandWidth) / 2) : (geometry.edge === 0 ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (geometry.windowHeight - islandHeight - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
+        readonly property var islandRect: geometry.project({
+            alongPos: islandAlongPos,
+            acrossPos: islandAcrossPos,
+            alongSize: geometry.orientation === 1 ? islandHeight : islandWidth,
+            acrossSize: geometry.orientation === 1 ? islandWidth : islandHeight
+        })
+        readonly property real alongOffset: geometry.orientation === 1 ? (root.orientationOffsetY + root.islandRevealTranslateY) : root.orientationOffsetX
+        readonly property real acrossOffset: geometry.orientation === 1 ? 0 : root.islandRevealTranslateY
+        readonly property var offsetDelta: geometry.project({
+            alongPos: alongOffset,
+            acrossPos: acrossOffset,
+            alongSize: 0,
+            acrossSize: 0
+        })
+
         visible: root.isIslandActive
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root.isVertical ? (root.isIslandNotch ? 0 : root.topPad) : (!root.isBottom ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
-        width: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
-        height: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
+        x: islandRect.x
+        y: islandRect.y
+        width: islandRect.width
+        height: islandRect.height
         transform: Translate {
-            x: root.isVertical ? 0 : root.orientationOffsetX
-            y: (root.isVertical ? root.orientationOffsetY : 0) + root.islandRevealTranslateY
+            x: offsetDelta.x
+            y: offsetDelta.y
         }
     }
 
@@ -732,16 +753,16 @@ Item {
         id: dynamicIslandLoader
 
         active: root.isIslandActive
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root.isVertical ? (root.isIslandNotch ? 0 : root.topPad) : (!root.isBottom ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
+        x: dynamicIslandHitbox.islandRect.x
+        y: dynamicIslandHitbox.islandRect.y
         z: 10
 
         sourceComponent: DynamicIsland {
             bar: root
 
             transform: Translate {
-                x: root.isVertical ? 0 : root.orientationOffsetX
-                y: (root.isVertical ? root.orientationOffsetY : 0) + root.islandRevealTranslateY
+                x: dynamicIslandHitbox.offsetDelta.x
+                y: dynamicIslandHitbox.offsetDelta.y
             }
         }
     }
