@@ -11,27 +11,38 @@ Item {
     // --- Public API ---
     property var bar: null
 
-    // --- Geometry Mappings (temporary; Phase 3 split of BarBackground) ---
-    readonly property bool isBottom: bar && bar.isBottom
-    readonly property bool isVertical: bar && bar.isVertical
-    readonly property bool isLeftBar: bar && bar.isLeftBar
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real barContentHeight: bar ? bar.contentHeight : 0
-    readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
-    readonly property real barTranslateX: bar ? bar.revealTranslateX : 0
-    readonly property real barOffsetX: bar ? bar.orientationOffsetX : 0
-    readonly property real barOffsetY: bar ? bar.orientationOffsetY : 0
+    // --- Along-Across Geometry ---
+    // Hugging spans inset-to-inset along the bar and sits one frame inset
+    // across it. Mirrors BarGeometry.Orientation.Vertical.
+    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.orientation === 1 : false
+    readonly property real windowAcross: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
+    readonly property real acrossPos: bar && bar.geometry ? (bar.geometry.edge === 0 ? bar.geometry.frameInset : (root.windowAcross - bar.geometry.thickness - bar.geometry.frameInset)) : 0
+    readonly property var hugRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: bar.geometry.frameInset,
+        acrossPos: root.acrossPos,
+        alongSize: bar.geometry.length,
+        acrossSize: bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property real alongOffset: bar ? (root.isVertical ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
+    readonly property real acrossOffset: bar ? (root.isVertical ? (bar.revealTranslateX + bar.orientationOffsetX) : bar.revealTranslateY) : 0
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.alongOffset,
+        acrossPos: root.acrossOffset,
+        alongSize: 0,
+        acrossSize: 0
+    }) : Qt.rect(0, 0, 0, 0)
 
-    x: isVertical ? (isLeftBar ? barInset : (parent.width - width - barInset)) : barInset
-    y: isVertical ? barInset : (!isBottom ? barInset : (parent.height - height - barInset))
-    width: isVertical ? barContentHeight : (parent.width - 2 * barInset)
-    height: isVertical ? (parent.height - 2 * barInset) : barContentHeight
+    x: root.hugRect.x
+    y: root.hugRect.y
+    width: root.hugRect.width
+    height: root.hugRect.height
 
     transform: Translate {
-        x: isVertical ? (barTranslateX + barOffsetX) : barOffsetX
-        y: isVertical ? barOffsetY : barTranslateY
+        x: root.offsetDelta.x
+        y: root.offsetDelta.y
     }
 
+    // Fused frame strip; caller owns the single connected fade.
     Rectangle {
         anchors.fill: parent
         color: Theming.connectedSurface
