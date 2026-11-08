@@ -31,7 +31,6 @@ Item {
     readonly property bool isExpanded: expanded || authActive || powerActive || notifPopupActive
     // Keyboard focus intent: engages only when clicked, opened via shortcut, or during Polkit auth
     property bool keyboardEngaged: false
-    readonly property bool isHomeView: expandedState ? expandedState.isHomeView : true
     readonly property bool isHovered: islandHoverHandler.hovered || (isExpanded && contentHoverHandler.hovered)
     readonly property int expandedMode: {
         if (authActive)
@@ -83,7 +82,6 @@ Item {
         MatusOverlays.activeOverlay = root
         registerPopup()
         openTimer.stop()
-        closeTimer.stop()
         expandedState.warmDashboard()
         expanded = true
     }
@@ -100,7 +98,6 @@ Item {
             MatusOverlays.activeOverlay = null
         unregisterPopup()
         openTimer.stop()
-        closeTimer.stop()
         expanded = false
         keyboardEngaged = false
         powerActive = false
@@ -119,7 +116,6 @@ Item {
         MatusOverlays.activeOverlay = root
         registerPopup()
         openTimer.stop()
-        closeTimer.stop()
         keyboardEngaged = true
         root.morphDuration = MatusMotion.durationFastSpatial
         root.morphCurve = MatusMotion.curveStandard
@@ -178,7 +174,6 @@ Item {
         if (authActive || powerActive || notifPopupActive)
             return
         if (isHovered) {
-            closeTimer.stop()
             if (!expanded) {
                 // Vertical: hovering the island body opens straight to the
                 // dashboard; the top edge alone only reveals the rest state.
@@ -189,8 +184,6 @@ Item {
             }
         } else {
             openTimer.stop()
-            if (expanded && root.isHomeView)
-                closeTimer.restart()
         }
     }
 
@@ -207,7 +200,6 @@ Item {
             registerPopup()
             keyboardEngaged = true
             openTimer.stop()
-            closeTimer.stop()
             root.morphDuration = MatusMotion.durationFastSpatial
             root.morphCurve = MatusMotion.curveStandard
             Qt.callLater(() => {
@@ -232,7 +224,6 @@ Item {
                 MatusOverlays.activeOverlay = null
             unregisterPopup()
             openTimer.stop()
-            closeTimer.stop()
             root.morphDuration = MatusMotion.durationFastSpatial
             root.morphCurve = MatusMotion.curveStandard
         } else if (!authActive && !powerActive && !expanded) {
@@ -279,22 +270,12 @@ Item {
         }
     }
 
-    // Hover delay timers
+    // Hover delay timer
     Timer {
         id: openTimer
 
         interval: 150
         onTriggered: root.open()
-    }
-
-    Timer {
-        id: closeTimer
-
-        interval: 250
-        onTriggered: {
-            if (!root.isHovered && root.isHomeView && !root.authActive && !root.powerActive && !root.notifPopupActive)
-                root.close()
-        }
     }
 
     // External Dashboard / PowerMenu trigger listener

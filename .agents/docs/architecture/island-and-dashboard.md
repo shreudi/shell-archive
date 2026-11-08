@@ -37,7 +37,7 @@ The vertical Island hides on its own setting, independent of the side bar.
 ## 4. Hover contract
 
 - **Top edge → rest.** A full-width strip along the top edge (`islandEdgeHoverArea`, height `frameInset + topPad + 6` while hidden) reveals the Island at rest. Full width on purpose: hovering anywhere along the top, not just above the Island.
-- **Body → expanded, immediately (vertical).** Hovering the Island body itself calls `open()` with no 150ms timer delay, so the dashboard face arrives at once; horizontal keeps the timer. `closeTimer` (250ms) still applies on leave.
+- **Body → expanded, immediately (vertical).** Hovering the Island body itself calls `open()` with no 150ms timer delay, so the dashboard face arrives at once; horizontal keeps the timer. Dashboard latched (no hover-out close); it holds until Esc or click-outside (`islandOutsideClickCatcher`), same as BarPopout.
 - **Grow, never shrink, on reveal.** The strip extends down to the island bottom (`compactHeight + 6`) once revealed. Growing keeps a stationary cursor hovered; shrinking would drop the bottom edge past a stationary cursor and flap hide/reveal — the mirror of the dock's bottom-anchored shrink (see [gotchas](../constraints/gotchas.md) §10 adjacency).
 - **Dashboard without an island.** A second top-edge strip (`dashboardTopHoverArea`, `frameInset + 6`) opens the dashboard popout open-only on enter while no overlay is active; it closes via outside click like any popout. `ShellMask` carries both regions (active only at `activePopups === 0`).
 
@@ -50,5 +50,5 @@ Standalone OSD sits **top or bottom only** (`OsdPanelWindow`, never sideways). W
 ## 6. What to verify when changing this
 
 - `bar.position ∈ {top, bottom, left, right}` × `island ∈ {on, off}` × `island.autoHide ∈ {off, always, smart}`: bar and island hide/reveal independently; top-center stays centered in both.
-- Hover at top edge (rest), then into the Island body (immediate expand), then leave both (hide). Dashboard top hover without an island; no flap while the cursor sits on the strip.
+- Hover at top edge (rest), then into the Island body (immediate expand), then leave both (stays open); Esc or click-outside returns to rest. Dashboard top hover without an island; no flap while the cursor sits on the strip.
 - Connected vertical (notch + backgrounds): hide must melt background and cutout together with the content.
