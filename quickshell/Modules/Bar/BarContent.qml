@@ -363,15 +363,26 @@ Item {
     }
 
     // Buffer zone — prevents bar from collapsing if cursor drifts off bar buttons.
+    // Projected in along/across space, adjacent to contentArea on the far side.
     Item {
         id: bottomHoverArea
 
+        readonly property real contentAcrossPos: geometry.orientation === 1 ? contentArea.x : contentArea.y
+        readonly property real contentAcrossSize: geometry.orientation === 1 ? contentArea.width : contentArea.height
+        readonly property real bufferAcrossPos: geometry.edge === 0 ? contentAcrossPos + contentAcrossSize : contentAcrossPos - Theming.barHeight
+        readonly property var bufferRect: geometry.project({
+            alongPos: 0,
+            acrossPos: bufferAcrossPos,
+            alongSize: geometry.orientation === 1 ? geometry.windowHeight : geometry.windowWidth,
+            acrossSize: Theming.barHeight
+        })
+
         visible: root.hoverZoneActive && root.reveal
         z: 9999
-        x: root.isVertical ? (root.isRightBar ? (contentArea.x - width) : (contentArea.x + contentArea.width)) : 0
-        y: root.isVertical ? 0 : (!root.isBottom ? (contentArea.y + contentArea.height) : (contentArea.y - height))
-        width: root.isVertical ? Theming.barHeight : parent.width // extra zone same size as bar
-        height: root.isVertical ? parent.height : Theming.barHeight
+        x: bufferRect.x
+        y: bufferRect.y
+        width: bufferRect.width
+        height: bufferRect.height
 
         HoverHandler {
             id: bottomHoverZone
