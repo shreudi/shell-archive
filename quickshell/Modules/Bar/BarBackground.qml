@@ -55,26 +55,12 @@ Item {
 
     // === Bar Backgrounds ===
     // Float free mode: centered floating capsule.
-    Item {
+    BarFloatPill {
         id: floatBarBg
 
         visible: root.hasBar && root.isFloatFree
         opacity: Theming.floatSurfaceOpacity
-        x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : ((parent.width - width) / 2)
-        y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
-        width: root.isVertical ? root.barContentWidth : root.barWidth
-        height: root.isVertical ? root.barLength : root.barContentHeight
-
-        transform: Translate {
-            x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
-            y: root.isVertical ? root.barOffsetY : root.barTranslateY
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: MatusConfig.bar.floatRadius
-            color: root.barColor
-        }
+        bar: root.bar
     }
 
     // Isolated float mode: independent floating islands for left, middle, right sections.
