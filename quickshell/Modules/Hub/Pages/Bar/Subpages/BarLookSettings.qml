@@ -353,10 +353,21 @@ HubPageBase {
         id: dynamicIslandNavRow
 
         first: false
-        last: true
+        last: false
         iconName: "settings"
         title: "Dynamic Island Settings"
         subtitle: "Configure dynamic island widget addons, media, workspaces, power, and lockscreen integration"
         onClicked: root.hubState.openSubPage(13)
+    }
+
+    HubNavRow {
+        id: dashboardNavRow
+
+        first: false
+        last: true
+        iconName: "dashboard"
+        title: "Dashboard Settings"
+        subtitle: "Configure Dashboard navigation rail and vertical Dashboard style"
+        onClicked: root.hubState.openSubPage(17)
     }
 }

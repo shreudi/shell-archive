@@ -55,6 +55,8 @@ Item {
         id: overlay
 
         positionMode: (root.bar && root.bar.isVertical) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
+        // Vertical Dashboard is top-anchored, not bar-anchored: own Float/Connected
+        connectedMode: (root.bar && root.bar.isVertical) ? (MatusConfig.bar.dashboard.mode === "connected") : (MatusConfig.appearance.popoutMode === "connected")
         fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2
@@ -66,12 +68,13 @@ Item {
             root.closeFinished()
         }
 
-        // Nav rail + active view
+        // Nav rail + active view (island host forces showNav:false)
         DashboardContent {
             id: content
 
             isOpen: overlay.isOpen
             bar: root.bar
+            showNav: MatusConfig.bar.dashboard.showNav
             anchors.fill: parent
             onFocusRequested: {
                 if (overlay.isOpen)

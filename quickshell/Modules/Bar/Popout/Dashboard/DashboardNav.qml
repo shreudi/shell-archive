@@ -24,8 +24,7 @@ Rectangle {
                 return i
         return -1
     }
-    // -1 (home / non-nav view) intentionally shows no active pill: home is the
-    // landing view, not a nav destination
+    // Covers all DashboardContent views
     readonly property bool isNavActive: root.activePos >= 0
     property int hoveredIndex: -1
     readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : (root.isNavActive ? root.activePos : 0)
@@ -41,18 +40,12 @@ Rectangle {
     readonly property int itemSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property int pillPadding: Math.round(5 * Theming.paddingMultiplier)
 
-    // Destination metadata: icon, fun Material shape, and the DashboardContent
-    // view index it opens (nav order is independent of view order)
+    // All DashboardContent views in view order (0-7); island hides the rail entirely.
     readonly property var navItems: [
         {
             icon: "home",
             shape: MaterialShape.Shape.Cookie4Sided,
             view: 0
-        },
-        {
-            icon: "timer",
-            shape: MaterialShape.Shape.Arch,
-            view: 3
         },
         {
             icon: "cloud",
@@ -65,9 +58,29 @@ Rectangle {
             view: 2
         },
         {
+            icon: "timer",
+            shape: MaterialShape.Shape.Arch,
+            view: 3
+        },
+        {
             icon: "edit_note",
             shape: MaterialShape.Shape.Gem,
             view: 4
+        },
+        {
+            icon: "notifications",
+            shape: MaterialShape.Shape.Cookie9Sided,
+            view: 5
+        },
+        {
+            icon: "battery_charging_full",
+            shape: MaterialShape.Shape.Clover4Leaf,
+            view: 6
+        },
+        {
+            icon: "tune",
+            shape: MaterialShape.Shape.Sunny,
+            view: 7
         }
     ]
 

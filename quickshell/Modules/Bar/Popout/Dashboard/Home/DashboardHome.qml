@@ -6,9 +6,6 @@ import qs.Core
 
 // Dashboard home view: asymmetric card grid (clock + profile on top,
 // visualiser + weather below) on the left and a full-height calendar column.
-// Island hosts additionally get the vertical Control Center + quick actions
-// column between them; the non-island popout hides it. Publishes its own
-// footprint — DashboardContent sizes the popout around the active view.
 RowLayout {
     id: root
 
@@ -33,7 +30,7 @@ RowLayout {
     signal notificationsClicked
     signal notesClicked
 
-    implicitWidth: (root.island ? 3 : 2) * Theming.spacingMd + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2 + (root.island ? quickActionsWidth : 0)
+    implicitWidth: 3 * Theming.spacingMd + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2 + quickActionsWidth
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
     spacing: Theming.spacingMd
@@ -143,9 +140,8 @@ RowLayout {
         }
     }
 
-    // ── Column 2: Vertical Control Center & MaterialShape quick actions (island only) ──
+    // ── Column 2: Vertical Control Center & MaterialShape quick actions ──
     ColumnLayout {
-        visible: root.island
         Layout.preferredWidth: root.quickActionsWidth
         Layout.fillHeight: true
         spacing: Theming.spacingSm

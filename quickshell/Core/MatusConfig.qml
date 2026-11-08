@@ -341,6 +341,11 @@ Item {
                     }
                 }
 
+                property JsonObject dashboard: JsonObject {
+                    property bool showNav: true
+                    property string mode: "connected"
+                }
+
                 // Gate connected frame thickness to (2-10) range with logging if out of range
                 onConnectedFrameThicknessChanged: {
                     const clamped = Math.max(2, Math.min(10, connectedFrameThickness))

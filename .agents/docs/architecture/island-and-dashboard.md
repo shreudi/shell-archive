@@ -25,6 +25,8 @@ Rest (`IslandRestState`) cycles glances via `MatusOsdModel` (workspaces flash, O
 
 The Dashboard content (`DashboardContent`) is shared; only the host/anchor changes. Focus engages on click or auth, never on hover alone — dragging across the top-center must not steal keyboard focus from the focused app.
 
+Dashboard settings (`Bar/DashboardSettings`, `bar.dashboard`): `showNav` (default true) controls the 8-view rail in the popout; the island always forces `showNav:false`. `mode` (`float`/`connected`, default `connected`) drives the vertical Dashboard popout independently of the global `appearance.popoutMode` (horizontal follows the global mode). `DashboardHome` always shows the Control Center + quick-actions column in both hosts.
+
 ## 3. Separate auto-hide (vertical only)
 
 The vertical Island hides on its own setting, independent of the side bar.
