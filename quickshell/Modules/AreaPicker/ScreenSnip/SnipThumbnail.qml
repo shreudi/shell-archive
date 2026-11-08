@@ -39,6 +39,9 @@ PanelWindow {
     // Exact far edge (bar row vs lowered island), mirroring BarContent.islandFarEdge.
     readonly property int barClearance: isBarBottom ? Math.round(Math.max(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0), root.islandPillActive ? (MatusConfig.bar.island.edgeMargin + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2) : 0)) : 0
     readonly property int sideBarClearance: isVerticalBar ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0) + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)) : 0
+    // Window width must include the side-bar gap when the preview is anchored
+    // on the same side as the bar, otherwise the card overflows the window.
+    readonly property int sideBarClearancePadding: (isVerticalBar && ((!root.flipRight && root.isLeftBar) || (root.flipRight && !root.isLeftBar))) ? root.sideBarClearance : 0
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
     readonly property int bottomMargin: root.edgeMargin + root.barClearance
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
@@ -79,7 +82,7 @@ PanelWindow {
     margins.right: 0
     margins.bottom: root.bottomMargin
 
-    implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer
+    implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer + root.sideBarClearancePadding
     implicitHeight: card.implicitHeight
 
     mask: Region {
