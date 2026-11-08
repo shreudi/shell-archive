@@ -259,7 +259,7 @@ Item {
                 MatusConcavedRect {
                     x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
                     y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
-                    width: root.isVertical ? root.barContentHeight : ((root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
+                    width: root.isVertical ? (root.barContentHeight + connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
                     height: root.isVertical ? parent.height : root.barContentHeight
                     color: Theming.connectedSurface
                     connectTop: root.isVertical ? false : !root.isBottom
@@ -269,7 +269,7 @@ Item {
                     bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : 0
                     bodyY: root.isVertical ? 0 : 0
                     bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
-                    bodyHeight: root.isVertical ? height : height
+                    bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
                     topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
                     topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                     bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
@@ -318,7 +318,7 @@ Item {
                 MatusConcavedRect {
                     x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
                     y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
-                    width: root.isVertical ? root.barContentHeight : ((root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize)
+                    width: root.isVertical ? (root.barContentHeight + 2 * connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize)
                     height: root.isVertical ? parent.height : root.barContentHeight
                     color: Theming.connectedSurface
                     connectTop: root.isVertical ? false : !root.isBottom
@@ -326,8 +326,8 @@ Item {
                     connectLeft: root.isVertical ? root.isLeftBar : true
                     connectRight: root.isVertical ? root.isRightBar : true
                     bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
-                    bodyY: 0
-                    bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - 2 * connectedIsolatedBarBg.cornerSize)
+                    bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
+                    bodyWidth: root.isVertical ? (width - 2 * connectedIsolatedBarBg.cornerSize) : (width - 2 * connectedIsolatedBarBg.cornerSize)
                     bodyHeight: root.isVertical ? (height - 2 * connectedIsolatedBarBg.cornerSize) : height
                     topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                     topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
@@ -377,7 +377,7 @@ Item {
                 MatusConcavedRect {
                     x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - width - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)))
                     y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
-                    width: root.isVertical ? root.barContentHeight : ((root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
+                    width: root.isVertical ? (root.barContentHeight + connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
                     height: root.isVertical ? parent.height : root.barContentHeight
                     color: Theming.connectedSurface
                     connectTop: root.isVertical ? false : !root.isBottom
@@ -385,9 +385,9 @@ Item {
                     connectLeft: root.isVertical ? root.isLeftBar : true
                     connectRight: root.isVertical ? root.isRightBar : true
                     bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
-                    bodyY: 0
+                    bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
                     bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
-                    bodyHeight: root.isVertical ? height : height
+                    bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
                     topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                     topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
                     bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)

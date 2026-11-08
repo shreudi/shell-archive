@@ -185,7 +185,7 @@ Item {
                 x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
                 y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (root.isBottom ? parent.height - height : 0)
                 width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                height: root.isVertical ? (active ? (root.bar ? root.bar.leftIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
                 color: "white"
 
                 transform: Translate {
@@ -201,7 +201,7 @@ Item {
                 x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
                 y: root.isVertical ? ((parent.height - height) / 2) : (root.isBottom ? parent.height - height : 0)
                 width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                height: root.isVertical ? (active ? (root.bar ? root.bar.middleIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
                 color: "white"
 
                 transform: Translate {
@@ -232,7 +232,7 @@ Item {
                 x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - root.barInset - (root.bar ? root.bar.islandSideMargin : 0) - (root.bar ? root.bar.rightIslandWidth : 0))
                 y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (root.isBottom ? parent.height - height : 0)
                 width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                height: root.isVertical ? (active ? (root.bar ? root.bar.rightIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
                 color: "white"
 
                 transform: Translate {
