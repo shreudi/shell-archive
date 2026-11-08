@@ -333,8 +333,8 @@ HubPageBase {
 
         first: true
         last: false
-        title: "Pill height"
-        subtitle: "Inner height of widget pills"
+        title: root.isVerticalBar ? "Pill width" : "Pill height"
+        subtitle: root.isVerticalBar ? "Inner width of widget pills" : "Inner height of widget pills"
         iconName: "height"
         value: MatusConfig.bar.pillHeight
         from: 20

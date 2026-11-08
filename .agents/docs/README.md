@@ -23,6 +23,7 @@ This directory contains the authoritative developer documentation, architecture 
 | :--- | :--- | :--- |
 | **[unified-shell.md](architecture/unified-shell.md)** | Single-surface Wayland architecture (`matushell:shell`) | `ShellWindow`, `ShellMask`, `ShellBackgrounds`, `ShellOverlays`, `MatusOverlays`, z-stack, popout render contract |
 | **[bar-panels.md](architecture/bar-panels.md)** | Top status bar layout, widget engine, grouping chrome, auto-hide | `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, auto-hide modes & hover zones |
+| **[island-and-dashboard.md](architecture/island-and-dashboard.md)** | Dynamic Island dashboard, expanded state, and peripheral widgets | `IslandExpandedState`, `island-and-dashboard` dashboard grid, island auto-hide |
 | **[bar-popouts.md](architecture/bar-popouts.md)** | Bar popout panel system, two-part render contract, lifecycle | `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`, popout modes (connected/float) |
 | **[drawers.md](architecture/drawers.md)** | Bottom dock and app launcher drawer container | `DrawersContent`, `DrawerBackground`, `Dock`, `DockPreview`, `Launcher`, `LauncherCommands`, `MatusTaskbarService` |
 | **[settings-hub.md](architecture/settings-hub.md)** | Dedicated xdg toplevel Settings Hub window | `MatusFloatingWindow`, `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, settings rows |

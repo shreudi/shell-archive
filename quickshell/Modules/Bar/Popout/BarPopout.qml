@@ -408,7 +408,7 @@ Item {
 
         visible: false
         width: root.popupWidth + root.connectionPadding + 2 * root.shadowMargin
-        height: (root.isVertical ? root.popupHeight : (root.isBottom ? root.contentHeight : root.popupHeight)) + 2 * root.shadowMargin
+        height: (root.isBottom ? root.contentHeight : root.popupHeight) + 2 * root.shadowMargin
 
         Item {
             id: contentHost

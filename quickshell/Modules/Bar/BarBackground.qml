@@ -268,8 +268,8 @@ Item {
                 connectLeft: root.isVertical ? root.isLeftBar : true
                 connectRight: root.isVertical ? root.isRightBar : true
                 bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : 0
-                bodyY: root.isVertical ? 0 : 0
-                bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
+                bodyY: 0
+                bodyWidth: width - connectedIsolatedBarBg.cornerSize
                 bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
                 topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
                 topRightRadius: root.isVertical ? 0 : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
@@ -341,7 +341,7 @@ Item {
                 connectRight: root.isVertical ? root.isRightBar : true
                 bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
                 bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
-                bodyWidth: root.isVertical ? (width - 2 * connectedIsolatedBarBg.cornerSize) : (width - 2 * connectedIsolatedBarBg.cornerSize)
+                bodyWidth: width - 2 * connectedIsolatedBarBg.cornerSize
                 bodyHeight: root.isVertical ? (height - 2 * connectedIsolatedBarBg.cornerSize) : height
                 topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                 topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
@@ -413,7 +413,7 @@ Item {
                 connectRight: root.isVertical ? root.isRightBar : true
                 bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
                 bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
-                bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
+                bodyWidth: width - connectedIsolatedBarBg.cornerSize
                 bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
                 topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                 topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0

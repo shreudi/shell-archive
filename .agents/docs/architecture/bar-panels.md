@@ -83,6 +83,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
   - **Float Isolated:** Replaces the middle floating island with the Dynamic Island capsule.
   - **Connected Isolated (M3-Hug):** Replaces the middle connected island with the Dynamic Island (automatically locked to notch style to match the flush-to-bezel connected silhouette).
   - **Transparent Mode:** Replaces the middle widget group with the Dynamic Island. Enabling both Island and Adaptive Shadow on a Transparent bar reproduces the legacy dynamic island look.
+  - **Vertical bars (any mode):** `BarContent.isIslandSupported` is `isVertical || isIsolated`, so a left/right bar supports the island in float, connected, and transparent modes alike — not just the isolated styles.
 
 When active (`isIslandActive`):
 - `BarContent` hides the middle section on horizontal bars only (`visible: !root.isIslandActive`), and `hasMiddleSection` evaluates to `false` (horizontal-only). On vertical bars the middle column stays visible — `BarContent.hasMiddleSection` is `(!isIslandActive || isVertical) && ...`, so an active island never hides the vertical middle column.

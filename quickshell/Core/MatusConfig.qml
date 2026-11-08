@@ -362,6 +362,13 @@ Item {
                         roundCornerSize = clamped
                     }
                 }
+
+                onPositionChanged: {
+                    if (position !== "top" && position !== "bottom" && position !== "left" && position !== "right") {
+                        MatusLogger.error("Cfg", "bar.position '" + position + "' invalid, reset to top")
+                        position = "top"
+                    }
+                }
             }
 
             property JsonObject dock: JsonObject {
