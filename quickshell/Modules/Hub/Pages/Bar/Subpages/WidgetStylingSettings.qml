@@ -10,6 +10,7 @@ HubPageBase {
     id: root
 
     // --- Local State ---
+    readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
     // Spacing steppers apply when any section uses the matching style (respects unify)
     readonly property bool usePillSpacing: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle === "pills" : [MatusConfig.bar.leftGroupStyle, MatusConfig.bar.middleGroupStyle, MatusConfig.bar.rightGroupStyle].includes("pills")
     readonly property bool useNoneSpacing: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle === "none" : [MatusConfig.bar.leftGroupStyle, MatusConfig.bar.middleGroupStyle, MatusConfig.bar.rightGroupStyle].includes("none")
@@ -140,7 +141,7 @@ HubPageBase {
         last: false
         interactive: false
         iconName: "align_horizontal_left"
-        title: "Left section widget grouping"
+        title: root.isVerticalBar ? "Top section widget grouping" : "Left section widget grouping"
         active: true
         subtitle: root.groupStyleSubtitle(MatusConfig.bar.leftGroupStyle)
 
@@ -186,7 +187,7 @@ HubPageBase {
         last: false
         interactive: false
         iconName: "align_horizontal_right"
-        title: "Right section widget grouping"
+        title: root.isVerticalBar ? "Bottom section widget grouping" : "Right section widget grouping"
         active: true
         subtitle: root.groupStyleSubtitle(MatusConfig.bar.rightGroupStyle)
 
@@ -249,9 +250,9 @@ HubPageBase {
         last: false
         interactive: false
         iconName: "align_horizontal_left"
-        title: "Left section group color"
+        title: root.isVerticalBar ? "Top section group color" : "Left section group color"
         active: true
-        subtitle: "Color role behind left section widget group pills"
+        subtitle: root.isVerticalBar ? "Color role behind top section widget group pills" : "Color role behind left section widget group pills"
 
         rightChildren: [
             MatusSplitButton {
@@ -301,9 +302,9 @@ HubPageBase {
         last: true
         interactive: false
         iconName: "align_horizontal_right"
-        title: "Right section group color"
+        title: root.isVerticalBar ? "Bottom section group color" : "Right section group color"
         active: true
-        subtitle: "Color role behind right section widget group pills"
+        subtitle: root.isVerticalBar ? "Color role behind bottom section widget group pills" : "Color role behind right section widget group pills"
 
         rightChildren: [
             MatusSplitButton {

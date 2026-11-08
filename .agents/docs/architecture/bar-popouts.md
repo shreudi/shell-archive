@@ -14,7 +14,7 @@ Agent Navigation Card:
 
 The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray, Active Window).
 
-**Vertical bars.** Popouts slide out sideways from the left/right edge: `computeTargetXVertical()` pins `bgX` to `barRightX`/`barLeftX` and `computeTargetYVertical()` anchors along the bar via `getSectionAnchorY`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` with the unchanged vertical curtain, whether or not the bar is vertical.
+**Vertical bars.** Popouts slide out sideways from the left/right edge: `computeTargetXVertical()` pins `bgX` to `barRightX`/`barLeftX` and `computeTargetYVertical()` anchors along the bar via `getSectionAnchorY`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain.
 
 To maintain seamless compositor blur under Wayland while allowing interactive content to layer above other shell elements, rendering is split into two synchronized parts inside the single `matushell:shell` surface:
 

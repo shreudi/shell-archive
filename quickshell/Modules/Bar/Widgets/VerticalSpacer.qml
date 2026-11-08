@@ -10,6 +10,8 @@ Item {
     property string groupStyle: MatusConfig.bar.groupStyle
 
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
+
+    // --- Public API ---
     property bool vertical: false
 
     implicitWidth: root.vertical ? Theming.barPillHeight : 1 + padH * 2

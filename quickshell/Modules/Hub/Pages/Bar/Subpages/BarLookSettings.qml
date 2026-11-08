@@ -337,7 +337,7 @@ HubPageBase {
         last: false
         iconName: "pill"
         title: "Enable Dynamic Island"
-        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? "Replaces middle section with Dynamic Island" : "Disabled (middle section is shown)"
+        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Top-center Dynamic Island (replaces Dashboard)" : "Replaces the bar middle section with Dynamic Island") : "Disabled (middle section is shown)"
         active: root.islandSupported && MatusConfig.bar.island.enabled
         checked: MatusConfig.bar.island.enabled
         interactive: root.islandSupported
