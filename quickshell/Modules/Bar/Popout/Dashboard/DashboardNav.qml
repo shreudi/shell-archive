@@ -6,7 +6,7 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Vertical navigation rail for the dashboard: pill-shaped container with
+// Vertical navigation rail on the right of the dashboard view: pill-shaped container with
 // dual-speed trailing active/hover morph indicators, wheel scrolling, and M3 fun-shaped icon backdrops.
 // Emits navigate(index); the parent view owns the active-index state.
 Rectangle {
@@ -40,7 +40,7 @@ Rectangle {
     readonly property int itemSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property int pillPadding: Math.round(5 * Theming.paddingMultiplier)
 
-    // All DashboardContent views in view order (0-7); island hides the rail entirely.
+    // Subset for look test (0-4); island hides the rail entirely.
     readonly property var navItems: [
         {
             icon: "home",
@@ -66,21 +66,6 @@ Rectangle {
             icon: "edit_note",
             shape: MaterialShape.Shape.Gem,
             view: 4
-        },
-        {
-            icon: "notifications",
-            shape: MaterialShape.Shape.Cookie9Sided,
-            view: 5
-        },
-        {
-            icon: "battery_charging_full",
-            shape: MaterialShape.Shape.Clover4Leaf,
-            view: 6
-        },
-        {
-            icon: "tune",
-            shape: MaterialShape.Shape.Sunny,
-            view: 7
         }
     ]
 

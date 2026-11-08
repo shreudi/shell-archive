@@ -9,37 +9,28 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Local State ---
     readonly property bool isVertical: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
 
     title: "Dashboard"
     isSubPage: true
 
-    // Navigation
     HubSectionHeader {
         first: true
-        text: "Navigation"
+        text: "Appearance"
     }
 
     MatusToggleRow {
         first: true
         last: true
         iconName: "segment"
-        title: "Show navigation rail"
-        subtitle: MatusConfig.bar.dashboard.showNav ? "Dashboard popout shows the 8-view rail" : "Hidden; reach views from the Home cards"
+        title: "Show navigation tab"
+        subtitle: MatusConfig.bar.dashboard.showNav ? "Dashboard popout shows the vertical rail on the right" : "Hidden; reach views from the Home cards"
         checked: MatusConfig.bar.dashboard.showNav
         active: MatusConfig.bar.dashboard.showNav
         onToggled: {
             MatusConfig.bar.dashboard.showNav = !MatusConfig.bar.dashboard.showNav
             MatusLogger.log("Set", "Dashboard showNav: " + MatusConfig.bar.dashboard.showNav)
         }
-    }
-
-    // Appearance (vertical Dashboard popup only; horizontal follows global popout mode)
-    HubSectionHeader {
-        visible: root.isVertical
-        first: false
-        text: "Appearance"
     }
 
     MatusConnectedRow {

@@ -68,7 +68,7 @@ Item {
             root.closeFinished()
         }
 
-        // Nav rail + active view (island host forces showNav:false)
+        // Active view + rail on the right (island host forces showNav:false)
         DashboardContent {
             id: content
 

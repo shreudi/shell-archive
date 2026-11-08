@@ -2,7 +2,7 @@
 Agent Navigation Card:
 - Domain: Dynamic Island and Dashboard anchoring, auto-hide, and hover contracts (vertical and horizontal)
 - Primary Code Locations: quickshell/Modules/Bar/Island/, quickshell/Modules/Bar/Popout/Dashboard/, quickshell/Modules/Bar/BarContent.qml, quickshell/Modules/UnifiedShell/ShellMask.qml, quickshell/Modules/UnifiedShell/ShellBackgrounds.qml
-- Key Symbols: DynamicIsland, BarContent.islandReveal/islandRevealProgress/islandEffectiveAutoHide, MatusConfig.bar.island.autoHide, BarPopout.PositionMode.EdgeAnchoredTop, dashboardTopHoverArea
+- Key Symbols: DynamicIsland, BarContent.islandReveal/islandRevealProgress/islandEffectiveAutoHide, MatusConfig.bar.island.autoHide, BarPopout.PositionMode.EdgeAnchoredTop, dashboardTopHoverArea, DashboardContent.backStack/goBack, MatusConfig.bar.dashboard.showNav/mode
 - Related Docs: [bar-panels.md](bar-panels.md), [bar-popouts.md](bar-popouts.md), [unified-shell.md](unified-shell.md), [system-services.md](system-services.md) §3, [../constraints/gotchas.md](../constraints/gotchas.md), [../plans/vertical-bar.md](../plans/vertical-bar.md)
 - Relevant Skills: code-structure, frontend-design
 -->
@@ -25,7 +25,7 @@ Rest (`IslandRestState`) cycles glances via `MatusOsdModel` (workspaces flash, O
 
 The Dashboard content (`DashboardContent`) is shared; only the host/anchor changes. Focus engages on click or auth, never on hover alone — dragging across the top-center must not steal keyboard focus from the focused app.
 
-Dashboard settings (`Bar/DashboardSettings`, `bar.dashboard`): `showNav` (default true) controls the 8-view rail in the popout; the island always forces `showNav:false`. `mode` (`float`/`connected`, default `connected`) drives the vertical Dashboard popout independently of the global `appearance.popoutMode` (horizontal follows the global mode). `DashboardHome` always shows the Control Center + quick-actions column in both hosts.
+Dashboard settings (`Bar/DashboardSettings`, `bar.dashboard`): `showNav` (default true) controls the vertical rail on the right of the active view in the popout; the island always forces `showNav:false`. The rail shows a 5-view subset in view order (Home, Weather, Music, Clock, Notes) for now — Notifications/Battery/Control Center (`5/6/7`) are hidden in the nav and show no active pill when open; they stay reachable via Home cards/quick actions and shortcuts. `mode` (`float`/`connected`, default `connected`) drives the vertical Dashboard popout independently of the global `appearance.popoutMode` (horizontal follows the global mode); `BarPopout.isConnected` ignores the bar `isIsolated` gate when `EdgeAnchoredTop` so the top-anchored Dashboard can fuse to the top frame even on `Float/Isolated` bars. `DashboardHome` always shows the Control Center + quick-actions column in both hosts. The rail column carries a back button on top (`dashboardHome`-style `Primary` container, `arrow_back` icon) that pops `DashboardContent.backStack` (top is the active view; `canGoBack` = stack depth > 1). `closeSession()` resets the stack to `[0]`. At Home the button is dimmed (`opacity 0.4`) and no-ops; it hides together with the rail.
 
 ## 3. Separate auto-hide (vertical only)
 
@@ -39,7 +39,7 @@ The vertical Island hides on its own setting, independent of the side bar.
 ## 4. Hover contract
 
 - **Top edge → rest.** A full-width strip along the top edge (`islandEdgeHoverArea`, height `frameInset + topPad + 6` while hidden) reveals the Island at rest. Full width on purpose: hovering anywhere along the top, not just above the Island.
-- **Body → expanded, immediately (vertical).** Hovering the Island body itself calls `open()` with no 150ms timer delay, so the dashboard face arrives at once; horizontal keeps the timer. Dashboard latched (no hover-out close); it holds until Esc or click-outside (`islandOutsideClickCatcher`), same as BarPopout.
+- **Body → expanded, immediately (vertical).** Hovering the Island body itself calls `open()` with no 150ms timer delay, so the dashboard face arrives at once; horizontal keeps the timer. Any Dashboard view latches — there is no hover-out `closeTimer` (removed with the old `isHomeView` gate); hover-out only cancels a pending `openTimer`. Close paths are Esc (`focusCatcher` `Keys.onEscapePressed`), click-outside (`BarContent.islandOutsideClickCatcher`, swallow-click like `BarPopout`), toggling the same view, or the `HyprlandFocusGrab` clearing. The mask stays held (`activePopups=1`) until one fires, so app clicks behind the shell are consumed.
 - **Grow, never shrink, on reveal.** The strip extends down to the island bottom (`compactHeight + 6`) once revealed. Growing keeps a stationary cursor hovered; shrinking would drop the bottom edge past a stationary cursor and flap hide/reveal — the mirror of the dock's bottom-anchored shrink (see [gotchas](../constraints/gotchas.md) §10 adjacency).
 - **Dashboard without an island.** A second top-edge strip (`dashboardTopHoverArea`, `frameInset + 6`) opens the dashboard popout open-only on enter while no overlay is active; it closes via outside click like any popout. `ShellMask` carries both regions (active only at `activePopups === 0`).
 
@@ -53,4 +53,5 @@ Standalone OSD sits **top or bottom only** (`OsdPanelWindow`, never sideways). W
 
 - `bar.position ∈ {top, bottom, left, right}` × `island ∈ {on, off}` × `island.autoHide ∈ {off, always, smart}`: bar and island hide/reveal independently; top-center stays centered in both.
 - Hover at top edge (rest), then into the Island body (immediate expand), then leave both (stays open); Esc or click-outside returns to rest. Dashboard top hover without an island; no flap while the cursor sits on the strip.
+- Rail + back: nav to a view, Back pops to the previous view, Back again returns Home; open Notifications/Battery/Control Center — rail shows no active pill — then Back returns. Vertical Dashboard style toggles Float/Connected on a `Float/Isolated` bar (EdgeAnchoredTop fuses to the top frame).
 - Connected vertical (notch + backgrounds): hide must melt background and cutout together with the content.
