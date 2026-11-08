@@ -139,6 +139,7 @@ Item {
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
+    readonly property real topEdgeHoverWidth: 3 * Theming.spacingMd + Math.round(300 * Theming.paddingMultiplier) + Math.round(160 * Theming.paddingMultiplier) + (7 * Math.round(35 * Theming.paddingMultiplier) + 6 * Theming.spacingSm) + Theming.panelPadding * 2 + Math.round(58 * Theming.paddingMultiplier) + Theming.panelPadding * 2
     property real revealProgress: 0
     property real islandRevealProgress: 0
     // Vertical: top-centered island/dashboard never pull the side bar in;
@@ -414,10 +415,11 @@ Item {
 
         visible: root.islandHoverZoneActive && root.isVertical && root.isIslandActive
         z: 9999
-        x: 0
+        width: Math.min(parent.width, root.topEdgeHoverWidth)
+        x: (parent.width - width) / 2
         y: 0
-        // Full top edge so the island reveals on any top hover, not just over it.
-        width: parent.width
+        // Centered DashHome-width strip so the island reveals from the same
+        // top area as the dashboard, not from any top hover.
         height: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + (root.islandReveal ? (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight) + 6 : 6)
 
         HoverHandler {
@@ -433,9 +435,9 @@ Item {
 
         visible: root.isVertical && !root.isIslandActive && !root.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
         z: 9999
-        x: 0
+        width: Math.min(parent.width, root.topEdgeHoverWidth)
+        x: (parent.width - width) / 2
         y: 0
-        width: parent.width
         height: (root.mergedWithFrame ? 0 : root.frameInset) + 6
 
         HoverHandler {
