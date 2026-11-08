@@ -619,14 +619,24 @@ Item {
         }
 
         // Slide layer — reveal axis tracks hide direction; the HoverHandler lives here so hover
-        // follows the content mid-slide (bar-panels.md §7.3)
+        // follows the content mid-slide (bar-panels.md §7.3). Offset by the
+        // reveal distance across the bar and the flip slide along it.
         Item {
             id: contentLayout
 
-            x: root.isVertical ? (root.revealTranslateX + root.orientationOffsetX) : root.orientationOffsetX
-            width: parent.width
-            height: parent.height
-            y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
+            readonly property real slideAlongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
+            readonly property real slideAcrossOffset: geometry.orientation === 1 ? (root.revealTranslateX + root.orientationOffsetX) : root.revealTranslateY
+            readonly property var slideRect: geometry.project({
+                alongPos: slideAlongOffset,
+                acrossPos: slideAcrossOffset,
+                alongSize: contentArea.alongSize,
+                acrossSize: Theming.barHeight
+            })
+
+            x: slideRect.x
+            y: slideRect.y
+            width: slideRect.width
+            height: slideRect.height
 
             HoverHandler {
                 id: contentHoverZone
@@ -635,37 +645,66 @@ Item {
             MatusBarSection {
                 id: leftSection
 
+                readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.islandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
+                readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
+                readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
+                readonly property var sectionRect: geometry.project({
+                    alongPos: sectionPad,
+                    acrossPos: (Theming.barHeight - sectionAcrossSize) / 2,
+                    alongSize: sectionAlongSize,
+                    acrossSize: sectionAcrossSize
+                })
+
                 bar: root
                 sectionName: "left"
                 layout: MatusConfig.bar.leftLayout
-                orientation: root.isVertical ? 1 : 0
-                x: root.isVertical ? ((parent.width - width) / 2) : ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd))
-                y: root.isVertical ? ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)) : ((parent.height - height) / 2)
+                orientation: geometry.orientation
+                x: sectionRect.x
+                y: sectionRect.y
             }
 
             MatusBarSection {
                 id: middleSection
 
+                readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
+                readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
+                readonly property var sectionRect: geometry.project({
+                    alongPos: (contentArea.alongSize - sectionAlongSize) / 2,
+                    acrossPos: (Theming.barHeight - sectionAcrossSize) / 2,
+                    alongSize: sectionAlongSize,
+                    acrossSize: sectionAcrossSize
+                })
+
                 bar: root
                 // Vertical island anchors top-center, so the middle column stays.
-                visible: !root.isIslandActive || root.isVertical
+                visible: !root.isIslandActive || geometry.orientation === 1
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
-                orientation: root.isVertical ? 1 : 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
+                orientation: geometry.orientation
+                x: sectionRect.x
+                y: sectionRect.y
             }
 
             MatusBarSection {
                 id: rightSection
 
+                readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.islandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
+                readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
+                readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
+                readonly property var sectionRect: geometry.project({
+                    alongPos: contentArea.alongSize - sectionAlongSize - sectionPad,
+                    acrossPos: (Theming.barHeight - sectionAcrossSize) / 2,
+                    alongSize: sectionAlongSize,
+                    acrossSize: sectionAcrossSize
+                })
+
                 bar: root
                 sectionName: "right"
                 layout: MatusConfig.bar.rightLayout
-                orientation: root.isVertical ? 1 : 0
-                x: root.isVertical ? ((parent.width - width) / 2) : (parent.width - width - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)))
-                y: root.isVertical ? (parent.height - height - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd))) : ((parent.height - height) / 2)
+                orientation: geometry.orientation
+                x: sectionRect.x
+                y: sectionRect.y
             }
         }
     }
