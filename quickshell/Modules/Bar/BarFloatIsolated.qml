@@ -11,26 +11,47 @@ Item {
     // --- Public API ---
     property var bar: null
 
-    // --- Geometry Mappings (temporary; Phase 3 split of BarBackground) ---
-    readonly property bool isBottom: bar && bar.isBottom
-    readonly property bool isVertical: bar && bar.isVertical
-    readonly property bool isLeftBar: bar && bar.isLeftBar
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real barContentHeight: bar ? bar.contentHeight : 0
-    readonly property real barContentWidth: bar ? bar.contentWidth : 0
-    readonly property real barTopPad: bar ? (isBottom ? bar.bottomPad : bar.topPad) : 0
-    readonly property real barSidePad: bar ? (isLeftBar ? bar.leftPad : bar.rightPad) : 0
-    readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
-    readonly property real barTranslateX: bar ? bar.revealTranslateX : 0
-    readonly property real barOffsetX: bar ? bar.orientationOffsetX : 0
-    readonly property real barOffsetY: bar ? bar.orientationOffsetY : 0
-    readonly property color barColor: Theming.surface
+    // --- Along-Across Geometry ---
+    // Start/middle/end islands share one across edge; along the bar they sit
+    // at the side margin, centered, or flush to the far side margin.
+    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.orientation === 1 : false
+    readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
+    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.islandSideMargin) : 0
+    readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftIslandHeight : bar.leftIslandWidth) : 0
+    readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleIslandHeight : bar.middleIslandWidth) : 0
+    readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightIslandHeight : bar.rightIslandWidth) : 0
+    readonly property var leftRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.sideMargin,
+        acrossPos: bar.geometry.startPos,
+        alongSize: root.leftAlongSize,
+        acrossSize: bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var middleRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: (root.windowAlong - root.middleAlongSize) / 2,
+        acrossPos: bar.geometry.startPos,
+        alongSize: root.middleAlongSize,
+        acrossSize: bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var rightRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.windowAlong - root.rightAlongSize - root.sideMargin,
+        acrossPos: bar.geometry.startPos,
+        alongSize: root.rightAlongSize,
+        acrossSize: bar.geometry.thickness
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property real alongOffset: bar ? (root.isVertical ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
+    readonly property real acrossOffset: bar ? (root.isVertical ? (bar.revealTranslateX + bar.orientationOffsetX) : bar.revealTranslateY) : 0
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.alongOffset,
+        acrossPos: root.acrossOffset,
+        alongSize: 0,
+        acrossSize: 0
+    }) : Qt.rect(0, 0, 0, 0)
 
     anchors.fill: parent
 
     transform: Translate {
-        x: isVertical ? (barTranslateX + barOffsetX) : barOffsetX
-        y: isVertical ? barOffsetY : barTranslateY
+        x: root.offsetDelta.x
+        y: root.offsetDelta.y
     }
 
     // Top island (left section)
@@ -38,12 +59,12 @@ Item {
         id: leftIslandBg
 
         visible: bar ? bar.hasLeftSection : false
-        x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (root.barInset + (bar ? bar.islandSideMargin : 0))
-        y: root.isVertical ? (root.barInset + (bar ? bar.islandSideMargin : 0)) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
-        width: root.isVertical ? root.barContentWidth : (bar ? bar.leftIslandWidth : 0)
-        height: root.isVertical ? (bar ? bar.leftIslandHeight : 0) : root.barContentHeight
+        x: root.leftRect.x
+        y: root.leftRect.y
+        width: root.leftRect.width
+        height: root.leftRect.height
         radius: MatusConfig.bar.floatRadius
-        color: root.barColor
+        color: Theming.surface
     }
 
     // Middle island
@@ -51,12 +72,12 @@ Item {
         id: middleIslandBg
 
         visible: bar ? bar.hasMiddleSection : false
-        x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : ((parent.width - width) / 2)
-        y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
-        width: root.isVertical ? root.barContentWidth : (bar ? bar.middleIslandWidth : 0)
-        height: root.isVertical ? (bar ? bar.middleIslandHeight : 0) : root.barContentHeight
+        x: root.middleRect.x
+        y: root.middleRect.y
+        width: root.middleRect.width
+        height: root.middleRect.height
         radius: MatusConfig.bar.floatRadius
-        color: root.barColor
+        color: Theming.surface
     }
 
     // Bottom island (right section)
@@ -64,11 +85,11 @@ Item {
         id: rightIslandBg
 
         visible: bar ? bar.hasRightSection : false
-        x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (parent.width - width - (root.barInset + (bar ? bar.islandSideMargin : 0)))
-        y: root.isVertical ? (parent.height - height - (root.barInset + (bar ? bar.islandSideMargin : 0))) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
-        width: root.isVertical ? root.barContentWidth : (bar ? bar.rightIslandWidth : 0)
-        height: root.isVertical ? (bar ? bar.rightIslandHeight : 0) : root.barContentHeight
+        x: root.rightRect.x
+        y: root.rightRect.y
+        width: root.rightRect.width
+        height: root.rightRect.height
         radius: MatusConfig.bar.floatRadius
-        color: root.barColor
+        color: Theming.surface
     }
 }
