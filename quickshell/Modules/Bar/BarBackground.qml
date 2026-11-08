@@ -272,36 +272,49 @@ Item {
                 bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
                 bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
                 topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
-                topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                topRightRadius: root.isVertical ? 0 : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                 bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
                 bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
+                fillets: connectedIsolatedBarBg.cornerSize <= 0 ? [] : (root.isVertical ? [
                         {
-                            "x": width - connectedIsolatedBarBg.cornerSize,
-                            "y": root.frameThickness - 1,
+                            "x": root.isLeftBar ? (root.frameThickness - 1) : (width - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1),
+                            "y": height - connectedIsolatedBarBg.cornerSize,
                             "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
+                            "corner": root.isLeftBar ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
                         },
                         {
-                            "x": 0,
-                            "y": height,
+                            "x": root.isLeftBar ? (width - connectedIsolatedBarBg.cornerSize) : 0,
+                            "y": 0,
                             "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
+                            "corner": root.isLeftBar ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
                         }
-                    ] : [
-                        {
-                            "x": width - connectedIsolatedBarBg.cornerSize,
-                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                            "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        },
-                        {
-                            "x": 0,
-                            "y": -connectedIsolatedBarBg.cornerSize,
-                            "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        }
-                    ])
+                    ] : (!root.isBottom ? [
+                            {
+                                "x": width - connectedIsolatedBarBg.cornerSize,
+                                "y": root.frameThickness - 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.TopLeft
+                            },
+                            {
+                                "x": 0,
+                                "y": height,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.TopLeft
+                            }
+                        ] : [
+                            {
+                                "x": width - connectedIsolatedBarBg.cornerSize,
+                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                            },
+                            {
+                                "x": 0,
+                                "y": -connectedIsolatedBarBg.cornerSize,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                            }
+                        ]))
             }
         }
 
@@ -334,33 +347,46 @@ Item {
                 topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                 bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                 bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
+                fillets: connectedIsolatedBarBg.cornerSize <= 0 ? [] : (root.isVertical ? [
                         {
-                            "x": 0,
-                            "y": root.frameThickness - 1,
+                            "x": root.isLeftBar ? (root.frameThickness - 1) : (width - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1),
+                            "y": 0,
                             "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
+                            "corner": root.isLeftBar ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
                         },
                         {
-                            "x": width - connectedIsolatedBarBg.cornerSize,
-                            "y": root.frameThickness - 1,
+                            "x": root.isLeftBar ? (root.frameThickness - 1) : (width - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1),
+                            "y": height - connectedIsolatedBarBg.cornerSize,
                             "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
+                            "corner": root.isLeftBar ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
                         }
-                    ] : [
-                        {
-                            "x": 0,
-                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                            "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        },
-                        {
-                            "x": width - connectedIsolatedBarBg.cornerSize,
-                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                            "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        }
-                    ])
+                    ] : (!root.isBottom ? [
+                            {
+                                "x": 0,
+                                "y": root.frameThickness - 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.TopRight
+                            },
+                            {
+                                "x": width - connectedIsolatedBarBg.cornerSize,
+                                "y": root.frameThickness - 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.TopLeft
+                            }
+                        ] : [
+                            {
+                                "x": 0,
+                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.BottomRight
+                            },
+                            {
+                                "x": width - connectedIsolatedBarBg.cornerSize,
+                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                            }
+                        ]))
             }
         }
 
@@ -392,34 +418,47 @@ Item {
                 topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
                 topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
                 bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
-                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
+                bottomRightRadius: 0
+                fillets: connectedIsolatedBarBg.cornerSize <= 0 ? [] : (root.isVertical ? [
                         {
-                            "x": 0,
-                            "y": root.frameThickness - 1,
+                            "x": root.isLeftBar ? (root.frameThickness - 1) : (width - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1),
+                            "y": 0,
                             "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
+                            "corner": root.isLeftBar ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
                         },
                         {
-                            "x": width - connectedIsolatedBarBg.cornerSize,
-                            "y": height,
+                            "x": root.isLeftBar ? (width - connectedIsolatedBarBg.cornerSize) : 0,
+                            "y": height - connectedIsolatedBarBg.cornerSize,
                             "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
+                            "corner": root.isLeftBar ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
                         }
-                    ] : [
-                        {
-                            "x": 0,
-                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                            "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        },
-                        {
-                            "x": width - connectedIsolatedBarBg.cornerSize,
-                            "y": -connectedIsolatedBarBg.cornerSize,
-                            "size": connectedIsolatedBarBg.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        }
-                    ])
+                    ] : (!root.isBottom ? [
+                            {
+                                "x": 0,
+                                "y": root.frameThickness - 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.TopRight
+                            },
+                            {
+                                "x": width - connectedIsolatedBarBg.cornerSize,
+                                "y": height,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.TopRight
+                            }
+                        ] : [
+                            {
+                                "x": 0,
+                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.BottomRight
+                            },
+                            {
+                                "x": width - connectedIsolatedBarBg.cornerSize,
+                                "y": -connectedIsolatedBarBg.cornerSize,
+                                "size": connectedIsolatedBarBg.cornerSize,
+                                "corner": MatusConcavedRect.CornerEnum.BottomRight
+                            }
+                        ]))
             }
         }
     }
