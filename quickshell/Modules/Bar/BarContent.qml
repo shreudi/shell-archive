@@ -329,24 +329,33 @@ Item {
     }
 
     // Edge hover zone — triggers bar reveal when auto-hide is active.
-    // Sized to stop exactly where contentArea starts (no overlap with widgets below).
+    // Projected in along/across space and sized to stop exactly where
+    // contentArea starts, so hover never overlaps widgets below (§10).
     Item {
         id: topHoverArea
 
-        visible: root.hoverZoneActive
-        z: 9999
-        x: root.isVertical ? (root.isRightBar ? (parent.width - width) : 0) : 0
         // Vertical: the top strip belongs to the top-centered island/dashboard;
         // start below it (adjacent, never overlapping) so top-edge hover never
-        // reveals the side bar.
-        y: root.isVertical ? (root.isIslandActive ? islandEdgeHoverArea.height : dashboardTopHoverArea.height) : (!root.isBottom ? 0 : (parent.height - height))
-        // Decoupled from pad while hidden: a thin strip at the very screen edge
-        // so the whole region isn't an accidental reveal trigger when float
-        // margin is large. Once revealed, pad is added back so the zone bridges
-        // the gap to the bar — the cursor can travel into the bar without the
-        // gap collapsing reveal mid-travel.
-        width: root.isVertical ? ((root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isRightBar ? root.rightPad : root.leftPad) : 0) + Math.floor(Theming.barPadding / 2)) : parent.width
-        height: root.isVertical ? (parent.height - y) : ((root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + Math.floor(Theming.barPadding / 2))
+        // reveals the side bar. The across gap bridges pad only when revealed,
+        // so a hidden bar's thin edge strip is not an accidental trigger.
+        readonly property real topStripHeight: root.isIslandActive ? islandEdgeHoverArea.height : dashboardTopHoverArea.height
+        readonly property real edgeGap: (root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (geometry.edge === 0 ? geometry.padStart : geometry.padEnd) : 0) + Math.floor(Theming.barPadding / 2)
+        readonly property real alongPos: geometry.orientation === 1 ? topStripHeight : 0
+        readonly property real alongSize: geometry.orientation === 1 ? (geometry.windowHeight - alongPos) : geometry.windowWidth
+        readonly property real acrossPos: geometry.edge === 0 ? 0 : ((geometry.orientation === 1 ? geometry.windowWidth : geometry.windowHeight) - edgeGap)
+        readonly property var hoverRect: geometry.project({
+            alongPos: alongPos,
+            acrossPos: acrossPos,
+            alongSize: alongSize,
+            acrossSize: edgeGap
+        })
+
+        visible: root.hoverZoneActive
+        z: 9999
+        x: hoverRect.x
+        y: hoverRect.y
+        width: hoverRect.width
+        height: hoverRect.height
 
         HoverHandler {
             id: topHoverZone
