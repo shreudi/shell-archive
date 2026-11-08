@@ -26,6 +26,7 @@ Item {
     readonly property alias middleHitbox: middleIslandHitbox
     readonly property alias rightHitbox: rightIslandHitbox
     readonly property alias islandHitbox: dynamicIslandHitbox
+    readonly property alias islandEdgeHoverHitbox: islandEdgeHoverArea
     readonly property alias islandOutsideHitbox: islandOutsideClickCatcher
     readonly property alias dynamicIsland: dynamicIslandLoader.item
 
@@ -139,13 +140,17 @@ Item {
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     property real revealProgress: 0
+    property real islandRevealProgress: 0
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    // Vertical pill island hides like the dock: its own top-edge trigger,
+    // independent of the side bar hover zones.
+    readonly property bool islandReveal: (!isVertical || !isIslandPill) ? reveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || islandTopHoverZone.hovered || (dynamicIsland && dynamicIsland.isHovered) || root.islandExpanded || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
     readonly property real revealTranslateX: isVertical ? ((1 - Math.min(1, revealProgress)) * (isRightBar ? 1 : -1) * (contentWidth + (isRightBar ? rightPad : leftPad) + Math.round(10 * Theming.paddingMultiplier))) : 0
     // Island hide distance is its far edge plus overshoot: a lowered island
     // must travel far enough to fully leave the screen even when shorter
     // than the bar row.
-    readonly property real islandRevealTranslateY: isIslandPill ? ((1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY
+    readonly property real islandRevealTranslateY: isIslandPill ? ((1 - Math.min(1, (isVertical ? islandRevealProgress : revealProgress))) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY
     property real orientationOffsetX: 0
     property real orientationOffsetY: 0
 
@@ -276,6 +281,10 @@ Item {
         revealProgress = reveal ? 1 : 0
     }
 
+    onIslandRevealChanged: {
+        islandRevealProgress = islandReveal ? 1 : 0
+    }
+
     onIsBottomChanged: {
         if (MatusOverlays.shellReady)
             orientationAnim.restart()
@@ -355,6 +364,23 @@ Item {
 
         HoverHandler {
             id: islandHoverZone
+        }
+    }
+
+    // Top-edge trigger for the vertical pill island (dock bottomEdgeArea twin).
+    // Centered on the island footprint, adjacent to it with no overlap.
+    Item {
+        id: islandEdgeHoverArea
+
+        visible: root.hoverZoneActive && root.isVertical && root.isIslandPill
+        z: 9999
+        x: (parent.width - width) / 2
+        y: 0
+        width: dynamicIsland ? dynamicIsland.currentWidth : Math.round(180 * Theming.paddingMultiplier)
+        height: (root.mergedWithFrame ? 0 : root.frameInset) + (root.islandReveal ? root.topPad : root.topPad + 6)
+
+        HoverHandler {
+            id: islandTopHoverZone
         }
     }
 
@@ -519,6 +545,14 @@ Item {
 
     // dont reveal anim until the shell is ready
     Behavior on revealProgress {
+        enabled: MatusOverlays.shellReady
+
+        MatusAnim {
+            type: MatusAnim.SlowEffects
+        }
+    }
+
+    Behavior on islandRevealProgress {
         enabled: MatusOverlays.shellReady
 
         MatusAnim {
