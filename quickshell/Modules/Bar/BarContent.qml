@@ -524,7 +524,7 @@ Item {
                 bar: root
                 sectionName: "left"
                 layout: MatusConfig.bar.leftLayout
-                vertical: root.isVertical
+                orientation: root.isVertical ? 1 : 0
                 x: root.isVertical ? ((parent.width - width) / 2) : ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd))
                 y: root.isVertical ? ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)) : ((parent.height - height) / 2)
             }
@@ -538,7 +538,7 @@ Item {
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
-                vertical: root.isVertical
+                orientation: root.isVertical ? 1 : 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -549,7 +549,7 @@ Item {
                 bar: root
                 sectionName: "right"
                 layout: MatusConfig.bar.rightLayout
-                vertical: root.isVertical
+                orientation: root.isVertical ? 1 : 0
                 x: root.isVertical ? ((parent.width - width) / 2) : (parent.width - width - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)))
                 y: root.isVertical ? (parent.height - height - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd))) : ((parent.height - height) / 2)
             }

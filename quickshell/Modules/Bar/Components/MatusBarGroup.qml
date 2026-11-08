@@ -29,6 +29,8 @@ Item {
     property int positionIndex: 0
     property int positionCount: 1
     property bool vertical: false
+    // Orientation port (0 = Horizontal, 1 = Vertical); mirrors BarGeometry.Orientation.
+    property int orientation: 0
     // The widget lands here via the content alias.
     default property alias content: contentHost.data
 

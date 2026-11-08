@@ -18,6 +18,8 @@ Item {
     property alias hovered: ma.containsMouse
     property bool clickable: true
     property bool vertical: false
+    // Orientation port (0 = Horizontal, 1 = Vertical); mirrors BarGeometry.Orientation.
+    property int orientation: 0
 
     // --- Layout ---
     // Breathing room; customizable per widget, defaults to 12 * paddingMultiplier.

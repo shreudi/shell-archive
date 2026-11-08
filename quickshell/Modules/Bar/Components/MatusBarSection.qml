@@ -19,7 +19,11 @@ Item {
     // has an odd count; the remaining widgets flank it as symmetric halves.
     // Only meaningful for a section anchored by horizontalCenter (the bar middle).
     property bool pinCenterWidget: false
-    property bool vertical: false
+    // Orientation drives the axis swap for chrome and widgets.
+    // Mirrors BarGeometry.Orientation (0 = Horizontal, 1 = Vertical).
+    property int orientation: 0
+    // Deprecated alias of orientation; delete in Phase 7.
+    readonly property bool vertical: orientation === 1
 
     // --- Layout State ---
     readonly property color sectionGroupColor: {
@@ -212,6 +216,7 @@ Item {
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
         vertical: section.vertical
+        orientation: section.orientation
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -302,6 +307,7 @@ Item {
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
         vertical: section.vertical
+        orientation: section.orientation
         positionIndex: slot.index
         positionCount: slot.runCount
         Layout.alignment: section.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
