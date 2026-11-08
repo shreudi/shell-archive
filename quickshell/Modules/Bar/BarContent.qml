@@ -402,8 +402,8 @@ Item {
     }
 
     // Top-edge trigger for the vertical island (dock bottomEdgeArea twin).
-    // Height is constant: shrinking on reveal would drop the hover under a
-    // stationary cursor and flap hide/reveal, unlike the bottom-anchored dock.
+    // Grows on reveal down to the island bottom (expands, never shrinks, so
+    // a stationary cursor stays hovered) — wider forgiveness to stay revealed.
     Item {
         id: islandEdgeHoverArea
 
@@ -413,7 +413,7 @@ Item {
         y: 0
         // Full top edge so the island reveals on any top hover, not just over it.
         width: parent.width
-        height: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + 6
+        height: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + (root.islandReveal ? (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight) + 6 : 6)
 
         HoverHandler {
             id: islandTopHoverZone
