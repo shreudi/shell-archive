@@ -83,8 +83,12 @@ Item {
             return 0
         if (!centerPinned)
             return section.vertical ? normalCol.implicitHeight : normalRow.implicitHeight
-        if (section.vertical)
-            return 0
+        if (section.vertical) {
+            const topH = leftHalf.length > 0 ? leftCol.implicitHeight : 0
+            const bottomH = rightHalf.length > 0 ? rightCol.implicitHeight : 0
+            const gaps = (leftHalf.length > 0 ? 1 : 0) + (rightHalf.length > 0 ? 1 : 0)
+            return topH + bottomH + middleGroup.implicitHeight + gaps * groupSpacing
+        }
         return Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)
     }
 

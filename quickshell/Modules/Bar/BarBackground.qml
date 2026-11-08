@@ -98,7 +98,7 @@ Item {
             x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
             y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
             width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.leftIslandWidth : 0)
-            height: root.isVertical ? (root.bar ? root.bar.leftIslandWidth : 0) : root.barContentHeight
+            height: root.isVertical ? (root.bar ? root.bar.leftIslandHeight : 0) : root.barContentHeight
             radius: MatusConfig.bar.floatRadius
             color: root.barColor
         }
@@ -111,7 +111,7 @@ Item {
             x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : ((parent.width - width) / 2)
             y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
             width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.middleIslandWidth : 0)
-            height: root.isVertical ? (root.bar ? root.bar.middleIslandWidth : 0) : root.barContentHeight
+            height: root.isVertical ? (root.bar ? root.bar.middleIslandHeight : 0) : root.barContentHeight
             radius: MatusConfig.bar.floatRadius
             color: root.barColor
         }
@@ -124,7 +124,7 @@ Item {
             x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (parent.width - width - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)))
             y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
             width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.rightIslandWidth : 0)
-            height: root.isVertical ? (root.bar ? root.bar.rightIslandWidth : 0) : root.barContentHeight
+            height: root.isVertical ? (root.bar ? root.bar.rightIslandHeight : 0) : root.barContentHeight
             radius: MatusConfig.bar.floatRadius
             color: root.barColor
         }
@@ -231,7 +231,7 @@ Item {
             x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
             y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (!root.isBottom ? 0 : (parent.height - height))
             width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
-            height: root.isVertical ? ((root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
+            height: root.isVertical ? ((root.bar ? root.bar.leftIslandHeight : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
             clip: true
 
             MatusConcavedRect {
@@ -290,7 +290,7 @@ Item {
             x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
             y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? 0 : (parent.height - height))
             width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
-            height: root.isVertical ? ((root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
+            height: root.isVertical ? ((root.bar ? root.bar.middleIslandHeight : 0) + 2 * connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
             clip: true
 
             MatusConcavedRect {
@@ -349,7 +349,7 @@ Item {
             x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
             y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (!root.isBottom ? 0 : (parent.height - height))
             width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
-            height: root.isVertical ? ((root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
+            height: root.isVertical ? ((root.bar ? root.bar.rightIslandHeight : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
             clip: true
 
             MatusConcavedRect {

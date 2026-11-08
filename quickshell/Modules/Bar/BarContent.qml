@@ -76,11 +76,16 @@ Item {
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
     readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
     readonly property bool hasLeftSection: leftSectionWidth > 0
-    readonly property bool hasMiddleSection: !isIslandActive && middleSectionWidth > 0
+    readonly property bool hasMiddleSection: (!isIslandActive || isVertical) && middleSectionWidth > 0
     readonly property bool hasRightSection: rightSectionWidth > 0
     readonly property real leftIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * islandPadding) : 0
     readonly property real middleIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * islandPadding) : 0
     readonly property real rightIslandWidth: hasRightSection ? (rightSectionWidth + 2 * islandPadding) : 0
+    // Vertical twins: island length along the bar (section contentHeight is the
+    // length for vertical sections, the thickness for horizontal ones).
+    readonly property real leftIslandHeight: hasLeftSection ? (leftSection.contentHeight + 2 * islandPadding) : 0
+    readonly property real middleIslandHeight: hasMiddleSection ? (middleSection.contentHeight + 2 * islandPadding) : 0
+    readonly property real rightIslandHeight: hasRightSection ? (rightSection.contentHeight + 2 * islandPadding) : 0
 
     // barTopY / barBottomY: Y coordinates of the bar's top and bottom edges; used by overlays to anchor.
     readonly property real barTopY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + topPad)
