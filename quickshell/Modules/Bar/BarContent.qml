@@ -144,16 +144,11 @@ Item {
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
     readonly property real topEdgeHoverWidth: 3 * Theming.spacingMd + Math.round(300 * Theming.paddingMultiplier) + Math.round(160 * Theming.paddingMultiplier) + (7 * Math.round(35 * Theming.paddingMultiplier) + 6 * Theming.spacingSm) + Theming.panelPadding * 2 + Math.round(58 * Theming.paddingMultiplier) + Theming.panelPadding * 2
-    // Reveal state owned by BarState. These aliases keep every existing
-    // reader working; BarState drives progress and translates.
+    // Reveal decision lives in BarState; these aliases keep readers working.
+    readonly property bool reveal: state.barReveal
+    readonly property bool islandReveal: state.islandReveal
     readonly property real revealProgress: state.revealProgress
     readonly property real islandRevealProgress: state.islandRevealProgress
-    // Vertical: top-centered island/dashboard never pull the side bar in;
-    // parked side popouts (pendingBarReveals) still force it.
-    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || (MatusOverlays.activePopups > 0 && !(isVertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (!isVertical && isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (!isVertical && isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
-    // Vertical pill island hides like the dock: its own top-edge trigger,
-    // independent of the side bar hover zones.
-    readonly property bool islandReveal: (!isVertical || !isIslandActive) ? reveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!islandEffectiveAutoHide || islandTopHoverZone.hovered || (dynamicIsland && dynamicIsland.isHovered) || root.islandExpanded || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
     readonly property real revealTranslateY: state.revealTranslateY
     readonly property real revealTranslateX: state.revealTranslateX
     readonly property real islandRevealTranslateY: state.islandRevealTranslateY
@@ -285,23 +280,29 @@ Item {
         windowHeight: root.height
     }
 
-    // Reveal state owner. BarContent keeps the reveal expressions (they
-    // reference hover ids only visible here); state drives progress,
-    // orientation offsets, and hide-distance translates.
+    // Reveal state owner: BarContent owns layout and hover zones, feeds
+    // state scalar hover/monitor inputs, and reads the decision back.
     BarState {
         id: state
 
-        barReveal: root.reveal
-        islandReveal: root.islandReveal
-        thickness: root.contentHeight
-        edgePadStart: root.topPad
-        edgePadEnd: root.bottomPad
+        orientation: geometry.orientation
+        edge: geometry.edge
+        effectiveAutoHide: root.effectiveAutoHide
+        islandEffectiveAutoHide: root.islandEffectiveAutoHide
+        hoverZoneActive: root.hoverZoneActive
+        topHovered: topHoverZone.hovered
+        contentHovered: contentHoverZone.hovered
+        bottomHovered: bottomHoverZone.hovered
+        islandBridgeHovered: islandHoverZone.hovered
+        islandTopHovered: islandTopHoverZone.hovered
+        islandExpanded: root.islandExpanded
+        dynamicIsland: root.dynamicIsland
+        thickness: geometry.thickness
+        edgePadStart: geometry.padStart
+        edgePadEnd: geometry.padEnd
         islandFarEdge: root.islandFarEdge
-        isBottom: root.isBottom
-        isVertical: root.isVertical
-        isRightBar: root.isRightBar
-        isIslandPill: root.isIslandPill
-        isIslandActive: root.isIslandActive
+        isIslandPill: geometry.isIslandPill
+        isIslandActive: geometry.isIslandActive
     }
 
     NumberAnimation {
