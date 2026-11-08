@@ -85,7 +85,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
   - **Transparent Mode:** Replaces the middle widget group with the Dynamic Island. Enabling both Island and Adaptive Shadow on a Transparent bar reproduces the legacy dynamic island look.
 
 When active (`isIslandActive`):
-- `BarContent` hides the middle section (`visible: !root.isIslandActive`), and `hasMiddleSection` evaluates to `false`.
+- `BarContent` hides the middle section on horizontal bars only (`visible: !root.isIslandActive`), and `hasMiddleSection` evaluates to `false` (horizontal-only). On vertical bars the middle column stays visible — `BarContent.hasMiddleSection` is `(!isIslandActive || isVertical) && ...`, so an active island never hides the vertical middle column.
 - In connected mode (M3-Hug), the island background is rendered inside `ShellBackgrounds.qml` via `IslandConnectedBackground` at z: 1, cleanly fusing into the frame ring with zero double-blend seams and shared shell blur, while `IslandBackground` inside `DynamicIsland` is hidden. In float/transparent modes, `IslandBackground` renders at z: 2 as a detached floating card with its own drop shadow.
 - In float isolated mode, `middleIslandBg` is suppressed, and `Loader { active: isIslandActive }` mounts `DynamicIsland.qml`.
 

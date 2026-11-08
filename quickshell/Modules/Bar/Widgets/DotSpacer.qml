@@ -5,14 +5,13 @@ import qs.Core
 Item {
     id: root
 
+    // --- Public API ---
     // Pure separator — never draws background group chrome in any bar mode.
     readonly property bool noChrome: true
     property string groupStyle: MatusConfig.bar.groupStyle
 
     readonly property real dotSize: Math.round(5 * Theming.paddingMultiplier)
     readonly property real padH: Math.round(4 * Theming.paddingMultiplier)
-
-    // --- Public API ---
     property bool vertical: false
 
     implicitWidth: root.vertical ? Theming.barPillHeight : dotSize + padH * 2
