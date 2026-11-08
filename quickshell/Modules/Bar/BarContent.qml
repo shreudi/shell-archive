@@ -374,7 +374,7 @@ Item {
         visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
         x: root.isVertical ? (root.isRightBar ? (parent.width - width - ((root.mergedWithFrame ? 0 : root.frameInset) + root.rightPad + Math.floor(Theming.barPadding / 2))) : ((root.mergedWithFrame ? 0 : root.frameInset) + root.leftPad + Math.floor(Theming.barPadding / 2))) : ((parent.width - width) / 2)
         y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : (parent.height - height - ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2))))
-        width: root.isVertical ? root.contentWidth : (root.isIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding))
+        width: root.isVertical ? Theming.barHeight : (root.isIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding))
         height: root.isVertical ? (root.isIsolated ? (root.height - 2 * (root.frameInset + root.islandSideMargin)) : (root.barLength - 2 * Theming.barPadding)) : Theming.barHeight
 
         // Hitboxes for isolated / island mode (consumed by ShellMask)
