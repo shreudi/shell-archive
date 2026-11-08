@@ -497,15 +497,30 @@ Item {
     }
 
     // Widget area — hosts the three layout sections (left / middle / right)
+    // Projected rect: along is the bar length inset once by barPadding (or
+    // the side margin when isolated); across is one barHeight inset from
+    // the bar edge with the old floor/ceil half-padding split (§10).
     Item {
         id: contentArea
 
+        readonly property real sideMargin: geometry.frameInset + geometry.islandSideMargin
+        readonly property real windowAlong: geometry.orientation === 1 ? geometry.windowHeight : geometry.windowWidth
+        readonly property real alongPos: geometry.isIsolated ? sideMargin : ((geometry.orientation === 1 ? geometry.barRect.y : geometry.barRect.x) + Theming.barPadding)
+        readonly property real acrossPos: geometry.startPos + (geometry.edge === 0 ? Math.floor(Theming.barPadding / 2) : (Theming.barPadding - Math.floor(Theming.barPadding / 2)))
+        readonly property real alongSize: geometry.isIsolated ? (windowAlong - 2 * sideMargin) : (geometry.length - 2 * Theming.barPadding)
+        readonly property var contentRect: geometry.project({
+            alongPos: alongPos,
+            acrossPos: acrossPos,
+            alongSize: alongSize,
+            acrossSize: Theming.barHeight
+        })
+
         z: 2
         visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
-        x: root.isVertical ? (root.isRightBar ? (parent.width - width - ((root.mergedWithFrame ? 0 : root.frameInset) + root.rightPad + Math.floor(Theming.barPadding / 2))) : ((root.mergedWithFrame ? 0 : root.frameInset) + root.leftPad + Math.floor(Theming.barPadding / 2))) : ((parent.width - width) / 2)
-        y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? ((root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + Math.floor(Theming.barPadding / 2)) : (parent.height - height - ((root.mergedWithFrame ? 0 : root.frameInset) + root.bottomPad + Math.floor(Theming.barPadding / 2))))
-        width: root.isVertical ? Theming.barHeight : (root.isIsolated ? (root.width - 2 * (root.frameInset + root.islandSideMargin)) : (root.barWidth - 2 * Theming.barPadding))
-        height: root.isVertical ? (root.isIsolated ? (root.height - 2 * (root.frameInset + root.islandSideMargin)) : (root.barLength - 2 * Theming.barPadding)) : Theming.barHeight
+        x: contentRect.x
+        y: contentRect.y
+        width: contentRect.width
+        height: contentRect.height
 
         // Hitboxes for isolated / island mode (consumed by ShellMask)
         Item {
