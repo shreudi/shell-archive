@@ -179,8 +179,14 @@ Item {
             return
         if (isHovered) {
             closeTimer.stop()
-            if (!expanded)
-                openTimer.restart()
+            if (!expanded) {
+                // Vertical: hovering the island body opens straight to the
+                // dashboard; the top edge alone only reveals the rest state.
+                if (root.bar && root.bar.isVertical)
+                    open()
+                else
+                    openTimer.restart()
+            }
         } else {
             openTimer.stop()
             if (expanded && root.isHomeView)
