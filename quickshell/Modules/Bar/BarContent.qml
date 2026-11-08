@@ -320,6 +320,15 @@ Item {
     }
 
     // --- Child Objects ---
+    // Single geometry source for the bar (orientation/edge, along/across sizes,
+    // section anchors, screen projector). Consumers speak along/across only.
+    BarGeometry {
+        id: geometry
+
+        windowWidth: root.width
+        windowHeight: root.height
+    }
+
     NumberAnimation {
         id: orientationAnim
 
