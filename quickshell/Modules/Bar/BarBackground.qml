@@ -64,56 +64,12 @@ Item {
     }
 
     // Isolated float mode: independent floating islands for left, middle, right sections.
-    Item {
+    BarFloatIsolated {
         id: isolatedBarBg
 
         visible: root.hasBar && root.isFloatIsolated
         opacity: Theming.floatSurfaceOpacity
-        anchors.fill: parent
-
-        transform: Translate {
-            x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
-            y: root.isVertical ? root.barOffsetY : root.barTranslateY
-        }
-
-        // Top island (left section)
-        Rectangle {
-            id: leftIslandBg
-
-            visible: root.bar ? root.bar.hasLeftSection : false
-            x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
-            y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
-            width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.leftIslandWidth : 0)
-            height: root.isVertical ? (root.bar ? root.bar.leftIslandHeight : 0) : root.barContentHeight
-            radius: MatusConfig.bar.floatRadius
-            color: root.barColor
-        }
-
-        // Middle island
-        Rectangle {
-            id: middleIslandBg
-
-            visible: root.bar ? root.bar.hasMiddleSection : false
-            x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : ((parent.width - width) / 2)
-            y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
-            width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.middleIslandWidth : 0)
-            height: root.isVertical ? (root.bar ? root.bar.middleIslandHeight : 0) : root.barContentHeight
-            radius: MatusConfig.bar.floatRadius
-            color: root.barColor
-        }
-
-        // Bottom island (right section)
-        Rectangle {
-            id: rightIslandBg
-
-            visible: root.bar ? root.bar.hasRightSection : false
-            x: root.isVertical ? (root.isLeftBar ? (root.barInset + root.barSidePad) : (parent.width - width - (root.barInset + root.barSidePad))) : (parent.width - width - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)))
-            y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (!root.isBottom ? (root.barInset + root.barTopPad) : (parent.height - height - (root.barInset + root.barTopPad)))
-            width: root.isVertical ? root.barContentWidth : (root.bar ? root.bar.rightIslandWidth : 0)
-            height: root.isVertical ? (root.bar ? root.bar.rightIslandHeight : 0) : root.barContentHeight
-            radius: MatusConfig.bar.floatRadius
-            color: root.barColor
-        }
+        bar: root.bar
     }
 
     // Waterdrop mode: centered pill merging into the frame ring.
