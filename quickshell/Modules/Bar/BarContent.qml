@@ -452,16 +452,26 @@ Item {
 
     // Non-island vertical twin: hovering the top edge opens the dashboard
     // popout (EdgeAnchoredTop). Open-only on enter; it closes via outside
-    // click like any popout, so there is no height flap on leave.
+    // click like any popout, so there is no height flap on leave. Same
+    // centered strip as the island trigger, with a static height.
     Item {
         id: dashboardTopHoverArea
 
-        visible: root.isVertical && !root.isIslandActive && !root.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
+        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + 6
+        readonly property real stripAcrossSize: Math.min(geometry.windowWidth, root.topEdgeHoverWidth)
+        readonly property var stripRect: geometry.project({
+            alongPos: 0,
+            acrossPos: (geometry.windowWidth - stripAcrossSize) / 2,
+            alongSize: stripAlongSize,
+            acrossSize: stripAcrossSize
+        })
+
+        visible: geometry.orientation === 1 && !root.isIslandActive && !root.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
         z: 9999
-        width: Math.min(parent.width, root.topEdgeHoverWidth)
-        x: (parent.width - width) / 2
-        y: 0
-        height: (root.mergedWithFrame ? 0 : root.frameInset) + 6
+        x: stripRect.x
+        y: stripRect.y
+        width: stripRect.width
+        height: stripRect.height
 
         HoverHandler {
             id: dashboardTopHoverZone
