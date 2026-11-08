@@ -47,8 +47,9 @@ Item {
                 anchors.right: true
                 exclusiveZone: {
                     var isBarTop = !MatusOverlays.barContent || (!MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical)
+                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical
                     var bz = (screenScope.isPrimary && isBarTop && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1
-                    var dz = (screenScope.isPrimary && !isBarTop && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
+                    var dz = (screenScope.isPrimary && isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, dz))
                 }
 

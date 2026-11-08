@@ -230,219 +230,219 @@ Item {
                 }
             }
         }
+    }
 
-        // 3. Connected Isolated
+    // 3. Connected Isolated
+    Item {
+        id: connectedIsolatedBarBg
+
+        readonly property real cornerSize: MatusConfig.bar.roundCornerSize
+
+        visible: root.hasBar && root.isConnectedIsolated
+        anchors.fill: parent
+
+        transform: Translate {
+            x: root.isVertical ? 0 : root.barOffsetX
+            y: root.isVertical ? root.barOffsetY : 0
+        }
+
+        // Top island (left section)
         Item {
-            id: connectedIsolatedBarBg
+            id: leftIslandClip
 
-            readonly property real cornerSize: MatusConfig.bar.roundCornerSize
+            visible: root.bar ? root.bar.hasLeftSection : false
+            x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
+            y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (!root.isBottom ? 0 : (parent.height - height))
+            width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
+            height: root.isVertical ? ((root.bar ? root.bar.leftIslandHeight : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
+            clip: true
 
-            visible: root.hasBar && root.isConnectedIsolated
-            anchors.fill: parent
-
-            transform: Translate {
-                x: root.isVertical ? 0 : root.barOffsetX
-                y: root.isVertical ? root.barOffsetY : 0
-            }
-
-            // Top island (left section)
-            Item {
-                id: leftIslandClip
-
-                visible: root.bar ? root.bar.hasLeftSection : false
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
-                y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (!root.isBottom ? 0 : (parent.height - height))
-                width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
-                height: root.isVertical ? ((root.bar ? root.bar.leftIslandHeight : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
-                clip: true
-
-                MatusConcavedRect {
-                    x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
-                    y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
-                    width: root.isVertical ? (root.barContentHeight + connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
-                    height: root.isVertical ? parent.height : root.barContentHeight
-                    color: Theming.connectedSurface
-                    connectTop: root.isVertical ? false : !root.isBottom
-                    connectBottom: root.isVertical ? false : root.isBottom
-                    connectLeft: root.isVertical ? root.isLeftBar : true
-                    connectRight: root.isVertical ? root.isRightBar : true
-                    bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : 0
-                    bodyY: root.isVertical ? 0 : 0
-                    bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
-                    bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
-                    topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
-                    topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
-                    bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
-                            {
-                                "x": width - connectedIsolatedBarBg.cornerSize,
-                                "y": root.frameThickness - 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.TopLeft
-                            },
-                            {
-                                "x": 0,
-                                "y": height,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.TopLeft
-                            }
-                        ] : [
-                            {
-                                "x": width - connectedIsolatedBarBg.cornerSize,
-                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                            },
-                            {
-                                "x": 0,
-                                "y": -connectedIsolatedBarBg.cornerSize,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                            }
-                        ])
-                }
-            }
-
-            // Middle island
-            Item {
-                id: middleIslandClip
-
-                visible: root.bar ? root.bar.hasMiddleSection : false
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
-                y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? 0 : (parent.height - height))
-                width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
-                height: root.isVertical ? ((root.bar ? root.bar.middleIslandHeight : 0) + 2 * connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
-                clip: true
-
-                MatusConcavedRect {
-                    x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
-                    y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
-                    width: root.isVertical ? (root.barContentHeight + 2 * connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize)
-                    height: root.isVertical ? parent.height : root.barContentHeight
-                    color: Theming.connectedSurface
-                    connectTop: root.isVertical ? false : !root.isBottom
-                    connectBottom: root.isVertical ? false : root.isBottom
-                    connectLeft: root.isVertical ? root.isLeftBar : true
-                    connectRight: root.isVertical ? root.isRightBar : true
-                    bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
-                    bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
-                    bodyWidth: root.isVertical ? (width - 2 * connectedIsolatedBarBg.cornerSize) : (width - 2 * connectedIsolatedBarBg.cornerSize)
-                    bodyHeight: root.isVertical ? (height - 2 * connectedIsolatedBarBg.cornerSize) : height
-                    topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
-                            {
-                                "x": 0,
-                                "y": root.frameThickness - 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.TopRight
-                            },
-                            {
-                                "x": width - connectedIsolatedBarBg.cornerSize,
-                                "y": root.frameThickness - 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.TopLeft
-                            }
-                        ] : [
-                            {
-                                "x": 0,
-                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.BottomRight
-                            },
-                            {
-                                "x": width - connectedIsolatedBarBg.cornerSize,
-                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                            }
-                        ])
-                }
-            }
-
-            // Bottom island (right section)
-            Item {
-                id: rightIslandClip
-
-                visible: root.bar ? root.bar.hasRightSection : false
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
-                y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (!root.isBottom ? 0 : (parent.height - height))
-                width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
-                height: root.isVertical ? ((root.bar ? root.bar.rightIslandHeight : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
-                clip: true
-
-                MatusConcavedRect {
-                    x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - width - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)))
-                    y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
-                    width: root.isVertical ? (root.barContentHeight + connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
-                    height: root.isVertical ? parent.height : root.barContentHeight
-                    color: Theming.connectedSurface
-                    connectTop: root.isVertical ? false : !root.isBottom
-                    connectBottom: root.isVertical ? false : root.isBottom
-                    connectLeft: root.isVertical ? root.isLeftBar : true
-                    connectRight: root.isVertical ? root.isRightBar : true
-                    bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
-                    bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
-                    bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
-                    bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
-                    topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
-                    bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
-                    bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
-                    fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
-                            {
-                                "x": 0,
-                                "y": root.frameThickness - 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.TopRight
-                            },
-                            {
-                                "x": width - connectedIsolatedBarBg.cornerSize,
-                                "y": height,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.TopRight
-                            }
-                        ] : [
-                            {
-                                "x": 0,
-                                "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.BottomRight
-                            },
-                            {
-                                "x": width - connectedIsolatedBarBg.cornerSize,
-                                "y": -connectedIsolatedBarBg.cornerSize,
-                                "size": connectedIsolatedBarBg.cornerSize,
-                                "corner": MatusConcavedRect.CornerEnum.BottomRight
-                            }
-                        ])
-                }
+            MatusConcavedRect {
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
+                y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+                width: root.isVertical ? (root.barContentHeight + connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.leftIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
+                height: root.isVertical ? parent.height : root.barContentHeight
+                color: Theming.connectedSurface
+                connectTop: root.isVertical ? false : !root.isBottom
+                connectBottom: root.isVertical ? false : root.isBottom
+                connectLeft: root.isVertical ? root.isLeftBar : true
+                connectRight: root.isVertical ? root.isRightBar : true
+                bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : 0
+                bodyY: root.isVertical ? 0 : 0
+                bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
+                bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
+                topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
+                        {
+                            "x": width - connectedIsolatedBarBg.cornerSize,
+                            "y": root.frameThickness - 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.TopLeft
+                        },
+                        {
+                            "x": 0,
+                            "y": height,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.TopLeft
+                        }
+                    ] : [
+                        {
+                            "x": width - connectedIsolatedBarBg.cornerSize,
+                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                        },
+                        {
+                            "x": 0,
+                            "y": -connectedIsolatedBarBg.cornerSize,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                        }
+                    ])
             }
         }
 
-        // 4. Hugging
+        // Middle island
         Item {
-            id: huggingBarBg
+            id: middleIslandClip
 
-            // Faded once by the shellBackground layer overlaps the frame ring
-            visible: root.hasBar && root.isHugging && !root.frameRingVisible
-            x: root.isVertical ? (root.isLeftBar ? root.barInset : (parent.width - width - root.barInset)) : root.barInset
-            y: root.isVertical ? root.barInset : (!root.isBottom ? root.barInset : (parent.height - height - root.barInset))
-            width: root.isVertical ? root.barContentHeight : (parent.width - 2 * root.barInset)
-            height: root.isVertical ? (parent.height - 2 * root.barInset) : root.barContentHeight
+            visible: root.bar ? root.bar.hasMiddleSection : false
+            x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
+            y: root.isVertical ? ((parent.height - height) / 2) : (!root.isBottom ? 0 : (parent.height - height))
+            width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
+            height: root.isVertical ? ((root.bar ? root.bar.middleIslandHeight : 0) + 2 * connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
+            clip: true
 
-            transform: Translate {
-                x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
-                y: root.isVertical ? root.barOffsetY : root.barTranslateY
-            }
-
-            Rectangle {
-                anchors.fill: parent
+            MatusConcavedRect {
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
+                y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+                width: root.isVertical ? (root.barContentHeight + 2 * connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.middleIslandWidth : 0) + 2 * connectedIsolatedBarBg.cornerSize)
+                height: root.isVertical ? parent.height : root.barContentHeight
                 color: Theming.connectedSurface
+                connectTop: root.isVertical ? false : !root.isBottom
+                connectBottom: root.isVertical ? false : root.isBottom
+                connectLeft: root.isVertical ? root.isLeftBar : true
+                connectRight: root.isVertical ? root.isRightBar : true
+                bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
+                bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
+                bodyWidth: root.isVertical ? (width - 2 * connectedIsolatedBarBg.cornerSize) : (width - 2 * connectedIsolatedBarBg.cornerSize)
+                bodyHeight: root.isVertical ? (height - 2 * connectedIsolatedBarBg.cornerSize) : height
+                topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
+                        {
+                            "x": 0,
+                            "y": root.frameThickness - 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.TopRight
+                        },
+                        {
+                            "x": width - connectedIsolatedBarBg.cornerSize,
+                            "y": root.frameThickness - 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.TopLeft
+                        }
+                    ] : [
+                        {
+                            "x": 0,
+                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.BottomRight
+                        },
+                        {
+                            "x": width - connectedIsolatedBarBg.cornerSize,
+                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                        }
+                    ])
             }
+        }
+
+        // Bottom island (right section)
+        Item {
+            id: rightIslandClip
+
+            visible: root.bar ? root.bar.hasRightSection : false
+            x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : 0
+            y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (!root.isBottom ? 0 : (parent.height - height))
+            width: root.isVertical ? ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress) : parent.width
+            height: root.isVertical ? ((root.bar ? root.bar.rightIslandHeight : 0) + connectedIsolatedBarBg.cornerSize) : ((root.barContentHeight + connectedIsolatedBarBg.cornerSize + 2) * root.barRevealProgress)
+            clip: true
+
+            MatusConcavedRect {
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - width - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)))
+                y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+                width: root.isVertical ? (root.barContentHeight + connectedIsolatedBarBg.cornerSize) : ((root.bar ? root.bar.rightIslandWidth : 0) + connectedIsolatedBarBg.cornerSize)
+                height: root.isVertical ? parent.height : root.barContentHeight
+                color: Theming.connectedSurface
+                connectTop: root.isVertical ? false : !root.isBottom
+                connectBottom: root.isVertical ? false : root.isBottom
+                connectLeft: root.isVertical ? root.isLeftBar : true
+                connectRight: root.isVertical ? root.isRightBar : true
+                bodyX: root.isVertical ? (root.isLeftBar ? 0 : connectedIsolatedBarBg.cornerSize) : connectedIsolatedBarBg.cornerSize
+                bodyY: root.isVertical ? connectedIsolatedBarBg.cornerSize : 0
+                bodyWidth: root.isVertical ? (width - connectedIsolatedBarBg.cornerSize) : (width - connectedIsolatedBarBg.cornerSize)
+                bodyHeight: root.isVertical ? (height - connectedIsolatedBarBg.cornerSize) : height
+                topLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                topRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                bottomLeftRadius: root.isVertical ? (root.isRightBar ? connectedIsolatedBarBg.cornerSize : 0) : (!root.isBottom ? connectedIsolatedBarBg.cornerSize : 0)
+                bottomRightRadius: root.isVertical ? (root.isLeftBar ? connectedIsolatedBarBg.cornerSize : 0) : 0
+                fillets: (connectedIsolatedBarBg.cornerSize <= 0 || root.isVertical) ? [] : (!root.isBottom ? [
+                        {
+                            "x": 0,
+                            "y": root.frameThickness - 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.TopRight
+                        },
+                        {
+                            "x": width - connectedIsolatedBarBg.cornerSize,
+                            "y": height,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.TopRight
+                        }
+                    ] : [
+                        {
+                            "x": 0,
+                            "y": height - root.frameThickness - connectedIsolatedBarBg.cornerSize + 1,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.BottomRight
+                        },
+                        {
+                            "x": width - connectedIsolatedBarBg.cornerSize,
+                            "y": -connectedIsolatedBarBg.cornerSize,
+                            "size": connectedIsolatedBarBg.cornerSize,
+                            "corner": MatusConcavedRect.CornerEnum.BottomRight
+                        }
+                    ])
+            }
+        }
+    }
+
+    // 4. Hugging
+    Item {
+        id: huggingBarBg
+
+        // Faded once by the shellBackground layer overlaps the frame ring
+        visible: root.hasBar && root.isHugging && !root.frameRingVisible
+        x: root.isVertical ? (root.isLeftBar ? root.barInset : (parent.width - width - root.barInset)) : root.barInset
+        y: root.isVertical ? root.barInset : (!root.isBottom ? root.barInset : (parent.height - height - root.barInset))
+        width: root.isVertical ? root.barContentHeight : (parent.width - 2 * root.barInset)
+        height: root.isVertical ? (parent.height - 2 * root.barInset) : root.barContentHeight
+
+        transform: Translate {
+            x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
+            y: root.isVertical ? root.barOffsetY : root.barTranslateY
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.connectedSurface
         }
     }
 }

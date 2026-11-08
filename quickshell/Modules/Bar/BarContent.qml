@@ -387,10 +387,10 @@ Item {
             id: leftIslandHitbox
 
             visible: root.isIsolated && root.hasLeftSection
-            x: 0
-            y: -Math.floor(Theming.barPadding / 2)
-            width: root.leftIslandWidth
-            height: root.contentHeight
+            x: root.isVertical ? -Math.floor(Theming.barPadding / 2) : 0
+            y: root.isVertical ? 0 : -Math.floor(Theming.barPadding / 2)
+            width: root.isVertical ? root.contentWidth : root.leftIslandWidth
+            height: root.isVertical ? root.leftIslandHeight : root.contentHeight
 
             transform: Translate {
                 x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
@@ -402,10 +402,10 @@ Item {
             id: middleIslandHitbox
 
             visible: root.isIsolated && root.hasMiddleSection
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: -Math.floor(Theming.barPadding / 2)
-            width: root.middleIslandWidth
-            height: root.contentHeight
+            x: root.isVertical ? -Math.floor(Theming.barPadding / 2) : ((parent.width - width) / 2)
+            y: root.isVertical ? ((parent.height - root.middleIslandHeight) / 2) : -Math.floor(Theming.barPadding / 2)
+            width: root.isVertical ? root.contentWidth : root.middleIslandWidth
+            height: root.isVertical ? root.middleIslandHeight : root.contentHeight
 
             transform: Translate {
                 x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
@@ -414,27 +414,13 @@ Item {
         }
 
         Item {
-            id: dynamicIslandHitbox
-
-            visible: root.isIslandActive
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: root.isVertical ? ((root.isIslandNotch ? 0 : root.topPad) - parent.y) : (!root.isBottom ? (root.isIslandNotch ? (-Math.floor(Theming.barPadding / 2) - root.topPad) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.islandPad - root.topPad))) : (root.isIslandNotch ? (parent.height - height - (-Math.floor(Theming.barPadding / 2) - root.bottomPad)) : Math.round((parent.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2 + (root.bottomPad - root.islandPad))))
-            width: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
-            height: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
-            transform: Translate {
-                x: root.orientationOffsetX
-                y: root.islandRevealTranslateY
-            }
-        }
-
-        Item {
             id: rightIslandHitbox
 
             visible: root.isIsolated && root.hasRightSection
-            anchors.right: parent.right
-            y: -Math.floor(Theming.barPadding / 2)
-            width: root.rightIslandWidth
-            height: root.contentHeight
+            x: root.isVertical ? -Math.floor(Theming.barPadding / 2) : (parent.width - width)
+            y: root.isVertical ? (parent.height - root.rightIslandHeight) : -Math.floor(Theming.barPadding / 2)
+            width: root.isVertical ? root.contentWidth : root.rightIslandWidth
+            height: root.isVertical ? root.rightIslandHeight : root.contentHeight
 
             transform: Translate {
                 x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
@@ -491,6 +477,22 @@ Item {
                 x: root.isVertical ? ((parent.width - width) / 2) : (parent.width - width - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd)))
                 y: root.isVertical ? (parent.height - height - ((root.isFloatIsolated || root.isConnectedIsolated) ? root.islandPadding : (root.isTransparent ? 0 : Theming.spacingMd))) : ((parent.height - height) / 2)
             }
+        }
+    }
+
+    // Island input mask: root-level twin of the loader below, so the mask
+    // rect equals the island rect by construction in every orientation.
+    Item {
+        id: dynamicIslandHitbox
+
+        visible: root.isIslandActive
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.isVertical ? (root.isIslandNotch ? 0 : root.topPad) : (!root.isBottom ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (parent.height - (dynamicIsland ? dynamicIsland.height : Theming.islandHeight) - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
+        width: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
+        height: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
+        transform: Translate {
+            x: root.orientationOffsetX
+            y: root.islandRevealTranslateY
         }
     }
 
