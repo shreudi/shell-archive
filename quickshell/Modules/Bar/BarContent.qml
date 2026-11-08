@@ -523,48 +523,98 @@ Item {
         height: contentRect.height
 
         // Hitboxes for isolated / island mode (consumed by ShellMask)
+        // One barHeight-thick rect per island, nudged half a padding across
+        // so the mask covers the capsule edge. Reveal slides across, flip slides along.
         Item {
             id: leftIslandHitbox
 
+            readonly property real hitboxAlongSize: geometry.orientation === 1 ? root.leftIslandHeight : root.leftIslandWidth
+            readonly property var hitboxRect: geometry.project({
+                alongPos: 0,
+                acrossPos: -Math.floor(Theming.barPadding / 2),
+                alongSize: hitboxAlongSize,
+                acrossSize: geometry.thickness
+            })
+            readonly property real alongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
+            readonly property real acrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
+            readonly property var offsetDelta: geometry.project({
+                alongPos: alongOffset,
+                acrossPos: acrossOffset,
+                alongSize: 0,
+                acrossSize: 0
+            })
+
             visible: root.isIsolated && root.hasLeftSection
-            x: root.isVertical ? -Math.floor(Theming.barPadding / 2) : 0
-            y: root.isVertical ? 0 : -Math.floor(Theming.barPadding / 2)
-            width: root.isVertical ? root.contentWidth : root.leftIslandWidth
-            height: root.isVertical ? root.leftIslandHeight : root.contentHeight
+            x: hitboxRect.x
+            y: hitboxRect.y
+            width: hitboxRect.width
+            height: hitboxRect.height
 
             transform: Translate {
-                x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
-                y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
+                x: offsetDelta.x
+                y: offsetDelta.y
             }
         }
 
         Item {
             id: middleIslandHitbox
 
+            readonly property real hitboxAlongSize: geometry.orientation === 1 ? root.middleIslandHeight : root.middleIslandWidth
+            readonly property var hitboxRect: geometry.project({
+                alongPos: (contentArea.alongSize - hitboxAlongSize) / 2,
+                acrossPos: -Math.floor(Theming.barPadding / 2),
+                alongSize: hitboxAlongSize,
+                acrossSize: geometry.thickness
+            })
+            readonly property real alongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
+            readonly property real acrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
+            readonly property var offsetDelta: geometry.project({
+                alongPos: alongOffset,
+                acrossPos: acrossOffset,
+                alongSize: 0,
+                acrossSize: 0
+            })
+
             visible: root.isIsolated && root.hasMiddleSection
-            x: root.isVertical ? -Math.floor(Theming.barPadding / 2) : ((parent.width - width) / 2)
-            y: root.isVertical ? ((parent.height - root.middleIslandHeight) / 2) : -Math.floor(Theming.barPadding / 2)
-            width: root.isVertical ? root.contentWidth : root.middleIslandWidth
-            height: root.isVertical ? root.middleIslandHeight : root.contentHeight
+            x: hitboxRect.x
+            y: hitboxRect.y
+            width: hitboxRect.width
+            height: hitboxRect.height
 
             transform: Translate {
-                x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
-                y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
+                x: offsetDelta.x
+                y: offsetDelta.y
             }
         }
 
         Item {
             id: rightIslandHitbox
 
+            readonly property real hitboxAlongSize: geometry.orientation === 1 ? root.rightIslandHeight : root.rightIslandWidth
+            readonly property var hitboxRect: geometry.project({
+                alongPos: contentArea.alongSize - hitboxAlongSize,
+                acrossPos: -Math.floor(Theming.barPadding / 2),
+                alongSize: hitboxAlongSize,
+                acrossSize: geometry.thickness
+            })
+            readonly property real alongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
+            readonly property real acrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
+            readonly property var offsetDelta: geometry.project({
+                alongPos: alongOffset,
+                acrossPos: acrossOffset,
+                alongSize: 0,
+                acrossSize: 0
+            })
+
             visible: root.isIsolated && root.hasRightSection
-            x: root.isVertical ? -Math.floor(Theming.barPadding / 2) : (parent.width - width)
-            y: root.isVertical ? (parent.height - root.rightIslandHeight) : -Math.floor(Theming.barPadding / 2)
-            width: root.isVertical ? root.contentWidth : root.rightIslandWidth
-            height: root.isVertical ? root.rightIslandHeight : root.contentHeight
+            x: hitboxRect.x
+            y: hitboxRect.y
+            width: hitboxRect.width
+            height: hitboxRect.height
 
             transform: Translate {
-                x: root.isVertical ? root.revealTranslateX : root.orientationOffsetX
-                y: root.isVertical ? root.orientationOffsetY : root.revealTranslateY
+                x: offsetDelta.x
+                y: offsetDelta.y
             }
         }
 
