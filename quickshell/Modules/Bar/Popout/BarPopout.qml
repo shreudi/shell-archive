@@ -44,7 +44,7 @@ Item {
     }
     readonly property bool isAnchored: root.effectiveAnchorWidget !== null
     readonly property string effectiveAnchorSection: {
-        if (root.positionMode === BarPopout.PositionMode.Centered)
+        if (root.positionMode === BarPopout.PositionMode.Centered || root.isEdgeAnchored)
             return "middle"
         if (root.isAnchored) {
             if (root.isVertical && root.toggleWidgetId !== "" && root.bar)
