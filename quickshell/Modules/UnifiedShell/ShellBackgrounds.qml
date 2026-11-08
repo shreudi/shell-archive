@@ -100,6 +100,57 @@ Item {
     readonly property bool isHugging: bar && bar.isHugging
     readonly property bool isConnectedIsolated: bar ? bar.isConnectedIsolated : false
 
+    // --- Frame Cutout Geometry ---
+    // Side frame cutouts are written once in along/across space and projected
+    // through BarGeometry; the island notch stays top-centered by design.
+    readonly property bool isStartEdge: bar && bar.geometry ? bar.geometry.edge === 0 : true
+    readonly property real windowAlong: bar && bar.geometry ? (isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
+    readonly property real windowAcross: bar && bar.geometry ? (isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
+    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.islandSideMargin) : 0
+    readonly property bool waterdropActive: hasBar && isWaterdrop && frameRingVisible
+    readonly property bool leftCutActive: hasBar && isConnectedIsolated && frameRingVisible
+    readonly property bool middleCutActive: hasBar && isConnectedIsolated && !bar.isIslandActive && frameRingVisible
+    readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
+    readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
+    readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property real leftCutAlongSize: leftCutActive && bar ? (isVertical ? bar.leftIslandHeight : bar.leftIslandWidth) : 0
+    readonly property real leftCutAcrossSize: leftCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property real middleCutAlongSize: middleCutActive && bar ? (isVertical ? bar.middleIslandHeight : bar.middleIslandWidth) : 0
+    readonly property real middleCutAcrossSize: middleCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property real rightCutAlongSize: rightCutActive && bar ? (isVertical ? bar.rightIslandHeight : bar.rightIslandWidth) : 0
+    readonly property real rightCutAcrossSize: rightCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property var waterdropNotchRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: (root.windowAlong - root.waterdropCutAlongSize) / 2,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.waterdropCutAcrossSize),
+        alongSize: root.waterdropCutAlongSize,
+        acrossSize: root.waterdropCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var leftCutRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.sideMargin,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.leftCutAcrossSize),
+        alongSize: root.leftCutAlongSize,
+        acrossSize: root.leftCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var middleCutRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: (root.windowAlong - root.middleCutAlongSize) / 2,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.middleCutAcrossSize),
+        alongSize: root.middleCutAlongSize,
+        acrossSize: root.middleCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var rightCutRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.windowAlong - root.rightCutAlongSize - root.sideMargin,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.rightCutAcrossSize),
+        alongSize: root.rightCutAlongSize,
+        acrossSize: root.rightCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property real alongOffset: bar ? (isVertical ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.alongOffset,
+        acrossPos: 0,
+        alongSize: 0,
+        acrossSize: 0
+    }) : Qt.rect(0, 0, 0, 0)
+
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
@@ -161,53 +212,43 @@ Item {
             // Waterdrop notch mask: replaces the frame behind the pill so there is no visual overlap.
             // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
             Rectangle {
-                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.bar.width / 100)
-                readonly property real pillLength: (parent.height - 2 * root.barInset) * (MatusConfig.bar.width / 100)
-                readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
-                readonly property real notchW: active ? (root.isVertical ? root.barContentHeight * root.barRevealProgress : pillWidth) : 0
-                readonly property real notchH: active ? (root.isVertical ? pillLength : root.barContentHeight * root.barRevealProgress) : 0
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
-                y: root.isVertical ? ((parent.height - height) / 2) : (root.isBottom ? parent.height - height : 0)
-                width: notchW
-                height: notchH
+                x: root.waterdropNotchRect.x
+                y: root.waterdropNotchRect.y
+                width: root.waterdropNotchRect.width
+                height: root.waterdropNotchRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
             // Connected-isolated island frame cutouts
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
-                y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (root.isBottom ? parent.height - height : 0)
-                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.leftIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                x: root.leftCutRect.x
+                y: root.leftCutRect.y
+                width: root.leftCutRect.width
+                height: root.leftCutRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
             // Connected-isolated middle section cutout (when island is NOT active)
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && !root.bar.isIslandActive && root.frameRingVisible
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
-                y: root.isVertical ? ((parent.height - height) / 2) : (root.isBottom ? parent.height - height : 0)
-                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.middleIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                x: root.middleCutRect.x
+                y: root.middleCutRect.y
+                width: root.middleCutRect.width
+                height: root.middleCutRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
@@ -229,17 +270,15 @@ Item {
             }
 
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - root.barInset - (root.bar ? root.bar.islandSideMargin : 0) - (root.bar ? root.bar.rightIslandWidth : 0))
-                y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (root.isBottom ? parent.height - height : 0)
-                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.rightIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                x: root.rightCutRect.x
+                y: root.rightCutRect.y
+                width: root.rightCutRect.width
+                height: root.rightCutRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
         }
