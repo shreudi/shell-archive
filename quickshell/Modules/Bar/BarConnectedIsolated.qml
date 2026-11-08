@@ -245,4 +245,6 @@ Item {
                             "corner": MatusConcavedRect.CornerEnum.BottomRight
                         }
                     ]))
+        }
+    }
 }

@@ -49,16 +49,22 @@ Item {
 
     // --- Child Objects ---
     Behavior on revealProgress {
-        enabled: !MatusOverlays.shellReady || MatusConfig.animation.enabled
-        duration: MatusMotion.durationDefaultSpatial
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        enabled: MatusOverlays.shellReady
+
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        }
     }
 
     Behavior on islandRevealProgress {
-        enabled: !MatusOverlays.shellReady || MatusConfig.animation.enabled
-        duration: MatusMotion.durationDefaultSpatial
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        enabled: MatusOverlays.shellReady
+
+        NumberAnimation {
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        }
     }
 }
