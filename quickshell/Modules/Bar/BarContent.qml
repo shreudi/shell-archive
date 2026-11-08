@@ -407,9 +407,10 @@ Item {
 
         visible: root.islandHoverZoneActive && root.isVertical && root.isIslandActive
         z: 9999
-        x: (parent.width - width) / 2
+        x: 0
         y: 0
-        width: dynamicIsland ? dynamicIsland.currentWidth : Math.round(180 * Theming.paddingMultiplier)
+        // Full top edge so the island reveals on any top hover, not just over it.
+        width: parent.width
         height: (root.mergedWithFrame ? 0 : root.frameInset) + (root.islandReveal ? root.topPad : root.topPad + 6)
 
         HoverHandler {
