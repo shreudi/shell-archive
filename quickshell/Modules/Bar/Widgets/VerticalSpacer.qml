@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 
 // Thin vertical line separator for visual grouping in the bar.
@@ -18,6 +19,8 @@ Item {
     implicitHeight: root.vertical ? 1 + padH * 2 : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
+
+    Layout.fillHeight: root.vertical
 
     Rectangle {
         anchors.centerIn: parent
