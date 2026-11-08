@@ -60,6 +60,8 @@ Item {
     // Width of the tray items row alone (without pill padding or arrow). Same count defines the column height.
     readonly property real itemsWidth: SystemTray.items.values.length === 0 ? 0 : SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing
     readonly property real itemsHeight: root.itemsWidth
+    // Single animated collapse proxy: itemsRow Layout sizes and root implicit sizes both derive from it (one Behavior, no layout-fighting width/height Behaviors).
+    property real collapseSize: !MatusConfig.bar.widgets.tray.compact || root.expanded ? root.itemsWidth : 0
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
             return 0
@@ -68,7 +70,11 @@ Item {
             return itemsWidth + padH * 2
 
         const arrowWidth = Theming.barPillHeight
-        return expanded ? (arrowWidth + itemSpacing + itemsWidth + compactPad * 2) : Theming.barPillHeight
+        if (root.itemsWidth === 0)
+            return Theming.barPillHeight
+
+        const fullWidth = arrowWidth + itemSpacing + itemsWidth + compactPad * 2
+        return Theming.barPillHeight + (root.collapseSize / itemsWidth) * (fullWidth - Theming.barPillHeight)
     }
     readonly property real targetHeight: {
         if (SystemTray.items.values.length === 0)
@@ -78,7 +84,11 @@ Item {
             return itemsHeight + padH * 2
 
         const arrowHeight = Theming.barPillHeight
-        return expanded ? (arrowHeight + itemSpacing + itemsHeight + compactPad * 2) : Theming.barPillHeight
+        if (root.itemsHeight === 0)
+            return Theming.barPillHeight
+
+        const fullHeight = arrowHeight + itemSpacing + itemsHeight + compactPad * 2
+        return Theming.barPillHeight + (root.collapseSize / itemsHeight) * (fullHeight - Theming.barPillHeight)
     }
     property real currentLeftMargin: {
         if (!MatusConfig.bar.widgets.tray.compact)
@@ -173,7 +183,7 @@ Item {
         y: root.vertical ? root.currentTopMargin : ((parent.height - height) / 2)
         width: root.vertical ? parent.width : implicitWidth
         height: root.vertical ? implicitHeight : parent.height
-        columnSpacing: root.itemSpacing
+        columnSpacing: (!root.vertical && root.expandSide === "left" && MatusConfig.bar.widgets.tray.compact && !root.expanded) ? 0 : root.itemSpacing
         rowSpacing: (root.vertical && root.expandSide === "top" && MatusConfig.bar.widgets.tray.compact && !root.expanded) ? 0 : root.itemSpacing
 
         // Compact-mode expand/collapse arrow toggle
@@ -182,9 +192,9 @@ Item {
 
             Layout.column: 0
             Layout.row: root.vertical && root.expandSide === "top" ? 1 : 0
+            Layout.preferredWidth: root.vertical ? Theming.barPillHeight : root.arrowContainerWidth
+            Layout.preferredHeight: root.vertical ? root.arrowContainerHeight : Theming.barPillHeight
             visible: MatusConfig.bar.widgets.tray.compact
-            width: root.vertical ? parent.width : root.arrowContainerWidth
-            height: root.vertical ? root.arrowContainerHeight : parent.height
 
             // Arrow hover/press highlight
             Rectangle {
@@ -248,13 +258,14 @@ Item {
 
             Layout.column: root.vertical ? 0 : 1
             Layout.row: root.vertical && root.expandSide === "top" ? 0 : (root.vertical ? 1 : 0)
+            Layout.preferredWidth: root.vertical ? Theming.barPillHeight : root.collapseSize
+            Layout.preferredHeight: root.vertical ? root.collapseSize : Theming.barPillHeight
             columns: root.vertical ? 1 : -1
             rows: root.vertical ? -1 : 1
             columnSpacing: root.itemSpacing
             rowSpacing: root.itemSpacing
             clip: true
-            width: root.vertical ? parent.width : (!MatusConfig.bar.widgets.tray.compact ? root.itemsWidth : (root.expanded ? root.itemsWidth : 0))
-            height: root.vertical ? (!MatusConfig.bar.widgets.tray.compact ? root.itemsHeight : (root.expanded ? root.itemsHeight : 0)) : parent.height
+            enabled: !MatusConfig.bar.widgets.tray.compact || root.expanded
             opacity: {
                 if (!MatusConfig.bar.widgets.tray.compact)
                     return 1
@@ -270,25 +281,12 @@ Item {
                 delegate: SystemTrayItemWidget {
                     required property var modelData
 
+                    enabled: itemsRow.enabled
                     trayItemData: modelData
                     onPopupOpenChanged: {
                         if (!popupOpen && !root.containsMouse && !root.isAnyMenuOpen())
                             collapseTimer.start()
                     }
-                }
-            }
-
-            Behavior on width {
-                // Standard utilitarian family — never overshoots, so the collapse
-                // to zero can't hit the QML negative-clamp freeze (gotchas §3.2).
-                MatusAnim {
-                    type: MatusAnim.StandardSmall
-                }
-            }
-
-            Behavior on height {
-                MatusAnim {
-                    type: MatusAnim.StandardSmall
                 }
             }
 
@@ -300,13 +298,9 @@ Item {
         }
     }
 
-    Behavior on implicitWidth {
-        MatusAnim {
-            type: MatusAnim.StandardSmall
-        }
-    }
-
-    Behavior on implicitHeight {
+    // Standard utilitarian family — never overshoots, so the collapse
+    // to zero can't hit the QML negative-clamp freeze (gotchas §3.2).
+    Behavior on collapseSize {
         MatusAnim {
             type: MatusAnim.StandardSmall
         }
