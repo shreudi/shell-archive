@@ -400,8 +400,9 @@ Item {
         }
     }
 
-    // Top-edge trigger for the vertical pill island (dock bottomEdgeArea twin).
-    // Centered on the island footprint, adjacent to it with no overlap.
+    // Top-edge trigger for the vertical island (dock bottomEdgeArea twin).
+    // Height is constant: shrinking on reveal would drop the hover under a
+    // stationary cursor and flap hide/reveal, unlike the bottom-anchored dock.
     Item {
         id: islandEdgeHoverArea
 
@@ -411,7 +412,7 @@ Item {
         y: 0
         // Full top edge so the island reveals on any top hover, not just over it.
         width: parent.width
-        height: (root.mergedWithFrame ? 0 : root.frameInset) + (root.islandReveal ? root.topPad : root.topPad + 6)
+        height: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + 6
 
         HoverHandler {
             id: islandTopHoverZone
