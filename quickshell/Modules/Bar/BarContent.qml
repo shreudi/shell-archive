@@ -49,21 +49,22 @@ Item {
     readonly property bool isIslandActive: geometry.isIslandActive
     readonly property bool isIslandNotch: geometry.isIslandNotch
     readonly property bool isIslandPill: geometry.isIslandPill
-    readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
-    readonly property real bottomPad: isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
-    readonly property real leftPad: isLeftBar ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
-    readonly property real rightPad: isRightBar ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
+    // Deprecated aliases: read from geometry. Delete in Phase 7.
+    readonly property real topPad: geometry.padStart
+    readonly property real bottomPad: geometry.padEnd
+    readonly property real leftPad: geometry.padStart
+    readonly property real rightPad: geometry.padEnd
     readonly property real islandPad: isIslandPill ? MatusConfig.bar.island.edgeMargin : 0
-    readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real contentHeight: Theming.barHeight + Theming.barPadding
-    readonly property real contentWidth: Theming.barHeight + Theming.barPadding
+    readonly property int frameInset: geometry.frameInset
+    readonly property real contentHeight: geometry.thickness
+    readonly property real contentWidth: geometry.thickness
     readonly property real insetWidth: root.width - 2 * frameInset
     readonly property real insetHeight: root.height - 2 * frameInset
-    // Effective bar width: full inset when hugging (edge-to-edge), centered percentage otherwise
-    readonly property real barWidth: isHugging ? insetWidth : insetWidth * MatusConfig.bar.width / 100
+    // Deprecated aliases of the geometry barRect spans. Delete in Phase 7.
+    readonly property real barWidth: geometry.barRect.width
     // Vertical analog of barWidth: bar.width is percent of screen height when vertical.
-    readonly property real barLength: isHugging ? insetHeight : insetHeight * MatusConfig.bar.width / 100
-    readonly property bool mergedWithFrame: (isHugging || isWaterdrop || isConnectedIsolated) && frameInset > 0
+    readonly property real barLength: geometry.barRect.height
+    readonly property bool mergedWithFrame: geometry.mergedWithFrame
     readonly property color barColor: Theming.surface
 
     // Island Mode Geometry
