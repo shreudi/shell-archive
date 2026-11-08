@@ -162,53 +162,14 @@ Item {
     property real orientationOffsetY: 0
 
     // --- Functions ---
+    // Deprecated: use geometry.anchorFor. Delete in Phase 7.
     function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        if (isIsolated) {
-            const sideMargin = frameInset + islandSideMargin
-            if (section === "right") {
-                const rightIslandRight = root.width - sideMargin
-                return Math.max(Theming.barPadding, rightIslandRight - panelWidth - overshootBuffer)
-            } else if (section === "middle") {
-                return Math.max(Theming.barPadding, (root.width - panelWidth) / 2 - overshootBuffer)
-            } else {
-                return sideMargin
-            }
-        }
-
-        const barLeft = !isHugging ? ((root.width - barWidth) / 2) : frameInset
-        const contentLeft = barLeft + Theming.barPadding
-        const contentRight = barLeft + barWidth - Theming.barPadding
-        const contentCenter = barLeft + barWidth / 2
-        if (section === "right")
-            return Math.max(Theming.barPadding, contentRight - panelWidth - overshootBuffer)
-        else if (section === "middle")
-            return Math.max(Theming.barPadding, contentCenter - panelWidth / 2 - overshootBuffer)
-        else
-            return contentLeft
+        return geometry.anchorFor(section, panelWidth, overshootBuffer)
     }
 
+    // Deprecated: use geometry.anchorFor. Delete in Phase 7.
     function getSectionAnchorY(section, panelHeight, overshootBuffer) {
-        if (isIsolated) {
-            const sideMargin = frameInset + islandSideMargin
-            if (section === "right") {
-                const bottomIslandBottom = root.height - sideMargin
-                return Math.max(Theming.barPadding, bottomIslandBottom - panelHeight - overshootBuffer)
-            } else if (section === "middle") {
-                return Math.max(Theming.barPadding, (root.height - panelHeight) / 2 - overshootBuffer)
-            } else {
-                return sideMargin
-            }
-        }
-        const barTop = !isHugging ? ((root.height - barLength) / 2) : frameInset
-        const contentTop = barTop + Theming.barPadding
-        const contentBottom = barTop + barLength - Theming.barPadding
-        const contentCenter = barTop + barLength / 2
-        if (section === "right")
-            return Math.max(Theming.barPadding, contentBottom - panelHeight - overshootBuffer)
-        else if (section === "middle")
-            return Math.max(Theming.barPadding, contentCenter - panelHeight / 2 - overshootBuffer)
-        else
-            return contentTop
+        return geometry.anchorFor(section, panelHeight, overshootBuffer)
     }
 
     function getSectionForWidget(widgetId) {
