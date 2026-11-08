@@ -111,6 +111,8 @@ When the status bar is retracted under auto-hide (`bar.effectiveAutoHide && bar.
 4. `BarPopout` watches `bar.revealProgress`. When the bar fully completes its slide-in (`revealProgress === 1`), `BarPopout.performOpen()` executes automatically.
 5. This prevents popouts from floating in empty space before the bar arrives.
 
+Exception: an `EdgeAnchoredTop` surface (vertical Dashboard) anchors top-center by itself, so `open()` skips the park and `performOpen()`s immediately even with the side bar hidden; `BarContent.reveal` likewise ignores its `activePopups` contribution in vertical mode (the vertical island follows the same rule). `MatusOverlays.pendingBarReveals` tracks parked side popouts, so a side popout triggered under an open island/dashboard still force-reveals the bar before opening.
+
 ---
 
 ## 5. Sub-Panel Lifecycle & Memory Tiers

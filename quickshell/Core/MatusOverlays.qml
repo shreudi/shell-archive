@@ -16,6 +16,7 @@ Singleton {
 
     // --- Registry (written by content modules, read by shell hosts) ---
     property int activePopups: 0
+    property int pendingBarReveals: 0
     property var barContent: null
     property var drawersContent: null
     property var systemTrayPopup: null

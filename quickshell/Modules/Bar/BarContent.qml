@@ -145,7 +145,9 @@ Item {
     readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
     property real revealProgress: 0
     property real islandRevealProgress: 0
-    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    // Vertical: top-centered island/dashboard never pull the side bar in;
+    // parked side popouts (pendingBarReveals) still force it.
+    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || (MatusOverlays.activePopups > 0 && !(isVertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (!isVertical && isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (!isVertical && isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     // Vertical pill island hides like the dock: its own top-edge trigger,
     // independent of the side bar hover zones.
     readonly property bool islandReveal: (!isVertical || !isIslandActive) ? reveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!islandEffectiveAutoHide || islandTopHoverZone.hovered || (dynamicIsland && dynamicIsland.isHovered) || root.islandExpanded || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
@@ -349,14 +351,17 @@ Item {
         visible: root.hoverZoneActive
         z: 9999
         x: root.isVertical ? (root.isRightBar ? (parent.width - width) : 0) : 0
-        y: root.isVertical ? 0 : (!root.isBottom ? 0 : (parent.height - height))
+        // Vertical: the top strip belongs to the top-centered island/dashboard;
+        // start below it (adjacent, never overlapping) so top-edge hover never
+        // reveals the side bar.
+        y: root.isVertical ? (root.isIslandActive ? islandEdgeHoverArea.height : dashboardTopHoverArea.height) : (!root.isBottom ? 0 : (parent.height - height))
         // Decoupled from pad while hidden: a thin strip at the very screen edge
         // so the whole region isn't an accidental reveal trigger when float
         // margin is large. Once revealed, pad is added back so the zone bridges
         // the gap to the bar — the cursor can travel into the bar without the
         // gap collapsing reveal mid-travel.
         width: root.isVertical ? ((root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isRightBar ? root.rightPad : root.leftPad) : 0) + Math.floor(Theming.barPadding / 2)) : parent.width
-        height: root.isVertical ? parent.height : ((root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + Math.floor(Theming.barPadding / 2))
+        height: root.isVertical ? (parent.height - y) : ((root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (root.isBottom ? root.bottomPad : root.topPad) : 0) + Math.floor(Theming.barPadding / 2))
 
         HoverHandler {
             id: topHoverZone

@@ -134,8 +134,11 @@ Item {
         // keyboard grab; a popout appearing mid-auth would steal keystrokes.
         if (MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
             return
-        if (bar.effectiveAutoHide && bar.revealProgress < 1) {
+        // Edge-anchored surfaces (vertical dashboard) anchor top-center on
+        // their own
+        if (!isEdgeAnchored && bar.effectiveAutoHide && bar.revealProgress < 1) {
             isPendingBarReveal = true
+            MatusOverlays.pendingBarReveals++
             registerPopup()
             return
         }
@@ -304,6 +307,7 @@ Item {
     function close() {
         if (isPendingBarReveal) {
             isPendingBarReveal = false
+            MatusOverlays.pendingBarReveals = Math.max(0, MatusOverlays.pendingBarReveals - 1)
             unregisterPopup()
             return
         }
@@ -335,6 +339,8 @@ Item {
     }
 
     Component.onDestruction: {
+        if (isPendingBarReveal)
+            MatusOverlays.pendingBarReveals = Math.max(0, MatusOverlays.pendingBarReveals - 1)
         unregisterPopup()
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
@@ -369,6 +375,7 @@ Item {
         function onRevealProgressChanged() {
             if (root.isPendingBarReveal && root.bar.revealProgress >= 1) {
                 root.isPendingBarReveal = false
+                MatusOverlays.pendingBarReveals = Math.max(0, MatusOverlays.pendingBarReveals - 1)
                 root.performOpen()
             }
         }
