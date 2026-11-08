@@ -97,7 +97,8 @@ Item {
     // --- Background Geometry (exposed for unified shellBackground) ---
     // Connected mode applies the 1px tuck: bg slides under the bar's edge
     // and, for hugging side sections, under the frame ring's inner edge.
-    readonly property real bgX: isSideOpen ? (popoutHost.x + root.shadowMargin - (isConnected ? 1 : 0)) : (popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0))
+    // Side-open pins the bar edge so the bg curtain grows from the bar on both sides
+    readonly property real bgX: isSideOpen ? (isLeftBar ? (popoutHost.x + root.shadowMargin - (isConnected ? 1 : 0)) : (popoutHost.x + root.shadowMargin + popupWidth + (isConnected ? 1 : 0) - bgWidth)) : (popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0))
     readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin - (tuckTop ? 1 : 0)) : (root.isBottom ? (bar ? (root.isConnected ? (bar.barTopY + 1 - bgHeight) : (bar.barTopY - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin)))
     readonly property real bgWidth: isSideOpen ? (Math.max(0, (popupWidth + sideCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)) : (popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0))
     readonly property real bgHeight: isSideOpen ? (contentHeight + connectionPadding + ((tuckTop || tuckBottom) ? 1 : 0)) : (Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0))
@@ -215,7 +216,7 @@ Item {
         if (!screen)
             return popoutHost.x
         const edge = isLeftBar ? bar.barRightX : bar.barLeftX
-        return Math.round(isLeftBar ? (isConnected ? (edge - root.shadowMargin) : (edge + Theming.barPadding - root.shadowMargin)) : (edge - root.popupWidth - root.connectionPadding - (isConnected ? root.shadowMargin : (root.shadowMargin + Theming.barPadding))))
+        return Math.round(isLeftBar ? (isConnected ? (edge - root.shadowMargin) : (edge + Theming.barPadding - root.shadowMargin)) : (edge - root.popupWidth - (isConnected ? root.shadowMargin : (root.shadowMargin + Theming.barPadding))))
     }
 
     function computeTargetYVertical() {
