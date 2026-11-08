@@ -116,6 +116,8 @@ Item {
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
     readonly property bool effectiveAutoHide: fullscreen || MatusConfig.bar.autoHide === "always" || (MatusConfig.bar.autoHide === "smart" && hasWindows)
+    // Vertical island follows its own IslandSettings auto-hide, not the bar's.
+    readonly property bool islandEffectiveAutoHide: fullscreen || MatusConfig.bar.island.autoHide === "always" || (MatusConfig.bar.island.autoHide === "smart" && hasWindows)
 
     readonly property string visibleSpecialWsName: {
         if (!monitor || !monitor.lastIpcObject)
@@ -139,12 +141,13 @@ Item {
 
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
+    readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
     property real revealProgress: 0
     property real islandRevealProgress: 0
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     // Vertical pill island hides like the dock: its own top-edge trigger,
     // independent of the side bar hover zones.
-    readonly property bool islandReveal: (!isVertical || !isIslandPill) ? reveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || islandTopHoverZone.hovered || (dynamicIsland && dynamicIsland.isHovered) || root.islandExpanded || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
+    readonly property bool islandReveal: (!isVertical || !isIslandPill) ? reveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!islandEffectiveAutoHide || islandTopHoverZone.hovered || (dynamicIsland && dynamicIsland.isHovered) || root.islandExpanded || MatusOverlays.activePopups > 0 || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
     readonly property real revealTranslateX: isVertical ? ((1 - Math.min(1, revealProgress)) * (isRightBar ? 1 : -1) * (contentWidth + (isRightBar ? rightPad : leftPad) + Math.round(10 * Theming.paddingMultiplier))) : 0
     // Island hide distance is its far edge plus overshoot: a lowered island
@@ -402,7 +405,7 @@ Item {
     Item {
         id: islandEdgeHoverArea
 
-        visible: root.hoverZoneActive && root.isVertical && root.isIslandPill
+        visible: root.islandHoverZoneActive && root.isVertical && root.isIslandPill
         z: 9999
         x: (parent.width - width) / 2
         y: 0

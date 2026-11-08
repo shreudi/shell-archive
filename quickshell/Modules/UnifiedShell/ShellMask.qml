@@ -37,7 +37,7 @@ Region {
     }
 
     Region {
-        item: (root.barContent && root.barContent.isIslandActive && (!root.barContent.effectiveAutoHide || (root.barContent.isVertical && root.barContent.isIslandPill ? root.barContent.islandReveal : root.barContent.reveal))) ? root.barContent.islandHitbox : null
+        item: (root.barContent && root.barContent.isIslandActive && (!((root.barContent.isVertical && root.barContent.isIslandPill) ? root.barContent.islandEffectiveAutoHide : root.barContent.effectiveAutoHide) || (root.barContent.isVertical && root.barContent.isIslandPill ? root.barContent.islandReveal : root.barContent.reveal))) ? root.barContent.islandHitbox : null
     }
 
     Region {
@@ -63,7 +63,7 @@ Region {
     // Vertical pill island top-edge trigger (dock edge twin). Own reveal,
     // so it stays active even when the side bar itself is hidden.
     Region {
-        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.isVertical && root.barContent.isIslandPill && MatusOverlays.activePopups === 0) ? root.barContent.islandEdgeHoverHitbox : null
+        item: (root.barContent && root.barContent.islandHoverZoneActive && root.barContent.isVertical && root.barContent.isIslandPill && MatusOverlays.activePopups === 0) ? root.barContent.islandEdgeHoverHitbox : null
     }
 
     // 4. Launcher Hitbox (full-screen click catcher)

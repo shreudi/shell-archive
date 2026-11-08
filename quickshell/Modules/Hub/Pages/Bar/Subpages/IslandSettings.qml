@@ -144,7 +144,7 @@ HubPageBase {
 
     MatusStepperRow {
         first: false
-        last: true
+        last: false
         title: "Island height"
         subtitle: "Height of the compact dynamic island capsule"
         iconName: "height"
@@ -157,6 +157,30 @@ HubPageBase {
             MatusConfig.bar.island.height = newValue
             MatusLogger.log("Set", "Island height: " + newValue + "px")
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
+        first: false
+        last: true
+        interactive: false
+        iconName: "keyboard_capslock"
+        title: "Auto-hide island"
+        active: MatusConfig.bar.island.autoHide !== "off"
+        subtitle: MatusConfig.bar.island.autoHide === "smart" ? "Hide when windows are on screen" : MatusConfig.bar.island.autoHide === "always" ? "Always hide when not in use" : "Disabled"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Off", "Always", "Smart"]
+                currentIndex: MatusConfig.bar.island.autoHide === "smart" ? 2 : MatusConfig.bar.island.autoHide === "always" ? 1 : 0
+                onSelected: function (index) {
+                    const mode = index === 0 ? "off" : index === 1 ? "always" : "smart"
+                    MatusConfig.bar.island.autoHide = mode
+                    MatusLogger.log("Set", "Island auto-hide: " + mode)
+                }
+            }
+        ]
     }
 
     // Style

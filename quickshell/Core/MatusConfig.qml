@@ -279,6 +279,7 @@ Item {
 
                 property JsonObject island: JsonObject {
                     property bool enabled: false
+                    property string autoHide: "off"
                     property int height: 40
                     property int edgeMargin: 12
                     property var layout: ["weather", "clock", "network", "battery", "notifications"]
