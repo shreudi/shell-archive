@@ -27,6 +27,7 @@ Item {
     readonly property alias rightHitbox: rightIslandHitbox
     readonly property alias islandHitbox: dynamicIslandHitbox
     readonly property alias islandEdgeHoverHitbox: islandEdgeHoverArea
+    readonly property alias dashboardTopHoverHitbox: dashboardTopHoverArea
     readonly property alias islandOutsideHitbox: islandOutsideClickCatcher
     readonly property alias dynamicIsland: dynamicIslandLoader.item
 
@@ -416,6 +417,29 @@ Item {
 
         HoverHandler {
             id: islandTopHoverZone
+        }
+    }
+
+    // Non-island vertical twin: hovering the top edge opens the dashboard
+    // popout (EdgeAnchoredTop). Open-only on enter; it closes via outside
+    // click like any popout, so there is no height flap on leave.
+    Item {
+        id: dashboardTopHoverArea
+
+        visible: root.isVertical && !root.isIslandActive && !root.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
+        z: 9999
+        x: 0
+        y: 0
+        width: parent.width
+        height: (root.mergedWithFrame ? 0 : root.frameInset) + 6
+
+        HoverHandler {
+            id: dashboardTopHoverZone
+
+            onHoveredChanged: {
+                if (hovered && !MatusOverlays.activeOverlay)
+                    MatusOverlays.toggleDashboard("home", null)
+            }
         }
     }
 

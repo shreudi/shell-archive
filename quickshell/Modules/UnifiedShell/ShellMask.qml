@@ -66,6 +66,12 @@ Region {
         item: (root.barContent && root.barContent.islandHoverZoneActive && root.barContent.isVertical && root.barContent.isIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.islandEdgeHoverHitbox : null
     }
 
+    // Non-island vertical twin: top-edge trigger that opens the dashboard.
+    // Open-only while closed, so it never re-toggles an open popout shut.
+    Region {
+        item: (root.barContent && root.barContent.isVertical && !root.barContent.isIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.dashboardTopHoverHitbox : null
+    }
+
     // 4. Launcher Hitbox (full-screen click catcher)
     // Active only when the launcher drawer is open.
     // Covers empty screen space so clicking outside the launcher closes it.
