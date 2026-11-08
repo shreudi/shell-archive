@@ -44,8 +44,8 @@ Item {
     // than the bar row.
     readonly property real islandRevealTranslateY: (isVertical && isIslandActive) ? ((1 - Math.min(1, islandRevealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isIslandPill ? ((1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
 
-    readonly property int barVisibility: barReveal ? Visibility.Visible : (MatusOverlays.pendingBarReveals > 0 ? Visibility.Parked : Visibility.Hidden)
-    readonly property int islandVisibility: islandReveal ? Visibility.Visible : Visibility.Hidden
+    readonly property int barVisibility: barReveal ? BarState.Visibility.Visible : (MatusOverlays.pendingBarReveals > 0 ? BarState.Visibility.Parked : BarState.Visibility.Hidden)
+    readonly property int islandVisibility: islandReveal ? BarState.Visibility.Visible : BarState.Visibility.Hidden
 
     // --- Child Objects ---
     Behavior on revealProgress {

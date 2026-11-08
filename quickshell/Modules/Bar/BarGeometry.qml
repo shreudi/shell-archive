@@ -25,10 +25,10 @@ Item {
     property real windowHeight: 0
 
     // --- Orientation ---
-    readonly property int orientation: (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? Orientation.Vertical : Orientation.Horizontal
-    readonly property int edge: (MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? Edge.End : Edge.Start
+    readonly property int orientation: (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal
+    readonly property int edge: (MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start
     // Deprecated: use orientation/edge. Kept for internal reuse until Phase 7 deletes them.
-    readonly property bool isVertical: orientation === Orientation.Vertical
+    readonly property bool isVertical: orientation === BarGeometry.Orientation.Vertical
     readonly property bool isBottom: MatusConfig.bar.position === "bottom"
     readonly property bool isLeftBar: MatusConfig.bar.position === "left"
     readonly property bool isRightBar: MatusConfig.bar.position === "right"
@@ -54,12 +54,12 @@ Item {
     readonly property real length: isHugging ? ((isVertical ? windowHeight : windowWidth) - 2 * frameInset) : (((isVertical ? windowHeight : windowWidth) - 2 * frameInset) * MatusConfig.bar.width / 100)
 
     // --- Pads (across axis only) ---
-    readonly property real padStart: (edge === Edge.Start && (isFloat || isTransparent || isIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
-    readonly property real padEnd: (edge === Edge.End && (isFloat || isTransparent || isIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
+    readonly property real padStart: (edge === BarGeometry.Edge.Start && (isFloat || isTransparent || isIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
+    readonly property real padEnd: (edge === BarGeometry.Edge.End && (isFloat || isTransparent || isIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
 
     // --- Across positions of the bar's content edges (screen coordinates) ---
-    readonly property real startPos: edge === Edge.Start ? ((mergedWithFrame ? 0 : frameInset) + padStart) : ((isVertical ? windowWidth : windowHeight) - ((mergedWithFrame ? 0 : frameInset) + padEnd + thickness))
-    readonly property real endPos: edge === Edge.Start ? (startPos + thickness) : ((isVertical ? windowWidth : windowHeight) - ((mergedWithFrame ? 0 : frameInset) + padEnd))
+    readonly property real startPos: edge === BarGeometry.Edge.Start ? ((mergedWithFrame ? 0 : frameInset) + padStart) : ((isVertical ? windowWidth : windowHeight) - ((mergedWithFrame ? 0 : frameInset) + padEnd + thickness))
+    readonly property real endPos: edge === BarGeometry.Edge.Start ? (startPos + thickness) : ((isVertical ? windowWidth : windowHeight) - ((mergedWithFrame ? 0 : frameInset) + padEnd))
 
     // --- Island side geometry (isolated layout) ---
     readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
