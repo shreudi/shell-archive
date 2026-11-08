@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Surface: `matushell:shell` (Interactive Content at z3, Connected Background Blur at z1)
 - Primary Code Locations: `quickshell/Modules/Bar/Popout/BarPopout.qml`, `quickshell/Modules/Bar/Popout/BarPopoutBackground.qml`, `quickshell/Modules/UnifiedShell/ShellOverlays.qml`
 - Key Symbols: `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
-- Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/unified-shell.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
+- Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/island-and-dashboard.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
 - Relevant Skills: code-structure, frontend-design
 -->
 
@@ -14,7 +14,7 @@ Agent Navigation Card:
 
 The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray, Active Window).
 
-**Vertical bars.** Popouts slide out sideways from the left/right edge: `computeTargetXVertical()` pins `bgX` to `barRightX`/`barLeftX` and `computeTargetYVertical()` anchors along the bar via `getSectionAnchorY`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain.
+**Vertical bars.** Popouts slide out sideways from the left/right edge: `computeTargetXVertical()` pins `bgX` to `barRightX`/`barLeftX` and `computeTargetYVertical()` anchors along the bar via `getSectionAnchorY`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
 
 To maintain seamless compositor blur under Wayland while allowing interactive content to layer above other shell elements, rendering is split into two synchronized parts inside the single `matushell:shell` surface:
 

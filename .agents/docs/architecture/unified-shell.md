@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Surface: `matushell:shell` (WlrLayer.Overlay, ExclusionMode.Ignore)
 - Primary Code Locations: `quickshell/Modules/UnifiedShell/`, `quickshell/Modules/Bar/`, `quickshell/Modules/Drawers/`
 - Key Symbols: `ShellWindow`, `ShellMask`, `ShellBackgrounds`, `ShellOverlays`, `MatusOverlays`, `BarPopout`
-- Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/drawers.md, .agents/docs/architecture/capture-and-overlays.md
+- Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/island-and-dashboard.md, .agents/docs/architecture/drawers.md, .agents/docs/architecture/capture-and-overlays.md
 - Relevant Skills: code-structure, frontend-design
 -->
 
@@ -48,8 +48,8 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 | :--- | :--- | :--- |
 | `UnifiedShell.qml` | `quickshell/Modules/UnifiedShell/` | Thin root entry: Iterates `Variants` over `Quickshell.screens` to spawn a `ShellWindow` per monitor. Handles primary monitor detection (`barScreen`). |
 | `ShellWindow.qml` | `quickshell/Modules/UnifiedShell/` | The `PanelWindow` definition: Sets `matushell:shell` namespace, `WlrLayer.Overlay`, `ExclusionMode.Ignore`, keyboard-focus escalation, dynamic input mask, and the z-stack of sub-loaders. |
-| `ShellMask.qml` | `quickshell/Modules/UnifiedShell/` | Dynamic `Region` input mask: Union of interactive hitboxes exposed by `BarContent` and `DrawersContent`. When popups are closed, all other screen regions pass through to desktop windows. When popups open, mask drops to `null` to capture click-outside dismissal scrim. |
-| `ShellBackgrounds.qml` | `quickshell/Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: Frame ring, `BarBackground` (float/waterdrop/hugging), `DrawerBackground`, and `BarPopoutBackground`. |
+| `ShellMask.qml` | `quickshell/Modules/UnifiedShell/` | Dynamic `Region` input mask: Union of interactive hitboxes exposed by `BarContent` and `DrawersContent` (including the vertical island top-edge trigger and the non-island dashboard top-edge trigger). When popups are closed, all other screen regions pass through to desktop windows. When popups open, mask drops to `null` to capture click-outside dismissal scrim. |
+| `ShellBackgrounds.qml` | `quickshell/Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: Frame ring, `BarBackground` (float/waterdrop/hugging), `DrawerBackground`, `BarPopoutBackground`, and the vertical Island connected notch (+ its frame cutout) — the Island pair follows `islandRevealProgress` in vertical, the bar clock elsewhere. See [island-and-dashboard.md](island-and-dashboard.md) §3. |
 | `ShellOverlays.qml` | `quickshell/Modules/UnifiedShell/` | Hosts overlay panels behind native `Loader` instances registered in `MatusOverlays` (warm: CC; destroy-on-close: Dashboard, Media, PowerProfile, NotificationPanel, SystemMonitor, ActiveWindow, Tray, PowerMenu, Hub) and connects to `MatusOverlays` toggle signals. |
 | `ShellShortcuts.qml` | `quickshell/Modules/UnifiedShell/` | Global Hyprland shortcuts router (`appid: matushell`); triggers overlay toggles via `MatusOverlays`. |
 | `ReservationWindows.qml`| `quickshell/Modules/UnifiedShell/` | 4 invisible `PanelWindow` strips per screen (`matushell:reservation`, `ExclusionMode.Normal`) reserving space for window tiling. |

@@ -9,8 +9,8 @@ Agent Navigation Card:
 
 # Vertical Bar — Phase-by-Phase Implementation Plan
 
-> **Status: Plan only. No code in this document is implemented.**
-> Treat this file as a *proposal to verify against live code*, not a spec sheet to code from memory.
+> **Status: Implemented (PR #262 `feat/verticalBar`, Phases 0–8 live).** This file is the as-built record now, not a pre-code proposal.
+> Post-plan nitpicks landed in-session and are logged in [§14](#14-as-built-follow-up-nitpicks-from-implementation). New dedicated doc: `../architecture/island-and-dashboard.md`. Code is the source of truth — if this plan and the code disagree, trust the code and update this plan.
 > Before every edit: check `git status`, read the actual file you are about to touch, diff the
 > current API against the line numbers/names below (they drift), run `make qml-lint` after
 > each QML phase, and update this plan or the architecture docs if the code turns out different.
@@ -276,3 +276,16 @@ Per-widget verification: keyboard/mouse parity (click targets, wheel workspace s
 
 ---
 Skipped: re-reading every end4 widget file in this plan (the implementing agent must re-fetch and re-read per §1.4 — line numbers drift); no screenshots/renders. Risk: Phase 4 widget count is the long pole — ~25 files where `Clock`/`SystemMonitor`/`SystemTray` need redesign, not just transposition, and will dominate the timeline.
+
+## 14. As-built follow-up nitpicks (from implementation)
+
+Small post-plan fixes, each committed separately. New island/dashboard detail lives in `../architecture/island-and-dashboard.md`; this section is the commit log, not design docs.
+
+- **Clock vertical stack (P0).** `colForm` binds `implicitWidth: Theming.barPillHeight` (~32px) — single-line `ddd, MMM d` / `h:mm AM` painted ~55px outside the pill. Fix stacks short tokens (`ddd` over `d`, zero-padded `HH` over `MM` over lowercase `meridian`, material pill content+6px) so every child fits the pill. Reuses the pre-existing `hourDigits`/`minuteDigits`/`meridian` bindings; horizontal forms untouched.
+- **Snip preview sizing.** `SnipThumbnail` card `x` added `sideBarClearance` for left/right bars but the window `implicitWidth` did not include it, so the card overflowed the window when anchored on the bar's side. Fix adds conditional `sideBarClearancePadding` (same-side anchors only) to the width. Follow-up: `sideBarClearance` drops its connected frame term (already in `edgeMargin`) so the gap matches the bottom-bar gap.
+- **OSD top/bottom only.** `OsdPanelWindow` side-anchored for vertical bars; refactor anchors it top/bottom only, clearing via `clearanceBottomY`/`clearanceTopY`. Follow-up: vertical without a floating island clears just `frameInset + spacingMd` — the horizontal bar's thickness (`barBottomY`) is not a vertical obstacle.
+- **Island auto-hide (dock twin).** Vertical pill island gets its own top-edge trigger (`islandEdgeHoverArea`) and hide clock (`islandRevealProgress`/`islandReveal`), independent of side hover. Notch islands are included (connected vertical is always notch); backgrounds (`IslandConnectedBackground`, frame cutout) follow the island clock in vertical, not the bar clock. Settings wiring (`bar.island.autoHide` Off/Always/Smart, default Off, Hub row vertical-only) landed after the first split.
+- **Hover shape.** Top strip is full-screen-width, constant height while hidden, then **grows** down to the island bottom on reveal. Growing (never shrinking) on a top-anchored strip is what avoids the reveal flap; the dock can shrink because it is bottom-anchored. Island body hover opens immediately (no timer) in vertical; horizontal keeps 150ms. Non-island vertical reuses the same idea: a second top strip opens the dashboard popout open-only (closes via outside click).
+- **Orientation slide.** `orientationAnim` only animated `orientationOffsetX` on `isBottom` flips. Vertical now animates `orientationOffsetY` from screen height to 0 (bottom→top, `durationDefaultSpatial`/`curveDefaultSpatial`) on `isBottom`/`isVertical`/`isLeftBar` flips; island hitbox and background ride the symmetric axis.
+- **Notifications side margin.** `Notifications.qml sideMargin` added `frameInset` twice when the bar shared the side (once in the base, once inside `clearanceDistanceX`). Fix skips the base frame term when `barOnSideSide`, so the gap beyond the bar matches the frame-only gap.
+- **Widget/Hub polish.** `DotSpacer`/`VerticalSpacer` gained the `// --- Public API ---` header; `BarLookSettings` island subtitle and `WidgetStylingSettings` Left/Right→Top/Bottom titles now follow the vertical labels in `BarHome` (icons unchanged); `bar-popouts.md` Dashboard anchor wording now says `EdgeAnchoredTop` only when vertical (otherwise `Centered`).

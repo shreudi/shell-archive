@@ -150,7 +150,7 @@ Matushell separates system interactions across an explicit 5-tier integration la
 | `MatusConfig` | `quickshell/Core/MatusConfig.qml` | Persistent configuration, JSON schema, Hyprland ignore_alpha injector. |
 | `MatusMotion` | `quickshell/Core/MatusMotion.qml` | M3 duration tiers, standard/emphasized easing curves, spring constants. |
 | `MatusOverlays` | `quickshell/Core/MatusOverlays.qml` | Module registry, popup counter (`activePopups`), toggle signals. |
-| `MatusOsdModel` | `quickshell/Services/MatusOsdModel.qml` | Single reactive OSD watcher (audio/brightness/battery/network/bt/layout/locks/theme/external) — both the OSD window and the DynamicIsland rest state render its state. Gates all shows on fullscreen suppression (`appearance.osdFullscreenPopups` toggle + Game Mode `disableShellOnFullscreen`). |
+| `MatusOsdModel` | `quickshell/Services/MatusOsdModel.qml` | Single reactive OSD watcher (audio/brightness/battery/network/bt/layout/locks/theme/external) — both the OSD window and the DynamicIsland rest state render its state. Gates all shows on fullscreen suppression (`appearance.osdFullscreenPopups` toggle + Game Mode `disableShellOnFullscreen`). Standalone windows are top/bottom-only (never sideways); with a vertical bar and no floating island they clear only the frame. Island faces own their OSD while `bar.island.osd` + island active. |
 | `MatusTime` | `quickshell/Core/MatusTime.qml` | Time, timestamp, and duration formatting utilities (`formatSeconds`, `formatClock`). |
 | `MatusDebounce` | `quickshell/Core/MatusDebounce.qml` | Centralized debounce timers for window listeners and IPC bursts. |
 | `MatusLogger` | `quickshell/Core/MatusLogger.qml` | Leveled logging utility (`log`, `warn`, `error`). |
