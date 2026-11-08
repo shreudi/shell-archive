@@ -27,29 +27,11 @@ Item {
 
         return bar.screen === targetScreen
     }
-    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
-    readonly property bool isVertical: bar ? bar.isVertical : false
-    readonly property bool isLeftBar: bar ? bar.isLeftBar : false
-    readonly property bool isRightBar: bar ? bar.isRightBar : false
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real barContentHeight: bar ? bar.contentHeight : 0
-    readonly property real barWidth: bar ? bar.barWidth : 0
-    readonly property real barLength: bar ? bar.barLength : 0
-    readonly property real barContentWidth: bar ? bar.contentWidth : 0
-    readonly property real barTopPad: bar ? (isBottom ? bar.bottomPad : bar.topPad) : 0
-    readonly property real barSidePad: bar ? (isLeftBar ? bar.leftPad : bar.rightPad) : 0
-    readonly property real barTranslateY: bar ? bar.revealTranslateY : 0
-    readonly property real barTranslateX: bar ? bar.revealTranslateX : 0
-    readonly property real barOffsetX: bar ? bar.orientationOffsetX : 0
-    readonly property real barOffsetY: bar ? bar.orientationOffsetY : 0
-    readonly property bool isFloat: bar && bar.isFloat
     readonly property bool isFloatFree: bar && bar.isFloatFree
     readonly property bool isFloatIsolated: bar && bar.isFloatIsolated
     readonly property bool isWaterdrop: bar && bar.isWaterdrop
     readonly property bool isHugging: bar && bar.isHugging
     readonly property bool isConnectedIsolated: bar && bar.isConnectedIsolated
-    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
-    readonly property color barColor: Theming.surface
 
     anchors.fill: parent
 
@@ -91,24 +73,10 @@ Item {
     }
 
     // 4. Hugging
-    Item {
+    BarHugging {
         id: huggingBarBg
 
-        // Faded once by the shellBackground layer overlaps the frame ring
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
-        x: root.isVertical ? (root.isLeftBar ? root.barInset : (parent.width - width - root.barInset)) : root.barInset
-        y: root.isVertical ? root.barInset : (!root.isBottom ? root.barInset : (parent.height - height - root.barInset))
-        width: root.isVertical ? root.barContentHeight : (parent.width - 2 * root.barInset)
-        height: root.isVertical ? (parent.height - 2 * root.barInset) : root.barContentHeight
-
-        transform: Translate {
-            x: root.isVertical ? (root.barTranslateX + root.barOffsetX) : root.barOffsetX
-            y: root.isVertical ? root.barOffsetY : root.barTranslateY
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            color: Theming.connectedSurface
-        }
+        bar: root.bar
     }
 }
