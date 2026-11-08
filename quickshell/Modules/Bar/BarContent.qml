@@ -393,18 +393,27 @@ Item {
     // its edge margin: starts where bottomHoverArea ends (barHeight past the
     // bar row) and ends flush at the island edge — adjacent, zero overlap —
     // so auto-hide reveal survives the cursor travelling the gap.
+    // Horizontal only; projected with across from the island and content edges.
     Item {
         id: islandHoverBridge
 
-        readonly property real islandTopAbs: !root.isBottom ? (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (parent.height - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
-        readonly property real islandBottomAbs: !root.isBottom ? (islandTopAbs + Theming.islandHeight) : (parent.height - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
+        readonly property real islandTopAbs: geometry.edge === 0 ? (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (geometry.windowHeight - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
+        readonly property real islandBottomAbs: geometry.edge === 0 ? (islandTopAbs + Theming.islandHeight) : (geometry.windowHeight - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
+        readonly property real bridgeAcrossPos: geometry.edge === 0 ? (contentArea.y + contentArea.height + Theming.barHeight) : islandBottomAbs
+        readonly property real bridgeAcrossSize: geometry.edge === 0 ? Math.max(0, islandTopAbs - bridgeAcrossPos) : Math.max(0, (contentArea.y - Theming.barHeight) - islandBottomAbs)
+        readonly property var bridgeRect: geometry.project({
+            alongPos: 0,
+            acrossPos: bridgeAcrossPos,
+            alongSize: geometry.windowWidth,
+            acrossSize: bridgeAcrossSize
+        })
 
-        visible: root.hoverZoneActive && root.reveal && root.isIslandPill && !root.isVertical
+        visible: root.hoverZoneActive && root.reveal && root.isIslandPill && geometry.orientation === 0
         z: 9999
-        y: !root.isBottom ? (contentArea.y + contentArea.height + Theming.barHeight) : islandBottomAbs
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: !root.isBottom ? Math.max(0, islandTopAbs - (contentArea.y + contentArea.height + Theming.barHeight)) : Math.max(0, (contentArea.y - Theming.barHeight) - islandBottomAbs)
+        x: bridgeRect.x
+        y: bridgeRect.y
+        width: bridgeRect.width
+        height: bridgeRect.height
 
         HoverHandler {
             id: islandHoverZone
