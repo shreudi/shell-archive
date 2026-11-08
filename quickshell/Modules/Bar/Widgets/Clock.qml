@@ -74,6 +74,7 @@ MouseArea {
         id: ripple
 
         anchors.fill: parent
+        vertical: root.vertical
         visible: root.interactive
     }
 

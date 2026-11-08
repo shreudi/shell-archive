@@ -72,6 +72,7 @@ Item {
         id: ripple
 
         anchors.fill: parent
+        vertical: root.vertical
         slotStartRadius: Theming.radiusPill
         slotEndRadius: Theming.radiusPill
     }
