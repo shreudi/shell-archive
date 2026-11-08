@@ -10,6 +10,9 @@ import qs.Modules.Bar.Widgets as BarWidgets
 Item {
     id: root
 
+    // --- Public API ---
+    property bool vertical: false
+
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property real fs: Theming.fontMultiplier
@@ -134,6 +137,7 @@ Item {
         wsMap: root.wsMap
         count: root.altWsShownCount
         activeWsIndex: root.activeWsIndex
+        vertical: root.vertical
         animationsEnabled: (MatusOverlays.barContent?.revealProgress ?? 1) > 0.99
 
         onFocusRequested: function (wsName) {
@@ -153,6 +157,7 @@ Item {
         visible: MatusConfig.bar.widgets.workspaces.style === "material"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
+        vertical: root.vertical
     }
 
     // Numeric style text index view
@@ -163,6 +168,7 @@ Item {
         visible: MatusConfig.bar.widgets.workspaces.style === "index"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
+        vertical: root.vertical
     }
 
     // Fallback wheel cycle area for views without embedded wheel dispatch (material & index)

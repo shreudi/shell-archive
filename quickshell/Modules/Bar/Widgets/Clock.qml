@@ -17,6 +17,7 @@ MouseArea {
     property bool showDate: MatusConfig.bar.widgets.clock.showDate
     property string pillSide: MatusConfig.bar.widgets.clock.pillSide
     property bool interactive: true
+    property bool vertical: false
 
     // Fixed display formats — intentionally not user-configurable; only the
     // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
@@ -73,6 +74,7 @@ MouseArea {
         id: ripple
 
         anchors.fill: parent
+        vertical: root.vertical
         visible: root.interactive
     }
 
@@ -86,7 +88,144 @@ MouseArea {
     Loader {
         id: loader
 
-        sourceComponent: root.clockStyle === "material" ? materialForm : root.clockStyle === "pixel" ? pixelForm : textForm
+        sourceComponent: root.vertical ? colForm : (root.clockStyle === "material" ? materialForm : root.clockStyle === "pixel" ? pixelForm : textForm)
+    }
+
+    // Vertical form: stacked short date over stacked HH/MM/meridiem, short tokens fit the narrow pill
+    Component {
+        id: colForm
+
+        Item {
+            id: colRoot
+
+            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property bool isMaterial: root.clockStyle === "material"
+
+            implicitWidth: Theming.barPillHeight
+            implicitHeight: colLayout.implicitHeight + vPad * 2
+            width: implicitWidth
+            height: implicitHeight
+
+            ColumnLayout {
+                id: colLayout
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.vPad
+                spacing: Theming.spacingSm
+
+                MatusText {
+                    id: colWeekdayText
+
+                    visible: root.showDate
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Qt.formatDate(systemClock.date, "ddd")
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.Medium
+                }
+
+                MatusText {
+                    id: colDayText
+
+                    visible: root.showDate
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Qt.formatDate(systemClock.date, "d")
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.Medium
+                }
+
+                Rectangle {
+                    id: colTimePill
+
+                    visible: colRoot.isMaterial
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: colTimeColumn.implicitWidth + Math.round(6 * Theming.paddingMultiplier)
+                    implicitHeight: colTimeColumn.implicitHeight + Math.round(6 * Theming.paddingMultiplier)
+                    radius: Theming.radiusPill
+                    color: Theming.primary
+
+                    ColumnLayout {
+                        id: colTimeColumn
+
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingSm
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignHCenter
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.hourDigits
+                            color: Theming.primaryOn
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.DemiBold
+                            font.features: {
+                                "tnum": 1
+                            }
+                        }
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignHCenter
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.minuteDigits
+                            color: Theming.primaryOn
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.DemiBold
+                            font.features: {
+                                "tnum": 1
+                            }
+                        }
+
+                        MatusText {
+                            visible: root.meridian !== ""
+                            Layout.alignment: Qt.AlignHCenter
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.meridian.toLowerCase()
+                            color: Theming.primaryOn
+                            size: Theming.fontSizeSmaller
+                            weight: MatusText.Weight.DemiBold
+                        }
+                    }
+                }
+
+                MatusText {
+                    id: colPlainHourText
+
+                    visible: !colRoot.isMaterial
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.hourDigits
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                }
+
+                MatusText {
+                    id: colPlainMinuteText
+
+                    visible: !colRoot.isMaterial
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.minuteDigits
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                }
+
+                MatusText {
+                    id: colPlainMeridianText
+
+                    visible: !colRoot.isMaterial && root.meridian !== ""
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.meridian.toLowerCase()
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.Medium
+                }
+            }
+        }
     }
 
     // Plain text form: [date] • [time]
@@ -119,7 +258,7 @@ MouseArea {
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 }
 
                 MatusText {
@@ -131,7 +270,7 @@ MouseArea {
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 }
 
                 MatusText {
@@ -141,7 +280,7 @@ MouseArea {
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 }
 
                 // Hover pop — staggered cascade across date → dot → time on the
@@ -204,7 +343,7 @@ MouseArea {
 
                     visible: root.showDate
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     text: root.dateString
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
@@ -213,13 +352,13 @@ MouseArea {
                 }
 
                 RowLayout {
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     spacing: 0
                     layoutDirection: Qt.LeftToRight
 
                     // Time pill — primary background, tabular digits
                     Rectangle {
-                        Layout.alignment: Qt.AlignVCenter
+                        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                         implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                         implicitHeight: Math.round(28 * Theming.paddingMultiplier)
@@ -245,7 +384,7 @@ MouseArea {
                         visible: root.meridian !== ""
                         z: 1
 
-                        Layout.alignment: Qt.AlignVCenter
+                        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                         Layout.leftMargin: -Math.round(10 * Theming.paddingMultiplier)
                         implicitWidth: meridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
                         implicitHeight: Math.round(28 * Theming.paddingMultiplier)

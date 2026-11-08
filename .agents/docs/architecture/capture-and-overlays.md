@@ -40,7 +40,7 @@ The AreaPicker module provides three specialized screen capture modes sharing a 
   3. Displays `AreaPickerOverlay` across all active screens (`matushell:snip`); each overlay's backdrop is its own single-shot `ScreencopyView { live: false }` — a separate grab taken when the overlay maps, not literally the daemon's held frame.
   4. Supports three modes: **Region selection** (rubber-band drag), **Window selection** (auto-snapping to Hyprland window rects), and **Fullscreen capture**.
   5. On release, the confirm sends `snip_region` with `"frozen": true` **before** tearing the overlays down: the daemon crops the held frame in memory (never a re-capture, which would race the overlay teardown into the shot and drift from the selected freeze), encodes PNG, writes to clipboard, and triggers `SnipThumbnail.qml` (`matushell:snippreview`). `snip_done` then disarms the remaining holds.
-  6. The preview toast displays the snippet with quick action buttons: Save to disk, Open in image editor, Pin to screen, Copy again.
+  6. The preview toast displays the snippet with quick action buttons: Save to disk, Open in image editor, Pin to screen, Copy again. `SnipThumbnail.qml` anchors opposite `notifPosition` (default bottom-left) and honors side bars via `sideBarClearance` (same-side anchors only, without re-adding the connected frame — `edgeMargin` already counts it). Window width includes that gap, otherwise the card overflows the window.
 
 ### 2.2 Screen Recording (`ScreenRecorder.qml`)
 - **Pipeline:**

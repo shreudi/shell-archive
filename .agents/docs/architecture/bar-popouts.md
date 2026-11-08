@@ -6,13 +6,15 @@ Agent Navigation Card:
 - Primary Surface: `matushell:shell` (Interactive Content at z3, Connected Background Blur at z1)
 - Primary Code Locations: `quickshell/Modules/Bar/Popout/BarPopout.qml`, `quickshell/Modules/Bar/Popout/BarPopoutBackground.qml`, `quickshell/Modules/UnifiedShell/ShellOverlays.qml`
 - Key Symbols: `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
-- Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/unified-shell.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
+- Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/island-and-dashboard.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
 - Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. Overview & Two-Part Render Contract
 
 The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray, Active Window).
+
+**Vertical bars.** Popouts slide out sideways from the left/right edge: `computeTargetXVertical()` pins `bgX` to `barRightX`/`barLeftX` and `computeTargetYVertical()` anchors along the bar via `getSectionAnchorY`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
 
 To maintain seamless compositor blur under Wayland while allowing interactive content to layer above other shell elements, rendering is split into two synchronized parts inside the single `matushell:shell` surface:
 
@@ -109,6 +111,8 @@ When the status bar is retracted under auto-hide (`bar.effectiveAutoHide && bar.
 4. `BarPopout` watches `bar.revealProgress`. When the bar fully completes its slide-in (`revealProgress === 1`), `BarPopout.performOpen()` executes automatically.
 5. This prevents popouts from floating in empty space before the bar arrives.
 
+Exception: an `EdgeAnchoredTop` surface (vertical Dashboard) anchors top-center by itself, so `open()` skips the park and `performOpen()`s immediately even with the side bar hidden; `BarContent.reveal` likewise ignores its `activePopups` contribution in vertical mode (the vertical island follows the same rule). `MatusOverlays.pendingBarReveals` tracks parked side popouts, so a side popout triggered under an open island/dashboard still force-reveals the bar before opening.
+
 ---
 
 ## 5. Sub-Panel Lifecycle & Memory Tiers
@@ -134,7 +138,7 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 - **Audio/Brightness Sliders:** Compact sliders with `suppressOsd()` integration to prevent redundant OSD popups.
 
 ### 6.2 Multi-View Dashboard (`quickshell/Modules/Bar/Popout/Dashboard/`)
-- **Structure:** Tabbed navigation (`DashboardNav.qml`) switching across 5 primary domains:
+- **Structure:** Tabbed navigation (`DashboardNav.qml`) as a vertical rail on the right of the active view: a subset in `DashboardContent.viewMap` order (Home, Weather, Music, Clock, Notes; Notifications/Battery/Control Center hidden). Home shows the full quick-actions column in both hosts; the island hides the rail (`showNav:false`).
   1. **Home:** `Home/HomeCalendar.qml`, `Home/HomeClock.qml`, `Home/HomeProfile.qml`, `Home/HomeVisualiser.qml`, `Home/HomeWeather.qml`.
   2. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
   3. **Music:** `Music/DashboardMusic.qml` hosting `MusicTabCard.qml` above the shared tab strip (`quickshell/Modules/Bar/Popout/Dashboard/Components/TabStrip.qml` — segmented icon+label tabs with trailing pill glides, also used by Clock Tools) across three tabs: Visualiser (`MusicVisualiserTab.qml` — shared `quickshell/Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsTab.qml` — wraps `LyricsView`; the `MatusLyricsService` clock runs globally once lyrics are loaded, so tabs need no lifecycle syncing), and Settings (`MusicSettingsTab.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).

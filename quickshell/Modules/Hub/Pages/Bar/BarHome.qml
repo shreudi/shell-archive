@@ -11,6 +11,7 @@ HubPageBase {
     // --- Public API ---
     property string expandedSection: ""
 
+    readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
     readonly property bool isIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.isIslandActive : false
     readonly property var allUsedIds: [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout)
 
@@ -57,12 +58,12 @@ HubPageBase {
     BarSectionLayout {
         first: false
         last: false
-        sectionTitle: "Left Section"
+        sectionTitle: root.isVerticalBar ? "Top Section" : "Left Section"
         layout: MatusConfig.bar.leftLayout
         availableWidgets: root.availableFor()
         expandedSection: root.expandedSection
         hubState: root.hubState
-        onToggleRequest: root.expandedSection = root.expandedSection === "Left Section" ? "" : "Left Section"
+        onToggleRequest: root.expandedSection = root.expandedSection === (root.isVerticalBar ? "Top Section" : "Left Section") ? "" : (root.isVerticalBar ? "Top Section" : "Left Section")
         onUpdate: function (list) {
             MatusConfig.bar.leftLayout = list
         }
@@ -71,7 +72,7 @@ HubPageBase {
     BarSectionLayout {
         first: false
         last: false
-        sectionTitle: root.isIslandActive ? "Middle Section (Replaced by Island)" : "Middle Section"
+        sectionTitle: root.isIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section"
         layout: MatusConfig.bar.middleLayout
         availableWidgets: root.availableFor()
         expandedSection: root.expandedSection
@@ -85,12 +86,12 @@ HubPageBase {
     BarSectionLayout {
         first: false
         last: true
-        sectionTitle: "Right Section"
+        sectionTitle: root.isVerticalBar ? "Bottom Section" : "Right Section"
         layout: MatusConfig.bar.rightLayout
         availableWidgets: root.availableFor()
         expandedSection: root.expandedSection
         hubState: root.hubState
-        onToggleRequest: root.expandedSection = root.expandedSection === "Right Section" ? "" : "Right Section"
+        onToggleRequest: root.expandedSection = root.expandedSection === (root.isVerticalBar ? "Bottom Section" : "Right Section") ? "" : (root.isVerticalBar ? "Bottom Section" : "Right Section")
         onUpdate: function (list) {
             MatusConfig.bar.rightLayout = list
         }

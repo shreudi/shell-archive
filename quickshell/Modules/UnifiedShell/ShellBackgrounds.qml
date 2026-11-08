@@ -44,15 +44,25 @@ Item {
 
     // Top / Bottom: in hugging mode the bar IS the frame strip so blend from bar height to base frame.
     readonly property real topThickness: {
-        if (!root.isBottom && root.isHugging && root.frameRingVisible)
+        if (!root.isVertical && !root.isBottom && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
         return root.baseThickness * root.hoverProgress
     }
-    readonly property real leftThickness: root.baseThickness * root.hoverProgress
-    readonly property real rightThickness: root.baseThickness * root.hoverProgress
+    readonly property real leftThickness: {
+        if (root.isVertical && root.isLeftBar && root.isHugging && root.frameRingVisible)
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
+
+        return root.baseThickness * root.hoverProgress
+    }
+    readonly property real rightThickness: {
+        if (root.isVertical && root.isRightBar && root.isHugging && root.frameRingVisible)
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
+
+        return root.baseThickness * root.hoverProgress
+    }
     readonly property real bottomThickness: {
-        if (root.isBottom && root.isHugging && root.frameRingVisible)
+        if (!root.isVertical && root.isBottom && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
         return root.baseThickness * root.hoverProgress
@@ -69,8 +79,12 @@ Item {
 
     // --- Bar Geometry Mappings ---
     readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
+    readonly property bool isVertical: bar ? bar.isVertical : false
+    readonly property bool isLeftBar: bar ? bar.isLeftBar : false
+    readonly property bool isRightBar: bar ? bar.isRightBar : false
     readonly property bool barHovered: bar && bar.reveal
     readonly property real barRevealProgress: bar ? bar.revealProgress : 1
+    readonly property real islandRevealProgress: (bar && isVertical && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : barRevealProgress
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -148,17 +162,20 @@ Item {
             // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
             Rectangle {
                 readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.bar.width / 100)
+                readonly property real pillLength: (parent.height - 2 * root.barInset) * (MatusConfig.bar.width / 100)
                 readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
-                readonly property real notchW: active ? pillWidth : 0
+                readonly property real notchW: active ? (root.isVertical ? root.barContentHeight * root.barRevealProgress : pillWidth) : 0
+                readonly property real notchH: active ? (root.isVertical ? pillLength : root.barContentHeight * root.barRevealProgress) : 0
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: root.isBottom ? parent.height - height : 0
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
+                y: root.isVertical ? ((parent.height - height) / 2) : (root.isBottom ? parent.height - height : 0)
                 width: notchW
-                height: active ? root.barContentHeight * root.barRevealProgress : 0
+                height: notchH
                 color: "white"
 
                 transform: Translate {
-                    x: root.bar ? root.bar.orientationOffsetX : 0
+                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
                 }
             }
 
@@ -166,14 +183,15 @@ Item {
             Rectangle {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
 
-                x: root.barInset + (root.bar ? root.bar.islandSideMargin : 0)
-                y: root.isBottom ? parent.height - height : 0
-                width: active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0
-                height: active ? root.barContentHeight * root.barRevealProgress : 0
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
+                y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (root.isBottom ? parent.height - height : 0)
+                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0)
+                height: root.isVertical ? (active ? (root.bar ? root.bar.leftIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
                 color: "white"
 
                 transform: Translate {
-                    x: root.bar ? root.bar.orientationOffsetX : 0
+                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
                 }
             }
 
@@ -181,44 +199,47 @@ Item {
             Rectangle {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && !root.bar.isIslandActive && root.frameRingVisible
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: root.isBottom ? parent.height - height : 0
-                width: active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0
-                height: active ? root.barContentHeight * root.barRevealProgress : 0
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
+                y: root.isVertical ? ((parent.height - height) / 2) : (root.isBottom ? parent.height - height : 0)
+                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0)
+                height: root.isVertical ? (active ? (root.bar ? root.bar.middleIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
                 color: "white"
 
                 transform: Translate {
-                    x: root.bar ? root.bar.orientationOffsetX : 0
+                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
                 }
             }
 
             // Dynamic Island connected notch frame cutout (when island IS active)
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.bar.isIslandActive && root.frameRingVisible
+                readonly property bool active: root.hasBar && root.bar.isIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.isVertical)
                 readonly property real islandW: (active && root.bar.dynamicIsland) ? (root.bar.dynamicIsland.width > 0 ? root.bar.dynamicIsland.width : root.bar.dynamicIsland.currentWidth) : 0
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.isBottom ? parent.height - height : 0
                 width: active ? islandW : 0
-                height: active ? ((root.isBottom ? root.bottomThickness : root.topThickness) + 2) * root.barRevealProgress : 0
+                height: active ? ((root.isBottom ? root.bottomThickness : root.topThickness) + 2) * root.islandRevealProgress : 0
                 color: "white"
 
                 transform: Translate {
-                    x: root.bar ? root.bar.orientationOffsetX : 0
+                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
                 }
             }
 
             Rectangle {
                 readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
 
-                x: parent.width - root.barInset - (root.bar ? root.bar.islandSideMargin : 0) - (root.bar ? root.bar.rightIslandWidth : 0)
-                y: root.isBottom ? parent.height - height : 0
-                width: active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0
-                height: active ? root.barContentHeight * root.barRevealProgress : 0
+                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - root.barInset - (root.bar ? root.bar.islandSideMargin : 0) - (root.bar ? root.bar.rightIslandWidth : 0))
+                y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (root.isBottom ? parent.height - height : 0)
+                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0)
+                height: root.isVertical ? (active ? (root.bar ? root.bar.rightIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
                 color: "white"
 
                 transform: Translate {
-                    x: root.bar ? root.bar.orientationOffsetX : 0
+                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
                 }
             }
         }
@@ -228,7 +249,7 @@ Item {
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
-            frameThickness: root.isBottom ? root.bottomThickness : root.topThickness
+            frameThickness: root.isVertical ? (root.isLeftBar ? root.leftThickness : root.rightThickness) : (root.isBottom ? root.bottomThickness : root.topThickness)
         }
 
         // === 3. Drawer Background ===

@@ -10,7 +10,8 @@ HubPageBase {
     id: root
 
     // --- Local State ---
-    readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
+    readonly property bool isVertical: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
+    readonly property bool islandSupported: root.isVertical || MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
     readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
 
@@ -31,15 +32,15 @@ HubPageBase {
         iconName: "vertical_align_center"
         title: "Bar position"
         active: true
-        subtitle: MatusConfig.bar.position === "bottom" ? "Placed at the bottom of the screen (dock moves to top)" : "Placed at the top of the screen (dock at bottom)"
+        subtitle: MatusConfig.bar.position === "bottom" ? "Placed at the bottom of the screen (dock moves to top)" : MatusConfig.bar.position === "left" ? "Placed at the left of the screen" : MatusConfig.bar.position === "right" ? "Placed at the right of the screen" : "Placed at the top of the screen (dock at bottom)"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Top", "Bottom"]
-                currentIndex: MatusConfig.bar.position === "bottom" ? 1 : 0
+                model: ["Top", "Bottom", "Left", "Right"]
+                currentIndex: MatusConfig.bar.position === "bottom" ? 1 : MatusConfig.bar.position === "left" ? 2 : MatusConfig.bar.position === "right" ? 3 : 0
                 onSelected: function (index) {
-                    const pos = index === 1 ? "bottom" : "top"
+                    const pos = ["top", "bottom", "left", "right"][index]
                     MatusConfig.bar.position = pos
                     MatusLogger.log("Set", "Bar position: " + pos)
                 }
@@ -172,8 +173,8 @@ HubPageBase {
 
         first: false
         last: root.barHeightStepperLast
-        title: "Bar height"
-        subtitle: "Inner height of the status bar"
+        title: root.isVertical ? "Bar thickness" : "Bar height"
+        subtitle: root.isVertical ? "Inner thickness of the status bar" : "Inner height of the status bar"
         iconName: "height"
         value: MatusConfig.bar.height
         from: 20
@@ -192,8 +193,8 @@ HubPageBase {
         visible: (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle !== "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop")
         first: false
         last: root.barWidthStepperLast
-        title: "Bar width"
-        subtitle: "Percentage of screen width"
+        title: root.isVertical ? "Bar length" : "Bar width"
+        subtitle: root.isVertical ? "Percentage of screen height" : "Percentage of screen width"
         iconName: "unfold_less"
         value: MatusConfig.bar.width
         from: 20
@@ -336,7 +337,7 @@ HubPageBase {
         last: false
         iconName: "pill"
         title: "Enable Dynamic Island"
-        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? "Replaces middle section with Dynamic Island" : "Disabled (middle section is shown)"
+        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Top-center Dynamic Island (replaces Dashboard)" : "Replaces the bar middle section with Dynamic Island") : "Disabled (middle section is shown)"
         active: root.islandSupported && MatusConfig.bar.island.enabled
         checked: MatusConfig.bar.island.enabled
         interactive: root.islandSupported
@@ -352,10 +353,21 @@ HubPageBase {
         id: dynamicIslandNavRow
 
         first: false
-        last: true
+        last: false
         iconName: "settings"
         title: "Dynamic Island Settings"
         subtitle: "Configure dynamic island widget addons, media, workspaces, power, and lockscreen integration"
         onClicked: root.hubState.openSubPage(13)
+    }
+
+    HubNavRow {
+        id: dashboardNavRow
+
+        first: false
+        last: true
+        iconName: "dashboard"
+        title: "Dashboard Settings"
+        subtitle: "Configure Dashboard navigation rail and vertical Dashboard style"
+        onClicked: root.hubState.openSubPage(17)
     }
 }

@@ -40,7 +40,8 @@ PanelWindow {
     readonly property bool growDown: root.atTop
 
     // True when the bar shares the vertical edge the stack is anchored to
-    readonly property bool barOnSameSide: bar ? (bar.isBottom !== root.atTop) : false
+    readonly property bool barOnSameSide: bar ? (bar.isVertical ? false : (bar.isBottom !== root.atTop)) : false
+    readonly property bool barOnSideSide: bar ? (bar.isVertical && ((bar.isLeftBar && root.atLeft) || (bar.isRightBar && !root.atLeft))) : false
 
     // Base clearance from the anchored vertical edge: frame inset only; plus corner-radius rounding
     // (bar clearance is applied dynamically via barClearance so popups move with bar auto-hide)
@@ -49,9 +50,12 @@ PanelWindow {
     // Dynamic bar clearance when the bar shares the same vertical edge, smoothly tracking bar revealProgress.
     // Reuses BarContent's exact clearance distance so island and bar share one far-edge formula.
     readonly property real barClearance: (bar && !bar.fullscreen && root.barOnSameSide) ? (bar.clearanceDistance * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
+    readonly property real barSideClearance: (bar && !bar.fullscreen && root.barOnSideSide) ? (bar.clearanceDistanceX * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
 
-    // Clearance from the anchored horizontal edge (the bar is centered, so both sides use the same formula)
-    readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+    // Clearance from the anchored horizontal edge; side bars add their far-edge distance.
+    // Frame is already inside clearanceDistanceX, so do not add it again when
+    // the bar shares the side (gap beyond the bar then matches the frame gap).
+    readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen && !root.barOnSideSide) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0) + root.barSideClearance
 
     // Card resting x inside the window. Right-anchored windows keep the swipe travel area on
     // their left half with the right margin reduced by the overshoot buffer; left-anchored

@@ -50,11 +50,13 @@ Item {
 
     anchors.fill: parent
 
-    // Big panel overlay always anchored to the middle bar section
+    // Big panel overlay: middle bar section, or screen top-center when the bar is vertical.
     BarPopout {
         id: overlay
 
-        positionMode: BarPopout.PositionMode.Centered
+        positionMode: (root.bar && root.bar.isVertical) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
+        // Vertical Dashboard is top-anchored, not bar-anchored: own Float/Connected
+        connectedMode: (root.bar && root.bar.isVertical) ? (MatusConfig.bar.dashboard.mode === "connected") : (MatusConfig.appearance.popoutMode === "connected")
         fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2
@@ -66,12 +68,13 @@ Item {
             root.closeFinished()
         }
 
-        // Nav rail + active view
+        // Active view + rail on the right (island host forces showNav:false)
         DashboardContent {
             id: content
 
             isOpen: overlay.isOpen
             bar: root.bar
+            showNav: MatusConfig.bar.dashboard.showNav
             anchors.fill: parent
             onFocusRequested: {
                 if (overlay.isOpen)

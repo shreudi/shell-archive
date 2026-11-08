@@ -14,7 +14,7 @@ HubPageBase {
     property string expandedSection: ""
 
     // --- Local State ---
-    readonly property bool islandSupported: MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
+    readonly property bool islandSupported: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right" || MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     readonly property bool isBarConnected: MatusConfig.bar.mode === "connected"
     // Glance options only make sense while the glance sits in the idle layout
     readonly property bool hasClock: MatusConfig.bar.island.layout.indexOf("clock") >= 0
@@ -57,7 +57,7 @@ HubPageBase {
         last: true
         iconName: "pill"
         title: "Enable Dynamic Island"
-        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? "Replaces the bar middle section with Dynamic Island" : "Disabled (middle section is shown)"
+        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Top-center Dynamic Island (replaces Dashboard)" : "Replaces the bar middle section with Dynamic Island") : "Disabled (middle section is shown)"
         active: root.islandSupported && MatusConfig.bar.island.enabled
         checked: MatusConfig.bar.island.enabled
         interactive: root.islandSupported
@@ -144,7 +144,7 @@ HubPageBase {
 
     MatusStepperRow {
         first: false
-        last: true
+        last: !(MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
         title: "Island height"
         subtitle: "Height of the compact dynamic island capsule"
         iconName: "height"
@@ -157,6 +157,30 @@ HubPageBase {
             MatusConfig.bar.island.height = newValue
             MatusLogger.log("Set", "Island height: " + newValue + "px")
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
+        first: false
+        last: true
+        interactive: false
+        iconName: "keyboard_capslock"
+        title: "Auto-hide island"
+        active: MatusConfig.bar.island.autoHide !== "off"
+        subtitle: MatusConfig.bar.island.autoHide === "smart" ? "Hide when windows are on screen" : MatusConfig.bar.island.autoHide === "always" ? "Always hide when not in use" : "Disabled"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Off", "Always", "Smart"]
+                currentIndex: MatusConfig.bar.island.autoHide === "smart" ? 2 : MatusConfig.bar.island.autoHide === "always" ? 1 : 0
+                onSelected: function (index) {
+                    const mode = index === 0 ? "off" : index === 1 ? "always" : "smart"
+                    MatusConfig.bar.island.autoHide = mode
+                    MatusLogger.log("Set", "Island auto-hide: " + mode)
+                }
+            }
+        ]
     }
 
     // Style

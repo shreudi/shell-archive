@@ -45,6 +45,7 @@ Item {
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
+    property bool vertical: false
     // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: width / 2
     property real slotEndRadius: width / 2
@@ -80,6 +81,7 @@ Item {
             id: ripple
 
             anchors.fill: parent
+            vertical: root.vertical
             slotStartRadius: root.slotStartRadius
             slotEndRadius: root.slotEndRadius
         }
@@ -185,8 +187,8 @@ Item {
             hoverColor: materialView.cookieColor
             rippleColor: materialView.chipColor
             topLeftRadius: root.slotStartRadius
-            bottomLeftRadius: root.slotStartRadius
-            topRightRadius: root.slotEndRadius
+            bottomLeftRadius: root.vertical ? root.slotEndRadius : root.slotStartRadius
+            topRightRadius: root.vertical ? root.slotStartRadius : root.slotEndRadius
             bottomRightRadius: root.slotEndRadius
             width: buttonSize + materialView.padH * 2
             height: materialView.grouped ? Theming.barPillHeight : buttonSize

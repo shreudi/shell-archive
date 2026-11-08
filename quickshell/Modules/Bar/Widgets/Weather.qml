@@ -16,6 +16,7 @@ MouseArea {
     property string weatherStyle: MatusConfig.bar.widgets.weather.style
     property string iconSide: MatusConfig.bar.widgets.weather.iconSide
     property bool interactive: true
+    property bool vertical: false
 
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
@@ -42,13 +43,55 @@ MouseArea {
         id: ripple
 
         anchors.fill: parent
+        vertical: root.vertical
         visible: root.interactive
     }
 
     Loader {
         id: loader
 
-        sourceComponent: root.weatherStyle === "simple" ? textForm : materialForm
+        sourceComponent: root.vertical ? colForm : (root.weatherStyle === "simple" ? textForm : materialForm)
+    }
+
+    // Vertical form: icon above temperature, suffix stripped
+    Component {
+        id: colForm
+
+        Item {
+            id: colRoot
+
+            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property string shortTemp: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
+
+            implicitWidth: Theming.barPillHeight
+            implicitHeight: colLayout.implicitHeight + vPad * 2
+            width: implicitWidth
+            height: implicitHeight
+
+            ColumnLayout {
+                id: colLayout
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.vPad
+                spacing: Theming.spacingSm
+
+                MatusIcon {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: MatusWeatherService.iconName
+                    color: Theming.primary
+                    font.pixelSize: Theming.iconSize
+                }
+
+                MatusText {
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: colRoot.shortTemp
+                    color: Theming.surfaceOn
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                }
+            }
+        }
     }
 
     // Material form: primary icon pill + temperature text. Asymmetric padding:
@@ -90,7 +133,7 @@ MouseArea {
                 // condition-themed burst (built-in M3 shape morph, duration
                 // follows the speed scale)
                 MaterialShape {
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                     implicitWidth: weatherIcon.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
                     implicitHeight: Math.round(26 * Theming.paddingMultiplier)
@@ -119,7 +162,7 @@ MouseArea {
                 MatusText {
                     id: tempText
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.surfaceOn
@@ -166,7 +209,7 @@ MouseArea {
                 MatusIcon {
                     id: textIcon
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     text: MatusWeatherService.iconName
                     color: Theming.primary
                     font.pixelSize: Theming.iconSize
@@ -175,7 +218,7 @@ MouseArea {
                 MatusText {
                     id: tempText
 
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall

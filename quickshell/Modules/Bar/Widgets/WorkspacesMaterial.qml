@@ -14,6 +14,7 @@ Item {
     // --- Public API ---
     required property var wsMap
     required property int shownCount
+    property bool vertical: false
 
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
@@ -66,6 +67,10 @@ Item {
         return row.x + Math.min(lead, follow) * (root.cellSize + root.cellSpacing)
     }
 
+    function pillY(lead, follow) {
+        return row.y + Math.min(lead, follow) * (root.cellSize + root.cellSpacing)
+    }
+
     function pillWidth(lead, follow) {
         return Math.abs(lead - follow) * (root.cellSize + root.cellSpacing) + root.cellSize
     }
@@ -73,7 +78,8 @@ Item {
     // Nearest-cell mapping for the root hover area
     function cellIndexAt(mx) {
         const pitch = root.cellSize + root.cellSpacing
-        const idx = Math.round((mx - row.x - root.cellSize / 2) / pitch)
+        const pos = root.vertical ? mx - row.y - root.cellSize / 2 : mx - row.x - root.cellSize / 2
+        const idx = Math.round(pos / pitch)
         return Math.max(0, Math.min(root.shownCount - 1, idx))
     }
 
@@ -90,8 +96,8 @@ Item {
         root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount
     }
 
-    implicitWidth: row.contentWidth + root.pad * 2
-    implicitHeight: Theming.barPillHeight
+    implicitWidth: root.vertical ? Theming.barPillHeight : (row.contentWidth + root.pad * 2)
+    implicitHeight: root.vertical ? (row.contentHeight + root.pad * 2) : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -143,10 +149,10 @@ Item {
     Rectangle {
         id: hoverPill
 
-        x: Math.round(root.pillX(root.hoverLead, root.hoverFollow))
-        y: row.y
-        width: Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
-        height: root.cellSize
+        x: root.vertical ? row.x : Math.round(root.pillX(root.hoverLead, root.hoverFollow))
+        y: root.vertical ? Math.round(root.pillY(root.hoverLead, root.hoverFollow)) : row.y
+        width: root.vertical ? root.cellSize : Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
+        height: root.vertical ? Math.round(root.pillWidth(root.hoverLead, root.hoverFollow)) : root.cellSize
         radius: height / 2
         color: "transparent"
         visible: root.activeWsNumber >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
@@ -172,25 +178,26 @@ Item {
     Rectangle {
         id: activePill
 
-        x: Math.round(root.pillX(root.activeLead, root.activeFollow))
-        y: row.y
-        width: Math.round(root.pillWidth(root.activeLead, root.activeFollow))
-        height: root.cellSize
+        x: root.vertical ? row.x : Math.round(root.pillX(root.activeLead, root.activeFollow))
+        y: root.vertical ? Math.round(root.pillY(root.activeLead, root.activeFollow)) : row.y
+        width: root.vertical ? root.cellSize : Math.round(root.pillWidth(root.activeLead, root.activeFollow))
+        height: root.vertical ? Math.round(root.pillWidth(root.activeLead, root.activeFollow)) : root.cellSize
         radius: height / 2
         color: Theming.primary
         visible: root.activeWsNumber >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
     }
 
-    // Horizontal lazy list of workspace cells
+    // Lazy list of workspace cells
     ListView {
         id: row
 
-        x: root.pad
-        width: contentWidth
-        height: root.cellSize
-        anchors.verticalCenter: parent.verticalCenter
+        x: root.vertical ? ((parent.width - width) / 2) : root.pad
+        y: root.vertical ? root.pad : 0
+        width: root.vertical ? root.cellSize : contentWidth
+        height: root.vertical ? contentHeight : root.cellSize
+        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
 
-        orientation: ListView.Horizontal
+        orientation: root.vertical ? ListView.Vertical : ListView.Horizontal
         interactive: false
         spacing: root.cellSpacing
 
@@ -207,7 +214,7 @@ Item {
         acceptedButtons: Qt.NoButton
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPositionChanged: mouse => root.hoveredIndex = root.cellIndexAt(mouse.x)
+        onPositionChanged: mouse => root.hoveredIndex = root.cellIndexAt(root.vertical ? mouse.y : mouse.x)
         onContainsMouseChanged: if (!containsMouse)
             root.hoveredIndex = -1
     }

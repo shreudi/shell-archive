@@ -14,6 +14,8 @@ Agent Navigation Card:
 
 The Status Bar renders its interactive widgets, hover hitboxes, and layout sections on the unified shell surface (`matushell:shell`, `WlrLayer.Overlay`). Visual background shapes are drawn inside `ShellBackgrounds.qml` via `BarBackground.qml`.
 
+**Vertical bars (`bar.position: "left"|"right"`).** The same modes mirror across the horizontal axis: `BarContent` exposes `isVertical`/`isLeftBar`/`isRightBar` and the axis twins `barLength`, `contentWidth`, `barLeftX`/`barRightX`, `clearanceDistanceX`, `revealTranslateX`, `orientationOffsetY`, and `getSectionAnchorY`. `bar.width` becomes % of screen height; `bar.height` is always the thickness. `MatusBarSection` uses `Column` (top/middle/bottom sections), `MatusBarGroup` seam radii rotate (start=top, end=bottom), and `MatusBarPillWidget` transposes its inner layout. Dashboard and Island both anchor screen top-center and are mutually exclusive (`bar.island.enabled` picks the island; otherwise Dashboard opens as `BarPopout.PositionMode.EdgeAnchoredTop`). Connected silhouettes fuse to the left/right frame ring via `connectLeft/Right`; concave swoop fillets and corners are shipped on the side edge in `BarBackground` (waterdrop side fillets) and `BarPopoutBackground` (side-open fillets + hugging extras). Position flips slide bottom-to-top (`orientationAnimY`, `durationDefaultSpatial`/`curveDefaultSpatial`); island hide is driven by its own setting — see [island-and-dashboard.md](island-and-dashboard.md) for the full contract.
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ Status Bar Layout Modes & Silhouettes                                       │
@@ -81,9 +83,10 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
   - **Float Isolated:** Replaces the middle floating island with the Dynamic Island capsule.
   - **Connected Isolated (M3-Hug):** Replaces the middle connected island with the Dynamic Island (automatically locked to notch style to match the flush-to-bezel connected silhouette).
   - **Transparent Mode:** Replaces the middle widget group with the Dynamic Island. Enabling both Island and Adaptive Shadow on a Transparent bar reproduces the legacy dynamic island look.
+  - **Vertical bars (any mode):** `BarContent.isIslandSupported` is `isVertical || isIsolated`, so a left/right bar supports the island in float, connected, and transparent modes alike — not just the isolated styles.
 
 When active (`isIslandActive`):
-- `BarContent` hides the middle section (`visible: !root.isIslandActive`), and `hasMiddleSection` evaluates to `false`.
+- `BarContent` hides the middle section on horizontal bars only (`visible: !root.isIslandActive`), and `hasMiddleSection` evaluates to `false` (horizontal-only). On vertical bars the middle column stays visible — `BarContent.hasMiddleSection` is `(!isIslandActive || isVertical) && ...`, so an active island never hides the vertical middle column.
 - In connected mode (M3-Hug), the island background is rendered inside `ShellBackgrounds.qml` via `IslandConnectedBackground` at z: 1, cleanly fusing into the frame ring with zero double-blend seams and shared shell blur, while `IslandBackground` inside `DynamicIsland` is hidden. In float/transparent modes, `IslandBackground` renders at z: 2 as a detached floating card with its own drop shadow.
 - In float isolated mode, `middleIslandBg` is suppressed, and `Loader { active: isIslandActive }` mounts `DynamicIsland.qml`.
 
@@ -235,6 +238,8 @@ The bar supports three auto-hide modes (`MatusConfig.bar.autoHide`):
 - `"off"`: Always visible, reserves exclusive tiling space.
 - `"always"`: Slides up to retract; reveals when cursor enters hover zone.
 - `"smart"`: Stays visible on empty workspaces; slides up when application windows or special workspaces are present.
+
+The vertical Island hides on its own `bar.island.autoHide` (`"off" | "always" | "smart"`, default `"off"`), not the bar's mode: `islandEffectiveAutoHide`/`islandReveal`/`islandRevealProgress` plus a full-width top-edge trigger that reveals at rest and grows down to the island bottom on reveal. Horizontal islands still follow the bar. Dashboard without an island reuses the same top-edge idea (`dashboardTopHoverArea`, open-only on enter). See [island-and-dashboard.md](island-and-dashboard.md) §3–4.
 
 ### Three Non-Overlapping Hover Zones
 

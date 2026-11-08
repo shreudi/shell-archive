@@ -133,20 +133,22 @@ MatusBarPillWidget {
         }
 
         Loader {
-            Layout.alignment: Qt.AlignVCenter
-            active: slot.shown && !slot.percentOnly
-            visible: !slot.percentOnly
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            // Vertical stacks rings only (Resources model); percentage-only
+            // falls back to the ring so the slot is never empty.
+            active: slot.shown && (!slot.percentOnly || root.vertical)
+            visible: !slot.percentOnly || root.vertical
             sourceComponent: MatusConfig.bar.widgets.monitors.style === "outline" ? outlineComp : MatusConfig.bar.widgets.monitors.style === "simple" ? simpleComp : filledComp
         }
 
         MatusSwapText {
-            visible: MatusConfig.bar.widgets.monitors.showValue
+            visible: !root.vertical && MatusConfig.bar.widgets.monitors.showValue
             animated: MatusConfig.bar.widgets.monitors.animateValue
             text: slot.valueText !== "" ? slot.valueText : Math.round(slot.value * 100) + slot.labelSuffix
             color: Theming.surfaceOn
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             // Optical centering: bare text reads a touch high without a ring/icon to anchor it.
             Layout.topMargin: slot.percentOnly ? Math.round(1 * Theming.paddingMultiplier) : 0
         }

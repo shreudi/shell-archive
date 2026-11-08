@@ -24,20 +24,29 @@ MatusBarPillWidget {
 
     onClicked: MatusOverlays.toggleActiveWindow(root)
 
-    // Two-line label: dim app class above, prominent window title below
+    // Two-line label: dim app class above, prominent window title below.
+    // Vertical shows a single window glyph instead (icon-only collapse).
     ColumnLayout {
         id: colLayout
 
-        Layout.alignment: Qt.AlignVCenter
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         spacing: -Math.round(4 * Theming.spacingMultiplier)
 
+        MatusIcon {
+            visible: root.vertical
+            Layout.alignment: Qt.AlignHCenter
+            text: "web_asset"
+            color: Theming.surfaceOn
+            font.pixelSize: Theming.iconSize
+        }
+
         MatusSwapText {
-            Layout.fillWidth: true
+            Layout.fillWidth: !root.vertical
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             readonly property bool appOnly: MatusConfig.bar.widgets.activeWindow.showMode === "app"
 
-            visible: MatusConfig.bar.widgets.activeWindow.showMode !== "title"
+            visible: !root.vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "title"
             horizontalAlignment: root.textAlign
             verticalAlignment: Text.AlignVCenter
             size: appOnly ? Theming.fontSizeSmall : Theming.fontSizeSmallie
@@ -47,10 +56,10 @@ MatusBarPillWidget {
         }
 
         MatusSwapText {
-            Layout.fillWidth: true
+            Layout.fillWidth: !root.vertical
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.alignment: Qt.AlignVCenter
-            visible: MatusConfig.bar.widgets.activeWindow.showMode !== "app"
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            visible: !root.vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "app"
             horizontalAlignment: root.textAlign
             verticalAlignment: Text.AlignVCenter
             size: Theming.fontSizeSmall

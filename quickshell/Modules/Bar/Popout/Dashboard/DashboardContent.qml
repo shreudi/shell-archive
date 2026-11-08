@@ -4,6 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Battery
 import qs.Modules.Bar.Popout.Dashboard.Clock
 import qs.Modules.Bar.Popout.Dashboard.Components
@@ -13,8 +15,8 @@ import qs.Modules.Bar.Popout.Dashboard.Notes
 import qs.Modules.Bar.Popout.Dashboard.Notifications
 import qs.Modules.Bar.Popout.Dashboard.Weather
 
-// Dashboard content shell: navigation rail on the left, active view to its
-// right. Home stays warm as direct content; the remaining views lazy-load
+// Dashboard content shell: active view on the left, vertical rail on the right.
+// Home stays warm as direct content; the remaining views lazy-load
 // behind native Loaders on first visit. closeSession returns to Home;
 // sleep/lock/screen-off flush the whole popout loader (ShellOverlays), which
 // destroys the inner views transitively. The active view's footprint sizes
@@ -30,6 +32,8 @@ RowLayout {
 
     // --- Local State ---
     property int activeIndex: 0
+    property var backStack: [0]
+    readonly property bool canGoBack: root.backStack.length > 1
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader, notificationsLoader, batteryLoader, controlCenterLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
 
@@ -56,25 +60,29 @@ RowLayout {
     function selectView(index) {
         if (index === activeIndex)
             return
+        root.backStack = root.backStack.concat([index])
         activeIndex = index
         if (index > 0)
             views[index].active = true
     }
 
+    function goBack() {
+        if (!root.canGoBack)
+            return
+        const next = root.backStack[root.backStack.length - 2]
+        root.backStack = root.backStack.slice(0, -1)
+        activeIndex = next
+        if (next > 0)
+            views[next].active = true
+    }
+
     // Reset to home view when the popout closes without destroying warm instances
     function closeSession() {
+        root.backStack = [0]
         activeIndex = 0
     }
 
     spacing: Theming.spacingMd
-
-    // Vertical navigation rail
-    DashboardNav {
-        visible: root.showNav
-        activeIndex: root.activeIndex
-        onNavigate: index => root.selectView(index)
-        Layout.alignment: Qt.AlignVCenter
-    }
 
     // Active view slot — sizes to the active view's footprint; frosted while
     // a view crossfade is mid-flight
@@ -242,6 +250,64 @@ RowLayout {
             Behavior on opacity {
                 ViewFade {}
             }
+        }
+    }
+
+    // Rail column; back button sits on top of the nav (hidden with the rail)
+    ColumnLayout {
+        visible: root.showNav
+        Layout.alignment: Qt.AlignVCenter
+        spacing: Theming.spacingSm
+
+        Item {
+            id: backButton
+
+            readonly property bool isHovered: backMa.containsMouse
+
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: Math.round(44 * Theming.paddingMultiplier)
+            implicitHeight: Math.round(44 * Theming.paddingMultiplier)
+            opacity: root.canGoBack ? 1 : 0.4
+
+            MaterialShape {
+                anchors.fill: parent
+                shape: backButton.isHovered && root.canGoBack ? MaterialShape.Shape.Cookie6Sided : MaterialShape.Shape.Pill
+                color: Theming.primaryContainer
+                scale: backButton.isHovered && root.canGoBack ? 1.06 : 1.0
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "arrow_back"
+                color: Theming.primaryContainerOn
+                font.pixelSize: Theming.iconSizeLg
+            }
+
+            MatusRipple {
+                anchors.fill: parent
+                cornerRadius: parent.width / 2
+            }
+
+            MouseArea {
+                id: backMa
+
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.goBack()
+            }
+        }
+
+        // Vertical navigation rail on the right
+        DashboardNav {
+            activeIndex: root.activeIndex
+            onNavigate: index => root.selectView(index)
         }
     }
 

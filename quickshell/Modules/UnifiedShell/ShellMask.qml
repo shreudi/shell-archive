@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 
 // Input mask for the unified shell surface: a union of the interactive
 // hitboxes exposed by BarContent and DrawersContent. Everything else passes
@@ -37,7 +38,7 @@ Region {
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIslandActive) ? root.barContent.islandHitbox : null
+        item: (root.barContent && root.barContent.isIslandActive && (!((root.barContent.isVertical) ? root.barContent.islandEffectiveAutoHide : root.barContent.effectiveAutoHide) || (root.barContent.isVertical ? root.barContent.islandReveal : root.barContent.reveal))) ? root.barContent.islandHitbox : null
     }
 
     Region {
@@ -57,7 +58,19 @@ Region {
     // survives travelling the gap; without a Region here the bridge never
     // receives hover and the bar collapses mid-travel.
     Region {
-        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0) ? root.barContent.islandHoverHitbox : null
+        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0 && !root.barContent.isVertical) ? root.barContent.islandHoverHitbox : null
+    }
+
+    // Vertical pill island top-edge trigger (dock edge twin). Own reveal,
+    // so it stays active even when the side bar itself is hidden.
+    Region {
+        item: (root.barContent && root.barContent.islandHoverZoneActive && root.barContent.isVertical && root.barContent.isIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.islandEdgeHoverHitbox : null
+    }
+
+    // Non-island vertical twin: top-edge trigger that opens the dashboard.
+    // Open-only while closed, so it never re-toggles an open popout shut.
+    Region {
+        item: (root.barContent && root.barContent.isVertical && !root.barContent.isIslandActive && !root.barContent.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0) ? root.barContent.dashboardTopHoverHitbox : null
     }
 
     // 4. Launcher Hitbox (full-screen click catcher)

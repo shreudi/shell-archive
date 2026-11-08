@@ -23,6 +23,7 @@ MatusIconButton {
     readonly property bool selfChrome: true
     property real slotStartRadius: height / 2
     property real slotEndRadius: height / 2
+    property bool vertical: false
 
     active: true
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
@@ -35,8 +36,8 @@ MatusIconButton {
     // In segmented mode, or simple style with none grouping, no background shape is drawn
     flat: root.grouped || (root.isSimple && root.ungrouped)
     topLeftRadius: root.slotStartRadius
-    bottomLeftRadius: root.slotStartRadius
-    topRightRadius: root.slotEndRadius
+    bottomLeftRadius: root.vertical ? root.slotEndRadius : root.slotStartRadius
+    topRightRadius: root.vertical ? root.slotStartRadius : root.slotEndRadius
     bottomRightRadius: root.slotEndRadius
     bgColor: root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15)
     hoverColor: Theming.primary

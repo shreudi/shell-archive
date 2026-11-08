@@ -28,7 +28,6 @@ Item {
     // --- Public API ---
     property var bar: null
     property int mode: IslandExpandedState.Mode.None
-    readonly property bool isHomeView: dashboardLoader.item ? dashboardLoader.item.activeIndex === 0 : true
     readonly property real activeViewProgress: Math.max(dashboardLoader.opacity, powerContent.opacity, authContent.opacity, notifPopupContent.opacity)
     property var pendingDashboardView: null
 

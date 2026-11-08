@@ -12,7 +12,7 @@ Agent Navigation Card:
 
 ## 1. Overview & Unified Content Surface
 
-The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** and the **App Launcher** into a single continuous surface.
+The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** and the **App Launcher** into a single continuous surface. The dock stays bottom-anchored when the bar is on the left/right — there is no vertical dock (deferred).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -83,6 +83,8 @@ Because `DrawersContent` lives on the fullscreen overlay window, `quickshell/Mod
 | `dockContentHitbox` | `reveal` | Covers the visible dock / launcher viewport. |
 | `dockBufferHitbox` | `dockHoverZoneActive && reveal` | Buffer zone above the dock preventing accidental close on mouse drift. |
 | `launcherHitbox` | `launcherActive` | Fullscreen scrim; captures clicks outside the launcher to close it. |
+
+Vertical Island/Dashboard mirror the dock edge pattern at the top: a full-width top-edge strip reveals the Island at rest, the Island body expands immediately, and without an Island the same strip opens the dashboard. Height grows on reveal (top-anchored, so growing keeps a stationary cursor hovered); the dock shrinks because it is bottom-anchored. See [island-and-dashboard.md](island-and-dashboard.md) §4.
 
 ---
 

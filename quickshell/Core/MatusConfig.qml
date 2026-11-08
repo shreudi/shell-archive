@@ -279,6 +279,7 @@ Item {
 
                 property JsonObject island: JsonObject {
                     property bool enabled: false
+                    property string autoHide: "off"
                     property int height: 40
                     property int edgeMargin: 12
                     property var layout: ["weather", "clock", "network", "battery", "notifications"]
@@ -340,6 +341,11 @@ Item {
                     }
                 }
 
+                property JsonObject dashboard: JsonObject {
+                    property bool showNav: true
+                    property string mode: "connected"
+                }
+
                 // Gate connected frame thickness to (2-10) range with logging if out of range
                 onConnectedFrameThicknessChanged: {
                     const clamped = Math.max(2, Math.min(10, connectedFrameThickness))
@@ -354,6 +360,13 @@ Item {
                     if (clamped !== roundCornerSize) {
                         MatusLogger.error("Cfg", "bar.roundCornerSize " + roundCornerSize + " out of range (0-40), clamped to " + clamped)
                         roundCornerSize = clamped
+                    }
+                }
+
+                onPositionChanged: {
+                    if (position !== "top" && position !== "bottom" && position !== "left" && position !== "right") {
+                        MatusLogger.error("Cfg", "bar.position '" + position + "' invalid, reset to top")
+                        position = "top"
                     }
                 }
             }

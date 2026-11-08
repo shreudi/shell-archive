@@ -6,7 +6,7 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Vertical navigation rail for the dashboard: pill-shaped container with
+// Vertical navigation rail on the right of the dashboard view: pill-shaped container with
 // dual-speed trailing active/hover morph indicators, wheel scrolling, and M3 fun-shaped icon backdrops.
 // Emits navigate(index); the parent view owns the active-index state.
 Rectangle {
@@ -24,8 +24,7 @@ Rectangle {
                 return i
         return -1
     }
-    // -1 (home / non-nav view) intentionally shows no active pill: home is the
-    // landing view, not a nav destination
+    // Covers all DashboardContent views
     readonly property bool isNavActive: root.activePos >= 0
     property int hoveredIndex: -1
     readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : (root.isNavActive ? root.activePos : 0)
@@ -41,18 +40,12 @@ Rectangle {
     readonly property int itemSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property int pillPadding: Math.round(5 * Theming.paddingMultiplier)
 
-    // Destination metadata: icon, fun Material shape, and the DashboardContent
-    // view index it opens (nav order is independent of view order)
+    // Subset for look test (0-4); island hides the rail entirely.
     readonly property var navItems: [
         {
             icon: "home",
             shape: MaterialShape.Shape.Cookie4Sided,
             view: 0
-        },
-        {
-            icon: "timer",
-            shape: MaterialShape.Shape.Arch,
-            view: 3
         },
         {
             icon: "cloud",
@@ -63,6 +56,11 @@ Rectangle {
             icon: "music_note",
             shape: MaterialShape.Shape.Bun,
             view: 2
+        },
+        {
+            icon: "timer",
+            shape: MaterialShape.Shape.Arch,
+            view: 3
         },
         {
             icon: "edit_note",

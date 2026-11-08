@@ -241,6 +241,11 @@ Singleton {
                 Component {
                     ClockToolsSettings {}
                 }
+
+                // id: 17
+                Component {
+                    DashboardSettings {}
+                }
             }
         },
         // 3 — Dock & Launcher
