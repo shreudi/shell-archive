@@ -270,7 +270,14 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 ## 14. As-built log (append as phases land)
 
-- (empty — fill during execution: date, phase, HEAD SHA, commits, lint exit, diary of drifts found in pre-flight)
+- 2026-11-08, HEAD 73aeada2 (branch `refactor/improveCode`): baseline re-measured — `isVertical` 315, `isBottom` 142, `isLeftBar/isRightBar` 116, `BarBackground.qml` 111, `BarContent.qml` 65, 93 props. Matches §2 snapshot; no drift. Lint green.
+- Phase 1 (c1abac19 `refactor: extract BarGeometry as bar geometry source`): new `BarGeometry.qml` (Orientation/Edge enums, along/across sizes+positions, `anchorFor()`, `project()`, `barRect`) instantiated in `BarContent`, unused. Lint green, pixel-identical.
+- Phase 2 (84aba26d position/mode, a7ef1d71 pads/sizes, 5ab1cd88 edge coords, f0108bed anchors): `BarContent` geometry props now alias `geometry.*`; `getSectionAnchorX/Y` are 1-line `anchorFor()` wrappers. Lint green after each.
+- Phase 3 (6a81aaf5 float pill, 86b697d1 float isolated, 22471fc2 waterdrop, 3d594af5 connected isolated, ed3ab08e hugging): silhouettes split to `BarFloatPill/BarFloatIsolated/BarWaterdrop/BarConnectedIsolated/BarHugging.qml`; `BarBackground.qml` is a ~100-line dispatcher (`isVertical` 111→0). Lint green after each. Note: total `isVertical` rose to 329 temporarily because each split file carries its own mapping block — the next refactor slice (silhouette projector conversion) removes those.
+- Phase 4 (f794fad3 `refactor: unify popout anchoring on along and across`): `PositionMode.SideOpen` added; four `computeTarget*` deleted, replaced by `targetAlong()/targetAcross()` sharing `targetMargin()`; `reanchor()/performOpen()` call unified `computeTargetX/Y`. −92/+64 lines. Lint green.
+- Phase 5 (05afe12a `refactor: centralize bar reveal state in BarState`): new `BarState.qml` (Visibility enum, progress drivers, orientation offsets, translates); `BarContent` aliases preserve all readers. Lint green.
+- Phase 6 (943845ba `refactor: add orientation port to bar chrome components`): `orientation` port added to `MatusBarSection` (authoritative, `vertical` = computed alias) → `MatusBarGroup`/`MatusBarPillWidget` (additive ports). Widget bool declarations untouched by design — next pass migrates each widget per plan §10.
+- Open for next session: (a) walk `contentArea`/hover layout in `BarContent` (62 sites left) through `geometry.project()`; (b) convert silhouette mapping blocks to projector/along-across (ShellBackgrounds 34, PopoutBackground 22); (c) delete 17 widget `vertical` bools + section injection line; (d) delete deprecated aliases + docs update (Phase 7); (e) `make qml-fmt` + full matrix sign-off.
 
 ---
 Skipped: reference-shell re-reads (end4/ii) — the refactor copies no new widget geometry, so they are not needed. Risk: Phase 6 (`Clock`/`SystemTray`/`SystemMonitor` redesign parity) is the long pole — ~25 widget files; land it per-widget or not at all.
