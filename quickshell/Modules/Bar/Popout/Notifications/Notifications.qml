@@ -53,7 +53,9 @@ PanelWindow {
     readonly property real barSideClearance: (bar && !bar.fullscreen && root.barOnSideSide) ? (bar.clearanceDistanceX * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
 
     // Clearance from the anchored horizontal edge; side bars add their far-edge distance.
-    readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0) + root.barSideClearance
+    // Frame is already inside clearanceDistanceX, so do not add it again when
+    // the bar shares the side (gap beyond the bar then matches the frame gap).
+    readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen && !root.barOnSideSide) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0) + root.barSideClearance
 
     // Card resting x inside the window. Right-anchored windows keep the swipe travel area on
     // their left half with the right margin reduced by the overshoot buffer; left-anchored
