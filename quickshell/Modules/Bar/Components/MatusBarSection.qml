@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 
 // Repeater-based bar section that loads widgets from a layout model.
@@ -132,7 +133,7 @@ Item {
     height: implicitHeight
 
     // Plain sequential layout — left / right / even-count middle
-    Row {
+    RowLayout {
         id: normalRow
 
         visible: !section.centerPinned && !section.vertical
@@ -148,7 +149,7 @@ Item {
         }
     }
 
-    Column {
+    ColumnLayout {
         id: normalCol
 
         visible: !section.centerPinned && section.vertical
@@ -165,7 +166,7 @@ Item {
     }
 
     // Left half — anchored to the middle widget's left edge
-    Row {
+    RowLayout {
         id: leftRow
 
         visible: section.centerPinned && !section.vertical
@@ -185,7 +186,7 @@ Item {
     }
 
     // Top half — anchored to the middle widget's top edge
-    Column {
+    ColumnLayout {
         id: leftCol
 
         visible: section.centerPinned && section.vertical
@@ -247,7 +248,7 @@ Item {
     }
 
     // Right half — anchored to the middle widget's right edge
-    Row {
+    RowLayout {
         id: rightRow
 
         visible: section.centerPinned && !section.vertical
@@ -267,7 +268,7 @@ Item {
     }
 
     // Bottom half — anchored to the middle widget's bottom edge
-    Column {
+    ColumnLayout {
         id: rightCol
 
         visible: section.centerPinned && section.vertical
@@ -303,8 +304,7 @@ Item {
         vertical: section.vertical
         positionIndex: slot.index
         positionCount: slot.runCount
-        x: section.vertical ? ((parent.width - width) / 2) : 0
-        y: section.vertical ? 0 : ((parent.height - height) / 2)
+        Layout.alignment: section.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
         Loader {
             id: slotLoader

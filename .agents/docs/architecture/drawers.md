@@ -12,7 +12,7 @@ Agent Navigation Card:
 
 ## 1. Overview & Unified Content Surface
 
-The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** and the **App Launcher** into a single continuous surface.
+The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** and the **App Launcher** into a single continuous surface. The dock stays bottom-anchored when the bar is on the left/right — there is no vertical dock (deferred).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐

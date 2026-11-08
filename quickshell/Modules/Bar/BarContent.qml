@@ -46,7 +46,6 @@ Item {
     readonly property bool isIsolated: isFloatIsolated || isConnectedIsolated || isTransparent
     readonly property bool isIslandSupported: isVertical || isIsolated
     readonly property bool isIslandActive: isIslandSupported && MatusConfig.bar.island.enabled
-    readonly property bool isIsland: isIslandActive
     readonly property bool isIslandNotch: isIslandActive && (isConnectedIsolated || (isVertical && MatusConfig.bar.mode === "connected") || MatusConfig.bar.islandStyle === "notch")
     readonly property bool isIslandPill: isIslandActive && !isIslandNotch
     readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
@@ -56,7 +55,6 @@ Item {
     readonly property real islandPad: isIslandPill ? MatusConfig.bar.island.edgeMargin : 0
     readonly property int frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real contentHeight: Theming.barHeight + Theming.barPadding
-    readonly property real barThickness: Theming.barHeight
     readonly property real contentWidth: Theming.barHeight + Theming.barPadding
     readonly property real insetWidth: root.width - 2 * frameInset
     readonly property real insetHeight: root.height - 2 * frameInset
@@ -108,9 +106,7 @@ Item {
     // Clearance as a distance from the active edge (bottom-anchored overlays need the distance, not the Y).
     readonly property real clearanceDistance: isBottom ? (root.height - clearanceTopY) : clearanceBottomY
     // Side distance for Phase 1 side-anchored overlays; unused on horizontal.
-    readonly property real clearanceLeftX: isVertical ? barLeftX : 0
-    readonly property real clearanceRightX: isVertical ? barRightX : 0
-    readonly property real clearanceDistanceX: isVertical ? (isLeftBar ? clearanceRightX : (root.width - clearanceLeftX)) : 0
+    readonly property real clearanceDistanceX: isVertical ? (isLeftBar ? barRightX : (root.width - barLeftX)) : 0
     readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (isVertical ? ((mergedWithFrame ? 0 : frameInset) + contentWidth + (isRightBar ? rightPad : leftPad)) : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0))
 
     // --- Screen & Monitor State ---
@@ -263,6 +259,10 @@ Item {
     }
 
     function getWidgetUrl(widgetId) {
+        if (widgetId.includes("/") || widgetId.includes("\\") || widgetId.includes("..")) {
+            MatusLogger.warn("Bar", "Rejected widget id with path separators: " + widgetId)
+            return ""
+        }
         const formatted = widgetId.charAt(0).toUpperCase() + widgetId.slice(1)
         return Qt.resolvedUrl("Widgets/" + formatted + ".qml")
     }

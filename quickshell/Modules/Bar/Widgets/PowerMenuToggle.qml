@@ -18,8 +18,8 @@ Item {
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
-    // Segmented seam corners — MatusBarSection injects group radii into these
     property bool vertical: false
+    // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: width / 2
     property real slotEndRadius: width / 2
 
