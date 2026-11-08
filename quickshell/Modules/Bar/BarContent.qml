@@ -423,17 +423,27 @@ Item {
     // Top-edge trigger for the vertical island (dock bottomEdgeArea twin).
     // Grows on reveal down to the island bottom (expands, never shrinks, so
     // a stationary cursor stays hovered) — wider forgiveness to stay revealed.
+    // Centered DashHome-width strip so the island reveals from the same top
+    // area as the dashboard, not from any top hover. Vertical-only: its
+    // along axis is down from the top bezel and across is centered.
     Item {
         id: islandEdgeHoverArea
 
-        visible: root.islandHoverZoneActive && root.isVertical && root.isIslandActive
+        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + geometry.padStart + (root.islandReveal ? (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight) + 6 : 6)
+        readonly property real stripAcrossSize: Math.min(geometry.windowWidth, root.topEdgeHoverWidth)
+        readonly property var stripRect: geometry.project({
+            alongPos: 0,
+            acrossPos: (geometry.windowWidth - stripAcrossSize) / 2,
+            alongSize: stripAlongSize,
+            acrossSize: stripAcrossSize
+        })
+
+        visible: root.islandHoverZoneActive && geometry.orientation === 1 && root.isIslandActive
         z: 9999
-        width: Math.min(parent.width, root.topEdgeHoverWidth)
-        x: (parent.width - width) / 2
-        y: 0
-        // Centered DashHome-width strip so the island reveals from the same
-        // top area as the dashboard, not from any top hover.
-        height: (root.mergedWithFrame ? 0 : root.frameInset) + root.topPad + (root.islandReveal ? (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight) + 6 : 6)
+        x: stripRect.x
+        y: stripRect.y
+        width: stripRect.width
+        height: stripRect.height
 
         HoverHandler {
             id: islandTopHoverZone
