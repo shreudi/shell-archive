@@ -63,14 +63,14 @@ Item {
     readonly property bool isDockedLeft: !isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
     readonly property bool isDockedRight: !isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
     readonly property bool isDockedTop: isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.y <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
-    readonly property bool isDockedBottom: isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.y >= bar.screen.height - bar.frameInset - shadowMargin - popupHeight - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
+    readonly property bool isDockedBottom: isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.y >= bar.screen.height - bar.frameInset - shadowMargin - contentHeight - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
 
     readonly property bool isRight: isHugging && !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
     readonly property bool isLeft: isHugging && (isDockedLeft || (!isAnchored && effectiveAnchorSection === "left"))
     readonly property bool isMiddle: !isLeft && !isRight
     readonly property bool isConnected: connectedMode && !(bar && bar.isIsolated)
     readonly property int roundedCornerRadius: Theming.bulgeSize
-    readonly property bool doubleRoundedCorners: root.isConnected && (!root.isHugging || (!root.isLeft && !root.isRight))
+    readonly property bool doubleRoundedCorners: root.isConnected && (!root.isHugging || (!root.isLeft && !root.isRight && !root.isDockedTop && !root.isDockedBottom))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
     readonly property bool hasBottomCorner: isHugging && isConnected && (isRight || isLeft)
     readonly property int bottomCornerSize: hasBottomCorner ? roundedCornerRadius : 0
@@ -231,28 +231,28 @@ Item {
             const widget = root.effectiveAnchorWidget
             const pos = widget.QsWindow.mapFromItem(widget, 0, 0)
             const widgetCenterY = pos.y + widget.height / 2
-            const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupHeight / 2
+            const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.contentHeight / 2
             const calculatedTop = widgetCenterY - centerOffset
             const limitTop = targetMargin
             if (root.isHugging && root.isConnected) {
-                const maxBottomDocked = screen.height - limitTop - root.shadowMargin - root.popupHeight - root.roundedCornerRadius
-                const maxBottomUndocked = screen.height - limitTop - root.shadowMargin - root.popupHeight - 2 * root.roundedCornerRadius
+                const maxBottomDocked = screen.height - limitTop - root.shadowMargin - root.contentHeight - root.roundedCornerRadius
+                const maxBottomUndocked = screen.height - limitTop - root.shadowMargin - root.contentHeight - 2 * root.roundedCornerRadius
                 if (calculatedTop >= maxBottomUndocked)
                     return maxBottomDocked
                 return Math.max(limitTop - root.shadowMargin, calculatedTop)
             }
             const padding = root.isConnected ? root.connectionPadding : 0
-            return Math.max(limitTop - root.shadowMargin, Math.min(calculatedTop, screen.height - limitTop - root.shadowMargin - root.popupHeight - padding))
+            return Math.max(limitTop - root.shadowMargin, Math.min(calculatedTop, screen.height - limitTop - root.shadowMargin - root.contentHeight - padding))
         }
         if (root.positionMode === BarPopout.PositionMode.Centered || root.effectiveAnchorSection === "middle") {
-            const middleAnchor = bar.getSectionAnchorY("middle", root.popupHeight, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
+            const middleAnchor = bar.getSectionAnchorY("middle", root.contentHeight, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
             return middleAnchor - root.shadowMargin
         }
         if (root.effectiveAnchorSection === "left")
             return targetMargin - root.shadowMargin
         if (root.effectiveAnchorSection === "right")
-            return screen.height - (root.popupHeight + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin)
-        const fallbackMiddle = bar.getSectionAnchorY("middle", root.popupHeight, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
+            return screen.height - (root.contentHeight + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin)
+        const fallbackMiddle = bar.getSectionAnchorY("middle", root.contentHeight, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
         return fallbackMiddle - root.shadowMargin
     }
 

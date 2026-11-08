@@ -51,8 +51,10 @@ Item {
         readonly property bool flareRight: !isVertical && !!popout && (popout.isLeft || popout.doubleRoundedCorners)
         readonly property bool flareTop: isVertical && !!popout && (popout.isDockedBottom || popout.doubleRoundedCorners)
         readonly property bool flareBottom: isVertical && !!popout && (popout.isDockedTop || popout.doubleRoundedCorners)
-        // Body x: inset one fillet radius when the left side connects with a concave corner
-        readonly property real bodyX: isVertical ? 0 : (connectedBg.flareLeft ? connectedBg.filletSize : 0)
+        // Body x: inset one fillet radius when the left side connects with a concave corner.
+        // Side-open: inset on the far side by sideCornerSize so the docked extra
+        // corner disc has a strip outside the body (horizontal mirror).
+        readonly property real bodyX: isVertical ? (connectedBg.isLeftBar ? 0 : (connectedBg.popout ? connectedBg.popout.sideCornerSize : 0)) : (connectedBg.flareLeft ? connectedBg.filletSize : 0)
         readonly property real bodyY: isVertical ? (connectedBg.flareTop ? connectedBg.filletSize : 0) : (isBottom ? bottomInset : 0)
         // Height eaten by the hugging-mode outer corner as it grows in
         readonly property real bottomInset: popout ? popout.bottomCornerSize * popout.contentSpatialProgress : 0
@@ -72,12 +74,12 @@ Item {
             connectRight: connectedBg.isVertical ? !connectedBg.isLeftBar : connectedBg.flareRight
             bodyX: connectedBg.bodyX
             bodyY: connectedBg.bodyY
-            bodyWidth: connectedBg.isVertical ? parent.width : (parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0))
+            bodyWidth: connectedBg.isVertical ? (parent.width - connectedBg.bodyX - (connectedBg.isLeftBar ? (connectedBg.popout ? connectedBg.popout.sideCornerSize : 0) : 0)) : (parent.width - connectedBg.bodyX - (connectedBg.flareRight ? connectedBg.filletSize : 0))
             bodyHeight: connectedBg.bodyHeight
-            topLeftRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? 0 : Theming.radiusLg) : (connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
-            topRightRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? Theming.radiusLg : 0) : (connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
-            bottomLeftRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? 0 : Theming.radiusLg) : (!connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
-            bottomRightRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? Theming.radiusLg : 0) : (!connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
+            topLeftRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? 0 : ((connectedBg.popout && connectedBg.popout.isDockedTop && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg)) : (connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
+            topRightRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? ((connectedBg.popout && connectedBg.popout.isDockedTop && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0) : (connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
+            bottomLeftRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? 0 : ((connectedBg.popout && connectedBg.popout.isDockedBottom && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg)) : (!connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isLeft && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
+            bottomRightRadius: connectedBg.isVertical ? (connectedBg.isLeftBar ? ((connectedBg.popout && connectedBg.popout.isDockedBottom && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0) : (!connectedBg.isBottom ? ((connectedBg.popout && connectedBg.popout.isRight && connectedBg.popout.isHugging) ? 0 : Theming.radiusLg) : 0)
             fillets: {
                 const p = connectedBg.popout
                 if (!p)
@@ -162,6 +164,31 @@ Item {
             height: connectedBg.filletSize
             implicitSize: connectedBg.filletSize
             corner: connectedBg.isBottom ? RoundCorner.CornerEnum.BottomRight : RoundCorner.CornerEnum.TopRight
+            color: connectedBg.chromeColor
+        }
+
+        // Extra concave corner for Hugging mode (side-open): far-side corner when
+        // docked to the top/bottom screen edge — vertical mirror of the
+        // hasBottomCorner extras above (hasSideCorner in BarPopout).
+        RoundCorner {
+            visible: connectedBg.isVertical && !!connectedBg.popout && connectedBg.popout.isDockedTop && connectedBg.popout.isHugging
+            x: connectedBg.isLeftBar ? connectedBg.width - connectedBg.filletSize : 0
+            y: 0
+            width: connectedBg.filletSize
+            height: connectedBg.filletSize
+            implicitSize: connectedBg.filletSize
+            corner: connectedBg.isLeftBar ? RoundCorner.CornerEnum.TopLeft : RoundCorner.CornerEnum.TopRight
+            color: connectedBg.chromeColor
+        }
+
+        RoundCorner {
+            visible: connectedBg.isVertical && !!connectedBg.popout && connectedBg.popout.isDockedBottom && connectedBg.popout.isHugging
+            x: connectedBg.isLeftBar ? connectedBg.width - connectedBg.filletSize : 0
+            y: connectedBg.height - connectedBg.filletSize
+            width: connectedBg.filletSize
+            height: connectedBg.filletSize
+            implicitSize: connectedBg.filletSize
+            corner: connectedBg.isLeftBar ? RoundCorner.CornerEnum.BottomLeft : RoundCorner.CornerEnum.BottomRight
             color: connectedBg.chromeColor
         }
     }
