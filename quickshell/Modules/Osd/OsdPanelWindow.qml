@@ -16,8 +16,7 @@ PanelWindow {
     // Vertical without a floating island: no bar thickness in Y, only the frame.
     readonly property bool isBottom: barRef ? barRef.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isVertical: barRef ? barRef.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
-    readonly property bool isIslandPill: barRef ? (barRef.isIslandPill !== undefined ? barRef.isIslandPill : false) : false
-    readonly property bool verticalOnlyFrame: root.isVertical && !root.isIslandPill
+    readonly property bool verticalOnlyFrame: root.isVertical && !(barRef && barRef.isIslandActive && !barRef.islandEffectiveAutoHide)
     readonly property real frameClearance: barRef ? (barRef.frameInset !== undefined ? barRef.frameInset : 0) : (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
     readonly property real effectiveClearanceBottomY: root.verticalOnlyFrame ? root.frameClearance : (root.barRef ? (root.barRef.clearanceBottomY !== undefined ? root.barRef.clearanceBottomY : root.barRef.barBottomY) : (Theming.barHeight + Theming.barPadding))
 
