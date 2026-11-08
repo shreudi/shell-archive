@@ -30,6 +30,8 @@ Item {
     // Deprecated: use orientation/edge. Kept for internal reuse until Phase 7 deletes them.
     readonly property bool isVertical: orientation === Orientation.Vertical
     readonly property bool isBottom: MatusConfig.bar.position === "bottom"
+    readonly property bool isLeftBar: MatusConfig.bar.position === "left"
+    readonly property bool isRightBar: MatusConfig.bar.position === "right"
 
     // --- Mode ---
     readonly property bool isTransparent: MatusConfig.bar.mode === "transparent"

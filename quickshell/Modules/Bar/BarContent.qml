@@ -32,22 +32,23 @@ Item {
     readonly property alias dynamicIsland: dynamicIslandLoader.item
 
     // --- Layout & Geometry ---
-    readonly property bool isBottom: MatusConfig.bar.position === "bottom"
-    readonly property bool isVertical: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
-    readonly property bool isLeftBar: MatusConfig.bar.position === "left"
-    readonly property bool isRightBar: MatusConfig.bar.position === "right"
-    readonly property bool isTransparent: MatusConfig.bar.mode === "transparent"
-    readonly property bool isFloat: MatusConfig.bar.mode === "float"
-    readonly property bool isFloatFree: isFloat && MatusConfig.bar.floatStyle !== "isolated"
-    readonly property bool isFloatIsolated: isFloat && MatusConfig.bar.floatStyle === "isolated"
-    readonly property bool isWaterdrop: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "waterdrop"
-    readonly property bool isHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
-    readonly property bool isConnectedIsolated: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated"
-    readonly property bool isIsolated: isFloatIsolated || isConnectedIsolated || isTransparent
-    readonly property bool isIslandSupported: isVertical || isIsolated
-    readonly property bool isIslandActive: isIslandSupported && MatusConfig.bar.island.enabled
-    readonly property bool isIslandNotch: isIslandActive && (isConnectedIsolated || (isVertical && MatusConfig.bar.mode === "connected") || MatusConfig.bar.islandStyle === "notch")
-    readonly property bool isIslandPill: isIslandActive && !isIslandNotch
+    // Deprecated aliases: read from geometry. Delete in Phase 7.
+    readonly property bool isBottom: geometry.isBottom
+    readonly property bool isVertical: geometry.isVertical
+    readonly property bool isLeftBar: geometry.isLeftBar
+    readonly property bool isRightBar: geometry.isRightBar
+    readonly property bool isTransparent: geometry.isTransparent
+    readonly property bool isFloat: geometry.isFloat
+    readonly property bool isFloatFree: geometry.isFloatFree
+    readonly property bool isFloatIsolated: geometry.isFloatIsolated
+    readonly property bool isWaterdrop: geometry.isWaterdrop
+    readonly property bool isHugging: geometry.isHugging
+    readonly property bool isConnectedIsolated: geometry.isConnectedIsolated
+    readonly property bool isIsolated: geometry.isIsolated
+    readonly property bool isIslandSupported: geometry.isIslandSupported
+    readonly property bool isIslandActive: geometry.isIslandActive
+    readonly property bool isIslandNotch: geometry.isIslandNotch
+    readonly property bool isIslandPill: geometry.isIslandPill
     readonly property real topPad: !isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property real bottomPad: isBottom ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
     readonly property real leftPad: isLeftBar ? ((isFloat || isTransparent || isIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0) : 0
