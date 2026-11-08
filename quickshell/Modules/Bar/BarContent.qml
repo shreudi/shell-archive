@@ -144,22 +144,21 @@ Item {
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
     readonly property real topEdgeHoverWidth: 3 * Theming.spacingMd + Math.round(300 * Theming.paddingMultiplier) + Math.round(160 * Theming.paddingMultiplier) + (7 * Math.round(35 * Theming.paddingMultiplier) + 6 * Theming.spacingSm) + Theming.panelPadding * 2 + Math.round(58 * Theming.paddingMultiplier) + Theming.panelPadding * 2
-    property real revealProgress: 0
-    property real islandRevealProgress: 0
+    // Reveal state owned by BarState. These aliases keep every existing
+    // reader working; BarState drives progress and translates.
+    readonly property real revealProgress: state.revealProgress
+    readonly property real islandRevealProgress: state.islandRevealProgress
     // Vertical: top-centered island/dashboard never pull the side bar in;
     // parked side popouts (pendingBarReveals) still force it.
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHoverZone.hovered || contentHoverZone.hovered || bottomHoverZone.hovered || islandHoverZone.hovered)) || (MatusOverlays.activePopups > 0 && !(isVertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (!isVertical && isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (!isVertical && isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     // Vertical pill island hides like the dock: its own top-edge trigger,
     // independent of the side bar hover zones.
     readonly property bool islandReveal: (!isVertical || !isIslandActive) ? reveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!islandEffectiveAutoHide || islandTopHoverZone.hovered || (dynamicIsland && dynamicIsland.isHovered) || root.islandExpanded || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
-    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (root.contentHeight + (isBottom ? root.bottomPad : root.topPad) + Math.round(10 * Theming.paddingMultiplier))
-    readonly property real revealTranslateX: isVertical ? ((1 - Math.min(1, revealProgress)) * (isRightBar ? 1 : -1) * (contentWidth + (isRightBar ? rightPad : leftPad) + Math.round(10 * Theming.paddingMultiplier))) : 0
-    // Island hide distance is its far edge plus overshoot: a lowered island
-    // must travel far enough to fully leave the screen even when shorter
-    // than the bar row.
-    readonly property real islandRevealTranslateY: (isVertical && isIslandActive) ? ((1 - Math.min(1, islandRevealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isIslandPill ? ((1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
-    property real orientationOffsetX: 0
-    property real orientationOffsetY: 0
+    readonly property real revealTranslateY: state.revealTranslateY
+    readonly property real revealTranslateX: state.revealTranslateX
+    readonly property real islandRevealTranslateY: state.islandRevealTranslateY
+    readonly property real orientationOffsetX: state.orientationOffsetX
+    readonly property real orientationOffsetY: state.orientationOffsetY
 
     // --- Functions ---
     // Deprecated: use geometry.anchorFor. Delete in Phase 7.
@@ -249,14 +248,6 @@ Item {
     anchors.fill: parent
     z: 2
 
-    onRevealChanged: {
-        revealProgress = reveal ? 1 : 0
-    }
-
-    onIslandRevealChanged: {
-        islandRevealProgress = islandReveal ? 1 : 0
-    }
-
     onIsBottomChanged: {
         if (!MatusOverlays.shellReady)
             return
@@ -292,6 +283,25 @@ Item {
 
         windowWidth: root.width
         windowHeight: root.height
+    }
+
+    // Reveal state owner. BarContent keeps the reveal expressions (they
+    // reference hover ids only visible here); state drives progress,
+    // orientation offsets, and hide-distance translates.
+    BarState {
+        id: state
+
+        barReveal: root.reveal
+        islandReveal: root.islandReveal
+        thickness: root.contentHeight
+        edgePadStart: root.topPad
+        edgePadEnd: root.bottomPad
+        islandFarEdge: root.islandFarEdge
+        isBottom: root.isBottom
+        isVertical: root.isVertical
+        isRightBar: root.isRightBar
+        isIslandPill: root.isIslandPill
+        isIslandActive: root.isIslandActive
     }
 
     NumberAnimation {
@@ -583,20 +593,5 @@ Item {
         }
     }
 
-    // dont reveal anim until the shell is ready
-    Behavior on revealProgress {
-        enabled: MatusOverlays.shellReady
-
-        MatusAnim {
-            type: MatusAnim.SlowEffects
-        }
-    }
-
-    Behavior on islandRevealProgress {
-        enabled: MatusOverlays.shellReady
-
-        MatusAnim {
-            type: MatusAnim.SlowEffects
-        }
-    }
+    // Reveal progress animation lives in BarState (MatusMotion tokens).
 }
