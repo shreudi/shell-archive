@@ -72,7 +72,7 @@ Item {
     readonly property bool needsKeyboardFocus: isIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
 
     // Isolated Layout Geometry
-    readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
+    readonly property real islandSideMargin: geometry.islandSideMargin
     readonly property real islandPadding: Theming.spacingMd
     readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
@@ -90,11 +90,13 @@ Item {
     readonly property real rightIslandHeight: hasRightSection ? (rightSection.contentHeight + 2 * islandPadding) : 0
 
     // barTopY / barBottomY: Y coordinates of the bar's top and bottom edges; used by overlays to anchor.
-    readonly property real barTopY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + topPad)
-    readonly property real barBottomY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + bottomPad)) : ((mergedWithFrame ? 0 : frameInset) + contentHeight + topPad)
+    // Deprecated aliases of the geometry edge positions. Delete in Phase 7.
+    readonly property real barTopY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart)
+    readonly property real barBottomY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart + contentHeight)
     // Side twins for Phase 1 contentArea rotation; 0 on horizontal keeps misuse obvious.
-    readonly property real barLeftX: isVertical ? (isRightBar ? (root.width - ((mergedWithFrame ? 0 : frameInset) + contentWidth + rightPad)) : ((mergedWithFrame ? 0 : frameInset) + leftPad)) : 0
-    readonly property real barRightX: isVertical ? (isRightBar ? (root.width - ((mergedWithFrame ? 0 : frameInset) + rightPad)) : ((mergedWithFrame ? 0 : frameInset) + contentWidth + leftPad)) : 0
+    // Deprecated aliases of the geometry edge positions. Delete in Phase 7.
+    readonly property real barLeftX: isVertical ? geometry.startPos : 0
+    readonly property real barRightX: isVertical ? geometry.endPos : 0
     // Island far edge: distance from the active screen edge to the island's
     // far edge. Single source for clearance, reservation, and hide distance —
     // bottom/top Ys derive from it so the two orientations can't drift.
