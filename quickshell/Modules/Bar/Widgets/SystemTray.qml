@@ -174,12 +174,14 @@ Item {
         width: root.vertical ? parent.width : implicitWidth
         height: root.vertical ? implicitHeight : parent.height
         columnSpacing: root.itemSpacing
-        rowSpacing: root.itemSpacing
+        rowSpacing: (root.vertical && root.expandSide === "top" && MatusConfig.bar.widgets.tray.compact && !root.expanded) ? 0 : root.itemSpacing
 
         // Compact-mode expand/collapse arrow toggle
         Item {
             id: expandArrowContainer
 
+            Layout.column: 0
+            Layout.row: root.vertical && root.expandSide === "top" ? 1 : 0
             visible: MatusConfig.bar.widgets.tray.compact
             width: root.vertical ? parent.width : root.arrowContainerWidth
             height: root.vertical ? root.arrowContainerHeight : parent.height
@@ -244,6 +246,8 @@ Item {
         GridLayout {
             id: itemsRow
 
+            Layout.column: root.vertical ? 0 : 1
+            Layout.row: root.vertical && root.expandSide === "top" ? 0 : (root.vertical ? 1 : 0)
             columns: root.vertical ? 1 : -1
             rows: root.vertical ? -1 : 1
             columnSpacing: root.itemSpacing
