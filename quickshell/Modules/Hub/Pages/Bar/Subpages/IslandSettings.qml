@@ -144,7 +144,7 @@ HubPageBase {
 
     MatusStepperRow {
         first: false
-        last: false
+        last: !(MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
         title: "Island height"
         subtitle: "Height of the compact dynamic island capsule"
         iconName: "height"

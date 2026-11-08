@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 
 // Input mask for the unified shell surface: a union of the interactive
 // hitboxes exposed by BarContent and DrawersContent. Everything else passes
@@ -69,7 +70,7 @@ Region {
     // Non-island vertical twin: top-edge trigger that opens the dashboard.
     // Open-only while closed, so it never re-toggles an open popout shut.
     Region {
-        item: (root.barContent && root.barContent.isVertical && !root.barContent.isIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.dashboardTopHoverHitbox : null
+        item: (root.barContent && root.barContent.isVertical && !root.barContent.isIslandActive && !root.barContent.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0) ? root.barContent.dashboardTopHoverHitbox : null
     }
 
     // 4. Launcher Hitbox (full-screen click catcher)

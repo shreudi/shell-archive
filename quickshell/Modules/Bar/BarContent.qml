@@ -98,7 +98,7 @@ Item {
     // Island far edge: distance from the active screen edge to the island's
     // far edge. Single source for clearance, reservation, and hide distance —
     // bottom/top Ys derive from it so the two orientations can't drift.
-    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + islandPad + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
+    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + (isVertical ? (isIslandNotch ? 0 : topPad) : islandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
     readonly property real islandBottomY: islandFarEdge
     readonly property real islandTopY: root.height - islandFarEdge
     // Clearance edges for overlays (OSD/popouts): whichever of bar and island
