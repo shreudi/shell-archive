@@ -286,8 +286,26 @@ Item {
     }
 
     onIsBottomChanged: {
-        if (MatusOverlays.shellReady)
+        if (!MatusOverlays.shellReady)
+            return
+        if (isVertical)
+            orientationAnimY.restart()
+        else
             orientationAnim.restart()
+    }
+
+    onIsVerticalChanged: {
+        if (!MatusOverlays.shellReady)
+            return
+        if (isVertical)
+            orientationAnimY.restart()
+        else
+            orientationAnim.restart()
+    }
+
+    onIsLeftBarChanged: {
+        if (MatusOverlays.shellReady && isVertical)
+            orientationAnimY.restart()
     }
 
     Component.onCompleted: {
@@ -301,6 +319,18 @@ Item {
         target: root
         property: "orientationOffsetX"
         from: -Math.round(root.width > 0 ? root.width : 1920)
+        to: 0
+        duration: MatusMotion.durationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+    }
+
+    NumberAnimation {
+        id: orientationAnimY
+
+        target: root
+        property: "orientationOffsetY"
+        from: Math.round(root.height > 0 ? root.height : 1080)
         to: 0
         duration: MatusMotion.durationDefaultSpatial
         easing.type: Easing.BezierSpline
@@ -517,8 +547,8 @@ Item {
         width: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
         height: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
         transform: Translate {
-            x: root.orientationOffsetX
-            y: root.islandRevealTranslateY
+            x: root.isVertical ? 0 : root.orientationOffsetX
+            y: (root.isVertical ? root.orientationOffsetY : 0) + root.islandRevealTranslateY
         }
     }
 
@@ -537,8 +567,8 @@ Item {
             bar: root
 
             transform: Translate {
-                x: root.orientationOffsetX
-                y: root.islandRevealTranslateY
+                x: root.isVertical ? 0 : root.orientationOffsetX
+                y: (root.isVertical ? root.orientationOffsetY : 0) + root.islandRevealTranslateY
             }
         }
     }
