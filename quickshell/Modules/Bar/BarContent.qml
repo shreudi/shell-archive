@@ -30,6 +30,7 @@ Item {
     readonly property alias dashboardTopHoverHitbox: dashboardTopHoverArea
     readonly property alias islandOutsideHitbox: islandOutsideClickCatcher
     readonly property alias dynamicIsland: dynamicIslandLoader.item
+    readonly property alias geometry: geometry
 
     // --- Layout & Geometry ---
     readonly property bool isTransparent: geometry.isTransparent
