@@ -5,13 +5,14 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Modules.Bar
 import qs.Modules.Bar.Widgets as BarWidgets
 
 Item {
     id: root
 
     // --- Public API ---
-    property bool vertical: false
+    property int orientation: 0
 
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
@@ -137,7 +138,7 @@ Item {
         wsMap: root.wsMap
         count: root.altWsShownCount
         activeWsIndex: root.activeWsIndex
-        vertical: root.vertical
+        orientation: root.orientation
         animationsEnabled: (MatusOverlays.barContent?.state?.revealProgress ?? 1) > 0.99
 
         onFocusRequested: function (wsName) {
@@ -157,7 +158,7 @@ Item {
         visible: MatusConfig.bar.widgets.workspaces.style === "material"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
-        vertical: root.vertical
+        orientation: root.orientation
     }
 
     // Numeric style text index view
@@ -168,7 +169,7 @@ Item {
         visible: MatusConfig.bar.widgets.workspaces.style === "index"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
-        vertical: root.vertical
+        orientation: root.orientation
     }
 
     // Fallback wheel cycle area for views without embedded wheel dispatch (material & index)

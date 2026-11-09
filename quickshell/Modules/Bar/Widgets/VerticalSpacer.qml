@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Modules.Bar
 
 // Thin vertical line separator for visual grouping in the bar.
 Item {
@@ -13,19 +14,19 @@ Item {
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
 
     // --- Public API ---
-    property bool vertical: false
+    property int orientation: 0
 
-    implicitWidth: root.vertical ? Theming.barPillHeight : 1 + padH * 2
-    implicitHeight: root.vertical ? 1 + padH * 2 : Theming.barPillHeight
+    implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : 1 + padH * 2
+    implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? 1 + padH * 2 : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
-    Layout.fillHeight: root.vertical
+    Layout.fillHeight: root.orientation === BarGeometry.Orientation.Vertical
 
     Rectangle {
         anchors.centerIn: parent
-        width: root.vertical ? Math.round(0.5 * Theming.barPillHeight) : 1
-        height: root.vertical ? 1 : Math.round(0.5 * Theming.barPillHeight)
+        width: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(0.5 * Theming.barPillHeight) : 1
+        height: root.orientation === BarGeometry.Orientation.Vertical ? 1 : Math.round(0.5 * Theming.barPillHeight)
         color: root.groupStyle === "none" ? Theming.surfaceOn : Theming.outlineVariant
     }
 }

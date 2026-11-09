@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Modules.Bar
 
 // Repeater-based bar section that loads widgets from a layout model.
@@ -23,9 +24,6 @@ Item {
     // Orientation drives the axis swap for chrome and widgets.
     // Mirrors BarGeometry.Orientation.
     property int orientation: 0
-    // Deprecated alias of orientation;
-    // delete in the deferred widget plan (widgets still read it).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Layout State ---
     readonly property color sectionGroupColor: {
@@ -75,8 +73,8 @@ Item {
         if (visibleLayout.length === 0)
             return 0
         if (!centerPinned)
-            return section.vertical ? normalCol.implicitWidth : normalRow.implicitWidth
-        if (section.vertical) {
+            return section.orientation === BarGeometry.Orientation.Vertical ? normalCol.implicitWidth : normalRow.implicitWidth
+        if (section.orientation === BarGeometry.Orientation.Vertical) {
             const topW = leftCol.implicitWidth + groupSpacing
             const bottomW = rightCol.implicitWidth + groupSpacing
             return Math.max(leftHalf.length > 0 ? topW : 0, rightHalf.length > 0 ? bottomW : 0, middleGroup.implicitWidth)
@@ -89,8 +87,8 @@ Item {
         if (visibleLayout.length === 0)
             return 0
         if (!centerPinned)
-            return section.vertical ? normalCol.implicitHeight : normalRow.implicitHeight
-        if (section.vertical) {
+            return section.orientation === BarGeometry.Orientation.Vertical ? normalCol.implicitHeight : normalRow.implicitHeight
+        if (section.orientation === BarGeometry.Orientation.Vertical) {
             const topH = leftHalf.length > 0 ? leftCol.implicitHeight : 0
             const bottomH = rightHalf.length > 0 ? rightCol.implicitHeight : 0
             const gaps = (leftHalf.length > 0 ? 1 : 0) + (rightHalf.length > 0 ? 1 : 0)
@@ -99,10 +97,26 @@ Item {
         return Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)
     }
 
+    // --- Local State ---
+    // Cava retain lives here, not on the widget: an orientation flip destroys
+    // and recreates the widget via the Repeaters, churning retain/release.
+    property bool cavaRetained: false
+
     // --- Functions ---
+    function syncCavaRetain() {
+        const shouldHold = section.visibleLayout.indexOf("audioVisualiser") !== -1
+        if (shouldHold && !section.cavaRetained) {
+            section.cavaRetained = true
+            MatusCavaService.retain()
+        } else if (!shouldHold && section.cavaRetained) {
+            section.cavaRetained = false
+            MatusCavaService.release()
+        }
+    }
+
     function getWidgetItem(widgetId) {
         if (!section.centerPinned) {
-            const repeater = section.vertical ? normalColRepeater : normalRepeater
+            const repeater = section.orientation === BarGeometry.Orientation.Vertical ? normalColRepeater : normalRepeater
             for (let i = 0; i < repeater.count; i++) {
                 const slot = repeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
@@ -113,13 +127,13 @@ Item {
                 if (middleLoader && middleLoader.item)
                     return middleLoader.item
             }
-            const topRepeater = section.vertical ? leftColRepeater : leftRepeater
+            const topRepeater = section.orientation === BarGeometry.Orientation.Vertical ? leftColRepeater : leftRepeater
             for (let i = 0; i < topRepeater.count; i++) {
                 const slot = topRepeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
                     return slot.widgetItem
             }
-            const bottomRepeater = section.vertical ? rightColRepeater : rightRepeater
+            const bottomRepeater = section.orientation === BarGeometry.Orientation.Vertical ? rightColRepeater : rightRepeater
             for (let i = 0; i < bottomRepeater.count; i++) {
                 const slot = bottomRepeater.itemAt(i)
                 if (slot && slot.modelData === widgetId && slot.widgetItem)
@@ -133,22 +147,31 @@ Item {
     // In pinned mode the section collapses to zero width so its horizontal
     // center (where the caller anchors) coincides with the middle widget; the
     // halves extend past the section edges and need no width declared here.
-    implicitWidth: centerPinned ? (section.vertical ? section.contentWidth : 0) : (section.vertical ? normalCol.implicitWidth : normalRow.implicitWidth)
-    implicitHeight: centerPinned ? (section.vertical ? 0 : Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)) : (section.vertical ? normalCol.implicitHeight : normalRow.implicitHeight)
+    implicitWidth: centerPinned ? (section.orientation === BarGeometry.Orientation.Vertical ? section.contentWidth : 0) : (section.orientation === BarGeometry.Orientation.Vertical ? normalCol.implicitWidth : normalRow.implicitWidth)
+    implicitHeight: centerPinned ? (section.orientation === BarGeometry.Orientation.Vertical ? 0 : Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)) : (section.orientation === BarGeometry.Orientation.Vertical ? normalCol.implicitHeight : normalRow.implicitHeight)
     width: implicitWidth
     height: implicitHeight
+
+    onVisibleLayoutChanged: section.syncCavaRetain()
+
+    Component.onCompleted: section.syncCavaRetain()
+
+    Component.onDestruction: {
+        if (section.cavaRetained)
+            MatusCavaService.release()
+    }
 
     // Plain sequential layout — left / right / even-count middle
     RowLayout {
         id: normalRow
 
-        visible: !section.centerPinned && !section.vertical
+        visible: !section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical
         spacing: section.groupSpacing
 
         Repeater {
             id: normalRepeater
 
-            model: section.centerPinned || section.vertical ? [] : section.visibleLayout
+            model: section.centerPinned || section.orientation === BarGeometry.Orientation.Vertical ? [] : section.visibleLayout
             delegate: GroupSlot {
                 runCount: normalRepeater.count
             }
@@ -158,13 +181,13 @@ Item {
     ColumnLayout {
         id: normalCol
 
-        visible: !section.centerPinned && section.vertical
+        visible: !section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical
         spacing: section.groupSpacing
 
         Repeater {
             id: normalColRepeater
 
-            model: section.centerPinned || !section.vertical ? [] : section.visibleLayout
+            model: section.centerPinned || section.orientation !== BarGeometry.Orientation.Vertical ? [] : section.visibleLayout
             delegate: GroupSlot {
                 runCount: normalColRepeater.count
             }
@@ -175,7 +198,7 @@ Item {
     RowLayout {
         id: leftRow
 
-        visible: section.centerPinned && !section.vertical
+        visible: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical
         spacing: section.groupSpacing
         anchors.verticalCenter: parent.verticalCenter
         anchors.right: middleGroup.left
@@ -184,7 +207,7 @@ Item {
         Repeater {
             id: leftRepeater
 
-            model: section.centerPinned && !section.vertical ? section.leftHalf : []
+            model: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical ? section.leftHalf : []
             delegate: GroupSlot {
                 runCount: leftRepeater.count
             }
@@ -195,7 +218,7 @@ Item {
     ColumnLayout {
         id: leftCol
 
-        visible: section.centerPinned && section.vertical
+        visible: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical
         spacing: section.groupSpacing
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: middleGroup.top
@@ -204,7 +227,7 @@ Item {
         Repeater {
             id: leftColRepeater
 
-            model: section.centerPinned && section.vertical ? section.leftHalf : []
+            model: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical ? section.leftHalf : []
             delegate: GroupSlot {
                 runCount: leftColRepeater.count
             }
@@ -217,7 +240,7 @@ Item {
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
-        vertical: section.vertical
+        orientation: section.orientation
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -240,8 +263,8 @@ Item {
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("vertical" in item))
-                    item.vertical = Qt.binding(() => section.vertical)
+                if (item && ("orientation" in item))
+                    item.orientation = Qt.binding(() => section.orientation)
                 if (item && ("slotStartRadius" in item)) {
                     item.slotStartRadius = Qt.binding(() => middleGroup.startRadius)
                     item.slotEndRadius = Qt.binding(() => middleGroup.endRadius)
@@ -257,7 +280,7 @@ Item {
     RowLayout {
         id: rightRow
 
-        visible: section.centerPinned && !section.vertical
+        visible: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical
         spacing: section.groupSpacing
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: middleGroup.right
@@ -266,7 +289,7 @@ Item {
         Repeater {
             id: rightRepeater
 
-            model: section.centerPinned && !section.vertical ? section.rightHalf : []
+            model: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical ? section.rightHalf : []
             delegate: GroupSlot {
                 runCount: rightRepeater.count
             }
@@ -277,7 +300,7 @@ Item {
     ColumnLayout {
         id: rightCol
 
-        visible: section.centerPinned && section.vertical
+        visible: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical
         spacing: section.groupSpacing
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: middleGroup.bottom
@@ -286,7 +309,7 @@ Item {
         Repeater {
             id: rightColRepeater
 
-            model: section.centerPinned && section.vertical ? section.rightHalf : []
+            model: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical ? section.rightHalf : []
             delegate: GroupSlot {
                 runCount: rightColRepeater.count
             }
@@ -307,10 +330,10 @@ Item {
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
-        vertical: section.vertical
+        orientation: section.orientation
         positionIndex: slot.index
         positionCount: slot.runCount
-        Layout.alignment: section.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: section.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
         Loader {
             id: slotLoader
@@ -330,8 +353,8 @@ Item {
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("vertical" in item))
-                    item.vertical = Qt.binding(() => section.vertical)
+                if (item && ("orientation" in item))
+                    item.orientation = Qt.binding(() => section.orientation)
                 // Seam-aware slot corners so the widget's press ripple clips to
                 // the chrome shape instead of a full pill (segmented seams).
                 if (item && ("slotStartRadius" in item)) {

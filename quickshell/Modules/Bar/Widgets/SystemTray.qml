@@ -7,20 +7,21 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Popout.SystemTray
 
 Item {
     id: root
 
-    property bool vertical: false
+    property int orientation: 0
 
     // --- Section Awareness ---
     // Determines expand direction from which bar section hosts the tray.
     // Horizontal: left→right, right→left, middle→split at center.
     // Vertical: top→bottom, bottom→top, middle→split at center.
     readonly property string expandSide: {
-        if (root.vertical) {
+        if (root.orientation === BarGeometry.Orientation.Vertical) {
             if (MatusConfig.bar.leftLayout.indexOf("systemTray") >= 0)
                 return "bottom"
             if (MatusConfig.bar.rightLayout.indexOf("systemTray") >= 0)
@@ -105,7 +106,7 @@ Item {
     }
     property real arrowContainerHeight: root.arrowContainerWidth
     // Arrow base rotation per expand side; +180° when expanded flips to point back.
-    readonly property real arrowBaseAngle: root.vertical ? (root.expandSide === "bottom" ? 180 : 0) : (root.expandSide === "right" ? 90 : 270)
+    readonly property real arrowBaseAngle: root.orientation === BarGeometry.Orientation.Vertical ? (root.expandSide === "bottom" ? 180 : 0) : (root.expandSide === "right" ? 90 : 270)
 
     // --- Public State ---
     property bool expanded: false
@@ -120,11 +121,11 @@ Item {
         return false
     }
 
-    LayoutMirroring.enabled: !root.vertical && root.expandSide === "left"
+    LayoutMirroring.enabled: root.orientation !== BarGeometry.Orientation.Vertical && root.expandSide === "left"
     LayoutMirroring.childrenInherit: true
 
-    implicitWidth: root.vertical ? Theming.barPillHeight : targetWidth
-    implicitHeight: root.vertical ? targetHeight : Theming.barPillHeight
+    implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : targetWidth
+    implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? targetHeight : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
     visible: SystemTray.items.values.length > 0
@@ -177,23 +178,23 @@ Item {
     GridLayout {
         id: mainRow
 
-        columns: root.vertical ? 1 : -1
-        rows: root.vertical ? -1 : 1
-        x: root.vertical ? ((parent.width - width) / 2) : root.currentLeftMargin
-        y: root.vertical ? root.currentTopMargin : ((parent.height - height) / 2)
-        width: root.vertical ? parent.width : implicitWidth
-        height: root.vertical ? implicitHeight : parent.height
-        columnSpacing: (!root.vertical && root.expandSide === "left" && MatusConfig.bar.widgets.tray.compact && !root.expanded) ? 0 : root.itemSpacing
-        rowSpacing: (root.vertical && root.expandSide === "top" && MatusConfig.bar.widgets.tray.compact && !root.expanded) ? 0 : root.itemSpacing
+        columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
+        rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
+        x: root.orientation === BarGeometry.Orientation.Vertical ? ((parent.width - width) / 2) : root.currentLeftMargin
+        y: root.orientation === BarGeometry.Orientation.Vertical ? root.currentTopMargin : ((parent.height - height) / 2)
+        width: root.orientation === BarGeometry.Orientation.Vertical ? parent.width : implicitWidth
+        height: root.orientation === BarGeometry.Orientation.Vertical ? implicitHeight : parent.height
+        columnSpacing: (root.orientation !== BarGeometry.Orientation.Vertical && root.expandSide === "left" && MatusConfig.bar.widgets.tray.compact && !root.expanded) ? 0 : root.itemSpacing
+        rowSpacing: (root.orientation === BarGeometry.Orientation.Vertical && root.expandSide === "top" && MatusConfig.bar.widgets.tray.compact && !root.expanded) ? 0 : root.itemSpacing
 
         // Compact-mode expand/collapse arrow toggle
         Item {
             id: expandArrowContainer
 
             Layout.column: 0
-            Layout.row: root.vertical && root.expandSide === "top" ? 1 : 0
-            Layout.preferredWidth: root.vertical ? Theming.barPillHeight : root.arrowContainerWidth
-            Layout.preferredHeight: root.vertical ? root.arrowContainerHeight : Theming.barPillHeight
+            Layout.row: root.orientation === BarGeometry.Orientation.Vertical && root.expandSide === "top" ? 1 : 0
+            Layout.preferredWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : root.arrowContainerWidth
+            Layout.preferredHeight: root.orientation === BarGeometry.Orientation.Vertical ? root.arrowContainerHeight : Theming.barPillHeight
             visible: MatusConfig.bar.widgets.tray.compact
 
             // Arrow hover/press highlight
@@ -256,12 +257,12 @@ Item {
         GridLayout {
             id: itemsRow
 
-            Layout.column: root.vertical ? 0 : 1
-            Layout.row: root.vertical && root.expandSide === "top" ? 0 : (root.vertical ? 1 : 0)
-            Layout.preferredWidth: root.vertical ? Theming.barPillHeight : root.collapseSize
-            Layout.preferredHeight: root.vertical ? root.collapseSize : Theming.barPillHeight
-            columns: root.vertical ? 1 : -1
-            rows: root.vertical ? -1 : 1
+            Layout.column: root.orientation === BarGeometry.Orientation.Vertical ? 0 : 1
+            Layout.row: root.orientation === BarGeometry.Orientation.Vertical && root.expandSide === "top" ? 0 : (root.orientation === BarGeometry.Orientation.Vertical ? 1 : 0)
+            Layout.preferredWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : root.collapseSize
+            Layout.preferredHeight: root.orientation === BarGeometry.Orientation.Vertical ? root.collapseSize : Theming.barPillHeight
+            columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
+            rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
             columnSpacing: root.itemSpacing
             rowSpacing: root.itemSpacing
             clip: true
@@ -281,6 +282,7 @@ Item {
                 delegate: SystemTrayItemWidget {
                     required property var modelData
 
+                    orientation: root.orientation
                     enabled: itemsRow.enabled
                     trayItemData: modelData
                     onPopupOpenChanged: {

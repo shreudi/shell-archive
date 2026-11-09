@@ -3,18 +3,22 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Visual
+import qs.Modules.Bar
 
 // High-visibility recording alert chip: pulsing recorder glyph + elapsed time.
 // Shared by the Control Center bar toggle's simple and material looks.
+// Vertical shows the glyph only (tall-narrow pill has no room for the time).
 Rectangle {
     id: root
+
+    property int orientation: 0
 
     // --- Local State ---
     readonly property color recordRed: "#e53935"
     readonly property color recordWhite: "#ffffff"
 
     visible: MatusRecorderService.isRecording
-    Layout.alignment: Qt.AlignVCenter
+    Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     implicitWidth: recordingRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
     implicitHeight: Math.round(24 * Theming.paddingMultiplier)
     radius: Theming.radiusPill
@@ -55,6 +59,7 @@ Rectangle {
         }
 
         MatusText {
+            visible: root.orientation !== BarGeometry.Orientation.Vertical
             Layout.alignment: Qt.AlignVCenter
             verticalAlignment: Text.AlignVCenter
             text: MatusRecorderService.formattedElapsed

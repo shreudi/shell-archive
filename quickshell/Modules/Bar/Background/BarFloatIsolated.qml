@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Modules.Bar
 
 // Isolated float background: independent floating islands for left, middle,
 // right sections. Opacity owned by caller.
@@ -14,12 +15,12 @@ Item {
     // --- Along-Across Geometry ---
     // Start/middle/end islands share one across edge; along the bar they sit
     // at the side margin, centered, or flush to the far side margin.
-    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
-    readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
+    readonly property int orientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
+    readonly property real windowAlong: bar && bar.geometry ? (root.orientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
-    readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftSectionIslandHeight : bar.leftSectionIslandWidth) : 0
-    readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleSectionIslandHeight : bar.middleSectionIslandWidth) : 0
-    readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightSectionIslandHeight : bar.rightSectionIslandWidth) : 0
+    readonly property real leftAlongSize: bar ? bar.leftSectionAlongSize : 0
+    readonly property real middleAlongSize: bar ? bar.middleSectionAlongSize : 0
+    readonly property real rightAlongSize: bar ? bar.rightSectionAlongSize : 0
     readonly property var leftRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: root.sideMargin,
         acrossPos: bar.geometry.startPos,

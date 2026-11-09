@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Modules.Bar
 
 // Group container wrapping every bar widget slot. Owns the slot's group chrome,
 // derived from its groupStyle (master bar.groupStyle by default; MatusBarSection
@@ -28,8 +29,7 @@ Item {
     // Slot position within its row — drives the seam radius algorithm.
     property int positionIndex: 0
     property int positionCount: 1
-    property bool vertical: false
-    // The widget lands here via the content alias.
+    property int orientation: 0
     default property alias content: contentHost.data
 
     // --- Local State ---
@@ -39,7 +39,8 @@ Item {
 
     // Seam algorithm: outer edges keep the full pill radius, inner
     // seams collapse to midRadius; unmerged modes are all-full.
-    readonly property real fullRadius: vertical ? (width / 2) : (height / 2)
+    // Widgets mirror this across-half formula; BarGeometry is instance-only, not a singleton.
+    readonly property real fullRadius: orientation === BarGeometry.Orientation.Vertical ? (width / 2) : (height / 2)
     readonly property real midRadius: Theming.radiusSm
     readonly property real startRadius: !merged || positionCount <= 1 || positionIndex === 0 ? fullRadius : midRadius
     readonly property real endRadius: !merged || positionCount <= 1 || positionIndex === positionCount - 1 ? fullRadius : midRadius
@@ -56,8 +57,8 @@ Item {
         hovered: slotHover.hovered
         rippleEnabled: false
         topLeftRadius: root.startRadius
-        bottomLeftRadius: root.vertical ? root.endRadius : root.startRadius
-        topRightRadius: root.vertical ? root.startRadius : root.endRadius
+        bottomLeftRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.endRadius : root.startRadius
+        topRightRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.startRadius : root.endRadius
         bottomRightRadius: root.endRadius
     }
 

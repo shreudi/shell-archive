@@ -52,7 +52,7 @@ Item {
             alongSize: root.geometry.isVertical ? dynamicIslandHeight : dynamicIslandWidth,
             acrossSize: root.geometry.isVertical ? dynamicIslandWidth : dynamicIslandHeight
         })
-        readonly property real alongOffset: root.geometry.isVertical ? (root.state.orientationOffsetY + root.state.dynamicIslandRevealTranslateY) : root.state.orientationOffsetX
+        readonly property real alongOffset: root.geometry.isVertical ? (root.state.alongOffset + root.state.dynamicIslandRevealTranslateY) : root.state.alongOffset
         readonly property real acrossOffset: root.geometry.isVertical ? 0 : root.state.dynamicIslandRevealTranslateY
         readonly property var offsetDelta: root.geometry.offsetDelta(alongOffset, acrossOffset)
 

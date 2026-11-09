@@ -36,14 +36,14 @@ HubPageBase {
         last: true
         interactive: false
         iconName: "swap_horiz"
-        title: "Icon side"
+        title: "Icon position"
         active: true
-        subtitle: MatusConfig.bar.widgets.weather.iconSide === "right" ? "Icon on the right of the temperature" : "Icon on the left of the temperature"
+        subtitle: MatusConfig.bar.widgets.weather.iconSide === "right" ? "Icon at the bottom of the temperature" : "Icon at the top of the temperature"
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Left", "Right"]
+                model: ["Top", "Bottom"]
                 currentIndex: MatusConfig.bar.widgets.weather.iconSide === "right" ? 1 : 0
                 onSelected: function (index) {
                     const side = index === 1 ? "right" : "left"

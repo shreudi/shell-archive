@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 Item {
@@ -14,7 +15,7 @@ Item {
     // --- Public API ---
     required property var wsMap
     required property int shownCount
-    property bool vertical: false
+    property int orientation: 0
 
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
@@ -78,7 +79,7 @@ Item {
     // Nearest-cell mapping for the root hover area
     function cellIndexAt(mx) {
         const pitch = root.cellSize + root.cellSpacing
-        const pos = root.vertical ? mx - row.y - root.cellSize / 2 : mx - row.x - root.cellSize / 2
+        const pos = root.orientation === BarGeometry.Orientation.Vertical ? mx - row.y - root.cellSize / 2 : mx - row.x - root.cellSize / 2
         const idx = Math.round(pos / pitch)
         return Math.max(0, Math.min(root.shownCount - 1, idx))
     }
@@ -96,8 +97,8 @@ Item {
         root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount
     }
 
-    implicitWidth: root.vertical ? Theming.barPillHeight : (row.contentWidth + root.pad * 2)
-    implicitHeight: root.vertical ? (row.contentHeight + root.pad * 2) : Theming.barPillHeight
+    implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : (row.contentWidth + root.pad * 2)
+    implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? (row.contentHeight + root.pad * 2) : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -149,11 +150,11 @@ Item {
     Rectangle {
         id: hoverPill
 
-        x: root.vertical ? row.x : Math.round(root.pillX(root.hoverLead, root.hoverFollow))
-        y: root.vertical ? Math.round(root.pillY(root.hoverLead, root.hoverFollow)) : row.y
-        width: root.vertical ? root.cellSize : Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
-        height: root.vertical ? Math.round(root.pillWidth(root.hoverLead, root.hoverFollow)) : root.cellSize
-        radius: height / 2
+        x: root.orientation === BarGeometry.Orientation.Vertical ? row.x : Math.round(root.pillX(root.hoverLead, root.hoverFollow))
+        y: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(root.pillY(root.hoverLead, root.hoverFollow)) : row.y
+        width: root.orientation === BarGeometry.Orientation.Vertical ? root.cellSize : Math.round(root.pillWidth(root.hoverLead, root.hoverFollow))
+        height: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(root.pillWidth(root.hoverLead, root.hoverFollow)) : root.cellSize
+        radius: root.orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
         color: "transparent"
         visible: root.activeWsNumber >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
 
@@ -178,11 +179,11 @@ Item {
     Rectangle {
         id: activePill
 
-        x: root.vertical ? row.x : Math.round(root.pillX(root.activeLead, root.activeFollow))
-        y: root.vertical ? Math.round(root.pillY(root.activeLead, root.activeFollow)) : row.y
-        width: root.vertical ? root.cellSize : Math.round(root.pillWidth(root.activeLead, root.activeFollow))
-        height: root.vertical ? Math.round(root.pillWidth(root.activeLead, root.activeFollow)) : root.cellSize
-        radius: height / 2
+        x: root.orientation === BarGeometry.Orientation.Vertical ? row.x : Math.round(root.pillX(root.activeLead, root.activeFollow))
+        y: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(root.pillY(root.activeLead, root.activeFollow)) : row.y
+        width: root.orientation === BarGeometry.Orientation.Vertical ? root.cellSize : Math.round(root.pillWidth(root.activeLead, root.activeFollow))
+        height: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(root.pillWidth(root.activeLead, root.activeFollow)) : root.cellSize
+        radius: root.orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
         color: Theming.primary
         visible: root.activeWsNumber >= 1 && root.activeWsIndex >= 0 && root.activeWsIndex < root.shownCount
     }
@@ -191,13 +192,13 @@ Item {
     ListView {
         id: row
 
-        x: root.vertical ? ((parent.width - width) / 2) : root.pad
-        y: root.vertical ? root.pad : 0
-        width: root.vertical ? root.cellSize : contentWidth
-        height: root.vertical ? contentHeight : root.cellSize
-        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
+        x: root.orientation === BarGeometry.Orientation.Vertical ? ((parent.width - width) / 2) : root.pad
+        y: root.orientation === BarGeometry.Orientation.Vertical ? root.pad : 0
+        width: root.orientation === BarGeometry.Orientation.Vertical ? root.cellSize : contentWidth
+        height: root.orientation === BarGeometry.Orientation.Vertical ? contentHeight : root.cellSize
+        anchors.verticalCenter: root.orientation === BarGeometry.Orientation.Vertical ? undefined : parent.verticalCenter
 
-        orientation: root.vertical ? ListView.Vertical : ListView.Horizontal
+        orientation: root.orientation === BarGeometry.Orientation.Vertical ? ListView.Vertical : ListView.Horizontal
         interactive: false
         spacing: root.cellSpacing
 
@@ -214,7 +215,7 @@ Item {
         acceptedButtons: Qt.NoButton
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onPositionChanged: mouse => root.hoveredIndex = root.cellIndexAt(root.vertical ? mouse.y : mouse.x)
+        onPositionChanged: mouse => root.hoveredIndex = root.cellIndexAt(root.orientation === BarGeometry.Orientation.Vertical ? mouse.y : mouse.x)
         onContainsMouseChanged: if (!containsMouse)
             root.hoveredIndex = -1
     }

@@ -17,24 +17,24 @@ Item {
 
     // --- Along-Across Geometry ---
     // The clip is flush to the bezel and melts out across the bar; the card
-    // is pinned inside it. Mirrors BarGeometry.Orientation.Vertical.
+    // is pinned inside it. Orientation/Edge mirrors from BarGeometry.
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
-    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
-    readonly property bool isStartEdge: bar && bar.geometry ? (bar.geometry.edge === BarGeometry.Edge.Start) : !(MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right")
-    readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
-    readonly property real windowAcross: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
+    readonly property int orientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
+    readonly property int edge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
+    readonly property real windowAlong: bar && bar.geometry ? (root.orientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
+    readonly property real windowAcross: bar && bar.geometry ? (root.orientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
     readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
     readonly property real clipAlongSize: bar && bar.geometry ? (bar.geometry.length + 2 + 2 * root.cornerSize) : 0
     readonly property real clipAcrossSize: bar && bar.geometry ? ((bar.geometry.thickness + root.cornerSize) * root.barRevealProgress) : 0
     readonly property var clipRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: (root.windowAlong - root.clipAlongSize) / 2,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.clipAcrossSize),
+        acrossPos: root.edge === BarGeometry.Edge.Start ? 0 : (root.windowAcross - root.clipAcrossSize),
         alongSize: root.clipAlongSize,
         acrossSize: root.clipAcrossSize
     }) : Qt.rect(0, 0, 0, 0)
     readonly property var cardRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: 0,
-        acrossPos: root.isStartEdge ? 0 : (root.clipAcrossSize - bar.geometry.thickness),
+        acrossPos: root.edge === BarGeometry.Edge.Start ? 0 : (root.clipAcrossSize - bar.geometry.thickness),
         alongSize: root.clipAlongSize,
         acrossSize: bar.geometry.thickness
     }) : Qt.rect(0, 0, 0, 0)
@@ -71,41 +71,41 @@ Item {
             width: root.cardRect.width
             height: root.cardRect.height
             color: Theming.connectedSurface
-            connectTop: !root.isVertical && root.isStartEdge
-            connectBottom: !root.isVertical && !root.isStartEdge
-            connectLeft: root.isVertical ? root.isStartEdge : true
-            connectRight: root.isVertical ? !root.isStartEdge : true
+            connectTop: root.orientation !== BarGeometry.Orientation.Vertical && root.edge === BarGeometry.Edge.Start
+            connectBottom: root.orientation !== BarGeometry.Orientation.Vertical && root.edge !== BarGeometry.Edge.Start
+            connectLeft: root.orientation === BarGeometry.Orientation.Vertical ? root.edge === BarGeometry.Edge.Start : true
+            connectRight: root.orientation === BarGeometry.Orientation.Vertical ? root.edge !== BarGeometry.Edge.Start : true
             bodyX: root.bodyRect.x
             bodyY: root.bodyRect.y
             bodyWidth: root.bodyRect.width
             bodyHeight: root.bodyRect.height
-            bottomLeftRadius: root.isVertical ? (!root.isStartEdge ? root.cornerSize : 0) : (root.isStartEdge ? root.cornerSize : 0)
-            bottomRightRadius: root.isVertical ? (root.isStartEdge ? root.cornerSize : 0) : (root.isStartEdge ? root.cornerSize : 0)
-            topLeftRadius: root.isVertical ? (!root.isStartEdge ? root.cornerSize : 0) : (!root.isStartEdge ? root.cornerSize : 0)
-            topRightRadius: root.isVertical ? (root.isStartEdge ? root.cornerSize : 0) : (!root.isStartEdge ? root.cornerSize : 0)
+            bottomLeftRadius: root.orientation === BarGeometry.Orientation.Vertical ? (root.edge !== BarGeometry.Edge.Start ? root.cornerSize : 0) : (root.edge === BarGeometry.Edge.Start ? root.cornerSize : 0)
+            bottomRightRadius: root.orientation === BarGeometry.Orientation.Vertical ? (root.edge === BarGeometry.Edge.Start ? root.cornerSize : 0) : (root.edge === BarGeometry.Edge.Start ? root.cornerSize : 0)
+            topLeftRadius: root.orientation === BarGeometry.Orientation.Vertical ? (root.edge !== BarGeometry.Edge.Start ? root.cornerSize : 0) : (root.edge !== BarGeometry.Edge.Start ? root.cornerSize : 0)
+            topRightRadius: root.orientation === BarGeometry.Orientation.Vertical ? (root.edge === BarGeometry.Edge.Start ? root.cornerSize : 0) : (root.edge !== BarGeometry.Edge.Start ? root.cornerSize : 0)
             fillets: {
                 if (root.cornerSize <= 0)
                     return []
-                if (root.isVertical) {
+                if (root.orientation === BarGeometry.Orientation.Vertical) {
                     const r = root.cornerSize
                     const t = root.frameThickness
-                    const fx = root.isStartEdge ? (t - 1) : (width - t - r + 1)
+                    const fx = root.edge === BarGeometry.Edge.Start ? (t - 1) : (width - t - r + 1)
                     return [
                         {
                             "x": fx,
                             "y": 0,
                             "size": r,
-                            "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                            "corner": root.edge === BarGeometry.Edge.Start ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
                         },
                         {
                             "x": fx,
                             "y": height - r,
                             "size": r,
-                            "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                            "corner": root.edge === BarGeometry.Edge.Start ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
                         }
                     ]
                 }
-                return root.isStartEdge ? [
+                return root.edge === BarGeometry.Edge.Start ? [
                     {
                         "x": 0,
                         "y": root.frameThickness - 1,

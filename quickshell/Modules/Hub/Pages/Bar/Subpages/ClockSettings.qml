@@ -5,6 +5,8 @@ import qs.Components.Rows
 import qs.Modules.Hub.Components
 
 HubPageBase {
+    readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
+
     title: "Clock"
     isSubPage: true
 
@@ -76,15 +78,15 @@ HubPageBase {
         first: false
         last: true
         interactive: false
-        iconName: "swap_horiz"
+        iconName: isVerticalBar ? "swap_vert" : "swap_horiz"
         title: "Pill side"
         active: true
-        subtitle: MatusConfig.bar.widgets.clock.pillSide === "left" ? "Time pill on the left of the date" : "Time pill on the right of the date"
+        subtitle: MatusConfig.bar.widgets.clock.pillSide === "left" ? (isVerticalBar ? "Time pill above the date" : "Time pill on the left of the date") : (isVerticalBar ? "Time pill below the date" : "Time pill on the right of the date")
 
         rightChildren: [
             MatusConnectedButton {
                 mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Left", "Right"]
+                model: isVerticalBar ? ["Top", "Bottom"] : ["Left", "Right"]
                 currentIndex: MatusConfig.bar.widgets.clock.pillSide === "left" ? 0 : 1
                 onSelected: function (index) {
                     const side = index === 0 ? "left" : "right"

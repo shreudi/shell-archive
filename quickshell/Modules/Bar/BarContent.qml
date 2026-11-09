@@ -31,20 +31,14 @@ Item {
 
     // --- Section Metrics ---
     readonly property real sectionIslandPadding: Theming.spacingMd
-    readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0
-    readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
-    readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
-    readonly property bool hasLeftSection: leftSectionWidth > 0
-    readonly property bool hasMiddleSection: (!geometry.isDynamicIslandActive || geometry.isVertical) && middleSectionWidth > 0
-    readonly property bool hasRightSection: rightSectionWidth > 0
-    readonly property real leftSectionIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * sectionIslandPadding) : 0
-    readonly property real middleSectionIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * sectionIslandPadding) : 0
-    readonly property real rightSectionIslandWidth: hasRightSection ? (rightSectionWidth + 2 * sectionIslandPadding) : 0
-    // Vertical twins: island length along the bar (section contentHeight is the
-    // length for vertical sections, the thickness for horizontal ones).
-    readonly property real leftSectionIslandHeight: hasLeftSection ? (leftSection.contentHeight + 2 * sectionIslandPadding) : 0
-    readonly property real middleSectionIslandHeight: hasMiddleSection ? (middleSection.contentHeight + 2 * sectionIslandPadding) : 0
-    readonly property real rightSectionIslandHeight: hasRightSection ? (rightSection.contentHeight + 2 * sectionIslandPadding) : 0
+    readonly property bool hasLeftSection: leftSection ? leftSection.contentWidth > 0 : false
+    readonly property bool hasMiddleSection: (!geometry.isDynamicIslandActive || geometry.isVertical) && (middleSection ? middleSection.contentWidth > 0 : false)
+    readonly property bool hasRightSection: rightSection ? rightSection.contentWidth > 0 : false
+    // Along-bar island length: section contentHeight is the length for vertical
+    // sections, contentWidth for horizontal ones.
+    readonly property real leftSectionAlongSize: hasLeftSection ? ((geometry.isVertical ? leftSection.contentHeight : leftSection.contentWidth) + 2 * sectionIslandPadding) : 0
+    readonly property real middleSectionAlongSize: hasMiddleSection ? ((geometry.isVertical ? middleSection.contentHeight : middleSection.contentWidth) + 2 * sectionIslandPadding) : 0
+    readonly property real rightSectionAlongSize: hasRightSection ? ((geometry.isVertical ? rightSection.contentHeight : rightSection.contentWidth) + 2 * sectionIslandPadding) : 0
 
     // --- Functions ---
     function getSectionForWidget(widgetId) {
@@ -199,9 +193,9 @@ Item {
             geometry: geometry
             state: state
             areaAlongSize: contentArea.alongSize
-            leftAlongSize: root.geometry.isVertical ? root.leftSectionIslandHeight : root.leftSectionIslandWidth
-            middleAlongSize: root.geometry.isVertical ? root.middleSectionIslandHeight : root.middleSectionIslandWidth
-            rightAlongSize: root.geometry.isVertical ? root.rightSectionIslandHeight : root.rightSectionIslandWidth
+            leftAlongSize: root.leftSectionAlongSize
+            middleAlongSize: root.middleSectionAlongSize
+            rightAlongSize: root.rightSectionAlongSize
             hasLeft: root.hasLeftSection
             hasMiddle: root.hasMiddleSection
             hasRight: root.hasRightSection

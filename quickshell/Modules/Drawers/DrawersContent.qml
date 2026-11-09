@@ -54,7 +54,7 @@ Item {
     // the live isFloat config, not the latched motion.
     // Float slide reveal: whole clipped viewport translates off/on the edge.
     // The float capsule always uses this; connected chrome uses the
-    // curtain below (mirrors bar float revealTranslateY).
+    // curtain below (mirrors bar float acrossOffset).
     // Consumes the animated drawerContent.height (not instant panelHeight)
     // so content and the background capsule — which translates by the
     // identically-animated panelHeight — stay glued

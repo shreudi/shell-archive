@@ -4,12 +4,14 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar
 
 MouseArea {
     id: root
 
     // --- Public API ---
     property var trayItemData: null
+    property int orientation: 0
     readonly property bool popupOpen: MatusOverlays.systemTrayPopup && MatusOverlays.systemTrayPopup.isOpen && MatusOverlays.systemTrayPopup.anchorWidget === root
 
     // --- Local State ---

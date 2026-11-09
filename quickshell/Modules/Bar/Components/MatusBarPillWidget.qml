@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar
 
 // Pill-shaped bar widget shell: MouseArea + inner RowLayout + press ripple.
 // Slot background and hover tint are the wrapping group's job (end4 model).
@@ -17,7 +18,7 @@ Item {
     property real spacing: Theming.spacingSm
     property alias hovered: ma.containsMouse
     property bool clickable: true
-    property bool vertical: false
+    property int orientation: 0
 
     // --- Layout ---
     // Breathing room; customizable per widget, defaults to 12 * paddingMultiplier.
@@ -35,11 +36,11 @@ Item {
     signal pressed(real mouseX, real mouseY)
 
     clip: true
-    implicitWidth: root.vertical ? Theming.barPillHeight : (rowLayout.implicitWidth + padLeft + padRight)
-    implicitHeight: root.vertical ? (rowLayout.implicitHeight + padTop + padBottom) : Theming.barPillHeight
+    implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : (rowLayout.implicitWidth + padLeft + padRight)
+    implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? (rowLayout.implicitHeight + padTop + padBottom) : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
-    Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+    Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
     // Pill morph — the group chrome follows the widget
     Behavior on implicitWidth {
@@ -59,10 +60,10 @@ Item {
     GridLayout {
         id: rowLayout
 
-        columns: root.vertical ? 1 : -1
-        rows: root.vertical ? -1 : 1
-        x: root.vertical ? ((parent.width - width) / 2) : root.padLeft
-        y: root.vertical ? root.padTop : ((parent.height - height) / 2)
+        columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
+        rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
+        x: root.orientation === BarGeometry.Orientation.Vertical ? ((parent.width - width) / 2) : root.padLeft
+        y: root.orientation === BarGeometry.Orientation.Vertical ? root.padTop : ((parent.height - height) / 2)
         columnSpacing: root.spacing
         rowSpacing: root.spacing
         z: 1
@@ -72,7 +73,7 @@ Item {
         id: ripple
 
         anchors.fill: parent
-        vertical: root.vertical
+        vertical: root.orientation === BarGeometry.Orientation.Vertical
         slotStartRadius: Theming.radiusPill
         slotEndRadius: Theming.radiusPill
     }

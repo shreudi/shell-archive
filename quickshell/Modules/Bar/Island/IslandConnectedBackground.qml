@@ -27,13 +27,14 @@ Item {
     readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
     readonly property real revealProgress: (bar && root.barOrientation === BarGeometry.Orientation.Vertical && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : (bar ? bar.state.revealProgress : 1)
+    readonly property var slideDelta: bar ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
     anchors.fill: parent
     visible: root.active
 
     transform: Translate {
-        x: root.bar && root.barOrientation === BarGeometry.Orientation.Vertical ? 0 : (root.bar ? root.bar.state.orientationOffsetX : 0)
-        y: root.bar && root.barOrientation === BarGeometry.Orientation.Vertical ? root.bar.state.orientationOffsetY : 0
+        x: root.slideDelta.x
+        y: root.slideDelta.y
     }
 
     // Melt-hide clipping container: stays anchored at y=0 or bottom while reveal progress shrinks

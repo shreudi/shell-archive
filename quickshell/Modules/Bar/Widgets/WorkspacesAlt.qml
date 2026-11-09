@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 // Alternative workspace indicators ported from end4-pC:
@@ -25,7 +26,7 @@ Item {
 
     // --- Layout & Scaling ---
     readonly property real s: Theming.paddingMultiplier
-    property bool vertical: false
+    property int orientation: 0
     readonly property real slot: Math.round(16 * root.s)
     // Slot growth when the active pill (38) overflows its 16 slot — keeps clearance to neighbor dots
     readonly property real gnomeExtra: (root.style === "gnome" && root.activeWsIndex >= 0) ? Math.round(24 * root.s) : 0
@@ -67,14 +68,14 @@ Item {
         return Math.min(root.count - 1, Math.max(0, active + 1 + Math.floor(remaining / root.slot)))
     }
 
-    implicitWidth: root.vertical ? Theming.barPillHeight : (root.contentWidth + root.padH * 2)
-    implicitHeight: root.vertical ? (root.contentWidth + root.padH * 2) : Theming.barPillHeight
+    implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : (root.contentWidth + root.padH * 2)
+    implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? (root.contentWidth + root.padH * 2) : Theming.barPillHeight
 
     // Full-span hit area tracking mouse hover and click dispatch
     MouseArea {
         id: mouseArea
 
-        readonly property int hoverIndex: root.indexAt(root.vertical ? mouseY : mouseX)
+        readonly property int hoverIndex: root.indexAt(root.orientation === BarGeometry.Orientation.Vertical ? mouseY : mouseX)
 
         anchors.fill: parent
         hoverEnabled: true
@@ -94,10 +95,10 @@ Item {
     Item {
         id: contentContainer
 
-        x: root.vertical ? 0 : root.padH
-        y: root.vertical ? root.padH : 0
-        width: root.vertical ? parent.width : root.contentWidth
-        height: root.vertical ? root.contentWidth : parent.height
+        x: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
+        y: root.orientation === BarGeometry.Orientation.Vertical ? root.padH : 0
+        width: root.orientation === BarGeometry.Orientation.Vertical ? parent.width : root.contentWidth
+        height: root.orientation === BarGeometry.Orientation.Vertical ? root.contentWidth : parent.height
 
         Repeater {
             model: root.count
@@ -117,10 +118,10 @@ Item {
                 property real cellStart: cell.index * root.slot + (root.groupOffset + cell.index > root.activeWsIndex ? root.gnomeExtra : 0)
                 property real cellLength: root.slot + (cell.active ? root.gnomeExtra : 0)
 
-                x: root.vertical ? 0 : cell.cellStart
-                y: root.vertical ? cell.cellStart : 0
-                width: root.vertical ? root.width : cell.cellLength
-                height: root.vertical ? cell.cellLength : root.height
+                x: root.orientation === BarGeometry.Orientation.Vertical ? 0 : cell.cellStart
+                y: root.orientation === BarGeometry.Orientation.Vertical ? cell.cellStart : 0
+                width: root.orientation === BarGeometry.Orientation.Vertical ? root.width : cell.cellLength
+                height: root.orientation === BarGeometry.Orientation.Vertical ? cell.cellLength : root.height
 
                 Behavior on cellStart {
                     enabled: root.style === "gnome" && root.animationsEnabled
@@ -147,8 +148,8 @@ Item {
 
                     anchors.centerIn: parent
                     visible: root.style === "gnome"
-                    width: root.vertical ? shortSide : longSide
-                    height: root.vertical ? longSide : shortSide
+                    width: root.orientation === BarGeometry.Orientation.Vertical ? shortSide : longSide
+                    height: root.orientation === BarGeometry.Orientation.Vertical ? longSide : shortSide
                     radius: shortSide / 2
                     color: cell.tone
                     opacity: cell.active || cell.isOccupied || cell.hovered ? 1 : 0.8
@@ -183,8 +184,8 @@ Item {
 
                     anchors.centerIn: parent
                     visible: root.style === "ticks"
-                    width: root.vertical ? longSide : thickness
-                    height: root.vertical ? thickness : longSide
+                    width: root.orientation === BarGeometry.Orientation.Vertical ? longSide : thickness
+                    height: root.orientation === BarGeometry.Orientation.Vertical ? thickness : longSide
                     radius: thickness / 2
                     color: cell.tone
 

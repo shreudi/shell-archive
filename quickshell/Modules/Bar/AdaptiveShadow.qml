@@ -23,6 +23,7 @@ PanelWindow {
     readonly property int pad: bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? (root.barEdge === BarGeometry.Edge.Start ? bar.geometry.padStart : bar.geometry.padEnd) : (root.barEdge === BarGeometry.Edge.End ? bar.geometry.padEnd : bar.geometry.padStart)) : 0
     readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.state.fullscreen : false)
     readonly property bool strongAtStart: root.barEdge === BarGeometry.Edge.Start
+    readonly property var hideDelta: bar ? bar.geometry.offsetDelta(0, bar.state.acrossOffset) : Qt.rect(0, 0, 0, 0)
 
     visible: true
     screen: bar && bar.screen ? bar.screen : null
@@ -52,8 +53,8 @@ PanelWindow {
         visible: opacity > 0.001
 
         transform: Translate {
-            x: root.barOrientation === BarGeometry.Orientation.Vertical ? (root.bar ? root.bar.state.revealTranslateX : 0) : 0
-            y: root.barOrientation === BarGeometry.Orientation.Vertical ? 0 : (root.bar ? root.bar.state.revealTranslateY : 0)
+            x: root.hideDelta.x
+            y: root.hideDelta.y
         }
 
         gradient: Gradient {
