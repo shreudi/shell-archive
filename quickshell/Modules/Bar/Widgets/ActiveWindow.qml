@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Bar.Components
@@ -34,6 +35,13 @@ MatusBarPillWidget {
 
     onClicked: MatusOverlays.toggleActiveWindow(root)
 
+    onIconSourceChanged: {
+        if (root.orientation === BarGeometry.Orientation.Vertical) {
+            iconPop.reset()
+            iconPop.start()
+        }
+    }
+
     // Vertical circle chrome rides the group's full-radius seam math — the slot
     // only needs to be square, so the Pill's end pads go away (icon box below
     // is exactly barPillHeight in both axes).
@@ -50,6 +58,8 @@ MatusBarPillWidget {
 
         // Vertical: real app icon (end4 model) — icon-only, text hidden.
         Item {
+            id: iconBox
+
             visible: root.orientation === BarGeometry.Orientation.Vertical
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: Theming.barPillHeight
@@ -74,6 +84,13 @@ MatusBarPillWidget {
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 asynchronous: true
+            }
+
+            // Expressive pop on app change; scale is visual-only, layout stays barPillHeight.
+            PopAnim {
+                id: iconPop
+
+                target: iconBox
             }
         }
 
