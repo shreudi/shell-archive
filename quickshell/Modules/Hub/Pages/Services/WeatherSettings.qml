@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
@@ -16,7 +17,7 @@ Column {
 
     MatusTextInputRow {
         first: true
-        last: true
+        last: false
         iconName: "location_on"
         title: "Weather location"
         subtitle: "Leave empty to auto-detect, or enter a city name"
@@ -35,5 +36,28 @@ Column {
             MatusWeatherService.fetchWeather()
             MatusLogger.log("Set", "Reset weather location")
         }
+    }
+
+    MatusConnectedRow {
+        first: false
+        last: true
+        interactive: false
+        iconName: "thermostat"
+        title: "Temperature units"
+        subtitle: "Convert all weather temperatures"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Celsius", "Fahrenheit"]
+                currentIndex: MatusConfig.services.weather.unit === "fahrenheit" ? 1 : 0
+                onSelected: function (index) {
+                    const unit = index === 1 ? "fahrenheit" : "celsius"
+                    MatusConfig.services.weather.unit = unit
+                    MatusLogger.log("Set", "Weather temperature units: " + unit)
+                }
+            }
+        ]
     }
 }

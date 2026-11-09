@@ -773,6 +773,7 @@ Item {
 
                 property JsonObject weather: JsonObject {
                     property string location: ""
+                    property string unit: "celsius"
                 }
 
                 property JsonObject recording: JsonObject {
