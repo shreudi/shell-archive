@@ -66,7 +66,10 @@ Item {
     // Island far edge: distance from the active screen edge to the island's
     // far edge. Single source for clearance, reservation, and hide distance —
     // consumer clearance Ys derive from it so the two orientations can't drift.
-    readonly property real dynamicIslandFarEdge: (mergedWithFrame ? 0 : frameInset) + (orientation === 1 ? (isDynamicIslandNotch ? 0 : padAlong) : dynamicIslandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
+    // Vertical islands anchor top-center (padAlong + compactHeight, mirroring
+    // DynamicIsland.compactHeight), so that branch must not reuse the
+    // horizontal bar-row-centering expression, which only matched at defaults.
+    readonly property real dynamicIslandFarEdge: orientation === 1 ? ((isDynamicIslandNotch ? 0 : padAlong) + (isDynamicIslandNotch ? (Theming.islandHeight + Math.round(4 * Theming.paddingMultiplier)) : Theming.islandHeight)) : ((mergedWithFrame ? 0 : frameInset) + dynamicIslandPad + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
     readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (orientation === 1 ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === 1 ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((orientation === 0 && edge === 1) ? padEnd : padStart)), isDynamicIslandPill ? Math.round(dynamicIslandFarEdge) : 0))
 
     // The bar's own rect in along/across space. Bar length runs along the bar;
