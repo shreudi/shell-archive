@@ -2,14 +2,18 @@ package skwd
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"matus/internal/logger"
 )
+
+var scanSeq atomic.Uint64
 
 // CacheDir returns the skwd-wall-v2 cache root (~/.cache/skwd-wall-v2).
 func CacheDir() string {
@@ -140,7 +144,7 @@ func TriggerScanForPaths(paths []string) error {
 	}
 	args := []string{"--paths"}
 	args = append(args, paths...)
-	args = append(args, "--scan-request-id", "matus-"+time.Now().Format("150405"))
+	args = append(args, "--scan-request-id", fmt.Sprintf("matus-%d-%d", time.Now().UnixNano(), scanSeq.Add(1)))
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, bin, args...).CombinedOutput()

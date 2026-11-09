@@ -28,5 +28,5 @@ func IsAnimated(path string) bool {
 
 func fileNonEmpty(path string) bool {
 	info, err := os.Stat(path)
-	return err == nil && info.Size() > 0
+	return err == nil && info.Mode().IsRegular() && info.Size() > 0
 }

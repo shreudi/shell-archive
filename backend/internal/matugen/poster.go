@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 
@@ -25,6 +26,8 @@ func PosterPath(posterDir, src string) string {
 
 // GeneratePoster extracts frame 0 at cap for an animated wallpaper.
 // Frame 0 keeps the poster identical to the first live frame.
+// The poster file is fixed (1920-default) and shared across caps: cache
+// reuse across caps is intentional (QML always sends 0/1920).
 func GeneratePoster(posterDir, src string, cap int) (string, error) {
 	clean := CleanPath(src)
 	dest := PosterPath(posterDir, clean)
@@ -34,13 +37,16 @@ func GeneratePoster(posterDir, src string, cap int) (string, error) {
 	if cap <= 0 {
 		cap = posterFrameCap
 	}
-	if _, loaded := posterInFlight.LoadOrStore(dest, struct{}{}); loaded {
+	// Cap is part of the in-flight key so concurrent callers with different
+	// caps do not share a wait entry (the file itself stays cap-shared).
+	inFlightKey := dest + "|" + strconv.Itoa(cap)
+	if _, loaded := posterInFlight.LoadOrStore(inFlightKey, struct{}{}); loaded {
 		for range 200 {
 			time.Sleep(50 * time.Millisecond)
 			if fileNonEmpty(dest) {
 				return dest, nil
 			}
-			if _, busy := posterInFlight.Load(dest); !busy {
+			if _, busy := posterInFlight.Load(inFlightKey); !busy {
 				break
 			}
 		}
@@ -49,7 +55,7 @@ func GeneratePoster(posterDir, src string, cap int) (string, error) {
 		}
 		return dest, nil
 	}
-	defer posterInFlight.Delete(dest)
+	defer posterInFlight.Delete(inFlightKey)
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		return "", err
 	}
