@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"matus/internal/logger"
@@ -13,6 +14,8 @@ import (
 
 // posterFrameCap is the default fullscreen poster cap when QML sends none.
 const posterFrameCap = 1920
+
+var posterInFlight sync.Map
 
 // PosterPath returns the fullscreen poster path for an animated wallpaper.
 func PosterPath(posterDir, src string) string {
@@ -31,27 +34,27 @@ func GeneratePoster(posterDir, src string, cap int) (string, error) {
 	if cap <= 0 {
 		cap = posterFrameCap
 	}
-	if _, err := exec.LookPath("ffmpeg"); err != nil {
-		return "", err
+	if _, loaded := posterInFlight.LoadOrStore(dest, struct{}{}); loaded {
+		for i := 0; i < 200; i++ {
+			time.Sleep(50 * time.Millisecond)
+			if fileNonEmpty(dest) {
+				return dest, nil
+			}
+			if _, busy := posterInFlight.Load(dest); !busy {
+				break
+			}
+		}
+		return dest, nil
 	}
-	probe, err := probeMedia(clean)
-	if err != nil {
+	defer posterInFlight.Delete(dest)
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		return "", err
 	}
 	_ = os.MkdirAll(posterDir, 0755)
 	tmp := fmt.Sprintf("%s.tmp.%d.%d", dest, os.Getpid(), time.Now().UnixNano())
 	defer os.Remove(tmp)
-	previewScale := ""
-	if len(probe.Streams) > 0 {
-		previewScale = scaleArg(probe.Streams[0].Width, probe.Streams[0].Height, cap)
-	}
-	args := []string{"-nostdin", "-v", "error", "-y", "-i", clean}
-	label := "[0:v]"
-	if previewScale != "" {
-		args = append(args, "-filter_complex", "[0:v]scale="+previewScale+":flags=lanczos[scaled]")
-		label = "[scaled]"
-	}
-	args = append(args, "-f", "image2", "-map", label, "-frames:v", "1", "-q:v", "3", tmp)
+	scale := fmt.Sprintf("scale=%d:%d:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos", cap, cap)
+	args := []string{"-nostdin", "-v", "error", "-y", "-i", clean, "-vf", scale, "-f", "image2", "-frames:v", "1", "-q:v", "5", tmp}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	if out, err := exec.CommandContext(ctx, "ffmpeg", args...).CombinedOutput(); err != nil {
