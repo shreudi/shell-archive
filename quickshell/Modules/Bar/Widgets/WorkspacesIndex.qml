@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 // "workspace index": no shapes anywhere — the workspaces are
@@ -15,7 +16,9 @@ Item {
     // --- Public API ---
     required property var wsMap
     required property int shownCount
-    property bool vertical: false
+    property int orientation: 0
+    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
+    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Layout Scale State ---
     // Numerals scale off the pill height: active dominates, the rest whisper
@@ -75,8 +78,8 @@ Item {
         root.groupOffset = Math.floor((root.activeWsNumber - 1) / root.shownCount) * root.shownCount
     }
 
-    implicitWidth: root.vertical ? Theming.barPillHeight : (row.implicitWidth + root.pad * 2)
-    implicitHeight: root.vertical ? (col.implicitHeight + root.pad * 2) : Theming.barPillHeight
+    implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : (row.implicitWidth + root.pad * 2)
+    implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? (col.implicitHeight + root.pad * 2) : Theming.barPillHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -101,12 +104,12 @@ Item {
     Row {
         id: row
 
-        visible: !root.vertical
+        visible: root.orientation !== BarGeometry.Orientation.Vertical
         x: root.pad
         anchors.verticalCenter: parent.verticalCenter
 
         Repeater {
-            model: root.visible && !root.vertical ? root.shownCount : 0
+            model: root.visible && root.orientation !== BarGeometry.Orientation.Vertical ? root.shownCount : 0
 
             delegate: IndexSlot {}
         }
@@ -115,12 +118,12 @@ Item {
     Column {
         id: col
 
-        visible: root.vertical
+        visible: root.orientation === BarGeometry.Orientation.Vertical
         y: root.pad
         anchors.horizontalCenter: parent.horizontalCenter
 
         Repeater {
-            model: root.visible && root.vertical ? root.shownCount : 0
+            model: root.visible && root.orientation === BarGeometry.Orientation.Vertical ? root.shownCount : 0
 
             delegate: IndexSlot {}
         }
@@ -137,8 +140,8 @@ Item {
         readonly property bool isOccupied: slot.ws ? (!slot.ws.active && slot.ws.toplevels?.values?.length > 0) : false
         readonly property bool hovered: slotMouse.containsMouse
 
-        width: root.vertical ? (root.activeSize + root.hoverLift) : root.slotWidth
-        height: root.vertical ? root.slotWidth : (root.activeSize + root.hoverLift)
+        width: root.orientation === BarGeometry.Orientation.Vertical ? (root.activeSize + root.hoverLift) : root.slotWidth
+        height: root.orientation === BarGeometry.Orientation.Vertical ? root.slotWidth : (root.activeSize + root.hoverLift)
 
         // State typography: big bold accent when active, demi when occupied,
         // faint when empty — opacity carries the occupied/empty crossfade.
@@ -147,7 +150,8 @@ Item {
         // hinted NativeRendering glyphs snap at integer sizes (bouncy).
         MatusText {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: slot.hovered && !slot.isActive ? -root.hoverLift : 0
+            anchors.verticalCenterOffset: root.orientation === BarGeometry.Orientation.Vertical ? 0 : (slot.hovered && !slot.isActive ? -root.hoverLift : 0)
+            anchors.horizontalCenterOffset: root.orientation === BarGeometry.Orientation.Vertical && slot.hovered && !slot.isActive ? -root.hoverLift : 0
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
 
@@ -178,6 +182,14 @@ Item {
             }
 
             Behavior on anchors.verticalCenterOffset {
+                enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
+
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+
+            Behavior on anchors.horizontalCenterOffset {
                 enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
                 MatusAnim {

@@ -5,13 +5,16 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
+import qs.Modules.Bar
 import qs.Modules.Bar.Widgets as BarWidgets
 
 Item {
     id: root
 
     // --- Public API ---
-    property bool vertical: false
+    property int orientation: 0
+    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
+    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
@@ -157,7 +160,7 @@ Item {
         visible: MatusConfig.bar.widgets.workspaces.style === "material"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
-        vertical: root.vertical
+        orientation: root.orientation
     }
 
     // Numeric style text index view
@@ -168,7 +171,7 @@ Item {
         visible: MatusConfig.bar.widgets.workspaces.style === "index"
         wsMap: root.wsMap
         shownCount: root.wsShownCount
-        vertical: root.vertical
+        orientation: root.orientation
     }
 
     // Fallback wheel cycle area for views without embedded wheel dispatch (material & index)
