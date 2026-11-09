@@ -35,7 +35,6 @@ Variants {
             return defaultWallpaper
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-        readonly property var transitionModes: ["none", "fade", "zoomIn", "zoomOut", "slide", "random"]
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
@@ -189,8 +188,9 @@ Variants {
                 return
             }
 
-            // 3. Already layered with the target (re-runs while walld owns the
+            // Already layered with the target (re-runs while walld owns the
             // hidden surface): just consolidate the applied layer reference.
+            // Otherwise retire any held applied layer and stack the new one.
             if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 if (appliedLayer !== null && appliedLayer !== currentLayer) {
                     appliedLayer.destroy()
@@ -198,9 +198,6 @@ Variants {
                 }
                 return
             }
-
-            // 4. Confirmed change (or boot): retire any held applied layer and
-            // stack the new one.
             if (appliedLayer !== null && appliedLayer !== currentLayer) {
                 appliedLayer.destroy()
                 appliedLayer = null
