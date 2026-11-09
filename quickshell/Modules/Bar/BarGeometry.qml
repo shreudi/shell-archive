@@ -70,7 +70,7 @@ Item {
     // DynamicIsland.compactHeight), so that branch must not reuse the
     // horizontal bar-row-centering expression, which only matched at defaults.
     readonly property real dynamicIslandFarEdge: isVertical ? ((isDynamicIslandNotch ? 0 : padAlong) + (isDynamicIslandNotch ? (Theming.islandHeight + Math.round(4 * Theming.paddingMultiplier)) : Theming.islandHeight)) : ((mergedWithFrame ? 0 : frameInset) + dynamicIslandPad + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
-    readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (isVertical ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === BarGeometry.Edge.End ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((!isVertical && edge === BarGeometry.Edge.End) ? padEnd : padStart)), isDynamicIslandPill ? Math.round(dynamicIslandFarEdge) : 0))
+    readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (isVertical ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === BarGeometry.Edge.End ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((edge === BarGeometry.Edge.End) ? padEnd : padStart)), isDynamicIslandPill ? Math.round(dynamicIslandFarEdge) : 0))
 
     // The bar's own rect in along/across space. Bar length runs along the bar;
     // thickness runs across it. Along position is centered unless hugging.

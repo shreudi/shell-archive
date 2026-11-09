@@ -171,7 +171,10 @@ Matushell/
 │   │   ├── Bar/              # Status bar
 │   │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
 │   │   │   ├── BarAutoHideEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
-│   │   │   ├── BarBackground.qml   # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
+│   │   │   ├── BarGeometry.qml       # Single bar geometry source (orientation/edge, startPos/endPos, anchorFor)
+│   │   │   ├── BarState.qml          # Bar reveal/auto-hide state owner
+│   │   │   ├── Background/           # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
+│   │   │   ├── Hitboxes/             # Bar hover zones + section/island input hitboxes
 │   │   │   ├── Components/         # Bar widget shells (MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
 │   │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
 │   │   │   ├── Popout/             # Bar popout system

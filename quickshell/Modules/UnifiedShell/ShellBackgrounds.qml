@@ -93,7 +93,6 @@ Item {
 
         return bar.screen === targetScreen
     }
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property real barContentHeight: bar ? bar.geometry.thickness : 0
     readonly property bool isWaterdrop: bar && bar.geometry.isWaterdrop
     readonly property bool isHugging: bar && bar.geometry.isHugging
@@ -108,7 +107,7 @@ Item {
     readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
     readonly property bool waterdropActive: hasBar && isWaterdrop && frameRingVisible
     readonly property bool leftCutActive: hasBar && isConnectedIsolated && frameRingVisible
-    readonly property bool middleCutActive: hasBar && isConnectedIsolated && !bar.geometry.isDynamicIslandActive && frameRingVisible
+    readonly property bool middleCutActive: hasBar && isConnectedIsolated && (!bar.geometry.isDynamicIslandActive || root.barOrientation === BarGeometry.Orientation.Vertical) && frameRingVisible
     readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
     readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
     readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0

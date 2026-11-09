@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Bar
 
 // Background shell shape of the bar popout.
 Item {
@@ -48,8 +49,8 @@ Item {
         // top-center, so it keys horizontal. Mirrors BarGeometry values.
         readonly property var popout: root.hasOverlay ? root.activeOverlay : null
         readonly property bool isSideOpen: popout ? popout.isSideOpen : false
-        readonly property int orientation: isSideOpen ? 1 : 0
-        readonly property int edge: popout ? (isSideOpen ? (popout.barOrientation === 1 && popout.barEdge === 0 ? 0 : 1) : (popout.barOrientation === 0 && popout.barEdge === 1 ? 1 : 0)) : 0
+        readonly property int orientation: isSideOpen ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal
+        readonly property int edge: popout ? (isSideOpen ? ((popout.barOrientation === BarGeometry.Orientation.Vertical && popout.barEdge === BarGeometry.Edge.Start) ? BarGeometry.Edge.Start : BarGeometry.Edge.End) : ((popout.barOrientation === BarGeometry.Orientation.Horizontal && popout.barEdge === BarGeometry.Edge.End) ? BarGeometry.Edge.End : BarGeometry.Edge.Start)) : BarGeometry.Edge.Start
         readonly property real filletSize: popout ? popout.roundedCornerRadius : 0
         readonly property bool flareLeft: orientation === 0 && !!popout && (popout.isRight || popout.doubleRoundedCorners)
         readonly property bool flareRight: orientation === 0 && !!popout && (popout.isLeft || popout.doubleRoundedCorners)
