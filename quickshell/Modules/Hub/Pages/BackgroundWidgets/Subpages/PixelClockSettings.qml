@@ -37,17 +37,6 @@ HubPageBase {
         }
     ]
 
-    readonly property var hourFormatModel: [
-        {
-            "text": "24-hour",
-            "value": false
-        },
-        {
-            "text": "12-hour",
-            "value": true
-        }
-    ]
-
     readonly property var pixelFontModel: [
         {
             "text": "Google Sans Flex",
@@ -60,14 +49,6 @@ HubPageBase {
     ]
 
     // --- Index helpers ---
-    function keyIndex(model, key) {
-        for (let i = 0; i < model.length; i++) {
-            if (model[i].value === key)
-                return i
-        }
-        return 0
-    }
-
     function pixelPresetIndex() {
         var s = MatusConfig.backgroundWidgets.clock.pixel.style || "material"
         for (let i = 0; i < presetModel.length; i++) {
@@ -158,28 +139,6 @@ HubPageBase {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.pixel.orientation = root.orientationModel[index].value
                     MatusLogger.log("Set", "Pixel clock orientation: " + root.orientationModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        first: false
-        last: false
-        interactive: false
-        iconName: "schedule"
-        title: "Hour format"
-        subtitle: "24-hour time or 12-hour with meridian tag"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.hourFormatModel
-                currentIndex: root.keyIndex(root.hourFormatModel, MatusConfig.backgroundWidgets.clock.pixel.hour12)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.hour12 = root.hourFormatModel[index].value
-                    MatusLogger.log("Set", "Pixel clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"))
                 }
             }
         ]

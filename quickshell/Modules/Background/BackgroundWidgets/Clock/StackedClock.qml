@@ -48,17 +48,19 @@ Item {
 
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.clock.stacked
+    readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
+    readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
     // --- Clock Time & Date ---
     readonly property date now: clock.date
     readonly property string displayHours: {
         const h = now.getHours()
-        if (!root.cfg.hour12)
+        if (!root.is12Hour)
             return h.toString().padStart(2, "0")
         return (h % 12 || 12).toString().padStart(2, "0")
     }
     readonly property string displayMinutes: now.getMinutes().toString().padStart(2, "0")
-    readonly property string meridian: now.getHours() >= 12 ? "PM" : "AM"
+    readonly property string meridian: now.getHours() >= 12 ? (root.uppercaseMeridiem ? "PM" : "pm") : (root.uppercaseMeridiem ? "AM" : "am")
     readonly property string dayName: now.toLocaleDateString(Qt.locale(), "ddd").toLowerCase()
     readonly property string dayNumber: root.ordinal(now.getDate())
 
@@ -311,12 +313,12 @@ Item {
             axes: root.weightAxes(root.cfg.fontWeight)
             Layout.alignment: root.layoutAlignment()
             Layout.topMargin: -(root.cfg.fontSize * 0.22)
-            Layout.bottomMargin: root.cfg.hour12 ? 0 : -(root.cfg.fontSize * 0.15)
+            Layout.bottomMargin: root.is12Hour ? 0 : -(root.cfg.fontSize * 0.15)
         }
 
         // Meridian tag — 12h only
         MatusText {
-            visible: root.cfg.hour12
+            visible: root.is12Hour
             text: root.meridian
             color: root.labelColor
             opacity: 0.8

@@ -23,20 +23,20 @@ HubPageBase {
     readonly property bool hasBattery: MatusConfig.bar.island.layout.indexOf("battery") >= 0
     readonly property bool clockShowDateVisible: root.hasClock && MatusConfig.bar.island.clock.style !== "pixel"
     readonly property bool clockPillSideVisible: root.hasClock && MatusConfig.bar.island.clock.style === "material"
-    readonly property bool hasGlanceOptions: root.hasClock || root.hasWeather || root.hasNetwork || root.hasBattery
+    readonly property bool hasVisibleClockOptions: root.clockShowDateVisible || root.clockPillSideVisible
+    readonly property bool hasGlanceOptions: root.hasVisibleClockOptions || root.hasWeather || root.hasNetwork || root.hasBattery
 
     // Border rounding helpers for dynamic glance option rows
-    readonly property bool clockFirst: root.hasClock
-    readonly property bool weatherFirst: !root.hasClock && root.hasWeather
-    readonly property bool networkFirst: !root.hasClock && !root.hasWeather && root.hasNetwork
-    readonly property bool batteryFirst: !root.hasClock && !root.hasWeather && !root.hasNetwork && root.hasBattery
+    readonly property bool clockFirst: root.hasVisibleClockOptions
+    readonly property bool weatherFirst: !root.hasVisibleClockOptions && root.hasWeather
+    readonly property bool networkFirst: !root.hasVisibleClockOptions && !root.hasWeather && root.hasNetwork
+    readonly property bool batteryFirst: !root.hasVisibleClockOptions && !root.hasWeather && !root.hasNetwork && root.hasBattery
 
     readonly property bool batteryLast: root.hasBattery
     readonly property bool networkLast: !root.hasBattery && root.hasNetwork
     readonly property bool weatherLast: !root.hasBattery && !root.hasNetwork && root.hasWeather
     readonly property bool clockPillSideLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && root.clockPillSideVisible
     readonly property bool clockShowDateLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && !root.clockPillSideVisible && root.clockShowDateVisible
-    readonly property bool clockFormatLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && !root.clockPillSideVisible && !root.clockShowDateVisible && root.hasClock
 
     // --- Functions ---
     function resetDropdowns() {
@@ -257,33 +257,9 @@ HubPageBase {
     }
 
     // Clock options
-    MatusConnectedRow {
-        visible: root.hasClock
-        first: root.clockFirst
-        last: root.clockFormatLast
-        interactive: false
-        iconName: "schedule"
-        title: "Clock format"
-        active: true
-        subtitle: MatusConfig.bar.island.clock.format === "hh:mm" ? "24-hour clock" : MatusConfig.bar.island.clock.format === "h:mm ap" ? "12-hour with am/pm" : "12-hour with AM/PM"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["24h", "am/pm", "AM/PM"]
-                currentIndex: MatusConfig.bar.island.clock.format === "hh:mm" ? 0 : MatusConfig.bar.island.clock.format === "h:mm ap" ? 1 : 2
-                onSelected: function (index) {
-                    const format = index === 0 ? "hh:mm" : index === 1 ? "h:mm ap" : "h:mm AP"
-                    MatusConfig.bar.island.clock.format = format
-                    MatusLogger.log("Set", "Island clock format: " + format)
-                }
-            }
-        ]
-    }
-
     MatusToggleRow {
         visible: root.clockShowDateVisible
-        first: false
+        first: root.clockFirst
         last: root.clockShowDateLast
         iconName: "date_range"
         title: "Show date in clock"
@@ -298,7 +274,7 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: root.clockPillSideVisible
-        first: false
+        first: root.clockFirst && !root.clockShowDateVisible
         last: root.clockPillSideLast
         interactive: false
         iconName: "swap_horiz"

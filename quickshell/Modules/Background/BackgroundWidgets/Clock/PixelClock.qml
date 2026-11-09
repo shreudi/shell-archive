@@ -41,7 +41,8 @@ Item {
 
     // --- Layout State ---
     readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.pixel.orientation === "vertical"
-    readonly property bool is12Hour: MatusConfig.backgroundWidgets.clock.pixel.hour12
+    readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
+    readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
     // --- Padding & Card Dimensions ---
     readonly property real padH: Math.round(24 * Theming.paddingMultiplier)
@@ -54,7 +55,7 @@ Item {
     readonly property int hour24: clock.date.getHours()
     readonly property string hourStr: ((root.is12Hour ? (root.hour24 % 12 === 0 ? 12 : root.hour24 % 12) : root.hour24)).toString().padStart(2, "0")
     readonly property string minuteStr: ("0" + clock.date.getMinutes()).slice(-2)
-    readonly property string meridian: root.hour24 >= 12 ? "PM" : "AM"
+    readonly property string meridian: root.hour24 >= 12 ? (root.uppercaseMeridiem ? "PM" : "pm") : (root.uppercaseMeridiem ? "AM" : "am")
     readonly property string glyphTopLeft: root.hourStr.charAt(0)
     readonly property string glyphTopRight: root.hourStr.charAt(1)
     readonly property string glyphBottomLeft: root.minuteStr.charAt(0)

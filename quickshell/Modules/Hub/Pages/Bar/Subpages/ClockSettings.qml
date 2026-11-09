@@ -12,29 +12,6 @@ HubPageBase {
 
     MatusConnectedRow {
         first: true
-        last: false
-        interactive: false
-        iconName: "schedule"
-        title: "Clock format"
-        active: true
-        subtitle: MatusConfig.bar.widgets.clock.format === "hh:mm" ? "24-hour clock" : MatusConfig.bar.widgets.clock.format === "h:mm ap" ? "12-hour with am/pm" : "12-hour with AM/PM"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["24h", "am/pm", "AM/PM"]
-                currentIndex: MatusConfig.bar.widgets.clock.format === "hh:mm" ? 0 : MatusConfig.bar.widgets.clock.format === "h:mm ap" ? 1 : 2
-                onSelected: function (index) {
-                    const format = index === 0 ? "hh:mm" : index === 1 ? "h:mm ap" : "h:mm AP"
-                    MatusConfig.bar.widgets.clock.format = format
-                    MatusLogger.log("Set", "Clock format: " + format)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        first: false
         last: MatusConfig.bar.widgets.clock.style === "pixel"
         interactive: false
         iconName: "interests"

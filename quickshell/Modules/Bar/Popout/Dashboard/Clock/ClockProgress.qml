@@ -29,12 +29,14 @@ ColumnLayout {
     // --- Time State ---
     readonly property var now: systemClock.date
     readonly property real dayFraction: (now.getHours() * 60 + now.getMinutes()) / 1440
+    readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
+    readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
     readonly property string hourStr: {
-        const is12 = /h/i.test(MatusConfig.bar.widgets.clock.format) && !/H/.test(MatusConfig.bar.widgets.clock.format)
-        const h = is12 ? (now.getHours() % 12 || 12) : now.getHours()
+        const h = root.is12Hour ? (now.getHours() % 12 || 12) : now.getHours()
         return String(h).padStart(2, "0")
     }
     readonly property string minStr: String(now.getMinutes()).padStart(2, "0")
+    readonly property string meridian: root.is12Hour ? (now.getHours() >= 12 ? (root.uppercaseMeridiem ? "PM" : "pm") : (root.uppercaseMeridiem ? "AM" : "am")) : ""
 
     // --- World Cities ---
     readonly property var worldCities: MatusWorldClockService.cities
@@ -96,7 +98,7 @@ ColumnLayout {
         Layout.preferredHeight: Math.round(185 * Theming.paddingMultiplier)
         spacing: Theming.spacingSm
 
-        // Left capsule: vertical hour & minute readout
+        // Left capsule: time stack centered, meridian spaced below
         Rectangle {
             id: timePill
 
@@ -108,8 +110,9 @@ ColumnLayout {
             ColumnLayout {
                 id: pillReadout
 
-                anchors.centerIn: parent
-                spacing: -Theming.spacingSm
+                anchors.fill: parent
+                anchors.margins: Theming.panelPadding
+                spacing: 0
 
                 RevealAnim {
                     target: pillReadout
@@ -118,20 +121,47 @@ ColumnLayout {
                     delayBase: 60
                 }
 
-                MatusText {
+                Item {
+                    Layout.fillHeight: true
+                }
+
+                ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
-                    text: root.hourStr
-                    color: Theming.primaryContainerOn
-                    size: Math.round(42 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.DemiBold
+                    spacing: -2
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: root.hourStr
+                        color: Theming.primaryContainerOn
+                        size: Math.round(42 * Theming.fontMultiplier)
+                        weight: MatusText.Weight.DemiBold
+                    }
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: root.minStr
+                        color: Theming.primaryContainerOn
+                        size: Math.round(42 * Theming.fontMultiplier)
+                        weight: MatusText.Weight.DemiBold
+                    }
+                }
+
+                Item {
+                    visible: root.meridian !== ""
+                    Layout.fillHeight: true
                 }
 
                 MatusText {
+                    visible: root.meridian !== ""
                     Layout.alignment: Qt.AlignHCenter
-                    text: root.minStr
+                    text: root.meridian
                     color: Theming.primaryContainerOn
-                    size: Math.round(42 * Theming.fontMultiplier)
+                    size: Theming.fontSizeHuge
                     weight: MatusText.Weight.DemiBold
+                }
+
+                Item {
+                    Layout.fillHeight: true
                 }
             }
         }
