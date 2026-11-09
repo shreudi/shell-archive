@@ -9,6 +9,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 // Battery + power profile widget. Two styles: "simple" (bare status glyphs,
@@ -53,7 +54,17 @@ MatusBarPillWidget {
         return Theming.primary
     }
 
-    // Simple-style battery glyph — Android battery family, bolt while charging
+    // Simple-style battery glyph — regular battery family, bolt while charging.
+    // Widget-local (the shared service glyph stays Android-style for the island/dashboard).
+    readonly property string simpleGlyph: {
+        if (!MatusBatteryService.isPresent)
+            return "cable"
+        if (MatusBatteryService.isCharging)
+            return "bolt"
+        if (MatusBatteryService.isFull || MatusBatteryService.percentage >= 98)
+            return "battery_full"
+        return "battery_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100))) + "_bar"
+    }
     readonly property color simpleBatteryColor: MatusBatteryService.isCharging ? Theming.primary : root.batteryIconColor
 
     // --- Layout & Geometry (Android-style fatter capsule) ---
@@ -70,40 +81,40 @@ MatusBarPillWidget {
     onClicked: MatusOverlays.togglePowerProfile(root)
 
     // Battery indicator — style-switchable capsule gauge or bare glyph.
-    // Vertical stacks the bare glyphs (Resources idiom).
+    // The material gauge transposes in vertical (fill bottom-up, nipple on top).
     Loader {
         active: root.showBattery
         visible: active
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
-        sourceComponent: root.vertical ? simpleBattery : ((root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery)
+        sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
     }
 
     // Profile indicator — style-switchable morphing chip or bare glyph
     Loader {
         active: root.showProfile
         visible: active
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
-        sourceComponent: root.vertical ? simpleProfile : (root.isMaterial ? materialProfile : simpleProfile)
+        sourceComponent: root.isMaterial ? materialProfile : simpleProfile
     }
 
     // Simple battery
     Component {
         id: simpleBattery
 
-        RowLayout {
-            spacing: Theming.spacingSm
+        GridLayout {
+            columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
+            rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
+            columnSpacing: Theming.spacingSm
+            rowSpacing: Theming.spacingSm
 
             MatusIcon {
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                // optical centering
-                Layout.bottomMargin: MatusBatteryService.levelGlyph.startsWith("battery_android") ? Math.round(2 * Theming.paddingMultiplier) : 0
-                // battery_android (horizontal 25 is perfect size with text)
-                font.pixelSize: MatusBatteryService.levelGlyph.startsWith("battery_android") ? Math.round(25 * Theming.fontMultiplier) : Theming.iconSize
-                text: MatusBatteryService.levelGlyph
+                font.pixelSize: Theming.iconSize
+                text: root.simpleGlyph
                 color: root.simpleBatteryColor
 
                 Behavior on color {
@@ -112,8 +123,8 @@ MatusBarPillWidget {
             }
 
             MatusText {
-                visible: !root.vertical && MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                visible: root.orientation !== BarGeometry.Orientation.Vertical && MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"
@@ -130,27 +141,33 @@ MatusBarPillWidget {
         Item {
             id: batteryGauge
 
-            // Bolt ends at bodyWidth + 4*pm (leftMargin -6 + width 10), nipple at +3*pm
-            readonly property real gaugeWidth: MatusBatteryService.isCharging ? root.batteryBodyWidth + Math.round(4 * Theming.paddingMultiplier) : root.batteryBodyWidth + Math.round(3 * Theming.paddingMultiplier)
+            // Long axis is batteryBodyWidth in both orientations; short axis batteryBodyHeight.
+            // Bolt ends at long + 4*pm, nipple at long + 3*pm (tip overhang: right horizontal, top vertical).
+            readonly property bool v: root.orientation === BarGeometry.Orientation.Vertical
+            readonly property real longAxis: MatusBatteryService.isCharging ? root.batteryBodyWidth + Math.round(4 * Theming.paddingMultiplier) : root.batteryBodyWidth + Math.round(3 * Theming.paddingMultiplier)
+            // Vertical body sits below the tip overhang (tip on top, fill grows bottom-up).
+            readonly property real bodyY: MatusBatteryService.isCharging ? Math.round(4 * Theming.paddingMultiplier) : Math.round(3 * Theming.paddingMultiplier)
 
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            implicitWidth: gaugeWidth
-            implicitHeight: root.batteryBodyHeight
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            implicitWidth: v ? root.batteryBodyHeight : longAxis
+            implicitHeight: v ? longAxis : root.batteryBodyHeight
 
             ClippingRectangle {
                 id: roundedBattery
 
-                width: root.batteryBodyWidth
-                height: root.batteryBodyHeight
+                x: 0
+                y: v ? batteryGauge.bodyY : 0
+                width: v ? root.batteryBodyHeight : root.batteryBodyWidth
+                height: v ? root.batteryBodyWidth : root.batteryBodyHeight
                 radius: Theming.radiusSm
                 color: Theming.withAlpha(Theming.surfaceVariant, 0.75)
 
-                // Battery fill
+                // Battery fill (left-to-right horizontal, bottom-up vertical; tip at top)
                 Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: root.batteryBodyWidth * (MatusBatteryService.percentage / 100)
+                    x: 0
+                    width: v ? parent.width : parent.width * (MatusBatteryService.percentage / 100)
+                    height: v ? parent.height * (MatusBatteryService.percentage / 100) : parent.height
+                    y: v ? parent.height - height : 0
                     color: root.batteryIconColor
 
                     Behavior on color {
@@ -159,28 +176,26 @@ MatusBarPillWidget {
                 }
             }
 
-            // Battery tip (nipple) — standalone rounded cap on the right edge
+            // Battery tip (nipple) — standalone rounded cap on the tip edge
             Rectangle {
                 id: batteryNipple
 
-                anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(1 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(2 * Theming.paddingMultiplier)
-                height: Math.round(8 * Theming.paddingMultiplier)
+                x: v ? (parent.implicitWidth - width) / 2 : roundedBattery.width + Math.round(1 * Theming.paddingMultiplier)
+                y: v ? batteryGauge.bodyY - Math.round(3 * Theming.paddingMultiplier) : (parent.implicitHeight - height) / 2
+                width: Math.round((v ? 8 : 2) * Theming.paddingMultiplier)
+                height: Math.round((v ? 2 : 8) * Theming.paddingMultiplier)
                 color: Theming.withAlpha(Theming.outline, 0.4)
                 radius: 1
                 visible: !MatusBatteryService.isCharging
             }
 
-            // Custom lightning bolt shape
+            // Custom lightning bolt shape (upright in both orientations, sits at the tip)
             Shape {
                 id: boltShape
 
                 visible: MatusBatteryService.isCharging
-                anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(-6 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
+                x: v ? (parent.implicitWidth - width) / 2 : roundedBattery.width - Math.round(6 * Theming.paddingMultiplier)
+                y: v ? batteryGauge.bodyY - Math.round(4 * Theming.paddingMultiplier) : (parent.implicitHeight - height) / 2
                 width: Math.round(10 * Theming.paddingMultiplier)
                 height: Math.round(10 * Theming.paddingMultiplier)
                 antialiasing: true
@@ -253,15 +268,17 @@ MatusBarPillWidget {
                     }
                 }
 
-                // Fill-covered copy, clipped exactly at the fill edge
+                // Fill-covered copy, clipped exactly at the fill edge (left-edge
+                // horizontal, bottom-edge vertical — fill is bottom-up there).
                 Item {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
+                    x: 0
+                    y: batteryGauge.v ? percentageText.height - Math.max(0, Math.min(percentageText.height, percentageText.height - Math.max(0, (roundedBattery.height - roundedBattery.height * (MatusBatteryService.percentage / 100)) - (roundedBattery.height - percentageText.height) / 2))) : 0
+                    width: batteryGauge.v ? parent.width : Math.max(0, Math.min(parent.width, root.batteryBodyWidth * (MatusBatteryService.percentage / 100) - (root.batteryBodyWidth - percentageText.width) / 2))
+                    height: batteryGauge.v ? Math.max(0, Math.min(percentageText.height, percentageText.height - Math.max(0, (roundedBattery.height - roundedBattery.height * (MatusBatteryService.percentage / 100)) - (roundedBattery.height - percentageText.height) / 2))) : parent.height
                     clip: true
-                    width: Math.max(0, Math.min(parent.width, root.batteryBodyWidth * (MatusBatteryService.percentage / 100) - (root.batteryBodyWidth - percentageText.width) / 2))
 
                     MatusText {
+                        y: batteryGauge.v ? -(percentageText.height - parent.height) : 0
                         width: percentageText.width
                         height: percentageText.height
                         horizontalAlignment: Text.AlignHCenter
