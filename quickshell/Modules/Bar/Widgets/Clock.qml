@@ -189,7 +189,7 @@ MouseArea {
 
                     visible: root.showDate
                     Layout.column: 0
-                    Layout.row: colRoot.isMaterial ? (colRoot.pillAbove ? 1 : 0) : 3
+                    Layout.row: colRoot.isMaterial ? (colRoot.pillAbove ? 1 : 0) : (root.meridian !== "" ? 2 : 1)
                     Layout.topMargin: colRoot.isMaterial ? Theming.spacingSm : Theming.spacingXs
                     Layout.bottomMargin: colRoot.isMaterial ? Theming.spacingSm : Theming.spacingXs
                     Layout.leftMargin: colRoot.isMaterial ? 0 : Math.round(2 * Theming.fontMultiplier)

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Modules.Bar
 
 // Repeater-based bar section that loads widgets from a layout model.
@@ -96,7 +97,23 @@ Item {
         return Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)
     }
 
+    // --- Local State ---
+    // Cava retain lives here, not on the widget: an orientation flip destroys
+    // and recreates the widget via the Repeaters, churning retain/release.
+    property bool cavaRetained: false
+
     // --- Functions ---
+    function syncCavaRetain() {
+        const shouldHold = section.visibleLayout.indexOf("audioVisualiser") !== -1
+        if (shouldHold && !section.cavaRetained) {
+            section.cavaRetained = true
+            MatusCavaService.retain()
+        } else if (!shouldHold && section.cavaRetained) {
+            section.cavaRetained = false
+            MatusCavaService.release()
+        }
+    }
+
     function getWidgetItem(widgetId) {
         if (!section.centerPinned) {
             const repeater = section.orientation === BarGeometry.Orientation.Vertical ? normalColRepeater : normalRepeater
@@ -134,6 +151,15 @@ Item {
     implicitHeight: centerPinned ? (section.orientation === BarGeometry.Orientation.Vertical ? 0 : Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)) : (section.orientation === BarGeometry.Orientation.Vertical ? normalCol.implicitHeight : normalRow.implicitHeight)
     width: implicitWidth
     height: implicitHeight
+
+    onVisibleLayoutChanged: section.syncCavaRetain()
+
+    Component.onCompleted: section.syncCavaRetain()
+
+    Component.onDestruction: {
+        if (section.cavaRetained)
+            MatusCavaService.release()
+    }
 
     // Plain sequential layout — left / right / even-count middle
     RowLayout {

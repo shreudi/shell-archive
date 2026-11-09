@@ -8,8 +8,7 @@ import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 // Bar audio visualiser — frequency bars driven by MatusCavaService.
-// retain/release refcounts the shared cava process; it only runs while this
-// widget and/or the island mini visualiser holds a reference.
+// The cava retain is held by MatusBarSection (survives orientation flips).
 MatusBarPillWidget {
     id: root
 
@@ -24,9 +23,6 @@ MatusBarPillWidget {
     width: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : Math.max(minPillWidth, Math.round(MatusConfig.bar.widgets.audioVisualiser.pillWidth * Theming.paddingMultiplier))
     // Settled height comes from config, not implicitHeight
     height: root.orientation === BarGeometry.Orientation.Vertical ? Math.max(minPillHeight, Math.round(MatusConfig.bar.widgets.audioVisualiser.pillWidth * Theming.paddingMultiplier)) : Theming.barPillHeight
-
-    Component.onCompleted: MatusCavaService.retain()
-    Component.onDestruction: MatusCavaService.release()
 
     onClicked: {
         const action = MatusConfig.visualiser.clickAction

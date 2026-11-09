@@ -48,8 +48,8 @@ Item {
     property string groupStyle: MatusConfig.bar.groupStyle
     property int orientation: 0
     // Segmented seam corners — MatusBarSection injects group radii into these
-    property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? height / 2 : width / 2
-    property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? height / 2 : width / 2
+    property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
+    property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
     implicitWidth: materialView.visible ? materialView.width : simpleView.implicitWidth
     implicitHeight: materialView.visible ? materialView.height : simpleView.implicitHeight

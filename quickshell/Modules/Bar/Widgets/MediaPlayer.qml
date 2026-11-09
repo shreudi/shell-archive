@@ -475,7 +475,7 @@ MatusBarPillWidget {
             transformOrigin: Item.Center
 
             RotationAnimation on rotation {
-                running: true
+                running: (MatusOverlays.barContent?.state?.revealProgress ?? 1) > 0
                 paused: !root.isPlaying
                 from: 0
                 to: 360

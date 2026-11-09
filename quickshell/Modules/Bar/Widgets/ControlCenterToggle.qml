@@ -20,8 +20,8 @@ Item {
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupColor: Theming.barGroupColor
-    property real slotStartRadius: width / 2
-    property real slotEndRadius: width / 2
+    property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
+    property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
     // --- Local State ---
     // The CC popout publishes itself as activeOverlay while open (BarPopout.open);

@@ -39,6 +39,7 @@ Item {
 
     // Seam algorithm: outer edges keep the full pill radius, inner
     // seams collapse to midRadius; unmerged modes are all-full.
+    // Widgets mirror this across-half formula; BarGeometry is instance-only, not a singleton.
     readonly property real fullRadius: orientation === BarGeometry.Orientation.Vertical ? (width / 2) : (height / 2)
     readonly property real midRadius: Theming.radiusSm
     readonly property real startRadius: !merged || positionCount <= 1 || positionIndex === 0 ? fullRadius : midRadius
