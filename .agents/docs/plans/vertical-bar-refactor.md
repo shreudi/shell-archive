@@ -9,7 +9,7 @@ Agent Navigation Card:
 
 # Vertical-Bar Refactor — Property-Hell Remediation Plan
 
-> **Status: Plan (not implemented).** Target branch: `refactor/improveCode` (spun from `feat/verticalBar` / PR #262, HEAD `34bbb7a8 feat: vertical bar (#262)`).
+> **Status: Implemented (Phases 1-5, 7 live; Phase 6 remainder deferred to vertical-bar-widget-orientation.md).** Target branch: `refactor/improveCode` (spun from `feat/verticalBar` / PR #262, HEAD `34bbb7a8 feat: vertical bar (#262)`).
 > This plan does not change behavior. It converts the vertical-bar implementation from `isVertical`/`isBottom`/`isLeftBar`/`isRightBar` ternary soup into one geometry source, explicit along/across math, split silhouettes, unified popout anchoring, and a single reveal state machine — without adding features.
 > It is the follow-up to [vertical-bar.md](vertical-bar.md), which remains the as-built record of PR #262. If this plan and the code disagree, **trust the code**.
 

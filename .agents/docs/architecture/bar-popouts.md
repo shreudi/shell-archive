@@ -91,7 +91,15 @@ Popouts declare their sizing and placement strategy via `sizeMode: BarPopout.Siz
 - **`SizeMode.Normal` (Section Anchored):** Default mode used by standard-sized popouts (`ControlCenter`, `NotificationPanel`, `MediaPlayer`, `SystemMonitor`). Aligns horizontally with the widget's bar section (`left`, `middle`, `right`).
 - **`SizeMode.Big` (Middle Anchored):** Used by wide multi-view popouts (`Dashboard`). Always centers in the middle section of the bar regardless of triggering widget location, maintaining clean geometry and symmetric fillets during width morphs.
 
-### 3.2 Anchor Calculation Steps
+### 3.2 Popout Position Modes (`BarPopout.PositionMode`)
+Popouts declare their placement strategy via `positionMode: BarPopout.PositionMode.*` (default `Anchored`, `BarPopout.qml:11-22`):
+- **`PositionMode.Anchored` (Widget Anchored):** Resolves the trigger widget (`toggleWidgetId` via `bar.getWidgetItem()`) and centers the popout on it, clamped to the screen margins; falls back to section anchoring when no widget resolves.
+- **`PositionMode.Sectioned` (Section Anchored):** Skips `toggleWidgetId` resolution (unless `anchorWidget` is set) and aligns with the bar section (`anchorSection`, or the section owning the trigger widget).
+- **`PositionMode.Centered` (Middle Anchored):** Forces the middle section (`anchorFor("middle", …)`) and `fixedMiddlePan: true` (parallax pans from screen center). Used by Dashboard on horizontal bars.
+- **`PositionMode.EdgeAnchoredTop` (Screen Top-Center):** Ignores the bar entirely — x centers on the screen, y pins to the top edge (`frameInset`, plus bar padding when not connected). `open()` also skips the pending-bar-reveal park (§4), so it opens immediately even with a hidden side bar. Used by Dashboard on vertical bars (`Dashboard.qml` picks `EdgeAnchoredTop` vs `Centered` by orientation).
+- **`PositionMode.SideOpen` (Side Curtain):** Pins the across axis to the bar edge (`targetAcross()`) and anchors along the bar (`targetAlong()`), revealing with a lateral curtain (`popupWidth * progress`) that grows sideways from the bar. This is also the implicit default for every popout on a vertical bar that is not `EdgeAnchoredTop` (`isSideOpen = positionMode === SideOpen || (barOrientation === Vertical && !isEdgeAnchored)`), so side popouts need no mode set on left/right bars.
+
+### 3.3 Anchor Calculation Steps
 1. **Size Mode Resolution:** Evaluates `sizeMode` — `Big` forces middle section; `Small` / anchored resolves the widget item; `Normal` resolves the section.
 2. **Widget-Specific Centering:** When anchored to a widget, `widget.QsWindow.mapFromItem` resolves screen coordinates, centering the popout directly beneath the widget and clamping within safe screen margins.
 3. **Hugging Edge-Docking:** In hugging connected mode, a widget-anchored popout whose computed x lands within one corner radius of a screen edge docks flush against the bar's edge (`isDockedLeft`/`isDockedRight`): the docked side drops its corner radius and the `isLeft`/`isRight` silhouette resolution (bottom-corner fillets) follows the dock, so an edge-widget trigger still fuses with the hugging bar instead of floating a rounded card beside it.
