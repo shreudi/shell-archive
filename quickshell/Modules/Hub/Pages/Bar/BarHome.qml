@@ -77,7 +77,7 @@ HubPageBase {
         availableWidgets: root.availableFor()
         expandedSection: root.expandedSection
         hubState: root.hubState
-        onToggleRequest: root.expandedSection = root.expandedSection === "Middle Section" ? "" : "Middle Section"
+        onToggleRequest: root.expandedSection = root.expandedSection === (root.isDynamicIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section") ? "" : (root.isDynamicIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section")
         onUpdate: function (list) {
             MatusConfig.bar.middleLayout = list
         }
