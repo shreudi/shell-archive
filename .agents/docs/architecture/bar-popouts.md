@@ -71,7 +71,7 @@ The popout renders as an independent floating card detached from the bar:
 
 ## 3. Horizontal Anchoring & Dynamic Geometry Math
 
-Popout placement is calculated dynamically in `computeTargetX()` within `BarPopout.qml`:
+Popout placement is calculated dynamically in the unified `computeTargetX()`/`computeTargetY()` dispatchers over `targetAlong()`/`targetAcross()` in `BarPopout.qml`:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -103,7 +103,7 @@ Popouts declare their placement strategy via `positionMode: BarPopout.PositionMo
 1. **Size Mode Resolution:** Evaluates `sizeMode` — `Big` forces middle section; `Small` / anchored resolves the widget item; `Normal` resolves the section.
 2. **Widget-Specific Centering:** When anchored to a widget, `widget.QsWindow.mapFromItem` resolves screen coordinates, centering the popout directly beneath the widget and clamping within safe screen margins.
 3. **Hugging Edge-Docking:** In hugging connected mode, a widget-anchored popout whose computed x lands within one corner radius of a screen edge docks flush against the bar's edge (`isDockedLeft`/`isDockedRight`): the docked side drops its corner radius and the `isLeft`/`isRight` silhouette resolution (bottom-corner fillets) follows the dock, so an edge-widget trigger still fuses with the hugging bar instead of floating a rounded card beside it.
-4. **Float Bar Safe Margins:** When connecting to a floating bar capsule, `BarPopout` forces an inset margin (`barLeft + MatusConfig.bar.floatRadius`) to ensure the popout connects only to the flat horizontal segment of the bar, avoiding curved corner intersections.
+4. **Float Bar Safe Margins:** When connecting to a floating bar capsule, `BarPopout` forces an inset margin (`targetMargin()`, i.e. along-bar start `barStart + floatRadius`) to ensure the popout connects only to the flat horizontal segment of the bar, avoiding curved corner intersections.
 5. **Double Rounded Corners (`doubleRoundedCorners`):** When safe margins or middle/anchored placement push the popout away from screen edges, concave fillets are rendered on *both* left and right sides.
 6. **Overshoot Direction Buffers:** Panels set `transformOrigin` based on section (`TopRight` for right, `TopLeft` for left, `Top` for middle) and apply `overshootBuffer` to prevent spring animations from clipping off-screen.
 
