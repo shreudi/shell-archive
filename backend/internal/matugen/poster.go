@@ -35,7 +35,7 @@ func GeneratePoster(posterDir, src string, cap int) (string, error) {
 		cap = posterFrameCap
 	}
 	if _, loaded := posterInFlight.LoadOrStore(dest, struct{}{}); loaded {
-		for i := 0; i < 200; i++ {
+		for range 200 {
 			time.Sleep(50 * time.Millisecond)
 			if fileNonEmpty(dest) {
 				return dest, nil
