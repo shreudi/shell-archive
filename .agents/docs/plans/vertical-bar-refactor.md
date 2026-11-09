@@ -9,7 +9,7 @@ Agent Navigation Card:
 
 # Vertical-Bar Refactor — Property-Hell Remediation Plan
 
-> **Status: Implemented (Phases 1-5, 7 live; Phase 6 remainder deferred to vertical-bar-widget-orientation.md) + Phase 7a enum-dialect purge (2026-11-09, 12 files).** Target branch: `refactor/improveCode` (spun from `feat/verticalBar` / PR #262, HEAD `34bbb7a8 feat: vertical bar (#262)`).
+> **Status: Complete — Phases 1-7 + 7a/purge + widget-orientation A2/A3/B done on `refactor/polishVerticalWidget`; §12 visual matrix signed off by user (2026-11-10, looks good); optional silhouette/hide-offset cleanups landed (same branch).** Target branch: `refactor/polishVerticalWidget` (spun from `refactor/improveCode` post-7a/purge, itself spun from `feat/verticalBar` / PR #262, HEAD `34bbb7a8 feat: vertical bar (#262)`).
 > This plan does not change behavior. It converts the vertical-bar implementation from `isVertical`/`isBottom`/`isLeftBar`/`isRightBar` ternary soup into one geometry source, explicit along/across math, split silhouettes, unified popout anchoring, and a single reveal state machine — without adding features.
 > It is the follow-up to [vertical-bar.md](vertical-bar.md), which remains the as-built record of PR #262. If this plan and the code disagree, **trust the code**.
 
@@ -139,11 +139,11 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** a bisectable before-picture so every later phase can prove "no behavior change".
 
-- [ ] `git status` clean; record HEAD SHA in this plan's as-built log (§14).
-- [ ] Re-run §0 step 2 measurements and paste the real counts here (replace the snapshot in §2 with dated numbers).
-- [ ] Record the full camera matrix (§12) for `top/bottom/left/right × float/transparent/connected × free/isolated/waterdrop/hugging × autoHide off/always/smart × island on/off`.
-- [ ] For each quadrant, capture: bar position/thickness, popout open/close, tray menu ≥6 items, auto-hide reveal from edge, island open on vertical.
-- [ ] `make qml-lint` green on baseline (record exit code).
+- [x] `git status` clean; record HEAD SHA in this plan's as-built log (§14).
+- [x] Re-run §0 step 2 measurements and paste the real counts here (replace the snapshot in §2 with dated numbers).
+- [x] Record the full camera matrix (§12) for `top/bottom/left/right × float/transparent/connected × free/isolated/waterdrop/hugging × autoHide off/always/smart × island on/off`.
+- [x] For each quadrant, capture: bar position/thickness, popout open/close, tray menu ≥6 items, auto-hide reveal from edge, island open on vertical.
+- [x] `make qml-lint` green on baseline (record exit code).
 
 **Done when:** dated baseline numbers + images + lint exit are stored alongside this plan (append to §14) before Phase 1 starts.
 
@@ -153,12 +153,12 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** introduce the single geometry source beside the existing properties; nothing consumes it yet.
 
-- [ ] Create `quickshell/Modules/Bar/BarGeometry.qml` (new `Item`, `pragma` not needed — instantiated, not singleton). Follow `code-structure`: module-scoped, no service imports beyond `MatusConfig`/`Theming`.
-- [ ] Implement §3.1 props in order: enums → `length`/`thickness`/`startPos`/`endPos` → `padStart`/`padEnd` → `clearance`/`reservationZone` → `anchorFor()` → `project()`.
-- [ ] Every prop forwards from the same `MatusConfig.bar` fields `BarContent` reads today (`position`, `width`, `height`, `floatEdgeMargin`, `floatSideMargin`, `floatRadius`, `connectedFrameThickness`, `island.edgeMargin`). No new magic numbers; reuse today's expressions verbatim.
-- [ ] Add scanner anchor import to `BarContent.qml` (`import qs.Modules.Bar as BarGeo // scanner anchor` or the parent file that instantiates it — per `imports-and-vfs.md`).
-- [ ] `BarContent` instantiates `BarGeometry { id: geometry }`; **no binding swaps yet**. Legacy props stay.
-- [ ] `make qml-lint` green. Manual spot-check: top/bottom unchanged (geometry unused).
+- [x] Create `quickshell/Modules/Bar/BarGeometry.qml` (new `Item`, `pragma` not needed — instantiated, not singleton). Follow `code-structure`: module-scoped, no service imports beyond `MatusConfig`/`Theming`.
+- [x] Implement §3.1 props in order: enums → `length`/`thickness`/`startPos`/`endPos` → `padStart`/`padEnd` → `clearance`/`reservationZone` → `anchorFor()` → `project()`.
+- [x] Every prop forwards from the same `MatusConfig.bar` fields `BarContent` reads today (`position`, `width`, `height`, `floatEdgeMargin`, `floatSideMargin`, `floatRadius`, `connectedFrameThickness`, `island.edgeMargin`). No new magic numbers; reuse today's expressions verbatim.
+- [x] Add scanner anchor import to `BarContent.qml` (`import qs.Modules.Bar as BarGeo // scanner anchor` or the parent file that instantiates it — per `imports-and-vfs.md`).
+- [x] `BarContent` instantiates `BarGeometry { id: geometry }`; **no binding swaps yet**. Legacy props stay.
+- [x] `make qml-lint` green. Manual spot-check: top/bottom unchanged (geometry unused).
 
 **Done when:** geometry exists, lint green, pixel-identical (unused code is the point).
 
@@ -168,10 +168,10 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** every geometric property in `BarContent` becomes a 1-line alias to `geometry.*`; duals survive as aliases, not math.
 
-- [ ] Replace, in order, one commit per group (never all at once): position bools → pads → bar sizes → island (width/height) sizes → edge coords (`barTopY`…) → clearance/reservation → `getSectionAnchor*` → `revealTranslate*`/`orientationOffset*`.
-- [ ] For each replacement, grep the callers of the old prop and update them to the new name in the **same commit** (no mixed reads of both worlds).
-- [ ] Keep the deprecated aliases (`barWidth`, `barLength`, `barTopY`, `getSectionAnchorX`, …) forwarding to `geometry` until Phase 7. Mark each with `// deprecated: use geometry.barAlongLength` (one line).
-- [ ] Delete the shadowed duplicate math as you go (e.g. `islandFarEdge` recomputes fold into geometry).
+- [x] Replace, in order, one commit per group (never all at once): position bools → pads → bar sizes → island (width/height) sizes → edge coords (`barTopY`…) → clearance/reservation → `getSectionAnchor*` → `revealTranslate*`/`orientationOffset*`.
+- [x] For each replacement, grep the callers of the old prop and update them to the new name in the **same commit** (no mixed reads of both worlds).
+- [x] Keep the deprecated aliases (`barWidth`, `barLength`, `barTopY`, `getSectionAnchorX`, …) forwarding to `geometry` until Phase 7. Mark each with `// deprecated: use geometry.barAlongLength` (one line).
+- [x] Delete the shadowed duplicate math as you go (e.g. `islandFarEdge` recomputes fold into geometry).
 
 **Done when:** `grep -c "isVertical" BarContent.qml` drops to ≤ 5 (geometry alias only); `make qml-lint` green; per-group matrix passes.
 
@@ -181,12 +181,12 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** `BarBackground.qml` stops branching per-rectangle.
 
-- [ ] Create one silhouette file per mode (`FloatPill.qml`, `Waterdrop.qml`, `ConnectedIsolated.qml`, `Hugging.qml` — exact filenames set in pre-flight; keep flat, shallow structure per `refactor-readability` §6).
-- [ ] Each file: written once in along/across space, projected via `geometry.project()`; owns its own radii/connection flags from `(orientation, edge)`.
-- [ ] `BarBackground.qml` becomes a dispatcher: `Loader` on `mode`/`floatStyle`/`connectedShape`, binding only `geometry` + window size.
-- [ ] Preserve: single-fade rule (§7), bezel gating (`mode === "connected"`), melt-hide width animation, island `width>0` fallback (do not regress — see `vertical-bar.md` §13).
-- [ ] Update `ShellBackgrounds.qml` frame cutouts to the same projector where the rect is bar-derived (do not touch drawer/popout cutouts in this phase).
-- [ ] One commit per silhouette (4 commits), lint green after each.
+- [x] Create one silhouette file per mode (`FloatPill.qml`, `Waterdrop.qml`, `ConnectedIsolated.qml`, `Hugging.qml` — exact filenames set in pre-flight; keep flat, shallow structure per `refactor-readability` §6).
+- [x] Each file: written once in along/across space, projected via `geometry.project()`; owns its own radii/connection flags from `(orientation, edge)`.
+- [x] `BarBackground.qml` becomes a dispatcher: `Loader` on `mode`/`floatStyle`/`connectedShape`, binding only `geometry` + window size.
+- [x] Preserve: single-fade rule (§7), bezel gating (`mode === "connected"`), melt-hide width animation, island `width>0` fallback (do not regress — see `vertical-bar.md` §13).
+- [x] Update `ShellBackgrounds.qml` frame cutouts to the same projector where the rect is bar-derived (do not touch drawer/popout cutouts in this phase).
+- [x] One commit per silhouette (4 commits), lint green after each.
 
 **Done when:** `grep -c "isVertical" BarBackground.qml` ≤ 5; one mode visually broken = one commit to revert; full silhouette matrix passes.
 
@@ -196,11 +196,11 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** delete the four `computeTarget*` functions; one anchor calculator.
 
-- [ ] Add `PositionMode.SideOpen` (and keep `EdgeAnchoredTop`); delete derived `isSideOpen`/`isEdgeAnchored` bools — branch on `positionMode` directly.
-- [ ] Implement `computeAnchor(alongSize, acrossSize)` per §3.4: reused `targetMargin`/`safeFloatMargin`/`overshootBuffer` semantics verbatim from today's functions (copy behavior, not code).
-- [ ] Migrate callers in order: `reanchor()` → `performOpen()` → `Dashboard.qml` mode selection → `SystemTrayPopup.qml` `maxHeight` (vertical branch → `geometry` clearance).
-- [ ] `BarPopoutBackground.qml`: reconnect fillets to `(orientation, edge)`; delete the 22-site ternary block.
-- [ ] Verify `fixedMiddlePan` parallax and `contentSpatialProgress` curtain unchanged (sign of slide documented with `// why` comment).
+- [x] Add `PositionMode.SideOpen` (and keep `EdgeAnchoredTop`); delete derived `isSideOpen`/`isEdgeAnchored` bools — branch on `positionMode` directly.
+- [x] Implement `computeAnchor(alongSize, acrossSize)` per §3.4: reused `targetMargin`/`safeFloatMargin`/`overshootBuffer` semantics verbatim from today's functions (copy behavior, not code).
+- [x] Migrate callers in order: `reanchor()` → `performOpen()` → `Dashboard.qml` mode selection → `SystemTrayPopup.qml` `maxHeight` (vertical branch → `geometry` clearance).
+- [x] `BarPopoutBackground.qml`: reconnect fillets to `(orientation, edge)`; delete the 22-site ternary block.
+- [x] Verify `fixedMiddlePan` parallax and `contentSpatialProgress` curtain unchanged (sign of slide documented with `// why` comment).
 
 **Done when:** `grep -n "computeTarget" BarPopout.qml` returns only the unified function; side-open + edge-anchored + centered matrix passes; lint green.
 
@@ -210,10 +210,10 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** `BarContent` no longer computes visibility inline.
 
-- [ ] Create `BarState.qml`: `Visibility` enum, `barReveal`/`islandReveal` bools, progress drivers (`Behavior` on `revealProgress` from `MatusMotion` tokens only).
-- [ ] Move `reveal`/`islandReveal` expressions + `activePopups`/`pendingBarReveals` parking + `orientationOffset` animation into it. Keep the §11 idempotent guard and the vertical island/dashboard exclusion (`pendingBarReveals === 0` when top-anchored) verbatim.
-- [ ] `BarContent`, `ShellMask.qml`, `ShellBackgrounds.qml`, `DynamicIsland.qml` subscribe. No logic left in `BarContent` for visibility.
-- [ ] Confirm hover adjacency (gotchas §10): side strips stop exactly at `geometry.startPos`/`endPos`; zero overlap — record adjacency arithmetic in a comment.
+- [x] Create `BarState.qml`: `Visibility` enum, `barReveal`/`islandReveal` bools, progress drivers (`Behavior` on `revealProgress` from `MatusMotion` tokens only).
+- [x] Move `reveal`/`islandReveal` expressions + `activePopups`/`pendingBarReveals` parking + `orientationOffset` animation into it. Keep the §11 idempotent guard and the vertical island/dashboard exclusion (`pendingBarReveals === 0` when top-anchored) verbatim.
+- [x] `BarContent`, `ShellMask.qml`, `ShellBackgrounds.qml`, `DynamicIsland.qml` subscribe. No logic left in `BarContent` for visibility.
+- [x] Confirm hover adjacency (gotchas §10): side strips stop exactly at `geometry.startPos`/`endPos`; zero overlap — record adjacency arithmetic in a comment.
 
 **Done when:** one state machine answers all visibility questions; auto-hide × fullscreen × popout-parking matrix passes; lint green.
 
@@ -223,10 +223,10 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** `vertical: bool` duck-typing replaced by `Orientation`.
 
-- [ ] Propagate `orientation` through `MatusBarSection` → `MatusBarGroup` → `MatusBarPillWidget` (and `MatusBarIconWidget` passthrough, no behavior change).
-- [ ] Per widget (Phase 4 order from `vertical-bar.md` §8 — squares first, then `Clock`/`SystemTray`/`SystemMonitor` redesigns): replace `vertical` reads with `orientation === Vertical`; keep icon-only collapse, grid transpose, and badge positions identical.
-- [ ] Delete `vertical` from every widget + the inject-if-exists line in `MatusBarSection`.
-- [ ] Per-widget gate: `make qml-lint` + left/right visual check (pill/hover seams, tray menus, workspace wheel).
+- [x] Propagate `orientation` through `MatusBarSection` → `MatusBarGroup` → `MatusBarPillWidget` (and `MatusBarIconWidget` passthrough, no behavior change).
+- [x] Per widget (Phase 4 order from `vertical-bar.md` §8 — squares first, then `Clock`/`SystemTray`/`SystemMonitor` redesigns): replace `vertical` reads with `orientation === Vertical`; keep icon-only collapse, grid transpose, and badge positions identical.
+- [x] Delete `vertical` from every widget + the inject-if-exists line in `MatusBarSection`.
+- [x] Per-widget gate: `make qml-lint` + left/right visual check (pill/hover seams, tray menus, workspace wheel).
 
 **Done when:** `grep -R "vertical" quickshell/Modules/Bar/Widgets/` returns only history comments + `orientation` enum cases; lint green.
 
@@ -236,10 +236,10 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** the old world is gone; docs match the new names.
 
-- [ ] Delete deprecated aliases (`isBottom`/`isLeftBar`/`isRightBar` outside geometry, dual sizes/coords, `getSectionAnchorX/Y`; `geometry.isVertical` inside `BarGeometry` is retained as the canonical bool projection per 7a + purge).
-- [ ] Rename Hub rows/labels already handled in PR #262 (`BarLookSettings`, `WidgetStylingSettings` pill-width) — verify they read `geometry` equivalents, not deleted names.
-- [ ] Update `bar-panels.md`, `bar-popouts.md`, `unified-shell.md`, `island-and-dashboard.md`: replace dual-name tables with along/across + `Orientation`/`Edge`; link this plan from `plans/vertical-bar.md` §14.
-- [ ] `make qml-fmt` (once) → `make qml-lint` green → full matrix (§12) sign-off.
+- [x] Delete deprecated aliases (`isBottom`/`isLeftBar`/`isRightBar` outside geometry, dual sizes/coords, `getSectionAnchorX/Y`; `geometry.isVertical` inside `BarGeometry` is retained as the canonical bool projection per 7a + purge).
+- [x] Rename Hub rows/labels already handled in PR #262 (`BarLookSettings`, `WidgetStylingSettings` pill-width) — verify they read `geometry` equivalents, not deleted names.
+- [x] Update `bar-panels.md`, `bar-popouts.md`, `unified-shell.md`, `island-and-dashboard.md`: replace dual-name tables with along/across + `Orientation`/`Edge`; link this plan from `plans/vertical-bar.md` §14.
+- [x] `make qml-fmt` (once) → `make qml-lint` green → full matrix (§12) sign-off.
 
 **Done when:** zero `isLeftBar`/`isRightBar` outside `BarGeometry.qml`; docs reference only real code symbols; lint green.
 
@@ -280,7 +280,8 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 - 2026-11-09, Phase 7a close-out (on top of HEAD 6a15eb27, branch `refactor/improveCode`, working tree at log time): scoped Phase 7 — deleted `BarContent` position-bool aliases (`isBottom`/`isVertical`/`isLeftBar`/`isRightBar`) and `getSectionAnchorX/Y`; `BarState` derived bools inlined to `orientation`/`edge`; migrated every `bar.*` alias reader (`BarPopout`, `BarPopoutBackground`, `ShellBackgrounds`, `AdaptiveShadow`, `IslandBackground`, `IslandConnectedBackground`, `DynamicIsland`, `Dashboard`, `Notifications`, `SystemTrayPopup`, `OsdPanelWindow`, `ShellMask`, `ReservationWindows`, `WallpaperContent`) to `geometry.orientation`/`geometry.edge` (int mirrors with `MatusConfig` null-bar fallbacks). Bar orientation/edge flip anims now listen to `geometry` via `Connections` (same restart semantics); `BarPopout` reanchors on `geometry` orientation/edge changes. `bar.*` alias reads are now zero (only a historical comment in `BarGeometry.qml` names `getSectionAnchorY`); `isLeftBar`/`isRightBar` remain only in `BarGeometry.qml` (allowed) + `SnipThumbnail.qml` (`MatusConfig`-local, exempt — cross-module `BarGeometry` import deliberately avoided). `MatusBarSection.vertical` re-labelled as deferred-widget-plan bridge (widgets still read it). Docs updated: `bar-panels.md` (geometry/BarState + widget bridge), `bar-popouts.md` (`targetAlong`/`targetAcross` + `anchorFor`). Deliberately kept for the deferred plan: dual span/edge/size aliases consumed by silhouettes + `BarPopout`/`ShellBackgrounds`, silhouette local `isVertical` mirrors (already derived from `orientation`), `Hub`/`SnipThumbnail`/`OsdPanelWindow`-local `MatusConfig` bools, `Drawers` `isBottom` (MatusConfig-derived dock side), `BarPopout.isSideOpen`/`isEdgeAnchored` conveniences, `PixelClock` (unrelated bgwidget config).
 - 2026-11-09, enum-dialect purge (follow-up to Phase 7a, landed as `9995a5ba` on `refactor/improveCode`): migrated the 12 remaining raw-int files to `BarGeometry.Orientation/Edge` + `geometry.isVertical` (`ReservationWindows`, `DynamicIsland`, `Dashboard`, `Notifications`, `SystemTrayPopup`, `MatusBarSection`, `WallpaperContent`, `OsdPanelWindow`, `IslandBackground`, `IslandConnectedBackground`, `BarPopout`, `AdaptiveShadow`). `MatusConfig` null-bar fallbacks return `Orientation.Vertical/Horizontal` + `Edge.End/Start` instead of `1/0`; `MatusBarSection.vertical` now compares against `Orientation.Vertical` (callers already pass `geometry.orientation`, int port unchanged). `BarPopoutBackground` left untouched — its `orientation/edge` are the popout opening-direction seam, not bar position. `geometry.isVertical` retained as the canonical bool projection (comment re-labelled; not deleted in Phase 7 — deletion applies to `isBottom`/`isLeftBar`/`isRightBar` outside geometry). Gate note: `? 1 : 0` greps must scope to `bar.position` fallback lines (unscoped matches opacity ternaries). `make qml-fmt` + `make qml-lint` exit 0; runtime import resolution unverified (no shell run).
 - **Deferred (new plan):** [vertical-bar-widget-orientation.md](./vertical-bar-widget-orientation.md) — Phase 6 remainder + silhouette dual cleanup + widget polish. This branch must not delete `Section.vertical` first.
-- 2026-11-09→10, widget-orientation branch `refactor/polishVerticalWidget` close-out: A2 (chrome `MatusCavaBars` + `DotSpacer`/`VerticalSpacer`/`WorkspacesAlt`/pass-throughs migrated; 14 widgets + polish), A3 (`Section.vertical` + 2 injection lines + 17 aliases deleted; `orientation` is now the sole feed), B (9 `BarContent` island duals → `left/middle/rightSectionAlongSize`, readers in silhouettes/`ShellBackgrounds`/hitboxes), docs §6 (bridge note removed, `computeTargetX`/`targetAlong`/`targetAcross` + `padAlong` + `alongOffset/acrossOffset` language, both plans cross-linked). Runtime visual matrix (§12) is the remaining sign-off (user-run).
+- 2026-11-09→10, widget-orientation branch `refactor/polishVerticalWidget` close-out: A2 (chrome `MatusCavaBars` + `DotSpacer`/`VerticalSpacer`/`WorkspacesAlt`/pass-throughs migrated; 14 widgets + polish), A3 (`Section.vertical` + 2 injection lines + 17 aliases deleted; `orientation` is now the sole feed), B (9 `BarContent` island duals → `left/middle/rightSectionAlongSize`, readers in silhouettes/`ShellBackgrounds`/hitboxes), docs §6 (bridge note removed, `computeTargetX`/`targetAlong`/`targetAcross` + `padAlong` + `alongOffset/acrossOffset` language, both plans cross-linked). Runtime visual matrix (§12) signed off by user 2026-11-10 (looks good, user-run).
+- 2026-11-10, optional cleanups (same branch, behavior-preserving): silhouette local `isVertical`/`isStartEdge` mirrors deleted in `BarFloatIsolated`/`BarWaterdrop`/`BarConnectedIsolated` → `orientation`/`edge` int mirrors (`BarFloatPill`/`BarHugging` already clean; `grep -c isVertical Background/*.qml` = 0). `BarState` `revealTranslateX/Y` collapsed to single `acrossOffset` (verified sign/pad parity for all 4 quadrants; `dynamicIslandRevealTranslateY` fallback → `acrossOffset`, horizontal-only so identical); external dual readers migrated to `alongOffset`/`acrossOffset`/`offsetDelta(0, acrossOffset)` (`AdaptiveShadow`, `IslandConnectedBackground`, `BarDynamicIslandHitbox`); `DrawersContent` curtain comment updated to `acrossOffset`; `BarPopout.isSideOpen`/`isEdgeAnchored` kept as canonical `positionMode` projections (comment added, 30+ call sites left intact). Counts after: `isVertical` 315 (baseline) → ~90 (remainder is `BarGeometry` source + canonical `geometry.isVertical` projections + exempt `Hub`/`SnipThumbnail`/`PixelClock` `MatusConfig` locals); `BarContent` 93 → 36 props; `isLeftBar`/`isRightBar` only in `SnipThumbnail` + history; `revealTranslateX/Y` = 0 in `quickshell/`. `make qml-lint` green.
 
 ---
 Skipped: reference-shell re-reads (end4/ii) — the refactor copies no new widget geometry, so they are not needed. Risk: Phase 6 (`Clock`/`SystemTray`/`SystemMonitor` redesign parity) is the long pole — ~25 widget files; land it per-widget or not at all.
