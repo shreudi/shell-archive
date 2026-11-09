@@ -212,13 +212,8 @@ Variants {
         function createStillLayer(previewing, entranceMode) {
             const animated = MatusWallpaperService.isAnimated(currentPath)
             const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath
-            if (animated) {
-                var primary = Quickshell.screens.length > 0 ? Quickshell.screens[0] : modelData
-                var cap = 1920
-                if (primary)
-                    cap = Math.round(Math.max(primary.width || 1920, primary.height || 1080) * (primary.devicePixelRatio || 1))
-                MatusWallpaperService.ensurePoster(currentPath, cap)
-            }
+            if (animated)
+                MatusWallpaperService.ensurePoster(currentPath, 1920)
             const mode = previewing ? resolvePreviewTransitionMode() : (entranceMode !== undefined ? entranceMode : resolveTransitionMode())
             currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
                 "host": bgRoot,

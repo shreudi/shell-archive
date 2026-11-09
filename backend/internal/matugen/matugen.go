@@ -209,7 +209,7 @@ func (s *Service) registerHandlers() {
 		return nil
 	})
 
-	// Fullscreen poster for animated live previews (cap = primary long side).
+	// Fullscreen poster for animated live previews (fixed 1920 cap).
 	s.srv.RegisterHandler("ensure_poster", func(client net.Conn, raw []byte) error {
 		var req struct {
 			Path string `json:"path"`
