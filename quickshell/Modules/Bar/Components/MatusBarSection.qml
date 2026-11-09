@@ -218,7 +218,6 @@ Item {
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
         vertical: section.vertical
-        orientation: section.orientation
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -309,7 +308,6 @@ Item {
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
         vertical: section.vertical
-        orientation: section.orientation
         positionIndex: slot.index
         positionCount: slot.runCount
         Layout.alignment: section.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
