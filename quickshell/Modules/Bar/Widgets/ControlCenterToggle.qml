@@ -5,17 +5,20 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 // Control Center toggle with two looks simple and material
 Item {
     id: root
 
-    property bool vertical: false
+    property int orientation: 0
+    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
+    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Look  ---
     // Vertical forces the simple icon stack (material glyphs stay horizontal).
-    readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material" && !root.vertical
+    readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material" && root.orientation !== BarGeometry.Orientation.Vertical
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupColor: Theming.barGroupColor
@@ -64,7 +67,7 @@ Item {
 
         visible: !root.materialLook
         enabled: visible
-        vertical: root.vertical
+        orientation: root.orientation
         slotStartRadius: root.slotStartRadius
         slotEndRadius: root.slotEndRadius
         spacing: root.hasActiveActions ? actionGap : 0
@@ -73,15 +76,15 @@ Item {
         GridLayout {
             id: statusRow
 
-            columns: root.vertical ? 1 : -1
-            rows: root.vertical ? -1 : 1
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
+            rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             columnSpacing: Math.round(8 * Theming.spacingMultiplier)
             rowSpacing: Math.round(8 * Theming.spacingMultiplier)
 
             // Network status
             MatusIcon {
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
@@ -91,7 +94,7 @@ Item {
 
             // Bluetooth status
             MatusIcon {
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
@@ -101,7 +104,7 @@ Item {
 
             // Audio status
             MatusIcon {
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
@@ -116,7 +119,7 @@ Item {
             text: "•"
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             color: Theming.surfaceOn
         }
 
@@ -127,16 +130,16 @@ Item {
             id: quickActionsRow
 
             visible: !root.isRecording && root.hasQuickActions
-            columns: root.vertical ? 1 : -1
-            rows: root.vertical ? -1 : 1
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
+            rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             columnSpacing: Math.round(6 * Theming.spacingMultiplier)
             rowSpacing: Math.round(6 * Theming.spacingMultiplier)
 
             // Night Light indicator
             MatusIcon {
                 visible: MatusNightLightService.nightLightEnabled
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
@@ -147,7 +150,7 @@ Item {
             // Keep Awake indicator
             MatusIcon {
                 visible: MatusIdleService.idleInhibited
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
@@ -158,7 +161,7 @@ Item {
             // DND indicator
             MatusIcon {
                 visible: MatusNotificationService.dndEnabled
-                Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeSm
