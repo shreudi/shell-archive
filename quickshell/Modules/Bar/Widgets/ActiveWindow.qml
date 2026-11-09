@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 // Active-window indicator: app class + window title, no icon.
@@ -15,6 +17,14 @@ MatusBarPillWidget {
     readonly property var toplevel: ToplevelManager.activeToplevel
     readonly property string appId: root.toplevel?.activated ? (root.toplevel.appId || "") : ""
     readonly property string title: root.toplevel?.activated ? (root.toplevel.title || "") : ""
+    readonly property var desktopEntry: root.appId ? DesktopEntries.heuristicLookup(root.appId) : null
+    readonly property string iconSource: {
+        if (root.desktopEntry?.icon)
+            return Quickshell.iconPath(root.desktopEntry.icon, true)
+        if (root.appId)
+            return Quickshell.iconPath(root.appId, true)
+        return ""
+    }
 
     // Label alignment mapped from Hub config (applies when one line is wider than the other)
     readonly property int textAlign: {
@@ -24,29 +34,56 @@ MatusBarPillWidget {
 
     onClicked: MatusOverlays.toggleActiveWindow(root)
 
+    // Vertical circle chrome rides the group's full-radius seam math — the slot
+    // only needs to be square, so the Pill's end pads go away (icon box below
+    // is exactly barPillHeight in both axes).
+    padTop: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
+    padBottom: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
+
     // Two-line label: dim app class above, prominent window title below.
     // Vertical shows a single window glyph instead (icon-only collapse).
     ColumnLayout {
         id: colLayout
 
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         spacing: -Math.round(4 * Theming.spacingMultiplier)
 
-        MatusIcon {
-            visible: root.vertical
+        // Vertical: real app icon (end4 model) — icon-only, text hidden.
+        Item {
+            visible: root.orientation === BarGeometry.Orientation.Vertical
             Layout.alignment: Qt.AlignHCenter
-            text: "web_asset"
-            color: Theming.surfaceOn
-            font.pixelSize: Theming.iconSize
+            implicitWidth: Theming.barPillHeight
+            implicitHeight: Theming.barPillHeight
+
+            // Symbol fallback when no desktop icon resolves
+            MatusIcon {
+                anchors.centerIn: parent
+                visible: root.iconSource === ""
+                text: "web_asset"
+                color: Theming.surfaceOn
+                font.pixelSize: Theming.iconSizeLg
+            }
+
+            Image {
+                anchors.centerIn: parent
+                visible: root.iconSource !== ""
+                width: Theming.iconSizeLg
+                height: Theming.iconSizeLg
+                source: root.iconSource
+                sourceSize: Qt.size(Theming.iconSizeLg * 2, Theming.iconSizeLg * 2)
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
+                asynchronous: true
+            }
         }
 
         MatusSwapText {
-            Layout.fillWidth: !root.vertical
+            Layout.fillWidth: root.orientation !== BarGeometry.Orientation.Vertical
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             readonly property bool appOnly: MatusConfig.bar.widgets.activeWindow.showMode === "app"
 
-            visible: !root.vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "title"
+            visible: root.orientation !== BarGeometry.Orientation.Vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "title"
             horizontalAlignment: root.textAlign
             verticalAlignment: Text.AlignVCenter
             size: appOnly ? Theming.fontSizeSmall : Theming.fontSizeSmallie
@@ -56,10 +93,10 @@ MatusBarPillWidget {
         }
 
         MatusSwapText {
-            Layout.fillWidth: !root.vertical
+            Layout.fillWidth: root.orientation !== BarGeometry.Orientation.Vertical
             Layout.maximumWidth: Math.round(180 * Theming.paddingMultiplier)
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            visible: !root.vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "app"
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            visible: root.orientation !== BarGeometry.Orientation.Vertical && MatusConfig.bar.widgets.activeWindow.showMode !== "app"
             horizontalAlignment: root.textAlign
             verticalAlignment: Text.AlignVCenter
             size: Theming.fontSizeSmall
