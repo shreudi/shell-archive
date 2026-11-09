@@ -7,6 +7,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 MatusBarPillWidget {
@@ -25,6 +26,9 @@ MatusBarPillWidget {
     // so restore the full pad on the left too.
     padLeft: Math.round(((MatusConfig.bar.widgets.monitors.showValue && MatusConfig.bar.widgets.monitors.percentageOnly) ? 10 : 4) * Theming.paddingMultiplier)
     padRight: Math.round((MatusConfig.bar.widgets.monitors.showValue ? 10 : 4) * Theming.paddingMultiplier)
+    // Vertical pads mirror horizontal exactly (top=start/ring side, bottom=end).
+    padTop: root.padLeft
+    padBottom: root.padRight
     spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleSystemMonitor()
 
@@ -34,6 +38,7 @@ MatusBarPillWidget {
         value: MatusResourceService.cpuUsage / 100
         iconName: "memory"
         warning: root.cpuWarning
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     }
 
     MonitorSlot {
@@ -42,6 +47,7 @@ MatusBarPillWidget {
         value: MatusResourceService.memUsage / 100
         iconName: "memory_alt"
         warning: root.memoryWarning
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     }
 
     MonitorSlot {
@@ -51,6 +57,7 @@ MatusBarPillWidget {
         iconName: "thermostat"
         warning: root.tempWarning
         labelSuffix: "°"
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     }
 
     MonitorSlot {
@@ -61,6 +68,7 @@ MatusBarPillWidget {
         warning: root.gpuWarning
         dimmed: !MatusGpuService.gpuReporting
         valueText: !MatusGpuService.gpuReporting ? (MatusGpuService.gpuState === "sleeping" ? "zzZ" : "--") : ""
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     }
 
     MonitorSlot {
@@ -72,10 +80,12 @@ MatusBarPillWidget {
         labelSuffix: "°"
         dimmed: MatusGpuService.gpuTemp <= 0 // 0 means no data
         valueText: MatusGpuService.gpuTemp <= 0 ? "--" : ""
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     }
 
-    // One metric slot: style-switchable ring + optional usage label
-    component MonitorSlot: RowLayout {
+    // One metric slot: style-switchable ring + optional usage label.
+    // Transposes to a column in vertical (ring on top, % below).
+    component MonitorSlot: GridLayout {
         id: slot
 
         // --- Public API ---
@@ -105,7 +115,10 @@ MatusBarPillWidget {
         }
 
         visible: shown
-        spacing: Theming.spacingSm
+        columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
+        rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
+        columnSpacing: Theming.spacingSm
+        rowSpacing: Theming.spacingSm
         opacity: slot.dimmed ? 0.4 : 1.0
 
         onDegreeChanged: sweep = degree
@@ -133,22 +146,25 @@ MatusBarPillWidget {
         }
 
         Loader {
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            // Vertical stacks rings only (Resources model); percentage-only
-            // falls back to the ring so the slot is never empty.
-            active: slot.shown && (!slot.percentOnly || root.vertical)
-            visible: !slot.percentOnly || root.vertical
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            active: slot.shown && !slot.percentOnly
+            visible: !slot.percentOnly
             sourceComponent: MatusConfig.bar.widgets.monitors.style === "outline" ? outlineComp : MatusConfig.bar.widgets.monitors.style === "simple" ? simpleComp : filledComp
         }
 
         MatusSwapText {
-            visible: !root.vertical && MatusConfig.bar.widgets.monitors.showValue
+            visible: MatusConfig.bar.widgets.monitors.showValue
             animated: MatusConfig.bar.widgets.monitors.animateValue
             text: slot.valueText !== "" ? slot.valueText : Math.round(slot.value * 100) + slot.labelSuffix
             color: Theming.surfaceOn
-            size: Theming.fontSizeSmall
+            size: root.orientation === BarGeometry.Orientation.Vertical ? Theming.fontSizeSmallie : Theming.fontSizeSmall
+            // Tabular figures keep the digit width fixed so the slot never
+            // jitters as the value changes.
+            features: ({
+                    "tnum": 1
+                })
             verticalAlignment: Text.AlignVCenter
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             // Optical centering: bare text reads a touch high without a ring/icon to anchor it.
             Layout.topMargin: slot.percentOnly ? Math.round(1 * Theming.paddingMultiplier) : 0
         }
