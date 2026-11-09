@@ -30,12 +30,12 @@ The shell should world out of the box without it, although you might need to set
 
 ```lua
 ---- Layer rules  ----
--- Disable Hyprland layer animations matushell use its own QML anims.
 hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
--- Disable Hyprland blur matushell controls its own blur.
+hl.layer_rule({ match = { namespace = "^skwd-paper.*" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^skwd-wall.*" }, no_anim = true })
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
 hl.layer_rule({
-    match = { namespace = "^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker)$" },
+    match = { namespace = "^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$" },
     blur = false,
 })
 
@@ -55,11 +55,7 @@ hl.bind("SUPER + ALT + M", hl.dsp.global("matushell:mediaPlayer"))
 hl.bind("SUPER + ALT + S", hl.dsp.global("matushell:systemMonitor"))
 hl.bind("SUPER + ALT + T", hl.dsp.global("matushell:themeToggle"))
 hl.bind("SUPER + SHIFT + W", hl.dsp.global("matushell:wallpaperCarousel"))
-hl.bind(
-  "SUPER + Super_L",
-  hl.dsp.exec_cmd("hyprctl dispatch \"hl.dsp.global('matushell:launcher')\""),
-  { release = true }
-)
+hl.bind("SUPER + Super_L", hl.dsp.global("matushell:launcher"), { release = true })
 
 hl.bind("XF86MonBrightnessUp", hl.dsp.global("matushell:brightnessUp"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.global("matushell:brightnessDown"), { locked = true, repeating = true })
