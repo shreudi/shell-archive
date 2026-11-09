@@ -19,8 +19,8 @@ PanelWindow {
     readonly property int barEdge: barRef && barRef.geometry ? barRef.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property bool verticalOnlyFrame: root.barOrientation === 1 && !(barRef && barRef.geometry && barRef.geometry.isDynamicIslandActive && !barRef.state.dynamicIslandEffectiveAutoHide)
     readonly property real frameClearance: barRef ? barRef.geometry.frameInset : (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
-    // Horizontal clearance Y: the bar's far edge (endPos), pushed out to the island far edge when the island pill hangs lower.
-    readonly property real effectiveClearanceBottomY: root.verticalOnlyFrame ? root.frameClearance : (root.barRef ? (root.barRef.geometry.isDynamicIslandPill ? Math.max(root.barRef.geometry.endPos, root.barRef.geometry.dynamicIslandFarEdge) : root.barRef.geometry.endPos) : (Theming.barHeight + Theming.barPadding))
+    // Clearance Y: vertical uses island far edge alone (endPos is across-axis there); horizontal pushes endPos out to island far edge when pill hangs lower.
+    readonly property real effectiveClearanceBottomY: root.verticalOnlyFrame ? root.frameClearance : (root.barRef ? (root.barRef.geometry.orientation === 1 ? root.barRef.geometry.dynamicIslandFarEdge : (root.barRef.geometry.isDynamicIslandPill ? Math.max(root.barRef.geometry.endPos, root.barRef.geometry.dynamicIslandFarEdge) : root.barRef.geometry.endPos)) : (Theming.barHeight + Theming.barPadding))
 
     signal closeFinished
 

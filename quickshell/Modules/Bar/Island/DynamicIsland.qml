@@ -326,7 +326,7 @@ Item {
         maxWidth: Math.max(Math.round(640 * Theming.paddingMultiplier), root.compactWidth)
         maxHeight: Math.max(root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480, root.compactHeight)
         morphCurve: root.morphCurve
-        visible: !root.bar || (!root.bar.isConnectedIsolated && !(root.bar.geometry && root.bar.geometry.orientation === 1 && MatusConfig.bar.mode === "connected"))
+        visible: !root.bar || (!root.bar.geometry.isConnectedIsolated && !(root.bar.geometry && root.bar.geometry.orientation === 1 && MatusConfig.bar.mode === "connected"))
         z: 0
     }
 
