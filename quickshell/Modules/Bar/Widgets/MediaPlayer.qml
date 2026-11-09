@@ -3,12 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 MatusBarPillWidget {
@@ -58,6 +60,8 @@ MatusBarPillWidget {
     // Breathing room & interaction
     padLeft: Math.round((root.ringStyle === "material" ? 6 : 4) * Theming.paddingMultiplier)
     padRight: Math.round((root.ringStyle === "material" ? 6 : 10) * Theming.paddingMultiplier)
+    padTop: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
+    padBottom: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
     spacing: Theming.spacingSm
     onClicked: MatusOverlays.toggleMediaPlayer(root)
     onDegreeChanged: sweep = degree
@@ -96,53 +100,53 @@ MatusBarPillWidget {
     }
 
     Loader {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-        sourceComponent: root.ringStyle === "material" ? materialComp : (root.ringStyle === "filled" ? filledComp : outlineComp)
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        sourceComponent: root.ringStyle === "material" ? (root.orientation === BarGeometry.Orientation.Vertical ? vinylComp : materialComp) : (root.ringStyle === "filled" ? filledComp : outlineComp)
     }
 
     // Plain Text (not StyledText): rich/styled text captures hover events and breaks the pill hover.
     // Ring modes only — the material mode shows its own empty state instead.
     // Vertical is icon-only: texts hide, the ring alone carries the state.
     MatusText {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         text: "No media playing"
-        visible: !root.vertical && !root.hasTrack && root.ringStyle !== "material"
+        visible: root.orientation !== BarGeometry.Orientation.Vertical && !root.hasTrack && root.ringStyle !== "material"
     }
 
     // Single-line title/artist only for the ring modes — the material mode
     // stacks them inside MaterialMedia instead.
     MatusSwapText {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackTitle || "") : ""
-        visible: !root.vertical && root.hasTrack && root.player.trackTitle && root.ringStyle !== "material"
+        visible: root.orientation !== BarGeometry.Orientation.Vertical && root.hasTrack && root.player.trackTitle && root.ringStyle !== "material"
     }
 
     MatusText {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         text: "•"
-        visible: !root.vertical && root.hasTrack && root.player.trackTitle && root.player.trackArtist && root.ringStyle !== "material"
+        visible: root.orientation !== BarGeometry.Orientation.Vertical && root.hasTrack && root.player.trackTitle && root.player.trackArtist && root.ringStyle !== "material"
     }
 
     MatusSwapText {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackArtist || "") : ""
-        visible: !root.vertical && root.hasTrack && root.player.trackArtist && root.ringStyle !== "material"
+        visible: root.orientation !== BarGeometry.Orientation.Vertical && root.hasTrack && root.player.trackArtist && root.ringStyle !== "material"
     }
 
     Component {
@@ -151,6 +155,7 @@ MatusBarPillWidget {
         FilledRing {
             sweep: root.sweep
             hovered: root.hoverActive
+            orientation: root.orientation
             iconName: root.iconName
             accent: root.accent
             iconColor: root.iconColor
@@ -163,6 +168,7 @@ MatusBarPillWidget {
         OutlineRing {
             sweep: root.sweep
             hovered: root.hoverActive
+            orientation: root.orientation
             iconName: root.iconName
             accent: root.accent
             iconColor: root.iconColor
@@ -173,6 +179,12 @@ MatusBarPillWidget {
         id: materialComp
 
         MaterialMedia {}
+    }
+
+    Component {
+        id: vinylComp
+
+        VinylMini {}
     }
 
     // Material mode
@@ -192,26 +204,26 @@ MatusBarPillWidget {
             fallbackIconSize: Theming.iconSizeMd
             // move it closer to edge
             Layout.leftMargin: -Math.round(4 * Theming.paddingMultiplier)
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         }
 
         MatusSwapText {
             Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             size: Theming.fontSizeSmall
             color: Theming.surfaceOn
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             text: root.hasTrack ? (root.player.trackTitle || root.player.trackArtist || "") : "No Music Playing"
-            visible: !root.vertical && (root.hasTrack ? (root.player.trackTitle !== "" || root.player.trackArtist !== "") : true)
+            visible: root.orientation !== BarGeometry.Orientation.Vertical && (root.hasTrack ? (root.player.trackTitle !== "" || root.player.trackArtist !== "") : true)
         }
 
         // Control cluster (artwork-only in vertical)
         Item {
-            visible: !root.vertical
+            visible: root.orientation !== BarGeometry.Orientation.Vertical
             implicitWidth: capsule.width
             implicitHeight: root.materialCookieSize
-            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
             Rectangle {
                 id: capsule
@@ -284,6 +296,7 @@ MatusBarPillWidget {
         property string iconName: ""
         property color accent: Theming.primary
         property color iconColor: Theming.surfaceOn
+        property int orientation: 0
 
         // --- Geometry ---
         readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
@@ -292,19 +305,25 @@ MatusBarPillWidget {
         readonly property real center: ringSize / 2
         readonly property color fillColor: Theming.withAlpha(ring.accent, 0.3)
 
-        implicitWidth: ringSize
-        implicitHeight: ringSize
+        // Vertical: full-sized box so the slot is square and the group chrome
+        // reads as a circle; the ring itself still draws at ringSize.
+        implicitWidth: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
+        implicitHeight: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
 
         // Track: dim full-circle backdrop for the pie to read against.
         Rectangle {
-            anchors.fill: parent
+            anchors.centerIn: parent
+            width: ring.ringSize
+            height: width
             radius: ring.ringSize / 2
             color: Theming.withAlpha(ring.fillColor, 0.15)
         }
 
         // Active fill: pie wedge swept clockwise from 12 o'clock.
         Shape {
-            anchors.fill: parent
+            anchors.centerIn: parent
+            width: ring.ringSize
+            height: width
             asynchronous: true
             preferredRendererType: Shape.CurveRenderer
 
@@ -361,6 +380,7 @@ MatusBarPillWidget {
         property string iconName: ""
         property color accent: Theming.primary
         property color iconColor: Theming.surfaceOn
+        property int orientation: 0
 
         // --- Geometry ---
         readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
@@ -369,11 +389,15 @@ MatusBarPillWidget {
         readonly property real center: ringSize / 2
         readonly property real gapAngle: 10
 
-        implicitWidth: ringSize
-        implicitHeight: ringSize
+        // Vertical: full-sized box so the slot is square and the group chrome
+        // reads as a circle; the ring itself still draws at ringSize.
+        implicitWidth: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
+        implicitHeight: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
 
         Shape {
-            anchors.fill: parent
+            anchors.centerIn: parent
+            width: outline.ringSize
+            height: width
             asynchronous: true
             preferredRendererType: Shape.CurveRenderer
 
@@ -426,6 +450,91 @@ MatusBarPillWidget {
                     type: MatusAnim.FastEffects
                 }
             }
+        }
+    }
+
+    // Mini spinning vinyl: rotating clipped art disc + center dot.
+    component VinylMini: Item {
+        id: vinyl
+
+        readonly property real discSize: Math.round(Theming.barPillHeight * 0.82)
+        readonly property real centerSize: Math.round(vinyl.discSize * 0.35)
+        readonly property real axleSize: Math.max(2, Math.round(4 * Theming.paddingMultiplier))
+        readonly property bool hasArt: root.player ? root.player.trackArtUrl.length > 0 : false
+
+        implicitWidth: Theming.barPillHeight
+        implicitHeight: Theming.barPillHeight
+
+        // Rotating disc
+        Item {
+            id: disc
+
+            anchors.centerIn: parent
+            width: vinyl.discSize
+            height: vinyl.discSize
+            transformOrigin: Item.Center
+
+            RotationAnimation on rotation {
+                running: true
+                paused: !root.isPlaying
+                from: 0
+                to: 360
+                duration: MatusMotion.scaledMs(24000)
+                loops: Animation.Infinite
+            }
+
+            // Base disc for fallback color
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: Theming.secondaryContainer
+            }
+
+            // Circularly clipped cover art
+            ClippingRectangle {
+                anchors.fill: parent
+                radius: width / 2
+                visible: vinyl.hasArt
+
+                Image {
+                    anchors.fill: parent
+                    source: root.player ? root.player.trackArtUrl : ""
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    smooth: true
+                    sourceSize: Qt.size(vinyl.discSize * 2, vinyl.discSize * 2)
+                }
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: vinyl.centerSize
+                height: width
+                radius: width / 2
+                color: Theming.shadow
+                antialiasing: true
+            }
+
+            // Axle cap at exact center
+            Rectangle {
+                anchors.centerIn: parent
+                visible: vinyl.hasArt
+                width: vinyl.axleSize
+                height: width
+                radius: width / 2
+                color: "white"
+            }
+        }
+
+        // Fallback glyph when there is no art
+        MatusIcon {
+            anchors.centerIn: parent
+            visible: !vinyl.hasArt
+            text: "music_off"
+            color: "white"
+            font.pixelSize: Theming.iconSize
+            opacity: Theming.opacityNearFull
         }
     }
 }
