@@ -81,13 +81,19 @@ Item {
 
     // --- Public API ---
     property bool loading: true
-    property string temperature: testFixture ? testFixture.temp : liveTemperature
+    // Canonical daemon unit is Celsius; unit conversion happens here so every surface re-lays out from one setting.
+    readonly property string weatherUnit: {
+        var u = MatusConfig.services.weather.unit || "celsius"
+        return u === "fahrenheit" ? u : "celsius"
+    }
+
+    property string temperature: testFixture ? formatTemp(parseCelsius(testFixture.temp), root.weatherUnit, "--") : formatTemp(root.liveTemperatureCelsius, root.weatherUnit, "--")
     property string location: testActive ? "Tokyo" : liveLocation
     property string condition: testFixture ? testFixture.desc : liveCondition
     property string iconName: testFixture ? testFixture.icon : liveIconName
     property string humidity: testActive ? "62%" : liveHumidity
     property string windSpeed: testActive ? "14 km/h" : liveWindSpeed
-    property string feelsLike: testFixture ? testFixture.feels : liveFeelsLike
+    property string feelsLike: testFixture ? formatTemp(parseCelsius(testFixture.feels), root.weatherUnit, "") : formatTemp(root.liveFeelsLikeCelsius, root.weatherUnit, "")
     property string precipitation: testActive ? "1.2 mm" : livePrecipitation
     property string cloudCover: testActive ? "64%" : liveCloudCover
     property string pressure: testActive ? "1013 hPa" : livePressure
@@ -104,13 +110,14 @@ Item {
     property string lastFetchedLocation: ""
 
     // --- Live Storage ---
-    property string liveTemperature: "--"
+    // Daemon payloads are always Celsius ("26°C" / "26°"); kept canonical and formatted on read.
+    property real liveTemperatureCelsius: NaN
     property string liveLocation: ""
     property string liveCondition: ""
     property string liveIconName: "cloud"
     property string liveHumidity: ""
     property string liveWindSpeed: ""
-    property string liveFeelsLike: ""
+    property real liveFeelsLikeCelsius: NaN
     property string livePrecipitation: ""
     property string liveCloudCover: ""
     property string livePressure: ""
@@ -119,10 +126,13 @@ Item {
     property int lastFetchedAt: 0
     property bool initialStaleRefreshSent: false
 
+    property var liveHourlyRaw: []
+    property var liveDailyRaw: []
+
     // hourlyForecast: array of { time, temp, weatherCode, icon, isDay, precipProb }
-    property var hourlyForecast: []
+    property var hourlyForecast: buildHourly(root.weatherUnit)
     // dailyForecast: array of { date, label, high, low, weatherCode, icon, precipProb }
-    property var dailyForecast: []
+    property var dailyForecast: buildDaily(root.weatherUnit)
 
     // Coarse condition class driving themed artwork
     readonly property string weatherEffect: {
@@ -142,6 +152,62 @@ Item {
     }
 
     // --- Public Functions ---
+    function parseCelsius(text) {
+        var value = parseFloat(text)
+        return isNaN(value) ? NaN : value
+    }
+
+    // Daemon strings are already rounded integers, so conversion happens after rounding (at most 1 unit error).
+    function formatTemp(celsius, unit, fallback) {
+        if (isNaN(celsius))
+            return fallback
+        if (unit === "fahrenheit")
+            return Math.round(celsius * 9 / 5 + 32) + "°F"
+        return Math.round(celsius) + "°C"
+    }
+
+    // Hourly/daily cells print a bare degree (no unit letter) for both scales.
+    function formatTempBare(celsius, unit) {
+        if (isNaN(celsius))
+            return "--"
+        if (unit === "fahrenheit")
+            return Math.round(celsius * 9 / 5 + 32) + "°"
+        return Math.round(celsius) + "°"
+    }
+
+    function buildHourly(unit) {
+        var result = []
+        for (var i = 0; i < root.liveHourlyRaw.length; i++) {
+            var hour = root.liveHourlyRaw[i]
+            result.push({
+                time: hour.time,
+                temp: formatTempBare(parseCelsius(hour.temp), unit),
+                weatherCode: hour.weatherCode,
+                icon: hour.icon,
+                isDay: hour.isDay,
+                precipProb: hour.precipProb
+            })
+        }
+        return result
+    }
+
+    function buildDaily(unit) {
+        var result = []
+        for (var i = 0; i < root.liveDailyRaw.length; i++) {
+            var day = root.liveDailyRaw[i]
+            result.push({
+                date: day.date,
+                label: day.label,
+                high: formatTempBare(parseCelsius(day.high), unit),
+                low: formatTempBare(parseCelsius(day.low), unit),
+                weatherCode: day.weatherCode,
+                icon: day.icon,
+                precipProb: day.precipProb
+            })
+        }
+        return result
+    }
+
     function fetchWeather() {
         root.loading = true
         var loc = MatusConfig.services.weather.location.trim()
@@ -197,25 +263,25 @@ Item {
                 return
             }
 
-            root.liveTemperature = data.temperature || "--"
+            root.liveTemperatureCelsius = parseCelsius(data.temperature)
             root.liveLocation = data.location || ""
             root.liveCondition = data.condition || ""
             root.liveDescription = data.description || ""
             root.liveIconName = data.iconName || "cloud"
             root.liveHumidity = data.humidity || ""
             root.liveWindSpeed = data.windSpeed || ""
-            root.liveFeelsLike = data.feelsLike || ""
+            root.liveFeelsLikeCelsius = data.feelsLike ? parseCelsius(data.feelsLike) : NaN
             root.livePrecipitation = data.precipitation || ""
             root.liveCloudCover = data.cloudCover || ""
             root.livePressure = data.pressure || ""
             root.sunrise = data.sunrise || ""
             root.sunset = data.sunset || ""
             root.liveIsDay = data.isDay ?? true
-            root.hourlyForecast = data.hourlyForecast || []
-            root.dailyForecast = data.dailyForecast || []
+            root.liveHourlyRaw = data.hourlyForecast || []
+            root.liveDailyRaw = data.dailyForecast || []
             root.lastFetchedAt = data.fetchedAt || 0
             root.loading = false
-            MatusLogger.log("Wx", "Updated: " + root.liveTemperature + " " + root.liveDescription + " @ " + root.liveLocation)
+            MatusLogger.log("Wx", "Updated: " + root.temperature + " " + root.liveDescription + " @ " + root.liveLocation)
 
             // If initial data is stale (> 30m), ensure a fresh update is requested
             var ageSec = data.fetchedAt ? Math.floor(Date.now() / 1000) - data.fetchedAt : 0
