@@ -608,7 +608,10 @@ Item {
         var name = thumbNameFor(rel)
         if (!name)
             return clean
-        if (isAnimated(clean))
+        // GIFs scan as images upstream (not video-thumbs), even when animated.
+        var ext = clean.substring(clean.lastIndexOf(".") + 1).toLowerCase()
+        var videoExts = ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
+        if (videoExts.indexOf(ext) !== -1)
             return skwdCacheDir + "/video-thumbs/" + name + ".webp"
         return skwdCacheDir + "/thumbs/" + name + ".webp"
     }

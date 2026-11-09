@@ -69,13 +69,27 @@ func LibraryFolders() []string {
 	return []string{filepath.Join(home, "Pictures", "Wallpapers")}
 }
 
+// thumbKind maps a file to its thumb bucket. GIFs scan as images upstream
+// (scanner is_image includes gif; is_video_path is video exts only), so they
+// land in thumbs/ even when wall.apply renders them as video.
+func thumbKind(path string) string {
+	if IsWallpaperEngine(path) {
+		return wallKindWE
+	}
+	ext := strings.ToLower(filepath.Ext(path))
+	if videoExtensions[ext] {
+		return wallKindVideo
+	}
+	return wallKindStatic
+}
+
 // ResolveThumbPaths recomputes the expected skwd thumb paths for a file by
 // library-relative naming. Returns "" when the file is outside the library
 // (scan rejects it, so no thumb will exist) — callers use wall.list for the
 // authoritative answer in that case.
 func ResolveThumbPaths(path string) (thumb, thumbSM, kind string) {
 	clean := cleanPath(path)
-	kind = wallpaperType(clean)
+	kind = thumbKind(clean)
 	base := CacheDir()
 	if kind == wallKindWE {
 		id := ExtractWeID(clean)

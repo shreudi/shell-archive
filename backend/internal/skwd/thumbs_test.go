@@ -50,3 +50,13 @@ func TestResolveThumbPathsWE(t *testing.T) {
 		t.Errorf("WE thumbSM = %q", thumbSM)
 	}
 }
+
+func TestThumbKindGIFAsStatic(t *testing.T) {
+	// GIFs scan as images upstream, never video-thumbs.
+	if got := thumbKind("/home/marv/Pictures/Wallpapers/pixel-koi-pond_800.gif"); got != wallKindStatic {
+		t.Errorf("thumbKind gif = %q, want static", got)
+	}
+	if got := thumbKind("/home/marv/Pictures/Wallpapers/clip.mp4"); got != wallKindVideo {
+		t.Errorf("thumbKind mp4 = %q, want video", got)
+	}
+}
