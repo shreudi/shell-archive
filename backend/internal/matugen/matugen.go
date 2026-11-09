@@ -201,10 +201,30 @@ func (s *Service) registerHandlers() {
 			return nil
 		}
 		s.srv.Go(func() {
-			_ = skwd.TriggerScanForPaths([]string{clean})
-			if s.srv != nil {
-				s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+			if skwd.ResolveThumbSM(clean) != "" {
+				if s.srv != nil {
+					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+				}
+				return
 			}
+			if err := skwd.TriggerScanForPaths([]string{clean}); err != nil {
+				logger.Warnf("Matugen", "ensure_thumb scan unavailable for %s: %v", clean, err)
+			}
+			// Stills are readable as-is; the delta scan above populates
+			// thumbs-sm in the background for picker cards.
+			if !IsAnimated(clean) && fileNonEmpty(clean) {
+				if s.srv != nil {
+					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+				}
+				return
+			}
+			if waitThumbSM(clean) {
+				if s.srv != nil {
+					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+				}
+				return
+			}
+			logger.Warnf("Matugen", "ensure_thumb: no thumbs-sm for %s within timeout; not broadcasting thumb_ready", clean)
 		})
 		return nil
 	})
@@ -223,8 +243,14 @@ func (s *Service) registerHandlers() {
 			return nil
 		}
 		s.srv.Go(func() {
-			if _, err := GeneratePoster(s.posterDir, clean, req.Cap); err != nil {
+			dest, err := GeneratePoster(s.posterDir, clean, req.Cap)
+			if err != nil {
 				logger.Warnf("Matugen/Poster", "poster failed for %s: %v", clean, err)
+				return
+			}
+			if !fileNonEmpty(dest) {
+				logger.Warnf("Matugen/Poster", "poster for %s is empty; not broadcasting thumb_ready", clean)
+				return
 			}
 			if s.srv != nil {
 				s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
@@ -276,22 +302,53 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 	}
 }
 
+// waitThumbSM polls for the skwd thumbs-sm file after a delta scan — the
+// scan CLI only waits for the request to be accepted, not for frames.
+func waitThumbSM(clean string) bool {
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		if skwd.ResolveThumbSM(clean) != "" {
+			return true
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	return skwd.ResolveThumbSM(clean) != ""
+}
+
 // ensureAnimatedSource guarantees a skwd thumbs-sm frame exists for animated
 // sources — matugen cannot read video/gif files. For stills the original is
-// readable, so missing thumbs-sm is not fatal.
+// readable, so missing thumbs-sm is not fatal. When walld is down (or the
+// scan times out), fall back to the local poster frame (ffmpeg frame 0) so
+// the parallax path — which never runs walld — keeps working.
 func (s *Service) ensureAnimatedSource(clean string) bool {
 	if !IsAnimated(clean) || skwd.ResolveThumbSM(clean) != "" {
 		return true
 	}
-	_ = skwd.TriggerScanForPaths([]string{clean})
-	return skwd.ResolveThumbSM(clean) != ""
+	if err := skwd.TriggerScanForPaths([]string{clean}); err != nil {
+		logger.Warnf("Matugen", "walld scan unavailable for %s, falling back to local poster: %v", clean, err)
+	} else if waitThumbSM(clean) {
+		return true
+	}
+	poster, err := GeneratePoster(s.posterDir, clean, 0)
+	if err == nil && fileNonEmpty(poster) {
+		logger.Infof("Matugen", "Using local poster for %s (walld unavailable)", clean)
+		return true
+	}
+	logger.Warnf("Matugen", "No usable frame for %s: %v", clean, err)
+	return false
 }
 
-// resolveTarget returns the skwd 240 thumb if available, else the original.
+// resolveTarget returns the skwd 240 thumb if available, else the local
+// poster frame, else the WE preview, else the original.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
 	if thumb := skwd.ResolveThumbSM(clean); thumb != "" {
 		return thumb
+	}
+	if IsAnimated(clean) {
+		if poster := PosterPath(s.posterDir, clean); fileNonEmpty(poster) {
+			return poster
+		}
 	}
 	if wePrev := skwd.ResolveWEPreview(clean); wePrev != "" {
 		return wePrev

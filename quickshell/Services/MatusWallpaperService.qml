@@ -87,6 +87,7 @@ Item {
     property string walldAppliedPath: ""
     property bool walldRenderReady: false
     property bool walldApplyPending: false
+    property string walldApplyPath: ""
     // Renderer failed after walld accepted the apply
     property bool walldDegraded: false
 
@@ -482,6 +483,7 @@ Item {
             return
         walldUnloaded = false
         walldApplyPending = true
+        walldApplyPath = clean
         walldRenderReady = false
         var params = {
             "path": clean,
@@ -508,6 +510,7 @@ Item {
     function shutdownWalld() {
         walldUnloaded = true
         walldApplyPending = false
+        walldApplyPath = ""
         walldRenderReady = false
         if (!walldConnected && !walldAvailable)
             return
@@ -905,11 +908,13 @@ Item {
                 var outList = Array.isArray(data.outputs) ? data.outputs : (data.outputs && Array.isArray(data.outputs.outputs) ? data.outputs.outputs : null)
                 if (outList && outList.length > 0) {
                     var outPath = outList[0].current || outList[0].path || ""
-                    if (outPath.length > 0) {
+                    if (outPath.length > 0 && cleanPath(outPath) === cleanPath(root.currentPath)) {
                         root.walldAppliedPath = cleanPath(outPath)
                         // Outputs report walld's active render assignment.
                         root.walldRenderReady = true
                         root.walldDegraded = false
+                    } else if (outPath.length > 0) {
+                        root.walldRenderReady = false
                     }
                 }
                 if (root.walldConnected && root.delegated(root.currentPath))
@@ -917,6 +922,11 @@ Item {
                 root.syncWalldUnload()
             } else if (type === "skwd_apply_reply" && data) {
                 root.walldApplyPending = false
+                if (cleanPath(root.currentPath) !== root.walldApplyPath) {
+                    root.walldApplyPath = ""
+                    return
+                }
+                root.walldApplyPath = ""
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath)
                     // Preview handoff: walld now presents the new wall beneath
@@ -933,7 +943,7 @@ Item {
                 }
             } else if (type === "skwd_wall_applied" && data) {
                 var appliedP = data.path || root.currentPath
-                if (appliedP) {
+                if (appliedP && cleanPath(appliedP) === cleanPath(root.currentPath)) {
                     root.walldAppliedPath = cleanPath(appliedP)
                     root.walldRenderReady = true
                     root.walldDegraded = false

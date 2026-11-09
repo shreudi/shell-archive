@@ -44,6 +44,9 @@ func GeneratePoster(posterDir, src string, cap int) (string, error) {
 				break
 			}
 		}
+		if !fileNonEmpty(dest) {
+			return "", fmt.Errorf("poster generation in progress but no frame for %s", clean)
+		}
 		return dest, nil
 	}
 	defer posterInFlight.Delete(dest)

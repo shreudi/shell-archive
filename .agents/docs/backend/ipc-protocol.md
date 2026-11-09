@@ -177,16 +177,22 @@ Generates an ephemeral in-memory theme preview without writing to disk or updati
   ```
 
 #### `ensure_thumb`
-Asynchronously generates a cached thumbnail for a wallpaper image. Static images resize via `magick`; animated sources (mp4/mkv/webm/mov/avi/m4v/gif — see `animatedExts` in `animated.go`) decode the FIRST frame via `ffmpeg` (frame 0 — playback also starts at position 0, so the extracted poster and the first live frame are identical and the still → live handoff is seamless) and write two derived images from that single decode:
-- `<hash>.jpg` — 400px thumb (same key as statics, so matugen's `resolveTarget` and QML `thumbUrl` work unchanged)
-- `<hash>_poster.jpg` — ≤1920px frame used as the carousel desktop preview and the live layer's poster frame
+Triggers a skwd delta scan (`skwd-wall-scan --paths <path>`) for the wallpaper and waits (bounded 10s poll) for the skwd thumbs-sm frame to appear on disk, then broadcasts `thumb_ready`. Thumbs-sm is the 240px cache under `~/.cache/skwd-wall-v2/thumbs-sm/` (name resolved via `ResolveThumbSM` in `backend/internal/skwd/thumbs.go` — video stems use the `vid--` prefix, Wallpaper Engine items the `we--` prefix). `thumb_ready` is broadcast ONLY when the thumbs-sm file actually exists, or when the source is a still image readable as-is (the delta scan still runs in the background to populate thumbs-sm for picker cards). On scan failure (walld not running) or timeout, the failure is logged via the daemon logger and `thumb_ready` is NOT broadcast — QML retry/fallback logic must not treat a missing broadcast as success.
 - **Request:** `{"action": "ensure_thumb", "path": "/path/to/wall.mp4"}`
-- **Response Broadcast (`"thumb_ready"`):** fired after generation (success or graceful fallback) so QML cards can refresh failure fallbacks:
+- **Response Broadcast (`"thumb_ready"`):** fired only after the thumbs-sm frame (or still original) is confirmed on disk:
   ```json
   {"type": "thumb_ready", "data": {"path": "/path/to/wall.mp4"}}
   ```
 
-The recolor and preview_recolor paths additionally call `EnsureSync` internally for animated sources — matugen cannot read video files, so the frame grab must complete (~sub-second) before `matugen image <thumb>` runs.
+#### `ensure_poster`
+Generates the fullscreen poster frame for an animated wallpaper locally via `ffmpeg` (frame 0, capped at 1920px by default) into `~/.cache/matushell/wallposters/<hash>_poster.jpg` (`GeneratePoster` in `backend/internal/matugen/poster.go`). `thumb_ready` is broadcast ONLY when generation succeeded and the poster file is non-empty; failures are logged and no broadcast is sent. Used as the carousel desktop preview and the live layer's poster frame, and as the local fallback when walld is unavailable.
+- **Request:** `{"action": "ensure_poster", "path": "/path/to/wall.mp4", "cap": 1920}`
+- **Response Broadcast (`"thumb_ready"`):** fired only on confirmed non-empty poster:
+  ```json
+  {"type": "thumb_ready", "data": {"path": "/path/to/wall.mp4"}}
+  ```
+
+The recolor and preview_recolor paths ensure a readable frame for animated sources internally (skwd thumbs-sm via delta scan, local poster via ffmpeg frame 0 as fallback) — matugen cannot read video files, so the frame grab must complete before `matugen image <thumb>` runs.
 
 #### `ensure_source_colors`
 Extracts dominant source colors and their corresponding primary/surface container trios for a wallpaper.
