@@ -17,9 +17,9 @@ Item {
     readonly property bool isVertical: bar && bar.geometry ? bar.geometry.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
     readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
-    readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftSectionIslandHeight : bar.leftSectionIslandWidth) : 0
-    readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleSectionIslandHeight : bar.middleSectionIslandWidth) : 0
-    readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightSectionIslandHeight : bar.rightSectionIslandWidth) : 0
+    readonly property real leftAlongSize: bar ? bar.leftSectionAlongSize : 0
+    readonly property real middleAlongSize: bar ? bar.middleSectionAlongSize : 0
+    readonly property real rightAlongSize: bar ? bar.rightSectionAlongSize : 0
     readonly property var leftRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: root.sideMargin,
         acrossPos: bar.geometry.startPos,

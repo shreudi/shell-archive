@@ -111,11 +111,11 @@ Item {
     readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
     readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
     readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real leftCutAlongSize: leftCutActive && bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.leftSectionIslandHeight : bar.leftSectionIslandWidth) : 0
+    readonly property real leftCutAlongSize: leftCutActive && bar ? bar.leftSectionAlongSize : 0
     readonly property real leftCutAcrossSize: leftCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real middleCutAlongSize: middleCutActive && bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.middleSectionIslandHeight : bar.middleSectionIslandWidth) : 0
+    readonly property real middleCutAlongSize: middleCutActive && bar ? bar.middleSectionAlongSize : 0
     readonly property real middleCutAcrossSize: middleCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real rightCutAlongSize: rightCutActive && bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.rightSectionIslandHeight : bar.rightSectionIslandWidth) : 0
+    readonly property real rightCutAlongSize: rightCutActive && bar ? bar.rightSectionAlongSize : 0
     readonly property real rightCutAcrossSize: rightCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
     readonly property var waterdropNotchRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: (root.windowAlong - root.waterdropCutAlongSize) / 2,

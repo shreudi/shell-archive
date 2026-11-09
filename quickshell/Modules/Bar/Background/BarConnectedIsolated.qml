@@ -24,9 +24,9 @@ Item {
     readonly property real windowAcross: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
     readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
     readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
-    readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftSectionIslandHeight : bar.leftSectionIslandWidth) : 0
-    readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleSectionIslandHeight : bar.middleSectionIslandWidth) : 0
-    readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightSectionIslandHeight : bar.rightSectionIslandWidth) : 0
+    readonly property real leftAlongSize: bar ? bar.leftSectionAlongSize : 0
+    readonly property real middleAlongSize: bar ? bar.middleSectionAlongSize : 0
+    readonly property real rightAlongSize: bar ? bar.rightSectionAlongSize : 0
     readonly property real clipAcrossSize: bar && bar.geometry ? ((bar.geometry.thickness + root.cornerSize + 2) * root.barRevealProgress) : 0
     readonly property real leftClipAlongSize: bar && bar.geometry ? (root.isVertical ? (root.leftAlongSize + root.cornerSize) : root.windowAlong) : 0
     readonly property real middleClipAlongSize: bar && bar.geometry ? (root.isVertical ? (root.middleAlongSize + 2 * root.cornerSize) : root.windowAlong) : 0
