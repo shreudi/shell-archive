@@ -9,8 +9,12 @@ HubPageBase {
     title: "Services"
     titleIconName: "settings"
 
+    ClockFormatSettings {}
+
+    WeatherSettings {}
+
     HubSectionHeader {
-        first: true
+        first: false
         text: "System Services"
     }
 
@@ -61,8 +65,4 @@ HubPageBase {
     NotificationSettings {}
 
     OsdSettings {}
-
-    WeatherSettings {}
-
-    ClockFormatSettings {}
 }

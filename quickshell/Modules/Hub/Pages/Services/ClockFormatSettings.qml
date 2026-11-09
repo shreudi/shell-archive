@@ -5,14 +5,14 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Central clock format — single source for every clock surface (bar, island,
+// Central clock format, single source for every clock surface (bar, island,
 // dashboard, world clock, background clocks, lockscreen). AlarmTab ignores it.
 Column {
     Layout.fillWidth: true
     spacing: 0
 
     HubSectionHeader {
-        first: false
+        first: true
         text: "Clock"
     }
 
