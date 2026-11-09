@@ -745,7 +745,9 @@ Item {
         id: dynamicIslandLoader
 
         active: root.isIslandActive
-        x: dynamicIslandHitbox.islandRect.x
+        // Declarative centering (Qt anchor pass), not manual recomputation on
+        // the live animated width because it causes jitter when the island width changes mid-animation.
+        anchors.horizontalCenter: parent.horizontalCenter
         y: dynamicIslandHitbox.islandRect.y
         z: 10
 
