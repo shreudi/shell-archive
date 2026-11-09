@@ -90,54 +90,6 @@ func TestFrameExtractArgs(t *testing.T) {
 	}
 }
 
-func TestThumbnailPoolPreviewPath(t *testing.T) {
-	tp := NewThumbnailPool(t.TempDir(), 400, 1)
-	defer tp.Stop()
-
-	src := "/home/user/wall.mp4"
-	if tp.PreviewPath(src) == tp.ThumbPath(src) {
-		t.Fatal("preview path must differ from thumb path")
-	}
-	if want := HashPath(CleanPath(src)) + "_preview.jpg"; !strings.HasSuffix(tp.PreviewPath(src), want) {
-		t.Errorf("PreviewPath = %q, want suffix %q", tp.PreviewPath(src), want)
-	}
-}
-
-// TestGenerateAnimatedFrames is an integration test: it renders a tiny test
-// video with ffmpeg and verifies the pool produces both derived images.
-func TestGenerateAnimatedFrames(t *testing.T) {
-	if _, err := exec.LookPath("ffmpeg"); err != nil {
-		t.Skip("ffmpeg not installed")
-	}
-	if _, err := exec.LookPath("ffprobe"); err != nil {
-		t.Skip("ffprobe not installed")
-	}
-
-	dir := t.TempDir()
-	src := filepath.Join(dir, "clip.mp4")
-	// 2s 320x200 test pattern; preview cap 1920/thumb cap 400 both no-op scale.
-	out, err := exec.Command("ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi",
-		"-i", "testsrc=duration=2:size=320x200:rate=10", "-pix_fmt", "yuv420p", src).CombinedOutput()
-	if err != nil {
-		t.Fatalf("failed to render test clip: %v (%s)", err, string(out))
-	}
-
-	thumbDir := filepath.Join(dir, "thumbs")
-	tp := NewThumbnailPool(thumbDir, 400, 1)
-	defer tp.Stop()
-
-	tp.generate(src)
-
-	thumb := tp.ThumbPath(src)
-	preview := tp.PreviewPath(src)
-	for _, p := range []string{thumb, preview} {
-		info, err := os.Stat(p)
-		if err != nil || info.Size() == 0 {
-			t.Fatalf("expected generated artifact %s", p)
-		}
-	}
-}
-
 func TestProbeMediaErrors(t *testing.T) {
 	if _, err := exec.LookPath("ffprobe"); err != nil {
 		t.Skip("ffprobe not installed")

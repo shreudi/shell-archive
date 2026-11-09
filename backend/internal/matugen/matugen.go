@@ -49,7 +49,6 @@ type Service struct {
 	indexesPath   string
 	currentLink   string
 	matugenImgDir string
-	thumbs        *ThumbnailPool
 
 	previewMu     sync.Mutex
 	previewCancel context.CancelFunc
@@ -72,7 +71,6 @@ func New(srv *server.Server) *Service {
 	}
 	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
-	thumbDir := filepath.Join(cacheDir, "wallthumbs")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")
@@ -81,7 +79,6 @@ func New(srv *server.Server) *Service {
 
 	_ = os.MkdirAll(schemeDir, 0755)
 	_ = os.MkdirAll(sourceDir, 0755)
-	_ = os.MkdirAll(thumbDir, 0755)
 
 	s := &Service{
 		srv:           srv,
@@ -92,15 +89,7 @@ func New(srv *server.Server) *Service {
 		indexesPath:   indexesPath,
 		currentLink:   currentLink,
 		matugenImgDir: matugenImgDir,
-		thumbs:        NewThumbnailPool(thumbDir, 400, 4),
 		indexes:       make(map[string]int),
-	}
-	// Cards listening for thumb_ready refresh their failure fallbacks once the
-	// artifacts actually land (animated extraction is slower than a resize).
-	s.thumbs.onReady = func(src string) {
-		if s.srv != nil {
-			s.srv.Broadcast("thumb_ready", map[string]any{"path": src})
-		}
 	}
 
 	s.loadIndexes()
@@ -108,11 +97,8 @@ func New(srv *server.Server) *Service {
 	return s
 }
 
-// Close releases resources and stops worker pools.
+// Close cancels in-flight preview work.
 func (s *Service) Close() {
-	if s.thumbs != nil {
-		s.thumbs.Stop()
-	}
 	s.previewMu.Lock()
 	if s.previewCancel != nil {
 		s.previewCancel()
@@ -198,7 +184,7 @@ func (s *Service) registerHandlers() {
 		return nil
 	})
 
-	// Ensure Thumbnail
+	// Ensure Thumbnail (legacy: now triggers a skwd delta scan).
 	s.srv.RegisterHandler("ensure_thumb", func(client net.Conn, raw []byte) error {
 		var req struct {
 			Path string `json:"path"`
@@ -206,7 +192,16 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		s.thumbs.Ensure(req.Path)
+		clean := CleanPath(req.Path)
+		if clean == "" {
+			return nil
+		}
+		s.srv.Go(func() {
+			_ = skwd.TriggerScanForPaths([]string{clean})
+			if s.srv != nil {
+				s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+			}
+		})
 		return nil
 	})
 
@@ -253,27 +248,25 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 	}
 }
 
-// ensureAnimatedSource guarantees the 400px frame exists for animated
-// sources — matugen cannot read video/gif files, so recolors must block on
-// the frame grab. Runs inline: recolors already execute off the QML thread.
+// ensureAnimatedSource guarantees a skwd thumbs-sm frame exists for animated
+// sources — matugen cannot read video/gif files. For stills the original is
+// readable, so missing thumbs-sm is not fatal.
 func (s *Service) ensureAnimatedSource(clean string) bool {
-	if s.thumbs == nil || !IsAnimated(clean) || skwd.ResolveWEPreview(clean) != "" {
+	if !IsAnimated(clean) || skwd.ResolveThumbSM(clean) != "" {
 		return true
 	}
-	return s.thumbs.EnsureSync(clean)
+	_ = skwd.TriggerScanForPaths([]string{clean})
+	return skwd.ResolveThumbSM(clean) != ""
 }
 
-// resolveTarget returns the 400px thumbnail path if available on disk, else original image.
+// resolveTarget returns the skwd 240 thumb if available, else the original.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
+	if thumb := skwd.ResolveThumbSM(clean); thumb != "" {
+		return thumb
+	}
 	if wePrev := skwd.ResolveWEPreview(clean); wePrev != "" {
 		return wePrev
-	}
-	if s.thumbs != nil {
-		thumb := s.thumbs.ThumbPath(clean)
-		if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
-			return thumb
-		}
 	}
 	return clean
 }
@@ -282,9 +275,14 @@ func (s *Service) resolveTarget(wpPath string) string {
 func (s *Service) clearMatugenCache(wpPath string) {
 	clean := CleanPath(wpPath)
 	var baseThumb string
-	if s.thumbs != nil {
-		thumb := s.thumbs.ThumbPath(clean)
+	if thumb := skwd.ResolveThumbSM(clean); thumb != "" {
 		baseThumb = filepath.Base(thumb)
+	}
+	if baseThumb == "" {
+		_, thumbSM, _ := skwd.ResolveThumbPaths(clean)
+		if thumbSM != "" {
+			baseThumb = filepath.Base(thumbSM)
+		}
 	}
 
 	baseWp := filepath.Base(clean)

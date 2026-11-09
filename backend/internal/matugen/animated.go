@@ -10,8 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"matus/internal/logger"
 )
 
 // animatedExts lists wallpaper extensions rendered as animation (video or GIF).
@@ -120,68 +118,6 @@ func frameExtractArgs(src string, probe mediaProbe, previewCap, thumbCap int, pr
 	args = append(args, "-f", "image2", "-map", previewLabel, "-frames:v", "1", "-q:v", "3", previewDest)
 	args = append(args, "-f", "image2", "-map", thumbLabel, "-frames:v", "1", "-q:v", "5", thumbDest)
 	return args
-}
-
-// generateAnimated extracts the preview frame and 400px thumb for a video/GIF
-// wallpaper in one decode. ffmpeg failure is non-fatal (logged); GIFs fall
-// back to ImageMagick for the thumb alone.
-func (tp *ThumbnailPool) generateAnimated(src string) {
-	dest := tp.ThumbPath(src)
-	prev := tp.PreviewPath(src)
-	if fileNonEmpty(dest) && fileNonEmpty(prev) {
-		return
-	}
-
-	if _, err := exec.LookPath("ffmpeg"); err != nil {
-		logger.Warnf("Matugen/Thumb", "ffmpeg not found, cannot generate animated thumbnails for %s", src)
-		tp.fallbackGifStatic(src, dest)
-		return
-	}
-
-	probe, err := probeMedia(src)
-	if err != nil {
-		logger.Warnf("Matugen/Thumb", "ffprobe failed for %s: %v", src, err)
-		tp.fallbackGifStatic(src, dest)
-		return
-	}
-
-	previewTmp := fmt.Sprintf("%s.tmp.%d.%d", prev, os.Getpid(), time.Now().UnixNano())
-	thumbTmp := fmt.Sprintf("%s.tmp.%d.%d", dest, os.Getpid(), time.Now().UnixNano())
-	defer func() {
-		_ = os.Remove(previewTmp)
-		_ = os.Remove(thumbTmp)
-	}()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-
-	cmd := exec.CommandContext(ctx, "ffmpeg", frameExtractArgs(src, probe, previewFrameCap, tp.size, previewTmp, thumbTmp)...)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		logger.Warnf("Matugen/Thumb", "ffmpeg frame extraction failed for %s: %v (%s)", src, err, string(out))
-		tp.fallbackGifStatic(src, dest)
-		return
-	}
-
-	// Thumb last: its existence is the QML/matugen readiness signal.
-	if err := os.Rename(previewTmp, prev); err != nil {
-		logger.Warnf("Matugen/Thumb", "Failed to rename preview %s -> %s: %v", previewTmp, prev, err)
-	}
-	if err := os.Rename(thumbTmp, dest); err != nil {
-		logger.Warnf("Matugen/Thumb", "Failed to rename thumbnail %s -> %s: %v", thumbTmp, dest, err)
-	}
-}
-
-// fallbackGifStatic regenerates just the 400px thumb via ImageMagick when the
-// ffmpeg path failed on a GIF (which magick can decode). The preview stays
-// missing; consumers fall back to the thumb.
-func (tp *ThumbnailPool) fallbackGifStatic(src, dest string) {
-	if !strings.EqualFold(filepath.Ext(src), ".gif") || fileNonEmpty(dest) {
-		return
-	}
-	if _, err := exec.LookPath("magick"); err != nil {
-		return
-	}
-	tp.generateStatic(src)
 }
 
 func fileNonEmpty(path string) bool {
