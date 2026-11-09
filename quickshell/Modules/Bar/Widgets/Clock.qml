@@ -100,7 +100,7 @@ MouseArea {
         Item {
             id: colRoot
 
-            readonly property int vPad: Math.round(4 * Theming.paddingMultiplier)
+            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
             readonly property bool isMaterial: root.clockStyle === "material"
             // Material: "left" stacks the pill above the date, "right" below it.
             readonly property bool pillAbove: root.pillSide === "left"
@@ -117,7 +117,7 @@ MouseArea {
                 y: parent.vPad
                 columns: 1
                 rows: -1
-                rowSpacing: Theming.spacingSm
+                rowSpacing: Theming.spacing
 
                 // Simple time — HH, separator dot, MM in one block
                 Item {
@@ -168,7 +168,7 @@ MouseArea {
                     Layout.column: 0
                     Layout.row: 1
                     // Meridian hugs the minutes: fixed 2px over the row spacing
-                    Layout.topMargin: Math.round(2 * Theming.fontMultiplier) - Theming.spacingSm
+                    Layout.topMargin: Math.round(2 * Theming.fontMultiplier) - Theming.spacing
                     Layout.alignment: Qt.AlignHCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: root.meridian
@@ -196,6 +196,9 @@ MouseArea {
                     visible: root.showDate
                     Layout.column: 0
                     Layout.row: colRoot.isMaterial ? (colRoot.pillAbove ? 1 : 0) : 3
+                    // Material date breathes more toward the pill than the shared row spacing
+                    Layout.topMargin: colRoot.isMaterial && colRoot.pillAbove ? Theming.spacingSm : 0
+                    Layout.bottomMargin: colRoot.isMaterial && !colRoot.pillAbove ? Theming.spacingSm : 0
                     Layout.alignment: Qt.AlignHCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: Qt.formatDate(systemClock.date, "dd/MM")
