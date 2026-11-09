@@ -5,6 +5,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 // Dynamic clock tools bar widget: live Pomodoro, Timer, Stopwatch & Alarm readout.
@@ -118,6 +119,13 @@ MatusBarPillWidget {
         }
     }
 
+    // Vertical counter shows numeric states (overrun/active timer/pomodoro/stopwatch).
+    // Alarm-ringing/finished/idle are icon-only in vertical.
+    readonly property bool showCounter: root.isRunning && (root.activeTool === 1 || root.activeTool >= 3)
+    // Time as stacked lines: digit groups ("5" "32") — no separators,
+    // the spacing between groups is the divider.
+    readonly property var counterParts: root.showCounter ? root.timeDisplay.split(":") : []
+
     readonly property string modeLabel: {
         switch (activeTool) {
         case 1:
@@ -154,8 +162,11 @@ MatusBarPillWidget {
     }
 
     MatusIcon {
-        visible: MatusConfig.bar.widgets.clockTools.showIcon
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        // Vertical idle/informational states have no text (no space), so the
+        // icon is the only readout there — always show it unless the digit
+        // counter is up, where showIcon applies normally.
+        visible: MatusConfig.bar.widgets.clockTools.showIcon || (root.orientation === BarGeometry.Orientation.Vertical && !root.showCounter)
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Theming.iconSize
@@ -167,13 +178,41 @@ MatusBarPillWidget {
         }
     }
 
+    // Vertical counter: icon on top, digit groups stacked below.
+    // Idle and informational states stay icon-only.
+    ColumnLayout {
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        visible: root.orientation === BarGeometry.Orientation.Vertical && root.showCounter
+        spacing: Math.round(1 * Theming.spacingMultiplier)
+
+        Repeater {
+            model: root.counterParts
+
+            delegate: MatusText {
+                required property string modelData
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Theming.barPillHeight
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                size: Theming.fontSizeSmall
+                weight: MatusText.Weight.Medium
+                font.features: ({
+                        "tnum": 1
+                    })
+                color: Theming.surfaceOn
+                text: modelData
+                renderType: Text.QtRendering
+            }
+        }
+    }
+
     // Time readout with tabular numbers (digit widths 0-9 stay constant).
-    // Vertical is icon-only (UtilButtons idiom).
     MatusText {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
-        visible: !root.vertical && root.isRunning
+        visible: root.orientation !== BarGeometry.Orientation.Vertical && root.isRunning
         size: Theming.fontSizeSmall
         weight: MatusText.Weight.Medium
         font.features: ({
@@ -186,10 +225,10 @@ MatusBarPillWidget {
 
     // Mode name (Focus / Break / Timer / Stopwatch)
     MatusText {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
-        visible: !root.vertical && root.isRunning && root.modeLabel !== ""
+        visible: root.orientation !== BarGeometry.Orientation.Vertical && root.isRunning && root.modeLabel !== ""
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         text: "• " + root.modeLabel
@@ -198,10 +237,10 @@ MatusBarPillWidget {
 
     // Idle label when no tool is active
     MatusText {
-        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.topMargin: MatusConfig.bar.widgets.clockTools.showIcon ? -Math.round(1 * Theming.fontMultiplier) : 0 // optical centering
         verticalAlignment: Text.AlignVCenter
-        visible: !root.vertical && !root.isRunning
+        visible: root.orientation !== BarGeometry.Orientation.Vertical && !root.isRunning
         size: Theming.fontSizeSmall
         color: Theming.surfaceOn
         text: root.idleDisplay
