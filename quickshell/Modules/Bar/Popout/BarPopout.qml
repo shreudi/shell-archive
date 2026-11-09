@@ -172,8 +172,8 @@ Item {
     function targetMargin() {
         const isIsolated = bar.geometry.isIsolated
         const barStart = !bar.geometry.isHugging ? ((windowAlongSize() - barAlongSize()) / 2) : bar.geometry.frameInset
-        const sideMargin = isIsolated ? (bar.geometry.frameInset + bar.geometry.islandSideMargin + (bar.geometry.isConnectedIsolated ? Theming.barPadding : 0)) : (barStart + Theming.barPadding)
-        const safeFloatMargin = isIsolated ? (bar.geometry.frameInset + bar.geometry.islandSideMargin + MatusConfig.bar.floatRadius) : (barStart + (bar.geometry.isWaterdrop ? bar.geometry.thickness / 2 : MatusConfig.bar.floatRadius))
+        const sideMargin = isIsolated ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin + (bar.geometry.isConnectedIsolated ? Theming.barPadding : 0)) : (barStart + Theming.barPadding)
+        const safeFloatMargin = isIsolated ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin + MatusConfig.bar.floatRadius) : (barStart + (bar.geometry.isWaterdrop ? bar.geometry.thickness / 2 : MatusConfig.bar.floatRadius))
         return root.isConnected ? (bar.geometry.isHugging ? barStart : safeFloatMargin) : (sideMargin - root.overshootBuffer)
     }
 

@@ -18,14 +18,14 @@ Item {
     property bool hasMiddle: false
     property bool hasRight: false
 
-    property alias leftHitbox: leftIslandHitbox
-    property alias middleHitbox: middleIslandHitbox
-    property alias rightHitbox: rightIslandHitbox
+    property alias leftHitbox: leftSectionHitbox
+    property alias middleHitbox: middleSectionHitbox
+    property alias rightHitbox: rightSectionHitbox
 
     anchors.fill: parent
 
-    BarIslandHitbox {
-        id: leftIslandHitbox
+    BarSectionHitbox {
+        id: leftSectionHitbox
 
         geometry: root.geometry
         state: root.state
@@ -34,8 +34,8 @@ Item {
         available: root.hasLeft
     }
 
-    BarIslandHitbox {
-        id: middleIslandHitbox
+    BarSectionHitbox {
+        id: middleSectionHitbox
 
         geometry: root.geometry
         state: root.state
@@ -44,8 +44,8 @@ Item {
         available: root.hasMiddle
     }
 
-    BarIslandHitbox {
-        id: rightIslandHitbox
+    BarSectionHitbox {
+        id: rightSectionHitbox
 
         geometry: root.geometry
         state: root.state

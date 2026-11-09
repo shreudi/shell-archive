@@ -16,10 +16,10 @@ Item {
     // at the side margin, centered, or flush to the far side margin.
     readonly property bool isVertical: bar && bar.geometry ? bar.geometry.orientation === 1 : false
     readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
-    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.islandSideMargin) : 0
-    readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftIslandHeight : bar.leftIslandWidth) : 0
-    readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleIslandHeight : bar.middleIslandWidth) : 0
-    readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightIslandHeight : bar.rightIslandWidth) : 0
+    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
+    readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftSectionIslandHeight : bar.leftSectionIslandWidth) : 0
+    readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleSectionIslandHeight : bar.middleSectionIslandWidth) : 0
+    readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightSectionIslandHeight : bar.rightSectionIslandWidth) : 0
     readonly property var leftRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: root.sideMargin,
         acrossPos: bar.geometry.startPos,

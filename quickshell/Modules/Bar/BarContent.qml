@@ -4,6 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Services
 import qs.Modules.Bar.Components
+import qs.Modules.Bar.Hitboxes
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
@@ -19,31 +20,31 @@ Item {
     readonly property alias geometry: geometry
     readonly property alias state: state
     readonly property alias hoverZones: hoverZones
-    readonly property alias islandHitboxes: islandHitboxes
-    readonly property alias islandHitbox: dynamicIslandHitbox
+    readonly property alias sectionHitboxes: sectionHitboxes
+    readonly property alias dynamicIslandHitbox: dynamicIslandHitbox
     readonly property alias contentArea: contentArea
     readonly property alias dynamicIsland: dynamicIslandLoader.item
 
     // --- Local State ---
-    readonly property bool islandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
-    readonly property bool needsKeyboardFocus: geometry.isIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
+    readonly property bool dynamicIslandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
+    readonly property bool needsKeyboardFocus: geometry.isDynamicIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
 
     // --- Section Metrics ---
-    readonly property real islandPadding: Theming.spacingMd
+    readonly property real sectionIslandPadding: Theming.spacingMd
     readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
     readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
     readonly property bool hasLeftSection: leftSectionWidth > 0
-    readonly property bool hasMiddleSection: (!geometry.isIslandActive || geometry.orientation === 1) && middleSectionWidth > 0
+    readonly property bool hasMiddleSection: (!geometry.isDynamicIslandActive || geometry.orientation === 1) && middleSectionWidth > 0
     readonly property bool hasRightSection: rightSectionWidth > 0
-    readonly property real leftIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * islandPadding) : 0
-    readonly property real middleIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * islandPadding) : 0
-    readonly property real rightIslandWidth: hasRightSection ? (rightSectionWidth + 2 * islandPadding) : 0
+    readonly property real leftSectionIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * sectionIslandPadding) : 0
+    readonly property real middleSectionIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * sectionIslandPadding) : 0
+    readonly property real rightSectionIslandWidth: hasRightSection ? (rightSectionWidth + 2 * sectionIslandPadding) : 0
     // Vertical twins: island length along the bar (section contentHeight is the
     // length for vertical sections, the thickness for horizontal ones).
-    readonly property real leftIslandHeight: hasLeftSection ? (leftSection.contentHeight + 2 * islandPadding) : 0
-    readonly property real middleIslandHeight: hasMiddleSection ? (middleSection.contentHeight + 2 * islandPadding) : 0
-    readonly property real rightIslandHeight: hasRightSection ? (rightSection.contentHeight + 2 * islandPadding) : 0
+    readonly property real leftSectionIslandHeight: hasLeftSection ? (leftSection.contentHeight + 2 * sectionIslandPadding) : 0
+    readonly property real middleSectionIslandHeight: hasMiddleSection ? (middleSection.contentHeight + 2 * sectionIslandPadding) : 0
+    readonly property real rightSectionIslandHeight: hasRightSection ? (rightSection.contentHeight + 2 * sectionIslandPadding) : 0
 
     // --- Functions ---
     function getSectionForWidget(widgetId) {
@@ -149,17 +150,17 @@ Item {
         topHovered: hoverZones.topHovered
         contentHovered: contentHoverZone.hovered
         bottomHovered: hoverZones.bottomHovered
-        islandBridgeHovered: hoverZones.islandBridgeHovered
-        islandHovered: root.dynamicIsland ? root.dynamicIsland.isHovered : false
-        islandTopHovered: hoverZones.islandTopHovered
-        islandExpanded: root.islandExpanded
+        dynamicIslandBridgeHovered: hoverZones.dynamicIslandBridgeHovered
+        dynamicIslandHovered: root.dynamicIsland ? root.dynamicIsland.isHovered : false
+        dynamicIslandTopHovered: hoverZones.dynamicIslandTopHovered
+        dynamicIslandExpanded: root.dynamicIslandExpanded
         dynamicIsland: root.dynamicIsland
         thickness: geometry.thickness
         edgePadStart: geometry.padStart
         edgePadEnd: geometry.padEnd
-        islandFarEdge: geometry.islandFarEdge
-        isIslandPill: geometry.isIslandPill
-        isIslandActive: geometry.isIslandActive
+        dynamicIslandFarEdge: geometry.dynamicIslandFarEdge
+        isDynamicIslandPill: geometry.isDynamicIslandPill
+        isDynamicIslandActive: geometry.isDynamicIslandActive
     }
 
     // Edge hover zones: top/bottom triggers, the floating-island bridge, and
@@ -180,7 +181,7 @@ Item {
     Item {
         id: contentArea
 
-        readonly property real sideMargin: geometry.frameInset + geometry.islandSideMargin
+        readonly property real sideMargin: geometry.frameInset + geometry.sectionIslandSideMargin
         readonly property real windowAlong: geometry.orientation === 1 ? geometry.windowHeight : geometry.windowWidth
         readonly property real alongPos: geometry.isIsolated ? sideMargin : ((geometry.orientation === 1 ? geometry.barRect.y : geometry.barRect.x) + Theming.barPadding)
         readonly property real acrossPos: geometry.startPos + (geometry.edge === 0 ? Math.floor(Theming.barPadding / 2) : (Theming.barPadding - Math.floor(Theming.barPadding / 2)))
@@ -200,15 +201,15 @@ Item {
         height: contentRect.height
 
         // Isolated-section input hitboxes (consumed by ShellMask)
-        BarIslandHitboxes {
-            id: islandHitboxes
+        BarSectionHitboxes {
+            id: sectionHitboxes
 
             geometry: geometry
             state: state
             areaAlongSize: contentArea.alongSize
-            leftAlongSize: root.geometry.orientation === 1 ? root.leftIslandHeight : root.leftIslandWidth
-            middleAlongSize: root.geometry.orientation === 1 ? root.middleIslandHeight : root.middleIslandWidth
-            rightAlongSize: root.geometry.orientation === 1 ? root.rightIslandHeight : root.rightIslandWidth
+            leftAlongSize: root.geometry.orientation === 1 ? root.leftSectionIslandHeight : root.leftSectionIslandWidth
+            middleAlongSize: root.geometry.orientation === 1 ? root.middleSectionIslandHeight : root.middleSectionIslandWidth
+            rightAlongSize: root.geometry.orientation === 1 ? root.rightSectionIslandHeight : root.rightSectionIslandWidth
             hasLeft: root.hasLeftSection
             hasMiddle: root.hasMiddleSection
             hasRight: root.hasRightSection
@@ -241,7 +242,7 @@ Item {
             MatusBarSection {
                 id: leftSection
 
-                readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.islandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
+                readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.sectionIslandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
                 readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
                 readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
                 readonly property var sectionRect: geometry.project({
@@ -273,7 +274,7 @@ Item {
 
                 bar: root
                 // Vertical island anchors top-center, so the middle column stays.
-                visible: !geometry.isIslandActive || geometry.orientation === 1
+                visible: !geometry.isDynamicIslandActive || geometry.orientation === 1
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
@@ -285,7 +286,7 @@ Item {
             MatusBarSection {
                 id: rightSection
 
-                readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.islandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
+                readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.sectionIslandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
                 readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
                 readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
                 readonly property var sectionRect: geometry.project({
@@ -313,7 +314,7 @@ Item {
         state: state
         contentArea: contentArea
         dynamicIsland: root.dynamicIsland
-        expanded: root.islandExpanded
+        expanded: root.dynamicIslandExpanded
     }
 
     // Dynamic Island: standalone surface element uncoupled from the middle bar section.
@@ -322,11 +323,11 @@ Item {
     Loader {
         id: dynamicIslandLoader
 
-        active: geometry.isIslandActive
+        active: geometry.isDynamicIslandActive
         // Declarative centering (Qt anchor pass), not manual recomputation on
         // the live animated width because it causes jitter when the island width changes mid-animation.
         anchors.horizontalCenter: parent.horizontalCenter
-        y: dynamicIslandHitbox.islandRect.y
+        y: dynamicIslandHitbox.hitboxRect.y
         z: 10
 
         sourceComponent: DynamicIsland {

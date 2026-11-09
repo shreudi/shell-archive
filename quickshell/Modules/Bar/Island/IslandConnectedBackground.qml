@@ -20,12 +20,12 @@ Item {
     // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
-    readonly property bool active: bar && bar.geometry.isIslandActive && dynamicIsland && (bar.geometry.isConnectedIsolated || (root.barOrientation === 1 && MatusConfig.bar.mode === "connected"))
+    readonly property bool active: bar && bar.geometry.isDynamicIslandActive && dynamicIsland && (bar.geometry.isConnectedIsolated || (root.barOrientation === 1 && MatusConfig.bar.mode === "connected"))
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
     readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
     readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
-    readonly property real revealProgress: (bar && root.barOrientation === 1 && bar.geometry.isIslandActive && bar.state.islandRevealProgress !== undefined) ? bar.state.islandRevealProgress : (bar ? bar.state.revealProgress : 1)
+    readonly property real revealProgress: (bar && root.barOrientation === 1 && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : (bar ? bar.state.revealProgress : 1)
 
     anchors.fill: parent
     visible: root.active

@@ -42,10 +42,10 @@ Item {
     readonly property bool isHugging: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "hugging"
     readonly property bool isConnectedIsolated: MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated"
     readonly property bool isIsolated: isFloatIsolated || isConnectedIsolated || isTransparent
-    readonly property bool isIslandSupported: isVertical || isIsolated
-    readonly property bool isIslandActive: isIslandSupported && MatusConfig.bar.island.enabled
-    readonly property bool isIslandNotch: isIslandActive && (isConnectedIsolated || (isVertical && MatusConfig.bar.mode === "connected") || MatusConfig.bar.islandStyle === "notch")
-    readonly property bool isIslandPill: isIslandActive && !isIslandNotch
+    readonly property bool isDynamicIslandSupported: isVertical || isIsolated
+    readonly property bool isDynamicIslandActive: isDynamicIslandSupported && MatusConfig.bar.island.enabled
+    readonly property bool isDynamicIslandNotch: isDynamicIslandActive && (isConnectedIsolated || (isVertical && MatusConfig.bar.mode === "connected") || MatusConfig.bar.islandStyle === "notch")
+    readonly property bool isDynamicIslandPill: isDynamicIslandActive && !isDynamicIslandNotch
 
     // --- Sizes ---
     readonly property real thickness: Theming.barHeight + Theming.barPadding
@@ -54,16 +54,16 @@ Item {
     readonly property real length: isHugging ? ((isVertical ? windowHeight : windowWidth) - 2 * frameInset) : (((isVertical ? windowHeight : windowWidth) - 2 * frameInset) * MatusConfig.bar.width / 100)
 
     // --- Pads (across axis only) ---
-    readonly property real padStart: (edge === BarGeometry.Edge.Start && (isFloat || isTransparent || isIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
-    readonly property real padEnd: (edge === BarGeometry.Edge.End && (isFloat || isTransparent || isIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
+    readonly property real padStart: (edge === BarGeometry.Edge.Start && (isFloat || isTransparent || isDynamicIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
+    readonly property real padEnd: (edge === BarGeometry.Edge.End && (isFloat || isTransparent || isDynamicIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
 
     // --- Across positions of the bar's content edges (screen coordinates) ---
     readonly property real startPos: edge === BarGeometry.Edge.Start ? ((mergedWithFrame ? 0 : frameInset) + padStart) : ((isVertical ? windowWidth : windowHeight) - ((mergedWithFrame ? 0 : frameInset) + padEnd + thickness))
     readonly property real endPos: edge === BarGeometry.Edge.Start ? (startPos + thickness) : ((isVertical ? windowWidth : windowHeight) - ((mergedWithFrame ? 0 : frameInset) + padEnd))
 
     // --- Island side geometry (isolated layout) ---
-    readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
-    readonly property real islandPad: isIslandPill ? MatusConfig.bar.island.edgeMargin : 0
+    readonly property real sectionIslandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
+    readonly property real dynamicIslandPad: isDynamicIslandPill ? MatusConfig.bar.island.edgeMargin : 0
 
     // --- Screen-edge spans ---
     readonly property real topY: (orientation === 0 && edge === 1) ? (windowHeight - ((mergedWithFrame ? 0 : frameInset) + thickness + padEnd)) : ((mergedWithFrame ? 0 : frameInset) + padStart)
@@ -76,17 +76,17 @@ Item {
     // Island far edge: distance from the active screen edge to the island's
     // far edge. Single source for clearance, reservation, and hide distance —
     // top/bottom Ys derive from it so the two orientations can't drift.
-    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + (orientation === 1 ? (isIslandNotch ? 0 : padStart) : islandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
-    readonly property real islandBottomY: islandFarEdge
-    readonly property real islandTopY: windowHeight - islandFarEdge
+    readonly property real dynamicIslandFarEdge: (mergedWithFrame ? 0 : frameInset) + (orientation === 1 ? (isDynamicIslandNotch ? 0 : padStart) : dynamicIslandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
+    readonly property real dynamicIslandBottomY: dynamicIslandFarEdge
+    readonly property real dynamicIslandTopY: windowHeight - dynamicIslandFarEdge
     // Clearance edges for overlays: whichever of bar and island reaches
     // furthest from the screen edge, so a lowered island is never overlapped.
-    readonly property real clearanceBottomY: isIslandPill ? Math.max(bottomY, islandBottomY) : bottomY
-    readonly property real clearanceTopY: isIslandPill ? Math.min(topY, islandTopY) : topY
+    readonly property real clearanceBottomY: isDynamicIslandPill ? Math.max(bottomY, dynamicIslandBottomY) : bottomY
+    readonly property real clearanceTopY: isDynamicIslandPill ? Math.min(topY, dynamicIslandTopY) : topY
     // Clearance as a distance from the active edge (bottom overlays need distance, not Y).
     readonly property real clearanceDistance: (orientation === 0 && edge === 1) ? (windowHeight - clearanceTopY) : clearanceBottomY
     readonly property real clearanceDistanceX: orientation === 1 ? (edge === 0 ? rightX : (windowWidth - leftX)) : 0
-    readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (orientation === 1 ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === 1 ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((orientation === 0 && edge === 1) ? padEnd : padStart)), isIslandPill ? Math.round(islandFarEdge) : 0))
+    readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (orientation === 1 ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === 1 ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((orientation === 0 && edge === 1) ? padEnd : padStart)), isDynamicIslandPill ? Math.round(dynamicIslandFarEdge) : 0))
 
     // The bar's own rect in along/across space. Bar length runs along the bar;
     // thickness runs across it. Along position is centered unless hugging.
@@ -102,7 +102,7 @@ Item {
     function anchorFor(section, size, overshootBuffer) {
         const windowAlong = isVertical ? windowHeight : windowWidth
         if (isIsolated) {
-            const sideMargin = frameInset + islandSideMargin
+            const sideMargin = frameInset + sectionIslandSideMargin
             if (section === "right")
                 return Math.max(Theming.barPadding, (windowAlong - sideMargin) - size - overshootBuffer)
             if (section === "middle")

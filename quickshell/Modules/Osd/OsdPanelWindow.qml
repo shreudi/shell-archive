@@ -17,7 +17,7 @@ PanelWindow {
     // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: barRef && barRef.geometry ? barRef.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property int barEdge: barRef && barRef.geometry ? barRef.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
-    readonly property bool verticalOnlyFrame: root.barOrientation === 1 && !(barRef && barRef.geometry && barRef.geometry.isIslandActive && !barRef.state.islandEffectiveAutoHide)
+    readonly property bool verticalOnlyFrame: root.barOrientation === 1 && !(barRef && barRef.geometry && barRef.geometry.isDynamicIslandActive && !barRef.state.dynamicIslandEffectiveAutoHide)
     readonly property real frameClearance: barRef ? barRef.geometry.frameInset : (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
     readonly property real effectiveClearanceBottomY: root.verticalOnlyFrame ? root.frameClearance : (root.barRef ? root.barRef.geometry.clearanceBottomY : (Theming.barHeight + Theming.barPadding))
 

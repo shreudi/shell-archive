@@ -24,7 +24,7 @@ Item {
     required property var bar
 
     // --- Local State ---
-    readonly property bool isIslandNotifs: root.bar && root.bar.geometry.isIslandActive && MatusConfig.bar.island.notificationsPopup
+    readonly property bool isDynamicIslandNotifs: root.bar && root.bar.geometry.isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup
 
     // Lifecycle registry
     Component.onCompleted: {
@@ -60,7 +60,7 @@ Item {
     // Suppressed in island mode when the island renders its own notification popups
     Notifications {
         bar: root.bar
-        suppressed: root.isIslandNotifs
+        suppressed: root.isDynamicIslandNotifs
     }
 
     Loader {
@@ -206,7 +206,7 @@ Item {
 
         function onTogglePowerMenu() {
             // island renders a different one not this modal
-            if (root.bar && root.bar.geometry.isIslandActive && MatusConfig.bar.island.power)
+            if (root.bar && root.bar.geometry.isDynamicIslandActive && MatusConfig.bar.island.power)
                 return
             MatusOverlays.requestOverlay("powerMenu")
         }
@@ -223,7 +223,7 @@ Item {
         }
 
         function onToggleDashboard(view, anchorWidget) {
-            if (root.bar && root.bar.geometry.isIslandActive)
+            if (root.bar && root.bar.geometry.isDynamicIslandActive)
                 return
             MatusOverlays.requestOverlay("dashboard", "toggleWithView", [view || "home", anchorWidget || null])
         }

@@ -103,15 +103,15 @@ Popouts declare their sizing and placement strategy via `sizeMode: BarPopout.Siz
 
 ## 4. Pending-Bar-Reveal Parking (Auto-Hide Coordination)
 
-When the status bar is retracted under auto-hide (`bar.effectiveAutoHide && bar.revealProgress < 1`) and a user triggers a popout (e.g. via keyboard shortcut):
+When the status bar is retracted under auto-hide (`bar.state.effectiveAutoHide && bar.state.revealProgress < 1`) and a user triggers a popout (e.g. via keyboard shortcut):
 
 1. `BarPopout.open()` detects that the bar is retracted.
 2. It sets `isPendingBarReveal = true` and registers `MatusOverlays.activePopups++`.
 3. Incrementing `activePopups` instructs `BarContent` to immediately force-reveal the status bar.
-4. `BarPopout` watches `bar.revealProgress`. When the bar fully completes its slide-in (`revealProgress === 1`), `BarPopout.performOpen()` executes automatically.
+4. `BarPopout` watches `bar.state.revealProgress`. When the bar fully completes its slide-in (`revealProgress === 1`), `BarPopout.performOpen()` executes automatically.
 5. This prevents popouts from floating in empty space before the bar arrives.
 
-Exception: an `EdgeAnchoredTop` surface (vertical Dashboard) anchors top-center by itself, so `open()` skips the park and `performOpen()`s immediately even with the side bar hidden; `BarContent.reveal` likewise ignores its `activePopups` contribution in vertical mode (the vertical island follows the same rule). `MatusOverlays.pendingBarReveals` tracks parked side popouts, so a side popout triggered under an open island/dashboard still force-reveals the bar before opening.
+Exception: an `EdgeAnchoredTop` surface (vertical Dashboard) anchors top-center by itself, so `open()` skips the park and `performOpen()`s immediately even with the side bar hidden; `BarState.barReveal` likewise ignores its `activePopups` contribution in vertical mode (the vertical island follows the same rule). `MatusOverlays.pendingBarReveals` tracks parked side popouts, so a side popout triggered under an open island/dashboard still force-reveals the bar before opening.
 
 ---
 

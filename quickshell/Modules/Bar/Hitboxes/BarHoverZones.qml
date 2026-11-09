@@ -19,14 +19,14 @@ Item {
 
     property alias topHitbox: topHoverArea
     property alias bottomHitbox: bottomHoverArea
-    property alias islandBridgeHitbox: islandHoverBridge
-    property alias islandEdgeHitbox: islandEdgeHoverArea
+    property alias dynamicIslandBridgeHitbox: dynamicIslandHoverBridge
+    property alias dynamicIslandEdgeHitbox: dynamicIslandEdgeHoverArea
     property alias dashboardTopHitbox: dashboardTopHoverArea
 
     readonly property bool topHovered: topHoverZone.hovered
     readonly property bool bottomHovered: bottomHoverZone.hovered
-    readonly property bool islandBridgeHovered: islandHoverZone.hovered
-    readonly property bool islandTopHovered: islandTopHoverZone.hovered
+    readonly property bool dynamicIslandBridgeHovered: dynamicIslandBridgeHoverZone.hovered
+    readonly property bool dynamicIslandTopHovered: dynamicIslandTopHoverZone.hovered
     readonly property bool dashboardHovered: dashboardTopHoverZone.hovered
     readonly property real topEdgeHoverWidth: Math.round(879 * Theming.paddingMultiplier)
 
@@ -42,7 +42,7 @@ Item {
         // start below it (adjacent, never overlapping) so top-edge hover never
         // reveals the side bar. The across gap bridges pad only when revealed,
         // so a hidden bar's thin edge strip is not an accidental trigger.
-        readonly property real topStripHeight: root.geometry.isIslandActive ? islandEdgeHoverArea.height : dashboardTopHoverArea.height
+        readonly property real topStripHeight: root.geometry.isDynamicIslandActive ? dynamicIslandEdgeHoverArea.height : dashboardTopHoverArea.height
         readonly property real edgeGap: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + (root.state.barReveal ? (root.geometry.edge === 0 ? root.geometry.padStart : root.geometry.padEnd) : 0) + Math.floor(Theming.barPadding / 2)
         readonly property real alongPos: root.geometry.orientation === 1 ? topStripHeight : 0
         readonly property real alongSize: root.geometry.orientation === 1 ? (root.geometry.windowHeight - alongPos) : root.geometry.windowWidth
@@ -99,12 +99,12 @@ Item {
     // so auto-hide reveal survives the cursor travelling the gap.
     // Horizontal only; projected with across from the island and content edges.
     Item {
-        id: islandHoverBridge
+        id: dynamicIslandHoverBridge
 
-        readonly property real islandTopAbs: root.geometry.edge === 0 ? (root.geometry.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (root.geometry.windowHeight - (root.geometry.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
-        readonly property real islandBottomAbs: root.geometry.edge === 0 ? (islandTopAbs + Theming.islandHeight) : (root.geometry.windowHeight - (root.geometry.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
-        readonly property real bridgeAcrossPos: root.geometry.edge === 0 ? (root.contentArea.y + root.contentArea.height + Theming.barHeight) : islandBottomAbs
-        readonly property real bridgeAcrossSize: root.geometry.edge === 0 ? Math.max(0, islandTopAbs - bridgeAcrossPos) : Math.max(0, (root.contentArea.y - Theming.barHeight) - islandBottomAbs)
+        readonly property real dynamicIslandTopAbs: root.geometry.edge === 0 ? (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (root.geometry.windowHeight - (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
+        readonly property real dynamicIslandBottomAbs: root.geometry.edge === 0 ? (dynamicIslandTopAbs + Theming.islandHeight) : (root.geometry.windowHeight - (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
+        readonly property real bridgeAcrossPos: root.geometry.edge === 0 ? (root.contentArea.y + root.contentArea.height + Theming.barHeight) : dynamicIslandBottomAbs
+        readonly property real bridgeAcrossSize: root.geometry.edge === 0 ? Math.max(0, dynamicIslandTopAbs - bridgeAcrossPos) : Math.max(0, (root.contentArea.y - Theming.barHeight) - dynamicIslandBottomAbs)
         readonly property var bridgeRect: root.geometry.project({
             alongPos: 0,
             acrossPos: bridgeAcrossPos,
@@ -112,7 +112,7 @@ Item {
             acrossSize: bridgeAcrossSize
         })
 
-        visible: root.state.hoverZoneActive && root.state.barReveal && root.geometry.isIslandPill && root.geometry.orientation === 0
+        visible: root.state.hoverZoneActive && root.state.barReveal && root.geometry.isDynamicIslandPill && root.geometry.orientation === 0
         z: 9999
         x: bridgeRect.x
         y: bridgeRect.y
@@ -120,7 +120,7 @@ Item {
         height: bridgeRect.height
 
         HoverHandler {
-            id: islandHoverZone
+            id: dynamicIslandBridgeHoverZone
         }
     }
 
@@ -131,9 +131,9 @@ Item {
     // area as the dashboard, not from any top hover. Vertical-only: its
     // along axis is down from the top bezel and across is centered.
     Item {
-        id: islandEdgeHoverArea
+        id: dynamicIslandEdgeHoverArea
 
-        readonly property real stripAlongSize: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + root.geometry.padStart + (root.state.islandReveal ? (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight) + Math.round(6 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier))
+        readonly property real stripAlongSize: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + root.geometry.padStart + (root.state.dynamicIslandReveal ? (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight) + Math.round(6 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier))
         readonly property real stripAcrossSize: Math.min(root.geometry.windowWidth, root.topEdgeHoverWidth)
         readonly property var stripRect: root.geometry.project({
             alongPos: 0,
@@ -142,7 +142,7 @@ Item {
             acrossSize: stripAcrossSize
         })
 
-        visible: root.state.islandHoverZoneActive && root.geometry.orientation === 1 && root.geometry.isIslandActive
+        visible: root.state.dynamicIslandHoverZoneActive && root.geometry.orientation === 1 && root.geometry.isDynamicIslandActive
         z: 9999
         x: stripRect.x
         y: stripRect.y
@@ -150,7 +150,7 @@ Item {
         height: stripRect.height
 
         HoverHandler {
-            id: islandTopHoverZone
+            id: dynamicIslandTopHoverZone
         }
     }
 
@@ -170,7 +170,7 @@ Item {
             acrossSize: stripAcrossSize
         })
 
-        visible: root.geometry.orientation === 1 && !root.geometry.isIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
+        visible: root.geometry.orientation === 1 && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
         z: 9999
         x: stripRect.x
         y: stripRect.y

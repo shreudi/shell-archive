@@ -50,7 +50,7 @@ Item {
                     var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 0 && MatusOverlays.barContent.geometry.edge === 1
                     var bz = (screenScope.isPrimary && isBarTop && MatusOverlays.barContent) ? MatusOverlays.barContent.geometry.reservationZone : -1
                     var dz = (screenScope.isPrimary && isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
-                    var iz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 1 && MatusOverlays.barContent.geometry.isIslandActive && !MatusOverlays.barContent.state.islandEffectiveAutoHide) ? Math.round(MatusOverlays.barContent.geometry.islandFarEdge) : -1
+                    var iz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 1 && MatusOverlays.barContent.geometry.isDynamicIslandActive && !MatusOverlays.barContent.state.dynamicIslandEffectiveAutoHide) ? Math.round(MatusOverlays.barContent.geometry.dynamicIslandFarEdge) : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, Math.max(dz, iz)))
                 }
 

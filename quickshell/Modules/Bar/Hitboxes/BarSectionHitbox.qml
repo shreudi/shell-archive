@@ -5,7 +5,7 @@ import qs.Core
 
 // One isolated bar-section hitbox: a barHeight-thick rect nudged half a
 // padding across so the mask covers the capsule edge. Reveal slides across,
-// flip slides along. Consumed by ShellMask via BarIslandHitboxes.
+// flip slides along. Consumed by ShellMask via BarSectionHitboxes.
 Item {
     id: root
 

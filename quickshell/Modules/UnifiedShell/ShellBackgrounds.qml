@@ -7,6 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Drawers
+import qs.Modules.Bar.Background
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Popout
 import qs.Modules.Drawers.Dock
@@ -84,7 +85,7 @@ Item {
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property bool barHovered: bar && bar.state.barReveal
     readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
-    readonly property real islandRevealProgress: (bar && root.barOrientation === 1 && bar.geometry.isIslandActive && bar.state.islandRevealProgress !== undefined) ? bar.state.islandRevealProgress : barRevealProgress
+    readonly property real dynamicIslandRevealProgress: (bar && root.barOrientation === 1 && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : barRevealProgress
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -106,18 +107,18 @@ Item {
     readonly property bool isStartEdge: bar && bar.geometry ? bar.geometry.edge === 0 : true
     readonly property real windowAlong: bar && bar.geometry ? (root.barOrientation === 1 ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real windowAcross: bar && bar.geometry ? (root.barOrientation === 1 ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
-    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.islandSideMargin) : 0
+    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
     readonly property bool waterdropActive: hasBar && isWaterdrop && frameRingVisible
     readonly property bool leftCutActive: hasBar && isConnectedIsolated && frameRingVisible
-    readonly property bool middleCutActive: hasBar && isConnectedIsolated && !bar.geometry.isIslandActive && frameRingVisible
+    readonly property bool middleCutActive: hasBar && isConnectedIsolated && !bar.geometry.isDynamicIslandActive && frameRingVisible
     readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
     readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
     readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real leftCutAlongSize: leftCutActive && bar ? (root.barOrientation === 1 ? bar.leftIslandHeight : bar.leftIslandWidth) : 0
+    readonly property real leftCutAlongSize: leftCutActive && bar ? (root.barOrientation === 1 ? bar.leftSectionIslandHeight : bar.leftSectionIslandWidth) : 0
     readonly property real leftCutAcrossSize: leftCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real middleCutAlongSize: middleCutActive && bar ? (root.barOrientation === 1 ? bar.middleIslandHeight : bar.middleIslandWidth) : 0
+    readonly property real middleCutAlongSize: middleCutActive && bar ? (root.barOrientation === 1 ? bar.middleSectionIslandHeight : bar.middleSectionIslandWidth) : 0
     readonly property real middleCutAcrossSize: middleCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real rightCutAlongSize: rightCutActive && bar ? (root.barOrientation === 1 ? bar.rightIslandHeight : bar.rightIslandWidth) : 0
+    readonly property real rightCutAlongSize: rightCutActive && bar ? (root.barOrientation === 1 ? bar.rightSectionIslandHeight : bar.rightSectionIslandWidth) : 0
     readonly property real rightCutAcrossSize: rightCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
     readonly property var waterdropNotchRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: (root.windowAlong - root.waterdropCutAlongSize) / 2,
@@ -249,13 +250,13 @@ Item {
 
             // Dynamic Island connected notch frame cutout (when island IS active)
             Rectangle {
-                readonly property bool active: root.hasBar && root.bar.geometry.isIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.barOrientation === 1)
+                readonly property bool active: root.hasBar && root.bar.geometry.isDynamicIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.barOrientation === 1)
                 readonly property real islandW: (active && root.bar.dynamicIsland) ? (root.bar.dynamicIsland.width > 0 ? root.bar.dynamicIsland.width : root.bar.dynamicIsland.currentWidth) : 0
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: (root.barOrientation === 0 && root.barEdge === 1) ? parent.height - height : 0
                 width: active ? islandW : 0
-                height: active ? (((root.barOrientation === 0 && root.barEdge === 1) ? root.bottomThickness : root.topThickness) + 2) * root.islandRevealProgress : 0
+                height: active ? (((root.barOrientation === 0 && root.barEdge === 1) ? root.bottomThickness : root.topThickness) + 2) * root.dynamicIslandRevealProgress : 0
                 color: "white"
 
                 transform: Translate {
