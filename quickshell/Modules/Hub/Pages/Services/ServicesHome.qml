@@ -63,4 +63,6 @@ HubPageBase {
     OsdSettings {}
 
     WeatherSettings {}
+
+    ClockFormatSettings {}
 }

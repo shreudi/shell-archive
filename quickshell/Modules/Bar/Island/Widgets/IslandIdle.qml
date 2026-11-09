@@ -115,7 +115,7 @@ RowLayout {
 
         BarWidgets.Clock {
             clockStyle: MatusConfig.bar.island.clock.style
-            clockFormat: MatusConfig.bar.island.clock.format
+            clockFormat: MatusConfig.services.clock.format
             showDate: MatusConfig.bar.island.clock.showDate
             pillSide: MatusConfig.bar.island.clock.pillSide
             interactive: false

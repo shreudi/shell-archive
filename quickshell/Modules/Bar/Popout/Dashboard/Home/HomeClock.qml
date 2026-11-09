@@ -37,7 +37,7 @@ Item {
     readonly property int clockMinute: systemClock.date.getMinutes()
     readonly property int clockSecond: systemClock.date.getSeconds()
 
-    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.bar.widgets.clock.format)
+    readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.services.clock.format)
     // Meridian split out of the formatted time, bar-clock style
     readonly property string meridian: {
         for (const part of timeString.split(/[: ]/))

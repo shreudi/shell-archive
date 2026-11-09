@@ -42,17 +42,6 @@ HubPageBase {
         }
     ]
 
-    readonly property var hourFormatModel: [
-        {
-            "text": "24-hour",
-            "value": false
-        },
-        {
-            "text": "12-hour",
-            "value": true
-        }
-    ]
-
     readonly property var stackedWeightModel: [
         {
             "text": "Light",
@@ -131,28 +120,6 @@ HubPageBase {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.clock.stacked.style = root.presetModel[index].value
                     MatusLogger.log("Set", "Stacked clock preset: " + root.presetModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
-        interactive: false
-        iconName: "schedule"
-        title: "Hour format"
-        subtitle: "24-hour time or 12-hour with meridian tag"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.hourFormatModel
-                currentIndex: root.keyIndex(root.hourFormatModel, MatusConfig.backgroundWidgets.clock.stacked.hour12)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.hour12 = root.hourFormatModel[index].value
-                    MatusLogger.log("Set", "Stacked clock hour format: " + (root.hourFormatModel[index].value ? "12-hour" : "24-hour"))
                 }
             }
         ]

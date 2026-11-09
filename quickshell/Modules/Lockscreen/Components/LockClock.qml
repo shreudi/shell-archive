@@ -14,9 +14,7 @@ RowLayout {
 
     // --- Local State ---
     readonly property date now: clock.date
-    readonly property string hours: now.getHours().toString().padStart(2, "0")
-    readonly property string minutes: now.getMinutes().toString().padStart(2, "0")
-    readonly property string timeString: hours + ":" + minutes
+    readonly property string timeString: Qt.formatTime(now, MatusConfig.services.clock.format)
     readonly property string dateString: Qt.formatDate(now, "ddd, MMM d")
     readonly property bool hasWeather: MatusWeatherService.temperature !== ""
 

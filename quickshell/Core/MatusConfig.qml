@@ -193,7 +193,6 @@ Item {
 
                 property JsonObject widgets: JsonObject {
                     property JsonObject clock: JsonObject {
-                        property string format: "hh:mm"
                         property bool showDate: true
                         property string style: "material"
                         property string pillSide: "left"
@@ -295,7 +294,6 @@ Item {
                     property int roundCornerSize: 22
 
                     property JsonObject clock: JsonObject {
-                        property string format: "hh:mm"
                         property bool showDate: true
                         property string style: "simple"
                         property string pillSide: "left"
@@ -583,7 +581,6 @@ Item {
                         property real x: -1
                         property real y: -1
                         property string orientation: "vertical"
-                        property bool hour12: false
                         property string softColor: "primary"
                         property string boldColor: "inverseSurface"
                         property string font: "gsans"
@@ -594,7 +591,6 @@ Item {
                         property string style: "material"
                         property real x: -1
                         property real y: -1
-                        property bool hour12: false
                         property bool showDate: true
                         property string timeColor: "primary"
                         property string labelColor: "surface"
@@ -752,6 +748,10 @@ Item {
             }
 
             property JsonObject services: JsonObject {
+                property JsonObject clock: JsonObject {
+                    property string format: "hh:mm"
+                }
+
                 property JsonObject idle: JsonObject {
                     property bool lockEnabled: true
                     property int lockTimeout: 180

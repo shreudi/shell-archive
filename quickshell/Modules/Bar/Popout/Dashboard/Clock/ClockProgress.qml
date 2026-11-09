@@ -30,7 +30,7 @@ ColumnLayout {
     readonly property var now: systemClock.date
     readonly property real dayFraction: (now.getHours() * 60 + now.getMinutes()) / 1440
     readonly property string hourStr: {
-        const is12 = /h/i.test(MatusConfig.bar.widgets.clock.format) && !/H/.test(MatusConfig.bar.widgets.clock.format)
+        const is12 = /h/i.test(MatusConfig.services.clock.format) && !/H/.test(MatusConfig.services.clock.format)
         const h = is12 ? (now.getHours() % 12 || 12) : now.getHours()
         return String(h).padStart(2, "0")
     }

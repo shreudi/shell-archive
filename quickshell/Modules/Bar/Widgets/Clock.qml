@@ -13,7 +13,7 @@ MouseArea {
     id: root
 
     // --- Public API ---
-    property string clockFormat: MatusConfig.bar.widgets.clock.format
+    property string clockFormat: MatusConfig.services.clock.format
     property string clockStyle: MatusConfig.bar.widgets.clock.style
     property bool showDate: MatusConfig.bar.widgets.clock.showDate
     property string pillSide: MatusConfig.bar.widgets.clock.pillSide
