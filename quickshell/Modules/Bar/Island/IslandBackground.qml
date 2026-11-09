@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Bar
 
 // Dynamic Island background renderer (pill and notch modes):
 // Directly hosted inside DynamicIsland at z: 0 to layer above bar content
@@ -20,9 +21,9 @@ Item {
 
     // --- Island Geometry Mappings ---
     readonly property bool isIsland: bar && bar.geometry.isDynamicIslandActive
-    // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
-    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
-    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
+    // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
+    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
+    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
     readonly property bool isPill: isIsland && bar.geometry.isDynamicIslandPill
     readonly property bool isNotch: isIsland && bar.geometry.isDynamicIslandNotch
     readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
@@ -86,17 +87,17 @@ Item {
             // needs own layer to avoid shadow bleed overlap
             layer.enabled: opacity < 1.0
             layer.smooth: true
-            connectTop: !(root.barOrientation === 0 && root.barEdge === 1)
-            connectBottom: root.barOrientation === 0 && root.barEdge === 1
+            connectTop: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)
+            connectBottom: root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
             connectLeft: true
             connectRight: true
             bodyX: root.roundedCornerRadius
             bodyWidth: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
-            topLeftRadius: (root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
-            topRightRadius: (root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
-            bottomLeftRadius: !(root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
-            bottomRightRadius: !(root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
-            fillets: root.roundedCornerRadius <= 0 ? [] : (!(root.barOrientation === 0 && root.barEdge === 1) ? [
+            topLeftRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
+            topRightRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
+            bottomLeftRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
+            bottomRightRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
+            fillets: root.roundedCornerRadius <= 0 ? [] : (!(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? [
                     {
                         "x": 0,
                         "y": -1,

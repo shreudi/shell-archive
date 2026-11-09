@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
+import qs.Modules.Bar
 
 // Per-screen wallpaper fallback renderer on the bottommost Wayland layer.
 // skwd-walld renders the applied wallpaper beneath this surface
@@ -71,8 +72,8 @@ Variants {
             const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0
             if (!parallaxPanelOverlay || !parallaxPanelIsMiddle)
                 return launcher
-            const barEdge = (MatusOverlays.barContent?.geometry?.orientation === 0 && MatusOverlays.barContent?.geometry?.edge === 1) ? 1 : 0
-            return (barEdge === 1 ? -parallaxOpenNudge : parallaxOpenNudge) + launcher
+            const isBarBottom = (MatusOverlays.barContent?.geometry?.orientation === BarGeometry.Orientation.Horizontal && MatusOverlays.barContent?.geometry?.edge === BarGeometry.Edge.End)
+            return (isBarBottom ? -parallaxOpenNudge : parallaxOpenNudge) + launcher
         }
 
         // Launcher zoom as Scale transform

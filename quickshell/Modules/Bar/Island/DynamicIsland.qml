@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Modules.Bar
 
 // Dynamic Island coordinator for the Status Bar:
 // Rest state presents compact text-based glances (Workspaces / OSDs / Media / Clock).
@@ -177,7 +178,7 @@ Item {
             if (!expanded) {
                 // Vertical: hovering the island body opens straight to the
                 // dashboard; the top edge alone only reveals the rest state.
-                if (root.bar && root.bar.geometry && root.bar.geometry.orientation === 1)
+                if (root.bar && root.bar.geometry && root.bar.geometry.isVertical)
                     open()
                 else
                     openTimer.restart()
@@ -326,7 +327,7 @@ Item {
         maxWidth: Math.max(Math.round(640 * Theming.paddingMultiplier), root.compactWidth)
         maxHeight: Math.max(root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480, root.compactHeight)
         morphCurve: root.morphCurve
-        visible: !root.bar || (!root.bar.geometry.isConnectedIsolated && !(root.bar.geometry && root.bar.geometry.orientation === 1 && MatusConfig.bar.mode === "connected"))
+        visible: !root.bar || (!root.bar.geometry.isConnectedIsolated && !(root.bar.geometry && root.bar.geometry.isVertical && MatusConfig.bar.mode === "connected"))
         z: 0
     }
 
@@ -361,7 +362,7 @@ Item {
             id: restState
 
             bar: root.bar
-            y: (root.bar && root.bar.geometry && root.bar.geometry.orientation === 0 && root.bar.geometry.edge === 1) ? (parent.height - height) : 0
+            y: (root.bar && root.bar.geometry && root.bar.geometry.orientation === BarGeometry.Orientation.Horizontal && root.bar.geometry.edge === BarGeometry.Edge.End) ? (parent.height - height) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.compactWidth
             height: root.compactHeight

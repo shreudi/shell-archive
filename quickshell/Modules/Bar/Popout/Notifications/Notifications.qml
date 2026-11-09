@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Modules.Bar
 
 // Screen-corner anchored notification popup stack container with card deck peek and hover fan-out
 // (corner configurable via MatusConfig.appearance.notifPosition)
@@ -40,8 +41,8 @@ PanelWindow {
     readonly property bool growDown: root.atTop
 
     // True when the bar shares the vertical edge the stack is anchored to
-    readonly property bool barOnSameSide: bar && bar.geometry ? ((bar.geometry.orientation === 1) ? false : ((bar.geometry.orientation === 0 && bar.geometry.edge === 1) !== root.atTop)) : false
-    readonly property bool barOnSideSide: bar && bar.geometry && bar.geometry.orientation === 1 ? ((bar.geometry.edge === 0 && root.atLeft) || (bar.geometry.edge === 1 && !root.atLeft)) : false
+    readonly property bool barOnSameSide: bar && bar.geometry ? ((bar.geometry.isVertical) ? false : ((bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) !== root.atTop)) : false
+    readonly property bool barOnSideSide: bar && bar.geometry && bar.geometry.isVertical ? ((bar.geometry.edge === BarGeometry.Edge.Start && root.atLeft) || (bar.geometry.edge === BarGeometry.Edge.End && !root.atLeft)) : false
 
     // Base clearance from the anchored vertical edge: frame inset only; plus corner-radius rounding
     // (bar clearance is applied dynamically via barClearance so popups move with bar auto-hide)
@@ -49,8 +50,8 @@ PanelWindow {
 
     // Dynamic bar clearance when the bar shares the same vertical edge, smoothly tracking bar revealProgress.
     // Reuses BarGeometry's exact start/end + far-edge clearance so island and bar share one far-edge formula.
-    readonly property real barClearance: (bar && !bar.state.fullscreen && root.barOnSameSide) ? (((bar.geometry.orientation === 0 && bar.geometry.edge === 1) ? (bar.geometry.windowHeight - (bar.geometry.isDynamicIslandPill ? Math.min(bar.geometry.startPos, bar.geometry.windowHeight - bar.geometry.dynamicIslandFarEdge) : bar.geometry.startPos)) : (bar.geometry.isDynamicIslandPill ? Math.max(bar.geometry.endPos, bar.geometry.dynamicIslandFarEdge) : bar.geometry.endPos)) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
-    readonly property real barSideClearance: (bar && !bar.state.fullscreen && root.barOnSideSide) ? (((bar.geometry.orientation === 1) ? (bar.geometry.edge === 0 ? bar.geometry.endPos : (bar.geometry.windowWidth - bar.geometry.startPos)) : 0) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
+    readonly property real barClearance: (bar && !bar.state.fullscreen && root.barOnSameSide) ? (((bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) ? (bar.geometry.windowHeight - (bar.geometry.isDynamicIslandPill ? Math.min(bar.geometry.startPos, bar.geometry.windowHeight - bar.geometry.dynamicIslandFarEdge) : bar.geometry.startPos)) : (bar.geometry.isDynamicIslandPill ? Math.max(bar.geometry.endPos, bar.geometry.dynamicIslandFarEdge) : bar.geometry.endPos)) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
+    readonly property real barSideClearance: (bar && !bar.state.fullscreen && root.barOnSideSide) ? (((bar.geometry.isVertical) ? (bar.geometry.edge === BarGeometry.Edge.Start ? bar.geometry.endPos : (bar.geometry.windowWidth - bar.geometry.startPos)) : 0) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
 
     // Clearance from the anchored horizontal edge; side bars add their far-edge distance.
     // Frame is already inside the side clearance, so do not add it again when

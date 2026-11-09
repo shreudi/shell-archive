@@ -27,7 +27,7 @@ Item {
     // --- Orientation ---
     readonly property int orientation: (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal
     readonly property int edge: (MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start
-    // Deprecated: use orientation/edge. Kept for internal reuse until Phase 7 deletes it.
+    // Boolean projection of orientation; canonical vertical test (edge tests use Edge.Start/End).
     readonly property bool isVertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Mode ---
@@ -69,8 +69,8 @@ Item {
     // Vertical islands anchor top-center (padAlong + compactHeight, mirroring
     // DynamicIsland.compactHeight), so that branch must not reuse the
     // horizontal bar-row-centering expression, which only matched at defaults.
-    readonly property real dynamicIslandFarEdge: orientation === 1 ? ((isDynamicIslandNotch ? 0 : padAlong) + (isDynamicIslandNotch ? (Theming.islandHeight + Math.round(4 * Theming.paddingMultiplier)) : Theming.islandHeight)) : ((mergedWithFrame ? 0 : frameInset) + dynamicIslandPad + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
-    readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (orientation === 1 ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === 1 ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((orientation === 0 && edge === 1) ? padEnd : padStart)), isDynamicIslandPill ? Math.round(dynamicIslandFarEdge) : 0))
+    readonly property real dynamicIslandFarEdge: isVertical ? ((isDynamicIslandNotch ? 0 : padAlong) + (isDynamicIslandNotch ? (Theming.islandHeight + Math.round(4 * Theming.paddingMultiplier)) : Theming.islandHeight)) : ((mergedWithFrame ? 0 : frameInset) + dynamicIslandPad + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
+    readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (isVertical ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === BarGeometry.Edge.End ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((!isVertical && edge === BarGeometry.Edge.End) ? padEnd : padStart)), isDynamicIslandPill ? Math.round(dynamicIslandFarEdge) : 0))
 
     // The bar's own rect in along/across space. Bar length runs along the bar;
     // thickness runs across it. Along position is centered unless hugging.

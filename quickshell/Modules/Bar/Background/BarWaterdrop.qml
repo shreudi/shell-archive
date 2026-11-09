@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Bar
 
 // Waterdrop background: centered pill merging into the frame ring.
 // Faded once by the shellBackground layer — fading here double-blends the
@@ -18,8 +19,8 @@ Item {
     // The clip is flush to the bezel and melts out across the bar; the card
     // is pinned inside it. Mirrors BarGeometry.Orientation.Vertical.
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
-    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.orientation === 1 : false
-    readonly property bool isStartEdge: bar && bar.geometry ? bar.geometry.edge === 0 : true
+    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
+    readonly property bool isStartEdge: bar && bar.geometry ? (bar.geometry.edge === BarGeometry.Edge.Start) : !(MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right")
     readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real windowAcross: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
     readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1

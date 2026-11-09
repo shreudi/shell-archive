@@ -9,8 +9,8 @@ Agent Navigation Card:
 
 # Vertical-Bar Widget Orientation + Silhouette Polish — Deferred Follow-Up Plan
 
-> **Status: Plan (not started).** Spun from `vertical-bar-refactor.md` Phase 7a close-out (2026-11-09, base `refactor/improveCode` HEAD `6a15eb27`). **Branch rule: cut the new branch from the Phase 7a merge commit, never from pre-7a HEAD** — otherwise the alias deletions below collide with the widget switch.
-> This plan owns two coupled pieces that were deliberately deferred so Phase 7a could merge without breaking widgets: **(A) the Phase 6 remainder** — switch chrome + widgets from `vertical` bool to `orientation` and delete the `MatusBarSection.vertical` bridge; **(B) the silhouette dual cleanup** — delete the span/edge/size aliases (`BarContent`) that silhouettes + `BarPopout`/`ShellBackgrounds` still consume. Widget visual polish rides only in (B) if it needs the silhouette space; otherwise it gets its own plan. Behavior identical except explicitly-marked polish.
+> **Status: Plan — migration + vertical-polish combined.** Spun from `vertical-bar-refactor.md` Phase 7a close-out (2026-11-09, base `refactor/improveCode` HEAD `6a15eb27`), then updated after the enum-dialect purge (`ee7e9774` + 12-file purge: `BarGeometry.Orientation/Edge` + `geometry.isVertical` dialect, §1) and later amendments (`ace6480f` base). **Branch rule: cut the new branch from current `refactor/improveCode` HEAD (post-7a + purge), never from pre-7a HEAD.** **Scope amendment (user requirement): vertical bar polish rides Phase A2, per widget, migration + polish in the same commit. Track B remains a separate PR.**
+> This plan owns two coupled pieces that were deliberately deferred so Phase 7a could merge without breaking widgets: **(A) the Phase 6 remainder** — switch chrome + widgets from `vertical` bool to `orientation` and delete the `MatusBarSection.vertical` bridge; **(B) the silhouette dual cleanup** — delete the span/edge/size aliases (`BarContent`) that silhouettes + `BarPopout`/`ShellBackgrounds` still consume. Widget visual polish rides Phase A2, per widget, in the same commit as the enum migration; Track B remains a separate PR.
 > **Do not start (A) before re-reading the code.** `MatusBarSection.orientation` is authoritative and already plumbed to `Group`/`Pill` (`MatusBarSection.qml` passes `orientation: section.orientation` to both collections) — their internals just haven't switched yet. The seam the old plan left is exactly where this plan starts.
 
 ## 0. Pre-flight (every phase)
@@ -21,21 +21,22 @@ Same discipline as the parent plan §0: verify branch/clean tree, re-measure (`g
 
 - No `bar.isVertical` / `bar.isBottom` / `bar.isLeftBar` / `bar.isRightBar` / `bar.getSectionAnchor*` reads anywhere (verified 2026-11-09; only history comments name the deleted symbols). `isLeftBar`/`isRightBar` survive only in `BarGeometry.qml` (the single source) + `SnipThumbnail.qml` (`MatusConfig`-local — deliberately not imported across modules; leave alone or revisit as a standalone Hub/Snip cleanup, not here).
 - `BarState` has no derived bools; reveal rides `orientation`/`edge` ints.
-- `MatusBarSection.vertical` = `orientation === 1` computed alias; widgets + `Group`/`Pill`/`IconWidget`/`CavaBars` still branch on `vertical`. `Section` already pushes `orientation` into `Group`/`Pill` — both properties arrive, only `vertical` is read.
+- `MatusBarSection.vertical` = `orientation === BarGeometry.Orientation.Vertical` computed alias (enum-dialect purge landed first); widgets + `Group`/`Pill`/`IconWidget`/`CavaBars` still branch on `vertical`. `Section` already pushes `orientation` into `Group`/`Pill` — both properties arrive, only `vertical` is read.
+- All `barOrientation`/`barEdge` mirror fallbacks now return `Orientation.Vertical/Horizontal` + `Edge.End/Start` (enum-dialect purge); `geometry.orientation === 1` sites read `geometry.isVertical`. `BarPopoutBackground`'s own seam ints are not BarGeometry — excluded from every dialect sweep.
 - Dual span/edge/size aliases (`barWidth`/`barLength`, `barTopY`/`barBottomY`, `barLeftX`/`barRightX`, `contentWidth`/`contentHeight`, `leftPad`/`rightPad`/`topPad`/`bottomPad`, `clearanceDistance*`, `revealTranslate*`, island section sizes) still exist because silhouettes + `BarPopout` + `ShellBackgrounds` consume them. `BarGeometry` has no island-section sizes (they're content-driven) — (B) must decide per alias whether it becomes an along/across `BarGeometry` prop or dies at each call site; do not rename-for-rename's-sake.
 
 ## 2. Phase A — Chrome internals to `orientation` (no widget changes yet)
 
-- `MatusBarGroup.qml`, `MatusBarPillWidget.qml`, `MatusBarIconWidget.qml`, `MatusCavaBars.qml`: replace every internal `root.vertical` read with `root.orientation === 1` (they all already declare `property int orientation` and receive it from `Section`). Keep the `vertical` bool declaration as a deprecated alias of `orientation` until every widget in Phase A2 lands — `Section` still pushes `vertical: section.vertical` to them, so deleting the declaration first breaks the push.
+- `MatusBarGroup.qml`, `MatusBarPillWidget.qml`, `MatusBarIconWidget.qml`, `MatusCavaBars.qml`: replace every internal `root.vertical` read with `root.orientation === BarGeometry.Orientation.Vertical` (they all already declare `property int orientation` and receive it from `Section`). Keep the `vertical` bool declaration as a deprecated alias of `orientation` until every widget in Phase A2 lands — `Section` still pushes `vertical: section.vertical` to them, so deleting the declaration first breaks the push.
 - Verify seam radii pass-through sums still hold in vertical (end4 model, unchanged in intent).
 - Gate: `make qml-lint` + left/right pill/hover seam check.
 
 ## 3. Phase A2 — Widgets one by one (the long pole)
 
-Per-widget order from the parent plan §10 — squares first, then `Clock`/`SystemTray`/`SystemMonitor` redesigns: replace `vertical` reads with `orientation === Vertical` (use the qualified enum where the file imports the type; otherwise raw `=== 1` to match `BarContent` house style — do not mix both in one file), keep icon-only collapse, grid transpose, and badge positions identical. Each widget is one commit with its own left/right check (pill/hover seams, tray menus, workspace wheel).
+Per-widget order from the parent plan §10 — squares first, then `Clock`/`SystemTray`/`SystemMonitor` redesigns: replace `vertical` reads with `orientation === BarGeometry.Orientation.Vertical` (always the qualified enum — the enum-dialect purge established it; `BarGeometry` imports only `QtQuick`/`qs.Core`, so no import cycle. Do not add raw `=== 1` compares in Bar-domain files), keep icon-only collapse, grid transpose, and badge positions identical. Each widget is one commit with its own left/right check (pill/hover seams, tray menus, workspace wheel).
 
 - `grep -R "property bool vertical" quickshell/Modules/Bar/Widgets/` must end empty.
-- Polish is **not** in this phase by default: if a widget migration uncovers a visual bug, land the behavior-preserving migration alone and file the polish as its own commit or plan (scope-creep rule, parent plan §13).
+- Polish is **in scope** per widget (user override of the parent plan's no-polish rule): migrate `vertical` → `orientation` and rework the vertical layout to match Horizontal / taste in the same commit; Horizontal output stays pixel-identical. Dialect is `BarGeometry.Orientation`/`geometry.isVertical` everywhere — no raw `=== 1`. Track B (dual-alias cleanup) remains a separate PR.
 
 ## 4. Phase A3 — Delete the bridge
 
@@ -45,7 +46,7 @@ Per-widget order from the parent plan §10 — squares first, then `Clock`/`Syst
 ## 5. Phase B — Silhouette dual cleanup (delete the span/edge/size aliases)
 
 - Per alias, grep every `bar.*` reader and migrate in the same commit (silhouettes `BarFloatPill`/`BarFloatIsolated`/`BarWaterdrop`/`BarConnectedIsolated`/`BarHugging`, plus `BarPopout` `targetMargin`/`barAlongSize`, `ShellBackgrounds` cutouts, `Notifications` clearances, `SystemTrayPopup` sizing, `AdaptiveShadow` pads, `OsdPanelWindow` clearances). Along/across law from the parent plan §1.3 applies: sizes become `*Along*`/`*Across*`, positions become `startPos`/`endPos`/projected rects; content-driven island sizes stay content-driven (they move with their layout owner, not into `BarGeometry`).
-- Convert each silhouette's local `isVertical` mirror (currently `bar.geometry.orientation === 1`) into direct `orientation`/`edge` reads as you touch the file — no third naming world.
+- Convert each silhouette's local `isVertical` mirror (currently `bar.geometry.isVertical`) into direct `orientation`/`edge` reads as you touch the file — no third naming world.
 - Delete the alias only in the commit that removes its last reader. The bar must build (`make qml-lint`) with the alias gone.
 
 ## 6. Docs (final pass, after A3+B)

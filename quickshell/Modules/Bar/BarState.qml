@@ -13,13 +13,6 @@ Item {
     id: root
 
     // --- Public API ---
-    enum Visibility {
-        Hidden,
-        Revealing,
-        Visible,
-        Parked
-    }
-
     // --- Screen & Monitor State ---
     property var screen: null
     property var geometry: null
@@ -51,9 +44,9 @@ Item {
     readonly property bool dynamicIslandHoverZoneActive: dynamicIslandEffectiveAutoHide && !fullscreen
 
     // --- Reveal Inputs ---
-    // Derived from BarGeometry (injected via geometry); 0 = Horizontal, 1 = Vertical / Start, 1 = End.
-    readonly property int orientation: geometry ? geometry.orientation : 0
-    readonly property int edge: geometry ? geometry.edge : 0
+    // Derived from BarGeometry (injected via geometry): Orientation.Horizontal/Vertical, Edge.Start/End.
+    readonly property int orientation: geometry ? geometry.orientation : BarGeometry.Orientation.Horizontal
+    readonly property int edge: geometry ? geometry.edge : BarGeometry.Edge.Start
     property bool topHovered: false
     property bool contentHovered: false
     property bool bottomHovered: false
@@ -71,10 +64,10 @@ Item {
     // --- Reveal State ---
     // Vertical top-centered island/dashboard never pull the side bar in;
     // parked side popouts (pendingBarReveals) still force it (bar-popouts §4).
-    readonly property bool barReveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || dynamicIslandBridgeHovered || (orientation !== 1 && dynamicIslandHovered))) || (MatusOverlays.activePopups > 0 && !(orientation === 1 && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== 1 && isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== 1 && isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    readonly property bool barReveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || dynamicIslandBridgeHovered || (orientation !== BarGeometry.Orientation.Vertical && dynamicIslandHovered))) || (MatusOverlays.activePopups > 0 && !(orientation === BarGeometry.Orientation.Vertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     // Vertical pill island hides like the dock: its own top-edge trigger,
     // independent of the side bar hover zones.
-    readonly property bool dynamicIslandReveal: (orientation !== 1 || !isDynamicIslandActive) ? barReveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!dynamicIslandEffectiveAutoHide || dynamicIslandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || dynamicIslandExpanded || (isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
+    readonly property bool dynamicIslandReveal: (orientation !== BarGeometry.Orientation.Vertical || !isDynamicIslandActive) ? barReveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!dynamicIslandEffectiveAutoHide || dynamicIslandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || dynamicIslandExpanded || (isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
 
     // --- Animation State ---
     property real revealProgress: barReveal ? 1 : 0
@@ -83,17 +76,17 @@ Item {
     property real orientationOffsetY: 0
 
     // --- Derived translates ---
-    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (thickness + ((orientation === 0 && edge === 1) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
-    readonly property real revealTranslateX: orientation === 1 ? ((1 - Math.min(1, revealProgress)) * ((edge === 1) ? 1 : -1) * (thickness + ((edge === 1) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))) : 0
+    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? 1 : -1) * (thickness + ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
+    readonly property real revealTranslateX: orientation === BarGeometry.Orientation.Vertical ? ((1 - Math.min(1, revealProgress)) * ((edge === BarGeometry.Edge.End) ? 1 : -1) * (thickness + ((edge === BarGeometry.Edge.End) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))) : 0
     // Island hide distance is its far edge plus overshoot: a lowered island
     // must travel far enough to fully leave the screen even when shorter
     // than the bar row. The vertical island is top-centered, so it always
     // exits upward (-1) regardless of side edge.
-    readonly property real dynamicIslandRevealTranslateY: (orientation === 1 && isDynamicIslandActive) ? ((1 - Math.min(1, dynamicIslandRevealProgress)) * -1 * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isDynamicIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
+    readonly property real dynamicIslandRevealTranslateY: (orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive) ? ((1 - Math.min(1, dynamicIslandRevealProgress)) * -1 * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isDynamicIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? 1 : -1) * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
 
     // Centralized axis-swap offsets: along is the flip slide, across is the reveal hide distance.
-    readonly property real alongOffset: geometry && geometry.orientation === 1 ? orientationOffsetY : orientationOffsetX
-    readonly property real acrossOffset: geometry && geometry.orientation === 1 ? revealTranslateX : revealTranslateY
+    readonly property real alongOffset: geometry && geometry.isVertical ? orientationOffsetY : orientationOffsetX
+    readonly property real acrossOffset: geometry && geometry.isVertical ? revealTranslateX : revealTranslateY
     readonly property var offsetDelta: geometry ? geometry.offsetDelta(alongOffset, acrossOffset) : Qt.rect(0, 0, 0, 0)
 
     // --- Child Objects ---
@@ -103,7 +96,7 @@ Item {
         function onOrientationChanged() {
             if (!MatusOverlays.shellReady)
                 return
-            if (geometry.orientation === 1)
+            if (geometry.isVertical)
                 orientationAnimY.restart()
             else
                 orientationAnim.restart()
@@ -112,7 +105,7 @@ Item {
         function onEdgeChanged() {
             if (!MatusOverlays.shellReady)
                 return
-            if (geometry.orientation === 1)
+            if (geometry.isVertical)
                 orientationAnimY.restart()
             else
                 orientationAnim.restart()
@@ -126,7 +119,7 @@ Item {
 
         target: root
         property: "orientationOffsetX"
-        from: -Math.round(geometry ? geometry.windowWidth : 1920)
+        from: ((geometry && geometry.edge === BarGeometry.Edge.End) ? 1 : -1) * Math.round(geometry ? geometry.windowWidth : 1920)
         to: 0
         duration: MatusMotion.durationDefaultSpatial
         easing.type: Easing.BezierSpline
@@ -138,7 +131,7 @@ Item {
 
         target: root
         property: "orientationOffsetY"
-        from: Math.round(geometry ? geometry.windowHeight : 1080)
+        from: ((geometry && geometry.edge === BarGeometry.Edge.End) ? 1 : -1) * Math.round(geometry ? geometry.windowHeight : 1080)
         to: 0
         duration: MatusMotion.durationDefaultSpatial
         easing.type: Easing.BezierSpline

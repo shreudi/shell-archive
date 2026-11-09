@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
+import qs.Modules.Bar
 
 // Edge hover zones: top/bottom triggers, the floating-island bridge, and
 // the vertical island/dashboard top strips. All zones are adjacent (never
@@ -42,10 +43,10 @@ Item {
         // reveals the side bar. The across gap bridges pad only when revealed,
         // so a hidden bar's thin edge strip is not an accidental trigger.
         readonly property real topStripHeight: root.geometry.isDynamicIslandActive ? dynamicIslandEdgeHoverArea.height : dashboardTopHoverArea.height
-        readonly property real edgeGap: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + (root.state.barReveal ? (root.geometry.edge === 0 ? root.geometry.padStart : root.geometry.padEnd) : 0) + Math.floor(Theming.barPadding / 2)
-        readonly property real alongPos: root.geometry.orientation === 1 ? topStripHeight : 0
-        readonly property real alongSize: root.geometry.orientation === 1 ? (root.geometry.windowHeight - alongPos) : root.geometry.windowWidth
-        readonly property real acrossPos: root.geometry.edge === 0 ? 0 : ((root.geometry.orientation === 1 ? root.geometry.windowWidth : root.geometry.windowHeight) - edgeGap)
+        readonly property real edgeGap: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + (root.state.barReveal ? (root.geometry.edge === BarGeometry.Edge.Start ? root.geometry.padStart : root.geometry.padEnd) : 0) + Math.floor(Theming.barPadding / 2)
+        readonly property real alongPos: root.geometry.isVertical ? topStripHeight : 0
+        readonly property real alongSize: root.geometry.isVertical ? (root.geometry.windowHeight - alongPos) : root.geometry.windowWidth
+        readonly property real acrossPos: root.geometry.edge === BarGeometry.Edge.Start ? 0 : ((root.geometry.isVertical ? root.geometry.windowWidth : root.geometry.windowHeight) - edgeGap)
         readonly property var hoverRect: root.geometry.project({
             alongPos: alongPos,
             acrossPos: acrossPos,
@@ -70,13 +71,13 @@ Item {
     Item {
         id: bottomHoverArea
 
-        readonly property real contentAcrossPos: root.geometry.orientation === 1 ? root.contentArea.x : root.contentArea.y
-        readonly property real contentAcrossSize: root.geometry.orientation === 1 ? root.contentArea.width : root.contentArea.height
-        readonly property real bufferAcrossPos: root.geometry.edge === 0 ? contentAcrossPos + contentAcrossSize : contentAcrossPos - Theming.barHeight
+        readonly property real contentAcrossPos: root.geometry.isVertical ? root.contentArea.x : root.contentArea.y
+        readonly property real contentAcrossSize: root.geometry.isVertical ? root.contentArea.width : root.contentArea.height
+        readonly property real bufferAcrossPos: root.geometry.edge === BarGeometry.Edge.Start ? contentAcrossPos + contentAcrossSize : contentAcrossPos - Theming.barHeight
         readonly property var bufferRect: root.geometry.project({
             alongPos: 0,
             acrossPos: bufferAcrossPos,
-            alongSize: root.geometry.orientation === 1 ? root.geometry.windowHeight : root.geometry.windowWidth,
+            alongSize: root.geometry.isVertical ? root.geometry.windowHeight : root.geometry.windowWidth,
             acrossSize: Theming.barHeight
         })
 
@@ -100,10 +101,10 @@ Item {
     Item {
         id: dynamicIslandHoverBridge
 
-        readonly property real dynamicIslandTopAbs: root.geometry.edge === 0 ? (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (root.geometry.windowHeight - (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
-        readonly property real dynamicIslandBottomAbs: root.geometry.edge === 0 ? (dynamicIslandTopAbs + Theming.islandHeight) : (root.geometry.windowHeight - (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
-        readonly property real bridgeAcrossPos: root.geometry.edge === 0 ? (root.contentArea.y + root.contentArea.height + Theming.barHeight) : dynamicIslandBottomAbs
-        readonly property real bridgeAcrossSize: root.geometry.edge === 0 ? Math.max(0, dynamicIslandTopAbs - bridgeAcrossPos) : Math.max(0, (root.contentArea.y - Theming.barHeight) - dynamicIslandBottomAbs)
+        readonly property real dynamicIslandTopAbs: root.geometry.edge === BarGeometry.Edge.Start ? (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (root.geometry.windowHeight - (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
+        readonly property real dynamicIslandBottomAbs: root.geometry.edge === BarGeometry.Edge.Start ? (dynamicIslandTopAbs + Theming.islandHeight) : (root.geometry.windowHeight - (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
+        readonly property real bridgeAcrossPos: root.geometry.edge === BarGeometry.Edge.Start ? (root.contentArea.y + root.contentArea.height + Theming.barHeight) : dynamicIslandBottomAbs
+        readonly property real bridgeAcrossSize: root.geometry.edge === BarGeometry.Edge.Start ? Math.max(0, dynamicIslandTopAbs - bridgeAcrossPos) : Math.max(0, (root.contentArea.y - Theming.barHeight) - dynamicIslandBottomAbs)
         readonly property var bridgeRect: root.geometry.project({
             alongPos: 0,
             acrossPos: bridgeAcrossPos,
@@ -111,7 +112,7 @@ Item {
             acrossSize: bridgeAcrossSize
         })
 
-        visible: root.state.hoverZoneActive && root.state.barReveal && root.geometry.isDynamicIslandPill && root.geometry.orientation === 0
+        visible: root.state.hoverZoneActive && root.state.barReveal && root.geometry.isDynamicIslandPill && !root.geometry.isVertical
         z: 9999
         x: bridgeRect.x
         y: bridgeRect.y
@@ -141,7 +142,7 @@ Item {
             acrossSize: stripAcrossSize
         })
 
-        visible: root.state.dynamicIslandHoverZoneActive && root.geometry.orientation === 1 && root.geometry.isDynamicIslandActive
+        visible: root.state.dynamicIslandHoverZoneActive && root.geometry.isVertical && root.geometry.isDynamicIslandActive
         z: 9999
         x: stripRect.x
         y: stripRect.y
@@ -169,7 +170,7 @@ Item {
             acrossSize: stripAcrossSize
         })
 
-        visible: root.geometry.orientation === 1 && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
+        visible: root.geometry.isVertical && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
         z: 9999
         x: stripRect.x
         y: stripRect.y

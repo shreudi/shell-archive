@@ -35,7 +35,7 @@ Item {
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
     readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
     readonly property bool hasLeftSection: leftSectionWidth > 0
-    readonly property bool hasMiddleSection: (!geometry.isDynamicIslandActive || geometry.orientation === 1) && middleSectionWidth > 0
+    readonly property bool hasMiddleSection: (!geometry.isDynamicIslandActive || geometry.isVertical) && middleSectionWidth > 0
     readonly property bool hasRightSection: rightSectionWidth > 0
     readonly property real leftSectionIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * sectionIslandPadding) : 0
     readonly property real middleSectionIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * sectionIslandPadding) : 0
@@ -174,9 +174,9 @@ Item {
         id: contentArea
 
         readonly property real sideMargin: geometry.frameInset + geometry.sectionIslandSideMargin
-        readonly property real windowAlong: geometry.orientation === 1 ? geometry.windowHeight : geometry.windowWidth
-        readonly property real alongPos: geometry.isIsolated ? sideMargin : ((geometry.orientation === 1 ? geometry.barRect.y : geometry.barRect.x) + Theming.barPadding)
-        readonly property real acrossPos: geometry.startPos + (geometry.edge === 0 ? Math.floor(Theming.barPadding / 2) : (Theming.barPadding - Math.floor(Theming.barPadding / 2)))
+        readonly property real windowAlong: geometry.isVertical ? geometry.windowHeight : geometry.windowWidth
+        readonly property real alongPos: geometry.isIsolated ? sideMargin : ((geometry.isVertical ? geometry.barRect.y : geometry.barRect.x) + Theming.barPadding)
+        readonly property real acrossPos: geometry.startPos + (geometry.edge === BarGeometry.Edge.Start ? Math.floor(Theming.barPadding / 2) : (Theming.barPadding - Math.floor(Theming.barPadding / 2)))
         readonly property real alongSize: geometry.isIsolated ? (windowAlong - 2 * sideMargin) : (geometry.length - 2 * Theming.barPadding)
         readonly property var contentRect: geometry.project({
             alongPos: alongPos,
@@ -199,9 +199,9 @@ Item {
             geometry: geometry
             state: state
             areaAlongSize: contentArea.alongSize
-            leftAlongSize: root.geometry.orientation === 1 ? root.leftSectionIslandHeight : root.leftSectionIslandWidth
-            middleAlongSize: root.geometry.orientation === 1 ? root.middleSectionIslandHeight : root.middleSectionIslandWidth
-            rightAlongSize: root.geometry.orientation === 1 ? root.rightSectionIslandHeight : root.rightSectionIslandWidth
+            leftAlongSize: root.geometry.isVertical ? root.leftSectionIslandHeight : root.leftSectionIslandWidth
+            middleAlongSize: root.geometry.isVertical ? root.middleSectionIslandHeight : root.middleSectionIslandWidth
+            rightAlongSize: root.geometry.isVertical ? root.rightSectionIslandHeight : root.rightSectionIslandWidth
             hasLeft: root.hasLeftSection
             hasMiddle: root.hasMiddleSection
             hasRight: root.hasRightSection
@@ -233,8 +233,8 @@ Item {
                 id: leftSection
 
                 readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.sectionIslandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
-                readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
-                readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
+                readonly property real sectionAlongSize: geometry.isVertical ? height : width
+                readonly property real sectionAcrossSize: geometry.isVertical ? width : height
                 readonly property var sectionRect: geometry.project({
                     alongPos: sectionPad,
                     acrossPos: (Theming.barHeight - sectionAcrossSize) / 2,
@@ -253,8 +253,8 @@ Item {
             MatusBarSection {
                 id: middleSection
 
-                readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
-                readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
+                readonly property real sectionAlongSize: geometry.isVertical ? height : width
+                readonly property real sectionAcrossSize: geometry.isVertical ? width : height
                 readonly property var sectionRect: geometry.project({
                     alongPos: (contentArea.alongSize - sectionAlongSize) / 2,
                     acrossPos: (Theming.barHeight - sectionAcrossSize) / 2,
@@ -264,7 +264,7 @@ Item {
 
                 bar: root
                 // Vertical island anchors top-center, so the middle column stays.
-                visible: !geometry.isDynamicIslandActive || geometry.orientation === 1
+                visible: !geometry.isDynamicIslandActive || geometry.isVertical
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
@@ -277,8 +277,8 @@ Item {
                 id: rightSection
 
                 readonly property real sectionPad: (geometry.isFloatIsolated || geometry.isConnectedIsolated) ? root.sectionIslandPadding : (geometry.isTransparent ? 0 : Theming.spacingMd)
-                readonly property real sectionAlongSize: geometry.orientation === 1 ? height : width
-                readonly property real sectionAcrossSize: geometry.orientation === 1 ? width : height
+                readonly property real sectionAlongSize: geometry.isVertical ? height : width
+                readonly property real sectionAcrossSize: geometry.isVertical ? width : height
                 readonly property var sectionRect: geometry.project({
                     alongPos: contentArea.alongSize - sectionAlongSize - sectionPad,
                     acrossPos: (Theming.barHeight - sectionAcrossSize) / 2,

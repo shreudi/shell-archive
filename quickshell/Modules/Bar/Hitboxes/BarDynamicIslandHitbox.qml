@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Modules.Bar
 
 // Dynamic-island input mask: the Dynamic Island rect twin of the visual island, so
 // the mask rect equals the Dynamic Island rect by construction in every orientation.
@@ -43,16 +44,16 @@ Item {
 
         readonly property real dynamicIslandWidth: root.dynamicIsland ? (root.dynamicIsland.width > 0 ? root.dynamicIsland.width : root.dynamicIsland.currentWidth) : 0
         readonly property real dynamicIslandHeight: root.dynamicIsland ? (root.dynamicIsland.height > 0 ? root.dynamicIsland.height : root.dynamicIsland.currentHeight) : 0
-        readonly property real dynamicIslandAlongPos: root.geometry.orientation === 1 ? (root.geometry.isDynamicIslandNotch ? 0 : root.geometry.padAlong) : ((root.geometry.windowWidth - dynamicIslandWidth) / 2)
-        readonly property real dynamicIslandAcrossPos: root.geometry.orientation === 1 ? ((root.geometry.windowWidth - dynamicIslandWidth) / 2) : (root.geometry.edge === 0 ? (root.geometry.isDynamicIslandNotch ? 0 : (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((root.contentArea.height - (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (root.geometry.windowHeight - dynamicIslandHeight - (root.geometry.isDynamicIslandNotch ? 0 : (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((root.contentArea.height - (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
+        readonly property real dynamicIslandAlongPos: root.geometry.isVertical ? (root.geometry.isDynamicIslandNotch ? 0 : root.geometry.padAlong) : ((root.geometry.windowWidth - dynamicIslandWidth) / 2)
+        readonly property real dynamicIslandAcrossPos: root.geometry.isVertical ? ((root.geometry.windowWidth - dynamicIslandWidth) / 2) : (root.geometry.edge === BarGeometry.Edge.Start ? (root.geometry.isDynamicIslandNotch ? 0 : (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((root.contentArea.height - (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (root.geometry.windowHeight - dynamicIslandHeight - (root.geometry.isDynamicIslandNotch ? 0 : (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((root.contentArea.height - (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
         readonly property var hitboxRect: root.geometry.project({
             alongPos: dynamicIslandAlongPos,
             acrossPos: dynamicIslandAcrossPos,
-            alongSize: root.geometry.orientation === 1 ? dynamicIslandHeight : dynamicIslandWidth,
-            acrossSize: root.geometry.orientation === 1 ? dynamicIslandWidth : dynamicIslandHeight
+            alongSize: root.geometry.isVertical ? dynamicIslandHeight : dynamicIslandWidth,
+            acrossSize: root.geometry.isVertical ? dynamicIslandWidth : dynamicIslandHeight
         })
-        readonly property real alongOffset: root.geometry.orientation === 1 ? (root.state.orientationOffsetY + root.state.dynamicIslandRevealTranslateY) : root.state.orientationOffsetX
-        readonly property real acrossOffset: root.geometry.orientation === 1 ? 0 : root.state.dynamicIslandRevealTranslateY
+        readonly property real alongOffset: root.geometry.isVertical ? (root.state.orientationOffsetY + root.state.dynamicIslandRevealTranslateY) : root.state.orientationOffsetX
+        readonly property real acrossOffset: root.geometry.isVertical ? 0 : root.state.dynamicIslandRevealTranslateY
         readonly property var offsetDelta: root.geometry.offsetDelta(alongOffset, acrossOffset)
 
         visible: root.geometry.isDynamicIslandActive

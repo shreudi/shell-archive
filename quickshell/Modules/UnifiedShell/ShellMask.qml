@@ -38,7 +38,7 @@ Region {
     }
 
     Region {
-        item: (root.barContent && root.barContent.geometry.isDynamicIslandActive && (!((root.barContent.geometry && root.barContent.geometry.orientation === 1) ? root.barContent.state.dynamicIslandEffectiveAutoHide : root.barContent.state.effectiveAutoHide) || (root.barContent.geometry && root.barContent.geometry.orientation === 1 ? root.barContent.state.dynamicIslandReveal : root.barContent.state.barReveal))) ? root.barContent.dynamicIslandHitbox.hitbox : null
+        item: (root.barContent && root.barContent.geometry.isDynamicIslandActive && (!((root.barContent.geometry && root.barContent.geometry.isVertical) ? root.barContent.state.dynamicIslandEffectiveAutoHide : root.barContent.state.effectiveAutoHide) || (root.barContent.geometry && root.barContent.geometry.isVertical ? root.barContent.state.dynamicIslandReveal : root.barContent.state.barReveal))) ? root.barContent.dynamicIslandHitbox.hitbox : null
     }
 
     Region {
@@ -58,19 +58,19 @@ Region {
     // survives travelling the gap; without a Region here the bridge never
     // receives hover and the bar collapses mid-travel.
     Region {
-        item: (root.barContent && root.barContent.state.hoverZoneActive && root.barContent.state.barReveal && MatusOverlays.activePopups === 0 && !(root.barContent.geometry && root.barContent.geometry.orientation === 1)) ? root.barContent.hoverZones.dynamicIslandBridgeHitbox : null
+        item: (root.barContent && root.barContent.state.hoverZoneActive && root.barContent.state.barReveal && MatusOverlays.activePopups === 0 && !(root.barContent.geometry && root.barContent.geometry.isVertical)) ? root.barContent.hoverZones.dynamicIslandBridgeHitbox : null
     }
 
     // Vertical pill island top-edge trigger (dock edge twin). Own reveal,
     // so it stays active even when the side bar itself is hidden.
     Region {
-        item: (root.barContent && root.barContent.state.dynamicIslandHoverZoneActive && root.barContent.geometry && root.barContent.geometry.orientation === 1 && root.barContent.geometry.isDynamicIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.dynamicIslandEdgeHitbox : null
+        item: (root.barContent && root.barContent.state.dynamicIslandHoverZoneActive && root.barContent.geometry && root.barContent.geometry.isVertical && root.barContent.geometry.isDynamicIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.dynamicIslandEdgeHitbox : null
     }
 
     // Non-island vertical twin: top-edge trigger that opens the dashboard.
     // Open-only while closed, so it never re-toggles an open popout shut.
     Region {
-        item: (root.barContent && root.barContent.geometry && root.barContent.geometry.orientation === 1 && !root.barContent.geometry.isDynamicIslandActive && !root.barContent.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.dashboardTopHitbox : null
+        item: (root.barContent && root.barContent.geometry && root.barContent.geometry.isVertical && !root.barContent.geometry.isDynamicIslandActive && !root.barContent.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.dashboardTopHitbox : null
     }
 
     // 4. Launcher Hitbox (full-screen click catcher)

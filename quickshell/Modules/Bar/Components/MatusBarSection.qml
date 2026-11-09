@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Modules.Bar
 
 // Repeater-based bar section that loads widgets from a layout model.
 // The caller sets anchors (left/right/horizontalCenter) and verticalCenter.
@@ -20,11 +21,11 @@ Item {
     // Only meaningful for a section anchored by horizontalCenter (the bar middle).
     property bool pinCenterWidget: false
     // Orientation drives the axis swap for chrome and widgets.
-    // Mirrors BarGeometry.Orientation (0 = Horizontal, 1 = Vertical).
+    // Mirrors BarGeometry.Orientation.
     property int orientation: 0
     // Deprecated alias of orientation;
     // delete in the deferred widget plan (widgets still read it).
-    readonly property bool vertical: orientation === 1
+    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Layout State ---
     readonly property color sectionGroupColor: {
