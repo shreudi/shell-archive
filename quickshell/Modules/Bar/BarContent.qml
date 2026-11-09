@@ -308,7 +308,7 @@ Item {
     NumberAnimation {
         id: orientationAnim
 
-        target: root
+        target: state
         property: "orientationOffsetX"
         from: -Math.round(root.width > 0 ? root.width : 1920)
         to: 0
@@ -320,7 +320,7 @@ Item {
     NumberAnimation {
         id: orientationAnimY
 
-        target: root
+        target: state
         property: "orientationOffsetY"
         from: Math.round(root.height > 0 ? root.height : 1080)
         to: 0
