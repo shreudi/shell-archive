@@ -30,6 +30,7 @@ Item {
     property bool contentHovered: false
     property bool bottomHovered: false
     property bool islandBridgeHovered: false
+    property bool islandHovered: false
     property bool islandTopHovered: false
     property bool islandExpanded: false
     property var dynamicIsland: null
@@ -42,7 +43,7 @@ Item {
     // --- Reveal State ---
     // Vertical top-centered island/dashboard never pull the side bar in;
     // parked side popouts (pendingBarReveals) still force it (bar-popouts §4).
-    readonly property bool barReveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || islandBridgeHovered)) || (MatusOverlays.activePopups > 0 && !(orientation === 1 && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== 1 && isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== 1 && isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    readonly property bool barReveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || islandBridgeHovered || (orientation !== 1 && islandHovered))) || (MatusOverlays.activePopups > 0 && !(orientation === 1 && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== 1 && isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== 1 && isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     // Vertical pill island hides like the dock: its own top-edge trigger,
     // independent of the side bar hover zones.
     readonly property bool islandReveal: (orientation !== 1 || !isIslandActive) ? barReveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!islandEffectiveAutoHide || islandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || islandExpanded || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))

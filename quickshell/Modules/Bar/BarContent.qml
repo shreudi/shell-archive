@@ -260,6 +260,7 @@ Item {
         contentHovered: contentHoverZone.hovered
         bottomHovered: bottomHoverZone.hovered
         islandBridgeHovered: islandHoverZone.hovered
+        islandHovered: root.dynamicIsland ? root.dynamicIsland.isHovered : false
         islandTopHovered: islandTopHoverZone.hovered
         islandExpanded: root.islandExpanded
         dynamicIsland: root.dynamicIsland
