@@ -14,9 +14,10 @@ PanelWindow {
     // clears the island/bar via the BarContent clearance edges, even with a
     // vertical bar. Island rest-state OSD is unaffected (DynamicIsland).
     // Vertical without a floating island: no bar thickness in Y, only the frame.
-    readonly property bool isBottom: barRef ? barRef.isBottom : (MatusConfig.bar.position === "bottom")
-    readonly property bool isVertical: barRef ? barRef.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
-    readonly property bool verticalOnlyFrame: root.isVertical && !(barRef && barRef.isIslandActive && !barRef.islandEffectiveAutoHide)
+    // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
+    readonly property int barOrientation: barRef && barRef.geometry ? barRef.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
+    readonly property int barEdge: barRef && barRef.geometry ? barRef.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
+    readonly property bool verticalOnlyFrame: root.barOrientation === 1 && !(barRef && barRef.isIslandActive && !barRef.islandEffectiveAutoHide)
     readonly property real frameClearance: barRef ? (barRef.frameInset !== undefined ? barRef.frameInset : 0) : (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
     readonly property real effectiveClearanceBottomY: root.verticalOnlyFrame ? root.frameClearance : (root.barRef ? (root.barRef.clearanceBottomY !== undefined ? root.barRef.clearanceBottomY : root.barRef.barBottomY) : (Theming.barHeight + Theming.barPadding))
 
@@ -28,10 +29,10 @@ PanelWindow {
     WlrLayershell.namespace: "matushell:osd"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    anchors.top: !root.isBottom
-    anchors.bottom: root.isBottom
-    margins.top: (!root.isBottom) ? (root.effectiveClearanceBottomY + Theming.spacingMd) : 0
-    margins.bottom: root.isBottom ? ((root.barRef && root.barRef.screen ? (root.barRef.screen.height - (root.barRef.clearanceTopY !== undefined ? root.barRef.clearanceTopY : root.barRef.barTopY)) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
+    anchors.top: !(root.barOrientation === 0 && root.barEdge === 1)
+    anchors.bottom: root.barOrientation === 0 && root.barEdge === 1
+    margins.top: (!(root.barOrientation === 0 && root.barEdge === 1)) ? (root.effectiveClearanceBottomY + Theming.spacingMd) : 0
+    margins.bottom: (root.barOrientation === 0 && root.barEdge === 1) ? ((root.barRef && root.barRef.screen ? (root.barRef.screen.height - (root.barRef.clearanceTopY !== undefined ? root.barRef.clearanceTopY : root.barRef.barTopY)) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
 
     onVisibleChanged: if (!visible)
         closeFinished()

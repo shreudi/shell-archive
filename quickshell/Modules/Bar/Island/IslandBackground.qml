@@ -20,7 +20,9 @@ Item {
 
     // --- Island Geometry Mappings ---
     readonly property bool isIsland: bar && bar.isIslandActive
-    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
+    // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
+    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
+    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property bool isPill: isIsland && bar.isIslandPill
     readonly property bool isNotch: isIsland && bar.isIslandNotch
     readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
@@ -84,17 +86,17 @@ Item {
             // needs own layer to avoid shadow bleed overlap
             layer.enabled: opacity < 1.0
             layer.smooth: true
-            connectTop: !root.isBottom
-            connectBottom: root.isBottom
+            connectTop: !(root.barOrientation === 0 && root.barEdge === 1)
+            connectBottom: root.barOrientation === 0 && root.barEdge === 1
             connectLeft: true
             connectRight: true
             bodyX: root.roundedCornerRadius
             bodyWidth: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
-            topLeftRadius: root.isBottom ? root.effectiveRadius : 0
-            topRightRadius: root.isBottom ? root.effectiveRadius : 0
-            bottomLeftRadius: !root.isBottom ? root.effectiveRadius : 0
-            bottomRightRadius: !root.isBottom ? root.effectiveRadius : 0
-            fillets: root.roundedCornerRadius <= 0 ? [] : (!root.isBottom ? [
+            topLeftRadius: (root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            topRightRadius: (root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            bottomLeftRadius: !(root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            bottomRightRadius: !(root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            fillets: root.roundedCornerRadius <= 0 ? [] : (!(root.barOrientation === 0 && root.barEdge === 1) ? [
                     {
                         "x": 0,
                         "y": -1,

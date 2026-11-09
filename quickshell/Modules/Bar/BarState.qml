@@ -39,17 +39,13 @@ Item {
     property real islandFarEdge: 0
     property bool isIslandPill: false
     property bool isIslandActive: false
-    readonly property bool isBottom: orientation === 0 && edge === 1
-    readonly property bool isVertical: orientation === 1
-    readonly property bool isRightBar: orientation === 1 && edge === 1
-
     // --- Reveal State ---
     // Vertical top-centered island/dashboard never pull the side bar in;
     // parked side popouts (pendingBarReveals) still force it (bar-popouts §4).
-    readonly property bool barReveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || islandBridgeHovered)) || (MatusOverlays.activePopups > 0 && !(isVertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (!isVertical && isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (!isVertical && isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    readonly property bool barReveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || islandBridgeHovered)) || (MatusOverlays.activePopups > 0 && !(orientation === 1 && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== 1 && isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== 1 && isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
     // Vertical pill island hides like the dock: its own top-edge trigger,
     // independent of the side bar hover zones.
-    readonly property bool islandReveal: (!isVertical || !isIslandActive) ? barReveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!islandEffectiveAutoHide || islandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || islandExpanded || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
+    readonly property bool islandReveal: (orientation !== 1 || !isIslandActive) ? barReveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!islandEffectiveAutoHide || islandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || islandExpanded || (isIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
 
     // --- Animation State ---
     property real revealProgress: barReveal ? 1 : 0
@@ -58,12 +54,12 @@ Item {
     property real orientationOffsetY: 0
 
     // --- Derived translates ---
-    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (thickness + (isBottom ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
-    readonly property real revealTranslateX: isVertical ? ((1 - Math.min(1, revealProgress)) * (isRightBar ? 1 : -1) * (thickness + (isRightBar ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))) : 0
+    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (thickness + ((orientation === 0 && edge === 1) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
+    readonly property real revealTranslateX: orientation === 1 ? ((1 - Math.min(1, revealProgress)) * ((orientation === 1 && edge === 1) ? 1 : -1) * (thickness + ((orientation === 1 && edge === 1) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))) : 0
     // Island hide distance is its far edge plus overshoot: a lowered island
     // must travel far enough to fully leave the screen even when shorter
     // than the bar row.
-    readonly property real islandRevealTranslateY: (isVertical && isIslandActive) ? ((1 - Math.min(1, islandRevealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isIslandPill ? ((1 - Math.min(1, revealProgress)) * (isBottom ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
+    readonly property real islandRevealTranslateY: (orientation === 1 && isIslandActive) ? ((1 - Math.min(1, islandRevealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
 
     readonly property int barVisibility: barReveal ? BarState.Visibility.Visible : (MatusOverlays.pendingBarReveals > 0 ? BarState.Visibility.Parked : BarState.Visibility.Hidden)
     readonly property int islandVisibility: islandReveal ? BarState.Visibility.Visible : BarState.Visibility.Hidden

@@ -177,7 +177,7 @@ Item {
             if (!expanded) {
                 // Vertical: hovering the island body opens straight to the
                 // dashboard; the top edge alone only reveals the rest state.
-                if (root.bar && root.bar.isVertical)
+                if (root.bar && root.bar.geometry && root.bar.geometry.orientation === 1)
                     open()
                 else
                     openTimer.restart()
@@ -326,7 +326,7 @@ Item {
         maxWidth: Math.max(Math.round(640 * Theming.paddingMultiplier), root.compactWidth)
         maxHeight: Math.max(root.bar && root.bar.screen ? Math.max(300, root.bar.screen.height - 80) : 480, root.compactHeight)
         morphCurve: root.morphCurve
-        visible: !root.bar || (!root.bar.isConnectedIsolated && !(root.bar.isVertical && MatusConfig.bar.mode === "connected"))
+        visible: !root.bar || (!root.bar.isConnectedIsolated && !(root.bar.geometry && root.bar.geometry.orientation === 1 && MatusConfig.bar.mode === "connected"))
         z: 0
     }
 
@@ -361,7 +361,7 @@ Item {
             id: restState
 
             bar: root.bar
-            y: (root.bar && root.bar.isBottom) ? (parent.height - height) : 0
+            y: (root.bar && root.bar.geometry && root.bar.geometry.orientation === 0 && root.bar.geometry.edge === 1) ? (parent.height - height) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.compactWidth
             height: root.compactHeight

@@ -32,11 +32,6 @@ Item {
     readonly property alias dynamicIsland: dynamicIslandLoader.item
 
     // --- Layout & Geometry ---
-    // Deprecated aliases: read from geometry. Delete in Phase 7.
-    readonly property bool isBottom: geometry.isBottom
-    readonly property bool isVertical: geometry.isVertical
-    readonly property bool isLeftBar: geometry.isLeftBar
-    readonly property bool isRightBar: geometry.isRightBar
     readonly property bool isTransparent: geometry.isTransparent
     readonly property bool isFloat: geometry.isFloat
     readonly property bool isFloatFree: geometry.isFloatFree
@@ -49,7 +44,8 @@ Item {
     readonly property bool isIslandActive: geometry.isIslandActive
     readonly property bool isIslandNotch: geometry.isIslandNotch
     readonly property bool isIslandPill: geometry.isIslandPill
-    // Deprecated aliases: read from geometry. Delete in Phase 7.
+    // Pad aliases of the geometry edge gaps;
+    // delete in the deferred silhouette plan.
     readonly property real topPad: geometry.padStart
     readonly property real bottomPad: geometry.padEnd
     readonly property real leftPad: geometry.padStart
@@ -60,7 +56,8 @@ Item {
     readonly property real contentWidth: geometry.thickness
     readonly property real insetWidth: root.width - 2 * frameInset
     readonly property real insetHeight: root.height - 2 * frameInset
-    // Deprecated aliases of the geometry barRect spans. Delete in Phase 7.
+    // Span aliases of the geometry barRect;
+    // delete in the deferred silhouette plan.
     readonly property real barWidth: geometry.barRect.width
     // Vertical analog of barWidth: bar.width is percent of screen height when vertical.
     readonly property real barLength: geometry.barRect.height
@@ -78,7 +75,7 @@ Item {
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
     readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
     readonly property bool hasLeftSection: leftSectionWidth > 0
-    readonly property bool hasMiddleSection: (!isIslandActive || isVertical) && middleSectionWidth > 0
+    readonly property bool hasMiddleSection: (!isIslandActive || geometry.orientation === 1) && middleSectionWidth > 0
     readonly property bool hasRightSection: rightSectionWidth > 0
     readonly property real leftIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * islandPadding) : 0
     readonly property real middleIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * islandPadding) : 0
@@ -91,16 +88,17 @@ Item {
 
     // barTopY / barBottomY: Y coordinates of the bar's top and bottom edges; used by overlays to anchor.
     // Deprecated aliases of the geometry edge positions. Delete in Phase 7.
-    readonly property real barTopY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart)
-    readonly property real barBottomY: isBottom ? (root.height - ((mergedWithFrame ? 0 : frameInset) + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart + contentHeight)
+    readonly property real barTopY: (geometry.orientation === 0 && geometry.edge === 1) ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart)
+    readonly property real barBottomY: (geometry.orientation === 0 && geometry.edge === 1) ? (root.height - ((mergedWithFrame ? 0 : frameInset) + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart + contentHeight)
     // Side twins for Phase 1 contentArea rotation; 0 on horizontal keeps misuse obvious.
-    // Deprecated aliases of the geometry edge positions. Delete in Phase 7.
-    readonly property real barLeftX: isVertical ? geometry.startPos : 0
-    readonly property real barRightX: isVertical ? geometry.endPos : 0
+    // Edge aliases of the geometry positions;
+    // delete in the deferred silhouette plan.
+    readonly property real barLeftX: geometry.orientation === 1 ? geometry.startPos : 0
+    readonly property real barRightX: geometry.orientation === 1 ? geometry.endPos : 0
     // Island far edge: distance from the active screen edge to the island's
     // far edge. Single source for clearance, reservation, and hide distance —
     // bottom/top Ys derive from it so the two orientations can't drift.
-    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + (isVertical ? (isIslandNotch ? 0 : topPad) : islandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
+    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + (geometry.orientation === 1 ? (isIslandNotch ? 0 : topPad) : islandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
     readonly property real islandBottomY: islandFarEdge
     readonly property real islandTopY: root.height - islandFarEdge
     // Clearance edges for overlays (OSD/popouts): whichever of bar and island
@@ -108,10 +106,10 @@ Item {
     readonly property real clearanceBottomY: isIslandPill ? Math.max(barBottomY, islandBottomY) : barBottomY
     readonly property real clearanceTopY: isIslandPill ? Math.min(barTopY, islandTopY) : barTopY
     // Clearance as a distance from the active edge (bottom-anchored overlays need the distance, not the Y).
-    readonly property real clearanceDistance: isBottom ? (root.height - clearanceTopY) : clearanceBottomY
+    readonly property real clearanceDistance: (geometry.orientation === 0 && geometry.edge === 1) ? (root.height - clearanceTopY) : clearanceBottomY
     // Side distance for Phase 1 side-anchored overlays; unused on horizontal.
-    readonly property real clearanceDistanceX: isVertical ? (isLeftBar ? barRightX : (root.width - barLeftX)) : 0
-    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (isVertical ? ((mergedWithFrame ? 0 : frameInset) + contentWidth + (isRightBar ? rightPad : leftPad)) : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + (isBottom ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0))
+    readonly property real clearanceDistanceX: geometry.orientation === 1 ? (geometry.edge === 0 ? barRightX : (root.width - barLeftX)) : 0
+    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (geometry.orientation === 1 ? ((mergedWithFrame ? 0 : frameInset) + contentWidth + (geometry.edge === 1 ? rightPad : leftPad)) : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + ((geometry.orientation === 0 && geometry.edge === 1) ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0))
 
     // --- Screen & Monitor State ---
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -156,16 +154,6 @@ Item {
     readonly property real orientationOffsetY: state.orientationOffsetY
 
     // --- Functions ---
-    // Deprecated: use geometry.anchorFor. Delete in Phase 7.
-    function getSectionAnchorX(section, panelWidth, overshootBuffer) {
-        return geometry.anchorFor(section, panelWidth, overshootBuffer)
-    }
-
-    // Deprecated: use geometry.anchorFor. Delete in Phase 7.
-    function getSectionAnchorY(section, panelHeight, overshootBuffer) {
-        return geometry.anchorFor(section, panelHeight, overshootBuffer)
-    }
-
     function getSectionForWidget(widgetId) {
         if (MatusConfig.bar.leftLayout.indexOf(widgetId) >= 0)
             return "left"
@@ -243,29 +231,6 @@ Item {
     anchors.fill: parent
     z: 2
 
-    onIsBottomChanged: {
-        if (!MatusOverlays.shellReady)
-            return
-        if (isVertical)
-            orientationAnimY.restart()
-        else
-            orientationAnim.restart()
-    }
-
-    onIsVerticalChanged: {
-        if (!MatusOverlays.shellReady)
-            return
-        if (isVertical)
-            orientationAnimY.restart()
-        else
-            orientationAnim.restart()
-    }
-
-    onIsLeftBarChanged: {
-        if (MatusOverlays.shellReady && isVertical)
-            orientationAnimY.restart()
-    }
-
     Component.onCompleted: {
         MatusOverlays.barContent = root
     }
@@ -303,6 +268,30 @@ Item {
         islandFarEdge: root.islandFarEdge
         isIslandPill: geometry.isIslandPill
         isIslandActive: geometry.isIslandActive
+    }
+
+    // Position flip restarts the slide-in from the new edge;
+    // geometry owns orientation/edge so the bar bools are gone.
+    Connections {
+        function onOrientationChanged() {
+            if (!MatusOverlays.shellReady)
+                return
+            if (geometry.orientation === 1)
+                orientationAnimY.restart()
+            else
+                orientationAnim.restart()
+        }
+
+        function onEdgeChanged() {
+            if (!MatusOverlays.shellReady)
+                return
+            if (geometry.orientation === 1)
+                orientationAnimY.restart()
+            else
+                orientationAnim.restart()
+        }
+
+        target: geometry
     }
 
     NumberAnimation {

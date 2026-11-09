@@ -71,7 +71,7 @@ Variants {
             const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0
             if (!parallaxPanelOverlay || !parallaxPanelIsMiddle)
                 return launcher
-            const barEdge = MatusOverlays.barContent?.isBottom === true ? 1 : 0
+            const barEdge = (MatusOverlays.barContent?.geometry?.orientation === 0 && MatusOverlays.barContent?.geometry?.edge === 1) ? 1 : 0
             return (barEdge === 1 ? -parallaxOpenNudge : parallaxOpenNudge) + launcher
         }
 

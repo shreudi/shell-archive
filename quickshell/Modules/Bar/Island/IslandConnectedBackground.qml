@@ -17,20 +17,22 @@ Item {
 
     // --- Local State ---
     readonly property var dynamicIsland: bar ? bar.dynamicIsland : null
-    readonly property bool active: bar && bar.isIslandActive && dynamicIsland && (bar.isConnectedIsolated || (bar.isVertical && MatusConfig.bar.mode === "connected"))
-    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
+    // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
+    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
+    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
+    readonly property bool active: bar && bar.isIslandActive && dynamicIsland && (bar.isConnectedIsolated || (root.barOrientation === 1 && MatusConfig.bar.mode === "connected"))
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
     readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
     readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
-    readonly property real revealProgress: (bar && bar.isVertical && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : (bar ? bar.revealProgress : 1)
+    readonly property real revealProgress: (bar && root.barOrientation === 1 && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : (bar ? bar.revealProgress : 1)
 
     anchors.fill: parent
     visible: root.active
 
     transform: Translate {
-        x: root.bar && root.bar.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-        y: root.bar && root.bar.isVertical ? root.bar.orientationOffsetY : 0
+        x: root.bar && root.barOrientation === 1 ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
+        y: root.bar && root.barOrientation === 1 ? root.bar.orientationOffsetY : 0
     }
 
     // Melt-hide clipping container: stays anchored at y=0 or bottom while reveal progress shrinks
@@ -39,27 +41,27 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: !root.isBottom ? 0 : (parent.height - height)
+        y: !(root.barOrientation === 0 && root.barEdge === 1) ? 0 : (parent.height - height)
         height: (root.islandHeight + root.cornerSize + 2) * root.revealProgress
         clip: true
 
         MatusConcavedRect {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: !root.isBottom ? 0 : (parent.height - height)
+            y: !(root.barOrientation === 0 && root.barEdge === 1) ? 0 : (parent.height - height)
             width: root.islandWidth + 2 * root.cornerSize
             height: root.islandHeight
             color: Theming.connectedSurface
-            connectTop: !root.isBottom
-            connectBottom: root.isBottom
+            connectTop: !(root.barOrientation === 0 && root.barEdge === 1)
+            connectBottom: root.barOrientation === 0 && root.barEdge === 1
             connectLeft: true
             connectRight: true
             bodyX: root.cornerSize
             bodyWidth: root.islandWidth
-            topLeftRadius: root.isBottom ? root.effectiveRadius : 0
-            topRightRadius: root.isBottom ? root.effectiveRadius : 0
-            bottomLeftRadius: !root.isBottom ? root.effectiveRadius : 0
-            bottomRightRadius: !root.isBottom ? root.effectiveRadius : 0
-            fillets: root.cornerSize <= 0 ? [] : (!root.isBottom ? [
+            topLeftRadius: (root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            topRightRadius: (root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            bottomLeftRadius: !(root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            bottomRightRadius: !(root.barOrientation === 0 && root.barEdge === 1) ? root.effectiveRadius : 0
+            fillets: root.cornerSize <= 0 ? [] : (!(root.barOrientation === 0 && root.barEdge === 1) ? [
                     {
                         "x": 0,
                         "y": root.frameThickness - 1,

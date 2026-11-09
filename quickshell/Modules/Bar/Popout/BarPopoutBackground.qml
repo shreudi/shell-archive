@@ -49,7 +49,7 @@ Item {
         readonly property var popout: root.hasOverlay ? root.activeOverlay : null
         readonly property bool isSideOpen: popout ? popout.isSideOpen : false
         readonly property int orientation: isSideOpen ? 1 : 0
-        readonly property int edge: popout ? (isSideOpen ? (popout.isLeftBar ? 0 : 1) : (popout.isBottom ? 1 : 0)) : 0
+        readonly property int edge: popout ? (isSideOpen ? (popout.barOrientation === 1 && popout.barEdge === 0 ? 0 : 1) : (popout.barOrientation === 0 && popout.barEdge === 1 ? 1 : 0)) : 0
         readonly property real filletSize: popout ? popout.roundedCornerRadius : 0
         readonly property bool flareLeft: orientation === 0 && !!popout && (popout.isRight || popout.doubleRoundedCorners)
         readonly property bool flareRight: orientation === 0 && !!popout && (popout.isLeft || popout.doubleRoundedCorners)

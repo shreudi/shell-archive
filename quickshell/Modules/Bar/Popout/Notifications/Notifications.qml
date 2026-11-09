@@ -40,8 +40,8 @@ PanelWindow {
     readonly property bool growDown: root.atTop
 
     // True when the bar shares the vertical edge the stack is anchored to
-    readonly property bool barOnSameSide: bar ? (bar.isVertical ? false : (bar.isBottom !== root.atTop)) : false
-    readonly property bool barOnSideSide: bar ? (bar.isVertical && ((bar.isLeftBar && root.atLeft) || (bar.isRightBar && !root.atLeft))) : false
+    readonly property bool barOnSameSide: bar && bar.geometry ? ((bar.geometry.orientation === 1) ? false : ((bar.geometry.orientation === 0 && bar.geometry.edge === 1) !== root.atTop)) : false
+    readonly property bool barOnSideSide: bar && bar.geometry && bar.geometry.orientation === 1 ? ((bar.geometry.edge === 0 && root.atLeft) || (bar.geometry.edge === 1 && !root.atLeft)) : false
 
     // Base clearance from the anchored vertical edge: frame inset only; plus corner-radius rounding
     // (bar clearance is applied dynamically via barClearance so popups move with bar auto-hide)

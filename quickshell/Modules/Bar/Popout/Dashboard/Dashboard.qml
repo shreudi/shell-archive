@@ -54,9 +54,9 @@ Item {
     BarPopout {
         id: overlay
 
-        positionMode: (root.bar && root.bar.isVertical) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
+        positionMode: (root.bar && root.bar.geometry && root.bar.geometry.orientation === 1) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
         // Vertical Dashboard is top-anchored, not bar-anchored: own Float/Connected
-        connectedMode: (root.bar && root.bar.isVertical) ? (MatusConfig.bar.dashboard.mode === "connected") : (MatusConfig.appearance.popoutMode === "connected")
+        connectedMode: (root.bar && root.bar.geometry && root.bar.geometry.orientation === 1) ? (MatusConfig.bar.dashboard.mode === "connected") : (MatusConfig.appearance.popoutMode === "connected")
         fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2

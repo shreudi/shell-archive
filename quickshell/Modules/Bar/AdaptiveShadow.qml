@@ -15,13 +15,13 @@ PanelWindow {
     property var bar: null
 
     // --- Local State ---
-    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
-    readonly property bool isVertical: bar ? bar.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
-    readonly property bool isLeftBar: bar ? bar.isLeftBar : (MatusConfig.bar.position === "left")
+    // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
+    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
+    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
-    readonly property int pad: bar ? (isVertical ? (isLeftBar ? bar.leftPad : bar.rightPad) : (isBottom ? bar.bottomPad : bar.topPad)) : 0
+    readonly property int pad: bar ? (root.barOrientation === 1 ? (root.barEdge === 0 ? bar.leftPad : bar.rightPad) : (root.barEdge === 1 ? bar.bottomPad : bar.topPad)) : 0
     readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.fullscreen : false)
-    readonly property bool strongAtStart: isVertical ? isLeftBar : !isBottom
+    readonly property bool strongAtStart: root.barEdge === 0
 
     visible: true
     screen: bar && bar.screen ? bar.screen : null
@@ -30,12 +30,12 @@ PanelWindow {
     // Top layer: above the wallpaper (Background), below the Overlay-layer shell.
     WlrLayershell.namespace: "matushell:adaptiveshadow"
     WlrLayershell.layer: WlrLayer.Top
-    anchors.top: root.isVertical || !root.isBottom
-    anchors.bottom: root.isVertical || root.isBottom
-    anchors.left: !root.isVertical ? true : root.isLeftBar
-    anchors.right: !root.isVertical ? true : !root.isLeftBar
-    implicitWidth: root.isVertical ? Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier) : 0
-    implicitHeight: root.isVertical ? 0 : Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
+    anchors.top: root.barOrientation === 1 || !(root.barOrientation === 0 && root.barEdge === 1)
+    anchors.bottom: root.barOrientation === 1 || (root.barOrientation === 0 && root.barEdge === 1)
+    anchors.left: root.barOrientation !== 1 || root.barEdge === 0
+    anchors.right: root.barOrientation !== 1 || root.barEdge === 1
+    implicitWidth: root.barOrientation === 1 ? Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier) : 0
+    implicitHeight: root.barOrientation === 1 ? 0 : Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
 
     // Purely visual: empty input region, everything passes through.
     mask: Region {
@@ -51,12 +51,12 @@ PanelWindow {
         visible: opacity > 0.001
 
         transform: Translate {
-            x: root.isVertical ? (root.bar ? root.bar.revealTranslateX : 0) : 0
-            y: root.isVertical ? 0 : (root.bar ? root.bar.revealTranslateY : 0)
+            x: root.barOrientation === 1 ? (root.bar ? root.bar.revealTranslateX : 0) : 0
+            y: root.barOrientation === 1 ? 0 : (root.bar ? root.bar.revealTranslateY : 0)
         }
 
         gradient: Gradient {
-            orientation: root.isVertical ? Gradient.Horizontal : Gradient.Vertical
+            orientation: root.barOrientation === 1 ? Gradient.Horizontal : Gradient.Vertical
 
             GradientStop {
                 position: 0.0

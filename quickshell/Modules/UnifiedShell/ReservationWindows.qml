@@ -46,11 +46,11 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var isBarTop = !MatusOverlays.barContent || (!MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical)
-                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical
+                    var isBarTop = !MatusOverlays.barContent || (MatusOverlays.barContent.geometry.orientation === 0 && MatusOverlays.barContent.geometry.edge === 0)
+                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 0 && MatusOverlays.barContent.geometry.edge === 1
                     var bz = (screenScope.isPrimary && isBarTop && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1
                     var dz = (screenScope.isPrimary && isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
-                    var iz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isIslandActive && !MatusOverlays.barContent.islandEffectiveAutoHide) ? Math.round(MatusOverlays.barContent.islandFarEdge) : -1
+                    var iz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 1 && MatusOverlays.barContent.isIslandActive && !MatusOverlays.barContent.islandEffectiveAutoHide) ? Math.round(MatusOverlays.barContent.islandFarEdge) : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, Math.max(dz, iz)))
                 }
 
@@ -71,7 +71,7 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical
+                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 0 && MatusOverlays.barContent.geometry.edge === 1
                     var bz = (screenScope.isPrimary && isBarBottom && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1
                     var dz = (screenScope.isPrimary && !isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, dz))
@@ -94,7 +94,7 @@ Item {
                 anchors.top: true
                 anchors.bottom: true
                 exclusiveZone: {
-                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isLeftBar) ? MatusOverlays.barContent.barReservationZone : -1
+                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 1 && MatusOverlays.barContent.geometry.edge === 0) ? MatusOverlays.barContent.barReservationZone : -1
                     return Math.max(screenScope.frameZone, bz)
                 }
 
@@ -115,7 +115,7 @@ Item {
                 anchors.top: true
                 anchors.bottom: true
                 exclusiveZone: {
-                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isRightBar) ? MatusOverlays.barContent.barReservationZone : -1
+                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === 1 && MatusOverlays.barContent.geometry.edge === 1) ? MatusOverlays.barContent.barReservationZone : -1
                     return Math.max(screenScope.frameZone, bz)
                 }
 

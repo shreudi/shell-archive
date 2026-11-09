@@ -22,7 +22,8 @@ Item {
     // Orientation drives the axis swap for chrome and widgets.
     // Mirrors BarGeometry.Orientation (0 = Horizontal, 1 = Vertical).
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase 7.
+    // Deprecated alias of orientation;
+    // delete in the deferred widget plan (widgets still read it).
     readonly property bool vertical: orientation === 1
 
     // --- Layout State ---
