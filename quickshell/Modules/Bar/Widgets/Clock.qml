@@ -201,57 +201,75 @@ MouseArea {
                     weight: MatusText.Weight.Medium
                 }
 
-                Rectangle {
-                    id: colTimePill
+                // Material vertical: primary time pill + tertiary meridian pill below
+                // it, slightly tucked over the bottom edge like the horizontal form
+                ColumnLayout {
+                    id: colTimeStack
 
                     visible: colRoot.isMaterial
                     Layout.column: 0
                     Layout.row: colRoot.pillAbove ? 0 : 1
                     Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: colTimeColumn.implicitWidth + Math.round(4 * Theming.paddingMultiplier)
-                    implicitHeight: colTimeColumn.implicitHeight + Math.round(4 * Theming.paddingMultiplier)
-                    radius: Theming.radiusPill
-                    color: Theming.primary
+                    spacing: Theming.spacingXs
 
-                    ColumnLayout {
-                        id: colTimeColumn
+                    Rectangle {
+                        id: colTimePill
 
-                        anchors.centerIn: parent
-                        spacing: Theming.spacingXs
+                        Layout.alignment: Qt.AlignHCenter
+                        implicitWidth: colTimeColumn.implicitWidth + Math.round(6 * Theming.paddingMultiplier)
+                        implicitHeight: colTimeColumn.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.primary
 
-                        MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            horizontalAlignment: Text.AlignHCenter
-                            text: root.hourDigits
-                            color: Theming.primaryOn
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.DemiBold
-                            font.features: {
-                                "tnum": 1
+                        ColumnLayout {
+                            id: colTimeColumn
+
+                            anchors.centerIn: parent
+                            spacing: Theming.spacingXs
+
+                            MatusText {
+                                Layout.alignment: Qt.AlignHCenter
+                                horizontalAlignment: Text.AlignHCenter
+                                text: root.hourDigits
+                                color: Theming.primaryOn
+                                size: Theming.fontSizeSmall
+                                weight: MatusText.Weight.DemiBold
+                                font.features: {
+                                    "tnum": 1
+                                }
+                            }
+
+                            MatusText {
+                                Layout.alignment: Qt.AlignHCenter
+                                horizontalAlignment: Text.AlignHCenter
+                                text: root.minuteDigits
+                                color: Theming.primaryOn
+                                size: Theming.fontSizeSmall
+                                weight: MatusText.Weight.DemiBold
+                                font.features: {
+                                    "tnum": 1
+                                }
                             }
                         }
+                    }
+
+                    Rectangle {
+                        visible: root.meridian !== ""
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: -Math.round(4 * Theming.paddingMultiplier)
+                        implicitWidth: colMeridianText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
+                        radius: Theming.radiusPill
+                        color: Theming.tertiaryContainer
 
                         MatusText {
-                            Layout.alignment: Qt.AlignHCenter
-                            horizontalAlignment: Text.AlignHCenter
-                            text: root.minuteDigits
-                            color: Theming.primaryOn
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.DemiBold
-                            font.features: {
-                                "tnum": 1
-                            }
-                        }
+                            id: colMeridianText
 
-                        MatusText {
-                            visible: root.meridian !== ""
-                            Layout.topMargin: Math.round(2 * Theming.fontMultiplier) - Theming.spacing
-                            Layout.alignment: Qt.AlignHCenter
-                            horizontalAlignment: Text.AlignHCenter
+                            anchors.centerIn: parent
                             text: root.meridian
-                            color: Theming.primaryOn
+                            color: Theming.primary
                             size: Theming.fontSizeSmaller
-                            weight: MatusText.Weight.DemiBold
+                            weight: MatusText.Weight.Medium
                         }
                     }
                 }
@@ -438,11 +456,11 @@ MouseArea {
                     spacing: 0
                     layoutDirection: Qt.LeftToRight
 
-                    // Time pill — primary background, tabular digits
+                    // Time pill — extra tail room when the meridian overlaps it
                     Rectangle {
                         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
-                        implicitWidth: timeText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                        implicitWidth: timeText.implicitWidth + Math.round((root.meridian !== "" ? 24 : 14) * Theming.paddingMultiplier)
                         implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                         radius: Theming.radiusPill
                         color: Theming.primary
