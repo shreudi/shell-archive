@@ -127,7 +127,7 @@ Variants {
             // unchanged appliedLayer
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 const prev = currentLayer
-                if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                if (appliedLayer !== currentLayer) {
                     appliedLayer.destroy()
                     appliedLayer = null
                 }

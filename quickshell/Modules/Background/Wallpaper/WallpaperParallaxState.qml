@@ -13,7 +13,7 @@ Item {
     // --- Public API ---
     required property var screen
 
-    // --- Public API ---
+    // --- Local State ---
     readonly property bool active: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
     readonly property real zoom: active ? MatusConfig.wallpaper.parallaxZoom : 1.0
     readonly property int chunkSize: 10
@@ -47,7 +47,7 @@ Item {
     property bool settlingY: false
     property real prevNudgeX: 0
     property real prevNudgeY: 0
-    readonly property int settleDuration: Math.max(1, Math.round(900 * MatusConfig.animation.speedScale / 100))
+    readonly property int settleDuration: MatusMotion.durationExtraLong3
 
     function clamp01(value) {
         return Math.max(0, Math.min(1, value))

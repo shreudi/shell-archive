@@ -302,7 +302,7 @@ HubPageBase {
                             id: folderSplitBtn
 
                             mode: MatusSplitButton.Mode.TextOnly
-                            menuWidth: 320
+                            menuWidth: Math.round(320 * Theming.paddingMultiplier)
                             menuOnTop: false
                             type: MatusSplitButton.Type.Tonal
                             model: MatusWallpaperService.directoryModel.length > 0 ? MatusWallpaperService.directoryModel : [
