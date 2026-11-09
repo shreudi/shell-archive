@@ -67,6 +67,7 @@ Item {
         acrossSize: root.isVertical ? (bar.geometry.thickness + root.cornerSize) : bar.geometry.thickness
     }) : Qt.rect(0, 0, 0, 0)
     readonly property real bodyAcrossPos: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+    readonly property real middleBodyAcrossPos: root.isVertical && !root.isStartEdge ? 2 * root.cornerSize : 0
     readonly property var leftBodyRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: 0,
         acrossPos: root.bodyAcrossPos,
@@ -75,7 +76,7 @@ Item {
     }) : Qt.rect(0, 0, 0, 0)
     readonly property var middleBodyRect: bar && bar.geometry ? bar.geometry.project({
         alongPos: root.cornerSize,
-        acrossPos: root.bodyAcrossPos,
+        acrossPos: root.middleBodyAcrossPos,
         alongSize: root.middleAlongSize,
         acrossSize: bar.geometry.thickness
     }) : Qt.rect(0, 0, 0, 0)
@@ -125,7 +126,7 @@ Item {
             bodyY: root.leftBodyRect.y
             bodyWidth: root.leftBodyRect.width
             bodyHeight: root.leftBodyRect.height
-            topLeftRadius: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+            topLeftRadius: 0
             topRightRadius: !root.isVertical && !root.isStartEdge ? root.cornerSize : 0
             bottomLeftRadius: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
             bottomRightRadius: root.isStartEdge ? root.cornerSize : 0
@@ -271,7 +272,7 @@ Item {
             bodyHeight: root.rightBodyRect.height
             topLeftRadius: !root.isStartEdge ? root.cornerSize : 0
             topRightRadius: root.isVertical && root.isStartEdge ? root.cornerSize : 0
-            bottomLeftRadius: root.isVertical ? (!root.isStartEdge ? root.cornerSize : 0) : (root.isStartEdge ? root.cornerSize : 0)
+            bottomLeftRadius: root.isVertical ? 0 : (root.isStartEdge ? root.cornerSize : 0)
             bottomRightRadius: 0
             fillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
                     {
