@@ -49,6 +49,7 @@ type Service struct {
 	indexesPath   string
 	currentLink   string
 	matugenImgDir string
+	posterDir     string
 
 	previewMu     sync.Mutex
 	previewCancel context.CancelFunc
@@ -71,6 +72,7 @@ func New(srv *server.Server) *Service {
 	}
 	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
+	posterDir := filepath.Join(cacheDir, "wallthumbs")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")
@@ -79,6 +81,7 @@ func New(srv *server.Server) *Service {
 
 	_ = os.MkdirAll(schemeDir, 0755)
 	_ = os.MkdirAll(sourceDir, 0755)
+	_ = os.MkdirAll(posterDir, 0755)
 
 	s := &Service{
 		srv:           srv,
@@ -89,6 +92,7 @@ func New(srv *server.Server) *Service {
 		indexesPath:   indexesPath,
 		currentLink:   currentLink,
 		matugenImgDir: matugenImgDir,
+		posterDir:     posterDir,
 		indexes:       make(map[string]int),
 	}
 
@@ -198,6 +202,30 @@ func (s *Service) registerHandlers() {
 		}
 		s.srv.Go(func() {
 			_ = skwd.TriggerScanForPaths([]string{clean})
+			if s.srv != nil {
+				s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+			}
+		})
+		return nil
+	})
+
+	// Fullscreen poster for animated live previews (cap = primary long side).
+	s.srv.RegisterHandler("ensure_poster", func(client net.Conn, raw []byte) error {
+		var req struct {
+			Path string `json:"path"`
+			Cap  int    `json:"cap"`
+		}
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		clean := CleanPath(req.Path)
+		if clean == "" {
+			return nil
+		}
+		s.srv.Go(func() {
+			if _, err := GeneratePoster(s.posterDir, clean, req.Cap); err != nil {
+				logger.Warnf("Matugen/Poster", "poster failed for %s: %v", clean, err)
+			}
 			if s.srv != nil {
 				s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
 			}

@@ -58,7 +58,8 @@ Item {
 
     readonly property string cacheDir: cacheBase + "/matushell"
     readonly property string thumbDir: cacheDir + "/wallthumbs"
-    readonly property int thumbDecodeSize: 400
+    readonly property string skwdCacheDir: cacheBase + "/skwd-wall-v2"
+    readonly property int thumbDecodeSize: 640
 
     // True for video/GIF sources walld renders them
     readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
@@ -568,15 +569,55 @@ Item {
         return hashPath(cleanPath(path))
     }
 
-    function thumbPath(path) {
-        return thumbDir + "/" + thumbKey(path) + ".jpg"
+    function thumbNameFor(rel) {
+        var stem = rel
+        var dot = rel.lastIndexOf(".")
+        if (dot !== -1)
+            stem = rel.substring(0, dot)
+        return stem.split("/").join("--")
+    }
+
+    function libRelFor(clean) {
+        var best = ""
+        var dirs = root.directories
+        for (var i = 0; i < dirs.length; i++) {
+            var dir = dirs[i]
+            if (clean === dir)
+                return ""
+            if (clean.indexOf(dir + "/") === 0 && dir.length > best.length)
+                best = dir
+        }
+        if (!best)
+            return null
+        return clean.substring(best.length + 1)
+    }
+
+    function skwdThumbPathFor(path) {
+        var clean = cleanPath(path)
+        if (isWallpaperEngine(clean)) {
+            var id = extractWeId(clean)
+            if (id.length > 0)
+                return skwdCacheDir + "/we-thumbs/" + id + ".webp"
+            return wePreviewPathFor(clean)
+        }
+        var rel = libRelFor(clean)
+        if (!rel) {
+            var wePrev = wePreviewPathFor(clean)
+            return wePrev && wePrev !== clean ? wePrev : clean
+        }
+        var name = thumbNameFor(rel)
+        if (!name)
+            return clean
+        if (isAnimated(clean))
+            return skwdCacheDir + "/video-thumbs/" + name + ".webp"
+        return skwdCacheDir + "/thumbs/" + name + ".webp"
     }
 
     function thumbUrl(path) {
         var clean = cleanPath(path)
         if (isWallpaperEngine(clean))
             return previewUrlFor(clean)
-        return "file://" + thumbPath(path)
+        return "file://" + skwdThumbPathFor(clean)
     }
 
     // Fire-and-forget thumbnail generation via daemon
@@ -587,6 +628,17 @@ Item {
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("ensure_thumb", {
                 "path": clean
+            })
+    }
+
+    function ensurePoster(sourcePath, cap) {
+        var clean = cleanPath(sourcePath)
+        if (!clean || isWallpaperEngine(clean))
+            return
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("ensure_poster", {
+                "path": clean,
+                "cap": cap > 0 ? Math.round(cap) : 1920
             })
     }
 
@@ -709,6 +761,28 @@ Item {
                 root.thumbReady(data.path)
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
                     root.refreshStillImageUrl(true)
+            } else if (type === "skwd_thumb_updated" && data) {
+                var p2 = ""
+                if (data.key) {
+                    if (data.key.indexOf("static:") === 0 || data.key.indexOf("video:") === 0) {
+                        var rel = data.key.split(":").slice(1).join(":")
+                        var dirs2 = root.directories
+                        if (dirs2 && dirs2.length > 0)
+                            p2 = dirs2[0] + "/" + rel
+                        else
+                            p2 = rel
+                    } else if (data.key.indexOf("we:") === 0) {
+                        p2 = data.key
+                    }
+                }
+                if (p2) {
+                    root.thumbReady(p2)
+                    if (cleanPath(p2) === cleanPath(resolvedPath()))
+                        root.refreshStillImageUrl(true)
+                }
+            } else if (type === "skwd_scan_done" && data) {
+                root.thumbReady(resolvedPath())
+                root.refreshStillImageUrl(true)
             } else if (type === "skwd_we_list_reply" && data) {
                 if (!data.ok) {
                     root.weError = data.error || "Invalid workshop directory: must contain steamapps/workshop/content/431960"
