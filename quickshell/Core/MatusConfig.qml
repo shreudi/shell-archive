@@ -342,7 +342,7 @@ Item {
                 }
 
                 property JsonObject dashboard: JsonObject {
-                    property bool showNav: true
+                    property bool showNav: false
                     property string mode: "connected"
                 }
 
