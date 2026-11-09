@@ -171,6 +171,43 @@ func EnsureSkwdConfig() {
 		}
 	}
 
+	// 7. library.folders = MatusConfig wallpaper directories. Without this,
+	// files in extra matushell dirs are scan-invisible (watcher gates on the
+	// library policy) and never get skwd thumbs.
+	if cfg, err := readMatusConfig(); err == nil && len(cfg.Wallpaper.Directories) > 0 {
+		folders := make([]string, 0, len(cfg.Wallpaper.Directories))
+		seen := make(map[string]bool, len(cfg.Wallpaper.Directories))
+		for _, d := range cfg.Wallpaper.Directories {
+			clean := cleanPath(d)
+			if clean == "" || seen[clean] {
+				continue
+			}
+			seen[clean] = true
+			folders = append(folders, clean)
+		}
+		if len(folders) > 0 {
+			lib, ok := root["library"].(map[string]any)
+			if !ok || lib == nil {
+				lib = make(map[string]any)
+				root["library"] = lib
+			}
+			current, _ := lib["folders"].([]any)
+			same := len(current) == len(folders)
+			if same {
+				for i, f := range folders {
+					if s, _ := current[i].(string); s != f {
+						same = false
+						break
+					}
+				}
+			}
+			if !same {
+				lib["folders"] = folders
+				modified = true
+			}
+		}
+	}
+
 	if modified {
 		out, err := json.MarshalIndent(root, "", "  ")
 		if err != nil {

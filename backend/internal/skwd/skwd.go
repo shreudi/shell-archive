@@ -28,6 +28,9 @@ type Service struct {
 	steamMu       sync.Mutex
 	steamInflight map[string]bool
 
+	thumbMu    sync.RWMutex
+	thumbCache map[string]ThumbEntry
+
 	ctx    context.Context
 	cancel context.CancelFunc
 }
@@ -141,6 +144,10 @@ func (s *Service) handleWalldEvent(ev Event) {
 		s.srv.Broadcast("skwd_outputs_changed", ev.Data)
 	case "skwd.wall.playback":
 		s.srv.Broadcast("skwd_playback_changed", ev.Data)
+	case "skwd.wall.thumbnail_updated":
+		s.srv.Broadcast("skwd_thumb_updated", ev.Data)
+	case "skwd.wall.scan_done":
+		s.srv.Broadcast("skwd_scan_done", ev.Data)
 	}
 }
 
@@ -192,6 +199,11 @@ func (s *Service) registerHandlers() {
 
 	s.srv.RegisterHandler("skwd_we_unsubscribe", s.handleWEUnsubscribe)
 	s.srv.RegisterHandler("skwd.we_unsubscribe", s.handleWEUnsubscribe)
+
+	s.srv.RegisterHandler("skwd_thumbs_for", s.handleThumbsFor)
+	s.srv.RegisterHandler("skwd.thumbs_for", s.handleThumbsFor)
+	s.srv.RegisterHandler("skwd_scan_paths", s.handleScanPaths)
+	s.srv.RegisterHandler("skwd.scan_paths", s.handleScanPaths)
 }
 
 func (s *Service) handleWEList(client net.Conn, raw []byte) error {
@@ -628,4 +640,86 @@ func (s *Service) handleStatus(client net.Conn, _ []byte) error {
 	}
 
 	return s.srv.Reply(client, "skwd_status", status)
+}
+
+// refreshThumbCache pulls wall.list and stores authoritative thumb paths.
+func (s *Service) refreshThumbCache() {
+	if !s.client.IsConnected() {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	raw, err := s.client.Call(ctx, "wall.list", map[string]any{})
+	if err != nil {
+		logger.Debugf("SKWD", "thumb cache refresh failed: %v", err)
+		return
+	}
+	parsed := ParseWallList(raw)
+	s.thumbMu.Lock()
+	s.thumbCache = parsed
+	s.thumbMu.Unlock()
+}
+
+// ThumbForPath returns the authoritative thumb pair via wall.list cache.
+func (s *Service) ThumbForPath(path string) (ThumbEntry, bool) {
+	clean := cleanPath(path)
+	s.thumbMu.RLock()
+	entry, ok := s.thumbCache[clean]
+	s.thumbMu.RUnlock()
+	if ok && entry.Thumb != "" {
+		return entry, true
+	}
+	if thumb, thumbSM, kind := ResolveThumbPaths(clean); thumb != "" {
+		return ThumbEntry{Thumb: thumb, ThumbSM: thumbSM, Kind: kind}, true
+	}
+	return ThumbEntry{}, false
+}
+
+func (s *Service) handleThumbsFor(client net.Conn, raw []byte) error {
+	var req struct {
+		Path string `json:"path"`
+	}
+	_ = json.Unmarshal(raw, &req)
+	s.srv.Go(func() {
+		if !s.client.IsConnected() {
+			if entry, ok := s.ThumbForPath(req.Path); ok {
+				_ = s.srv.Reply(client, "skwd_thumbs_reply", map[string]any{
+					"ok": true, "thumb": entry.Thumb, "thumb_sm": entry.ThumbSM, "kind": entry.Kind,
+				})
+				return
+			}
+			_ = s.srv.Reply(client, "skwd_thumbs_reply", map[string]any{"ok": false, "error": "walld not connected"})
+			return
+		}
+		s.refreshThumbCache()
+		entry, ok := s.ThumbForPath(req.Path)
+		if !ok {
+			_ = s.srv.Reply(client, "skwd_thumbs_reply", map[string]any{"ok": false, "error": "thumb not in library"})
+			return
+		}
+		_ = s.srv.Reply(client, "skwd_thumbs_reply", map[string]any{
+			"ok": true, "thumb": entry.Thumb, "thumb_sm": entry.ThumbSM, "kind": entry.Kind,
+		})
+	})
+	return nil
+}
+
+func (s *Service) handleScanPaths(client net.Conn, raw []byte) error {
+	var req struct {
+		Paths []string `json:"paths"`
+	}
+	_ = json.Unmarshal(raw, &req)
+	s.srv.Go(func() {
+		if !s.client.IsConnected() {
+			_ = s.srv.Reply(client, "skwd_scan_reply", map[string]any{"ok": false, "error": "walld not connected"})
+			return
+		}
+		if err := TriggerScanForPaths(req.Paths); err != nil {
+			_ = s.srv.Reply(client, "skwd_scan_reply", map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		s.refreshThumbCache()
+		_ = s.srv.Reply(client, "skwd_scan_reply", map[string]any{"ok": true})
+	})
+	return nil
 }
