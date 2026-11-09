@@ -72,7 +72,7 @@ func New(srv *server.Server) *Service {
 	}
 	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
-	posterDir := filepath.Join(cacheDir, "wallthumbs")
+	posterDir := filepath.Join(cacheDir, "wallposters")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")

@@ -57,7 +57,7 @@ Item {
     }
 
     readonly property string cacheDir: cacheBase + "/matushell"
-    readonly property string thumbDir: cacheDir + "/wallthumbs"
+    readonly property string posterDir: cacheDir + "/wallposters"
     readonly property string skwdCacheDir: cacheBase + "/skwd-wall-v2"
     readonly property int thumbDecodeSize: 640
 
@@ -152,7 +152,7 @@ Item {
 
     // --- Local State ---
 
-    // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash
+    // Poster cache (~/.cache/matushell/wallposters): keyed by djb2 hash
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
 
     // Resolved still image of the applied wallpaper
@@ -542,23 +542,23 @@ Item {
     }
 
     // Path of the still image representing a wallpaper
-    function previewPathFor(path) {
+    function posterPathFor(path) {
         var clean = cleanPath(path)
         if (isWallpaperEngine(clean))
             return wePreviewPathFor(clean)
         if (!isAnimated(clean))
             return clean
-        return thumbDir + "/" + thumbKey(clean) + "_preview.jpg"
+        return posterDir + "/" + thumbKey(clean) + "_poster.jpg"
     }
 
-    function previewUrlFor(path) {
-        return "file://" + previewPathFor(path)
+    function posterUrlFor(path) {
+        return "file://" + posterPathFor(path)
     }
 
     // Recomputes stillImageUrl
     function refreshStillImageUrl(force) {
         var p = resolvedPath()
-        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? previewUrlFor(p) : ""
+        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? posterUrlFor(p) : ""
         if (!force && url === stillImageUrl)
             return
         stillImageUrl = ""
@@ -619,7 +619,7 @@ Item {
     function thumbUrl(path) {
         var clean = cleanPath(path)
         if (isWallpaperEngine(clean))
-            return previewUrlFor(clean)
+            return posterUrlFor(clean)
         return "file://" + skwdThumbPathFor(clean)
     }
 

@@ -235,7 +235,7 @@ Long-running tasks (like `ddcutil` brightness scans or weather HTTP requests) do
 | `$XDG_RUNTIME_DIR/matus.sock` | Unix domain socket for IPC | `0600` (user-only), deleted on shutdown |
 | `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` | skwd-walld control socket (`SKWD_WALL_V2_SOCK` overrides) | Owned by walld; client auto-reconnects |
 | `~/.config/skwd-wall-v2/config.json` | walld integration config, rewritten by `EnsureSkwdConfig` | User keys outside the managed ones are preserved |
-| `~/.cache/matushell/wallthumbs/` | Animated poster frames + thumbnails (`<hash>_preview.jpg`) | Persistent disk cache |
+| `~/.cache/matushell/wallposters/` | Animated poster frames + thumbnails (`<hash>_poster.jpg`) | Persistent disk cache |
 | `~/.cache/matushell/matus.pid` | Process ID file for daemon discovery | Stored on boot, verified with `signal(0)` |
 | `~/.cache/matushell/matus.log` | Active session log output | Append mode; rotated to `matus.log.old` on restart |
 | `~/.cache/matushell/weather.json` | Cached Open-Meteo forecast | 30-minute validity threshold |

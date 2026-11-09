@@ -971,7 +971,7 @@ HubPageBase {
                                     readonly property string itemTitle: modelData.title || modelData.id || ""
                                     readonly property string itemId: modelData.id ? String(modelData.id) : ""
                                     readonly property string itemType: modelData.type || "scene"
-                                    readonly property string itemPreview: MatusWallpaperService.previewUrlFor(itemPath)
+                                    readonly property string itemPreview: MatusWallpaperService.posterUrlFor(itemPath)
                                     readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(itemPath)
 
                                     width: GridView.view.cellWidth - Theming.spacingMd

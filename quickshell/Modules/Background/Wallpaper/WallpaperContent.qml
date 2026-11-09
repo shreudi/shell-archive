@@ -102,7 +102,7 @@ Variants {
         // The URL for still preview or skwd renderer
         function layerSourceFor(path) {
             const clean = MatusWallpaperService.cleanPath(path)
-            return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path
+            return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.posterUrlFor(clean) : path
         }
 
         function resolveMode(pref) {
@@ -211,7 +211,7 @@ Variants {
         // Still layers swap immediately, carousel previews use previewTransition
         function createStillLayer(previewing, entranceMode) {
             const animated = MatusWallpaperService.isAnimated(currentPath)
-            const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath
+            const sourceUrl = animated ? MatusWallpaperService.posterUrlFor(currentPath) : currentPath
             if (animated)
                 MatusWallpaperService.ensurePoster(currentPath, 1920)
             const mode = previewing ? resolvePreviewTransitionMode() : (entranceMode !== undefined ? entranceMode : resolveTransitionMode())
@@ -298,8 +298,8 @@ Variants {
 
         Connections {
             function onThumbReady(path) {
-                if (currentLayer && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.source !== MatusWallpaperService.previewUrlFor(currentPath))
-                    currentLayer.retryPoster(MatusWallpaperService.previewUrlFor(currentPath))
+                if (currentLayer && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.source !== MatusWallpaperService.posterUrlFor(currentPath))
+                    currentLayer.retryPoster(MatusWallpaperService.posterUrlFor(currentPath))
             }
 
             target: MatusWallpaperService

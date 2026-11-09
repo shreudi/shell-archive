@@ -15,16 +15,16 @@ import (
 const posterFrameCap = 1920
 
 // PosterPath returns the fullscreen poster path for an animated wallpaper.
-func PosterPath(thumbDir, src string) string {
+func PosterPath(posterDir, src string) string {
 	clean := CleanPath(src)
-	return filepath.Join(thumbDir, HashPath(clean)+"_preview.jpg")
+	return filepath.Join(posterDir, HashPath(clean)+"_poster.jpg")
 }
 
 // GeneratePoster extracts frame 0 at cap for an animated wallpaper.
 // Frame 0 keeps the poster identical to the first live frame.
-func GeneratePoster(thumbDir, src string, cap int) (string, error) {
+func GeneratePoster(posterDir, src string, cap int) (string, error) {
 	clean := CleanPath(src)
-	dest := PosterPath(thumbDir, clean)
+	dest := PosterPath(posterDir, clean)
 	if fileNonEmpty(dest) {
 		return dest, nil
 	}
@@ -38,7 +38,7 @@ func GeneratePoster(thumbDir, src string, cap int) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	_ = os.MkdirAll(thumbDir, 0755)
+	_ = os.MkdirAll(posterDir, 0755)
 	tmp := fmt.Sprintf("%s.tmp.%d.%d", dest, os.Getpid(), time.Now().UnixNano())
 	defer os.Remove(tmp)
 	previewScale := ""
