@@ -34,7 +34,7 @@ Item {
             // the floating window is the fallback when island is inactive,
             // or island with the polkit add-on opted out.
             const bar = MatusOverlays.barContent
-            const isIslandActive = bar ? bar.isIslandActive : false
+            const isIslandActive = bar ? bar.geometry.isIslandActive : false
             if (!isIslandActive || !MatusConfig.bar.island.polkit)
                 polkitLoader.active = true
         }

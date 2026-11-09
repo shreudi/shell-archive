@@ -19,12 +19,12 @@ Item {
     property var morphCurve: MatusMotion.curveStandard
 
     // --- Island Geometry Mappings ---
-    readonly property bool isIsland: bar && bar.isIslandActive
+    readonly property bool isIsland: bar && bar.geometry.isIslandActive
     // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
-    readonly property bool isPill: isIsland && bar.isIslandPill
-    readonly property bool isNotch: isIsland && bar.isIslandNotch
+    readonly property bool isPill: isIsland && bar.geometry.isIslandPill
+    readonly property bool isNotch: isIsland && bar.geometry.isIslandNotch
     readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
     readonly property real islandRadius: roundedCornerRadius
     readonly property real compactRadius: root.height / 2

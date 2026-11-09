@@ -20,19 +20,19 @@ Item {
     // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
-    readonly property bool active: bar && bar.isIslandActive && dynamicIsland && (bar.isConnectedIsolated || (root.barOrientation === 1 && MatusConfig.bar.mode === "connected"))
+    readonly property bool active: bar && bar.geometry.isIslandActive && dynamicIsland && (bar.geometry.isConnectedIsolated || (root.barOrientation === 1 && MatusConfig.bar.mode === "connected"))
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
     readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
     readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
-    readonly property real revealProgress: (bar && root.barOrientation === 1 && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : (bar ? bar.revealProgress : 1)
+    readonly property real revealProgress: (bar && root.barOrientation === 1 && bar.geometry.isIslandActive && bar.state.islandRevealProgress !== undefined) ? bar.state.islandRevealProgress : (bar ? bar.state.revealProgress : 1)
 
     anchors.fill: parent
     visible: root.active
 
     transform: Translate {
-        x: root.bar && root.barOrientation === 1 ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-        y: root.bar && root.barOrientation === 1 ? root.bar.orientationOffsetY : 0
+        x: root.bar && root.barOrientation === 1 ? 0 : (root.bar ? root.bar.state.orientationOffsetX : 0)
+        y: root.bar && root.barOrientation === 1 ? root.bar.state.orientationOffsetY : 0
     }
 
     // Melt-hide clipping container: stays anchored at y=0 or bottom while reveal progress shrinks

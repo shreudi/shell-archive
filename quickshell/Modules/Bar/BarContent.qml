@@ -1,10 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
@@ -18,65 +16,25 @@ Item {
     property var shellPanel: null
     property var screen: null
 
-    readonly property alias hoverHitbox: topHoverArea
-    readonly property alias bottomHoverHitbox: bottomHoverArea
-    readonly property alias islandHoverHitbox: islandHoverBridge
-    readonly property alias contentHitbox: contentArea
-    readonly property alias leftHitbox: leftIslandHitbox
-    readonly property alias middleHitbox: middleIslandHitbox
-    readonly property alias rightHitbox: rightIslandHitbox
-    readonly property alias islandHitbox: dynamicIslandHitbox
-    readonly property alias islandEdgeHoverHitbox: islandEdgeHoverArea
-    readonly property alias dashboardTopHoverHitbox: dashboardTopHoverArea
-    readonly property alias islandOutsideHitbox: islandOutsideClickCatcher
-    readonly property alias dynamicIsland: dynamicIslandLoader.item
     readonly property alias geometry: geometry
+    readonly property alias state: state
+    readonly property alias hoverZones: hoverZones
+    readonly property alias islandHitboxes: islandHitboxes
+    readonly property alias islandHitbox: dynamicIslandHitbox
+    readonly property alias contentArea: contentArea
+    readonly property alias dynamicIsland: dynamicIslandLoader.item
 
-    // --- Layout & Geometry ---
-    readonly property bool isTransparent: geometry.isTransparent
-    readonly property bool isFloat: geometry.isFloat
-    readonly property bool isFloatFree: geometry.isFloatFree
-    readonly property bool isFloatIsolated: geometry.isFloatIsolated
-    readonly property bool isWaterdrop: geometry.isWaterdrop
-    readonly property bool isHugging: geometry.isHugging
-    readonly property bool isConnectedIsolated: geometry.isConnectedIsolated
-    readonly property bool isIsolated: geometry.isIsolated
-    readonly property bool isIslandSupported: geometry.isIslandSupported
-    readonly property bool isIslandActive: geometry.isIslandActive
-    readonly property bool isIslandNotch: geometry.isIslandNotch
-    readonly property bool isIslandPill: geometry.isIslandPill
-    // Pad aliases of the geometry edge gaps;
-    // delete in the deferred silhouette plan.
-    readonly property real topPad: geometry.padStart
-    readonly property real bottomPad: geometry.padEnd
-    readonly property real leftPad: geometry.padStart
-    readonly property real rightPad: geometry.padEnd
-    readonly property real islandPad: isIslandPill ? MatusConfig.bar.island.edgeMargin : 0
-    readonly property int frameInset: geometry.frameInset
-    readonly property real contentHeight: geometry.thickness
-    readonly property real contentWidth: geometry.thickness
-    readonly property real insetWidth: root.width - 2 * frameInset
-    readonly property real insetHeight: root.height - 2 * frameInset
-    // Span aliases of the geometry barRect;
-    // delete in the deferred silhouette plan.
-    readonly property real barWidth: geometry.barRect.width
-    // Vertical analog of barWidth: bar.width is percent of screen height when vertical.
-    readonly property real barLength: geometry.barRect.height
-    readonly property bool mergedWithFrame: geometry.mergedWithFrame
-    readonly property color barColor: Theming.surface
-
-    // Island Mode Geometry
+    // --- Local State ---
     readonly property bool islandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
-    readonly property bool needsKeyboardFocus: isIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
+    readonly property bool needsKeyboardFocus: geometry.isIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
 
-    // Isolated Layout Geometry
-    readonly property real islandSideMargin: geometry.islandSideMargin
+    // --- Section Metrics ---
     readonly property real islandPadding: Theming.spacingMd
     readonly property real leftSectionWidth: leftSection ? leftSection.contentWidth : 0
     readonly property real middleSectionWidth: middleSection ? middleSection.contentWidth : 0
     readonly property real rightSectionWidth: rightSection ? rightSection.contentWidth : 0
     readonly property bool hasLeftSection: leftSectionWidth > 0
-    readonly property bool hasMiddleSection: (!isIslandActive || geometry.orientation === 1) && middleSectionWidth > 0
+    readonly property bool hasMiddleSection: (!geometry.isIslandActive || geometry.orientation === 1) && middleSectionWidth > 0
     readonly property bool hasRightSection: rightSectionWidth > 0
     readonly property real leftIslandWidth: hasLeftSection ? (leftSectionWidth + 2 * islandPadding) : 0
     readonly property real middleIslandWidth: hasMiddleSection ? (middleSectionWidth + 2 * islandPadding) : 0
@@ -86,73 +44,6 @@ Item {
     readonly property real leftIslandHeight: hasLeftSection ? (leftSection.contentHeight + 2 * islandPadding) : 0
     readonly property real middleIslandHeight: hasMiddleSection ? (middleSection.contentHeight + 2 * islandPadding) : 0
     readonly property real rightIslandHeight: hasRightSection ? (rightSection.contentHeight + 2 * islandPadding) : 0
-
-    // barTopY / barBottomY: Y coordinates of the bar's top and bottom edges; used by overlays to anchor.
-    // Deprecated aliases of the geometry edge positions. Delete in Phase 7.
-    readonly property real barTopY: (geometry.orientation === 0 && geometry.edge === 1) ? (root.height - ((mergedWithFrame ? 0 : frameInset) + contentHeight + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart)
-    readonly property real barBottomY: (geometry.orientation === 0 && geometry.edge === 1) ? (root.height - ((mergedWithFrame ? 0 : frameInset) + geometry.padEnd)) : ((mergedWithFrame ? 0 : frameInset) + geometry.padStart + contentHeight)
-    // Side twins for Phase 1 contentArea rotation; 0 on horizontal keeps misuse obvious.
-    // Edge aliases of the geometry positions;
-    // delete in the deferred silhouette plan.
-    readonly property real barLeftX: geometry.orientation === 1 ? geometry.startPos : 0
-    readonly property real barRightX: geometry.orientation === 1 ? geometry.endPos : 0
-    // Island far edge: distance from the active screen edge to the island's
-    // far edge. Single source for clearance, reservation, and hide distance —
-    // bottom/top Ys derive from it so the two orientations can't drift.
-    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + (geometry.orientation === 1 ? (isIslandNotch ? 0 : topPad) : islandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
-    readonly property real islandBottomY: islandFarEdge
-    readonly property real islandTopY: root.height - islandFarEdge
-    // Clearance edges for overlays (OSD/popouts): whichever of bar and island
-    // reaches furthest from the screen edge, so a lowered island is never overlapped.
-    readonly property real clearanceBottomY: isIslandPill ? Math.max(barBottomY, islandBottomY) : barBottomY
-    readonly property real clearanceTopY: isIslandPill ? Math.min(barTopY, islandTopY) : barTopY
-    // Clearance as a distance from the active edge (bottom-anchored overlays need the distance, not the Y).
-    readonly property real clearanceDistance: (geometry.orientation === 0 && geometry.edge === 1) ? (root.height - clearanceTopY) : clearanceBottomY
-    // Side distance for Phase 1 side-anchored overlays; unused on horizontal.
-    readonly property real clearanceDistanceX: geometry.orientation === 1 ? (geometry.edge === 0 ? barRightX : (root.width - barLeftX)) : 0
-    readonly property int barReservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (geometry.orientation === 1 ? ((mergedWithFrame ? 0 : frameInset) + contentWidth + (geometry.edge === 1 ? rightPad : leftPad)) : Math.max(((mergedWithFrame ? 0 : frameInset) + contentHeight + ((geometry.orientation === 0 && geometry.edge === 1) ? bottomPad : topPad)), isIslandPill ? Math.round(islandFarEdge) : 0))
-
-    // --- Screen & Monitor State ---
-    readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
-    readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
-    readonly property bool effectiveAutoHide: fullscreen || MatusConfig.bar.autoHide === "always" || (MatusConfig.bar.autoHide === "smart" && hasWindows)
-    // Vertical island follows its own IslandSettings auto-hide, not the bar's.
-    readonly property bool islandEffectiveAutoHide: fullscreen || MatusConfig.bar.island.autoHide === "always" || (MatusConfig.bar.island.autoHide === "smart" && hasWindows)
-
-    readonly property string visibleSpecialWsName: {
-        if (!monitor || !monitor.lastIpcObject)
-            return ""
-
-        const sp = monitor.lastIpcObject.specialWorkspace
-        return (sp && sp.name) ? sp.name : ""
-    }
-    readonly property var specialWorkspace: {
-        if (visibleSpecialWsName === "")
-            return null
-
-        return Hyprland.workspaces.values.find(ws => ws.name === visibleSpecialWsName) || null
-    }
-    readonly property bool hasWindows: {
-        if (specialWorkspace)
-            return specialWorkspace.toplevels.values.length > 0
-
-        return (monitor && monitor.activeWorkspace) ? monitor.activeWorkspace.toplevels.values.length > 0 : false
-    }
-
-    // --- Reveal & Motion State ---
-    readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
-    readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
-    readonly property real topEdgeHoverWidth: Math.round(879 * Theming.paddingMultiplier)
-    // Reveal decision lives in BarState; these aliases keep readers working.
-    readonly property bool reveal: state.barReveal
-    readonly property bool islandReveal: state.islandReveal
-    readonly property real revealProgress: state.revealProgress
-    readonly property real islandRevealProgress: state.islandRevealProgress
-    readonly property real revealTranslateY: state.revealTranslateY
-    readonly property real revealTranslateX: state.revealTranslateX
-    readonly property real islandRevealTranslateY: state.islandRevealTranslateY
-    readonly property real orientationOffsetX: state.orientationOffsetX
-    readonly property real orientationOffsetY: state.orientationOffsetY
 
     // --- Functions ---
     function getSectionForWidget(widgetId) {
@@ -246,246 +137,40 @@ Item {
         windowHeight: root.height
     }
 
-    // Reveal state owner: BarContent owns layout and hover zones, feeds
-    // state scalar hover/monitor inputs, and reads the decision back.
+    // Reveal and screen-state owner: feeds scalar hover inputs from the layout
+    // tree and publishes the reveal decision back to consumers.
     BarState {
         id: state
 
+        screen: root.screen
+        geometry: geometry
         orientation: geometry.orientation
         edge: geometry.edge
-        effectiveAutoHide: root.effectiveAutoHide
-        islandEffectiveAutoHide: root.islandEffectiveAutoHide
-        hoverZoneActive: root.hoverZoneActive
-        topHovered: topHoverZone.hovered
+        topHovered: hoverZones.topHovered
         contentHovered: contentHoverZone.hovered
-        bottomHovered: bottomHoverZone.hovered
-        islandBridgeHovered: islandHoverZone.hovered
+        bottomHovered: hoverZones.bottomHovered
+        islandBridgeHovered: hoverZones.islandBridgeHovered
         islandHovered: root.dynamicIsland ? root.dynamicIsland.isHovered : false
-        islandTopHovered: islandTopHoverZone.hovered
+        islandTopHovered: hoverZones.islandTopHovered
         islandExpanded: root.islandExpanded
         dynamicIsland: root.dynamicIsland
         thickness: geometry.thickness
         edgePadStart: geometry.padStart
         edgePadEnd: geometry.padEnd
-        islandFarEdge: root.islandFarEdge
+        islandFarEdge: geometry.islandFarEdge
         isIslandPill: geometry.isIslandPill
         isIslandActive: geometry.isIslandActive
     }
 
-    // Position flip restarts the slide-in from the new edge;
-    // geometry owns orientation/edge so the bar bools are gone.
-    Connections {
-        function onOrientationChanged() {
-            if (!MatusOverlays.shellReady)
-                return
-            if (geometry.orientation === 1)
-                orientationAnimY.restart()
-            else
-                orientationAnim.restart()
-        }
+    // Edge hover zones: top/bottom triggers, the floating-island bridge, and
+    // the vertical top strips. Owns the hovered flags BarState reads.
+    BarHoverZones {
+        id: hoverZones
 
-        function onEdgeChanged() {
-            if (!MatusOverlays.shellReady)
-                return
-            if (geometry.orientation === 1)
-                orientationAnimY.restart()
-            else
-                orientationAnim.restart()
-        }
-
-        target: geometry
-    }
-
-    NumberAnimation {
-        id: orientationAnim
-
-        target: state
-        property: "orientationOffsetX"
-        from: -Math.round(root.width > 0 ? root.width : 1920)
-        to: 0
-        duration: MatusMotion.durationDefaultSpatial
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: MatusMotion.curveDefaultSpatial
-    }
-
-    NumberAnimation {
-        id: orientationAnimY
-
-        target: state
-        property: "orientationOffsetY"
-        from: Math.round(root.height > 0 ? root.height : 1080)
-        to: 0
-        duration: MatusMotion.durationDefaultSpatial
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: MatusMotion.curveDefaultSpatial
-    }
-
-    // Edge hover zone — triggers bar reveal when auto-hide is active.
-    // Projected in along/across space and sized to stop exactly where
-    // contentArea starts, so hover never overlaps widgets below (§10).
-    Item {
-        id: topHoverArea
-
-        // Vertical: the top strip belongs to the top-centered island/dashboard;
-        // start below it (adjacent, never overlapping) so top-edge hover never
-        // reveals the side bar. The across gap bridges pad only when revealed,
-        // so a hidden bar's thin edge strip is not an accidental trigger.
-        readonly property real topStripHeight: root.isIslandActive ? islandEdgeHoverArea.height : dashboardTopHoverArea.height
-        readonly property real edgeGap: (root.mergedWithFrame ? 0 : root.frameInset) + (root.reveal ? (geometry.edge === 0 ? geometry.padStart : geometry.padEnd) : 0) + Math.floor(Theming.barPadding / 2)
-        readonly property real alongPos: geometry.orientation === 1 ? topStripHeight : 0
-        readonly property real alongSize: geometry.orientation === 1 ? (geometry.windowHeight - alongPos) : geometry.windowWidth
-        readonly property real acrossPos: geometry.edge === 0 ? 0 : ((geometry.orientation === 1 ? geometry.windowWidth : geometry.windowHeight) - edgeGap)
-        readonly property var hoverRect: geometry.project({
-            alongPos: alongPos,
-            acrossPos: acrossPos,
-            alongSize: alongSize,
-            acrossSize: edgeGap
-        })
-
-        visible: root.hoverZoneActive
-        z: 9999
-        x: hoverRect.x
-        y: hoverRect.y
-        width: hoverRect.width
-        height: hoverRect.height
-
-        HoverHandler {
-            id: topHoverZone
-        }
-    }
-
-    // Buffer zone — prevents bar from collapsing if cursor drifts off bar buttons.
-    // Projected in along/across space, adjacent to contentArea on the far side.
-    Item {
-        id: bottomHoverArea
-
-        readonly property real contentAcrossPos: geometry.orientation === 1 ? contentArea.x : contentArea.y
-        readonly property real contentAcrossSize: geometry.orientation === 1 ? contentArea.width : contentArea.height
-        readonly property real bufferAcrossPos: geometry.edge === 0 ? contentAcrossPos + contentAcrossSize : contentAcrossPos - Theming.barHeight
-        readonly property var bufferRect: geometry.project({
-            alongPos: 0,
-            acrossPos: bufferAcrossPos,
-            alongSize: geometry.orientation === 1 ? geometry.windowHeight : geometry.windowWidth,
-            acrossSize: Theming.barHeight
-        })
-
-        visible: root.hoverZoneActive && root.reveal
-        z: 9999
-        x: bufferRect.x
-        y: bufferRect.y
-        width: bufferRect.width
-        height: bufferRect.height
-
-        HoverHandler {
-            id: bottomHoverZone
-        }
-    }
-
-    // Hover bridge between the bar row and a floating island pushed away by
-    // its edge margin: starts where bottomHoverArea ends (barHeight past the
-    // bar row) and ends flush at the island edge — adjacent, zero overlap —
-    // so auto-hide reveal survives the cursor travelling the gap.
-    // Horizontal only; projected with across from the island and content edges.
-    Item {
-        id: islandHoverBridge
-
-        readonly property real islandTopAbs: geometry.edge === 0 ? (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (geometry.windowHeight - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
-        readonly property real islandBottomAbs: geometry.edge === 0 ? (islandTopAbs + Theming.islandHeight) : (geometry.windowHeight - (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
-        readonly property real bridgeAcrossPos: geometry.edge === 0 ? (contentArea.y + contentArea.height + Theming.barHeight) : islandBottomAbs
-        readonly property real bridgeAcrossSize: geometry.edge === 0 ? Math.max(0, islandTopAbs - bridgeAcrossPos) : Math.max(0, (contentArea.y - Theming.barHeight) - islandBottomAbs)
-        readonly property var bridgeRect: geometry.project({
-            alongPos: 0,
-            acrossPos: bridgeAcrossPos,
-            alongSize: geometry.windowWidth,
-            acrossSize: bridgeAcrossSize
-        })
-
-        visible: root.hoverZoneActive && root.reveal && root.isIslandPill && geometry.orientation === 0
-        z: 9999
-        x: bridgeRect.x
-        y: bridgeRect.y
-        width: bridgeRect.width
-        height: bridgeRect.height
-
-        HoverHandler {
-            id: islandHoverZone
-        }
-    }
-
-    // Top-edge trigger for the vertical island (dock bottomEdgeArea twin).
-    // Grows on reveal down to the island bottom (expands, never shrinks, so
-    // a stationary cursor stays hovered) — wider forgiveness to stay revealed.
-    // Centered DashHome-width strip so the island reveals from the same top
-    // area as the dashboard, not from any top hover. Vertical-only: its
-    // along axis is down from the top bezel and across is centered.
-    Item {
-        id: islandEdgeHoverArea
-
-        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + geometry.padStart + (root.islandReveal ? (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight) + Math.round(6 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier))
-        readonly property real stripAcrossSize: Math.min(geometry.windowWidth, root.topEdgeHoverWidth)
-        readonly property var stripRect: geometry.project({
-            alongPos: 0,
-            acrossPos: (geometry.windowWidth - stripAcrossSize) / 2,
-            alongSize: stripAlongSize,
-            acrossSize: stripAcrossSize
-        })
-
-        visible: root.islandHoverZoneActive && geometry.orientation === 1 && root.isIslandActive
-        z: 9999
-        x: stripRect.x
-        y: stripRect.y
-        width: stripRect.width
-        height: stripRect.height
-
-        HoverHandler {
-            id: islandTopHoverZone
-        }
-    }
-
-    // Non-island vertical twin: hovering the top edge opens the dashboard
-    // popout (EdgeAnchoredTop). Open-only on enter; it closes via outside
-    // click like any popout, so there is no height flap on leave. Same
-    // centered strip as the island trigger, with a static height.
-    Item {
-        id: dashboardTopHoverArea
-
-        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + Math.round(6 * Theming.paddingMultiplier)
-        readonly property real stripAcrossSize: Math.min(geometry.windowWidth, root.topEdgeHoverWidth)
-        readonly property var stripRect: geometry.project({
-            alongPos: 0,
-            acrossPos: (geometry.windowWidth - stripAcrossSize) / 2,
-            alongSize: stripAlongSize,
-            acrossSize: stripAcrossSize
-        })
-
-        visible: geometry.orientation === 1 && !root.isIslandActive && !root.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
-        z: 9999
-        x: stripRect.x
-        y: stripRect.y
-        width: stripRect.width
-        height: stripRect.height
-
-        HoverHandler {
-            id: dashboardTopHoverZone
-
-            onHoveredChanged: {
-                if (hovered && !MatusOverlays.activeOverlay)
-                    MatusOverlays.toggleDashboard("home", null)
-            }
-        }
-    }
-
-    // Fullscreen click-outside catcher for Dynamic Island
-    MouseArea {
-        id: islandOutsideClickCatcher
-
-        anchors.fill: parent
-        visible: root.isIslandActive && root.islandExpanded
-        z: 1
-        onClicked: {
-            if (dynamicIsland)
-                dynamicIsland.close()
-        }
+        geometry: geometry
+        state: state
+        contentArea: contentArea
+        dynamicIsland: root.dynamicIsland
     }
 
     // Widget area — hosts the three layout sections (left / middle / right)
@@ -508,106 +193,25 @@ Item {
         })
 
         z: 2
-        visible: !root.effectiveAutoHide || root.reveal || root.revealProgress > 0
+        visible: !state.effectiveAutoHide || state.barReveal || state.revealProgress > 0
         x: contentRect.x
         y: contentRect.y
         width: contentRect.width
         height: contentRect.height
 
-        // Hitboxes for isolated / island mode (consumed by ShellMask)
-        // One barHeight-thick rect per island, nudged half a padding across
-        // so the mask covers the capsule edge. Reveal slides across, flip slides along.
-        Item {
-            id: leftIslandHitbox
+        // Isolated-section input hitboxes (consumed by ShellMask)
+        BarIslandHitboxes {
+            id: islandHitboxes
 
-            readonly property real hitboxAlongSize: geometry.orientation === 1 ? root.leftIslandHeight : root.leftIslandWidth
-            readonly property var hitboxRect: geometry.project({
-                alongPos: 0,
-                acrossPos: -Math.floor(Theming.barPadding / 2),
-                alongSize: hitboxAlongSize,
-                acrossSize: geometry.thickness
-            })
-            readonly property real alongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
-            readonly property real acrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
-            readonly property var offsetDelta: geometry.project({
-                alongPos: alongOffset,
-                acrossPos: acrossOffset,
-                alongSize: 0,
-                acrossSize: 0
-            })
-
-            visible: root.isIsolated && root.hasLeftSection
-            x: hitboxRect.x
-            y: hitboxRect.y
-            width: hitboxRect.width
-            height: hitboxRect.height
-
-            transform: Translate {
-                x: leftIslandHitbox.offsetDelta.x
-                y: leftIslandHitbox.offsetDelta.y
-            }
-        }
-
-        Item {
-            id: middleIslandHitbox
-
-            readonly property real hitboxAlongSize: geometry.orientation === 1 ? root.middleIslandHeight : root.middleIslandWidth
-            readonly property var hitboxRect: geometry.project({
-                alongPos: (contentArea.alongSize - hitboxAlongSize) / 2,
-                acrossPos: -Math.floor(Theming.barPadding / 2),
-                alongSize: hitboxAlongSize,
-                acrossSize: geometry.thickness
-            })
-            readonly property real alongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
-            readonly property real acrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
-            readonly property var offsetDelta: geometry.project({
-                alongPos: alongOffset,
-                acrossPos: acrossOffset,
-                alongSize: 0,
-                acrossSize: 0
-            })
-
-            visible: root.isIsolated && root.hasMiddleSection
-            x: hitboxRect.x
-            y: hitboxRect.y
-            width: hitboxRect.width
-            height: hitboxRect.height
-
-            transform: Translate {
-                x: middleIslandHitbox.offsetDelta.x
-                y: middleIslandHitbox.offsetDelta.y
-            }
-        }
-
-        Item {
-            id: rightIslandHitbox
-
-            readonly property real hitboxAlongSize: geometry.orientation === 1 ? root.rightIslandHeight : root.rightIslandWidth
-            readonly property var hitboxRect: geometry.project({
-                alongPos: contentArea.alongSize - hitboxAlongSize,
-                acrossPos: -Math.floor(Theming.barPadding / 2),
-                alongSize: hitboxAlongSize,
-                acrossSize: geometry.thickness
-            })
-            readonly property real alongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
-            readonly property real acrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
-            readonly property var offsetDelta: geometry.project({
-                alongPos: alongOffset,
-                acrossPos: acrossOffset,
-                alongSize: 0,
-                acrossSize: 0
-            })
-
-            visible: root.isIsolated && root.hasRightSection
-            x: hitboxRect.x
-            y: hitboxRect.y
-            width: hitboxRect.width
-            height: hitboxRect.height
-
-            transform: Translate {
-                x: rightIslandHitbox.offsetDelta.x
-                y: rightIslandHitbox.offsetDelta.y
-            }
+            geometry: geometry
+            state: state
+            areaAlongSize: contentArea.alongSize
+            leftAlongSize: root.geometry.orientation === 1 ? root.leftIslandHeight : root.leftIslandWidth
+            middleAlongSize: root.geometry.orientation === 1 ? root.middleIslandHeight : root.middleIslandWidth
+            rightAlongSize: root.geometry.orientation === 1 ? root.rightIslandHeight : root.rightIslandWidth
+            hasLeft: root.hasLeftSection
+            hasMiddle: root.hasMiddleSection
+            hasRight: root.hasRightSection
         }
 
         // Slide layer — reveal axis tracks hide direction; the HoverHandler lives here so hover
@@ -616,8 +220,8 @@ Item {
         Item {
             id: contentLayout
 
-            readonly property real slideAlongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
-            readonly property real slideAcrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
+            readonly property real slideAlongOffset: geometry.orientation === 1 ? state.orientationOffsetY : state.orientationOffsetX
+            readonly property real slideAcrossOffset: geometry.orientation === 1 ? state.revealTranslateX : state.revealTranslateY
             readonly property var slideRect: geometry.project({
                 alongPos: slideAlongOffset,
                 acrossPos: slideAcrossOffset,
@@ -669,7 +273,7 @@ Item {
 
                 bar: root
                 // Vertical island anchors top-center, so the middle column stays.
-                visible: !root.isIslandActive || geometry.orientation === 1
+                visible: !geometry.isIslandActive || geometry.orientation === 1
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
                 pinCenterWidget: true
@@ -701,41 +305,15 @@ Item {
         }
     }
 
-    // Island input mask: root-level twin of the loader below, so the mask
-    // rect equals the island rect by construction in every orientation.
-    // Projected in along/across space: vertical islands anchor top-center,
-    // horizontal ones center on the bar row (same top-center family).
-    Item {
+    // Dynamic-island input mask and expanded click-outside catcher
+    BarDynamicIslandHitbox {
         id: dynamicIslandHitbox
 
-        readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
-        readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
-        readonly property real islandAlongPos: geometry.orientation === 1 ? (root.isIslandNotch ? 0 : root.topPad) : ((geometry.windowWidth - islandWidth) / 2)
-        readonly property real islandAcrossPos: geometry.orientation === 1 ? ((geometry.windowWidth - islandWidth) / 2) : (geometry.edge === 0 ? (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (geometry.windowHeight - islandHeight - (root.isIslandNotch ? 0 : (root.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((contentArea.height - (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
-        readonly property var islandRect: geometry.project({
-            alongPos: islandAlongPos,
-            acrossPos: islandAcrossPos,
-            alongSize: geometry.orientation === 1 ? islandHeight : islandWidth,
-            acrossSize: geometry.orientation === 1 ? islandWidth : islandHeight
-        })
-        readonly property real alongOffset: geometry.orientation === 1 ? (root.orientationOffsetY + root.islandRevealTranslateY) : root.orientationOffsetX
-        readonly property real acrossOffset: geometry.orientation === 1 ? 0 : root.islandRevealTranslateY
-        readonly property var offsetDelta: geometry.project({
-            alongPos: alongOffset,
-            acrossPos: acrossOffset,
-            alongSize: 0,
-            acrossSize: 0
-        })
-
-        visible: root.isIslandActive
-        x: islandRect.x
-        y: islandRect.y
-        width: islandRect.width
-        height: islandRect.height
-        transform: Translate {
-            x: dynamicIslandHitbox.offsetDelta.x
-            y: dynamicIslandHitbox.offsetDelta.y
-        }
+        geometry: geometry
+        state: state
+        contentArea: contentArea
+        dynamicIsland: root.dynamicIsland
+        expanded: root.islandExpanded
     }
 
     // Dynamic Island: standalone surface element uncoupled from the middle bar section.
@@ -744,7 +322,7 @@ Item {
     Loader {
         id: dynamicIslandLoader
 
-        active: root.isIslandActive
+        active: geometry.isIslandActive
         // Declarative centering (Qt anchor pass), not manual recomputation on
         // the live animated width because it causes jitter when the island width changes mid-animation.
         anchors.horizontalCenter: parent.horizontalCenter
@@ -760,6 +338,4 @@ Item {
             }
         }
     }
-
-    // Reveal progress animation lives in BarState (MatusMotion tokens).
 }

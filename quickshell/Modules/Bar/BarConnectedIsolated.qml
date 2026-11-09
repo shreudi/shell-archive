@@ -22,7 +22,7 @@ Item {
     readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real windowAcross: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
     readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.islandSideMargin) : 0
-    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
+    readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
     readonly property real leftAlongSize: bar ? (root.isVertical ? bar.leftIslandHeight : bar.leftIslandWidth) : 0
     readonly property real middleAlongSize: bar ? (root.isVertical ? bar.middleIslandHeight : bar.middleIslandWidth) : 0
     readonly property real rightAlongSize: bar ? (root.isVertical ? bar.rightIslandHeight : bar.rightIslandWidth) : 0
@@ -86,7 +86,7 @@ Item {
         alongSize: root.rightAlongSize,
         acrossSize: bar.geometry.thickness
     }) : Qt.rect(0, 0, 0, 0)
-    readonly property real alongOffset: bar ? (root.isVertical ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
+    readonly property real alongOffset: bar ? (root.isVertical ? bar.state.orientationOffsetY : bar.state.orientationOffsetX) : 0
     readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(root.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
     anchors.fill: parent

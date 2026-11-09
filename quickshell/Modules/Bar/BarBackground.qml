@@ -25,11 +25,11 @@ Item {
 
         return bar.screen === targetScreen
     }
-    readonly property bool isFloatFree: bar && bar.isFloatFree
-    readonly property bool isFloatIsolated: bar && bar.isFloatIsolated
-    readonly property bool isWaterdrop: bar && bar.isWaterdrop
-    readonly property bool isHugging: bar && bar.isHugging
-    readonly property bool isConnectedIsolated: bar && bar.isConnectedIsolated
+    readonly property bool isFloatFree: bar && bar.geometry.isFloatFree
+    readonly property bool isFloatIsolated: bar && bar.geometry.isFloatIsolated
+    readonly property bool isWaterdrop: bar && bar.geometry.isWaterdrop
+    readonly property bool isHugging: bar && bar.geometry.isHugging
+    readonly property bool isConnectedIsolated: bar && bar.geometry.isConnectedIsolated
 
     anchors.fill: parent
 

@@ -12,7 +12,7 @@ HubPageBase {
     property string expandedSection: ""
 
     readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
-    readonly property bool isIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.isIslandActive : false
+    readonly property bool isIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.geometry.isIslandActive : false
     readonly property var allUsedIds: [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout)
 
     // --- Functions ---

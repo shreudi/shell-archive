@@ -17,9 +17,9 @@ PanelWindow {
     // Bar edge as geometry ints; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: barRef && barRef.geometry ? barRef.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property int barEdge: barRef && barRef.geometry ? barRef.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
-    readonly property bool verticalOnlyFrame: root.barOrientation === 1 && !(barRef && barRef.isIslandActive && !barRef.islandEffectiveAutoHide)
-    readonly property real frameClearance: barRef ? (barRef.frameInset !== undefined ? barRef.frameInset : 0) : (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
-    readonly property real effectiveClearanceBottomY: root.verticalOnlyFrame ? root.frameClearance : (root.barRef ? (root.barRef.clearanceBottomY !== undefined ? root.barRef.clearanceBottomY : root.barRef.barBottomY) : (Theming.barHeight + Theming.barPadding))
+    readonly property bool verticalOnlyFrame: root.barOrientation === 1 && !(barRef && barRef.geometry && barRef.geometry.isIslandActive && !barRef.state.islandEffectiveAutoHide)
+    readonly property real frameClearance: barRef ? barRef.geometry.frameInset : (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
+    readonly property real effectiveClearanceBottomY: root.verticalOnlyFrame ? root.frameClearance : (root.barRef ? root.barRef.geometry.clearanceBottomY : (Theming.barHeight + Theming.barPadding))
 
     signal closeFinished
 
@@ -32,7 +32,7 @@ PanelWindow {
     anchors.top: !(root.barOrientation === 0 && root.barEdge === 1)
     anchors.bottom: root.barOrientation === 0 && root.barEdge === 1
     margins.top: (!(root.barOrientation === 0 && root.barEdge === 1)) ? (root.effectiveClearanceBottomY + Theming.spacingMd) : 0
-    margins.bottom: (root.barOrientation === 0 && root.barEdge === 1) ? ((root.barRef && root.barRef.screen ? (root.barRef.screen.height - (root.barRef.clearanceTopY !== undefined ? root.barRef.clearanceTopY : root.barRef.barTopY)) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
+    margins.bottom: (root.barOrientation === 0 && root.barEdge === 1) ? ((root.barRef && root.barRef.screen ? (root.barRef.screen.height - root.barRef.geometry.clearanceTopY) : (Theming.barHeight + Theming.barPadding)) + Theming.spacingMd) : 0
 
     onVisibleChanged: if (!visible)
         closeFinished()

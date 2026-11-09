@@ -19,8 +19,8 @@ PanelWindow {
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
-    readonly property int pad: bar ? (root.barOrientation === 1 ? (root.barEdge === 0 ? bar.leftPad : bar.rightPad) : (root.barEdge === 1 ? bar.bottomPad : bar.topPad)) : 0
-    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.fullscreen : false)
+    readonly property int pad: bar ? (root.barOrientation === 1 ? (root.barEdge === 0 ? bar.geometry.padStart : bar.geometry.padEnd) : (root.barEdge === 1 ? bar.geometry.padEnd : bar.geometry.padStart)) : 0
+    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.state.fullscreen : false)
     readonly property bool strongAtStart: root.barEdge === 0
 
     visible: true
@@ -47,12 +47,12 @@ PanelWindow {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        opacity: (root.bar && MatusOverlays.shellReady && !root.fullscreenDisabled) ? root.bar.revealProgress : 0
+        opacity: (root.bar && MatusOverlays.shellReady && !root.fullscreenDisabled) ? root.bar.state.revealProgress : 0
         visible: opacity > 0.001
 
         transform: Translate {
-            x: root.barOrientation === 1 ? (root.bar ? root.bar.revealTranslateX : 0) : 0
-            y: root.barOrientation === 1 ? 0 : (root.bar ? root.bar.revealTranslateY : 0)
+            x: root.barOrientation === 1 ? (root.bar ? root.bar.state.revealTranslateX : 0) : 0
+            y: root.barOrientation === 1 ? 0 : (root.bar ? root.bar.state.revealTranslateY : 0)
         }
 
         gradient: Gradient {

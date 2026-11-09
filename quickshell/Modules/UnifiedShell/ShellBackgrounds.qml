@@ -82,9 +82,9 @@ Item {
     // (values are unread while hasBar is false, so this differs safely from the old false-fallback).
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? 1 : 0)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? 1 : 0)
-    readonly property bool barHovered: bar && bar.reveal
-    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
-    readonly property real islandRevealProgress: (bar && root.barOrientation === 1 && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : barRevealProgress
+    readonly property bool barHovered: bar && bar.state.barReveal
+    readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
+    readonly property real islandRevealProgress: (bar && root.barOrientation === 1 && bar.geometry.isIslandActive && bar.state.islandRevealProgress !== undefined) ? bar.state.islandRevealProgress : barRevealProgress
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -95,10 +95,10 @@ Item {
         return bar.screen === targetScreen
     }
     readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real barContentHeight: bar ? bar.contentHeight : 0
-    readonly property bool isWaterdrop: bar && bar.isWaterdrop
-    readonly property bool isHugging: bar && bar.isHugging
-    readonly property bool isConnectedIsolated: bar ? bar.isConnectedIsolated : false
+    readonly property real barContentHeight: bar ? bar.geometry.thickness : 0
+    readonly property bool isWaterdrop: bar && bar.geometry.isWaterdrop
+    readonly property bool isHugging: bar && bar.geometry.isHugging
+    readonly property bool isConnectedIsolated: bar ? bar.geometry.isConnectedIsolated : false
 
     // --- Frame Cutout Geometry ---
     // Side frame cutouts are written once in along/across space and projected
@@ -109,7 +109,7 @@ Item {
     readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.islandSideMargin) : 0
     readonly property bool waterdropActive: hasBar && isWaterdrop && frameRingVisible
     readonly property bool leftCutActive: hasBar && isConnectedIsolated && frameRingVisible
-    readonly property bool middleCutActive: hasBar && isConnectedIsolated && !bar.isIslandActive && frameRingVisible
+    readonly property bool middleCutActive: hasBar && isConnectedIsolated && !bar.geometry.isIslandActive && frameRingVisible
     readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
     readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
     readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
@@ -143,13 +143,8 @@ Item {
         alongSize: root.rightCutAlongSize,
         acrossSize: root.rightCutAcrossSize
     }) : Qt.rect(0, 0, 0, 0)
-    readonly property real alongOffset: bar ? (root.barOrientation === 1 ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
-    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.project({
-        alongPos: root.alongOffset,
-        acrossPos: 0,
-        alongSize: 0,
-        acrossSize: 0
-    }) : Qt.rect(0, 0, 0, 0)
+    readonly property real alongOffset: bar ? (root.barOrientation === 1 ? bar.state.orientationOffsetY : bar.state.orientationOffsetX) : 0
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(root.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
@@ -254,7 +249,7 @@ Item {
 
             // Dynamic Island connected notch frame cutout (when island IS active)
             Rectangle {
-                readonly property bool active: root.hasBar && root.bar.isIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.barOrientation === 1)
+                readonly property bool active: root.hasBar && root.bar.geometry.isIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.barOrientation === 1)
                 readonly property real islandW: (active && root.bar.dynamicIsland) ? (root.bar.dynamicIsland.width > 0 ? root.bar.dynamicIsland.width : root.bar.dynamicIsland.currentWidth) : 0
 
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -264,8 +259,8 @@ Item {
                 color: "white"
 
                 transform: Translate {
-                    x: root.barOrientation === 1 ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.barOrientation === 1 ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.barOrientation === 1 ? 0 : (root.bar ? root.bar.state.orientationOffsetX : 0)
+                    y: root.barOrientation === 1 ? (root.bar ? root.bar.state.orientationOffsetY : 0) : 0
                 }
             }
 

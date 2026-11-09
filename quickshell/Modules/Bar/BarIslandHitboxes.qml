@@ -1,0 +1,56 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+// The three isolated-section input hitboxes, laid out as children of
+// BarContent's contentArea so their rects are contentArea-local.
+Item {
+    id: root
+
+    // --- Public API ---
+    property var geometry: null
+    property var state: null
+    property real areaAlongSize: 0
+    property real leftAlongSize: 0
+    property real middleAlongSize: 0
+    property real rightAlongSize: 0
+    property bool hasLeft: false
+    property bool hasMiddle: false
+    property bool hasRight: false
+
+    property alias leftHitbox: leftIslandHitbox
+    property alias middleHitbox: middleIslandHitbox
+    property alias rightHitbox: rightIslandHitbox
+
+    anchors.fill: parent
+
+    BarIslandHitbox {
+        id: leftIslandHitbox
+
+        geometry: root.geometry
+        state: root.state
+        alongPos: 0
+        alongSize: root.leftAlongSize
+        available: root.hasLeft
+    }
+
+    BarIslandHitbox {
+        id: middleIslandHitbox
+
+        geometry: root.geometry
+        state: root.state
+        alongPos: (root.areaAlongSize - root.middleAlongSize) / 2
+        alongSize: root.middleAlongSize
+        available: root.hasMiddle
+    }
+
+    BarIslandHitbox {
+        id: rightIslandHitbox
+
+        geometry: root.geometry
+        state: root.state
+        alongPos: root.areaAlongSize - root.rightAlongSize
+        alongSize: root.rightAlongSize
+        available: root.hasRight
+    }
+}

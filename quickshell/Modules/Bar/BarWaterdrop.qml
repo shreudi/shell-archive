@@ -22,7 +22,7 @@ Item {
     readonly property bool isStartEdge: bar && bar.geometry ? bar.geometry.edge === 0 : true
     readonly property real windowAlong: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real windowAcross: bar && bar.geometry ? (root.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
-    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
+    readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
     readonly property real clipAlongSize: bar && bar.geometry ? (bar.geometry.length + 2 + 2 * root.cornerSize) : 0
     readonly property real clipAcrossSize: bar && bar.geometry ? ((bar.geometry.thickness + root.cornerSize) * root.barRevealProgress) : 0
     readonly property var clipRect: bar && bar.geometry ? bar.geometry.project({
@@ -43,7 +43,7 @@ Item {
         alongSize: root.clipAlongSize - 2 * root.cornerSize,
         acrossSize: bar.geometry.thickness
     }) : Qt.rect(0, 0, 0, 0)
-    readonly property real alongOffset: bar ? (root.isVertical ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
+    readonly property real alongOffset: bar ? (root.isVertical ? bar.state.orientationOffsetY : bar.state.orientationOffsetX) : 0
     readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(root.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
     anchors.fill: parent

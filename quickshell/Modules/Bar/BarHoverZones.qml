@@ -1,0 +1,189 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.Core
+import qs.Services
+
+// Edge hover zones: top/bottom triggers, the floating-island bridge, and
+// the vertical island/dashboard top strips. All zones are adjacent (never
+// overlapping the widgets below); sizes are projected through BarGeometry.
+// BarState reads the hovered flags; ShellMask reads the hitboxes.
+Item {
+    id: root
+
+    // --- Public API ---
+    property var geometry: null
+    property var state: null
+    property var contentArea: null
+    property var dynamicIsland: null
+
+    property alias topHitbox: topHoverArea
+    property alias bottomHitbox: bottomHoverArea
+    property alias islandBridgeHitbox: islandHoverBridge
+    property alias islandEdgeHitbox: islandEdgeHoverArea
+    property alias dashboardTopHitbox: dashboardTopHoverArea
+
+    readonly property bool topHovered: topHoverZone.hovered
+    readonly property bool bottomHovered: bottomHoverZone.hovered
+    readonly property bool islandBridgeHovered: islandHoverZone.hovered
+    readonly property bool islandTopHovered: islandTopHoverZone.hovered
+    readonly property bool dashboardHovered: dashboardTopHoverZone.hovered
+    readonly property real topEdgeHoverWidth: Math.round(879 * Theming.paddingMultiplier)
+
+    anchors.fill: parent
+
+    // Edge hover zone — triggers bar reveal when auto-hide is active.
+    // Projected in along/across space and sized to stop exactly where
+    // contentArea starts, so hover never overlaps widgets below (§10).
+    Item {
+        id: topHoverArea
+
+        // Vertical: the top strip belongs to the top-centered island/dashboard;
+        // start below it (adjacent, never overlapping) so top-edge hover never
+        // reveals the side bar. The across gap bridges pad only when revealed,
+        // so a hidden bar's thin edge strip is not an accidental trigger.
+        readonly property real topStripHeight: root.geometry.isIslandActive ? islandEdgeHoverArea.height : dashboardTopHoverArea.height
+        readonly property real edgeGap: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + (root.state.barReveal ? (root.geometry.edge === 0 ? root.geometry.padStart : root.geometry.padEnd) : 0) + Math.floor(Theming.barPadding / 2)
+        readonly property real alongPos: root.geometry.orientation === 1 ? topStripHeight : 0
+        readonly property real alongSize: root.geometry.orientation === 1 ? (root.geometry.windowHeight - alongPos) : root.geometry.windowWidth
+        readonly property real acrossPos: root.geometry.edge === 0 ? 0 : ((root.geometry.orientation === 1 ? root.geometry.windowWidth : root.geometry.windowHeight) - edgeGap)
+        readonly property var hoverRect: root.geometry.project({
+            alongPos: alongPos,
+            acrossPos: acrossPos,
+            alongSize: alongSize,
+            acrossSize: edgeGap
+        })
+
+        visible: root.state.hoverZoneActive
+        z: 9999
+        x: hoverRect.x
+        y: hoverRect.y
+        width: hoverRect.width
+        height: hoverRect.height
+
+        HoverHandler {
+            id: topHoverZone
+        }
+    }
+
+    // Buffer zone — prevents bar from collapsing if cursor drifts off bar buttons.
+    // Projected in along/across space, adjacent to contentArea on the far side.
+    Item {
+        id: bottomHoverArea
+
+        readonly property real contentAcrossPos: root.geometry.orientation === 1 ? root.contentArea.x : root.contentArea.y
+        readonly property real contentAcrossSize: root.geometry.orientation === 1 ? root.contentArea.width : root.contentArea.height
+        readonly property real bufferAcrossPos: root.geometry.edge === 0 ? contentAcrossPos + contentAcrossSize : contentAcrossPos - Theming.barHeight
+        readonly property var bufferRect: root.geometry.project({
+            alongPos: 0,
+            acrossPos: bufferAcrossPos,
+            alongSize: root.geometry.orientation === 1 ? root.geometry.windowHeight : root.geometry.windowWidth,
+            acrossSize: Theming.barHeight
+        })
+
+        visible: root.state.hoverZoneActive && root.state.barReveal
+        z: 9999
+        x: bufferRect.x
+        y: bufferRect.y
+        width: bufferRect.width
+        height: bufferRect.height
+
+        HoverHandler {
+            id: bottomHoverZone
+        }
+    }
+
+    // Hover bridge between the bar row and a floating island pushed away by
+    // its edge margin: starts where bottomHoverArea ends (barHeight past the
+    // bar row) and ends flush at the island edge — adjacent, zero overlap —
+    // so auto-hide reveal survives the cursor travelling the gap.
+    // Horizontal only; projected with across from the island and content edges.
+    Item {
+        id: islandHoverBridge
+
+        readonly property real islandTopAbs: root.geometry.edge === 0 ? (root.geometry.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)) : (root.geometry.windowHeight - (root.geometry.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2) + Theming.islandHeight))
+        readonly property real islandBottomAbs: root.geometry.edge === 0 ? (islandTopAbs + Theming.islandHeight) : (root.geometry.windowHeight - (root.geometry.islandPad + Math.floor(Theming.barPadding / 2) + Math.round((Theming.barHeight - Theming.islandHeight) / 2)))
+        readonly property real bridgeAcrossPos: root.geometry.edge === 0 ? (root.contentArea.y + root.contentArea.height + Theming.barHeight) : islandBottomAbs
+        readonly property real bridgeAcrossSize: root.geometry.edge === 0 ? Math.max(0, islandTopAbs - bridgeAcrossPos) : Math.max(0, (root.contentArea.y - Theming.barHeight) - islandBottomAbs)
+        readonly property var bridgeRect: root.geometry.project({
+            alongPos: 0,
+            acrossPos: bridgeAcrossPos,
+            alongSize: root.geometry.windowWidth,
+            acrossSize: bridgeAcrossSize
+        })
+
+        visible: root.state.hoverZoneActive && root.state.barReveal && root.geometry.isIslandPill && root.geometry.orientation === 0
+        z: 9999
+        x: bridgeRect.x
+        y: bridgeRect.y
+        width: bridgeRect.width
+        height: bridgeRect.height
+
+        HoverHandler {
+            id: islandHoverZone
+        }
+    }
+
+    // Top-edge trigger for the vertical island (dock bottomEdgeArea twin).
+    // Grows on reveal down to the island bottom (expands, never shrinks, so
+    // a stationary cursor stays hovered) — wider forgiveness to stay revealed.
+    // Centered DashHome-width strip so the island reveals from the same top
+    // area as the dashboard, not from any top hover. Vertical-only: its
+    // along axis is down from the top bezel and across is centered.
+    Item {
+        id: islandEdgeHoverArea
+
+        readonly property real stripAlongSize: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + root.geometry.padStart + (root.state.islandReveal ? (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight) + Math.round(6 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier))
+        readonly property real stripAcrossSize: Math.min(root.geometry.windowWidth, root.topEdgeHoverWidth)
+        readonly property var stripRect: root.geometry.project({
+            alongPos: 0,
+            acrossPos: (root.geometry.windowWidth - stripAcrossSize) / 2,
+            alongSize: stripAlongSize,
+            acrossSize: stripAcrossSize
+        })
+
+        visible: root.state.islandHoverZoneActive && root.geometry.orientation === 1 && root.geometry.isIslandActive
+        z: 9999
+        x: stripRect.x
+        y: stripRect.y
+        width: stripRect.width
+        height: stripRect.height
+
+        HoverHandler {
+            id: islandTopHoverZone
+        }
+    }
+
+    // Non-island vertical twin: hovering the top edge opens the dashboard
+    // popout (EdgeAnchoredTop). Open-only on enter; it closes via outside
+    // click like any popout, so there is no height flap on leave. Same
+    // centered strip as the island trigger, with a static height.
+    Item {
+        id: dashboardTopHoverArea
+
+        readonly property real stripAlongSize: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + Math.round(6 * Theming.paddingMultiplier)
+        readonly property real stripAcrossSize: Math.min(root.geometry.windowWidth, root.topEdgeHoverWidth)
+        readonly property var stripRect: root.geometry.project({
+            alongPos: 0,
+            acrossPos: (root.geometry.windowWidth - stripAcrossSize) / 2,
+            alongSize: stripAlongSize,
+            acrossSize: stripAcrossSize
+        })
+
+        visible: root.geometry.orientation === 1 && !root.geometry.isIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
+        z: 9999
+        x: stripRect.x
+        y: stripRect.y
+        width: stripRect.width
+        height: stripRect.height
+
+        HoverHandler {
+            id: dashboardTopHoverZone
+
+            onHoveredChanged: {
+                if (hovered && !MatusOverlays.activeOverlay)
+                    MatusOverlays.toggleDashboard("home", null)
+            }
+        }
+    }
+}

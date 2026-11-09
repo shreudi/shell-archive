@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
@@ -19,13 +20,40 @@ Item {
         Parked
     }
 
+    // --- Screen & Monitor State ---
+    property var screen: null
+    property var geometry: null
+    readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
+    readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
+    readonly property string visibleSpecialWsName: {
+        if (!monitor || !monitor.lastIpcObject)
+            return ""
+
+        const sp = monitor.lastIpcObject.specialWorkspace
+        return (sp && sp.name) ? sp.name : ""
+    }
+    readonly property var specialWorkspace: {
+        if (visibleSpecialWsName === "")
+            return null
+
+        return Hyprland.workspaces.values.find(ws => ws.name === visibleSpecialWsName) || null
+    }
+    readonly property bool hasWindows: {
+        if (specialWorkspace)
+            return specialWorkspace.toplevels.values.length > 0
+
+        return (monitor && monitor.activeWorkspace) ? monitor.activeWorkspace.toplevels.values.length > 0 : false
+    }
+    readonly property bool effectiveAutoHide: fullscreen || MatusConfig.bar.autoHide === "always" || (MatusConfig.bar.autoHide === "smart" && hasWindows)
+    // Vertical island follows its own IslandSettings auto-hide, not the bar's.
+    readonly property bool islandEffectiveAutoHide: fullscreen || MatusConfig.bar.island.autoHide === "always" || (MatusConfig.bar.island.autoHide === "smart" && hasWindows)
+    readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
+    readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
+
     // --- Reveal Inputs ---
     // Mirrors BarGeometry values: 0 = Horizontal, 1 = Vertical / Start, 1 = End.
     property int orientation: 0
     property int edge: 0
-    property bool effectiveAutoHide: false
-    property bool islandEffectiveAutoHide: false
-    property bool hoverZoneActive: false
     property bool topHovered: false
     property bool contentHovered: false
     property bool bottomHovered: false
@@ -67,6 +95,54 @@ Item {
     readonly property int islandVisibility: islandReveal ? BarState.Visibility.Visible : BarState.Visibility.Hidden
 
     // --- Child Objects ---
+    // Position flip restarts the slide-in from the new edge;
+    // geometry owns orientation/edge so the bar bools are gone.
+    Connections {
+        function onOrientationChanged() {
+            if (!MatusOverlays.shellReady)
+                return
+            if (geometry.orientation === 1)
+                orientationAnimY.restart()
+            else
+                orientationAnim.restart()
+        }
+
+        function onEdgeChanged() {
+            if (!MatusOverlays.shellReady)
+                return
+            if (geometry.orientation === 1)
+                orientationAnimY.restart()
+            else
+                orientationAnim.restart()
+        }
+
+        target: geometry
+    }
+
+    NumberAnimation {
+        id: orientationAnim
+
+        target: root
+        property: "orientationOffsetX"
+        from: -Math.round(geometry ? geometry.windowWidth : 1920)
+        to: 0
+        duration: MatusMotion.durationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+    }
+
+    NumberAnimation {
+        id: orientationAnimY
+
+        target: root
+        property: "orientationOffsetY"
+        from: Math.round(geometry ? geometry.windowHeight : 1080)
+        to: 0
+        duration: MatusMotion.durationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+    }
+
     Behavior on revealProgress {
         enabled: MatusOverlays.shellReady
 

@@ -63,6 +63,30 @@ Item {
 
     // --- Island side geometry (isolated layout) ---
     readonly property real islandSideMargin: isConnectedIsolated ? 0 : MatusConfig.bar.floatSideMargin
+    readonly property real islandPad: isIslandPill ? MatusConfig.bar.island.edgeMargin : 0
+
+    // --- Screen-edge spans ---
+    readonly property real topY: (orientation === 0 && edge === 1) ? (windowHeight - ((mergedWithFrame ? 0 : frameInset) + thickness + padEnd)) : ((mergedWithFrame ? 0 : frameInset) + padStart)
+    readonly property real bottomY: (orientation === 0 && edge === 1) ? (windowHeight - ((mergedWithFrame ? 0 : frameInset) + padEnd)) : ((mergedWithFrame ? 0 : frameInset) + padStart + thickness)
+    readonly property real leftX: orientation === 1 ? startPos : 0
+    readonly property real rightX: orientation === 1 ? endPos : 0
+    readonly property real insetWidth: windowWidth - 2 * frameInset
+    readonly property real insetHeight: windowHeight - 2 * frameInset
+
+    // Island far edge: distance from the active screen edge to the island's
+    // far edge. Single source for clearance, reservation, and hide distance —
+    // top/bottom Ys derive from it so the two orientations can't drift.
+    readonly property real islandFarEdge: (mergedWithFrame ? 0 : frameInset) + (orientation === 1 ? (isIslandNotch ? 0 : padStart) : islandPad) + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2
+    readonly property real islandBottomY: islandFarEdge
+    readonly property real islandTopY: windowHeight - islandFarEdge
+    // Clearance edges for overlays: whichever of bar and island reaches
+    // furthest from the screen edge, so a lowered island is never overlapped.
+    readonly property real clearanceBottomY: isIslandPill ? Math.max(bottomY, islandBottomY) : bottomY
+    readonly property real clearanceTopY: isIslandPill ? Math.min(topY, islandTopY) : topY
+    // Clearance as a distance from the active edge (bottom overlays need distance, not Y).
+    readonly property real clearanceDistance: (orientation === 0 && edge === 1) ? (windowHeight - clearanceTopY) : clearanceBottomY
+    readonly property real clearanceDistanceX: orientation === 1 ? (edge === 0 ? rightX : (windowWidth - leftX)) : 0
+    readonly property int reservationZone: MatusConfig.bar.autoHide !== "off" ? -1 : (orientation === 1 ? ((mergedWithFrame ? 0 : frameInset) + thickness + (edge === 1 ? padEnd : padStart)) : Math.max(((mergedWithFrame ? 0 : frameInset) + thickness + ((orientation === 0 && edge === 1) ? padEnd : padStart)), isIslandPill ? Math.round(islandFarEdge) : 0))
 
     // The bar's own rect in along/across space. Bar length runs along the bar;
     // thickness runs across it. Along position is centered unless hugging.
