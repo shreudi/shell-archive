@@ -2,6 +2,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Shapes
+import qs.Modules.Bar
 
 // Icon-only bar widget with bar sizing preset.
 // Extends MatusIconButton with the standard bar icon dimensions.
@@ -21,9 +22,10 @@ MatusIconButton {
     readonly property bool isSimple: root.widgetId === "" ? MatusConfig.bar.iconStyle === "simple" : MatusConfig.iconWidgetStyle(root.widgetId) === "simple"
     readonly property int padH: (groupStyle === "none" && !isSimple) ? Math.round(4 * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
-    property real slotStartRadius: height / 2
-    property real slotEndRadius: height / 2
-    property bool vertical: false
+    property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
+    property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
+    property int orientation: 0
+    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     active: true
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
@@ -36,14 +38,14 @@ MatusIconButton {
     // In segmented mode, or simple style with none grouping, no background shape is drawn
     flat: root.grouped || (root.isSimple && root.ungrouped)
     topLeftRadius: root.slotStartRadius
-    bottomLeftRadius: root.vertical ? root.slotEndRadius : root.slotStartRadius
-    topRightRadius: root.vertical ? root.slotStartRadius : root.slotEndRadius
+    bottomLeftRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotEndRadius : root.slotStartRadius
+    topRightRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotStartRadius : root.slotEndRadius
     bottomRightRadius: root.slotEndRadius
     bgColor: root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15)
     hoverColor: Theming.primary
     rippleColor: root.flat ? Theming.primary : (root.active ? Theming.primaryOn : Theming.primary)
-    width: buttonSize + root.padH * 2
+    width: root.orientation === BarGeometry.Orientation.Vertical ? (root.grouped ? Theming.barPillHeight : buttonSize) : (buttonSize + root.padH * 2)
     implicitWidth: width
-    height: root.grouped ? Theming.barPillHeight : buttonSize
+    height: root.orientation === BarGeometry.Orientation.Vertical ? (buttonSize + root.padH * 2) : (root.grouped ? Theming.barPillHeight : buttonSize)
     implicitHeight: height
 }

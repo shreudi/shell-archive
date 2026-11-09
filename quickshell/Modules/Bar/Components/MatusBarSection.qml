@@ -217,7 +217,7 @@ Item {
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
-        vertical: section.vertical
+        orientation: section.orientation
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -240,7 +240,9 @@ Item {
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("vertical" in item))
+                if (item && ("orientation" in item))
+                    item.orientation = Qt.binding(() => section.orientation)
+                if (item && ("vertical" in item) && !("orientation" in item))
                     item.vertical = Qt.binding(() => section.vertical)
                 if (item && ("slotStartRadius" in item)) {
                     item.slotStartRadius = Qt.binding(() => middleGroup.startRadius)
@@ -307,7 +309,7 @@ Item {
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
-        vertical: section.vertical
+        orientation: section.orientation
         positionIndex: slot.index
         positionCount: slot.runCount
         Layout.alignment: section.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -330,7 +332,9 @@ Item {
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("vertical" in item))
+                if (item && ("orientation" in item))
+                    item.orientation = Qt.binding(() => section.orientation)
+                if (item && ("vertical" in item) && !("orientation" in item))
                     item.vertical = Qt.binding(() => section.vertical)
                 // Seam-aware slot corners so the widget's press ripple clips to
                 // the chrome shape instead of a full pill (segmented seams).

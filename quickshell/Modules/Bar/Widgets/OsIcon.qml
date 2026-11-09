@@ -8,6 +8,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
 Item {
@@ -45,10 +46,12 @@ Item {
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
-    property bool vertical: false
+    property int orientation: 0
+    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
+    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     // Segmented seam corners — MatusBarSection injects group radii into these
-    property real slotStartRadius: width / 2
-    property real slotEndRadius: width / 2
+    property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? height / 2 : width / 2
+    property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? height / 2 : width / 2
 
     implicitWidth: materialView.visible ? materialView.width : simpleView.implicitWidth
     implicitHeight: materialView.visible ? materialView.height : simpleView.implicitHeight
@@ -67,8 +70,8 @@ Item {
         cursorShape: Qt.PointingHandCursor
         enabled: visible
         visible: !root.materialLook
-        implicitWidth: isPillMode ? Theming.barPillHeight : root.iconSize + padH * 2
-        implicitHeight: Theming.barPillHeight
+        implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : (isPillMode ? Theming.barPillHeight : root.iconSize + padH * 2)
+        implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? (isPillMode ? Theming.barPillHeight : root.iconSize + padH * 2) : Theming.barPillHeight
         width: implicitWidth
         height: implicitHeight
 
@@ -81,7 +84,7 @@ Item {
             id: ripple
 
             anchors.fill: parent
-            vertical: root.vertical
+            vertical: root.orientation === BarGeometry.Orientation.Vertical
             slotStartRadius: root.slotStartRadius
             slotEndRadius: root.slotEndRadius
         }
@@ -150,8 +153,8 @@ Item {
 
         visible: root.materialLook
         enabled: visible
-        width: chipSize + padH * 2
-        height: grouped ? Theming.barPillHeight : chipSize
+        width: root.orientation === BarGeometry.Orientation.Vertical ? (grouped ? Theming.barPillHeight : chipSize) : (chipSize + padH * 2)
+        height: root.orientation === BarGeometry.Orientation.Vertical ? (chipSize + padH * 2) : (grouped ? Theming.barPillHeight : chipSize)
 
         // Circle chip
         Rectangle {
@@ -187,11 +190,11 @@ Item {
             hoverColor: materialView.cookieColor
             rippleColor: materialView.chipColor
             topLeftRadius: root.slotStartRadius
-            bottomLeftRadius: root.vertical ? root.slotEndRadius : root.slotStartRadius
-            topRightRadius: root.vertical ? root.slotStartRadius : root.slotEndRadius
+            bottomLeftRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotEndRadius : root.slotStartRadius
+            topRightRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotStartRadius : root.slotEndRadius
             bottomRightRadius: root.slotEndRadius
-            width: buttonSize + materialView.padH * 2
-            height: materialView.grouped ? Theming.barPillHeight : buttonSize
+            width: root.orientation === BarGeometry.Orientation.Vertical ? (materialView.grouped ? Theming.barPillHeight : buttonSize) : (buttonSize + materialView.padH * 2)
+            height: root.orientation === BarGeometry.Orientation.Vertical ? (buttonSize + materialView.padH * 2) : (materialView.grouped ? Theming.barPillHeight : buttonSize)
             onClicked: MatusOverlays.toggleLauncher()
         }
 
