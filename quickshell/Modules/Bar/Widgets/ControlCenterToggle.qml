@@ -15,8 +15,8 @@ Item {
     property int orientation: 0
 
     // --- Look  ---
-    // Vertical forces the simple icon stack (material glyphs stay horizontal).
-    readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material" && root.orientation !== BarGeometry.Orientation.Vertical
+    // Material transposes to a vertical stack on side bars (Row -> Column).
+    readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material"
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupColor: Theming.barGroupColor
@@ -121,7 +121,9 @@ Item {
             color: Theming.surfaceOn
         }
 
-        RecordingChip {}
+        RecordingChip {
+            orientation: root.orientation
+        }
 
         // Active quick-action icons (primary)
         GridLayout {
@@ -185,8 +187,8 @@ Item {
 
         visible: root.materialLook
         enabled: visible
-        width: materialRow.implicitWidth + padH * 2 - glyphGap
-        height: Theming.barPillHeight
+        width: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : materialRow.implicitWidth + padH * 2 - glyphGap
+        height: root.orientation === BarGeometry.Orientation.Vertical ? materialCol.implicitHeight + padH * 2 - glyphGap : Theming.barPillHeight
 
         // Slot chrome tonal fill closed, invisible fill open (the dashed
         // outline takes over)
@@ -198,8 +200,8 @@ Item {
             hovered: ma.containsMouse && root.groupStyle === "none"
             radius: Theming.radiusPill
             topLeftRadius: root.slotStartRadius
-            bottomLeftRadius: root.slotStartRadius
-            topRightRadius: root.slotEndRadius
+            bottomLeftRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotEndRadius : root.slotStartRadius
+            topRightRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotStartRadius : root.slotEndRadius
             bottomRightRadius: root.slotEndRadius
 
             Behavior on bgColor {
@@ -230,17 +232,21 @@ Item {
                 const ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
                 const bw = dashBorder.borderWidth
-                const rStart = Math.min(root.slotStartRadius, (height - bw * 2) / 2)
-                const rEnd = Math.min(root.slotEndRadius, (height - bw * 2) / 2)
+                const isVertical = root.orientation === BarGeometry.Orientation.Vertical
+                const across = (isVertical ? width : height) - bw * 2
+                const rStart = Math.min(root.slotStartRadius, across / 2)
+                const rEnd = Math.min(root.slotEndRadius, across / 2)
+                const topRight = isVertical ? rStart : rEnd
+                const bottomLeft = isVertical ? rEnd : rStart
 
                 ctx.beginPath()
                 ctx.moveTo(bw + rStart, bw)
-                ctx.lineTo(width - bw - rEnd, bw)
-                ctx.arcTo(width - bw, bw, width - bw, bw + rEnd, rEnd)
+                ctx.lineTo(width - bw - topRight, bw)
+                ctx.arcTo(width - bw, bw, width - bw, bw + topRight, topRight)
                 ctx.lineTo(width - bw, height - bw - rEnd)
                 ctx.arcTo(width - bw, height - bw, width - bw - rEnd, height - bw, rEnd)
-                ctx.lineTo(bw + rStart, height - bw)
-                ctx.arcTo(bw, height - bw, bw, height - bw - rStart, rStart)
+                ctx.lineTo(bw + bottomLeft, height - bw)
+                ctx.arcTo(bw, height - bw, bw, height - bw - bottomLeft, bottomLeft)
                 ctx.lineTo(bw, bw + rStart)
                 ctx.arcTo(bw, bw, bw + rStart, bw, rStart)
                 ctx.closePath()
@@ -282,10 +288,11 @@ Item {
             onClicked: MatusOverlays.toggleControlCenter()
         }
 
-        // Indicator row —
+        // Indicator row (horizontal) / column (vertical) — materialView sizes from the visible one
         Row {
             id: materialRow
 
+            visible: root.orientation !== BarGeometry.Orientation.Vertical
             x: materialView.padH
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
@@ -319,7 +326,86 @@ Item {
                 RecordingChip {
                     id: recordingChip
 
+                    orientation: root.orientation
                     anchors.verticalCenter: parent.verticalCenter
+                    // Survive the exit fade instead of self-hiding instantly
+                    visible: root.isRecording || opacity > 0
+                    scale: root.isRecording ? 1 : 0.68
+                    opacity: root.isRecording ? 1 : 0
+
+                    Behavior on scale {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+            }
+
+            // Night Light indicator
+            ExpressiveGlyph {
+                revealed: !root.isRecording && MatusNightLightService.nightLightEnabled
+                glyph: "bedtime"
+            }
+
+            // Keep Awake indicator
+            ExpressiveGlyph {
+                revealed: !root.isRecording && MatusIdleService.idleInhibited
+                glyph: "coffee"
+            }
+
+            // DND indicator
+            ExpressiveGlyph {
+                revealed: !root.isRecording && MatusNotificationService.dndEnabled
+                glyph: "notifications_paused"
+            }
+        }
+
+        // Vertical transpose: same glyphs stacked top to bottom, centered.
+        Column {
+            id: materialCol
+
+            visible: root.orientation === BarGeometry.Orientation.Vertical
+            y: materialView.padH
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 0
+
+            ExpressiveGlyph {
+                glyph: MatusNetworkService.signalIcon
+            }
+
+            ExpressiveGlyph {
+                glyph: MatusBluetoothService.statusIcon
+            }
+
+            ExpressiveGlyph {
+                glyph: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
+            }
+
+            // Recording alert
+            Item {
+                id: recordingSlotCol
+
+                width: Theming.barPillHeight
+                height: root.isRecording ? recordingChipCol.implicitHeight + materialView.glyphGap : 0
+                visible: height > 0
+
+                Behavior on height {
+                    MatusAnim {
+                        type: MatusAnim.Standard
+                    }
+                }
+
+                RecordingChip {
+                    id: recordingChipCol
+
+                    orientation: root.orientation
+                    anchors.horizontalCenter: parent.horizontalCenter
                     // Survive the exit fade instead of self-hiding instantly
                     visible: root.isRecording || opacity > 0
                     scale: root.isRecording ? 1 : 0.68
@@ -360,7 +446,7 @@ Item {
     }
 
     // Status icon riding a random M3 cookie plate with the two-stage reveal:
-    // the slot width morphs first, the plate+glyph pop in with overshoot.
+    // the slot morphs first, the plate+glyph pop in with overshoot.
     component ExpressiveGlyph: Item {
         id: glyphSlot
 
@@ -368,11 +454,19 @@ Item {
         property bool revealed: true
         property string glyph
 
-        width: revealed ? materialView.plateSize + materialView.glyphGap : 0
-        height: Theming.barPillHeight
-        visible: width > 0
+        readonly property bool isVertical: root.orientation === BarGeometry.Orientation.Vertical
+
+        width: glyphSlot.isVertical ? Theming.barPillHeight : (revealed ? materialView.plateSize + materialView.glyphGap : 0)
+        height: glyphSlot.isVertical ? (revealed ? materialView.plateSize + materialView.glyphGap : 0) : Theming.barPillHeight
+        visible: (glyphSlot.isVertical ? height : width) > 0
 
         Behavior on width {
+            MatusAnim {
+                type: MatusAnim.Standard
+            }
+        }
+
+        Behavior on height {
             MatusAnim {
                 type: MatusAnim.Standard
             }
@@ -383,7 +477,8 @@ Item {
 
             width: materialView.plateSize
             height: width
-            anchors.verticalCenter: parent.verticalCenter
+            x: glyphSlot.isVertical ? (parent.width - width) / 2 : 0
+            y: glyphSlot.isVertical ? 0 : (parent.height - height) / 2
             scale: glyphSlot.revealed ? 1 : 0.68
             opacity: glyphSlot.revealed ? 1 : 0
 
