@@ -20,6 +20,9 @@ MouseArea {
     property int orientation: 0
     // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
     readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
+    // Vertical temp: number + degree only (no unit letter — narrow bar).
+    // Horizontal keeps the full temperature with the unit letter.
+    readonly property string tempNumber: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
 
     // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
@@ -64,7 +67,6 @@ MouseArea {
             id: colRoot
 
             readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
-            readonly property string shortTemp: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
 
             implicitWidth: Theming.barPillHeight
             implicitHeight: colLayout.implicitHeight + vPad * 2
@@ -91,7 +93,7 @@ MouseArea {
                     // the digits optically center.
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
-                    text: colRoot.shortTemp
+                    text: root.tempNumber
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
@@ -153,11 +155,13 @@ MouseArea {
                     MatusIcon {
                         id: colWeatherIcon
 
-                        anchors.centerIn: parent
+                        anchors.fill: parent
                         fill: 1
                         text: MatusWeatherService.iconName
                         color: Theming.primaryOn
                         font.pixelSize: Theming.fontSizeSmall
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
 
@@ -170,7 +174,7 @@ MouseArea {
                     // the digits optically center.
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
-                    text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
+                    text: root.tempNumber
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
@@ -247,11 +251,13 @@ MouseArea {
                     MatusIcon {
                         id: weatherIcon
 
-                        anchors.centerIn: parent
+                        anchors.fill: parent
                         fill: 1
                         text: MatusWeatherService.iconName
                         color: Theming.primaryOn
                         font.pixelSize: Theming.fontSizeSmall
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
 
