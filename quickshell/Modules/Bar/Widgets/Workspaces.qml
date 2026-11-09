@@ -140,7 +140,7 @@ Item {
         wsMap: root.wsMap
         count: root.altWsShownCount
         activeWsIndex: root.activeWsIndex
-        vertical: root.vertical
+        orientation: root.orientation
         animationsEnabled: (MatusOverlays.barContent?.state?.revealProgress ?? 1) > 0.99
 
         onFocusRequested: function (wsName) {

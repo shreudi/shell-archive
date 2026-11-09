@@ -40,7 +40,7 @@ MatusBarPillWidget {
     MatusCavaBars {
         id: bars
 
-        vertical: root.vertical
+        orientation: root.orientation
         slotWidth: Math.max(bars.dotSize, (root.width - root.padH * 2 - (bars.barCount - 1) * bars.barSpacing) / bars.barCount)
         slotHeight: Math.max(bars.dotSize, (root.height - root.padH * 2 - (bars.barCount - 1) * bars.barSpacing) / bars.barCount)
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter

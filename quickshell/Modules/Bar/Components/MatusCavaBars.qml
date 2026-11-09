@@ -4,6 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Modules.Bar
 
 // Shared cava frequency-bars renderer: fixed-height slots with center-pinned
 // bars, downsampled once per frame from MatusCavaService. Purely visual —
@@ -15,7 +16,9 @@ Item {
 
     // --- Public API ---
     property int barCount: 12
-    property bool vertical: false
+    property int orientation: 0
+    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
+    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     property real dotSize: Math.round(3 * Theming.paddingMultiplier)
     property real maxBarHeight: Theming.barPillHeight * 0.7
     property real gain: MatusConfig.bar.widgets.audioVisualiser.pillGain
@@ -63,18 +66,18 @@ Item {
         return heights
     }
 
-    implicitWidth: root.vertical ? maxBarHeight : barCount * slotWidth + (barCount - 1) * barSpacing
-    implicitHeight: root.vertical ? (barCount * slotHeight + (barCount - 1) * barSpacing) : maxBarHeight
+    implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? maxBarHeight : barCount * slotWidth + (barCount - 1) * barSpacing
+    implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? (barCount * slotHeight + (barCount - 1) * barSpacing) : maxBarHeight
 
     // Each slot is a fixed cell so the row stays stable; the inner bar is
     // center-pinned and grows symmetrically (no recentering bounce).
     Row {
-        visible: !root.vertical
+        visible: root.orientation !== BarGeometry.Orientation.Vertical
         anchors.centerIn: parent
         spacing: root.barSpacing
 
         Repeater {
-            model: root.vertical ? 0 : root.barCount
+            model: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.barCount
 
             Item {
                 id: slot
@@ -105,12 +108,12 @@ Item {
     }
 
     Column {
-        visible: root.vertical
+        visible: root.orientation === BarGeometry.Orientation.Vertical
         anchors.centerIn: parent
         spacing: root.barSpacing
 
         Repeater {
-            model: root.vertical ? root.barCount : 0
+            model: root.orientation === BarGeometry.Orientation.Vertical ? root.barCount : 0
 
             Item {
                 id: vslot
