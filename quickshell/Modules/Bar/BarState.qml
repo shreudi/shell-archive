@@ -77,17 +77,16 @@ Item {
     property real orientationOffsetY: 0
 
     // --- Derived translates ---
-    readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? 1 : -1) * (thickness + ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
-    readonly property real revealTranslateX: orientation === BarGeometry.Orientation.Vertical ? ((1 - Math.min(1, revealProgress)) * ((edge === BarGeometry.Edge.End) ? 1 : -1) * (thickness + ((edge === BarGeometry.Edge.End) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))) : 0
+    // Single across-axis hide distance; along flip slide stays in orientationOffsetX/Y via alongOffset.
+    readonly property real acrossOffset: (1 - Math.min(1, revealProgress)) * ((edge === BarGeometry.Edge.End) ? 1 : -1) * (thickness + ((edge === BarGeometry.Edge.End) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
     // Island hide distance is its far edge plus overshoot: a lowered island
     // must travel far enough to fully leave the screen even when shorter
     // than the bar row. The vertical island is top-centered, so it always
     // exits upward (-1) regardless of side edge.
-    readonly property real dynamicIslandRevealTranslateY: (orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive) ? ((1 - Math.min(1, dynamicIslandRevealProgress)) * -1 * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isDynamicIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? 1 : -1) * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
+    readonly property real dynamicIslandRevealTranslateY: (orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive) ? ((1 - Math.min(1, dynamicIslandRevealProgress)) * -1 * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isDynamicIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? 1 : -1) * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : acrossOffset)
 
     // Centralized axis-swap offsets: along is the flip slide, across is the reveal hide distance.
-    readonly property real alongOffset: geometry && geometry.isVertical ? orientationOffsetY : orientationOffsetX
-    readonly property real acrossOffset: geometry && geometry.isVertical ? revealTranslateX : revealTranslateY
+    readonly property real alongOffset: orientation === BarGeometry.Orientation.Vertical ? orientationOffsetY : orientationOffsetX
     readonly property var offsetDelta: geometry ? geometry.offsetDelta(alongOffset, acrossOffset) : Qt.rect(0, 0, 0, 0)
 
     // --- Child Objects ---
