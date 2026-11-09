@@ -5,6 +5,7 @@ import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Modules.Bar
 
 // Bar popout host: renders bar popout panels
 Item {
@@ -15,7 +16,8 @@ Item {
         Anchored,
         Sectioned,
         Centered,
-        EdgeAnchoredTop
+        EdgeAnchoredTop,
+        SideOpen
     }
 
     property int positionMode: BarPopout.PositionMode.Anchored
@@ -47,28 +49,28 @@ Item {
         if (root.positionMode === BarPopout.PositionMode.Centered || root.isEdgeAnchored)
             return "middle"
         if (root.isAnchored) {
-            if (root.isVertical && root.toggleWidgetId !== "" && root.bar)
+            if (root.barOrientation === BarGeometry.Orientation.Vertical && root.toggleWidgetId !== "" && root.bar)
                 return bar.getSectionForWidget(toggleWidgetId)
             return "middle"
         }
         return root.anchorSection
     }
-    readonly property bool isHugging: bar ? bar.isHugging : false
-    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
-    readonly property bool isVertical: bar ? bar.isVertical : false
-    readonly property bool isLeftBar: bar ? bar.isLeftBar : false
-    readonly property bool isRightBar: bar ? bar.isRightBar : false
+    readonly property bool isHugging: bar ? bar.geometry.isHugging : false
+    // Bar edge as geometry Orientation/Edge.
+    // MatusConfig fallback keeps the null-bar edge cases working.
+    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
+    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
     readonly property bool isEdgeAnchored: positionMode === BarPopout.PositionMode.EdgeAnchoredTop
-    readonly property bool isSideOpen: isVertical && !isEdgeAnchored
-    readonly property bool isDockedLeft: !isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
-    readonly property bool isDockedRight: !isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
-    readonly property bool isDockedTop: isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.y <= (bar ? bar.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
-    readonly property bool isDockedBottom: isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.y >= bar.screen.height - bar.frameInset - shadowMargin - contentHeight - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
+    readonly property bool isSideOpen: positionMode === BarPopout.PositionMode.SideOpen || (barOrientation === BarGeometry.Orientation.Vertical && !isEdgeAnchored)
+    readonly property bool isDockedLeft: !isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar && bar.geometry ? bar.geometry.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
+    readonly property bool isDockedRight: !isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.geometry.frameInset - shadowMargin - popupWidth - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
+    readonly property bool isDockedTop: isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.y <= (bar && bar.geometry ? bar.geometry.frameInset : 0) - shadowMargin + 1) : effectiveAnchorSection === "left")
+    readonly property bool isDockedBottom: isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.y >= bar.screen.height - bar.geometry.frameInset - shadowMargin - contentHeight - roundedCornerRadius - 1) : effectiveAnchorSection === "right")
 
     readonly property bool isRight: isHugging && !isDockedLeft && (isDockedRight || (!isAnchored && effectiveAnchorSection === "right"))
     readonly property bool isLeft: isHugging && (isDockedLeft || (!isAnchored && effectiveAnchorSection === "left"))
     readonly property bool isMiddle: !isLeft && !isRight
-    readonly property bool isConnected: connectedMode && !(bar && bar.isIsolated && !isEdgeAnchored)
+    readonly property bool isConnected: connectedMode && !(bar && bar.geometry.isIsolated && !isEdgeAnchored)
     readonly property int roundedCornerRadius: Theming.bulgeSize
     readonly property bool doubleRoundedCorners: root.isConnected && (!root.isHugging || (!root.isLeft && !root.isRight && !root.isDockedTop && !root.isDockedBottom))
     readonly property int connectionPadding: isConnected ? (doubleRoundedCorners ? root.roundedCornerRadius * 2 : root.roundedCornerRadius) : 0
@@ -98,8 +100,8 @@ Item {
     // Connected mode applies the 1px tuck: bg slides under the bar's edge
     // and, for hugging side sections, under the frame ring's inner edge.
     // Side-open pins the bar edge so the bg curtain grows from the bar on both sides
-    readonly property real bgX: isSideOpen ? (isLeftBar ? (popoutHost.x + root.shadowMargin - (isConnected ? 1 : 0)) : (popoutHost.x + root.shadowMargin + popupWidth + (isConnected ? 1 : 0) - bgWidth)) : (popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0))
-    readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin - (tuckTop ? 1 : 0)) : (root.isBottom ? (bar ? (root.isConnected ? (bar.barTopY + 1 - bgHeight) : (bar.barTopY - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin)))
+    readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin - (isConnected ? 1 : 0)) : (popoutHost.x + root.shadowMargin + popupWidth + (isConnected ? 1 : 0) - bgWidth)) : (popoutHost.x + root.shadowMargin - (tuckLeft ? 1 : 0))
+    readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin - (tuckTop ? 1 : 0)) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (bar ? (root.isConnected ? (bar.geometry.startPos + 1 - bgHeight) : (bar.geometry.startPos - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? -1 : root.shadowMargin)))
     readonly property real bgWidth: isSideOpen ? (Math.max(0, (popupWidth + sideCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0)) : (popupWidth + connectionPadding + ((tuckLeft || tuckRight) ? 1 : 0))
     readonly property real bgHeight: isSideOpen ? (contentHeight + connectionPadding + ((tuckTop || tuckBottom) ? 1 : 0)) : (Math.max(0, (contentHeight + bottomCornerSize) * contentSpatialProgress) + (isConnected ? 1 : 0))
 
@@ -136,7 +138,7 @@ Item {
             return
         // Edge-anchored surfaces (vertical dashboard) anchor top-center on
         // their own
-        if (!isEdgeAnchored && bar.effectiveAutoHide && bar.revealProgress < 1) {
+        if (!isEdgeAnchored && bar.state.effectiveAutoHide && bar.state.revealProgress < 1) {
             isPendingBarReveal = true
             MatusOverlays.pendingBarReveals++
             registerPopup()
@@ -151,124 +153,101 @@ Item {
     // anchor section/widget, and the *current* popupWidth — safe to call
     // mid-resize-animation (used to keep a growing popout anchored and
     // clamped to the screen while its width morphs).
-    function computeTargetX() {
+    // Unified anchoring. Along axis runs parallel to the bar (X horizontal,
+    // Y side-open); across axis runs perpendicular to it. An explicit mode
+    // replaces the orientation derivation from Phase 5.
+    // The margin semantics below are copied from the former twin functions
+    // and must not change without a visual regression test.
+    function panelAlongSize() {
+        return isSideOpen ? contentHeight : popupWidth
+    }
+
+    function barAlongSize() {
+        return isSideOpen ? bar.geometry.barRect.height : bar.geometry.barRect.width
+    }
+
+    function windowAlongSize() {
+        return isSideOpen ? bar.screen.height : bar.screen.width
+    }
+
+    function targetMargin() {
+        const isIsolated = bar.geometry.isIsolated
+        const barStart = !bar.geometry.isHugging ? ((windowAlongSize() - barAlongSize()) / 2) : bar.geometry.frameInset
+        const sideMargin = isIsolated ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin + (bar.geometry.isConnectedIsolated ? Theming.barPadding : 0)) : (barStart + Theming.barPadding)
+        const safeFloatMargin = isIsolated ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin + MatusConfig.bar.floatRadius) : (barStart + (bar.geometry.isWaterdrop ? bar.geometry.thickness / 2 : MatusConfig.bar.floatRadius))
+        return root.isConnected ? (bar.geometry.isHugging ? barStart : safeFloatMargin) : (sideMargin - root.overshootBuffer)
+    }
+
+    // Along-axis position. Widget-anchored clamps to targetMargin; section
+    // fallback uses the unified geometry anchor (no X/Y twins).
+    function targetAlong() {
         const screen = bar.screen
-        if (!screen)
-            return popoutHost.x
         if (isEdgeAnchored)
             return Math.round((screen.width - (popupWidth + connectionPadding + 2 * root.shadowMargin)) / 2)
 
-        // Horizontal anchoring differs by bar silhouette:
-        // - Hugging: the bar spans edge-to-edge, so popout is directly next to the frame inset
-        // - Isolated float: panels align with the section islands
-        // - Float free and waterdrop: the bar is centered, and the popout is centered abit to the left/right
-        // to give more space as they now have two rounded corners next to the ClippingRectangle
-        const isIsolated = bar.isIsolated
-        const barLeft = !bar.isHugging ? ((bar.width - bar.barWidth) / 2) : bar.frameInset
-        const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + (bar.isConnectedIsolated ? Theming.barPadding : 0)) : (barLeft + Theming.barPadding)
-        const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barLeft + (bar.isWaterdrop ? bar.contentHeight / 2 : MatusConfig.bar.floatRadius))
-
-        const targetMargin = root.isConnected ? (bar.isHugging ? barLeft : safeFloatMargin) : (sideMargin - root.overshootBuffer)
-
+        const limit = targetMargin()
         if (root.isAnchored && root.effectiveAnchorWidget && root.effectiveAnchorWidget.QsWindow) {
             const widget = root.effectiveAnchorWidget
             const pos = widget.QsWindow.mapFromItem(widget, 0, 0)
-            const widgetCenterX = pos.x + widget.width / 2
-            const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.popupWidth / 2
-
-            const calculatedLeft = widgetCenterX - centerOffset
-            const limitLeft = targetMargin
+            const center = isSideOpen ? (pos.y + widget.height / 2) : (pos.x + widget.width / 2)
+            const offset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + panelAlongSize() / 2
+            const calculated = center - offset
 
             if (root.isHugging && root.isConnected) {
-                const maxRightDocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - root.roundedCornerRadius
-                const maxRightUndocked = screen.width - limitLeft - root.shadowMargin - root.popupWidth - 2 * root.roundedCornerRadius
-                if (calculatedLeft >= maxRightUndocked)
-                    return maxRightDocked
-                return Math.max(limitLeft - root.shadowMargin, calculatedLeft)
+                const maxDocked = windowAlongSize() - limit - root.shadowMargin - panelAlongSize() - root.roundedCornerRadius
+                const maxUndocked = windowAlongSize() - limit - root.shadowMargin - panelAlongSize() - 2 * root.roundedCornerRadius
+                if (calculated >= maxUndocked)
+                    return maxDocked
+                return Math.max(limit - root.shadowMargin, calculated)
             }
 
             const padding = root.isConnected ? root.connectionPadding : 0
-            return Math.max(limitLeft - root.shadowMargin, Math.min(calculatedLeft, screen.width - limitLeft - root.shadowMargin - root.popupWidth - padding))
+            return Math.max(limit - root.shadowMargin, Math.min(calculated, windowAlongSize() - limit - root.shadowMargin - panelAlongSize() - padding))
         }
 
         if (root.positionMode === BarPopout.PositionMode.Centered || root.effectiveAnchorSection === "middle") {
-            const middleAnchor = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
-            return middleAnchor - root.shadowMargin
+            // getSectionAnchorX was a 1-line anchorFor wrapper; both branches are anchorFor now.
+            const anchored = bar.geometry.anchorFor("middle", panelAlongSize(), root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
+            return anchored - root.shadowMargin
         }
 
         if (root.effectiveAnchorSection === "left")
-            return targetMargin - root.shadowMargin
+            return limit - root.shadowMargin
         if (root.effectiveAnchorSection === "right")
-            return screen.width - (root.popupWidth + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin)
+            return windowAlongSize() - (panelAlongSize() + root.connectionPadding + 2 * root.shadowMargin) - (limit - root.shadowMargin)
 
-        const fallbackMiddle = bar.getSectionAnchorX("middle", root.popupWidth, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
-        return fallbackMiddle - root.shadowMargin
+        const fallback = bar.geometry.anchorFor("middle", panelAlongSize(), root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
+        return fallback - root.shadowMargin
+    }
+
+    // Across-axis position. Side-open pins the bar edge; horizontal uses the
+    // bar's top/bottom edge Y.
+    function targetAcross() {
+        if (isSideOpen) {
+            const edge = (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? bar.geometry.endPos : bar.geometry.startPos
+            return Math.round((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (isConnected ? (edge - root.shadowMargin) : (edge + Theming.barPadding - root.shadowMargin)) : (edge - popupWidth - (isConnected ? root.shadowMargin : (root.shadowMargin + Theming.barPadding))))
+        }
+        if (isEdgeAnchored)
+            return Math.round(isConnected ? bar.geometry.frameInset : (bar.geometry.frameInset + Theming.barPadding - root.shadowMargin))
+        return Math.round((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (root.isConnected ? (bar.geometry.startPos - root.contentHeight) : (bar.geometry.startPos - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.geometry.endPos : (bar.geometry.endPos + Theming.barPadding - root.shadowMargin)))
+    }
+
+    function computeTargetX() {
+        if (!bar)
+            return popoutHost.x
+        return isSideOpen ? targetAcross() : targetAlong()
     }
 
     function computeTargetY() {
         if (!bar)
             return popoutHost.y
-        if (isEdgeAnchored)
-            return Math.round(isConnected ? bar.frameInset : (bar.frameInset + Theming.barPadding - root.shadowMargin))
-        return Math.round(root.isBottom ? (root.isConnected ? (bar.barTopY - root.contentHeight) : (bar.barTopY - Theming.barPadding - root.contentHeight - root.shadowMargin)) : (root.isConnected ? bar.barBottomY : (bar.barBottomY + Theming.barPadding - root.shadowMargin)))
-    }
-
-    // Lateral twins of computeTargetX/Y: fixed X at the bar edge, section/wide Y along it.
-    function computeTargetXVertical() {
-        const screen = bar.screen
-        if (!screen)
-            return popoutHost.x
-        const edge = isLeftBar ? bar.barRightX : bar.barLeftX
-        return Math.round(isLeftBar ? (isConnected ? (edge - root.shadowMargin) : (edge + Theming.barPadding - root.shadowMargin)) : (edge - root.popupWidth - (isConnected ? root.shadowMargin : (root.shadowMargin + Theming.barPadding))))
-    }
-
-    function computeTargetYVertical() {
-        const screen = bar.screen
-        if (!screen)
-            return popoutHost.y
-        const isIsolated = bar.isIsolated
-        const barTop = !bar.isHugging ? ((bar.height - bar.barLength) / 2) : bar.frameInset
-        const sideMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + (bar.isConnectedIsolated ? Theming.barPadding : 0)) : (barTop + Theming.barPadding)
-        const safeFloatMargin = isIsolated ? (bar.frameInset + bar.islandSideMargin + MatusConfig.bar.floatRadius) : (barTop + (bar.isWaterdrop ? bar.contentWidth / 2 : MatusConfig.bar.floatRadius))
-        const targetMargin = root.isConnected ? (bar.isHugging ? barTop : safeFloatMargin) : (sideMargin - root.overshootBuffer)
-        if (root.isAnchored && root.effectiveAnchorWidget && root.effectiveAnchorWidget.QsWindow) {
-            const widget = root.effectiveAnchorWidget
-            const pos = widget.QsWindow.mapFromItem(widget, 0, 0)
-            const widgetCenterY = pos.y + widget.height / 2
-            const centerOffset = root.shadowMargin + (root.isConnected ? root.roundedCornerRadius : 0) + root.contentHeight / 2
-            const calculatedTop = widgetCenterY - centerOffset
-            const limitTop = targetMargin
-            if (root.isHugging && root.isConnected) {
-                const maxBottomDocked = screen.height - limitTop - root.shadowMargin - root.contentHeight - root.roundedCornerRadius
-                const maxBottomUndocked = screen.height - limitTop - root.shadowMargin - root.contentHeight - 2 * root.roundedCornerRadius
-                if (calculatedTop >= maxBottomUndocked)
-                    return maxBottomDocked
-                return Math.max(limitTop - root.shadowMargin, calculatedTop)
-            }
-            const padding = root.isConnected ? root.connectionPadding : 0
-            return Math.max(limitTop - root.shadowMargin, Math.min(calculatedTop, screen.height - limitTop - root.shadowMargin - root.contentHeight - padding))
-        }
-        if (root.positionMode === BarPopout.PositionMode.Centered || root.effectiveAnchorSection === "middle") {
-            const middleAnchor = bar.getSectionAnchorY("middle", root.contentHeight, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
-            return middleAnchor - root.shadowMargin
-        }
-        if (root.effectiveAnchorSection === "left")
-            return targetMargin - root.shadowMargin
-        if (root.effectiveAnchorSection === "right")
-            return screen.height - (root.contentHeight + root.connectionPadding + 2 * root.shadowMargin) - (targetMargin - root.shadowMargin)
-        const fallbackMiddle = bar.getSectionAnchorY("middle", root.contentHeight, root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
-        return fallbackMiddle - root.shadowMargin
+        return isSideOpen ? targetAlong() : targetAcross()
     }
 
     function reanchor() {
         if (isOpen && popoutHost.visible && bar) {
-            if (isSideOpen) {
-                popoutHost.x = Math.round(computeTargetXVertical())
-                popoutHost.y = Math.round(computeTargetYVertical())
-            } else {
-                popoutHost.x = Math.round(computeTargetX())
-                popoutHost.y = computeTargetY()
-            }
+            popoutHost.x = Math.round(computeTargetX())
+            popoutHost.y = Math.round(computeTargetY())
         }
     }
 
@@ -282,13 +261,8 @@ Item {
             anchorSection = bar.getSectionForWidget(toggleWidgetId)
         }
 
-        if (root.isSideOpen) {
-            popoutHost.x = Math.round(computeTargetXVertical())
-            popoutHost.y = Math.round(computeTargetYVertical())
-        } else {
-            popoutHost.x = Math.round(computeTargetX())
-            popoutHost.y = computeTargetY()
-        }
+        popoutHost.x = Math.round(computeTargetX())
+        popoutHost.y = Math.round(computeTargetY())
 
         registerPopup()
 
@@ -351,8 +325,6 @@ Item {
     onPopupWidthChanged: root.reanchor()
     onPopupHeightChanged: root.reanchor()
     onContentHeightChanged: root.reanchor()
-    onIsBottomChanged: root.reanchor()
-    onIsVerticalChanged: root.reanchor()
 
     onIsOpenChanged: {
         if (isOpen) {
@@ -371,17 +343,30 @@ Item {
         }
     }
 
+    // Bar position flips re-anchor an open popout;
+    // geometry owns orientation/edge so the bar bools are gone.
+    Connections {
+        function onOrientationChanged() {
+            root.reanchor()
+        }
+
+        function onEdgeChanged() {
+            root.reanchor()
+        }
+
+        target: root.bar && root.bar.geometry ? root.bar.geometry : null
+    }
+
     Connections {
         function onRevealProgressChanged() {
-            if (root.isPendingBarReveal && root.bar.revealProgress >= 1) {
+            if (root.isPendingBarReveal && root.bar.state.revealProgress >= 1) {
                 root.isPendingBarReveal = false
                 MatusOverlays.pendingBarReveals = Math.max(0, MatusOverlays.pendingBarReveals - 1)
                 root.performOpen()
             }
         }
 
-        target: root.bar
-        ignoreUnknownSignals: true
+        target: root.bar && root.bar.state ? root.bar.state : null
     }
 
     // --- Child Objects ---
@@ -392,10 +377,10 @@ Item {
 
         visible: false
         anchors.fill: parent
-        anchors.topMargin: root.isSideOpen ? 0 : (!root.isBottom && root.bar && !root.isEdgeAnchored ? root.bar.barBottomY : 0)
-        anchors.bottomMargin: root.isSideOpen ? 0 : (root.isBottom && root.bar && root.bar.screen ? (root.bar.screen.height - root.bar.barTopY) : 0)
-        anchors.leftMargin: root.isSideOpen && root.isLeftBar && root.bar ? root.bar.barRightX : 0
-        anchors.rightMargin: root.isSideOpen && root.isRightBar && root.bar && root.bar.screen ? (root.bar.screen.width - root.bar.barLeftX) : 0
+        anchors.topMargin: root.isSideOpen ? 0 : (!(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) && root.bar && !root.isEdgeAnchored ? root.bar.geometry.endPos : 0)
+        anchors.bottomMargin: root.isSideOpen ? 0 : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) && root.bar && root.bar.screen ? (root.bar.screen.height - root.bar.geometry.startPos) : 0)
+        anchors.leftMargin: root.isSideOpen && (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) && root.bar ? root.bar.geometry.endPos : 0
+        anchors.rightMargin: root.isSideOpen && (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End) && root.bar && root.bar.screen ? (root.bar.screen.width - root.bar.geometry.startPos) : 0
 
         MouseArea {
             anchors.fill: parent
@@ -408,7 +393,7 @@ Item {
 
         visible: false
         width: root.popupWidth + root.connectionPadding + 2 * root.shadowMargin
-        height: (root.isBottom ? root.contentHeight : root.popupHeight) + 2 * root.shadowMargin
+        height: ((root.isSideOpen || (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)) ? root.contentHeight : root.popupHeight) + 2 * root.shadowMargin
 
         Item {
             id: contentHost
@@ -424,8 +409,8 @@ Item {
             Item {
                 id: animatedWrapper
 
-                x: root.isSideOpen ? (root.isLeftBar ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin
-                y: root.isSideOpen ? root.shadowMargin : (root.isBottom ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin))
+                x: root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin
+                y: root.isSideOpen ? root.shadowMargin : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin))
                 width: root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth + root.connectionPadding
                 height: root.isSideOpen ? Math.max(0, root.contentHeight + root.connectionPadding) : Math.max(0, root.contentHeight * root.contentSpatialProgress)
 
@@ -474,8 +459,8 @@ Item {
 
                         width: root.popupWidth
                         height: root.contentHeight
-                        x: root.isSideOpen ? (root.isLeftBar ? (-root.popupWidth * (1 - root.contentSpatialProgress)) : 0) : 0
-                        y: (root.isSideOpen || root.isBottom) ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))
+                        x: root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (-root.popupWidth * (1 - root.contentSpatialProgress)) : 0) : 0
+                        y: (root.isSideOpen || (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)) ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))
                         opacity: root.isOpen ? 1 : root.contentSpatialProgress
                         visible: opacity > 0
                     }
@@ -487,14 +472,14 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                visible: !root.isBottom && !root.isSideOpen
+                visible: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) && !root.isSideOpen
                 onClicked: root.closeRequested()
             }
 
             MouseArea {
                 visible: root.isSideOpen
-                x: root.isLeftBar ? (animatedWrapper.x + animatedWrapper.width) : 0
-                width: root.isLeftBar ? (parent.width - animatedWrapper.x - animatedWrapper.width) : animatedWrapper.x
+                x: (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (animatedWrapper.x + animatedWrapper.width) : 0
+                width: (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (parent.width - animatedWrapper.x - animatedWrapper.width) : animatedWrapper.x
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 onClicked: root.closeRequested()

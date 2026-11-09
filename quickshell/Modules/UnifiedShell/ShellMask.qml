@@ -17,7 +17,7 @@ Region {
     // Deactivated during popups (e.g. tray menu, CC) so click-outs pass through
     // to the popup's own click catcher instead of being swallowed here.
     Region {
-        item: (root.barContent && root.barContent.hoverZoneActive && MatusOverlays.activePopups === 0) ? root.barContent.hoverHitbox : null
+        item: (root.barContent && root.barContent.state.hoverZoneActive && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.topHitbox : null
     }
 
     // 2. Bar Content Hitbox (widget interaction area)
@@ -26,23 +26,23 @@ Region {
     // the open panel or select another widget).
     // Continuous for non-isolated modes; split into per-island hitboxes for isolated / transparent modes.
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && !root.barContent.isIsolated) ? root.barContent.contentHitbox : null
+        item: (root.barContent && (!root.barContent.state.effectiveAutoHide || root.barContent.state.barReveal) && !root.barContent.geometry.isIsolated) ? root.barContent.contentArea : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasLeftSection) ? root.barContent.leftHitbox : null
+        item: (root.barContent && (!root.barContent.state.effectiveAutoHide || root.barContent.state.barReveal) && root.barContent.geometry.isIsolated && root.barContent.hasLeftSection) ? root.barContent.sectionHitboxes.leftHitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasMiddleSection) ? root.barContent.middleHitbox : null
+        item: (root.barContent && (!root.barContent.state.effectiveAutoHide || root.barContent.state.barReveal) && root.barContent.geometry.isIsolated && root.barContent.hasMiddleSection) ? root.barContent.sectionHitboxes.middleHitbox : null
     }
 
     Region {
-        item: (root.barContent && root.barContent.isIslandActive && (!((root.barContent.isVertical) ? root.barContent.islandEffectiveAutoHide : root.barContent.effectiveAutoHide) || (root.barContent.isVertical ? root.barContent.islandReveal : root.barContent.reveal))) ? root.barContent.islandHitbox : null
+        item: (root.barContent && root.barContent.geometry.isDynamicIslandActive && (!((root.barContent.geometry && root.barContent.geometry.isVertical) ? root.barContent.state.dynamicIslandEffectiveAutoHide : root.barContent.state.effectiveAutoHide) || (root.barContent.geometry && root.barContent.geometry.isVertical ? root.barContent.state.dynamicIslandReveal : root.barContent.state.barReveal))) ? root.barContent.dynamicIslandHitbox.hitbox : null
     }
 
     Region {
-        item: (root.barContent && (!root.barContent.effectiveAutoHide || root.barContent.reveal) && root.barContent.isIsolated && root.barContent.hasRightSection) ? root.barContent.rightHitbox : null
+        item: (root.barContent && (!root.barContent.state.effectiveAutoHide || root.barContent.state.barReveal) && root.barContent.geometry.isIsolated && root.barContent.hasRightSection) ? root.barContent.sectionHitboxes.rightHitbox : null
     }
 
     // 3. Bar Bottom Hover Zone (anti-close buffer below the bar)
@@ -50,7 +50,7 @@ Region {
     // Prevents the bar from closing if the cursor drifts slightly below the bar during
     // interaction. Disabled during popups to avoid blocking panel clicks.
     Region {
-        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0) ? root.barContent.bottomHoverHitbox : null
+        item: (root.barContent && root.barContent.state.hoverZoneActive && root.barContent.state.barReveal && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.bottomHitbox : null
     }
 
     // Island hover bridge (gap between bar row and a lowered floating island,
@@ -58,19 +58,19 @@ Region {
     // survives travelling the gap; without a Region here the bridge never
     // receives hover and the bar collapses mid-travel.
     Region {
-        item: (root.barContent && root.barContent.hoverZoneActive && root.barContent.reveal && MatusOverlays.activePopups === 0 && !root.barContent.isVertical) ? root.barContent.islandHoverHitbox : null
+        item: (root.barContent && root.barContent.state.hoverZoneActive && root.barContent.state.barReveal && MatusOverlays.activePopups === 0 && !(root.barContent.geometry && root.barContent.geometry.isVertical)) ? root.barContent.hoverZones.dynamicIslandBridgeHitbox : null
     }
 
     // Vertical pill island top-edge trigger (dock edge twin). Own reveal,
     // so it stays active even when the side bar itself is hidden.
     Region {
-        item: (root.barContent && root.barContent.islandHoverZoneActive && root.barContent.isVertical && root.barContent.isIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.islandEdgeHoverHitbox : null
+        item: (root.barContent && root.barContent.state.dynamicIslandHoverZoneActive && root.barContent.geometry && root.barContent.geometry.isVertical && root.barContent.geometry.isDynamicIslandActive && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.dynamicIslandEdgeHitbox : null
     }
 
     // Non-island vertical twin: top-edge trigger that opens the dashboard.
     // Open-only while closed, so it never re-toggles an open popout shut.
     Region {
-        item: (root.barContent && root.barContent.isVertical && !root.barContent.isIslandActive && !root.barContent.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0) ? root.barContent.dashboardTopHoverHitbox : null
+        item: (root.barContent && root.barContent.geometry && root.barContent.geometry.isVertical && !root.barContent.geometry.isDynamicIslandActive && !root.barContent.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0) ? root.barContent.hoverZones.dashboardTopHitbox : null
     }
 
     // 4. Launcher Hitbox (full-screen click catcher)
@@ -82,7 +82,7 @@ Region {
 
     // Dynamic Island Expanded Click Catcher (full-screen click catcher)
     Region {
-        item: (root.barContent && root.barContent.isIslandActive && root.barContent.islandExpanded) ? root.barContent.islandOutsideHitbox : null
+        item: (root.barContent && root.barContent.geometry.isDynamicIslandActive && root.barContent.dynamicIslandHitbox && root.barContent.dynamicIslandHitbox.expanded) ? root.barContent.dynamicIslandHitbox.outsideCatcher : null
     }
 
     // 5. Dock Edge Hitbox (bottom edge trigger strip)

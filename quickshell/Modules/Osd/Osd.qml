@@ -18,9 +18,9 @@ Item {
     id: root
 
     property var barRef: null
-    readonly property bool isIslandMode: (barRef ? barRef.isIslandActive : false) && MatusConfig.bar.island.osd
-    readonly property bool showProgressOsd: !isIslandMode && MatusOsdModel.progressActive
-    readonly property bool showTextOsd: !isIslandMode && MatusOsdModel.textActive
+    readonly property bool isDynamicIslandMode: (barRef ? barRef.geometry.isDynamicIslandActive : false) && MatusConfig.bar.island.osd
+    readonly property bool showProgressOsd: !isDynamicIslandMode && MatusOsdModel.progressActive
+    readonly property bool showTextOsd: !isDynamicIslandMode && MatusOsdModel.textActive
 
     onShowProgressOsdChanged: {
         if (showProgressOsd && !osdProgressLoader.active)

@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Modules.Bar
 
 // Adaptive contrast scrim behind island bars (macOS menu-bar style soft
 // gradient), driven by bar.adaptiveShadow / bar.shadowStrength.
@@ -15,13 +16,13 @@ PanelWindow {
     property var bar: null
 
     // --- Local State ---
-    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
-    readonly property bool isVertical: bar ? bar.isVertical : (MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
-    readonly property bool isLeftBar: bar ? bar.isLeftBar : (MatusConfig.bar.position === "left")
+    // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
+    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
+    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
     readonly property real shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
-    readonly property int pad: bar ? (isVertical ? (isLeftBar ? bar.leftPad : bar.rightPad) : (isBottom ? bar.bottomPad : bar.topPad)) : 0
-    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.fullscreen : false)
-    readonly property bool strongAtStart: isVertical ? isLeftBar : !isBottom
+    readonly property int pad: bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? (root.barEdge === BarGeometry.Edge.Start ? bar.geometry.padStart : bar.geometry.padEnd) : (root.barEdge === BarGeometry.Edge.End ? bar.geometry.padEnd : bar.geometry.padStart)) : 0
+    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && (bar ? bar.state.fullscreen : false)
+    readonly property bool strongAtStart: root.barEdge === BarGeometry.Edge.Start
 
     visible: true
     screen: bar && bar.screen ? bar.screen : null
@@ -30,12 +31,12 @@ PanelWindow {
     // Top layer: above the wallpaper (Background), below the Overlay-layer shell.
     WlrLayershell.namespace: "matushell:adaptiveshadow"
     WlrLayershell.layer: WlrLayer.Top
-    anchors.top: root.isVertical || !root.isBottom
-    anchors.bottom: root.isVertical || root.isBottom
-    anchors.left: !root.isVertical ? true : root.isLeftBar
-    anchors.right: !root.isVertical ? true : !root.isLeftBar
-    implicitWidth: root.isVertical ? Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier) : 0
-    implicitHeight: root.isVertical ? 0 : Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
+    anchors.top: root.barOrientation === BarGeometry.Orientation.Vertical || !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)
+    anchors.bottom: root.barOrientation === BarGeometry.Orientation.Vertical || (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)
+    anchors.left: root.barOrientation !== BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
+    anchors.right: root.barOrientation !== BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.End
+    implicitWidth: root.barOrientation === BarGeometry.Orientation.Vertical ? Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier) : 0
+    implicitHeight: root.barOrientation === BarGeometry.Orientation.Vertical ? 0 : Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
 
     // Purely visual: empty input region, everything passes through.
     mask: Region {
@@ -47,16 +48,16 @@ PanelWindow {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        opacity: (root.bar && MatusOverlays.shellReady && !root.fullscreenDisabled) ? root.bar.revealProgress : 0
+        opacity: (root.bar && MatusOverlays.shellReady && !root.fullscreenDisabled) ? root.bar.state.revealProgress : 0
         visible: opacity > 0.001
 
         transform: Translate {
-            x: root.isVertical ? (root.bar ? root.bar.revealTranslateX : 0) : 0
-            y: root.isVertical ? 0 : (root.bar ? root.bar.revealTranslateY : 0)
+            x: root.barOrientation === BarGeometry.Orientation.Vertical ? (root.bar ? root.bar.state.revealTranslateX : 0) : 0
+            y: root.barOrientation === BarGeometry.Orientation.Vertical ? 0 : (root.bar ? root.bar.state.revealTranslateY : 0)
         }
 
         gradient: Gradient {
-            orientation: root.isVertical ? Gradient.Horizontal : Gradient.Vertical
+            orientation: root.barOrientation === BarGeometry.Orientation.Vertical ? Gradient.Horizontal : Gradient.Vertical
 
             GradientStop {
                 position: 0.0

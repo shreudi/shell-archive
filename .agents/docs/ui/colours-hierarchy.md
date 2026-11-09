@@ -24,7 +24,7 @@ Desktop / Wallpaper
   │
   ├─ 1. Unified Shell Base Canvas (Theming.surface with baseTransparency) — Tone 6
   │    ├─ Screen Frame Ring (ShellBackgrounds.qml)
-  │    ├─ Status Bar Background (BarBackground.qml, BarContent.qml)
+  │    ├─ Status Bar Background (Background/BarBackground.qml, BarContent.qml)
   │    ├─ Drawer / Dock Background (DrawerBackground.qml, DockPreviewBackground.qml)
   │    ├─ Popout Extrusion Base (BarPopoutBackground.qml: floating card & connected body)
   │    ├─ OSD Backgrounds (OsdProgress.qml, OsdText.qml)

@@ -14,7 +14,7 @@ Agent Navigation Card:
 
 The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray, Active Window).
 
-**Vertical bars.** Popouts slide out sideways from the left/right edge: `computeTargetXVertical()` pins `bgX` to `barRightX`/`barLeftX` and `computeTargetYVertical()` anchors along the bar via `getSectionAnchorY`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
+**Vertical bars.** Popouts slide out sideways from the left/right edge: the unified `targetAcross()` pins the across axis to the bar edge (`BarGeometry` `startPos`/`endPos`) and `targetAlong()` anchors along the bar via `BarGeometry.anchorFor()`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
 
 To maintain seamless compositor blur under Wayland while allowing interactive content to layer above other shell elements, rendering is split into two synchronized parts inside the single `matushell:shell` surface:
 
@@ -91,7 +91,15 @@ Popouts declare their sizing and placement strategy via `sizeMode: BarPopout.Siz
 - **`SizeMode.Normal` (Section Anchored):** Default mode used by standard-sized popouts (`ControlCenter`, `NotificationPanel`, `MediaPlayer`, `SystemMonitor`). Aligns horizontally with the widget's bar section (`left`, `middle`, `right`).
 - **`SizeMode.Big` (Middle Anchored):** Used by wide multi-view popouts (`Dashboard`). Always centers in the middle section of the bar regardless of triggering widget location, maintaining clean geometry and symmetric fillets during width morphs.
 
-### 3.2 Anchor Calculation Steps
+### 3.2 Popout Position Modes (`BarPopout.PositionMode`)
+Popouts declare their placement strategy via `positionMode: BarPopout.PositionMode.*` (default `Anchored`, `BarPopout.qml:11-22`):
+- **`PositionMode.Anchored` (Widget Anchored):** Resolves the trigger widget (`toggleWidgetId` via `bar.getWidgetItem()`) and centers the popout on it, clamped to the screen margins; falls back to section anchoring when no widget resolves.
+- **`PositionMode.Sectioned` (Section Anchored):** Skips `toggleWidgetId` resolution (unless `anchorWidget` is set) and aligns with the bar section (`anchorSection`, or the section owning the trigger widget).
+- **`PositionMode.Centered` (Middle Anchored):** Forces the middle section (`anchorFor("middle", …)`) and `fixedMiddlePan: true` (parallax pans from screen center). Used by Dashboard on horizontal bars.
+- **`PositionMode.EdgeAnchoredTop` (Screen Top-Center):** Ignores the bar entirely — x centers on the screen, y pins to the top edge (`frameInset`, plus bar padding when not connected). `open()` also skips the pending-bar-reveal park (§4), so it opens immediately even with a hidden side bar. Used by Dashboard on vertical bars (`Dashboard.qml` picks `EdgeAnchoredTop` vs `Centered` by orientation).
+- **`PositionMode.SideOpen` (Side Curtain):** Pins the across axis to the bar edge (`targetAcross()`) and anchors along the bar (`targetAlong()`), revealing with a lateral curtain (`popupWidth * progress`) that grows sideways from the bar. This is also the implicit default for every popout on a vertical bar that is not `EdgeAnchoredTop` (`isSideOpen = positionMode === SideOpen || (barOrientation === Vertical && !isEdgeAnchored)`), so side popouts need no mode set on left/right bars.
+
+### 3.3 Anchor Calculation Steps
 1. **Size Mode Resolution:** Evaluates `sizeMode` — `Big` forces middle section; `Small` / anchored resolves the widget item; `Normal` resolves the section.
 2. **Widget-Specific Centering:** When anchored to a widget, `widget.QsWindow.mapFromItem` resolves screen coordinates, centering the popout directly beneath the widget and clamping within safe screen margins.
 3. **Hugging Edge-Docking:** In hugging connected mode, a widget-anchored popout whose computed x lands within one corner radius of a screen edge docks flush against the bar's edge (`isDockedLeft`/`isDockedRight`): the docked side drops its corner radius and the `isLeft`/`isRight` silhouette resolution (bottom-corner fillets) follows the dock, so an edge-widget trigger still fuses with the hugging bar instead of floating a rounded card beside it.
@@ -103,15 +111,15 @@ Popouts declare their sizing and placement strategy via `sizeMode: BarPopout.Siz
 
 ## 4. Pending-Bar-Reveal Parking (Auto-Hide Coordination)
 
-When the status bar is retracted under auto-hide (`bar.effectiveAutoHide && bar.revealProgress < 1`) and a user triggers a popout (e.g. via keyboard shortcut):
+When the status bar is retracted under auto-hide (`bar.state.effectiveAutoHide && bar.state.revealProgress < 1`) and a user triggers a popout (e.g. via keyboard shortcut):
 
 1. `BarPopout.open()` detects that the bar is retracted.
 2. It sets `isPendingBarReveal = true` and registers `MatusOverlays.activePopups++`.
 3. Incrementing `activePopups` instructs `BarContent` to immediately force-reveal the status bar.
-4. `BarPopout` watches `bar.revealProgress`. When the bar fully completes its slide-in (`revealProgress === 1`), `BarPopout.performOpen()` executes automatically.
+4. `BarPopout` watches `bar.state.revealProgress`. When the bar fully completes its slide-in (`revealProgress === 1`), `BarPopout.performOpen()` executes automatically.
 5. This prevents popouts from floating in empty space before the bar arrives.
 
-Exception: an `EdgeAnchoredTop` surface (vertical Dashboard) anchors top-center by itself, so `open()` skips the park and `performOpen()`s immediately even with the side bar hidden; `BarContent.reveal` likewise ignores its `activePopups` contribution in vertical mode (the vertical island follows the same rule). `MatusOverlays.pendingBarReveals` tracks parked side popouts, so a side popout triggered under an open island/dashboard still force-reveals the bar before opening.
+Exception: an `EdgeAnchoredTop` surface (vertical Dashboard) anchors top-center by itself, so `open()` skips the park and `performOpen()`s immediately even with the side bar hidden; `BarState.barReveal` likewise ignores its `activePopups` contribution in vertical mode (the vertical island follows the same rule). `MatusOverlays.pendingBarReveals` tracks parked side popouts, so a side popout triggered under an open island/dashboard still force-reveals the bar before opening.
 
 ---
 

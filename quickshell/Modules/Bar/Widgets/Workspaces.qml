@@ -138,7 +138,7 @@ Item {
         count: root.altWsShownCount
         activeWsIndex: root.activeWsIndex
         vertical: root.vertical
-        animationsEnabled: (MatusOverlays.barContent?.revealProgress ?? 1) > 0.99
+        animationsEnabled: (MatusOverlays.barContent?.state?.revealProgress ?? 1) > 0.99
 
         onFocusRequested: function (wsName) {
             root.focusWorkspace(wsName)

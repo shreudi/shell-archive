@@ -35,9 +35,11 @@ PanelWindow {
     readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
     readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
     readonly property bool isLeftBar: MatusConfig.bar.position === "left"
-    readonly property bool islandPillActive: MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle !== "notch" && (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated"))
-    // Exact far edge (bar row vs lowered island), mirroring BarContent.islandFarEdge.
-    readonly property int barClearance: isBarBottom ? Math.round(Math.max(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0), root.islandPillActive ? (MatusConfig.bar.island.edgeMargin + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2) : 0)) : 0
+    // BarGeometry is always instantiated by BarContent; barContent is null only in the startup race, so these fall back to the pre-geometry gate there (same null-bar fallback as OsdPanelWindow).
+    readonly property var barGeometry: (MatusOverlays.barContent && MatusOverlays.barContent.geometry) ? MatusOverlays.barContent.geometry : null
+    readonly property bool dynamicIslandPillActive: root.barGeometry ? root.barGeometry.isDynamicIslandPill : (MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle !== "notch" && (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")))
+    readonly property real dynamicIslandFarEdge: root.barGeometry ? root.barGeometry.dynamicIslandFarEdge : (MatusConfig.bar.island.edgeMargin + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
+    readonly property int barClearance: isBarBottom ? Math.round(Math.max(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0), root.dynamicIslandPillActive ? root.dynamicIslandFarEdge : 0)) : 0
     // No frame term here: edgeMargin already adds it, so the gap beyond the
     // side bar matches the bottom-bar gap (barClearance omits frame too).
     readonly property int sideBarClearance: isVerticalBar ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0)) : 0

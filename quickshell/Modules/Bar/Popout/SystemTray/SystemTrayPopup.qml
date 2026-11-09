@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Modules.Bar
 import qs.Modules.Bar.Popout
 
 // Tray item menu popout: anchors to the clicked tray widget (not a bar
@@ -12,7 +13,7 @@ BarPopout {
 
     property var trayItemData: null
     readonly property real maxHeight: {
-        const available = !bar || !bar.screen ? 360 : (bar.isVertical ? Math.max(160, bar.screen.height - 2 * MatusConfig.bar.floatEdgeMargin - 80) : Math.max(160, bar.isBottom ? (bar.barTopY - 80) : (bar.screen.height - (bar.barBottomY + 80))))
+        const available = !bar || !bar.screen ? 360 : (bar.geometry && bar.geometry.isVertical ? Math.max(160, bar.screen.height - 2 * MatusConfig.bar.floatEdgeMargin - 80) : Math.max(160, (bar.geometry && bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) ? (bar.geometry.startPos - 80) : (bar.screen.height - (bar.geometry.endPos + 80))))
         return Math.min(380 * Theming.paddingMultiplier, available)
         // capped to 380
     }

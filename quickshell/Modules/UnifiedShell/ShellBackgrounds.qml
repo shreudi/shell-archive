@@ -7,6 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Drawers
+import qs.Modules.Bar.Background as BarBackgrounds
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Popout
 import qs.Modules.Drawers.Dock
@@ -44,25 +45,25 @@ Item {
 
     // Top / Bottom: in hugging mode the bar IS the frame strip so blend from bar height to base frame.
     readonly property real topThickness: {
-        if (!root.isVertical && !root.isBottom && root.isHugging && root.frameRingVisible)
+        if (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.Start && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
         return root.baseThickness * root.hoverProgress
     }
     readonly property real leftThickness: {
-        if (root.isVertical && root.isLeftBar && root.isHugging && root.frameRingVisible)
+        if (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
         return root.baseThickness * root.hoverProgress
     }
     readonly property real rightThickness: {
-        if (root.isVertical && root.isRightBar && root.isHugging && root.frameRingVisible)
+        if (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
         return root.baseThickness * root.hoverProgress
     }
     readonly property real bottomThickness: {
-        if (!root.isVertical && root.isBottom && root.isHugging && root.frameRingVisible)
+        if (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
         return root.baseThickness * root.hoverProgress
@@ -78,13 +79,11 @@ Item {
     }
 
     // --- Bar Geometry Mappings ---
-    readonly property bool isBottom: bar ? bar.isBottom : (MatusConfig.bar.position === "bottom")
-    readonly property bool isVertical: bar ? bar.isVertical : false
-    readonly property bool isLeftBar: bar ? bar.isLeftBar : false
-    readonly property bool isRightBar: bar ? bar.isRightBar : false
-    readonly property bool barHovered: bar && bar.reveal
-    readonly property real barRevealProgress: bar ? bar.revealProgress : 1
-    readonly property real islandRevealProgress: (bar && isVertical && bar.isIslandActive && bar.islandRevealProgress !== undefined) ? bar.islandRevealProgress : barRevealProgress
+    readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
+    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
+    readonly property bool barHovered: bar && bar.state.barReveal
+    readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
+    readonly property real dynamicIslandRevealProgress: (bar && root.barOrientation === BarGeometry.Orientation.Vertical && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : barRevealProgress
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -94,11 +93,55 @@ Item {
 
         return bar.screen === targetScreen
     }
-    readonly property int barInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
-    readonly property real barContentHeight: bar ? bar.contentHeight : 0
-    readonly property bool isWaterdrop: bar && bar.isWaterdrop
-    readonly property bool isHugging: bar && bar.isHugging
-    readonly property bool isConnectedIsolated: bar ? bar.isConnectedIsolated : false
+    readonly property real barContentHeight: bar ? bar.geometry.thickness : 0
+    readonly property bool isWaterdrop: bar && bar.geometry.isWaterdrop
+    readonly property bool isHugging: bar && bar.geometry.isHugging
+    readonly property bool isConnectedIsolated: bar ? bar.geometry.isConnectedIsolated : false
+
+    // --- Frame Cutout Geometry ---
+    // Side frame cutouts are written once in along/across space and projected
+    // through BarGeometry; the island notch stays top-centered by design.
+    readonly property bool isStartEdge: barEdge === BarGeometry.Edge.Start
+    readonly property real windowAlong: bar && bar.geometry ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
+    readonly property real windowAcross: bar && bar.geometry ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
+    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
+    readonly property bool waterdropActive: hasBar && isWaterdrop && frameRingVisible
+    readonly property bool leftCutActive: hasBar && isConnectedIsolated && frameRingVisible
+    readonly property bool middleCutActive: hasBar && isConnectedIsolated && (!bar.geometry.isDynamicIslandActive || root.barOrientation === BarGeometry.Orientation.Vertical) && frameRingVisible
+    readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
+    readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
+    readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property real leftCutAlongSize: leftCutActive && bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.leftSectionIslandHeight : bar.leftSectionIslandWidth) : 0
+    readonly property real leftCutAcrossSize: leftCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property real middleCutAlongSize: middleCutActive && bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.middleSectionIslandHeight : bar.middleSectionIslandWidth) : 0
+    readonly property real middleCutAcrossSize: middleCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property real rightCutAlongSize: rightCutActive && bar ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.rightSectionIslandHeight : bar.rightSectionIslandWidth) : 0
+    readonly property real rightCutAcrossSize: rightCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
+    readonly property var waterdropNotchRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: (root.windowAlong - root.waterdropCutAlongSize) / 2,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.waterdropCutAcrossSize),
+        alongSize: root.waterdropCutAlongSize,
+        acrossSize: root.waterdropCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var leftCutRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.sideMargin,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.leftCutAcrossSize),
+        alongSize: root.leftCutAlongSize,
+        acrossSize: root.leftCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var middleCutRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: (root.windowAlong - root.middleCutAlongSize) / 2,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.middleCutAcrossSize),
+        alongSize: root.middleCutAlongSize,
+        acrossSize: root.middleCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var rightCutRect: bar && bar.geometry ? bar.geometry.project({
+        alongPos: root.windowAlong - root.rightCutAlongSize - root.sideMargin,
+        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.rightCutAcrossSize),
+        alongSize: root.rightCutAlongSize,
+        acrossSize: root.rightCutAcrossSize
+    }) : Qt.rect(0, 0, 0, 0)
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
@@ -161,95 +204,83 @@ Item {
             // Waterdrop notch mask: replaces the frame behind the pill so there is no visual overlap.
             // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
             Rectangle {
-                readonly property real pillWidth: (parent.width - 2 * root.barInset) * (MatusConfig.bar.width / 100)
-                readonly property real pillLength: (parent.height - 2 * root.barInset) * (MatusConfig.bar.width / 100)
-                readonly property bool active: root.hasBar && root.isWaterdrop && root.frameRingVisible
-                readonly property real notchW: active ? (root.isVertical ? root.barContentHeight * root.barRevealProgress : pillWidth) : 0
-                readonly property real notchH: active ? (root.isVertical ? pillLength : root.barContentHeight * root.barRevealProgress) : 0
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
-                y: root.isVertical ? ((parent.height - height) / 2) : (root.isBottom ? parent.height - height : 0)
-                width: notchW
-                height: notchH
+                x: root.waterdropNotchRect.x
+                y: root.waterdropNotchRect.y
+                width: root.waterdropNotchRect.width
+                height: root.waterdropNotchRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
             // Connected-isolated island frame cutouts
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))
-                y: root.isVertical ? (root.barInset + (root.bar ? root.bar.islandSideMargin : 0)) : (root.isBottom ? parent.height - height : 0)
-                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.leftIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.leftIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                x: root.leftCutRect.x
+                y: root.leftCutRect.y
+                width: root.leftCutRect.width
+                height: root.leftCutRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
             // Connected-isolated middle section cutout (when island is NOT active)
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && !root.bar.isIslandActive && root.frameRingVisible
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : ((parent.width - width) / 2)
-                y: root.isVertical ? ((parent.height - height) / 2) : (root.isBottom ? parent.height - height : 0)
-                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.middleIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.middleIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                x: root.middleCutRect.x
+                y: root.middleCutRect.y
+                width: root.middleCutRect.width
+                height: root.middleCutRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
             // Dynamic Island connected notch frame cutout (when island IS active)
             Rectangle {
-                readonly property bool active: root.hasBar && root.bar.isIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.isVertical)
+                readonly property bool active: root.hasBar && root.bar.geometry.isDynamicIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.barOrientation === BarGeometry.Orientation.Vertical)
                 readonly property real islandW: (active && root.bar.dynamicIsland) ? (root.bar.dynamicIsland.width > 0 ? root.bar.dynamicIsland.width : root.bar.dynamicIsland.currentWidth) : 0
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: root.isBottom ? parent.height - height : 0
+                y: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? parent.height - height : 0
                 width: active ? islandW : 0
-                height: active ? ((root.isBottom ? root.bottomThickness : root.topThickness) + 2) * root.islandRevealProgress : 0
+                height: active ? (((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness) + 2) * root.dynamicIslandRevealProgress : 0
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
             Rectangle {
-                readonly property bool active: root.hasBar && root.isConnectedIsolated && root.frameRingVisible
-
-                x: root.isVertical ? (root.isLeftBar ? 0 : (parent.width - width)) : (parent.width - root.barInset - (root.bar ? root.bar.islandSideMargin : 0) - (root.bar ? root.bar.rightIslandWidth : 0))
-                y: root.isVertical ? (parent.height - height - (root.barInset + (root.bar ? root.bar.islandSideMargin : 0))) : (root.isBottom ? parent.height - height : 0)
-                width: root.isVertical ? (active ? root.barContentHeight * root.barRevealProgress : 0) : (active ? (root.bar ? root.bar.rightIslandWidth : 0) : 0)
-                height: root.isVertical ? (active ? (root.bar ? root.bar.rightIslandHeight : 0) : 0) : (active ? root.barContentHeight * root.barRevealProgress : 0)
+                x: root.rightCutRect.x
+                y: root.rightCutRect.y
+                width: root.rightCutRect.width
+                height: root.rightCutRect.height
                 color: "white"
 
                 transform: Translate {
-                    x: root.isVertical ? 0 : (root.bar ? root.bar.orientationOffsetX : 0)
-                    y: root.isVertical ? (root.bar ? root.bar.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
         }
 
         // === 2. Bar Background ===
-        BarBackground {
+        BarBackgrounds.BarBackground {
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
-            frameThickness: root.isVertical ? (root.isLeftBar ? root.leftThickness : root.rightThickness) : (root.isBottom ? root.bottomThickness : root.topThickness)
+            frameThickness: root.barOrientation === BarGeometry.Orientation.Vertical ? (root.barEdge === BarGeometry.Edge.Start ? root.leftThickness : root.rightThickness) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness)
         }
 
         // === 3. Drawer Background ===
@@ -272,7 +303,7 @@ Item {
         // === 6. Dynamic Island Connected Background ===
         IslandConnectedBackground {
             bar: root.bar
-            frameThickness: root.isBottom ? root.bottomThickness : root.topThickness
+            frameThickness: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness
         }
     }
 }

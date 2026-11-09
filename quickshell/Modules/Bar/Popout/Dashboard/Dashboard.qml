@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Modules.Bar
 import qs.Modules.Bar.Popout
 
 // Dashboard popout: wide multi-view panel opened from the bar clock widget.
@@ -54,9 +55,9 @@ Item {
     BarPopout {
         id: overlay
 
-        positionMode: (root.bar && root.bar.isVertical) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
+        positionMode: (root.bar && root.bar.geometry && root.bar.geometry.isVertical) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
         // Vertical Dashboard is top-anchored, not bar-anchored: own Float/Connected
-        connectedMode: (root.bar && root.bar.isVertical) ? (MatusConfig.bar.dashboard.mode === "connected") : (MatusConfig.appearance.popoutMode === "connected")
+        connectedMode: (root.bar && root.bar.geometry && root.bar.geometry.isVertical) ? (MatusConfig.bar.dashboard.mode === "connected") : (MatusConfig.appearance.popoutMode === "connected")
         fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2

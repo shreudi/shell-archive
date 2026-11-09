@@ -12,7 +12,7 @@ HubPageBase {
     property string expandedSection: ""
 
     readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
-    readonly property bool isIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.isIslandActive : false
+    readonly property bool isDynamicIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.geometry.isDynamicIslandActive : false
     readonly property var allUsedIds: [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout)
 
     // --- Functions ---
@@ -72,12 +72,12 @@ HubPageBase {
     BarSectionLayout {
         first: false
         last: false
-        sectionTitle: root.isIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section"
+        sectionTitle: root.isDynamicIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section"
         layout: MatusConfig.bar.middleLayout
         availableWidgets: root.availableFor()
         expandedSection: root.expandedSection
         hubState: root.hubState
-        onToggleRequest: root.expandedSection = root.expandedSection === "Middle Section" ? "" : "Middle Section"
+        onToggleRequest: root.expandedSection = root.expandedSection === (root.isDynamicIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section") ? "" : (root.isDynamicIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section")
         onUpdate: function (list) {
             MatusConfig.bar.middleLayout = list
         }

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
+import qs.Modules.Bar
 
 // Invisible PanelWindows that claim screen edge space so app windows don't
 // slide under the frame ring, bar, or dock.
@@ -46,11 +47,11 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var isBarTop = !MatusOverlays.barContent || (!MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical)
-                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical
-                    var bz = (screenScope.isPrimary && isBarTop && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1
+                    var isBarTop = !MatusOverlays.barContent || (MatusOverlays.barContent.geometry.orientation === BarGeometry.Orientation.Horizontal && MatusOverlays.barContent.geometry.edge === BarGeometry.Edge.Start)
+                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === BarGeometry.Orientation.Horizontal && MatusOverlays.barContent.geometry.edge === BarGeometry.Edge.End
+                    var bz = (screenScope.isPrimary && isBarTop && MatusOverlays.barContent) ? MatusOverlays.barContent.geometry.reservationZone : -1
                     var dz = (screenScope.isPrimary && isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
-                    var iz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isIslandActive && !MatusOverlays.barContent.islandEffectiveAutoHide) ? Math.round(MatusOverlays.barContent.islandFarEdge) : -1
+                    var iz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.isVertical && MatusOverlays.barContent.geometry.isDynamicIslandActive && !MatusOverlays.barContent.state.dynamicIslandEffectiveAutoHide) ? Math.round(MatusOverlays.barContent.geometry.dynamicIslandFarEdge) : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, Math.max(dz, iz)))
                 }
 
@@ -71,8 +72,8 @@ Item {
                 anchors.left: true
                 anchors.right: true
                 exclusiveZone: {
-                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.isBottom && !MatusOverlays.barContent.isVertical
-                    var bz = (screenScope.isPrimary && isBarBottom && MatusOverlays.barContent) ? MatusOverlays.barContent.barReservationZone : -1
+                    var isBarBottom = MatusOverlays.barContent && MatusOverlays.barContent.geometry.orientation === BarGeometry.Orientation.Horizontal && MatusOverlays.barContent.geometry.edge === BarGeometry.Edge.End
+                    var bz = (screenScope.isPrimary && isBarBottom && MatusOverlays.barContent) ? MatusOverlays.barContent.geometry.reservationZone : -1
                     var dz = (screenScope.isPrimary && !isBarBottom && MatusOverlays.drawersContent) ? MatusOverlays.drawersContent.dockReservationZone : -1
                     return Math.max(screenScope.frameZone, Math.max(bz, dz))
                 }
@@ -94,7 +95,7 @@ Item {
                 anchors.top: true
                 anchors.bottom: true
                 exclusiveZone: {
-                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isLeftBar) ? MatusOverlays.barContent.barReservationZone : -1
+                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.isVertical && MatusOverlays.barContent.geometry.edge === BarGeometry.Edge.Start) ? MatusOverlays.barContent.geometry.reservationZone : -1
                     return Math.max(screenScope.frameZone, bz)
                 }
 
@@ -115,7 +116,7 @@ Item {
                 anchors.top: true
                 anchors.bottom: true
                 exclusiveZone: {
-                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.isVertical && MatusOverlays.barContent.isRightBar) ? MatusOverlays.barContent.barReservationZone : -1
+                    var bz = (screenScope.isPrimary && MatusOverlays.barContent && MatusOverlays.barContent.geometry.isVertical && MatusOverlays.barContent.geometry.edge === BarGeometry.Edge.End) ? MatusOverlays.barContent.geometry.reservationZone : -1
                     return Math.max(screenScope.frameZone, bz)
                 }
 

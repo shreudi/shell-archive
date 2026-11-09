@@ -106,7 +106,7 @@ Item {
 
     // Dual-speed trailing glides
     Behavior on activeLead {
-        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
         NumberAnimation {
             duration: MatusMotion.durationShort2
@@ -116,7 +116,7 @@ Item {
     }
 
     Behavior on activeFollow {
-        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
         NumberAnimation {
             duration: MatusMotion.durationMedium2
@@ -126,7 +126,7 @@ Item {
     }
 
     Behavior on hoverLead {
-        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
         NumberAnimation {
             duration: MatusMotion.durationShort2
@@ -136,7 +136,7 @@ Item {
     }
 
     Behavior on hoverFollow {
-        enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+        enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
         NumberAnimation {
             duration: MatusMotion.durationMedium2
@@ -164,7 +164,7 @@ Item {
             opacity: root.hoveredIndex >= 0 ? 1 : 0
 
             Behavior on opacity {
-                enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+                enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
                 MatusAnim {
                     type: MatusAnim.FastEffects
@@ -259,7 +259,7 @@ Item {
             }
 
             Behavior on scale {
-                enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+                enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
                 MatusAnim {
                     type: MatusAnim.FastSpatial

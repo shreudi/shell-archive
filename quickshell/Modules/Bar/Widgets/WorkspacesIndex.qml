@@ -162,7 +162,7 @@ Item {
             opacity: slot.isActive ? MatusConfig.bar.widgets.workspaces.activeOpacity / 100 : slot.hovered ? 1 : slot.isOccupied ? 0.75 : 0.32
 
             Behavior on font.pixelSize {
-                enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+                enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
                 MatusAnim {
                     type: MatusAnim.DefaultEffects
@@ -170,7 +170,7 @@ Item {
             }
 
             Behavior on opacity {
-                enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+                enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
                 MatusAnim {
                     type: MatusAnim.DefaultEffects
@@ -178,7 +178,7 @@ Item {
             }
 
             Behavior on anchors.verticalCenterOffset {
-                enabled: MatusOverlays.barContent && MatusOverlays.barContent.revealProgress > 0.99
+                enabled: MatusOverlays.barContent && MatusOverlays.barContent.state.revealProgress > 0.99
 
                 MatusAnim {
                     type: MatusAnim.DefaultEffects

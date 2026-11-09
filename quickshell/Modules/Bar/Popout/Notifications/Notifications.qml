@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Modules.Bar
 
 // Screen-corner anchored notification popup stack container with card deck peek and hover fan-out
 // (corner configurable via MatusConfig.appearance.notifPosition)
@@ -40,22 +41,22 @@ PanelWindow {
     readonly property bool growDown: root.atTop
 
     // True when the bar shares the vertical edge the stack is anchored to
-    readonly property bool barOnSameSide: bar ? (bar.isVertical ? false : (bar.isBottom !== root.atTop)) : false
-    readonly property bool barOnSideSide: bar ? (bar.isVertical && ((bar.isLeftBar && root.atLeft) || (bar.isRightBar && !root.atLeft))) : false
+    readonly property bool barOnSameSide: bar && bar.geometry ? ((bar.geometry.isVertical) ? false : ((bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) !== root.atTop)) : false
+    readonly property bool barOnSideSide: bar && bar.geometry && bar.geometry.isVertical ? ((bar.geometry.edge === BarGeometry.Edge.Start && root.atLeft) || (bar.geometry.edge === BarGeometry.Edge.End && !root.atLeft)) : false
 
     // Base clearance from the anchored vertical edge: frame inset only; plus corner-radius rounding
     // (bar clearance is applied dynamically via barClearance so popups move with bar auto-hide)
-    readonly property real baseVerticalMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
+    readonly property real baseVerticalMargin: Theming.barPadding + ((bar && bar.geometry.frameInset > 0 && !bar.state.fullscreen) ? bar.geometry.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
 
     // Dynamic bar clearance when the bar shares the same vertical edge, smoothly tracking bar revealProgress.
-    // Reuses BarContent's exact clearance distance so island and bar share one far-edge formula.
-    readonly property real barClearance: (bar && !bar.fullscreen && root.barOnSameSide) ? (bar.clearanceDistance * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
-    readonly property real barSideClearance: (bar && !bar.fullscreen && root.barOnSideSide) ? (bar.clearanceDistanceX * (bar.revealProgress !== undefined ? bar.revealProgress : 1)) : 0
+    // Reuses BarGeometry's exact start/end + far-edge clearance so island and bar share one far-edge formula.
+    readonly property real barClearance: (bar && !bar.state.fullscreen && root.barOnSameSide) ? (((bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) ? (bar.geometry.windowHeight - (bar.geometry.isDynamicIslandPill ? Math.min(bar.geometry.startPos, bar.geometry.windowHeight - bar.geometry.dynamicIslandFarEdge) : bar.geometry.startPos)) : (bar.geometry.isDynamicIslandPill ? Math.max(bar.geometry.endPos, bar.geometry.dynamicIslandFarEdge) : bar.geometry.endPos)) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
+    readonly property real barSideClearance: (bar && !bar.state.fullscreen && root.barOnSideSide) ? (((bar.geometry.isVertical) ? (bar.geometry.edge === BarGeometry.Edge.Start ? bar.geometry.endPos : (bar.geometry.windowWidth - bar.geometry.startPos)) : 0) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
 
     // Clearance from the anchored horizontal edge; side bars add their far-edge distance.
-    // Frame is already inside clearanceDistanceX, so do not add it again when
+    // Frame is already inside the side clearance, so do not add it again when
     // the bar shares the side (gap beyond the bar then matches the frame gap).
-    readonly property real sideMargin: Theming.barPadding + ((bar && bar.frameInset > 0 && !bar.fullscreen && !root.barOnSideSide) ? bar.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0) + root.barSideClearance
+    readonly property real sideMargin: Theming.barPadding + ((bar && bar.geometry.frameInset > 0 && !bar.state.fullscreen && !root.barOnSideSide) ? bar.geometry.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0) + root.barSideClearance
 
     // Card resting x inside the window. Right-anchored windows keep the swipe travel area on
     // their left half with the right margin reduced by the overshoot buffer; left-anchored
