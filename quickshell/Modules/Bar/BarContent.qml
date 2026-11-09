@@ -552,8 +552,8 @@ Item {
             height: hitboxRect.height
 
             transform: Translate {
-                x: offsetDelta.x
-                y: offsetDelta.y
+                x: leftIslandHitbox.offsetDelta.x
+                y: leftIslandHitbox.offsetDelta.y
             }
         }
 
@@ -583,8 +583,8 @@ Item {
             height: hitboxRect.height
 
             transform: Translate {
-                x: offsetDelta.x
-                y: offsetDelta.y
+                x: middleIslandHitbox.offsetDelta.x
+                y: middleIslandHitbox.offsetDelta.y
             }
         }
 
@@ -614,8 +614,8 @@ Item {
             height: hitboxRect.height
 
             transform: Translate {
-                x: offsetDelta.x
-                y: offsetDelta.y
+                x: rightIslandHitbox.offsetDelta.x
+                y: rightIslandHitbox.offsetDelta.y
             }
         }
 
@@ -742,8 +742,8 @@ Item {
         width: islandRect.width
         height: islandRect.height
         transform: Translate {
-            x: offsetDelta.x
-            y: offsetDelta.y
+            x: dynamicIslandHitbox.offsetDelta.x
+            y: dynamicIslandHitbox.offsetDelta.y
         }
     }
 
