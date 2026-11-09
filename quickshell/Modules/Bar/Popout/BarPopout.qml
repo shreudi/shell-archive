@@ -365,8 +365,7 @@ Item {
             }
         }
 
-        target: root.bar
-        ignoreUnknownSignals: true
+        target: root.bar && root.bar.state ? root.bar.state : null
     }
 
     // --- Child Objects ---
