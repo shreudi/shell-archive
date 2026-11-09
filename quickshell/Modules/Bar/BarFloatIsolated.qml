@@ -39,13 +39,8 @@ Item {
         acrossSize: bar.geometry.thickness
     }) : Qt.rect(0, 0, 0, 0)
     readonly property real alongOffset: bar ? (root.isVertical ? bar.orientationOffsetY : bar.orientationOffsetX) : 0
-    readonly property real acrossOffset: bar ? (root.isVertical ? (bar.revealTranslateX + bar.orientationOffsetX) : bar.revealTranslateY) : 0
-    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.project({
-        alongPos: root.alongOffset,
-        acrossPos: root.acrossOffset,
-        alongSize: 0,
-        acrossSize: 0
-    }) : Qt.rect(0, 0, 0, 0)
+    readonly property real acrossOffset: bar ? (root.isVertical ? bar.revealTranslateX : bar.revealTranslateY) : 0
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(root.alongOffset, root.acrossOffset) : Qt.rect(0, 0, 0, 0)
 
     anchors.fill: parent
 

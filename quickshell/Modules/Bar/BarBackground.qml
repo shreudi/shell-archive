@@ -2,8 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Components.Animations
-import qs.Components.Visual
 
 // Status bar background renderer: handles float (free & isolated), waterdrop,
 // connected-isolated (M3-hug), and hugging modes.

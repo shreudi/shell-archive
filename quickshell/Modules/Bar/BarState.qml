@@ -56,11 +56,12 @@ Item {
 
     // --- Derived translates ---
     readonly property real revealTranslateY: (1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (thickness + ((orientation === 0 && edge === 1) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
-    readonly property real revealTranslateX: orientation === 1 ? ((1 - Math.min(1, revealProgress)) * ((orientation === 1 && edge === 1) ? 1 : -1) * (thickness + ((orientation === 1 && edge === 1) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))) : 0
+    readonly property real revealTranslateX: orientation === 1 ? ((1 - Math.min(1, revealProgress)) * ((edge === 1) ? 1 : -1) * (thickness + ((edge === 1) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))) : 0
     // Island hide distance is its far edge plus overshoot: a lowered island
     // must travel far enough to fully leave the screen even when shorter
-    // than the bar row.
-    readonly property real islandRevealTranslateY: (orientation === 1 && isIslandActive) ? ((1 - Math.min(1, islandRevealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
+    // than the bar row. The vertical island is top-centered, so it always
+    // exits upward (-1) regardless of side edge.
+    readonly property real islandRevealTranslateY: (orientation === 1 && isIslandActive) ? ((1 - Math.min(1, islandRevealProgress)) * -1 * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (islandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
 
     readonly property int barVisibility: barReveal ? BarState.Visibility.Visible : (MatusOverlays.pendingBarReveals > 0 ? BarState.Visibility.Parked : BarState.Visibility.Hidden)
     readonly property int islandVisibility: islandReveal ? BarState.Visibility.Visible : BarState.Visibility.Hidden

@@ -102,4 +102,14 @@ Item {
             return Qt.rect(rect.acrossPos, rect.alongPos, rect.acrossSize, rect.alongSize)
         return Qt.rect(rect.alongPos, rect.acrossPos, rect.alongSize, rect.acrossSize)
     }
+
+    // Zero-size projected rect for hide/flip translates (silhouette offsetDelta).
+    function offsetDelta(alongPos, acrossPos) {
+        return project({
+            alongPos: alongPos,
+            acrossPos: acrossPos,
+            alongSize: 0,
+            acrossSize: 0
+        })
+    }
 }

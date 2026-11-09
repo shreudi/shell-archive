@@ -142,7 +142,7 @@ Item {
     // --- Reveal & Motion State ---
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
     readonly property bool islandHoverZoneActive: islandEffectiveAutoHide && !fullscreen
-    readonly property real topEdgeHoverWidth: 3 * Theming.spacingMd + Math.round(300 * Theming.paddingMultiplier) + Math.round(160 * Theming.paddingMultiplier) + (7 * Math.round(35 * Theming.paddingMultiplier) + 6 * Theming.spacingSm) + Theming.panelPadding * 2 + Math.round(58 * Theming.paddingMultiplier) + Theming.panelPadding * 2
+    readonly property real topEdgeHoverWidth: Math.round(879 * Theming.paddingMultiplier)
     // Reveal decision lives in BarState; these aliases keep readers working.
     readonly property bool reveal: state.barReveal
     readonly property bool islandReveal: state.islandReveal
@@ -421,7 +421,7 @@ Item {
     Item {
         id: islandEdgeHoverArea
 
-        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + geometry.padStart + (root.islandReveal ? (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight) + 6 : 6)
+        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + geometry.padStart + (root.islandReveal ? (dynamicIsland ? dynamicIsland.compactHeight : Theming.islandHeight) + Math.round(6 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier))
         readonly property real stripAcrossSize: Math.min(geometry.windowWidth, root.topEdgeHoverWidth)
         readonly property var stripRect: geometry.project({
             alongPos: 0,
@@ -449,7 +449,7 @@ Item {
     Item {
         id: dashboardTopHoverArea
 
-        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + 6
+        readonly property real stripAlongSize: (geometry.mergedWithFrame ? 0 : geometry.frameInset) + Math.round(6 * Theming.paddingMultiplier)
         readonly property real stripAcrossSize: Math.min(geometry.windowWidth, root.topEdgeHoverWidth)
         readonly property var stripRect: geometry.project({
             alongPos: 0,
@@ -617,7 +617,7 @@ Item {
             id: contentLayout
 
             readonly property real slideAlongOffset: geometry.orientation === 1 ? root.orientationOffsetY : root.orientationOffsetX
-            readonly property real slideAcrossOffset: geometry.orientation === 1 ? (root.revealTranslateX + root.orientationOffsetX) : root.revealTranslateY
+            readonly property real slideAcrossOffset: geometry.orientation === 1 ? root.revealTranslateX : root.revealTranslateY
             readonly property var slideRect: geometry.project({
                 alongPos: slideAlongOffset,
                 acrossPos: slideAcrossOffset,
