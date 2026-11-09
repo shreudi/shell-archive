@@ -27,7 +27,6 @@ Item {
     readonly property bool bottomHovered: bottomHoverZone.hovered
     readonly property bool dynamicIslandBridgeHovered: dynamicIslandBridgeHoverZone.hovered
     readonly property bool dynamicIslandTopHovered: dynamicIslandTopHoverZone.hovered
-    readonly property bool dashboardHovered: dashboardTopHoverZone.hovered
     readonly property real topEdgeHoverWidth: Math.round(879 * Theming.paddingMultiplier)
 
     anchors.fill: parent
@@ -133,7 +132,7 @@ Item {
     Item {
         id: dynamicIslandEdgeHoverArea
 
-        readonly property real stripAlongSize: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + root.geometry.padStart + (root.state.dynamicIslandReveal ? (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight) + Math.round(6 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier))
+        readonly property real stripAlongSize: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + root.geometry.padAlong + (root.state.dynamicIslandReveal ? (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight) + Math.round(6 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier))
         readonly property real stripAcrossSize: Math.min(root.geometry.windowWidth, root.topEdgeHoverWidth)
         readonly property var stripRect: root.geometry.project({
             alongPos: 0,

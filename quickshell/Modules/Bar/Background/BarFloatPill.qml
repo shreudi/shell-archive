@@ -11,14 +11,9 @@ Item {
     property var bar: null
 
     // --- Along-Across Geometry ---
-    // barRect already projects startPos + centered length; the offsets split
-    // into along (orientation flip) and across (reveal hide distance).
+    // barRect already projects startPos + centered length; the offset is BarState's centralized axis swap.
     readonly property var pillRect: bar && bar.geometry ? bar.geometry.barRect : Qt.rect(0, 0, 0, 0)
-    // Mirrors BarGeometry.Orientation.Vertical
-    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.orientation === 1 : false
-    readonly property real alongOffset: bar ? (root.isVertical ? bar.state.orientationOffsetY : bar.state.orientationOffsetX) : 0
-    readonly property real acrossOffset: bar ? (root.isVertical ? bar.state.revealTranslateX : bar.state.revealTranslateY) : 0
-    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(root.alongOffset, root.acrossOffset) : Qt.rect(0, 0, 0, 0)
+    readonly property var offsetDelta: bar && bar.state ? bar.state.offsetDelta : Qt.rect(0, 0, 0, 0)
 
     x: root.pillRect.x
     y: root.pillRect.y

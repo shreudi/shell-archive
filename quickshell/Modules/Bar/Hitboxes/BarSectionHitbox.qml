@@ -23,9 +23,7 @@ Item {
         alongSize: alongSize,
         acrossSize: geometry.thickness
     })
-    readonly property real alongOffset: geometry.orientation === 1 ? state.orientationOffsetY : state.orientationOffsetX
-    readonly property real acrossOffset: geometry.orientation === 1 ? state.revealTranslateX : state.revealTranslateY
-    readonly property var offsetDelta: geometry.offsetDelta(alongOffset, acrossOffset)
+    readonly property var offsetDelta: geometry.offsetDelta(state.alongOffset, state.acrossOffset)
 
     visible: geometry.isIsolated && available
     x: hitboxRect.x

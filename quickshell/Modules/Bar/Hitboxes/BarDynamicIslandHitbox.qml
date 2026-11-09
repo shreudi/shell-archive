@@ -43,7 +43,7 @@ Item {
 
         readonly property real dynamicIslandWidth: root.dynamicIsland ? (root.dynamicIsland.width > 0 ? root.dynamicIsland.width : root.dynamicIsland.currentWidth) : 0
         readonly property real dynamicIslandHeight: root.dynamicIsland ? (root.dynamicIsland.height > 0 ? root.dynamicIsland.height : root.dynamicIsland.currentHeight) : 0
-        readonly property real dynamicIslandAlongPos: root.geometry.orientation === 1 ? (root.geometry.isDynamicIslandNotch ? 0 : root.geometry.padStart) : ((root.geometry.windowWidth - dynamicIslandWidth) / 2)
+        readonly property real dynamicIslandAlongPos: root.geometry.orientation === 1 ? (root.geometry.isDynamicIslandNotch ? 0 : root.geometry.padAlong) : ((root.geometry.windowWidth - dynamicIslandWidth) / 2)
         readonly property real dynamicIslandAcrossPos: root.geometry.orientation === 1 ? ((root.geometry.windowWidth - dynamicIslandWidth) / 2) : (root.geometry.edge === 0 ? (root.geometry.isDynamicIslandNotch ? 0 : (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((root.contentArea.height - (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight)) / 2))) : (root.geometry.windowHeight - dynamicIslandHeight - (root.geometry.isDynamicIslandNotch ? 0 : (root.geometry.dynamicIslandPad + Math.floor(Theming.barPadding / 2) + Math.round((root.contentArea.height - (root.dynamicIsland ? root.dynamicIsland.compactHeight : Theming.islandHeight)) / 2)))))
         readonly property var hitboxRect: root.geometry.project({
             alongPos: dynamicIslandAlongPos,

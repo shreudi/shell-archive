@@ -4,7 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Services
 import qs.Modules.Bar.Components
-import qs.Modules.Bar.Hitboxes
+import qs.Modules.Bar.Hitboxes as BarHitboxes
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
@@ -145,8 +145,6 @@ Item {
 
         screen: root.screen
         geometry: geometry
-        orientation: geometry.orientation
-        edge: geometry.edge
         topHovered: hoverZones.topHovered
         contentHovered: contentHoverZone.hovered
         bottomHovered: hoverZones.bottomHovered
@@ -155,17 +153,11 @@ Item {
         dynamicIslandTopHovered: hoverZones.dynamicIslandTopHovered
         dynamicIslandExpanded: root.dynamicIslandExpanded
         dynamicIsland: root.dynamicIsland
-        thickness: geometry.thickness
-        edgePadStart: geometry.padStart
-        edgePadEnd: geometry.padEnd
-        dynamicIslandFarEdge: geometry.dynamicIslandFarEdge
-        isDynamicIslandPill: geometry.isDynamicIslandPill
-        isDynamicIslandActive: geometry.isDynamicIslandActive
     }
 
     // Edge hover zones: top/bottom triggers, the floating-island bridge, and
     // the vertical top strips. Owns the hovered flags BarState reads.
-    BarHoverZones {
+    BarHitboxes.BarHoverZones {
         id: hoverZones
 
         geometry: geometry
@@ -201,7 +193,7 @@ Item {
         height: contentRect.height
 
         // Isolated-section input hitboxes (consumed by ShellMask)
-        BarSectionHitboxes {
+        BarHitboxes.BarSectionHitboxes {
             id: sectionHitboxes
 
             geometry: geometry
@@ -221,11 +213,9 @@ Item {
         Item {
             id: contentLayout
 
-            readonly property real slideAlongOffset: geometry.orientation === 1 ? state.orientationOffsetY : state.orientationOffsetX
-            readonly property real slideAcrossOffset: geometry.orientation === 1 ? state.revealTranslateX : state.revealTranslateY
             readonly property var slideRect: geometry.project({
-                alongPos: slideAlongOffset,
-                acrossPos: slideAcrossOffset,
+                alongPos: state.alongOffset,
+                acrossPos: state.acrossOffset,
                 alongSize: contentArea.alongSize,
                 acrossSize: Theming.barHeight
             })
@@ -307,7 +297,7 @@ Item {
     }
 
     // Dynamic-island input mask and expanded click-outside catcher
-    BarDynamicIslandHitbox {
+    BarHitboxes.BarDynamicIslandHitbox {
         id: dynamicIslandHitbox
 
         geometry: geometry

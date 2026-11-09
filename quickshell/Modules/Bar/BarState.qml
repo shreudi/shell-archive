@@ -51,9 +51,9 @@ Item {
     readonly property bool dynamicIslandHoverZoneActive: dynamicIslandEffectiveAutoHide && !fullscreen
 
     // --- Reveal Inputs ---
-    // Mirrors BarGeometry values: 0 = Horizontal, 1 = Vertical / Start, 1 = End.
-    property int orientation: 0
-    property int edge: 0
+    // Derived from BarGeometry (injected via geometry); 0 = Horizontal, 1 = Vertical / Start, 1 = End.
+    readonly property int orientation: geometry ? geometry.orientation : 0
+    readonly property int edge: geometry ? geometry.edge : 0
     property bool topHovered: false
     property bool contentHovered: false
     property bool bottomHovered: false
@@ -62,12 +62,12 @@ Item {
     property bool dynamicIslandTopHovered: false
     property bool dynamicIslandExpanded: false
     property var dynamicIsland: null
-    property real thickness: 0
-    property real edgePadStart: 0
-    property real edgePadEnd: 0
-    property real dynamicIslandFarEdge: 0
-    property bool isDynamicIslandPill: false
-    property bool isDynamicIslandActive: false
+    readonly property real thickness: geometry ? geometry.thickness : 0
+    readonly property real edgePadStart: geometry ? geometry.padStart : 0
+    readonly property real edgePadEnd: geometry ? geometry.padEnd : 0
+    readonly property real dynamicIslandFarEdge: geometry ? geometry.dynamicIslandFarEdge : 0
+    readonly property bool isDynamicIslandPill: geometry ? geometry.isDynamicIslandPill : false
+    readonly property bool isDynamicIslandActive: geometry ? geometry.isDynamicIslandActive : false
     // --- Reveal State ---
     // Vertical top-centered island/dashboard never pull the side bar in;
     // parked side popouts (pendingBarReveals) still force it (bar-popouts §4).
@@ -91,8 +91,10 @@ Item {
     // exits upward (-1) regardless of side edge.
     readonly property real dynamicIslandRevealTranslateY: (orientation === 1 && isDynamicIslandActive) ? ((1 - Math.min(1, dynamicIslandRevealProgress)) * -1 * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isDynamicIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === 0 && edge === 1) ? 1 : -1) * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : revealTranslateY)
 
-    readonly property int barVisibility: barReveal ? BarState.Visibility.Visible : (MatusOverlays.pendingBarReveals > 0 ? BarState.Visibility.Parked : BarState.Visibility.Hidden)
-    readonly property int dynamicIslandVisibility: dynamicIslandReveal ? BarState.Visibility.Visible : BarState.Visibility.Hidden
+    // Centralized axis-swap offsets: along is the flip slide, across is the reveal hide distance.
+    readonly property real alongOffset: geometry && geometry.orientation === 1 ? orientationOffsetY : orientationOffsetX
+    readonly property real acrossOffset: geometry && geometry.orientation === 1 ? revealTranslateX : revealTranslateY
+    readonly property var offsetDelta: geometry ? geometry.offsetDelta(alongOffset, acrossOffset) : Qt.rect(0, 0, 0, 0)
 
     // --- Child Objects ---
     // Position flip restarts the slide-in from the new edge;

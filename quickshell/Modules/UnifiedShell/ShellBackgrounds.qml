@@ -7,7 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Drawers
-import qs.Modules.Bar.Background
+import qs.Modules.Bar.Background as BarBackgrounds
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Popout
 import qs.Modules.Drawers.Dock
@@ -144,8 +144,7 @@ Item {
         alongSize: root.rightCutAlongSize,
         acrossSize: root.rightCutAcrossSize
     }) : Qt.rect(0, 0, 0, 0)
-    readonly property real alongOffset: bar ? (root.barOrientation === 1 ? bar.state.orientationOffsetY : bar.state.orientationOffsetX) : 0
-    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(root.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
+    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
     // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
@@ -260,8 +259,8 @@ Item {
                 color: "white"
 
                 transform: Translate {
-                    x: root.barOrientation === 1 ? 0 : (root.bar ? root.bar.state.orientationOffsetX : 0)
-                    y: root.barOrientation === 1 ? (root.bar ? root.bar.state.orientationOffsetY : 0) : 0
+                    x: root.offsetDelta.x
+                    y: root.offsetDelta.y
                 }
             }
 
@@ -280,7 +279,7 @@ Item {
         }
 
         // === 2. Bar Background ===
-        BarBackground {
+        BarBackgrounds.BarBackground {
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible

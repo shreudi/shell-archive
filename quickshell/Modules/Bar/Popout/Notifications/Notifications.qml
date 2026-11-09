@@ -48,12 +48,12 @@ PanelWindow {
     readonly property real baseVerticalMargin: Theming.barPadding + ((bar && bar.geometry.frameInset > 0 && !bar.state.fullscreen) ? bar.geometry.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0)
 
     // Dynamic bar clearance when the bar shares the same vertical edge, smoothly tracking bar revealProgress.
-    // Reuses BarGeometry's exact clearance distance so island and bar share one far-edge formula.
-    readonly property real barClearance: (bar && !bar.state.fullscreen && root.barOnSameSide) ? (bar.geometry.clearanceDistance * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
-    readonly property real barSideClearance: (bar && !bar.state.fullscreen && root.barOnSideSide) ? (bar.geometry.clearanceDistanceX * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
+    // Reuses BarGeometry's exact start/end + far-edge clearance so island and bar share one far-edge formula.
+    readonly property real barClearance: (bar && !bar.state.fullscreen && root.barOnSameSide) ? (((bar.geometry.orientation === 0 && bar.geometry.edge === 1) ? (bar.geometry.windowHeight - (bar.geometry.isDynamicIslandPill ? Math.min(bar.geometry.startPos, bar.geometry.windowHeight - bar.geometry.dynamicIslandFarEdge) : bar.geometry.startPos)) : (bar.geometry.isDynamicIslandPill ? Math.max(bar.geometry.endPos, bar.geometry.dynamicIslandFarEdge) : bar.geometry.endPos)) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
+    readonly property real barSideClearance: (bar && !bar.state.fullscreen && root.barOnSideSide) ? (((bar.geometry.orientation === 1) ? (bar.geometry.edge === 0 ? bar.geometry.endPos : (bar.geometry.windowWidth - bar.geometry.startPos)) : 0) * (bar.state.revealProgress !== undefined ? bar.state.revealProgress : 1)) : 0
 
     // Clearance from the anchored horizontal edge; side bars add their far-edge distance.
-    // Frame is already inside clearanceDistanceX, so do not add it again when
+    // Frame is already inside the side clearance, so do not add it again when
     // the bar shares the side (gap beyond the bar then matches the frame gap).
     readonly property real sideMargin: Theming.barPadding + ((bar && bar.geometry.frameInset > 0 && !bar.state.fullscreen && !root.barOnSideSide) ? bar.geometry.frameInset : 0) + (MatusConfig.appearance.screenCornerRadius > 0 ? Math.round(MatusConfig.appearance.screenCornerRadius / 2) : 0) + root.barSideClearance
 

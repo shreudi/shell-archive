@@ -13,11 +13,8 @@ Item {
 
     // --- Along-Across Geometry ---
     // Reuses BarGeometry.barRect so background and content share one rect.
-    readonly property bool isVertical: bar && bar.geometry ? bar.geometry.orientation === 1 : false
     readonly property var hugRect: bar && bar.geometry ? bar.geometry.barRect : Qt.rect(0, 0, 0, 0)
-    readonly property real alongOffset: bar ? (root.isVertical ? bar.state.orientationOffsetY : bar.state.orientationOffsetX) : 0
-    readonly property real acrossOffset: bar ? (root.isVertical ? bar.state.revealTranslateX : bar.state.revealTranslateY) : 0
-    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(root.alongOffset, root.acrossOffset) : Qt.rect(0, 0, 0, 0)
+    readonly property var offsetDelta: bar && bar.state ? bar.state.offsetDelta : Qt.rect(0, 0, 0, 0)
 
     x: root.hugRect.x
     y: root.hugRect.y

@@ -61,6 +61,8 @@ import qs.Modules.Bar.Widgets as BarWidgets
 | File | Anchor Imports | Purpose |
 |:---|:---|:---|
 | `quickshell/Modules/Bar/BarContent.qml` | `qs.Modules.Bar.Components`, `qs.Modules.Bar.Widgets as BarWidgets` | Dynamic bar widget resolution via `getWidgetUrl()` |
+| `quickshell/Modules/Bar/BarContent.qml` | `qs.Modules.Bar.Hitboxes as BarHitboxes` | Hover/section/island hitboxes (static; alias anchors the directory) |
+| `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml` | `qs.Modules.Bar.Background as BarBackgrounds` | Bar background silhouettes (static; alias anchors the directory) |
 | `quickshell/Modules/Bar/Popout/ControlCenter/ControlCenter.qml` | `qs.Modules.Bar.Popout.ControlCenter.Details as CCDetails` | Detail panels loaded dynamically via `MatusDetailHost` |
 | `quickshell/Modules/UnifiedShell/ShellOverlays.qml` | `qs.Modules.Bar.Popout.SystemTray as SystemTray` | System tray popout dynamically instantiated via loader |
 
