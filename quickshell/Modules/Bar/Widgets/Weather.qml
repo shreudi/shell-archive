@@ -18,8 +18,6 @@ MouseArea {
     property string iconSide: MatusConfig.bar.widgets.weather.iconSide
     property bool interactive: true
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     // Vertical temp: number + degree only (no unit letter — narrow bar).
     // Horizontal keeps the full temperature with the unit letter.
     readonly property string tempNumber: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")

@@ -13,8 +13,6 @@ Item {
 
     // --- Public API ---
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier

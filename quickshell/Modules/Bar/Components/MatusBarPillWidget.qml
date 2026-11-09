@@ -19,8 +19,6 @@ Item {
     property alias hovered: ma.containsMouse
     property bool clickable: true
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Layout ---
     // Breathing room; customizable per widget, defaults to 12 * paddingMultiplier.

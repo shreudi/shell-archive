@@ -12,8 +12,6 @@ MouseArea {
     // --- Public API ---
     property var trayItemData: null
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     readonly property bool popupOpen: MatusOverlays.systemTrayPopup && MatusOverlays.systemTrayPopup.isOpen && MatusOverlays.systemTrayPopup.anchorWidget === root
 
     // --- Local State ---

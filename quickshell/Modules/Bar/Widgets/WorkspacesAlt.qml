@@ -27,8 +27,6 @@ Item {
     // --- Layout & Scaling ---
     readonly property real s: Theming.paddingMultiplier
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     readonly property real slot: Math.round(16 * root.s)
     // Slot growth when the active pill (38) overflows its 16 slot — keeps clearance to neighbor dots
     readonly property real gnomeExtra: (root.style === "gnome" && root.activeWsIndex >= 0) ? Math.round(24 * root.s) : 0

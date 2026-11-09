@@ -17,8 +17,6 @@ Item {
     // --- Public API ---
     property int barCount: 12
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     property real dotSize: Math.round(3 * Theming.paddingMultiplier)
     property real maxBarHeight: Theming.barPillHeight * 0.7
     property real gain: MatusConfig.bar.widgets.audioVisualiser.pillGain

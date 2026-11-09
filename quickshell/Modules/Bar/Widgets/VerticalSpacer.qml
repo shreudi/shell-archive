@@ -15,8 +15,6 @@ Item {
 
     // --- Public API ---
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : 1 + padH * 2
     implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? 1 + padH * 2 : Theming.barPillHeight

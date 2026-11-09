@@ -25,7 +25,6 @@ MatusIconButton {
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property int orientation: 0
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     active: true
     buttonSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)

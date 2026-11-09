@@ -30,7 +30,6 @@ Item {
     property int positionIndex: 0
     property int positionCount: 1
     property int orientation: 0
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     default property alias content: contentHost.data
 
     // --- Local State ---

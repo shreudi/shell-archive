@@ -47,8 +47,6 @@ Item {
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
     // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? height / 2 : width / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? height / 2 : width / 2

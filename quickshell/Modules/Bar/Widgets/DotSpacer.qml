@@ -14,8 +14,6 @@ Item {
     readonly property real dotSize: Math.round(5 * Theming.paddingMultiplier)
     readonly property real padH: Math.round(4 * Theming.paddingMultiplier)
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : dotSize + padH * 2
     implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? dotSize + padH * 2 : Theming.barPillHeight

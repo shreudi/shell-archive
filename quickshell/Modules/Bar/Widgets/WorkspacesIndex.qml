@@ -17,8 +17,6 @@ Item {
     required property var wsMap
     required property int shownCount
     property int orientation: 0
-    // Deprecated alias of orientation; delete in Phase A3 (see vertical-bar-widget-orientation.md).
-    readonly property bool vertical: orientation === BarGeometry.Orientation.Vertical
 
     // --- Layout Scale State ---
     // Numerals scale off the pill height: active dominates, the rest whisper
