@@ -53,6 +53,7 @@ Item {
     property bool dynamicIslandBridgeHovered: false
     property bool dynamicIslandHovered: false
     property bool dynamicIslandTopHovered: false
+    property bool dashboardTopHovered: false
     property bool dynamicIslandExpanded: false
     property var dynamicIsland: null
     readonly property real thickness: geometry ? geometry.thickness : 0
@@ -114,12 +115,23 @@ Item {
         target: geometry
     }
 
+    // Dashboard top strip hover opens the dashboard; owned here so the hitbox layout stays logic-free.
+    Connections {
+        function onDashboardTopHoveredChanged() {
+            const hovered = root.dashboardTopHovered
+            if (hovered && !MatusOverlays.activeOverlay)
+                MatusOverlays.toggleDashboard("home", null)
+        }
+
+        target: root
+    }
+
     NumberAnimation {
         id: orientationAnim
 
         target: root
         property: "orientationOffsetX"
-        from: ((geometry && geometry.edge === BarGeometry.Edge.End) ? 1 : -1) * Math.round(geometry ? geometry.windowWidth : 1920)
+        from: ((geometry && geometry.edge === BarGeometry.Edge.End) ? 1 : -1) * Math.round(geometry ? geometry.windowWidth : 0)
         to: 0
         duration: MatusMotion.durationDefaultSpatial
         easing.type: Easing.BezierSpline
@@ -131,7 +143,7 @@ Item {
 
         target: root
         property: "orientationOffsetY"
-        from: ((geometry && geometry.edge === BarGeometry.Edge.End) ? 1 : -1) * Math.round(geometry ? geometry.windowHeight : 1080)
+        from: ((geometry && geometry.edge === BarGeometry.Edge.End) ? 1 : -1) * Math.round(geometry ? geometry.windowHeight : 0)
         to: 0
         duration: MatusMotion.durationDefaultSpatial
         easing.type: Easing.BezierSpline

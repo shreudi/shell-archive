@@ -39,6 +39,20 @@ Item {
         acrossSize: bar.geometry.thickness
     }) : Qt.rect(0, 0, 0, 0)
     readonly property var offsetDelta: bar && bar.state ? bar.state.offsetDelta : Qt.rect(0, 0, 0, 0)
+    readonly property var islandRects: [
+        {
+            rect: root.leftRect,
+            visible: bar ? bar.hasLeftSection : false
+        },
+        {
+            rect: root.middleRect,
+            visible: bar ? bar.hasMiddleSection : false
+        },
+        {
+            rect: root.rightRect,
+            visible: bar ? bar.hasRightSection : false
+        }
+    ]
 
     anchors.fill: parent
 
@@ -47,42 +61,20 @@ Item {
         y: root.offsetDelta.y
     }
 
-    // Top island (left section)
-    Rectangle {
-        id: leftIslandBg
+    // Floating islands (left, middle, right sections)
+    Repeater {
+        model: root.islandRects
 
-        visible: bar ? bar.hasLeftSection : false
-        x: root.leftRect.x
-        y: root.leftRect.y
-        width: root.leftRect.width
-        height: root.leftRect.height
-        radius: MatusConfig.bar.floatRadius
-        color: Theming.surface
-    }
+        Rectangle {
+            required property var modelData
 
-    // Middle island
-    Rectangle {
-        id: middleIslandBg
-
-        visible: bar ? bar.hasMiddleSection : false
-        x: root.middleRect.x
-        y: root.middleRect.y
-        width: root.middleRect.width
-        height: root.middleRect.height
-        radius: MatusConfig.bar.floatRadius
-        color: Theming.surface
-    }
-
-    // Bottom island (right section)
-    Rectangle {
-        id: rightIslandBg
-
-        visible: bar ? bar.hasRightSection : false
-        x: root.rightRect.x
-        y: root.rightRect.y
-        width: root.rightRect.width
-        height: root.rightRect.height
-        radius: MatusConfig.bar.floatRadius
-        color: Theming.surface
+            visible: modelData.visible
+            x: modelData.rect.x
+            y: modelData.rect.y
+            width: modelData.rect.width
+            height: modelData.rect.height
+            radius: MatusConfig.bar.floatRadius
+            color: Theming.surface
+        }
     }
 }

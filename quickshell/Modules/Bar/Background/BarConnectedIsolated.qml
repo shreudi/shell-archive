@@ -97,218 +97,198 @@ Item {
     }
 
     // Top island (left section)
-    Item {
-        id: leftIslandClip
-
+    IslandClip {
         visible: bar ? bar.hasLeftSection : false
-        x: root.leftClipRect.x
-        y: root.leftClipRect.y
-        width: root.leftClipRect.width
-        height: root.leftClipRect.height
-        clip: true
-
-        MatusConcavedRect {
-            x: root.leftCardRect.x
-            y: root.leftCardRect.y
-            width: root.leftCardRect.width
-            height: root.leftCardRect.height
-            color: Theming.connectedSurface
-            connectTop: !root.isVertical && root.isStartEdge
-            connectBottom: !root.isVertical && !root.isStartEdge
-            connectLeft: root.isVertical ? root.isStartEdge : true
-            connectRight: root.isVertical ? !root.isStartEdge : true
-            bodyX: root.leftBodyRect.x
-            bodyY: root.leftBodyRect.y
-            bodyWidth: root.leftBodyRect.width
-            bodyHeight: root.leftBodyRect.height
-            topLeftRadius: 0
-            topRightRadius: !root.isVertical && !root.isStartEdge ? root.cornerSize : 0
-            bottomLeftRadius: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
-            bottomRightRadius: root.isStartEdge ? root.cornerSize : 0
-            fillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
+        clipRect: root.leftClipRect
+        cardRect: root.leftCardRect
+        bodyRect: root.leftBodyRect
+        topLeftRadius: 0
+        topRightRadius: !root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+        bottomLeftRadius: root.isVertical && !root.isStartEdge ? root.cornerSize : 0
+        bottomRightRadius: root.isStartEdge ? root.cornerSize : 0
+        islandFillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
+                {
+                    "x": root.isStartEdge ? (root.frameThickness - 1) : (root.leftCardRect.width - root.frameThickness - root.cornerSize + 1),
+                    "y": root.leftCardRect.height - root.cornerSize,
+                    "size": root.cornerSize,
+                    "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                },
+                {
+                    "x": root.isStartEdge ? (root.leftCardRect.width - root.cornerSize) : 0,
+                    "y": 0,
+                    "size": root.cornerSize,
+                    "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                }
+            ] : (root.isStartEdge ? [
                     {
-                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
-                        "y": height - root.cornerSize,
+                        "x": root.leftCardRect.width - root.cornerSize,
+                        "y": root.frameThickness - 1,
                         "size": root.cornerSize,
-                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
                     },
                     {
-                        "x": root.isStartEdge ? (width - root.cornerSize) : 0,
-                        "y": 0,
+                        "x": 0,
+                        "y": root.leftCardRect.height,
                         "size": root.cornerSize,
-                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
                     }
-                ] : (root.isStartEdge ? [
-                        {
-                            "x": width - root.cornerSize,
-                            "y": root.frameThickness - 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
-                        },
-                        {
-                            "x": 0,
-                            "y": height,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
-                        }
-                    ] : [
-                        {
-                            "x": width - root.cornerSize,
-                            "y": height - root.frameThickness - root.cornerSize + 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        },
-                        {
-                            "x": 0,
-                            "y": -root.cornerSize,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        }
-                    ]))
-        }
+                ] : [
+                    {
+                        "x": root.leftCardRect.width - root.cornerSize,
+                        "y": root.leftCardRect.height - root.frameThickness - root.cornerSize + 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    },
+                    {
+                        "x": 0,
+                        "y": -root.cornerSize,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    }
+                ]))
     }
 
     // Middle island
-    Item {
-        id: middleIslandClip
-
+    IslandClip {
         visible: bar ? bar.hasMiddleSection : false
-        x: root.middleClipRect.x
-        y: root.middleClipRect.y
-        width: root.middleClipRect.width
-        height: root.middleClipRect.height
-        clip: true
-
-        MatusConcavedRect {
-            x: root.middleCardRect.x
-            y: root.middleCardRect.y
-            width: root.middleCardRect.width
-            height: root.middleCardRect.height
-            color: Theming.connectedSurface
-            connectTop: !root.isVertical && root.isStartEdge
-            connectBottom: !root.isVertical && !root.isStartEdge
-            connectLeft: root.isVertical ? root.isStartEdge : true
-            connectRight: root.isVertical ? !root.isStartEdge : true
-            bodyX: root.middleBodyRect.x
-            bodyY: root.middleBodyRect.y
-            bodyWidth: root.middleBodyRect.width
-            bodyHeight: root.middleBodyRect.height
-            topLeftRadius: !root.isStartEdge ? root.cornerSize : 0
-            topRightRadius: root.isVertical ? (root.isStartEdge ? root.cornerSize : 0) : (!root.isStartEdge ? root.cornerSize : 0)
-            bottomLeftRadius: root.isVertical ? (!root.isStartEdge ? root.cornerSize : 0) : (root.isStartEdge ? root.cornerSize : 0)
-            bottomRightRadius: root.isStartEdge ? root.cornerSize : 0
-            fillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
+        clipRect: root.middleClipRect
+        cardRect: root.middleCardRect
+        bodyRect: root.middleBodyRect
+        topLeftRadius: !root.isStartEdge ? root.cornerSize : 0
+        topRightRadius: root.isVertical ? (root.isStartEdge ? root.cornerSize : 0) : (!root.isStartEdge ? root.cornerSize : 0)
+        bottomLeftRadius: root.isVertical ? (!root.isStartEdge ? root.cornerSize : 0) : (root.isStartEdge ? root.cornerSize : 0)
+        bottomRightRadius: root.isStartEdge ? root.cornerSize : 0
+        islandFillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
+                {
+                    "x": root.isStartEdge ? (root.frameThickness - 1) : (root.middleCardRect.width - root.frameThickness - root.cornerSize + 1),
+                    "y": 0,
+                    "size": root.cornerSize,
+                    "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                },
+                {
+                    "x": root.isStartEdge ? (root.frameThickness - 1) : (root.middleCardRect.width - root.frameThickness - root.cornerSize + 1),
+                    "y": root.middleCardRect.height - root.cornerSize,
+                    "size": root.cornerSize,
+                    "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                }
+            ] : (root.isStartEdge ? [
                     {
-                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
-                        "y": 0,
+                        "x": 0,
+                        "y": root.frameThickness - 1,
                         "size": root.cornerSize,
-                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
                     },
                     {
-                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
-                        "y": height - root.cornerSize,
+                        "x": root.middleCardRect.width - root.cornerSize,
+                        "y": root.frameThickness - 1,
                         "size": root.cornerSize,
-                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
                     }
-                ] : (root.isStartEdge ? [
-                        {
-                            "x": 0,
-                            "y": root.frameThickness - 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
-                        },
-                        {
-                            "x": width - root.cornerSize,
-                            "y": root.frameThickness - 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
-                        }
-                    ] : [
-                        {
-                            "x": 0,
-                            "y": height - root.frameThickness - root.cornerSize + 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        },
-                        {
-                            "x": width - root.cornerSize,
-                            "y": height - root.frameThickness - root.cornerSize + 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        }
-                    ]))
-        }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": root.middleCardRect.height - root.frameThickness - root.cornerSize + 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": root.middleCardRect.width - root.cornerSize,
+                        "y": root.middleCardRect.height - root.frameThickness - root.cornerSize + 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    }
+                ]))
     }
 
     // Bottom island (right section)
-    Item {
-        id: rightIslandClip
-
+    IslandClip {
         visible: bar ? bar.hasRightSection : false
-        x: root.rightClipRect.x
-        y: root.rightClipRect.y
-        width: root.rightClipRect.width
-        height: root.rightClipRect.height
+        clipRect: root.rightClipRect
+        cardRect: root.rightCardRect
+        bodyRect: root.rightBodyRect
+        topLeftRadius: !root.isStartEdge ? root.cornerSize : 0
+        topRightRadius: root.isVertical && root.isStartEdge ? root.cornerSize : 0
+        bottomLeftRadius: root.isVertical ? 0 : (root.isStartEdge ? root.cornerSize : 0)
+        bottomRightRadius: 0
+        islandFillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
+                {
+                    "x": root.isStartEdge ? (root.frameThickness - 1) : (root.rightCardRect.width - root.frameThickness - root.cornerSize + 1),
+                    "y": 0,
+                    "size": root.cornerSize,
+                    "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                },
+                {
+                    "x": root.isStartEdge ? (root.rightCardRect.width - root.cornerSize) : 0,
+                    "y": root.rightCardRect.height - root.cornerSize,
+                    "size": root.cornerSize,
+                    "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
+                }
+            ] : (root.isStartEdge ? [
+                    {
+                        "x": 0,
+                        "y": root.frameThickness - 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    },
+                    {
+                        "x": root.rightCardRect.width - root.cornerSize,
+                        "y": root.rightCardRect.height,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    }
+                ] : [
+                    {
+                        "x": 0,
+                        "y": root.rightCardRect.height - root.frameThickness - root.cornerSize + 1,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    },
+                    {
+                        "x": root.rightCardRect.width - root.cornerSize,
+                        "y": -root.cornerSize,
+                        "size": root.cornerSize,
+                        "corner": MatusConcavedRect.CornerEnum.BottomRight
+                    }
+                ]))
+    }
+
+    component IslandClip: Item {
+        id: islandClip
+
+        property var clipRect: Qt.rect(0, 0, 0, 0)
+        property var cardRect: Qt.rect(0, 0, 0, 0)
+        property var bodyRect: Qt.rect(0, 0, 0, 0)
+        property real topLeftRadius: 0
+        property real topRightRadius: 0
+        property real bottomLeftRadius: 0
+        property real bottomRightRadius: 0
+        property var islandFillets: []
+
+        x: islandClip.clipRect.x
+        y: islandClip.clipRect.y
+        width: islandClip.clipRect.width
+        height: islandClip.clipRect.height
         clip: true
 
         MatusConcavedRect {
-            x: root.rightCardRect.x
-            y: root.rightCardRect.y
-            width: root.rightCardRect.width
-            height: root.rightCardRect.height
+            x: islandClip.cardRect.x
+            y: islandClip.cardRect.y
+            width: islandClip.cardRect.width
+            height: islandClip.cardRect.height
             color: Theming.connectedSurface
             connectTop: !root.isVertical && root.isStartEdge
             connectBottom: !root.isVertical && !root.isStartEdge
             connectLeft: root.isVertical ? root.isStartEdge : true
             connectRight: root.isVertical ? !root.isStartEdge : true
-            bodyX: root.rightBodyRect.x
-            bodyY: root.rightBodyRect.y
-            bodyWidth: root.rightBodyRect.width
-            bodyHeight: root.rightBodyRect.height
-            topLeftRadius: !root.isStartEdge ? root.cornerSize : 0
-            topRightRadius: root.isVertical && root.isStartEdge ? root.cornerSize : 0
-            bottomLeftRadius: root.isVertical ? 0 : (root.isStartEdge ? root.cornerSize : 0)
-            bottomRightRadius: 0
-            fillets: root.cornerSize <= 0 ? [] : (root.isVertical ? [
-                    {
-                        "x": root.isStartEdge ? (root.frameThickness - 1) : (width - root.frameThickness - root.cornerSize + 1),
-                        "y": 0,
-                        "size": root.cornerSize,
-                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
-                    },
-                    {
-                        "x": root.isStartEdge ? (width - root.cornerSize) : 0,
-                        "y": height - root.cornerSize,
-                        "size": root.cornerSize,
-                        "corner": root.isStartEdge ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
-                    }
-                ] : (root.isStartEdge ? [
-                        {
-                            "x": 0,
-                            "y": root.frameThickness - 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
-                        },
-                        {
-                            "x": width - root.cornerSize,
-                            "y": height,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
-                        }
-                    ] : [
-                        {
-                            "x": 0,
-                            "y": height - root.frameThickness - root.cornerSize + 1,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        },
-                        {
-                            "x": width - root.cornerSize,
-                            "y": -root.cornerSize,
-                            "size": root.cornerSize,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        }
-                    ]))
+            bodyX: islandClip.bodyRect.x
+            bodyY: islandClip.bodyRect.y
+            bodyWidth: islandClip.bodyRect.width
+            bodyHeight: islandClip.bodyRect.height
+            topLeftRadius: islandClip.topLeftRadius
+            topRightRadius: islandClip.topRightRadius
+            bottomLeftRadius: islandClip.bottomLeftRadius
+            bottomRightRadius: islandClip.bottomRightRadius
+            fillets: islandClip.islandFillets
         }
     }
 }

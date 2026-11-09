@@ -61,7 +61,7 @@ Item {
         frameThickness: root.frameThickness
     }
 
-    // 3. Connected Isolated
+    // Connected isolated mode: three islands flush to the frame ring.
     BarConnectedIsolated {
         id: connectedIsolatedBarBg
 
@@ -70,7 +70,7 @@ Item {
         frameThickness: root.frameThickness
     }
 
-    // 4. Hugging
+    // Hugging mode: bar hugs the frame ring.
     BarHugging {
         id: huggingBarBg
 

@@ -28,9 +28,18 @@ Item {
     readonly property bool bottomHovered: bottomHoverZone.hovered
     readonly property bool dynamicIslandBridgeHovered: dynamicIslandBridgeHoverZone.hovered
     readonly property bool dynamicIslandTopHovered: dynamicIslandTopHoverZone.hovered
+    readonly property bool dashboardTopHovered: dashboardTopHoverZone.hovered
+    // 879 is the DashHome width proxy this centered top strip must match.
     readonly property real topEdgeHoverWidth: Math.round(879 * Theming.paddingMultiplier)
 
     anchors.fill: parent
+
+    // Publish the dashboard hover flag to BarState, which owns the overlay toggle.
+    Binding {
+        target: root.state
+        property: "dashboardTopHovered"
+        value: root.dashboardTopHovered
+    }
 
     // Edge hover zone — triggers bar reveal when auto-hide is active.
     // Projected in along/across space and sized to stop exactly where
@@ -179,11 +188,6 @@ Item {
 
         HoverHandler {
             id: dashboardTopHoverZone
-
-            onHoveredChanged: {
-                if (hovered && !MatusOverlays.activeOverlay)
-                    MatusOverlays.toggleDashboard("home", null)
-            }
         }
     }
 }

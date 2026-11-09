@@ -60,7 +60,7 @@ Item {
         y: root.clipRect.y
         width: root.clipRect.width
         height: root.clipRect.height
-        // same as drawer use clipping to hide it
+        // Clip hides the pinned card on reveal-hide; the card itself never moves.
         clip: true
 
         // Full concaved card pinned at the edge of the animated clip —
