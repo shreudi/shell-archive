@@ -121,6 +121,7 @@ MouseArea {
 
                 // Between HH/MM and meridian has abit of spacing
                 ColumnLayout {
+                    visible: !colRoot.isMaterial
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Theming.spacingSm
 
