@@ -161,12 +161,6 @@ Item {
     // Fired when the daemon finishes generating a wallpaper's thumbnails
     signal thumbReady(string path)
 
-    // Fired when skwd-walld confirms a video wallpaper has been applied
-    signal walldApplied(string path, string output)
-
-    // Fired when the daemon fails a video apply (walld missing/dead)
-    signal walldApplyFailed(string path, string error)
-
     // --- Public Functions ---
 
     // Dedupes by normalised path.
@@ -680,10 +674,6 @@ Item {
         return s
     }
 
-    function key(p) {
-        return cleanPath(p).toLowerCase()
-    }
-
     function asString(p) {
         if (typeof p === "string")
             return p
@@ -920,7 +910,6 @@ Item {
                         // Outputs report walld's active render assignment.
                         root.walldRenderReady = true
                         root.walldDegraded = false
-                        root.walldApplied(cleanPath(outPath), outList[0].name || "*")
                     }
                 }
                 if (root.walldConnected && root.delegated(root.currentPath))
@@ -934,7 +923,6 @@ Item {
                     // the held preview
                     if (root.previewPath.length > 0)
                         root.previewPath = ""
-                    root.walldApplied(cleanPath(root.currentPath), "*")
                     // Walld may auto-play a freshly applied wall
                     if (root.walldPlaybackPaused)
                         root.syncWalldPause()
@@ -942,7 +930,6 @@ Item {
                     MatusLogger.warn("Wp", "Walld apply failed: " + (data.error || "unknown error"))
                     if (root.previewPath.length > 0)
                         root.previewPath = ""
-                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "unknown error")
                 }
             } else if (type === "skwd_wall_applied" && data) {
                 var appliedP = data.path || root.currentPath
@@ -950,19 +937,16 @@ Item {
                     root.walldAppliedPath = cleanPath(appliedP)
                     root.walldRenderReady = true
                     root.walldDegraded = false
-                    root.walldApplied(cleanPath(appliedP), data.output || "*")
                     if (root.walldPlaybackPaused)
                         root.syncWalldPause()
                 }
             } else if (type === "skwd_wall_apply_result" && data) {
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath)
-                    root.walldApplied(cleanPath(root.currentPath), data.output || "*")
                 } else {
                     // Async renderer failure AFTER walld accepted the apply
                     root.walldDegraded = true
                     root.walldRenderReady = false
-                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || data.detail || "apply failed")
                 }
             }
         }
