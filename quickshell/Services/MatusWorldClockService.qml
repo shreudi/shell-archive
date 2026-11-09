@@ -35,10 +35,7 @@ Item {
 
     // --- Time Anchor ---
     readonly property var now: systemClock.date
-    readonly property bool use12hClock: {
-        const fmt = MatusConfig.services.clock.format
-        return /h/i.test(fmt) && !/H/.test(fmt)
-    }
+    readonly property bool use12hClock: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
     readonly property var defaultCities: [

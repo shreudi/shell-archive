@@ -29,7 +29,7 @@ ColumnLayout {
     // --- Time State ---
     readonly property var now: systemClock.date
     readonly property real dayFraction: (now.getHours() * 60 + now.getMinutes()) / 1440
-    readonly property bool is12Hour: /h/i.test(MatusConfig.services.clock.format) && !/H/.test(MatusConfig.services.clock.format)
+    readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
     readonly property string hourStr: {
         const h = root.is12Hour ? (now.getHours() % 12 || 12) : now.getHours()

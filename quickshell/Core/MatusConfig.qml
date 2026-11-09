@@ -750,6 +750,13 @@ Item {
             property JsonObject services: JsonObject {
                 property JsonObject clock: JsonObject {
                     property string format: "hh:mm"
+
+                    onFormatChanged: {
+                        if (format !== "hh:mm" && format !== "h:mm ap" && format !== "h:mm AP") {
+                            MatusLogger.error("Cfg", "services.clock.format '" + format + "' invalid, reset to hh:mm")
+                            format = "hh:mm"
+                        }
+                    }
                 }
 
                 property JsonObject idle: JsonObject {

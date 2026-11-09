@@ -41,7 +41,7 @@ Item {
 
     // --- Layout State ---
     readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.pixel.orientation === "vertical"
-    readonly property bool is12Hour: /h/i.test(MatusConfig.services.clock.format) && !/H/.test(MatusConfig.services.clock.format)
+    readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
     // --- Padding & Card Dimensions ---
