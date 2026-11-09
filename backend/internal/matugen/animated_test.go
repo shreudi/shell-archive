@@ -4,7 +4,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -50,43 +49,6 @@ func TestScaleArg(t *testing.T) {
 		if got := scaleArg(c.w, c.h, c.cap); got != c.want {
 			t.Errorf("%s: scaleArg(%d,%d,%d) = %q, want %q", c.name, c.w, c.h, c.cap, got, c.want)
 		}
-	}
-}
-
-func TestFrameExtractArgs(t *testing.T) {
-	probe := mediaProbe{}
-	probe.Streams = append(probe.Streams, struct {
-		Width        int    `json:"width"`
-		Height       int    `json:"height"`
-		CodecName    string `json:"codec_name"`
-		AvgFrameRate string `json:"avg_frame_rate"`
-	}{Width: 3840, Height: 2160})
-	args := frameExtractArgs("/w/clip.mp4", probe, 1920, 400, "/cache/p.jpg", "/cache/t.jpg")
-	joined := strings.Join(args, " ")
-
-	for _, want := range []string{
-		"-i /w/clip.mp4",
-		"-frames:v 1",   // first frame only
-		"split=2",       // single decode, two outputs
-		"scale=1920:-2", // preview leg
-		"scale=400:-2",  // thumb leg
-		"-map [scaledA] -frames:v 1 -q:v 3 /cache/p.jpg",
-		"-map [scaledB] -frames:v 1 -q:v 5 /cache/t.jpg",
-	} {
-		if !strings.Contains(joined, want) {
-			t.Errorf("args missing %q; got: %s", want, joined)
-		}
-	}
-
-	if strings.Contains(joined, "-ss") {
-		t.Errorf("frame grab must be frame 0 (no seek) for a seamless handoff; got: %s", joined)
-	}
-
-	// Unfiltered probe (no streams): split legs map directly.
-	bare := frameExtractArgs("/w/clip.gif", mediaProbe{}, 1920, 400, "/cache/p.jpg", "/cache/t.jpg")
-	joinedBare := strings.Join(bare, " ")
-	if !strings.Contains(joinedBare, "-map [legA]") || !strings.Contains(joinedBare, "-map [legB]") {
-		t.Errorf("streamless probe should map bare legs; got: %s", joinedBare)
 	}
 }
 

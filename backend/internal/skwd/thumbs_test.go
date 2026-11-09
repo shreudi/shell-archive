@@ -1,7 +1,6 @@
 package skwd
 
 import (
-	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -20,24 +19,6 @@ func TestThumbName(t *testing.T) {
 		if got := ThumbName(c.rel); got != c.want {
 			t.Errorf("ThumbName(%q) = %q, want %q", c.rel, got, c.want)
 		}
-	}
-}
-
-func TestParseWallList(t *testing.T) {
-	raw := json.RawMessage(`{"count":2,"wallpapers":[
-		{"path":"/home/marv/Pictures/Wallpapers/aurorah.jpg","thumb":"/home/marv/.cache/skwd-wall-v2/thumbs/aurorah.webp","thumb_sm":"/home/marv/.cache/skwd-wall-v2/thumbs-sm/aurorah.webp","kind":"static"},
-		{"key":"video:blue-live-skyy.mp4","video_file":"/home/marv/Pictures/Wallpapers/blue-live-skyy.mp4","thumb":"/home/marv/.cache/skwd-wall-v2/video-thumbs/blue-live-skyy.webp","thumb_sm":"/home/marv/.cache/skwd-wall-v2/thumbs-sm/vid--blue-live-skyy.webp","kind":"video"}
-	]}`)
-	parsed := ParseWallList(raw)
-	if len(parsed) != 2 {
-		t.Fatalf("ParseWallList len = %d, want 2: %v", len(parsed), parsed)
-	}
-	got := parsed["/home/marv/Pictures/Wallpapers/aurorah.jpg"]
-	if got.Thumb == "" || got.ThumbSM == "" || got.Kind != "static" {
-		t.Errorf("static entry = %+v", got)
-	}
-	if !strings.HasSuffix(parsed["/home/marv/Pictures/Wallpapers/blue-live-skyy.mp4"].ThumbSM, "vid--blue-live-skyy.webp") {
-		t.Errorf("video entry thumb_sm = %q", parsed["/home/marv/Pictures/Wallpapers/blue-live-skyy.mp4"].ThumbSM)
 	}
 }
 

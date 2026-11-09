@@ -2,7 +2,6 @@ package skwd
 
 import (
 	"context"
-	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -11,13 +10,6 @@ import (
 
 	"matus/internal/logger"
 )
-
-// ThumbEntry is the authoritative wall.list thumb pair for one wallpaper.
-type ThumbEntry struct {
-	Thumb   string `json:"thumb"`
-	ThumbSM string `json:"thumb_sm"`
-	Kind    string `json:"kind,omitempty"`
-}
 
 // CacheDir returns the skwd-wall-v2 cache root (~/.cache/skwd-wall-v2).
 func CacheDir() string {
@@ -85,8 +77,7 @@ func thumbKind(path string) string {
 
 // ResolveThumbPaths recomputes the expected skwd thumb paths for a file by
 // library-relative naming. Returns "" when the file is outside the library
-// (scan rejects it, so no thumb will exist) — callers use wall.list for the
-// authoritative answer in that case.
+// (scan rejects it, so no thumb will exist).
 func ResolveThumbPaths(path string) (thumb, thumbSM, kind string) {
 	clean := cleanPath(path)
 	kind = thumbKind(clean)
@@ -128,15 +119,6 @@ func ResolveThumbPaths(path string) (thumb, thumbSM, kind string) {
 		filepath.Join(base, "thumbs-sm", name+".webp"), kind
 }
 
-// ResolveThumb returns the 640 thumb path when it exists on disk.
-func ResolveThumb(path string) string {
-	thumb, _, _ := ResolveThumbPaths(path)
-	if thumb != "" && FileNonEmpty(thumb) {
-		return thumb
-	}
-	return ""
-}
-
 // ResolveThumbSM returns the 240 thumb path when it exists on disk.
 func ResolveThumbSM(path string) string {
 	_, thumbSM, _ := ResolveThumbPaths(path)
@@ -144,50 +126,6 @@ func ResolveThumbSM(path string) string {
 		return thumbSM
 	}
 	return ""
-}
-
-// ParseWallList maps absolute source paths to authoritative thumb pairs.
-func ParseWallList(raw json.RawMessage) map[string]ThumbEntry {
-	out := make(map[string]ThumbEntry)
-	var payload struct {
-		Wallpapers []struct {
-			Path      *string `json:"path"`
-			VideoFile *string `json:"video_file"`
-			WeID      *string `json:"we_id"`
-			Thumb     *string `json:"thumb"`
-			ThumbSM   *string `json:"thumb_sm"`
-			Kind      *string `json:"kind"`
-		} `json:"wallpapers"`
-	}
-	if err := json.Unmarshal(raw, &payload); err != nil {
-		return out
-	}
-	for _, w := range payload.Wallpapers {
-		entry := ThumbEntry{Kind: deref(w.Kind)}
-		if w.Thumb != nil {
-			entry.Thumb = *w.Thumb
-		}
-		if w.ThumbSM != nil {
-			entry.ThumbSM = *w.ThumbSM
-		}
-		for _, p := range []string{deref(w.Path), deref(w.VideoFile)} {
-			if p == "" {
-				continue
-			}
-			out[cleanPath(p)] = entry
-		}
-		if id := deref(w.WeID); id != "" {
-			out["we:"+id] = entry
-		}
-	}
-	return out
-}
-
-func deref(s *string) string {
-	if s == nil {
-		return ""
-	}
-	return *s
 }
 
 // TriggerScanForPaths runs a delta scan for files (walld must be running).

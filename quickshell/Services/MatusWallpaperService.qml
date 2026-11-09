@@ -548,7 +548,7 @@ Item {
             return wePreviewPathFor(clean)
         if (!isAnimated(clean))
             return clean
-        return posterDir + "/" + thumbKey(clean) + "_poster.jpg"
+        return posterDir + "/" + posterKey(clean) + "_poster.jpg"
     }
 
     function posterUrlFor(path) {
@@ -565,7 +565,7 @@ Item {
         stillImageUrl = url
     }
 
-    function thumbKey(path) {
+    function posterKey(path) {
         return hashPath(cleanPath(path))
     }
 
@@ -764,28 +764,6 @@ Item {
                 root.thumbReady(data.path)
                 if (cleanPath(data.path) === cleanPath(resolvedPath()))
                     root.refreshStillImageUrl(true)
-            } else if (type === "skwd_thumb_updated" && data) {
-                var p2 = ""
-                if (data.key) {
-                    if (data.key.indexOf("static:") === 0 || data.key.indexOf("video:") === 0) {
-                        var rel = data.key.split(":").slice(1).join(":")
-                        var dirs2 = root.directories
-                        if (dirs2 && dirs2.length > 0)
-                            p2 = dirs2[0] + "/" + rel
-                        else
-                            p2 = rel
-                    } else if (data.key.indexOf("we:") === 0) {
-                        p2 = data.key
-                    }
-                }
-                if (p2) {
-                    root.thumbReady(p2)
-                    if (cleanPath(p2) === cleanPath(resolvedPath()))
-                        root.refreshStillImageUrl(true)
-                }
-            } else if (type === "skwd_scan_done" && data) {
-                root.thumbReady(resolvedPath())
-                root.refreshStillImageUrl(true)
             } else if (type === "skwd_we_list_reply" && data) {
                 if (!data.ok) {
                     root.weError = data.error || "Invalid workshop directory: must contain steamapps/workshop/content/431960"

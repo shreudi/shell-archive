@@ -15,7 +15,7 @@ import (
 // animatedExts lists wallpaper extensions rendered as animation (video or GIF).
 // Keep in sync with MatusWallpaperService.animatedExtensions
 // (quickshell/Services/MatusWallpaperService.qml) — the QML picker filters by
-// the same list, and thumb/preview cache keys must agree on what is animated.
+// the same list.
 var animatedExts = map[string]bool{
 	".mp4":  true,
 	".m4v":  true,
@@ -86,38 +86,6 @@ func probeMedia(src string) (mediaProbe, error) {
 		return probe, fmt.Errorf("no video stream in %s", src)
 	}
 	return probe, nil
-}
-
-// frameExtractArgs builds one ffmpeg invocation that decodes the FIRST frame
-// and writes both derived images (preview frame + 400px thumb) from it. Frame
-// 0 is deliberate: playback starts at position 0, so the still poster and the
-// first live frame are identical and the still → live handoff is seamless.
-func frameExtractArgs(src string, probe mediaProbe, previewCap, thumbCap int, previewDest, thumbDest string) []string {
-	args := []string{"-nostdin", "-v", "error", "-y", "-i", src}
-
-	previewScale := ""
-	thumbScale := ""
-	if len(probe.Streams) > 0 {
-		previewScale = scaleArg(probe.Streams[0].Width, probe.Streams[0].Height, previewCap)
-		thumbScale = scaleArg(probe.Streams[0].Width, probe.Streams[0].Height, thumbCap)
-	}
-
-	filter := "[0:v]split=2[legA][legB]"
-	previewLabel, thumbLabel := "[legA]", "[legB]"
-	if previewScale != "" {
-		filter += ";[legA]scale=" + previewScale + ":flags=lanczos[scaledA]"
-		previewLabel = "[scaledA]"
-	}
-	if thumbScale != "" {
-		filter += ";[legB]scale=" + thumbScale + ":flags=lanczos[scaledB]"
-		thumbLabel = "[scaledB]"
-	}
-	args = append(args, "-filter_complex", filter)
-
-	// Tmp names carry no extension; the muxer must be explicit.
-	args = append(args, "-f", "image2", "-map", previewLabel, "-frames:v", "1", "-q:v", "3", previewDest)
-	args = append(args, "-f", "image2", "-map", thumbLabel, "-frames:v", "1", "-q:v", "5", thumbDest)
-	return args
 }
 
 func fileNonEmpty(path string) bool {
