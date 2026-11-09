@@ -395,13 +395,14 @@ Item {
             }
         }
 
-        // Digital time digits + optional AM/PM badge
-        RowLayout {
-            spacing: Math.round(6 * Theming.fontMultiplier)
+        // Digital time with meridian below, same axes at half size
+        ColumnLayout {
+            spacing: Math.round(-8 * Theming.fontMultiplier)
 
             MatusText {
                 id: timeText
 
+                Layout.alignment: Qt.AlignLeft
                 text: root.displayTime
                 color: Theming.primaryContainerOn
                 size: root.timeSize
@@ -420,33 +421,26 @@ Item {
                 }
             }
 
-            Rectangle {
-                id: ampmPill
+            MatusText {
+                id: meridianText
 
                 visible: root.meridian !== ""
-                implicitWidth: ampmText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(20 * Theming.paddingMultiplier)
-                radius: Theming.radiusPill
-                color: Theming.withAlpha(Theming.primaryContainerOn, 0.15)
-                Layout.alignment: Qt.AlignVCenter
+                Layout.alignment: Qt.AlignLeft
+                text: root.meridian
+                color: Theming.primaryContainerOn
+                size: Theming.fontSizeHugeass
+                axes: ({
+                        "wght": 800,
+                        "wdth": 100
+                    })
                 opacity: 0.0
                 scale: 0.9
 
                 PopAnim {
                     id: ampmAnim
 
-                    target: ampmPill
+                    target: meridianText
                     delayBase: 240
-                }
-
-                MatusText {
-                    id: ampmText
-
-                    anchors.centerIn: parent
-                    text: root.meridian.toUpperCase()
-                    color: Theming.primaryContainerOn
-                    size: Theming.fontSizeSmallest
-                    weight: MatusText.Weight.Medium
                 }
             }
         }
