@@ -43,7 +43,7 @@ Item {
         color: Theming.surface
     }
 
-    // Hugging mode: flush to the right edge with concave flare fillets on TopLeft and BottomLeft
+    // Hugging mode: flush to the right edge with concave flare fillets on TopRight and BottomRight
     Item {
         id: huggingBg
 
@@ -72,13 +72,13 @@ Item {
                     "x": 0,
                     "y": 0,
                     "size": huggingBg.filletSize,
-                    "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    "corner": MatusConcavedRect.CornerEnum.TopRight
                 },
                 {
                     "x": 0,
                     "y": Math.max(0, parent.height - huggingBg.filletSize),
                     "size": huggingBg.filletSize,
-                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                    "corner": MatusConcavedRect.CornerEnum.BottomRight
                 }
             ]
         }
