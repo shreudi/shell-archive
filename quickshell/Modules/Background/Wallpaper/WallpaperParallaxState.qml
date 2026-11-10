@@ -31,7 +31,7 @@ Item {
         // Vertical bar: side panels always open towards the bar, fixed nudge.
         if (MatusOverlays.barContent?.geometry?.orientation === BarGeometry.Orientation.Vertical)
             return MatusOverlays.barContent?.geometry?.edge === BarGeometry.Edge.Start ? -openNudge : openNudge
-        return clampSigned1((panelOverlay.parallaxPanX / screen.width - 0.5) * 2) * openNudge
+        return (!screen || screen.width <= 0) ? 0 : clampSigned1((panelOverlay.parallaxPanX / screen.width - 0.5) * 2) * openNudge
     }
     readonly property real nudgeY: {
         const launcher = launcherActive ? -openNudge : 0

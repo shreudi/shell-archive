@@ -209,13 +209,6 @@ func (s *Service) registerHandlers() {
 			}
 			if err := skwd.TriggerScanForPaths([]string{clean}); err != nil {
 				logger.Warnf("Matugen", "ensure_thumb scan unavailable for %s: %v", clean, err)
-			}
-			// Stills are readable as-is; the delta scan above populates
-			// thumbs-sm in the background for picker cards.
-			if !IsAnimated(clean) && fileNonEmpty(clean) {
-				if s.srv != nil {
-					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
-				}
 				return
 			}
 			if waitThumbSM(clean) {

@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"sync"
 	"time"
 
@@ -37,11 +36,10 @@ func GeneratePoster(posterDir, src string, cap int) (string, error) {
 	if cap <= 0 {
 		cap = posterFrameCap
 	}
-	// Cap is part of the in-flight key so concurrent callers with different
-	// caps do not share a wait entry (the file itself stays cap-shared).
-	inFlightKey := dest + "|" + strconv.Itoa(cap)
+	// Target file is shared across callers regardless of cap.
+	inFlightKey := dest
 	if _, loaded := posterInFlight.LoadOrStore(inFlightKey, struct{}{}); loaded {
-		for range 200 {
+		for range 600 {
 			time.Sleep(50 * time.Millisecond)
 			if fileNonEmpty(dest) {
 				return dest, nil

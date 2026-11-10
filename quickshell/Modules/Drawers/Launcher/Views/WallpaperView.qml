@@ -469,7 +469,10 @@ Item {
                         // Source applied imperatively so daemon thumb_ready
                         // completions can force a reload once the skwd thumb lands.
                         function applySource() {
-                            source = MatusWallpaperService.thumbUrl(wpCard.fileUrl)
+                            var u = MatusWallpaperService.thumbUrl(wpCard.fileUrl)
+                            if (source === u)
+                                source = ""
+                            source = u
                         }
 
                         x: -root.parallaxPad - parallaxNorm * root.parallaxPad

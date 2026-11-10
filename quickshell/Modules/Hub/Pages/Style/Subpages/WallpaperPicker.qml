@@ -463,7 +463,10 @@ HubPageBase {
                                             // Source applied imperatively so daemon thumb_ready
                                             // completions can force a reload once the skwd thumb lands.
                                             function applySource() {
-                                                source = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
+                                                var u = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
+                                                if (source === u)
+                                                    source = ""
+                                                source = u
                                             }
 
                                             anchors.fill: parent

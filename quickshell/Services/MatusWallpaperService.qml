@@ -576,7 +576,8 @@ Item {
 
     function libRelFor(clean) {
         var best = ""
-        var dirs = root.directories
+        var defaultDir = cleanPath(root.effectiveDirectory)
+        var dirs = root.directories.concat(defaultDir ? [defaultDir] : [])
         for (var i = 0; i < dirs.length; i++) {
             var dir = dirs[i]
             if (clean === dir)
