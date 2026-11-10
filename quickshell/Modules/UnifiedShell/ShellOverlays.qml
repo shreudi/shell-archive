@@ -7,6 +7,7 @@ import qs.Services
 import qs.Modules.Bar
 import qs.Modules.Hub
 import qs.Modules.Bar.Modal
+import qs.Modules.Bar.Sidebar as BarSidebar
 import qs.Modules.Bar.Popout.ActiveWindow
 import qs.Modules.Bar.Popout.ControlCenter
 import qs.Modules.Bar.Popout.Dashboard
@@ -71,7 +72,7 @@ Item {
         asynchronous: true
         onLoaded: MatusOverlays.notifyLoaded("controlCenter")
 
-        sourceComponent: ControlCenter {
+        sourceComponent: BarSidebar.Sidebar {
             bar: root.bar
             hubToggleFn: () => MatusOverlays.requestOverlay("hub")
             // Destroy-on-close loader, so active tracks the Hub's open state.
