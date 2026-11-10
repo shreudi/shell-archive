@@ -241,7 +241,7 @@ Item {
             return
         }
         root.applyingWallpaper = true
-        MatusWallpaperService.applyWallpaper(targetUrl, true)
+        MatusWallpaperService.applyWallpaper(targetUrl, !MatusConfig.wallpaper.livePreview)
         MatusLogger.log("Launcher", "Applied wallpaper from carousel")
         closeRequested()
     }
