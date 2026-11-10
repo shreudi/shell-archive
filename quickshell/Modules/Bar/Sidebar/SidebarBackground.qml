@@ -3,10 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Visual
-import qs.Modules.Bar
 
-// Background silhouette for the right-edge Sidebar.
-// Lives in ShellBackgrounds at z1, sharing the single GPU blur and drop-shadow pass.
+// Background silhouette for the right-edge Sidebar
 Item {
     id: root
 
@@ -14,9 +12,17 @@ Item {
     property var bar: null
     property var targetScreen: null
 
+    readonly property bool hasBar: {
+        if (!bar)
+            return false
+        if (!bar.screen)
+            return true
+        return bar.screen === targetScreen
+    }
+
     // --- Active Overlay State ---
     readonly property var activeOverlay: MatusOverlays.activeOverlay
-    readonly property bool hasOverlay: activeOverlay !== null && activeOverlay.isSidebar === true
+    readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isSidebar === true
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property string effectiveMode: hasOverlay ? activeOverlay.effectiveMode : "float"
     readonly property bool isFloat: effectiveMode === "float"

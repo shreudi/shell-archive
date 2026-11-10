@@ -1,7 +1,8 @@
 pragma ComponentBehavior: Bound
 
+import "QuickToggleCatalog.js" as QuickToggleCatalog
+import "QuickToggleLayout.js" as QuickToggleLayout
 import QtQuick
-import qs.Core
 
 // Transaction controller for editable quick-toggle operations:
 // reordering, resizing, and persisting page layouts.
@@ -67,8 +68,9 @@ Item {
     }
 
     function beginTransaction(transactionMode) {
-        originalPages = clonePages(root.persistedPages)
-        draftPages = clonePages(root.persistedPages)
+        const source = (root.config && root.config.pages !== undefined) ? root.config.pages : root.persistedPages
+        originalPages = clonePages(source)
+        draftPages = clonePages(source)
         active = true
         mode = transactionMode
     }
@@ -265,14 +267,13 @@ Item {
     }
 
     function validatePages(pages, overrideMaxRows) {
-        if (!Array.isArray(pages) || pages.length < 1)
+        const sourcePages = QuickToggleLayout.toArray(pages)
+        if (sourcePages.length < 1)
             return false
         const effectiveMaxRows = (overrideMaxRows !== undefined && overrideMaxRows !== null) ? overrideMaxRows : root.maxRows
         const ids = Object.create(null)
-        for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
-            const page = pages[pageIndex]
-            if (!Array.isArray(page))
-                return false
+        for (let pageIndex = 0; pageIndex < sourcePages.length; pageIndex++) {
+            const page = QuickToggleLayout.toArray(sourcePages[pageIndex])
             for (let index = 0; index < page.length; index++) {
                 const data = page[index]
                 if (!data || typeof data.id !== "string" || data.id.length === 0 || typeof data.type !== "string")
@@ -375,11 +376,12 @@ Item {
         if (!QuickToggleCatalog.hasType(type) || pageIndex < 0)
             return false
         const mutator = function (pages) {
-            if (pageIndex >= pages.length)
-                return
+            if (!pages || pages.length === 0)
+                pages.push([])
+            const target = Math.max(0, Math.min(pageIndex, pages.length - 1))
             if (findItemInPages(pages, type).page >= 0)
                 return
-            pages[pageIndex].push(QuickToggleCatalog.item(type, type, undefined, undefined, root.columns))
+            pages[target].push(QuickToggleCatalog.item(type, type, undefined, undefined, root.columns))
         }
         return updateOrPersist(mutator)
     }

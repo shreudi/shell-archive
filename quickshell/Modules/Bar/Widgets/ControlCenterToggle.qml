@@ -28,7 +28,7 @@ Item {
     // toggleWidgetId identifies it among all popouts.
     readonly property bool ccOpen: {
         const overlay = MatusOverlays.activeOverlay
-        return overlay !== null && overlay.isPopout === true && overlay.toggleWidgetId === "controlCenterToggle"
+        return overlay !== null && (overlay.isPopout === true || overlay.isSidebar === true) && overlay.toggleWidgetId === "controlCenterToggle"
     }
     readonly property bool hasQuickActions: MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
     readonly property bool isRecording: MatusRecorderService.isRecording

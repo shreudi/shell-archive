@@ -1,31 +1,36 @@
 .pragma library
 
-// Declarative definitions of quick-toggle kinds, default footprints, and size constraints.
-var TOGGLE_TYPES = {
-    network: { kind: "toggle", defaultSize: [2, 1], maxHeight: 8 },
-    bluetooth: { kind: "toggle", defaultSize: [2, 1], maxHeight: 8 },
-    nightLight: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    idleInhibitor: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    dnd: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    gameMode: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    screenSnip: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    screenRecord: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    colorPicker: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    powerProfile: { kind: "toggle", defaultSize: [2, 1], maxHeight: 8 },
-    audio: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
-    mic: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+// Declarative definitions of quick-toggle kinds, default footprints, size
+// constraints, and tray categories. Ported from ii-p3drovfx's androidStyle
+// catalog, reduced to Matushell's toggle set (no variant groups).
 
-    volumeSlider: { kind: "slider", defaultSize: [4, 1], maxHeight: 8 },
-    micSlider: { kind: "slider", defaultSize: [4, 1], maxHeight: 8 },
-    brightnessSlider: { kind: "slider", defaultSize: [4, 1], maxHeight: 8 },
+var TOGGLE_TYPES = {
+    network: { kind: "toggle", category: "connectivity", defaultSize: [2, 1], maxHeight: 8 },
+    bluetooth: { kind: "toggle", category: "connectivity", defaultSize: [2, 1], maxHeight: 8 },
+    nightLight: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    idleInhibitor: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    dnd: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    gameMode: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    screenSnip: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    screenRecord: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    colorPicker: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    powerProfile: { kind: "toggle", category: "system", defaultSize: [2, 1], maxHeight: 8 },
+    audio: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+    mic: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
+
+    volumeSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
+    micSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
+    brightnessSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
 
     mediaWidget: {
         kind: "widget",
+        category: "widgets",
         defaultSize: [4, 2],
         allowedSizes: [[2, 1], [2, 2], [4, 2], [4, 3]]
     },
     systemResources: {
         kind: "widget",
+        category: "widgets",
         defaultSize: [2, 2],
         allowedSizes: [[2, 1], [2, 2], [4, 2]]
     }
@@ -49,6 +54,29 @@ function canonicalType(type) {
     return type;
 }
 
+function displayName(type) {
+    switch (canonicalType(type)) {
+    case "network": return "Internet";
+    case "bluetooth": return "Bluetooth";
+    case "nightLight": return "Night Light";
+    case "idleInhibitor": return "Keep Awake";
+    case "dnd": return "Do Not Disturb";
+    case "gameMode": return "Game Mode";
+    case "powerProfile": return "Power Profile";
+    case "screenSnip": return "Screen Snip";
+    case "screenRecord": return "Screen Record";
+    case "colorPicker": return "Color Picker";
+    case "audio": return "Output Mute";
+    case "mic": return "Mic Mute";
+    case "volumeSlider": return "Volume";
+    case "brightnessSlider": return "Brightness";
+    case "micSlider": return "Mic Level";
+    case "mediaWidget": return "Media Player";
+    case "systemResources": return "Resources";
+    default: return type;
+    }
+}
+
 function hasType(type) {
     return typeof type === "string" && TOGGLE_TYPES[canonicalType(type)] !== undefined;
 }
@@ -56,6 +84,21 @@ function hasType(type) {
 function kind(type) {
     var metadata = TOGGLE_TYPES[canonicalType(type)];
     return metadata ? metadata.kind : "unknown";
+}
+
+// Tray section the type groups under when it is not on the grid.
+function category(type) {
+    var metadata = TOGGLE_TYPES[canonicalType(type)];
+    return metadata && metadata.category ? metadata.category : "system";
+}
+
+function categoryOrder() {
+    return ["connectivity", "system", "sliders", "widgets"];
+}
+
+// Widget tiles render as real delegates in the tray; nothing needs a cheap preview.
+function usesTrayPreview(type) {
+    return false;
 }
 
 function isPermanent(type) {
@@ -207,6 +250,13 @@ function asArray(value) {
     return result;
 }
 
+function warn(options, message) {
+    if (options && typeof options.warn === "function")
+        options.warn(message);
+    else if (!options || options.logWarnings !== false)
+        console.warn(message);
+}
+
 function normalizePages(rawPages, columns, options) {
     var raw = asArray(rawPages);
     if (raw.length === 0)
@@ -229,11 +279,15 @@ function normalizePages(rawPages, columns, options) {
                 continue;
 
             var id = typeof source.id === "string" && source.id.length > 0 ? source.id : type;
-            if (seen[id])
+            if (seen[id]) {
+                warn(options, "[QuickToggleCatalog] Ignoring duplicate toggle id: " + id);
                 continue;
+            }
             seen[id] = { "page": pageIndex, "index": itemIndex };
 
             var sourceWidth = source.sizeW !== undefined ? source.sizeW : source.size;
+            if (!hasType(type))
+                warn(options, "[QuickToggleCatalog] Ignoring unknown toggle type: " + type);
             var sourceSize = item(type, id, sourceWidth, source.sizeH, columns, source);
             page.push(sourceSize);
         }

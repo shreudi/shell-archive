@@ -1,10 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
+import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Modules.Bar
 
 // Right-edge Sidebar host: renders the Control Center as an edge-docked
@@ -22,9 +21,11 @@ Item {
     readonly property bool isSidebar: true
     readonly property bool isOverlay: true
     readonly property bool isPopout: false
+    readonly property string toggleWidgetId: "controlCenterToggle"
 
     // Width scales with paddingMultiplier
-    readonly property int sidebarWidth: Math.min(Math.round(460 * Theming.paddingMultiplier / 5), screenWidth - 60)
+    readonly property int configuredWidth: (MatusConfig.sidebar && MatusConfig.sidebar.width) ? MatusConfig.sidebar.width : 460
+    readonly property int sidebarWidth: Math.min(Math.round(configuredWidth * Theming.paddingMultiplier), screenWidth - Math.round(60 * Theming.paddingMultiplier))
     readonly property int filletSize: Theming.bulgeSize
 
     // --- Screen & Geometry State ---
@@ -56,18 +57,18 @@ Item {
 
     readonly property real topClearance: {
         if (isFloat)
-            return (isBarTop ? (bar.geometry.endPos + Theming.barPadding) : (frameInset + Theming.barPadding))
+            return (isBarTop ? ((bar && bar.geometry ? bar.geometry.endPos : 0) + Theming.barPadding) : (frameInset + Theming.barPadding))
         if (isHugging)
-            return isBarTop ? bar.geometry.endPos : frameInset
+            return isBarTop ? (bar && bar.geometry ? bar.geometry.endPos : 0) : frameInset
         // waterdrop: centered vertically
         return Math.round((screenHeight - panelHeight) / 2)
     }
 
     readonly property real bottomClearance: {
         if (isFloat)
-            return (isBarBottom ? (screenHeight - bar.geometry.startPos + Theming.barPadding) : (frameInset + Theming.barPadding))
+            return (isBarBottom ? (screenHeight - (bar && bar.geometry ? bar.geometry.startPos : screenHeight) + Theming.barPadding) : (frameInset + Theming.barPadding))
         if (isHugging)
-            return isBarBottom ? (screenHeight - bar.geometry.startPos) : frameInset
+            return isBarBottom ? (screenHeight - (bar && bar.geometry ? bar.geometry.startPos : screenHeight)) : frameInset
         return topClearance
     }
 
@@ -142,7 +143,7 @@ Item {
         revealProgress = 1
 
         Qt.callLater(() => {
-            contentSlot.forceActiveFocus()
+            mainContent.forceActiveFocus()
         })
     }
 
@@ -165,6 +166,14 @@ Item {
         unregisterPopup()
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
+
+        if (mainContent.pendingAction === "lock") {
+            mainContent.pendingAction = ""
+            Qt.callLater(function () {
+                Hyprland.dispatch("hl.dsp.global('matushell:lock')")
+            })
+        }
+
         root.closeFinished()
     }
 
@@ -180,7 +189,7 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: root.isOpen ? MatusMotion.durationDefaultSpatial : MatusMotion.durationFastSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
             onRunningChanged: {
@@ -221,7 +230,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: function (event) {
-                contentSlot.forceActiveFocus()
+                mainContent.forceActiveFocus()
                 event.accepted = true
             }
         }
@@ -230,12 +239,6 @@ Item {
             id: contentSlot
 
             anchors.fill: parent
-            focus: true
-
-            Keys.onEscapePressed: event => {
-                root.closeRequested()
-                event.accepted = true
-            }
 
             SidebarContent {
                 id: mainContent

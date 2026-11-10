@@ -24,7 +24,6 @@ function toArray(value) {
     }
     return result;
 }
-
 function cloneObject(source) {
     var result = {};
     if (!source || typeof source !== "object")
@@ -92,8 +91,7 @@ function itemSize(item) {
 }
 
 function itemPixelWidth(item, cellWidth, cellHeight, spacing) {
-    if (!item)
-        return cellWidth;
+    if (!item) return cellWidth;
     var rawW = Number(item.sizeW);
     if (rawW === 0)
         return cellHeight;
@@ -128,12 +126,11 @@ function pack(items, columns, cellWidth, cellHeight, spacing) {
             var candidates = [0];
             for (var r = fitRow; r < fitRow + itemH; r++) {
                 var rIntervals = rowOccupancy[r] || [];
-                for (var i = 0; i < rIntervals.length; i++)
+                for (var i = 0; i < rIntervals.length; i++) {
                     candidates.push(rIntervals[i].x + rIntervals[i].width + sp);
+                }
             }
-            candidates.sort(function (a, b) {
-                return a - b;
-            });
+            candidates.sort(function(a, b) { return a - b; });
 
             var found = false;
             for (var c = 0; c < candidates.length; c++) {
@@ -172,10 +169,7 @@ function pack(items, columns, cellWidth, cellHeight, spacing) {
         for (var rOcc = fitRow; rOcc < fitRow + itemH; rOcc++) {
             while (rowOccupancy.length <= rOcc)
                 rowOccupancy.push([]);
-            rowOccupancy[rOcc].push({
-                "x": fitX,
-                "width": pWidth
-            });
+            rowOccupancy[rOcc].push({ x: fitX, width: pWidth });
         }
 
         var rawW = Number(source[index] && source[index].sizeW);
@@ -201,39 +195,40 @@ function pack(items, columns, cellWidth, cellHeight, spacing) {
             rowsCount = ri + 1;
     }
 
-    // Flex-row adjustment pass
+    // Flex-row adjustment pass:
+    // Saturated / completed rows or zones fill the full available width seamlessly:
+    // - If rectangular widgets (sizeW >= 1) exist in the zone, the widest one flex-grows to absorb the remainder.
+    // - If only square widgets (sizeW === 0) exist in the zone, space is distributed evenly (space-between).
     for (var rIndex = 0; rIndex < rowsCount; rIndex++) {
+        // Identify any multi-row blocks that occupy space on row rIndex.
+        // Multi-row widgets (sizeH > 1) have fixed width and position, acting as immovable obstacles.
         var multiRowBlocks = [];
         for (var bIdx = 0; bIdx < result.length; bIdx++) {
             var bItem = result[bIdx];
             if (bItem.rowSpan > 1 && bItem.row <= rIndex && (bItem.row + bItem.rowSpan) > rIndex) {
                 multiRowBlocks.push({
-                    "start": bItem.layoutX,
-                    "end": bItem.layoutX + bItem.pixelWidth
+                    start: bItem.layoutX,
+                    end: bItem.layoutX + bItem.pixelWidth
                 });
             }
         }
-        multiRowBlocks.sort(function (a, b) {
-            return a.start - b.start;
-        });
+        multiRowBlocks.sort(function(a, b) { return a.start - b.start; });
 
+        // Calculate free horizontal zones on row rIndex around the multi-row blocks
         var zones = [];
         var curr = 0;
         for (var mb = 0; mb < multiRowBlocks.length; mb++) {
             var blk = multiRowBlocks[mb];
-            if (blk.start - sp >= curr + 1)
-                zones.push({
-                    "start": curr,
-                    "end": blk.start - sp
-                });
+            if (blk.start - sp >= curr + 1) {
+                zones.push({ start: curr, end: blk.start - sp });
+            }
             curr = Math.max(curr, blk.end + sp);
         }
-        if (curr < rowWidth - 0.5)
-            zones.push({
-                "start": curr,
-                "end": rowWidth
-            });
+        if (curr < rowWidth - 0.5) {
+            zones.push({ start: curr, end: rowWidth });
+        }
 
+        // Process each zone independently
         for (var z = 0; z < zones.length; z++) {
             var zone = zones[z];
             var zoneWidth = zone.end - zone.start;
@@ -241,16 +236,15 @@ function pack(items, columns, cellWidth, cellHeight, spacing) {
             for (var itIdx = 0; itIdx < result.length; itIdx++) {
                 var it = result[itIdx];
                 if (it.row === rIndex && it.rowSpan === 1) {
-                    if (it.layoutX >= zone.start - 0.5 && (it.layoutX + it.pixelWidth) <= zone.end + 0.5)
+                    if (it.layoutX >= zone.start - 0.5 && (it.layoutX + it.pixelWidth) <= zone.end + 0.5) {
                         zoneItems.push(it);
+                    }
                 }
             }
             if (zoneItems.length === 0)
                 continue;
 
-            zoneItems.sort(function (a, b) {
-                return a.layoutX - b.layoutX;
-            });
+            zoneItems.sort(function(a, b) { return a.layoutX - b.layoutX; });
 
             var maxRight = zone.start;
             var hasSquare = false;
@@ -308,8 +302,8 @@ function pack(items, columns, cellWidth, cellHeight, spacing) {
     }
 
     return {
-        "rowsUsed": rowsCount,
-        "items": result
+        rowsUsed: rowsCount,
+        items: result
     };
 }
 
@@ -317,6 +311,29 @@ function rowsUsed(items, columns, cellWidth, cellHeight, spacing) {
     return pack(items, columns, cellWidth, cellHeight, spacing).rowsUsed;
 }
 
+// Quantize from the gesture's immutable origin. Callers must provide a delta
+// measured in a stable ancestor coordinate system; measuring inside a resize
+// handle that moves with the item creates a resize feedback loop.
+function resizeSpanFromDelta(startSpan, deltaPixels, cellSize, spacing, maximumSpan) {
+    var start = integerAtLeastOne(startSpan, 1);
+    var maximum = Math.max(start, integerAtLeastOne(maximumSpan, start));
+    var step = Math.max(1, Number(cellSize) + Number(spacing));
+    var delta = Number(deltaPixels);
+    if (!isFinite(delta))
+        delta = 0;
+    return Math.max(1, Math.min(maximum, start + Math.round(delta / step)));
+}
+
+// Keep the delegate model in its persisted order and attach only geometry from
+// a packed preview. This is deliberately separate from pack(): reordering a
+// draft must move existing delegates, never replace/retype them while a mouse
+// grab is active.
+//
+// `compactHeight`/`compactTypes` shrink rows made only of compact widgets
+// (sliders) below the full cell height; passing either as null/undefined keeps
+// the uniform grid. Row heights must stay in lockstep between the render
+// (positionedItems), the page height (QuickToggleGrid.pageHeight) and the
+// drag mapping (resolveDragCell), or the pointer lands in the wrong row.
 function isCompactItem(item, compactTypes) {
     if (!item || !compactTypes || compactTypes.length === 0)
         return false;
@@ -328,7 +345,8 @@ function isCompactItem(item, compactTypes) {
 
 function rowPixelHeights(packed, cellHeight, spacing, compactHeight, compactTypes) {
     var rows = Math.max(0, Number(packed && packed.rowsUsed) || 0);
-    if (!(compactHeight > 0) || !(cellHeight > 0) || compactHeight >= cellHeight || !compactTypes || compactTypes.length === 0)
+    if (!(compactHeight > 0) || !(cellHeight > 0) || compactHeight >= cellHeight
+            || !compactTypes || compactTypes.length === 0)
         return null;
     var compactRow = [];
     var seenRow = [];
@@ -398,7 +416,9 @@ function positionedItems(items, packed, cellWidth, cellHeight, spacing, compactH
             } else {
                 positioned.layoutX = geometry.column * stepX;
             }
-            var itemY = (rowY && geometry.row < rowY.length) ? rowY[geometry.row] : geometry.row * stepY;
+            var itemY = (rowY && geometry.row < rowY.length)
+                ? rowY[geometry.row]
+                : geometry.row * stepY;
             if (rowHeights && geometry.row < rowHeights.length && isCompactItem(geometry, compactTypes)) {
                 var rowHeight = rowHeights[geometry.row];
                 if (rowHeight > compactHeight)
@@ -428,6 +448,92 @@ function copyItems(items) {
     return result;
 }
 
+function moveItem(items, fromIndex, toIndex) {
+    var result = copyItems(items);
+    if (fromIndex < 0 || fromIndex >= result.length || result.length === 0)
+        return result;
+    var target = Math.max(0, Math.min(integerAtLeastOne(toIndex + 1, 1) - 1, result.length - 1));
+    var moved = result.splice(fromIndex, 1)[0];
+    result.splice(target, 0, moved);
+    return result;
+}
+
+function removeItem(items, id) {
+    var result = copyItems(items);
+    var index = findItem(result, id);
+    if (index >= 0)
+        result.splice(index, 1);
+    return result;
+}
+
+function insertItem(items, item, index) {
+    var result = copyItems(items);
+    var target = Math.max(0, Math.min(integerAtLeastOne(index + 1, 1) - 1, result.length));
+    result.splice(target, 0, cloneObject(item));
+    return result;
+}
+
+function rectanglesOverlap(a, b) {
+    if (a.row >= b.row + b.rowSpan || a.row + a.rowSpan <= b.row)
+        return false;
+    if (a.layoutX !== undefined && b.layoutX !== undefined
+            && a.pixelWidth !== undefined && b.pixelWidth !== undefined) {
+        return a.layoutX < b.layoutX + b.pixelWidth - 0.01
+            && a.layoutX + a.pixelWidth > b.layoutX + 0.01;
+    }
+    return a.column < b.column + b.columnSpan
+        && a.column + a.columnSpan > b.column;
+}
+
+function validateNoOverlap(packed, columns, cellWidth, spacing) {
+    if (!packed || !Array.isArray(packed.items))
+        return false;
+    var cols = integerAtLeastOne(columns, 1);
+    var cw = (Number(cellWidth) > 0) ? Number(cellWidth) : 98;
+    var sp = (isFinite(Number(spacing)) && Number(spacing) >= 0) ? Number(spacing) : 6;
+    var rowWidth = cols * cw + Math.max(0, cols - 1) * sp;
+    var ids = Object.create(null);
+    for (var i = 0; i < packed.items.length; i++) {
+        var item = packed.items[i];
+        if (!item || item.row < 0)
+            return false;
+        if (item.layoutX !== undefined && item.pixelWidth !== undefined) {
+            if (item.layoutX < 0 || item.layoutX + item.pixelWidth > rowWidth + 0.01)
+                return false;
+        } else {
+            if (item.column < 0 || item.column + item.columnSpan > cols)
+                return false;
+        }
+        if (item.id !== undefined) {
+            if (ids[item.id])
+                return false;
+            ids[item.id] = true;
+        }
+        for (var j = i + 1; j < packed.items.length; j++) {
+            if (rectanglesOverlap(item, packed.items[j]))
+                return false;
+        }
+    }
+    return true;
+}
+
+// --- Drag stability -------------------------------------------------------
+//
+// A pointer parked on the seam between two cells used to make the grid
+// oscillate: rounding the drag rectangle to the nearest cell flipped on
+// sub-pixel jitter, and every flip swapped two toggles. Two guards make the
+// decision sticky, and both live here so the policy stays pure and testable.
+//
+//   * hysteresis — the cell a drag already owns only concedes once the pointer
+//     travels past the midpoint by `hysteresis` of a cell, which turns the
+//     boundary into a dead band 2 * hysteresis wide;
+//   * a settle lock — right after a swap the reflow is still animating, so a
+//     further swap waits out `settleMs` unless the pointer covers a whole cell,
+//     which only a deliberate drag does.
+//
+// The state object belongs to the caller (the edit controller owns one per
+// gesture); resolveDragCell only reads it, acceptDragCell writes it.
+
 function createDragCellState() {
     return resetDragCellState({});
 }
@@ -447,6 +553,8 @@ function resetDragCellState(state) {
     return target;
 }
 
+// Round to a cell index, but let `previous` keep the cell it owns until the
+// pointer has travelled past the midpoint by `hysteresis` of a cell.
 function quantizeWithHysteresis(value, previous, hysteresis) {
     var position = Number(value);
     if (!isFinite(position))
@@ -460,6 +568,10 @@ function quantizeWithHysteresis(value, previous, hysteresis) {
     return Math.abs(position - previous) < band ? previous : rounded;
 }
 
+// `geometry.pointerX/pointerY` is the centre of the dragged rectangle in grid
+// coordinates. Returns the top-left cell it should occupy plus whether that is
+// a new decision worth repacking for: `accepted` false means "nothing to do",
+// either because the cell did not change or because the settle lock refused it.
 function resolveDragCell(geometry, state, options) {
     var source = geometry || {};
     var config = options || {};
@@ -477,8 +589,16 @@ function resolveDragCell(geometry, state, options) {
     var centerY = finiteOrZero(source.pointerY);
 
     var anchored = !!(state && state.valid);
-    var column = Math.max(0, Math.min(columns - columnSpan, quantizeWithHysteresis((centerX - pixelWidth / 2) / stepX, anchored ? state.column : null, config.hysteresis)));
+    var column = Math.max(0, Math.min(columns - columnSpan, quantizeWithHysteresis(
+        (centerX - pixelWidth / 2) / stepX,
+        anchored ? state.column : null,
+        config.hysteresis
+    )));
 
+    // Rows made of compact widgets (sliders) are shorter than a cell, so raw
+    // pixel Y no longer divides into uniform cells. Subtract the height delta of
+    // every row fully above the pointer to map back into the uniform grid the
+    // hysteresis and settle locks are defined on.
     var rowHeights = toArray(source.rowHeights);
     var uniformCenterY = centerY;
     if (rowHeights.length > 0) {
@@ -491,15 +611,19 @@ function resolveDragCell(geometry, state, options) {
             uniformCenterY -= rowHeights[r] - cellHeight;
         }
     }
-    var row = Math.max(0, quantizeWithHysteresis((uniformCenterY - pixelHeight / 2) / stepY, anchored ? state.row : null, config.hysteresis));
+    var row = Math.max(0, quantizeWithHysteresis(
+        (uniformCenterY - pixelHeight / 2) / stepY,
+        anchored ? state.row : null,
+        config.hysteresis
+    ));
 
+    // `row`/`column` is what the caller should act on; the candidate survives a
+    // refusal so a gesture that ends inside the settle window can still be
+    // flushed instead of silently dropping the user's last aim.
     var result = {
-        "row": row,
-        "column": column,
-        "candidateRow": row,
-        "candidateColumn": column,
-        "accepted": true,
-        "locked": false
+        row: row, column: column,
+        candidateRow: row, candidateColumn: column,
+        accepted: true, locked: false
     };
     if (!anchored)
         return result;
@@ -510,7 +634,10 @@ function resolveDragCell(geometry, state, options) {
 
     var settleMs = Math.max(0, finiteOrZero(config.settleMs));
     if (settleMs > 0 && state.changed && finiteOrZero(config.now) - state.changedAt < settleMs) {
-        var travelCells = Math.max(Math.abs(centerX - state.changedX) / stepX, Math.abs(centerY - state.changedY) / stepY);
+        var travelCells = Math.max(
+            Math.abs(centerX - state.changedX) / stepX,
+            Math.abs(centerY - state.changedY) / stepY
+        );
         var requiredTravel = Number(config.settleTravel);
         if (!isFinite(requiredTravel) || requiredTravel < 0)
             requiredTravel = 1;
@@ -524,6 +651,18 @@ function resolveDragCell(geometry, state, options) {
     return result;
 }
 
+// Park a resolution the settle lock refused. The gesture may end before the
+// window closes, and the placement the pointer last aimed at must still win.
+function deferDragCell(state, cell) {
+    var target = state || createDragCellState();
+    target.pendingValid = true;
+    target.pendingRow = cell.candidateRow;
+    target.pendingColumn = cell.candidateColumn;
+    return target;
+}
+
+// Only a resolution that actually moved something arms the settle lock: an
+// accepted cell that packs back to the same order must not freeze the grid.
 function acceptDragCell(state, cell, pointerX, pointerY, now, layoutChanged) {
     var target = state || createDragCellState();
     target.valid = true;
@@ -537,15 +676,6 @@ function acceptDragCell(state, cell, pointerX, pointerY, now, layoutChanged) {
         target.changedY = finiteOrZero(pointerY);
     }
     return target;
-}
-
-function rectanglesOverlap(a, b) {
-    if (a.row >= b.row + b.rowSpan || a.row + a.rowSpan <= b.row)
-        return false;
-    if (a.layoutX !== undefined && b.layoutX !== undefined && a.pixelWidth !== undefined && b.pixelWidth !== undefined) {
-        return a.layoutX < b.layoutX + b.pixelWidth - 0.01 && a.layoutX + a.pixelWidth > b.layoutX + 0.01;
-    }
-    return a.column < b.column + b.columnSpan && a.column + a.columnSpan > b.column;
 }
 
 function findInsertionIndex(packedItems, row, column, draggedId, columns, cellWidth, spacing) {
@@ -572,18 +702,24 @@ function findInsertionIndex(packedItems, row, column, draggedId, columns, cellWi
     }
     gridColumns = Math.max(1, Math.floor(gridColumns));
 
-    var targetCol = Math.max(0, Math.min(Math.max(0, gridColumns - draggedWidth), Math.floor(Number(column) || 0)));
+    var targetCol = Math.max(0, Math.min(
+        Math.max(0, gridColumns - draggedWidth),
+        Math.floor(Number(column) || 0)
+    ));
     var targetRow = Math.max(0, Math.floor(Number(row) || 0));
 
     var targetRect = {
-        "row": targetRow,
-        "column": targetCol,
-        "rowSpan": draggedHeight,
-        "columnSpan": Math.min(draggedWidth, gridColumns),
-        "layoutX": targetCol * stepX,
-        "pixelWidth": Math.min(draggedWidth, gridColumns) * cw + Math.max(0, Math.min(draggedWidth, gridColumns) - 1) * sp
+        row: targetRow,
+        column: targetCol,
+        rowSpan: draggedHeight,
+        columnSpan: Math.min(draggedWidth, gridColumns),
+        layoutX: targetCol * stepX,
+        pixelWidth: Math.min(draggedWidth, gridColumns) * cw + Math.max(0, Math.min(draggedWidth, gridColumns) - 1) * sp
     };
 
+    // A large delegate targets every item under its prospective footprint.
+    // Moving backward inserts before the first overlap; moving forward inserts
+    // after the last one. A 4x1 slider therefore exchanges with a whole row.
     var firstHit = source.length;
     var lastHit = -1;
     for (var hitIndex = 0; hitIndex < source.length; hitIndex++) {
@@ -602,7 +738,11 @@ function findInsertionIndex(packedItems, row, column, draggedId, columns, cellWi
         if (draggedIndex > lastHit)
             return firstHit;
 
-        var draggedComesAfterTarget = draggedItem && (draggedItem.row > targetRect.row || (draggedItem.row === targetRect.row && (draggedItem.layoutX !== undefined ? draggedItem.layoutX > targetRect.layoutX : draggedItem.column > targetRect.column)));
+        var draggedComesAfterTarget = draggedItem
+            && (draggedItem.row > targetRect.row
+                || (draggedItem.row === targetRect.row && (
+                    draggedItem.layoutX !== undefined ? draggedItem.layoutX > targetRect.layoutX : draggedItem.column > targetRect.column
+                )));
         return draggedComesAfterTarget ? firstHit : lastHit + 1;
     }
 
@@ -611,7 +751,8 @@ function findInsertionIndex(packedItems, row, column, draggedId, columns, cellWi
         if (!item || item.id === draggedId)
             continue;
         var itemX = item.layoutX !== undefined ? item.layoutX : item.column * stepX;
-        if (targetRect.row < item.row || (targetRect.row === item.row && targetRect.layoutX < itemX))
+        if (targetRect.row < item.row
+                || (targetRect.row === item.row && targetRect.layoutX < itemX))
             return i;
     }
     return source.length;

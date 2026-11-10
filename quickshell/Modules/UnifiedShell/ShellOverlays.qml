@@ -9,7 +9,6 @@ import qs.Modules.Hub
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Sidebar as BarSidebar
 import qs.Modules.Bar.Popout.ActiveWindow
-import qs.Modules.Bar.Popout.ControlCenter
 import qs.Modules.Bar.Popout.Dashboard
 import qs.Modules.Bar.Popout.MediaPlayer
 import qs.Modules.Bar.Popout.Notifications

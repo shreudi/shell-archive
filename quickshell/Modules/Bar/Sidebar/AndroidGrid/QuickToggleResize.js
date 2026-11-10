@@ -2,11 +2,9 @@
 .import "QuickToggleCatalog.js" as Catalog
 
 var sizeCache = Object.create(null);
-
 function sizes(type, columns) {
     var key = type + ":" + columns;
-    if (sizeCache[key])
-        return sizeCache[key];
+    if (sizeCache[key]) return sizeCache[key];
     var result = [];
     var minW = Catalog.kind(type) === "toggle" ? 0 : 1;
     for (var h = 1; h <= 8; h++) {
@@ -23,13 +21,8 @@ function sizes(type, columns) {
 
 function bounds(type, columns) {
     var allowed = sizes(type, columns);
-    var result = {
-        "minW": columns,
-        "maxW": 1,
-        "minH": 8,
-        "maxH": 1
-    };
-    allowed.forEach(function (size) {
+    var result = { minW: columns, maxW: 1, minH: 8, maxH: 1 };
+    allowed.forEach(function(size) {
         result.minW = Math.min(result.minW, size[0]);
         result.maxW = Math.max(result.maxW, size[0]);
         result.minH = Math.min(result.minH, size[1]);
@@ -48,8 +41,8 @@ function pixels(startWidth, startHeight, dx, dy, cellWidth, cellHeight, spacing,
     var minPixelHeight = limits.minH === 1 ? minHeight : limits.minH * (cellHeight + spacing) - spacing;
     var maxPixelHeight = limits.maxH * (cellHeight + spacing) - spacing;
     return {
-        "width": clamp(startWidth + dx, minPixelWidth, maxPixelWidth),
-        "height": clamp(startHeight + dy, minPixelHeight, maxPixelHeight)
+        width: clamp(startWidth + dx, minPixelWidth, maxPixelWidth),
+        height: clamp(startHeight + dy, minPixelHeight, maxPixelHeight)
     };
 }
 
@@ -67,6 +60,7 @@ function spanFromPixelHeight(pixelHeight, cellHeight, spacing) {
     return 1 + (pixelHeight - cellHeight) / Math.max(1, cellHeight + spacing);
 }
 
+// Hysteresis affects only packing. The visible surface is never quantized.
 function candidate(type, width, height, columns, current) {
     var allowed = sizes(type, columns);
     function distance(size) {
@@ -74,7 +68,7 @@ function candidate(type, width, height, columns, current) {
     }
     var best = current;
     var cost = distance(current);
-    allowed.forEach(function (size) {
+    allowed.forEach(function(size) {
         var nextCost = distance(size);
         var band = 0.24 * (Math.abs(size[0] - current[0]) + Math.abs(size[1] - current[1]));
         if (nextCost + band < cost) {

@@ -1,0 +1,167 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Components.Animations
+import qs.Components.Visual
+import qs.Modules.Bar.Sidebar.AndroidGrid
+
+// Control Center view in the sidebar: header, scrolling single-panel quick toggle grid,
+// bottom tray for editing toggles, and edit mode control hint pill.
+Item {
+    id: root
+
+    // --- Public API ---
+    property bool isOpen: false
+    property bool settingsOpen: false
+    property alias editMode: quickGrid.editMode
+
+    // --- Signals ---
+    signal openWifiDialog
+    signal openBluetoothDialog
+    signal openAudioOutputDialog
+    signal openAudioInputDialog
+    signal settingsRequested
+    signal lockRequested
+    signal powerRequested
+    signal closeRequested
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: Theming.spacingMd
+
+        SidebarHeader {
+            Layout.fillWidth: true
+            isOpen: root.isOpen
+            editMode: quickGrid.editMode
+            settingsOpen: root.settingsOpen
+            onEditModeToggled: quickGrid.editMode = !quickGrid.editMode
+            onSettingsRequested: root.settingsRequested()
+            onLockRequested: root.lockRequested()
+            onPowerRequested: root.powerRequested()
+            onCloseRequested: root.closeRequested()
+        }
+
+        Flickable {
+            id: gridScroll
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: width
+            contentHeight: contentCol.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            ColumnLayout {
+                id: contentCol
+
+                width: gridScroll.width
+                spacing: Theming.spacingMd
+
+                QuickToggleGrid {
+                    id: quickGrid
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: quickGrid.implicitHeight
+                    isOpen: root.isOpen
+                    onOpenWifiDialog: root.openWifiDialog()
+                    onOpenBluetoothDialog: root.openBluetoothDialog()
+                    onOpenAudioOutputDialog: root.openAudioOutputDialog()
+                    onOpenAudioInputDialog: root.openAudioInputDialog()
+                }
+            }
+        }
+
+        QuickToggleTray {
+            id: toggleTray
+
+            Layout.fillWidth: true
+            editMode: quickGrid.editMode
+            panel: quickGrid
+            opacity: quickGrid.editMode ? 1.0 : 0.0
+            visible: opacity > 0.01
+            scale: quickGrid.editMode ? 1.0 : 0.96
+
+            onOpenWifiDialog: root.openWifiDialog()
+            onOpenBluetoothDialog: root.openBluetoothDialog()
+            onOpenAudioOutputDialog: root.openAudioOutputDialog()
+            onOpenAudioInputDialog: root.openAudioInputDialog()
+
+            transform: Translate {
+                y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        // Edit mode control hint pill
+        Rectangle {
+            id: hintPill
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
+            radius: Theming.radius
+            color: Theming.withAlpha(Theming.primaryContainer, 0.7)
+            opacity: quickGrid.editMode ? 1.0 : 0.0
+            visible: opacity > 0.01
+            scale: quickGrid.editMode ? 1.0 : 0.96
+
+            transform: Translate {
+                y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            RowLayout {
+                anchors.centerIn: parent
+                spacing: Theming.spacingSm
+
+                MatusIcon {
+                    text: "touch_app"
+                    font.pixelSize: Theming.iconSizeSm
+                    color: Theming.primary
+                }
+
+                MatusText {
+                    text: "Drag to reorder • Pull corner to resize • Tap to remove"
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                    color: Theming.primaryContainerOn
+                }
+            }
+        }
+    }
+}
