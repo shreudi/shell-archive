@@ -98,6 +98,248 @@ Item {
     // True while walld was fully unloaded at our request (parallax / disabled)
     property bool walldUnloaded: false
 
+    // --- Skwd Transitions ---
+
+    property var skwdTransitionCatalog: []
+
+    readonly property var skwdDefaultTransitionCatalog: [
+        {
+            "key": "random",
+            "label": "Random",
+            "description": "A different transition every time.",
+            "shaders": [
+                {
+                    "id": "random",
+                    "label": "Random"
+                }
+            ]
+        },
+        {
+            "key": "fade",
+            "label": "Fade",
+            "description": "Dissolves and blends, no geometry.",
+            "shaders": [
+                {
+                    "id": "fade",
+                    "label": "Fade"
+                },
+                {
+                    "id": "crossfade",
+                    "label": "Crossfade"
+                },
+                {
+                    "id": "colour-distance",
+                    "label": "Colour Distance"
+                },
+                {
+                    "id": "fadecolor",
+                    "label": "Fadecolor"
+                },
+                {
+                    "id": "perlin",
+                    "label": "Perlin"
+                },
+                {
+                    "id": "pixelfade-wave",
+                    "label": "Pixelfade Wave"
+                },
+                {
+                    "id": "soft-warp-fade",
+                    "label": "Soft Warp Fade"
+                }
+            ]
+        },
+        {
+            "key": "wipe",
+            "label": "Wipe",
+            "description": "A shape or edge sweeps across the screen.",
+            "shaders": [
+                {
+                    "id": "circle-crop",
+                    "label": "Circle Crop"
+                },
+                {
+                    "id": "crosshatch",
+                    "label": "Crosshatch"
+                },
+                {
+                    "id": "directional",
+                    "label": "Directional"
+                },
+                {
+                    "id": "directional-scaled",
+                    "label": "Directional Scaled"
+                },
+                {
+                    "id": "directional-wipe",
+                    "label": "Directional Wipe"
+                },
+                {
+                    "id": "iris",
+                    "label": "Iris"
+                },
+                {
+                    "id": "polka-dots-curtain",
+                    "label": "Polka Dots Curtain"
+                },
+                {
+                    "id": "puzzle-right",
+                    "label": "Puzzle Right"
+                },
+                {
+                    "id": "randomsquares",
+                    "label": "Randomsquares"
+                }
+            ]
+        },
+        {
+            "key": "warp",
+            "label": "Warp",
+            "description": "The image bends, stretches or ripples.",
+            "shaders": [
+                {
+                    "id": "crosswarp",
+                    "label": "Crosswarp"
+                },
+                {
+                    "id": "heat-melt",
+                    "label": "Heat Melt"
+                },
+                {
+                    "id": "morph",
+                    "label": "Morph"
+                },
+                {
+                    "id": "zoom-blur-pull",
+                    "label": "Zoom Blur Pull"
+                }
+            ]
+        },
+        {
+            "key": "break",
+            "label": "Break up",
+            "description": "The image shatters, pixelates or smears.",
+            "shaders": [
+                {
+                    "id": "chromatic-bloom",
+                    "label": "Chromatic Bloom"
+                },
+                {
+                    "id": "glitch",
+                    "label": "Glitch"
+                },
+                {
+                    "id": "glitch-displace",
+                    "label": "Glitch Displace"
+                },
+                {
+                    "id": "ink-splash",
+                    "label": "Ink Splash"
+                },
+                {
+                    "id": "inkwell-drop",
+                    "label": "Inkwell Drop"
+                },
+                {
+                    "id": "mosaic-tumble",
+                    "label": "Mosaic Tumble"
+                },
+                {
+                    "id": "parametric-glitch",
+                    "label": "Parametric Glitch"
+                },
+                {
+                    "id": "pixelate",
+                    "label": "Pixelate"
+                },
+                {
+                    "id": "plasma-flow",
+                    "label": "Plasma Flow"
+                },
+                {
+                    "id": "smoke",
+                    "label": "Smoke"
+                },
+                {
+                    "id": "voronoi-shatter",
+                    "label": "Voronoi Shatter"
+                }
+            ]
+        },
+        {
+            "key": "sand",
+            "label": "Sand",
+            "description": "Every pixel becomes a grain and flies into a shape.",
+            "shaders": [
+                {
+                    "id": "sand-bloom",
+                    "label": "Sand Bloom"
+                },
+                {
+                    "id": "sand-donut",
+                    "label": "Sand Donut"
+                },
+                {
+                    "id": "sand-galaxy",
+                    "label": "Sand Galaxy"
+                },
+                {
+                    "id": "sand-globe",
+                    "label": "Sand Globe"
+                },
+                {
+                    "id": "sand-helix",
+                    "label": "Sand Helix"
+                },
+                {
+                    "id": "sand-maelstrom",
+                    "label": "Sand Maelstrom"
+                },
+                {
+                    "id": "sand-mobius",
+                    "label": "Sand Mobius"
+                },
+                {
+                    "id": "sand-murmuration",
+                    "label": "Sand Murmuration"
+                },
+                {
+                    "id": "sand-tornado",
+                    "label": "Sand Tornado"
+                }
+            ]
+        },
+        {
+            "key": "studio",
+            "label": "Studio",
+            "description": "Cut, folded and staged transitions.",
+            "shaders": [
+                {
+                    "id": "crop-relay",
+                    "label": "Crop Relay"
+                },
+                {
+                    "id": "paper-heart",
+                    "label": "Paper Heart"
+                },
+                {
+                    "id": "photo-cutout",
+                    "label": "Photo Cutout"
+                },
+                {
+                    "id": "slat-turn",
+                    "label": "Slat Turn"
+                },
+                {
+                    "id": "sunlit-arcade",
+                    "label": "Sunlit Arcade"
+                }
+            ]
+        }
+    ]
+
+    readonly property var effectiveSkwdTransitions: skwdTransitionCatalog && skwdTransitionCatalog.length > 0 ? skwdTransitionCatalog : skwdDefaultTransitionCatalog
+
     // --- Wallpaper Engine ---
 
     property var weItems: []
@@ -217,13 +459,10 @@ Item {
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"")
         MatusMatugenService.recolor()
 
-        // Delegated, hold the preview until walld confirms the apply
         previewDirection = 0
-        if (delegated(clean)) {
+        previewPath = ""
+        if (delegated(clean))
             applyToWalld(clean, useTransition === true)
-        } else {
-            previewPath = ""
-        }
     }
 
     // Shows a wallpaper on the background for preview
@@ -245,7 +484,7 @@ Item {
         previewPath = ""
         previewDirection = 0
         MatusLogger.log("Wp", "Stopped wallpaper preview")
-        if (delegated(currentPath))
+        if (delegated(currentPath) && !walldApplyPending && (!walldRenderReady || cleanPath(walldAppliedPath) !== cleanPath(currentPath)))
             applyToWalld(currentPath, false)
     }
 
@@ -330,6 +569,68 @@ Item {
         if (!MatusDaemonService.isConnected)
             return
         MatusDaemonService.send("skwd_status", {})
+    }
+
+    function skwdFamilyFor(shader) {
+        var s = shader || MatusConfig.wallpaper.skwdTransition || "random"
+        var cat = root.effectiveSkwdTransitions
+        for (var i = 0; i < cat.length; i++) {
+            var fam = cat[i]
+            if (!fam || !fam.shaders)
+                continue
+            if (fam.key === s)
+                return fam.key
+            for (var j = 0; j < fam.shaders.length; j++) {
+                if (fam.shaders[j].id === s)
+                    return fam.key
+            }
+        }
+        if (s.indexOf("sand-") === 0)
+            return "sand"
+        return cat.length > 0 ? (cat[0].key || "random") : "random"
+    }
+
+    function skwdFamilyItem(familyKey) {
+        var cat = root.effectiveSkwdTransitions
+        for (var i = 0; i < cat.length; i++) {
+            if (cat[i] && cat[i].key === familyKey)
+                return cat[i]
+        }
+        return null
+    }
+
+    function skwdShadersInFamily(familyKey) {
+        var fam = skwdFamilyItem(familyKey)
+        if (!fam || !fam.shaders || fam.shaders.length === 0)
+            return []
+        return fam.shaders.map(function (item) {
+            return {
+                "text": item.label || item.id,
+                "value": item.id,
+                "desc": item.desc || (item.duration_ms ? (item.duration_ms + " ms preset timing") : "")
+            }
+        })
+    }
+
+    function skwdFamilyDefault(familyKey) {
+        if (familyKey === "random")
+            return "random"
+        var fam = skwdFamilyItem(familyKey)
+        if (fam && fam.shaders && fam.shaders.length > 0)
+            return fam.shaders[0].id
+        return "random"
+    }
+
+    function setSkwdFamily(familyKey) {
+        var current = MatusConfig.wallpaper.skwdTransition || "random"
+        if (familyKey === "random") {
+            MatusConfig.wallpaper.skwdTransition = "random"
+            return
+        }
+        if (skwdFamilyFor(current) === familyKey)
+            return
+        var def = skwdFamilyDefault(familyKey)
+        MatusConfig.wallpaper.skwdTransition = def
     }
 
     function refreshWallpaperEngine(customDir) {
@@ -747,6 +1048,7 @@ Item {
             root.weItemMap = ({})
             root.steamAvailable = false
             root.steamConnected = false
+            root.skwdTransitionCatalog = []
             root.weSearchResults = []
             root.weSearching = false
             root.weSearchError = ""
@@ -902,6 +1204,8 @@ Item {
                 root.walldConnected = Boolean(data.connected)
                 if (data.steam_helper !== undefined)
                     root.steamAvailable = Boolean(data.steam_helper)
+                if (data.transitions && Array.isArray(data.transitions) && data.transitions.length > 0)
+                    root.skwdTransitionCatalog = data.transitions
                 if (!root.walldConnected) {
                     root.walldRenderReady = false
                     root.walldApplyPending = false
@@ -921,6 +1225,9 @@ Item {
                 if (root.walldConnected && root.delegated(root.currentPath))
                     root.syncWalldPause()
                 root.syncWalldUnload()
+            } else if (type === "skwd_transitions_reply" && data && data.ok) {
+                if (data.transitions && Array.isArray(data.transitions) && data.transitions.length > 0)
+                    root.skwdTransitionCatalog = data.transitions
             } else if (type === "skwd_apply_reply" && data) {
                 root.walldApplyPending = false
                 if (cleanPath(root.currentPath) !== root.walldApplyPath) {

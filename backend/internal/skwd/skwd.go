@@ -150,6 +150,7 @@ func (s *Service) handleWalldStateChange(connected bool) {
 		"running":      s.supervisor.IsRunning() || connected,
 		"connected":    connected,
 		"steam_helper": SteamHelperAvailable(),
+		"transitions":  GetTransitionsCatalog(),
 	}
 	s.srv.Broadcast("skwd_status", status)
 
@@ -177,6 +178,9 @@ func (s *Service) registerHandlers() {
 
 	s.srv.RegisterHandler("skwd_status", s.handleStatus)
 	s.srv.RegisterHandler("skwd.status", s.handleStatus)
+
+	s.srv.RegisterHandler("skwd_transitions", s.handleTransitions)
+	s.srv.RegisterHandler("skwd.transitions", s.handleTransitions)
 
 	s.srv.RegisterHandler("skwd_we_list", s.handleWEList)
 	s.srv.RegisterHandler("skwd.we_list", s.handleWEList)
@@ -625,7 +629,15 @@ func (s *Service) handleStatus(client net.Conn, _ []byte) error {
 		"connected":    s.client.IsConnected(),
 		"outputs":      outputs,
 		"steam_helper": SteamHelperAvailable(),
+		"transitions":  GetTransitionsCatalog(),
 	}
 
 	return s.srv.Reply(client, "skwd_status", status)
+}
+
+func (s *Service) handleTransitions(client net.Conn, _ []byte) error {
+	return s.srv.Reply(client, "skwd_transitions_reply", map[string]any{
+		"ok":          true,
+		"transitions": GetTransitionsCatalog(),
+	})
 }

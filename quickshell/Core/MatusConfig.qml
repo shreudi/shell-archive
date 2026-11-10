@@ -529,6 +529,7 @@ Item {
                 property string transition: "fade"
                 property string skwdTransition: "fade"
                 property string previewTransition: "fade"
+                property bool livePreview: true
                 property bool parallaxEnabled: true
                 property real parallaxZoom: 1.07
                 property bool parallaxPanel: true

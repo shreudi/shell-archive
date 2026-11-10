@@ -745,6 +745,17 @@ Queries availability, supervision status, and active output assignments.
       "running": true,
       "connected": true,
       "steam_helper": true,
+      "transitions": [
+        {
+          "key": "fade",
+          "label": "Fade",
+          "description": "Dissolves and blends, no geometry.",
+          "shaders": [
+            { "id": "fade", "label": "Fade" },
+            { "id": "crossfade", "label": "Crossfade" }
+          ]
+        }
+      ],
       "outputs": [
         {
           "name": "DP-3",
@@ -757,7 +768,43 @@ Queries availability, supervision status, and active output assignments.
   }
   ```
 
-  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely. `steam_helper` indicates whether the optional `skwd-steam` helper binary is installed.
+  `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely. `steam_helper` indicates whether the optional `skwd-steam` helper binary is installed. `transitions` returns the discovered transition families catalog.
+
+#### `skwd_transitions` (alias: `skwd.transitions`)
+Queries the cached catalog of transition families and shader effects.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_transitions"
+  }
+  ```
+- **Response Reply (`"skwd_transitions_reply"`):**
+  ```json
+  {
+    "type": "skwd_transitions_reply",
+    "data": {
+      "ok": true,
+      "transitions": [
+        {
+          "key": "random",
+          "label": "Random",
+          "description": "A different transition every time.",
+          "shaders": [
+            { "id": "random", "label": "Random" }
+          ]
+        },
+        {
+          "key": "studio",
+          "label": "Studio",
+          "description": "Cut, folded and staged transitions.",
+          "shaders": [
+            { "id": "photo-cutout", "label": "Photo Cutout", "duration_ms": 3400 }
+          ]
+        }
+      ]
+    }
+  }
+  ```
 
 #### `skwd_we_list` (alias: `skwd.we_list`)
 Scans the local Steam Workshop directory (`steamapps/workshop/content/431960`) and returns installed Wallpaper Engine items.
