@@ -3,9 +3,7 @@ package skwd
 import (
 	"context"
 	"encoding/json"
-	"os"
 	"os/exec"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -33,8 +31,7 @@ type TransitionFamily struct {
 var (
 	transitionCatalogMu sync.RWMutex
 	cachedTransitions   []TransitionFamily
-	vkShaderRegex       = regexp.MustCompile(`([a-z0-9-]+)#version 330 core`)
-	sandShaderRegex     = regexp.MustCompile(`\b(sand-[a-z0-9-]+)\b`)
+	discoveryMu         sync.Mutex
 )
 
 // CanonicalFamilies returns the baseline 7 families and 45 transitions from wall-proto.
@@ -152,40 +149,66 @@ func FormatShaderLabel(id string) string {
 	return strings.Join(parts, " ")
 }
 
-// GetTransitionsCatalog returns the cached or freshly discovered catalog of transition families.
+// cloneFamilies returns a deep copy of the given transition families slice.
+func cloneFamilies(families []TransitionFamily) []TransitionFamily {
+	if families == nil {
+		return nil
+	}
+	res := make([]TransitionFamily, len(families))
+	for i, fam := range families {
+		res[i] = fam
+		if fam.Shaders != nil {
+			res[i].Shaders = make([]TransitionItem, len(fam.Shaders))
+			copy(res[i].Shaders, fam.Shaders)
+		}
+	}
+	return res
+}
+
+// GetTransitionsCatalog returns a defensive copy of the cached transition families catalog.
+// Steady-state reads are non-blocking (0ms). Subprocess discovery runs outside transitionCatalogMu.
 func GetTransitionsCatalog() []TransitionFamily {
 	transitionCatalogMu.RLock()
 	if cachedTransitions != nil {
-		defer transitionCatalogMu.RUnlock()
-		return cachedTransitions
+		res := cloneFamilies(cachedTransitions)
+		transitionCatalogMu.RUnlock()
+		return res
 	}
 	transitionCatalogMu.RUnlock()
 
-	transitionCatalogMu.Lock()
-	defer transitionCatalogMu.Unlock()
-	if cachedTransitions != nil {
-		return cachedTransitions
-	}
+	discoveryMu.Lock()
+	defer discoveryMu.Unlock()
 
-	cachedTransitions = DiscoverTransitions()
-	return cachedTransitions
+	transitionCatalogMu.RLock()
+	if cachedTransitions != nil {
+		res := cloneFamilies(cachedTransitions)
+		transitionCatalogMu.RUnlock()
+		return res
+	}
+	transitionCatalogMu.RUnlock()
+
+	fresh := DiscoverTransitions()
+
+	transitionCatalogMu.Lock()
+	cachedTransitions = fresh
+	res := cloneFamilies(cachedTransitions)
+	transitionCatalogMu.Unlock()
+
+	return res
 }
 
-// DiscoverTransitions probes skwd-paper-v2 and skwd-wall-vk, merging discovered transitions
-// into the canonical catalog so new upstream shaders automatically appear.
+// DiscoverTransitions probes skwd-paper-v2, merging discovered presets into the canonical catalog.
 func DiscoverTransitions() []TransitionFamily {
 	families := CanonicalFamilies()
-
-	// 1. Probe studio presets via `skwd-paper-v2 transitions`
 	probePaperPresets(families)
-
-	// 2. Probe compiled GLSL shaders and sand styles from `skwd-wall-vk`
-	probeVkShaders(families)
-
 	return families
 }
 
 func probePaperPresets(families []TransitionFamily) {
+	if len(families) == 0 {
+		return
+	}
+
 	binName := "skwd-paper-v2"
 	binPath, err := exec.LookPath(binName)
 	if err != nil {
@@ -205,12 +228,20 @@ func probePaperPresets(families []TransitionFamily) {
 		return
 	}
 
+	applyPaperPresets(families, out)
+}
+
+func applyPaperPresets(families []TransitionFamily, data []byte) {
+	if len(families) == 0 || len(data) == 0 {
+		return
+	}
+
 	var presets []struct {
 		ID         string `json:"id"`
 		Label      string `json:"label"`
 		DurationMS uint64 `json:"duration_ms"`
 	}
-	if err := json.Unmarshal(out, &presets); err != nil {
+	if err := json.Unmarshal(data, &presets); err != nil {
 		logger.Debugf("SKWD", "skwd-paper-v2 transitions JSON parse failed: %v", err)
 		return
 	}
@@ -248,102 +279,13 @@ func probePaperPresets(families []TransitionFamily) {
 				break
 			}
 		}
-		if !added {
-			// If studio family doesn't exist for some reason, append to first
+		if !added && len(families) > 0 {
 			families[0].Shaders = append(families[0].Shaders, TransitionItem{
 				ID:         preset.ID,
 				Label:      label,
 				DurationMS: preset.DurationMS,
 			})
 		}
-	}
-}
-
-func probeVkShaders(families []TransitionFamily) {
-	vkPath, err := exec.LookPath("skwd-wall-vk")
-	if err != nil {
-		// Check standard fallback paths
-		candidates := []string{
-			"/usr/bin/skwd-wall-vk",
-			"/usr/lib/skwd-paper/skwd-wall-vk",
-		}
-		for _, c := range candidates {
-			if info, statErr := os.Stat(c); statErr == nil && !info.IsDir() {
-				vkPath = c
-				break
-			}
-		}
-	}
-	if vkPath == "" {
-		return
-	}
-
-	data, err := os.ReadFile(vkPath)
-	if err != nil {
-		logger.Debugf("SKWD", "could not read skwd-wall-vk binary: %v", err)
-		return
-	}
-
-	known := make(map[string]bool)
-	for _, fam := range families {
-		for _, s := range fam.Shaders {
-			known[s.ID] = true
-		}
-	}
-
-	// Find fragment shaders embedded as `<name>#version 330 core`
-	matches := vkShaderRegex.FindAllSubmatch(data, -1)
-	for _, m := range matches {
-		if len(m) < 2 {
-			continue
-		}
-		name := string(m[1])
-		if known[name] || name == "" {
-			continue
-		}
-		known[name] = true
-
-		targetFam := classifyShaderFamily(name)
-		addShaderToFamily(families, targetFam, TransitionItem{
-			ID:    name,
-			Label: FormatShaderLabel(name),
-		})
-	}
-
-	// Find sand style references
-	sandMatches := sandShaderRegex.FindAll(data, -1)
-	for _, m := range sandMatches {
-		name := string(m)
-		if known[name] || !strings.HasPrefix(name, "sand-") {
-			continue
-		}
-		known[name] = true
-
-		addShaderToFamily(families, "sand", TransitionItem{
-			ID:    name,
-			Label: FormatShaderLabel(name),
-		})
-	}
-}
-
-func classifyShaderFamily(id string) string {
-	if strings.HasPrefix(id, "sand-") {
-		return "sand"
-	}
-	// Upstream wall-proto default fallback for unclassified shaders is Break
-	return "break"
-}
-
-func addShaderToFamily(families []TransitionFamily, familyKey string, item TransitionItem) {
-	for i := range families {
-		if families[i].Key == familyKey {
-			families[i].Shaders = append(families[i].Shaders, item)
-			return
-		}
-	}
-	// Fallback to first non-empty family if target family not found
-	if len(families) > 0 {
-		families[0].Shaders = append(families[0].Shaders, item)
 	}
 }
 

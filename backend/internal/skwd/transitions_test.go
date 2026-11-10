@@ -1,6 +1,7 @@
 package skwd
 
 import (
+	"sync"
 	"testing"
 )
 
@@ -79,15 +80,6 @@ func TestFormatShaderLabel(t *testing.T) {
 	}
 }
 
-func TestClassifyShaderFamily(t *testing.T) {
-	if classifyShaderFamily("sand-custom") != "sand" {
-		t.Errorf("expected sand-custom to be classified as sand")
-	}
-	if classifyShaderFamily("custom-shatter") != "break" {
-		t.Errorf("expected custom-shatter to fall back to break")
-	}
-}
-
 func TestGetTransitionsCatalog(t *testing.T) {
 	InvalidateTransitionsCache()
 	catalog := GetTransitionsCatalog()
@@ -99,5 +91,128 @@ func TestGetTransitionsCatalog(t *testing.T) {
 	catalog2 := GetTransitionsCatalog()
 	if len(catalog2) != len(catalog) {
 		t.Fatalf("cached catalog length mismatch")
+	}
+}
+
+func TestGetTransitionsCatalog_DefensiveCopy(t *testing.T) {
+	InvalidateTransitionsCache()
+	c1 := GetTransitionsCatalog()
+	if len(c1) == 0 || len(c1[0].Shaders) == 0 {
+		t.Fatalf("catalog or first family shaders empty")
+	}
+
+	origFamLabel := c1[0].Label
+	origShaderLabel := c1[0].Shaders[0].Label
+	origShaderCount := len(c1[0].Shaders)
+
+	// Mutate caller's copy
+	c1[0].Label = "MUTATED_FAMILY"
+	c1[0].Shaders[0].Label = "MUTATED_SHADER"
+	c1[0].Shaders = append(c1[0].Shaders, TransitionItem{ID: "injected", Label: "Injected"})
+
+	// Fetch fresh copy from catalog
+	c2 := GetTransitionsCatalog()
+	if c2[0].Label != origFamLabel {
+		t.Errorf("defensive copy failed: family label was mutated in cache: got %q, want %q", c2[0].Label, origFamLabel)
+	}
+	if c2[0].Shaders[0].Label != origShaderLabel {
+		t.Errorf("defensive copy failed: shader label was mutated in cache: got %q, want %q", c2[0].Shaders[0].Label, origShaderLabel)
+	}
+	if len(c2[0].Shaders) != origShaderCount {
+		t.Errorf("defensive copy failed: shader slice length was mutated in cache: got %d, want %d", len(c2[0].Shaders), origShaderCount)
+	}
+}
+
+func TestGetTransitionsCatalog_Concurrency(t *testing.T) {
+	InvalidateTransitionsCache()
+
+	const goroutines = 30
+	const iterations = 50
+
+	var wg sync.WaitGroup
+	wg.Add(goroutines)
+
+	for g := 0; g < goroutines; g++ {
+		go func(id int) {
+			defer wg.Done()
+			for i := 0; i < iterations; i++ {
+				if id == 0 && i%10 == 0 {
+					InvalidateTransitionsCache()
+				}
+				cat := GetTransitionsCatalog()
+				if len(cat) != 7 {
+					t.Errorf("goroutine %d iteration %d got %d families", id, i, len(cat))
+					return
+				}
+			}
+		}(g)
+	}
+
+	wg.Wait()
+}
+
+func TestProbePaperPresets(t *testing.T) {
+	// Guard against empty or nil families
+	probePaperPresets(nil)
+	probePaperPresets([]TransitionFamily{})
+	applyPaperPresets(nil, []byte(`[]`))
+	applyPaperPresets([]TransitionFamily{}, []byte(`[]`))
+
+	// Test updating existing preset in studio family and adding new preset
+	families := CanonicalFamilies()
+	testJSON := []byte(`[
+		{"id": "photo-cutout", "label": "Custom Photo Cutout", "duration_ms": 9999},
+		{"id": "new-studio-effect", "label": "New Studio Effect", "duration_ms": 1500}
+	]`)
+
+	applyPaperPresets(families, testJSON)
+
+	var studioFam *TransitionFamily
+	for i := range families {
+		if families[i].Key == "studio" {
+			studioFam = &families[i]
+			break
+		}
+	}
+	if studioFam == nil {
+		t.Fatalf("studio family not found in canonical families")
+	}
+
+	var foundUpdated, foundNew bool
+	for _, s := range studioFam.Shaders {
+		if s.ID == "photo-cutout" {
+			foundUpdated = true
+			if s.Label != "Custom Photo Cutout" {
+				t.Errorf("expected updated label 'Custom Photo Cutout', got %q", s.Label)
+			}
+			if s.DurationMS != 9999 {
+				t.Errorf("expected updated duration 9999, got %d", s.DurationMS)
+			}
+		}
+		if s.ID == "new-studio-effect" {
+			foundNew = true
+			if s.Label != "New Studio Effect" {
+				t.Errorf("expected label 'New Studio Effect', got %q", s.Label)
+			}
+			if s.DurationMS != 1500 {
+				t.Errorf("expected duration 1500, got %d", s.DurationMS)
+			}
+		}
+	}
+
+	if !foundUpdated {
+		t.Errorf("updated preset 'photo-cutout' not found in studio family")
+	}
+	if !foundNew {
+		t.Errorf("new preset 'new-studio-effect' not found in studio family")
+	}
+
+	// Test fallback when studio family is absent
+	noStudioFamilies := []TransitionFamily{
+		{Key: "other", Label: "Other", Shaders: []TransitionItem{}},
+	}
+	applyPaperPresets(noStudioFamilies, []byte(`[{"id": "fallback-test", "duration_ms": 2000}]`))
+	if len(noStudioFamilies[0].Shaders) != 1 || noStudioFamilies[0].Shaders[0].ID != "fallback-test" {
+		t.Errorf("expected preset to append to first family when studio is absent")
 	}
 }

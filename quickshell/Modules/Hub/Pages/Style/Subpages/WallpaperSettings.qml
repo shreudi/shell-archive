@@ -206,11 +206,20 @@ HubPageBase {
         iconName: "animation"
         title: "Apply transition"
         subtitle: {
-            if (!skwdActive)
-                return qmlModes[activeQmlIndex].desc + " (Hub picker apply)"
-            if (currentSkwdFamily === "random")
-                return (currentFamilyItem ? currentFamilyItem.description : "A different transition every time.") + " (Hub picker apply)"
-            return (currentFamilyItem ? currentFamilyItem.description : "") + " · " + currentFamilyShaders.length + " in family"
+            if (!skwdActive) {
+                var qmlDesc = (qmlModes[activeQmlIndex] && qmlModes[activeQmlIndex].desc) || ""
+                return qmlDesc ? (qmlDesc + " (Hub picker apply)") : "Hub picker apply"
+            }
+            var desc = (currentFamilyItem && currentFamilyItem.description) ? currentFamilyItem.description : ""
+            if (currentSkwdFamily === "random") {
+                var randomDesc = desc || "A different transition every time."
+                return randomDesc + " (Hub picker apply)"
+            }
+            var count = currentFamilyShaders ? currentFamilyShaders.length : 0
+            var countStr = count > 0 ? (count + " in family") : ""
+            if (desc && countStr)
+                return desc + " · " + countStr
+            return desc || countStr
         }
 
         rightChildren: [

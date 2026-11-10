@@ -24,6 +24,7 @@ Item {
     property bool indexSeeded: false
     property bool suspended: false
     property bool carouselGliding: false
+    property bool applyingWallpaper: false
     property real lastCarouselMove: 0
     property int lastPreviewIndex: -1
 
@@ -110,6 +111,7 @@ Item {
 
     // --- View Contract ---
     function resetToCurrent() {
+        root.applyingWallpaper = false
         if (root.unifiedModel.length === 0) {
             root.indexSeeded = false
             root.lastPreviewIndex = -1
@@ -169,7 +171,7 @@ Item {
         lastCarouselMove = 0
         lastPreviewIndex = -1
         MatusMatugenService.previewSourceIndex = -1
-        if (MatusWallpaperService.previewPath.length > 0)
+        if (!root.applyingWallpaper && MatusWallpaperService.previewPath.length > 0)
             MatusWallpaperService.stopPreview()
         root.selectedWallpaperUrl = ""
         root.indexSeeded = false
@@ -236,6 +238,7 @@ Item {
             closeRequested()
             return
         }
+        root.applyingWallpaper = true
         MatusWallpaperService.applyWallpaper(targetUrl, true)
         MatusLogger.log("Launcher", "Applied wallpaper from carousel")
         closeRequested()
@@ -263,7 +266,7 @@ Item {
         previewDebounce.stop()
         glideResetTimer.stop()
         MatusMatugenService.previewSourceIndex = -1
-        if (MatusWallpaperService.previewPath.length > 0)
+        if (!root.applyingWallpaper && MatusWallpaperService.previewPath.length > 0)
             MatusWallpaperService.stopPreview()
     }
 

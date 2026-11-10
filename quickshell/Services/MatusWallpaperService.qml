@@ -484,10 +484,11 @@ Item {
     function stopPreview() {
         if (previewPath.length === 0)
             return
+        var oldPreview = previewPath
         previewPath = ""
         previewDirection = 0
         MatusLogger.log("Wp", "Stopped wallpaper preview")
-        if (delegated(currentPath))
+        if (delegated(currentPath) && !walldApplyPending && oldPreview !== currentPath && cleanPath(oldPreview) !== cleanPath(currentPath))
             applyToWalld(currentPath, false)
     }
 
@@ -581,6 +582,8 @@ Item {
             var fam = cat[i]
             if (!fam || !fam.shaders)
                 continue
+            if (fam.key === s)
+                return fam.key
             for (var j = 0; j < fam.shaders.length; j++) {
                 if (fam.shaders[j].id === s)
                     return fam.key
