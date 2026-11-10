@@ -1,0 +1,244 @@
+.pragma library
+
+// Declarative definitions of quick-toggle kinds, default footprints, and size constraints.
+var TOGGLE_TYPES = {
+    network: { kind: "toggle", defaultSize: [2, 1], maxHeight: 8 },
+    bluetooth: { kind: "toggle", defaultSize: [2, 1], maxHeight: 8 },
+    nightLight: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    idleInhibitor: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    dnd: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    gameMode: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    screenSnip: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    screenRecord: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    colorPicker: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    powerProfile: { kind: "toggle", defaultSize: [2, 1], maxHeight: 8 },
+    audio: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+    mic: { kind: "toggle", defaultSize: [1, 1], maxHeight: 8 },
+
+    volumeSlider: { kind: "slider", defaultSize: [4, 1], maxHeight: 8 },
+    micSlider: { kind: "slider", defaultSize: [4, 1], maxHeight: 8 },
+    brightnessSlider: { kind: "slider", defaultSize: [4, 1], maxHeight: 8 },
+
+    mediaWidget: {
+        kind: "widget",
+        defaultSize: [4, 2],
+        allowedSizes: [[2, 1], [2, 2], [4, 2], [4, 3]]
+    },
+    systemResources: {
+        kind: "widget",
+        defaultSize: [2, 2],
+        allowedSizes: [[2, 1], [2, 2], [4, 2]]
+    }
+};
+
+function allTypes() {
+    return Object.keys(TOGGLE_TYPES);
+}
+
+function canonicalType(type) {
+    if (type === "media" || type === "media_widget")
+        return "mediaWidget";
+    if (type === "resources" || type === "system_resources" || type === "system")
+        return "systemResources";
+    if (type === "brightness")
+        return "brightnessSlider";
+    if (type === "volume")
+        return "volumeSlider";
+    if (type === "microphone")
+        return "micSlider";
+    return type;
+}
+
+function hasType(type) {
+    return typeof type === "string" && TOGGLE_TYPES[canonicalType(type)] !== undefined;
+}
+
+function kind(type) {
+    var metadata = TOGGLE_TYPES[canonicalType(type)];
+    return metadata ? metadata.kind : "unknown";
+}
+
+function isPermanent(type) {
+    return false;
+}
+
+function availableForFamily(type, family) {
+    return true;
+}
+
+function isResizable(type, columns) {
+    var metadata = TOGGLE_TYPES[canonicalType(type)];
+    if (!metadata)
+        return true;
+    if (metadata.allowedSizes) {
+        var fitting = metadata.allowedSizes.filter(function (candidate) {
+            return candidate[0] <= positiveColumns(columns);
+        });
+        return fitting.length > 1;
+    }
+    return true;
+}
+
+function defaultSize(type) {
+    var metadata = TOGGLE_TYPES[canonicalType(type)];
+    if (!metadata)
+        return [1, 1];
+    return [metadata.defaultSize[0], metadata.defaultSize[1]];
+}
+
+function finiteInteger(value, fallback) {
+    var number = Number(value);
+    if (!isFinite(number))
+        return fallback;
+    return Math.floor(number);
+}
+
+function positiveColumns(columns) {
+    return Math.max(1, finiteInteger(columns, 1));
+}
+
+function distance(width, height, candidate) {
+    return Math.abs(width - candidate[0]) + Math.abs(height - candidate[1]);
+}
+
+function normalizeSize(type, width, height, columns) {
+    var resolvedType = canonicalType(type);
+    var metadata = TOGGLE_TYPES[resolvedType];
+    var cols = positiveColumns(columns);
+    var fallback = defaultSize(resolvedType);
+    var minW = metadata && metadata.minWidth !== undefined ? metadata.minWidth : ((metadata && metadata.kind === "toggle") ? 0 : 1);
+    var minH = metadata && metadata.minHeight !== undefined ? metadata.minHeight : 1;
+    var rawW = finiteInteger(width, fallback[0]);
+    var normalizedWidth = Math.max(minW, rawW);
+    var normalizedHeight = Math.max(minH, finiteInteger(height, fallback[1]));
+
+    if (!metadata)
+        return [Math.min(normalizedWidth, cols), normalizedHeight];
+
+    if (metadata.fixedHeight !== undefined)
+        normalizedHeight = metadata.fixedHeight;
+
+    if (metadata.maxHeight !== undefined)
+        normalizedHeight = Math.min(normalizedHeight, metadata.maxHeight);
+
+    if (metadata.allowedSizes) {
+        var fittingSizes = [];
+        for (var i = 0; i < metadata.allowedSizes.length; i++) {
+            var candidate = metadata.allowedSizes[i];
+            if (candidate[0] <= cols)
+                fittingSizes.push(candidate);
+        }
+
+        if (fittingSizes.length === 0)
+            return [cols, 1];
+
+        var best = fittingSizes[0];
+        var bestDistance = distance(normalizedWidth, normalizedHeight, best);
+        for (var j = 1; j < fittingSizes.length; j++) {
+            var candidateDistance = distance(normalizedWidth, normalizedHeight, fittingSizes[j]);
+            if (candidateDistance < bestDistance) {
+                best = fittingSizes[j];
+                bestDistance = candidateDistance;
+            }
+        }
+        return [best[0], best[1]];
+    }
+
+    if (normalizedWidth === 0 && normalizedHeight > 1)
+        normalizedWidth = 1;
+
+    return [Math.min(normalizedWidth, cols), normalizedHeight];
+}
+
+function isSizeAllowed(type, width, height, columns) {
+    var resolvedType = canonicalType(type);
+    var normalized = normalizeSize(resolvedType, width, height, columns);
+    var requestedWidth = finiteInteger(width, -1);
+    var requestedHeight = finiteInteger(height, -1);
+    if (requestedWidth !== normalized[0] || requestedHeight !== normalized[1])
+        return false;
+
+    var metadata = TOGGLE_TYPES[resolvedType];
+    var minW = metadata && metadata.minWidth !== undefined ? Math.min(metadata.minWidth, positiveColumns(columns)) : ((metadata && metadata.kind === "toggle") ? 0 : 1);
+    var minH = metadata && metadata.minHeight !== undefined ? metadata.minHeight : 1;
+    if (!metadata)
+        return requestedWidth >= 1 && requestedWidth <= positiveColumns(columns) && requestedHeight >= 1;
+    if (metadata.allowedSizes) {
+        for (var i = 0; i < metadata.allowedSizes.length; i++) {
+            if (metadata.allowedSizes[i][0] === requestedWidth && metadata.allowedSizes[i][1] === requestedHeight)
+                return requestedWidth <= positiveColumns(columns);
+        }
+        return false;
+    }
+    if (metadata.fixedHeight !== undefined && requestedHeight !== metadata.fixedHeight)
+        return false;
+    return requestedWidth >= minW && requestedWidth <= positiveColumns(columns) && requestedHeight >= minH && requestedHeight <= (metadata.maxHeight || 8);
+}
+
+function item(type, id, width, height, columns, extraProps) {
+    var resolvedType = canonicalType(type);
+    var normalized = normalizeSize(resolvedType, width, height, columns);
+    var stableId = typeof id === "string" && id.length > 0 ? id : resolvedType;
+    var res = {
+        "id": stableId,
+        "type": resolvedType,
+        "sizeW": normalized[0],
+        "sizeH": normalized[1]
+    };
+    if (extraProps && typeof extraProps === "object") {
+        for (var k in extraProps) {
+            if (k !== "id" && k !== "type" && k !== "sizeW" && k !== "sizeH" && k !== "size" && k !== "layoutX" && k !== "layoutY" && k !== "pixelWidth")
+                res[k] = extraProps[k];
+        }
+    }
+    return res;
+}
+
+function asArray(value) {
+    if (value === null || value === undefined)
+        return [];
+    if (Array.isArray(value))
+        return value.slice();
+    var result = [];
+    if (typeof value.length === "number") {
+        for (var i = 0; i < value.length; i++)
+            result.push(value[i]);
+    }
+    return result;
+}
+
+function normalizePages(rawPages, columns, options) {
+    var raw = asArray(rawPages);
+    if (raw.length === 0)
+        return [[]];
+
+    if (raw[0] && typeof raw[0] === "object" && !Array.isArray(raw[0]) && raw[0].type !== undefined)
+        raw = [raw];
+
+    var result = [];
+    var seen = Object.create(null);
+    for (var pageIndex = 0; pageIndex < raw.length; pageIndex++) {
+        var sourcePage = asArray(raw[pageIndex]);
+        var page = [];
+        for (var itemIndex = 0; itemIndex < sourcePage.length; itemIndex++) {
+            var source = sourcePage[itemIndex];
+            if (!source || typeof source !== "object")
+                continue;
+            var type = typeof source.type === "string" ? source.type : "";
+            if (type.length === 0)
+                continue;
+
+            var id = typeof source.id === "string" && source.id.length > 0 ? source.id : type;
+            if (seen[id])
+                continue;
+            seen[id] = { "page": pageIndex, "index": itemIndex };
+
+            var sourceWidth = source.sizeW !== undefined ? source.sizeW : source.size;
+            var sourceSize = item(type, id, sourceWidth, source.sizeH, columns, source);
+            page.push(sourceSize);
+        }
+        result.push(page);
+    }
+
+    return result.length > 0 ? result : [[]];
+}

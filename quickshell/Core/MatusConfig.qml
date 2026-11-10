@@ -20,6 +20,7 @@ Item {
 
     property JsonObject bar: adapter.bar
     property JsonObject dock: adapter.dock
+    property JsonObject sidebar: adapter.sidebar
     property JsonObject lockscreen: adapter.lockscreen
     property JsonObject appearance: adapter.appearance
     property JsonObject animation: adapter.animation
@@ -476,6 +477,69 @@ Item {
                         MatusLogger.error("Cfg", "dock.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
                         roundCornerRadius = clamped
                     }
+                }
+            }
+
+            property JsonObject sidebar: JsonObject {
+                property int width: 460
+                property JsonObject quickToggles: JsonObject {
+                    property int columns: 4
+                    property var pages: [[
+                            {
+                                "id": "network",
+                                "type": "network",
+                                "sizeW": 2,
+                                "sizeH": 1
+                            },
+                            {
+                                "id": "bluetooth",
+                                "type": "bluetooth",
+                                "sizeW": 2,
+                                "sizeH": 1
+                            },
+                            {
+                                "id": "nightLight",
+                                "type": "nightLight",
+                                "sizeW": 1,
+                                "sizeH": 1
+                            },
+                            {
+                                "id": "idleInhibitor",
+                                "type": "idleInhibitor",
+                                "sizeW": 1,
+                                "sizeH": 1
+                            },
+                            {
+                                "id": "dnd",
+                                "type": "dnd",
+                                "sizeW": 1,
+                                "sizeH": 1
+                            },
+                            {
+                                "id": "gameMode",
+                                "type": "gameMode",
+                                "sizeW": 1,
+                                "sizeH": 1
+                            },
+                            {
+                                "id": "powerProfile",
+                                "type": "powerProfile",
+                                "sizeW": 2,
+                                "sizeH": 1
+                            },
+                            {
+                                "id": "mediaWidget",
+                                "type": "mediaWidget",
+                                "sizeW": 2,
+                                "sizeH": 2
+                            },
+                            {
+                                "id": "systemResources",
+                                "type": "systemResources",
+                                "sizeW": 2,
+                                "sizeH": 2
+                            }
+                        ]]
                 }
             }
 
