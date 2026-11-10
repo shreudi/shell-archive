@@ -302,7 +302,7 @@ HubPageBase {
                             id: folderSplitBtn
 
                             mode: MatusSplitButton.Mode.TextOnly
-                            menuWidth: 320
+                            menuWidth: Math.round(320 * Theming.paddingMultiplier)
                             menuOnTop: false
                             type: MatusSplitButton.Type.Tonal
                             model: MatusWallpaperService.directoryModel.length > 0 ? MatusWallpaperService.directoryModel : [
@@ -418,19 +418,11 @@ HubPageBase {
                                 required property url fileUrl
                                 required property string fileName
                                 required property int index
-                                property bool thumbFailed: false
-                                property bool thumbRequested: false
-                                property bool thumbTimedOut: false
                                 readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
                                 readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
                                 readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
 
-                                onFileUrlChanged: {
-                                    thumbFailed = false
-                                    thumbRequested = false
-                                    thumbTimedOut = false
-                                    thumbImage.applySource()
-                                }
+                                onFileUrlChanged: thumbImage.applySource()
 
                                 width: GridView.view.cellWidth - Theming.spacingMd
                                 height: GridView.view.cellHeight - Theming.spacingMd
@@ -451,25 +443,11 @@ HubPageBase {
                                         }
                                     }
 
-                                    Timer {
-                                        interval: 8000
-                                        running: wpDelegate.thumbRequested && thumbImage.status !== Image.Ready && !wpDelegate.thumbTimedOut
-                                        onTriggered: wpDelegate.thumbTimedOut = true
-                                    }
-
                                     MaterialLoadingIndicator {
                                         anchors.centerIn: parent
                                         implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                                        loading: thumbImage.status === Image.Loading || (wpDelegate.thumbRequested && thumbImage.status !== Image.Ready && !wpDelegate.thumbTimedOut)
+                                        loading: thumbImage.status !== Image.Ready
                                         visible: loading
-                                    }
-
-                                    MatusIcon {
-                                        anchors.centerIn: parent
-                                        text: "broken_image"
-                                        color: Theming.surfaceVariantOn
-                                        font.pixelSize: Theming.iconSizeLg
-                                        visible: !thumbImage.visible && wpDelegate.thumbTimedOut
                                     }
 
                                     ClippingRectangle {
@@ -483,14 +461,12 @@ HubPageBase {
                                             id: thumbImage
 
                                             // Source applied imperatively so daemon thumb_ready
-                                            // completions can force a reload after a failed attempt.
-                                            // Animated failure fallback is the extracted frame —
-                                            // the raw video is not decodable by Image.
+                                            // completions can force a reload once the skwd thumb lands.
                                             function applySource() {
-                                                if (wpDelegate.thumbFailed)
-                                                    source = wpDelegate.isAnimated ? MatusWallpaperService.previewUrlFor(wpDelegate.fileUrl) : wpDelegate.fileUrl
-                                                else
-                                                    source = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
+                                                var u = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
+                                                if (source === u)
+                                                    source = ""
+                                                source = u
                                             }
 
                                             anchors.fill: parent
@@ -502,25 +478,15 @@ HubPageBase {
                                             sourceSize.width: MatusWallpaperService.thumbDecodeSize
                                             sourceSize.height: MatusWallpaperService.thumbDecodeSize
                                             Component.onCompleted: applySource()
-                                            onStatusChanged: if (status === Image.Error && !wpDelegate.thumbFailed) {
-                                                wpDelegate.thumbFailed = true
-                                                applySource()
-                                                if (!wpDelegate.thumbRequested) {
-                                                    wpDelegate.thumbRequested = true
-                                                    MatusWallpaperService.ensureThumb(wpDelegate.fileUrl)
-                                                }
-                                            }
+                                            onStatusChanged: if (status === Image.Error)
+                                                MatusWallpaperService.ensureThumb(wpDelegate.fileUrl)
                                         }
 
-                                        // Extracted-frame generation lands after the first failed
-                                        // load; retry matching cards once the daemon signals readiness.
+                                        // Reload once the skwd thumb lands.
                                         Connections {
                                             function onThumbReady(path) {
-                                                if (wpDelegate.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpDelegate.fileUrl)) {
-                                                    wpDelegate.thumbFailed = false
-                                                    wpDelegate.thumbTimedOut = false
+                                                if (MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpDelegate.fileUrl))
                                                     thumbImage.applySource()
-                                                }
                                             }
 
                                             target: MatusWallpaperService
@@ -1008,7 +974,7 @@ HubPageBase {
                                     readonly property string itemTitle: modelData.title || modelData.id || ""
                                     readonly property string itemId: modelData.id ? String(modelData.id) : ""
                                     readonly property string itemType: modelData.type || "scene"
-                                    readonly property string itemPreview: MatusWallpaperService.previewUrlFor(itemPath)
+                                    readonly property string itemPreview: MatusWallpaperService.posterUrlFor(itemPath)
                                     readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(itemPath)
 
                                     width: GridView.view.cellWidth - Theming.spacingMd

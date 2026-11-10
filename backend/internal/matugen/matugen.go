@@ -49,7 +49,7 @@ type Service struct {
 	indexesPath   string
 	currentLink   string
 	matugenImgDir string
-	thumbs        *ThumbnailPool
+	posterDir     string
 
 	previewMu     sync.Mutex
 	previewCancel context.CancelFunc
@@ -72,7 +72,7 @@ func New(srv *server.Server) *Service {
 	}
 	currentLink := filepath.Join(configHome, "matushell", "current")
 	cacheDir := filepath.Join(cacheBase, "matushell")
-	thumbDir := filepath.Join(cacheDir, "wallthumbs")
+	posterDir := filepath.Join(cacheDir, "wallposters")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")
@@ -81,7 +81,7 @@ func New(srv *server.Server) *Service {
 
 	_ = os.MkdirAll(schemeDir, 0755)
 	_ = os.MkdirAll(sourceDir, 0755)
-	_ = os.MkdirAll(thumbDir, 0755)
+	_ = os.MkdirAll(posterDir, 0755)
 
 	s := &Service{
 		srv:           srv,
@@ -92,15 +92,8 @@ func New(srv *server.Server) *Service {
 		indexesPath:   indexesPath,
 		currentLink:   currentLink,
 		matugenImgDir: matugenImgDir,
-		thumbs:        NewThumbnailPool(thumbDir, 400, 4),
+		posterDir:     posterDir,
 		indexes:       make(map[string]int),
-	}
-	// Cards listening for thumb_ready refresh their failure fallbacks once the
-	// artifacts actually land (animated extraction is slower than a resize).
-	s.thumbs.onReady = func(src string) {
-		if s.srv != nil {
-			s.srv.Broadcast("thumb_ready", map[string]any{"path": src})
-		}
 	}
 
 	s.loadIndexes()
@@ -108,11 +101,8 @@ func New(srv *server.Server) *Service {
 	return s
 }
 
-// Close releases resources and stops worker pools.
+// Close cancels in-flight preview work.
 func (s *Service) Close() {
-	if s.thumbs != nil {
-		s.thumbs.Stop()
-	}
 	s.previewMu.Lock()
 	if s.previewCancel != nil {
 		s.previewCancel()
@@ -198,7 +188,7 @@ func (s *Service) registerHandlers() {
 		return nil
 	})
 
-	// Ensure Thumbnail
+	// Ensure Thumbnail (legacy: now triggers a skwd delta scan).
 	s.srv.RegisterHandler("ensure_thumb", func(client net.Conn, raw []byte) error {
 		var req struct {
 			Path string `json:"path"`
@@ -206,7 +196,59 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		s.thumbs.Ensure(req.Path)
+		clean := CleanPath(req.Path)
+		if clean == "" {
+			return nil
+		}
+		s.srv.Go(func() {
+			if skwd.ResolveThumbSM(clean) != "" {
+				if s.srv != nil {
+					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+				}
+				return
+			}
+			if err := skwd.TriggerScanForPaths([]string{clean}); err != nil {
+				logger.Warnf("Matugen", "ensure_thumb scan unavailable for %s: %v", clean, err)
+				return
+			}
+			if waitThumbSM(clean) {
+				if s.srv != nil {
+					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+				}
+				return
+			}
+			logger.Warnf("Matugen", "ensure_thumb: no thumbs-sm for %s within timeout; not broadcasting thumb_ready", clean)
+		})
+		return nil
+	})
+
+	// Fullscreen poster for animated live previews (fixed 1920 cap).
+	s.srv.RegisterHandler("ensure_poster", func(client net.Conn, raw []byte) error {
+		var req struct {
+			Path string `json:"path"`
+			Cap  int    `json:"cap"`
+		}
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		clean := CleanPath(req.Path)
+		if clean == "" {
+			return nil
+		}
+		s.srv.Go(func() {
+			dest, err := GeneratePoster(s.posterDir, clean, req.Cap)
+			if err != nil {
+				logger.Warnf("Matugen/Poster", "poster failed for %s: %v", clean, err)
+				return
+			}
+			if !fileNonEmpty(dest) {
+				logger.Warnf("Matugen/Poster", "poster for %s is empty; not broadcasting thumb_ready", clean)
+				return
+			}
+			if s.srv != nil {
+				s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
+			}
+		})
 		return nil
 	})
 
@@ -253,27 +295,56 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 	}
 }
 
-// ensureAnimatedSource guarantees the 400px frame exists for animated
-// sources — matugen cannot read video/gif files, so recolors must block on
-// the frame grab. Runs inline: recolors already execute off the QML thread.
-func (s *Service) ensureAnimatedSource(clean string) bool {
-	if s.thumbs == nil || !IsAnimated(clean) || skwd.ResolveWEPreview(clean) != "" {
-		return true
+// waitThumbSM polls for the skwd thumbs-sm file after a delta scan — the
+// scan CLI only waits for the request to be accepted, not for frames.
+func waitThumbSM(clean string) bool {
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		if skwd.ResolveThumbSM(clean) != "" {
+			return true
+		}
+		time.Sleep(100 * time.Millisecond)
 	}
-	return s.thumbs.EnsureSync(clean)
+	return skwd.ResolveThumbSM(clean) != ""
 }
 
-// resolveTarget returns the 400px thumbnail path if available on disk, else original image.
+// ensureAnimatedSource guarantees a skwd thumbs-sm frame exists for animated
+// sources — matugen cannot read video/gif files. For stills the original is
+// readable, so missing thumbs-sm is not fatal. When walld is down (or the
+// scan times out), fall back to the local poster frame (ffmpeg frame 0) so
+// the parallax path — which never runs walld — keeps working.
+func (s *Service) ensureAnimatedSource(clean string) bool {
+	if !IsAnimated(clean) || skwd.ResolveThumbSM(clean) != "" {
+		return true
+	}
+	if err := skwd.TriggerScanForPaths([]string{clean}); err != nil {
+		logger.Warnf("Matugen", "walld scan unavailable for %s, falling back to local poster: %v", clean, err)
+	} else if waitThumbSM(clean) {
+		return true
+	}
+	poster, err := GeneratePoster(s.posterDir, clean, 0)
+	if err == nil && fileNonEmpty(poster) {
+		logger.Infof("Matugen", "Using local poster for %s (walld unavailable)", clean)
+		return true
+	}
+	logger.Warnf("Matugen", "No usable frame for %s: %v", clean, err)
+	return false
+}
+
+// resolveTarget returns the skwd 240 thumb if available, else the local
+// poster frame, else the WE preview, else the original.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
+	if thumb := skwd.ResolveThumbSM(clean); thumb != "" {
+		return thumb
+	}
+	if IsAnimated(clean) {
+		if poster := PosterPath(s.posterDir, clean); fileNonEmpty(poster) {
+			return poster
+		}
+	}
 	if wePrev := skwd.ResolveWEPreview(clean); wePrev != "" {
 		return wePrev
-	}
-	if s.thumbs != nil {
-		thumb := s.thumbs.ThumbPath(clean)
-		if info, err := os.Stat(thumb); err == nil && info.Size() > 0 {
-			return thumb
-		}
 	}
 	return clean
 }
@@ -282,9 +353,14 @@ func (s *Service) resolveTarget(wpPath string) string {
 func (s *Service) clearMatugenCache(wpPath string) {
 	clean := CleanPath(wpPath)
 	var baseThumb string
-	if s.thumbs != nil {
-		thumb := s.thumbs.ThumbPath(clean)
+	if thumb := skwd.ResolveThumbSM(clean); thumb != "" {
 		baseThumb = filepath.Base(thumb)
+	}
+	if baseThumb == "" {
+		_, thumbSM, _ := skwd.ResolveThumbPaths(clean)
+		if thumbSM != "" {
+			baseThumb = filepath.Base(thumbSM)
+		}
 	}
 
 	baseWp := filepath.Base(clean)

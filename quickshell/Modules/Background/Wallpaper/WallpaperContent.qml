@@ -2,11 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
-import qs.Modules.Bar
 
 // Per-screen wallpaper fallback renderer on the bottommost Wayland layer.
 // skwd-walld renders the applied wallpaper beneath this surface
@@ -35,61 +33,12 @@ Variants {
             return defaultWallpaper
         }
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-        readonly property var transitionModes: ["none", "fade", "zoomIn", "zoomOut", "slide", "random"]
         property var currentLayer: null
         property var appliedLayer: null
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
         readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
         readonly property int transitionDuration: resolvePreviewTransitionMode() === "none" ? 100 : 800
-
-        // --- Parallax State ---
-
-        readonly property bool parallaxActive: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
-        readonly property real parallaxZoom: parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
-        readonly property int parallaxChunkSize: 10
-        readonly property real parallaxOpenNudge: 1 / (parallaxChunkSize - 1) / 2
-
-        // Per-screen active workspace special/negative ids clamp to position 0.
-        readonly property int parallaxWsId: Math.max(1, Hyprland.monitorFor(modelData)?.activeWorkspace?.id ?? 1)
-        readonly property real parallaxWorkspaceFraction: ((parallaxWsId - 1) % parallaxChunkSize) / (parallaxChunkSize - 1)
-
-        // Popouts/launcher nudge only exist on the bar screen
-        readonly property bool parallaxIsBarScreen: MatusOverlays.barContent?.screen === modelData
-
-        // Panel parallax side popouts pan X, middle panels and the launcher pan Y.
-        readonly property bool parallaxPanelEngaged: MatusConfig.wallpaper.parallaxPanel && parallaxIsBarScreen && MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
-        readonly property var parallaxPanelOverlay: parallaxPanelEngaged ? MatusOverlays.activeOverlay : null
-        readonly property bool parallaxPanelIsMiddle: parallaxPanelOverlay ? (parallaxPanelOverlay.fixedMiddlePan === true) : false
-        readonly property bool parallaxLauncherActive: parallaxIsBarScreen && MatusOverlays.drawersContent?.launcherActive === true
-
-        readonly property real parallaxNudgeX: {
-            if (!parallaxPanelOverlay || parallaxPanelIsMiddle)
-                return 0
-            return clampSigned1((parallaxPanelOverlay.parallaxPanX / modelData.width - 0.5) * 2) * parallaxOpenNudge
-        }
-        readonly property real parallaxNudgeY: {
-            const launcher = parallaxLauncherActive ? -parallaxOpenNudge : 0
-            if (!parallaxPanelOverlay || !parallaxPanelIsMiddle)
-                return launcher
-            const isBarBottom = (MatusOverlays.barContent?.geometry?.orientation === BarGeometry.Orientation.Horizontal && MatusOverlays.barContent?.geometry?.edge === BarGeometry.Edge.End)
-            return (isBarBottom ? -parallaxOpenNudge : parallaxOpenNudge) + launcher
-        }
-
-        // Launcher zoom as Scale transform
-        readonly property real parallaxLauncherZoom: (parallaxActive && MatusConfig.wallpaper.launcherZoom && parallaxLauncherActive) ? MatusConfig.wallpaper.launcherZoomAmount : 1.0
-
-        // Latched pan fractions
-        property real parallaxFractionX: clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
-        property real parallaxFractionY: clamp01(0.5 + parallaxNudgeY)
-
-        // Nudge decrease = release (slow settle). Per-axis flags: X and Y can
-        // change in the same turn
-        property bool parallaxSettlingX: false
-        property bool parallaxSettlingY: false
-        property real parallaxPrevNudgeX: 0
-        property real parallaxPrevNudgeY: 0
-        readonly property int parallaxSettleDuration: Math.max(1, Math.round(900 * MatusConfig.animation.speedScale / 100))
 
         function clamp01(value) {
             return Math.max(0, Math.min(1, value))
@@ -102,7 +51,7 @@ Variants {
         // The URL for still preview or skwd renderer
         function layerSourceFor(path) {
             const clean = MatusWallpaperService.cleanPath(path)
-            return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.previewUrlFor(clean) : path
+            return MatusWallpaperService.isAnimated(clean) ? MatusWallpaperService.posterUrlFor(clean) : path
         }
 
         function resolveMode(pref) {
@@ -178,7 +127,7 @@ Variants {
             // unchanged appliedLayer
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 const prev = currentLayer
-                if (appliedLayer !== null && appliedLayer !== currentLayer) {
+                if (appliedLayer !== currentLayer) {
                     appliedLayer.destroy()
                     appliedLayer = null
                 }
@@ -189,8 +138,9 @@ Variants {
                 return
             }
 
-            // 3. Already layered with the target (re-runs while walld owns the
+            // Already layered with the target (re-runs while walld owns the
             // hidden surface): just consolidate the applied layer reference.
+            // Otherwise retire any held applied layer and stack the new one.
             if (currentLayer && MatusWallpaperService.cleanPath(currentLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 if (appliedLayer !== null && appliedLayer !== currentLayer) {
                     appliedLayer.destroy()
@@ -198,9 +148,6 @@ Variants {
                 }
                 return
             }
-
-            // 4. Confirmed change (or boot): retire any held applied layer and
-            // stack the new one.
             if (appliedLayer !== null && appliedLayer !== currentLayer) {
                 appliedLayer.destroy()
                 appliedLayer = null
@@ -211,9 +158,9 @@ Variants {
         // Still layers swap immediately, carousel previews use previewTransition
         function createStillLayer(previewing, entranceMode) {
             const animated = MatusWallpaperService.isAnimated(currentPath)
-            const sourceUrl = animated ? MatusWallpaperService.previewUrlFor(currentPath) : currentPath
+            const sourceUrl = animated ? MatusWallpaperService.posterUrlFor(currentPath) : currentPath
             if (animated)
-                MatusWallpaperService.ensureThumb(currentPath)
+                MatusWallpaperService.ensurePoster(currentPath, 1920)
             const mode = previewing ? resolvePreviewTransitionMode() : (entranceMode !== undefined ? entranceMode : resolveTransitionMode())
             currentLayer = wallpaperLayerComp.createObject(staticWallpaperContainer, {
                 "host": bgRoot,
@@ -226,24 +173,6 @@ Variants {
             })
             if (!previewing || appliedLayer === null)
                 appliedLayer = currentLayer
-        }
-
-        // Recompute-and-latch
-        onParallaxNudgeXChanged: {
-            parallaxSettlingX = Math.abs(parallaxNudgeX) < Math.abs(parallaxPrevNudgeX)
-            parallaxPrevNudgeX = parallaxNudgeX
-            parallaxFractionX = clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
-        }
-
-        onParallaxNudgeYChanged: {
-            parallaxSettlingY = Math.abs(parallaxNudgeY) < Math.abs(parallaxPrevNudgeY)
-            parallaxPrevNudgeY = parallaxNudgeY
-            parallaxFractionY = clamp01(0.5 + parallaxNudgeY)
-        }
-
-        onParallaxWorkspaceFractionChanged: {
-            parallaxSettlingX = false
-            parallaxFractionX = clamp01(parallaxWorkspaceFraction + parallaxNudgeX)
         }
 
         screen: modelData
@@ -263,8 +192,6 @@ Variants {
             showCurrent()
             if (walldRendering)
                 hideSurfaceTimer.restart()
-            parallaxPrevNudgeX = parallaxNudgeX
-            parallaxPrevNudgeY = parallaxNudgeY
         }
 
         onCurrentPathChanged: showCurrent()
@@ -298,8 +225,8 @@ Variants {
 
         Connections {
             function onThumbReady(path) {
-                if (currentLayer && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.source !== MatusWallpaperService.previewUrlFor(currentPath))
-                    currentLayer.retryPoster(MatusWallpaperService.previewUrlFor(currentPath))
+                if (currentLayer && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(currentPath) && currentLayer.source !== MatusWallpaperService.posterUrlFor(currentPath))
+                    currentLayer.retryPoster(MatusWallpaperService.posterUrlFor(currentPath))
             }
 
             target: MatusWallpaperService
@@ -316,6 +243,12 @@ Variants {
             }
         }
 
+        WallpaperParallaxState {
+            id: parallaxState
+
+            screen: modelData
+        }
+
         // Fallback behind the wallpaper
         Rectangle {
             id: baseColor
@@ -330,35 +263,35 @@ Variants {
         Item {
             id: staticWallpaperContainer
 
-            width: parent.width * bgRoot.parallaxZoom
-            height: parent.height * bgRoot.parallaxZoom
-            scale: bgRoot.parallaxLauncherZoom
-            x: -(width - parent.width) * bgRoot.parallaxFractionX
-            y: -(height - parent.height) * bgRoot.parallaxFractionY
+            width: parent.width * parallaxState.zoom
+            height: parent.height * parallaxState.zoom
+            scale: parallaxState.launcherZoom
+            x: -(width - parent.width) * parallaxState.fractionX
+            y: -(height - parent.height) * parallaxState.fractionY
             z: 1
 
             Behavior on x {
-                enabled: bgRoot.parallaxActive
+                enabled: parallaxState.active
 
                 NumberAnimation {
-                    duration: bgRoot.parallaxSettlingX ? bgRoot.parallaxSettleDuration : MatusMotion.durationLong4
+                    duration: parallaxState.settlingX ? parallaxState.settleDuration : MatusMotion.durationLong4
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 
             Behavior on y {
-                enabled: bgRoot.parallaxActive
+                enabled: parallaxState.active
 
                 NumberAnimation {
-                    duration: bgRoot.parallaxSettlingY ? bgRoot.parallaxSettleDuration : MatusMotion.durationLong4
+                    duration: parallaxState.settlingY ? parallaxState.settleDuration : MatusMotion.durationLong4
                     easing.type: Easing.BezierSpline
                     easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 
             Behavior on width {
-                enabled: bgRoot.parallaxActive
+                enabled: parallaxState.active
 
                 NumberAnimation {
                     duration: MatusMotion.durationLong4
@@ -368,7 +301,7 @@ Variants {
             }
 
             Behavior on scale {
-                enabled: bgRoot.parallaxActive
+                enabled: parallaxState.active
 
                 NumberAnimation {
                     duration: MatusMotion.durationLong4
@@ -378,7 +311,7 @@ Variants {
             }
 
             Behavior on height {
-                enabled: bgRoot.parallaxActive
+                enabled: parallaxState.active
 
                 NumberAnimation {
                     duration: MatusMotion.durationLong4

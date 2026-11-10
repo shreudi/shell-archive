@@ -57,8 +57,9 @@ Item {
     }
 
     readonly property string cacheDir: cacheBase + "/matushell"
-    readonly property string thumbDir: cacheDir + "/wallthumbs"
-    readonly property int thumbDecodeSize: 400
+    readonly property string posterDir: cacheDir + "/wallposters"
+    readonly property string skwdCacheDir: cacheBase + "/skwd-wall-v2"
+    readonly property int thumbDecodeSize: 640
 
     // True for video/GIF sources walld renders them
     readonly property var animatedExtensions: ["mp4", "m4v", "mkv", "webm", "mov", "avi", "gif"]
@@ -86,6 +87,7 @@ Item {
     property string walldAppliedPath: ""
     property bool walldRenderReady: false
     property bool walldApplyPending: false
+    property string walldApplyPath: ""
     // Renderer failed after walld accepted the apply
     property bool walldDegraded: false
 
@@ -151,7 +153,7 @@ Item {
 
     // --- Local State ---
 
-    // Thumbnail cache (~/.cache/matushell/wallthumbs): keyed by djb2 hash
+    // Poster cache (~/.cache/matushell/wallposters): keyed by djb2 hash
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
 
     // Resolved still image of the applied wallpaper
@@ -159,12 +161,6 @@ Item {
 
     // Fired when the daemon finishes generating a wallpaper's thumbnails
     signal thumbReady(string path)
-
-    // Fired when skwd-walld confirms a video wallpaper has been applied
-    signal walldApplied(string path, string output)
-
-    // Fired when the daemon fails a video apply (walld missing/dead)
-    signal walldApplyFailed(string path, string error)
 
     // --- Public Functions ---
 
@@ -487,6 +483,7 @@ Item {
             return
         walldUnloaded = false
         walldApplyPending = true
+        walldApplyPath = clean
         walldRenderReady = false
         var params = {
             "path": clean,
@@ -513,6 +510,7 @@ Item {
     function shutdownWalld() {
         walldUnloaded = true
         walldApplyPending = false
+        walldApplyPath = ""
         walldRenderReady = false
         if (!walldConnected && !walldAvailable)
             return
@@ -541,42 +539,86 @@ Item {
     }
 
     // Path of the still image representing a wallpaper
-    function previewPathFor(path) {
+    function posterPathFor(path) {
         var clean = cleanPath(path)
         if (isWallpaperEngine(clean))
             return wePreviewPathFor(clean)
         if (!isAnimated(clean))
             return clean
-        return thumbDir + "/" + thumbKey(clean) + "_preview.jpg"
+        return posterDir + "/" + posterKey(clean) + "_poster.jpg"
     }
 
-    function previewUrlFor(path) {
-        return "file://" + previewPathFor(path)
+    function posterUrlFor(path) {
+        return "file://" + posterPathFor(path)
     }
 
     // Recomputes stillImageUrl
     function refreshStillImageUrl(force) {
         var p = resolvedPath()
-        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? previewUrlFor(p) : ""
+        var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? posterUrlFor(p) : ""
         if (!force && url === stillImageUrl)
             return
         stillImageUrl = ""
         stillImageUrl = url
     }
 
-    function thumbKey(path) {
+    function posterKey(path) {
         return hashPath(cleanPath(path))
     }
 
-    function thumbPath(path) {
-        return thumbDir + "/" + thumbKey(path) + ".jpg"
+    function thumbNameFor(rel) {
+        var stem = rel
+        var dot = rel.lastIndexOf(".")
+        if (dot !== -1)
+            stem = rel.substring(0, dot)
+        return stem.split("/").join("--")
+    }
+
+    function libRelFor(clean) {
+        var best = ""
+        var defaultDir = cleanPath(root.effectiveDirectory)
+        var dirs = root.directories.concat(defaultDir ? [defaultDir] : [])
+        for (var i = 0; i < dirs.length; i++) {
+            var dir = dirs[i]
+            if (clean === dir)
+                return ""
+            if (clean.indexOf(dir + "/") === 0 && dir.length > best.length)
+                best = dir
+        }
+        if (!best)
+            return null
+        return clean.substring(best.length + 1)
+    }
+
+    function skwdThumbPathFor(path) {
+        var clean = cleanPath(path)
+        if (isWallpaperEngine(clean)) {
+            var id = extractWeId(clean)
+            if (id.length > 0)
+                return skwdCacheDir + "/we-thumbs/" + id + ".webp"
+            return wePreviewPathFor(clean)
+        }
+        var rel = libRelFor(clean)
+        if (!rel) {
+            var wePrev = wePreviewPathFor(clean)
+            return wePrev && wePrev !== clean ? wePrev : clean
+        }
+        var name = thumbNameFor(rel)
+        if (!name)
+            return clean
+        // GIFs scan as images upstream (not video-thumbs), even when animated.
+        var ext = clean.substring(clean.lastIndexOf(".") + 1).toLowerCase()
+        var videoExts = ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
+        if (videoExts.indexOf(ext) !== -1)
+            return skwdCacheDir + "/video-thumbs/" + name + ".webp"
+        return skwdCacheDir + "/thumbs/" + name + ".webp"
     }
 
     function thumbUrl(path) {
         var clean = cleanPath(path)
         if (isWallpaperEngine(clean))
-            return previewUrlFor(clean)
-        return "file://" + thumbPath(path)
+            return posterUrlFor(clean)
+        return "file://" + skwdThumbPathFor(clean)
     }
 
     // Fire-and-forget thumbnail generation via daemon
@@ -587,6 +629,17 @@ Item {
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("ensure_thumb", {
                 "path": clean
+            })
+    }
+
+    function ensurePoster(sourcePath, cap) {
+        var clean = cleanPath(sourcePath)
+        if (!clean || isWallpaperEngine(clean))
+            return
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("ensure_poster", {
+                "path": clean,
+                "cap": cap > 0 ? Math.round(cap) : 1920
             })
     }
 
@@ -623,10 +676,6 @@ Item {
         while (s.endsWith("/"))
             s = s.slice(0, -1)
         return s
-    }
-
-    function key(p) {
-        return cleanPath(p).toLowerCase()
     }
 
     function asString(p) {
@@ -860,12 +909,13 @@ Item {
                 var outList = Array.isArray(data.outputs) ? data.outputs : (data.outputs && Array.isArray(data.outputs.outputs) ? data.outputs.outputs : null)
                 if (outList && outList.length > 0) {
                     var outPath = outList[0].current || outList[0].path || ""
-                    if (outPath.length > 0) {
+                    if (outPath.length > 0 && cleanPath(outPath) === cleanPath(root.currentPath)) {
                         root.walldAppliedPath = cleanPath(outPath)
                         // Outputs report walld's active render assignment.
                         root.walldRenderReady = true
                         root.walldDegraded = false
-                        root.walldApplied(cleanPath(outPath), outList[0].name || "*")
+                    } else if (outPath.length > 0) {
+                        root.walldRenderReady = false
                     }
                 }
                 if (root.walldConnected && root.delegated(root.currentPath))
@@ -873,13 +923,17 @@ Item {
                 root.syncWalldUnload()
             } else if (type === "skwd_apply_reply" && data) {
                 root.walldApplyPending = false
+                if (cleanPath(root.currentPath) !== root.walldApplyPath) {
+                    root.walldApplyPath = ""
+                    return
+                }
+                root.walldApplyPath = ""
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath)
                     // Preview handoff: walld now presents the new wall beneath
                     // the held preview
                     if (root.previewPath.length > 0)
                         root.previewPath = ""
-                    root.walldApplied(cleanPath(root.currentPath), "*")
                     // Walld may auto-play a freshly applied wall
                     if (root.walldPlaybackPaused)
                         root.syncWalldPause()
@@ -887,27 +941,23 @@ Item {
                     MatusLogger.warn("Wp", "Walld apply failed: " + (data.error || "unknown error"))
                     if (root.previewPath.length > 0)
                         root.previewPath = ""
-                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || "unknown error")
                 }
             } else if (type === "skwd_wall_applied" && data) {
                 var appliedP = data.path || root.currentPath
-                if (appliedP) {
+                if (appliedP && cleanPath(appliedP) === cleanPath(root.currentPath)) {
                     root.walldAppliedPath = cleanPath(appliedP)
                     root.walldRenderReady = true
                     root.walldDegraded = false
-                    root.walldApplied(cleanPath(appliedP), data.output || "*")
                     if (root.walldPlaybackPaused)
                         root.syncWalldPause()
                 }
             } else if (type === "skwd_wall_apply_result" && data) {
                 if (data.ok) {
                     root.walldAppliedPath = cleanPath(root.currentPath)
-                    root.walldApplied(cleanPath(root.currentPath), data.output || "*")
                 } else {
                     // Async renderer failure AFTER walld accepted the apply
                     root.walldDegraded = true
                     root.walldRenderReady = false
-                    root.walldApplyFailed(cleanPath(root.currentPath), data.error || data.detail || "apply failed")
                 }
             }
         }

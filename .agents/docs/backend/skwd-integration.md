@@ -129,6 +129,7 @@ Wallpaper Engine workshop items (both native scenes and videos) are integrated a
 - `matugen.go` resolves target paths via `skwd.ResolveWEPreview`: checks `project.json` preview entry (`preview.gif` / `preview.jpg` / `preview.png`), or cached thumbnails from `~/.cache/skwd-wall-v2/we-thumbs/<we_id>.webp`.
 - Resolution is deduplicated in `skwd.ResolveWEPreview` so `matugen` shares the same symlink evaluation, directory fallback, and custom workshop path resolution as the rest of the shell.
 - Frame extraction is bypassed for WE items since static/GIF preview assets already exist.
+- Card thumbs are skwd 640 `thumbs/`/`video-thumbs/` (recomputed from library-relative names); matugen uses `thumbs-sm/` 240 (`vid--`/`we--` prefixes) via `skwd.ResolveThumbSM`. `EnsureSkwdConfig` syncs `library.folders` from `MatusConfig` so every wallpaper dir is scanned. Fullscreen posters stay local (`wallposters/<hash>_poster.jpg`, frame 0, capped to primary long side).
 
 ### 7.4 Gating & Parallax
 - In accordance with the core architecture, Wallpaper Engine wallpapers **only render when parallax is disabled** (`!MatusConfig.wallpaper.parallaxEnabled`).

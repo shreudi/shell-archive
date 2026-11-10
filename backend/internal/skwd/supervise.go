@@ -3,6 +3,7 @@ package skwd
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -171,6 +172,45 @@ func EnsureSkwdConfig() {
 		}
 	}
 
+	// 7. library.folders = LibraryFolders(). Without this, files in extra
+	// matushell dirs are scan-invisible (watcher gates on the library
+	// policy) and never get skwd thumbs.
+	folders := LibraryFolders()
+	if len(folders) > 0 {
+		lib, ok := root["library"].(map[string]any)
+		if !ok || lib == nil {
+			lib = make(map[string]any)
+			root["library"] = lib
+		}
+		same := false
+		switch cur := lib["folders"].(type) {
+		case []any:
+			if len(cur) == len(folders) {
+				same = true
+				for i, f := range folders {
+					if s, _ := cur[i].(string); s != f {
+						same = false
+						break
+					}
+				}
+			}
+		case []string:
+			if len(cur) == len(folders) {
+				same = true
+				for i, f := range folders {
+					if cur[i] != f {
+						same = false
+						break
+					}
+				}
+			}
+		}
+		if !same {
+			lib["folders"] = folders
+			modified = true
+		}
+	}
+
 	if modified {
 		out, err := json.MarshalIndent(root, "", "  ")
 		if err != nil {
@@ -178,14 +218,14 @@ func EnsureSkwdConfig() {
 			return
 		}
 		// Atomic temp+rename so walld (or a crash) never observes a half-written file.
-		tmp := cfgPath + ".tmp"
+		tmp := fmt.Sprintf("%s.tmp.%d.%d", cfgPath, os.Getpid(), time.Now().UnixNano())
+		defer os.Remove(tmp)
 		if err := os.WriteFile(tmp, out, 0600); err != nil {
 			logger.Warnf("SKWD", "Failed to write skwd-wall-v2 config: %v", err)
 			return
 		}
 		if err := os.Rename(tmp, cfgPath); err != nil {
 			logger.Warnf("SKWD", "Failed to finalize skwd-wall-v2 config: %v", err)
-			_ = os.Remove(tmp)
 			return
 		}
 		logger.Infof("SKWD", "Configured skwd-wall-v2 settings in %s", cfgPath)

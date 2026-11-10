@@ -426,9 +426,6 @@ Item {
             required property string fileName
             required property bool isWE
             required property int index
-            property bool thumbFailed: false
-            property bool thumbRequested: false
-            property bool thumbTimedOut: false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
             readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
@@ -436,12 +433,7 @@ Item {
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
             readonly property var weItem: wpCard.isWE ? MatusWallpaperService.weItemFor(fileUrl) : null
 
-            onFileUrlChanged: {
-                thumbFailed = false
-                thumbRequested = false
-                thumbTimedOut = false
-                thumbImage.applySource()
-            }
+            onFileUrlChanged: thumbImage.applySource()
 
             width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
             height: root.cardHeight
@@ -475,14 +467,12 @@ Item {
                         readonly property real parallaxNorm: Math.max(-1, Math.min(1, wpCard.centerNorm))
 
                         // Source applied imperatively so daemon thumb_ready
-                        // completions can force a reload after a failed attempt.
-                        // Animated failure fallback is the extracted frame —
-                        // the raw video is not decodable by Image.
+                        // completions can force a reload once the skwd thumb lands.
                         function applySource() {
-                            if (wpCard.thumbFailed)
-                                source = wpCard.isAnimated ? MatusWallpaperService.previewUrlFor(wpCard.fileUrl) : wpCard.fileUrl
-                            else
-                                source = MatusWallpaperService.thumbUrl(wpCard.fileUrl)
+                            var u = MatusWallpaperService.thumbUrl(wpCard.fileUrl)
+                            if (source === u)
+                                source = ""
+                            source = u
                         }
 
                         x: -root.parallaxPad - parallaxNorm * root.parallaxPad
@@ -497,26 +487,16 @@ Item {
                         sourceSize.width: MatusWallpaperService.thumbDecodeSize
                         sourceSize.height: MatusWallpaperService.thumbDecodeSize
                         Component.onCompleted: applySource()
-                        onStatusChanged: if (status === Image.Error && !wpCard.thumbFailed) {
-                            wpCard.thumbFailed = true
-                            applySource()
-                            if (!wpCard.thumbRequested) {
-                                wpCard.thumbRequested = true
-                                MatusWallpaperService.ensureThumb(wpCard.fileUrl)
-                            }
-                        }
+                        onStatusChanged: if (status === Image.Error)
+                            MatusWallpaperService.ensureThumb(wpCard.fileUrl)
                     }
                 }
 
-                // Extracted-frame generation lands after the first failed load;
-                // retry matching cards exactly once the daemon signals readiness.
+                // Reload once the skwd thumb lands.
                 Connections {
                     function onThumbReady(path) {
-                        if (wpCard.thumbFailed && MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpCard.fileUrl)) {
-                            wpCard.thumbFailed = false
-                            wpCard.thumbTimedOut = false
+                        if (MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpCard.fileUrl))
                             thumbImage.applySource()
-                        }
                     }
 
                     target: MatusWallpaperService
@@ -578,25 +558,11 @@ Item {
                     }
                 }
 
-                Timer {
-                    interval: 8000
-                    running: wpCard.thumbRequested && thumbImage.status !== Image.Ready && !wpCard.thumbTimedOut
-                    onTriggered: wpCard.thumbTimedOut = true
-                }
-
                 MaterialLoadingIndicator {
                     anchors.centerIn: parent
                     implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                    loading: thumbImage.status === Image.Loading || (wpCard.thumbRequested && thumbImage.status !== Image.Ready && !wpCard.thumbTimedOut)
+                    loading: thumbImage.status !== Image.Ready
                     visible: loading
-                }
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "broken_image"
-                    color: Theming.surfaceVariantOn
-                    font.pixelSize: Theming.iconSizeLg
-                    visible: !thumbImage.visible && wpCard.thumbTimedOut
                 }
 
                 Rectangle {
