@@ -120,6 +120,10 @@ Item {
             "description": "Dissolves and blends, no geometry.",
             "shaders": [
                 {
+                    "id": "fade",
+                    "label": "Fade"
+                },
+                {
                     "id": "crossfade",
                     "label": "Crossfade"
                 },

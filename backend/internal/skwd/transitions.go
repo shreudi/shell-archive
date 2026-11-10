@@ -53,6 +53,7 @@ func CanonicalFamilies() []TransitionFamily {
 			Label:       "Fade",
 			Description: "Dissolves and blends, no geometry.",
 			Shaders: []TransitionItem{
+				{ID: "fade", Label: "Fade"},
 				{ID: "crossfade", Label: "Crossfade"},
 				{ID: "colour-distance", Label: "Colour Distance"},
 				{ID: "fadecolor", Label: "Fadecolor"},

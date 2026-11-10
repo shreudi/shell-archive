@@ -155,77 +155,47 @@ HubPageBase {
     MatusConnectedRow {
         id: transitionRow
 
-        // transitions for wallpaper handled in qml
-        readonly property var qmlModes: root.qmlApplyTransitionModes
-        // transitions from skwd
-        readonly property var skwdModes: [
-            {
-                text: "Random",
-                value: "random",
-                desc: "Random skwd effect per apply"
-            },
-            {
-                text: "Fade",
-                value: "fade",
-                desc: "Plain dissolve"
-            },
-            {
-                text: "Iris",
-                value: "iris",
-                desc: "Circular reveal"
-            },
-            {
-                text: "Crossfade",
-                value: "crossfade",
-                desc: "Shader cross-fade"
-            },
-            {
-                text: "Zoom blur",
-                value: "zoom-blur-pull",
-                desc: "Zoom blur pull"
-            },
-            {
-                text: "Pixelate",
-                value: "pixelate",
-                desc: "Pixel dissolve"
-            },
-            {
-                text: "Glitch",
-                value: "glitch",
-                desc: "Digital glitch"
-            },
-            {
-                text: "Morph",
-                value: "morph",
-                desc: "Warp morph"
-            },
-            {
-                text: "Wipe",
-                value: "directional-wipe",
-                desc: "Directional wipe"
-            },
-            {
-                text: "Ink",
-                value: "ink-splash",
-                desc: "Ink splash"
-            },
-            {
-                text: "Smoke",
-                value: "smoke",
-                desc: "Smoke drift"
-            },
-            {
-                text: "Sand galaxy",
-                value: "sand-galaxy",
-                desc: "Sand particle galaxy"
-            }
-        ]
         readonly property bool skwdActive: MatusWallpaperService.delegated(MatusConfig.wallpaper.path)
-        readonly property var activeModes: skwdActive ? skwdModes : qmlModes
-        readonly property int activeIndex: {
-            const value = skwdActive ? MatusConfig.wallpaper.skwdTransition : MatusConfig.wallpaper.transition
-            const idx = activeModes.findIndex(mode => mode.value === value)
+        readonly property var qmlModes: root.qmlApplyTransitionModes
+        readonly property int activeQmlIndex: {
+            const value = MatusConfig.wallpaper.transition
+            const idx = qmlModes.findIndex(mode => mode.value === value)
             return idx >= 0 ? idx : 0
+        }
+
+        readonly property var skwdFamiliesModel: {
+            var cat = MatusWallpaperService.effectiveSkwdTransitions
+            if (!cat || cat.length === 0)
+                return []
+            return cat.map(function (fam) {
+                return {
+                    "text": fam.label || fam.key,
+                    "value": fam.key,
+                    "desc": fam.description || ""
+                }
+            })
+        }
+        readonly property string currentSkwdShader: MatusConfig.wallpaper.skwdTransition || "random"
+        readonly property string currentSkwdFamily: MatusWallpaperService.skwdFamilyFor(currentSkwdShader)
+        readonly property var currentFamilyItem: MatusWallpaperService.skwdFamilyItem(currentSkwdFamily)
+        readonly property var currentFamilyShaders: MatusWallpaperService.skwdShadersInFamily(currentSkwdFamily)
+        readonly property int activeFamilyIndex: {
+            var fam = currentSkwdFamily
+            var model = skwdFamiliesModel
+            for (var i = 0; i < model.length; i++) {
+                if (model[i].value === fam)
+                    return i
+            }
+            return 0
+        }
+        readonly property int activeShaderIndex: {
+            var cur = currentSkwdShader
+            var shaders = currentFamilyShaders
+            for (var j = 0; j < shaders.length; j++) {
+                if (shaders[j].value === cur)
+                    return j
+            }
+            return 0
         }
 
         enabled: MatusConfig.wallpaper.enabled
@@ -235,21 +205,45 @@ HubPageBase {
         interactive: false
         iconName: "animation"
         title: "Apply transition"
-        subtitle: activeModes[activeIndex].desc + " (Hub picker apply)"
+        subtitle: {
+            if (!skwdActive)
+                return qmlModes[activeQmlIndex].desc + " (Hub picker apply)"
+            if (currentSkwdFamily === "random")
+                return (currentFamilyItem ? currentFamilyItem.description : "A different transition every time.") + " (Hub picker apply)"
+            return (currentFamilyItem ? currentFamilyItem.description : "") + " · " + currentFamilyShaders.length + " in family"
+        }
 
         rightChildren: [
             MatusSplitButton {
+                visible: !transitionRow.skwdActive
                 mode: MatusSplitButton.Mode.TextOnly
-                model: transitionRow.activeModes
-                currentIndex: transitionRow.activeIndex
+                model: transitionRow.qmlModes
+                currentIndex: transitionRow.activeQmlIndex
                 onSelected: function (index) {
-                    if (transitionRow.skwdActive) {
-                        MatusConfig.wallpaper.skwdTransition = model[index].value
-                        MatusLogger.log("Set", "skwd wallpaper transition: " + model[index].value)
-                    } else {
-                        MatusConfig.wallpaper.transition = model[index].value
-                        MatusLogger.log("Set", "Wallpaper transition: " + model[index].value)
-                    }
+                    MatusConfig.wallpaper.transition = model[index].value
+                    MatusLogger.log("Set", "Wallpaper transition: " + model[index].value)
+                }
+            },
+            MatusSplitButton {
+                visible: transitionRow.skwdActive
+                type: transitionRow.currentSkwdFamily === "random" ? MatusSplitButton.Type.Filled : MatusSplitButton.Type.Tonal
+                mode: MatusSplitButton.Mode.TextOnly
+                model: transitionRow.skwdFamiliesModel
+                currentIndex: transitionRow.activeFamilyIndex
+                onSelected: function (index) {
+                    MatusWallpaperService.setSkwdFamily(model[index].value)
+                    MatusLogger.log("Set", "skwd transition family: " + model[index].value)
+                }
+            },
+            MatusSplitButton {
+                visible: transitionRow.skwdActive && transitionRow.currentSkwdFamily !== "random"
+                type: MatusSplitButton.Type.Filled
+                mode: MatusSplitButton.Mode.TextOnly
+                model: transitionRow.currentFamilyShaders
+                currentIndex: transitionRow.activeShaderIndex
+                onSelected: function (index) {
+                    MatusConfig.wallpaper.skwdTransition = model[index].value
+                    MatusLogger.log("Set", "skwd wallpaper transition: " + model[index].value)
                 }
             }
         ]
