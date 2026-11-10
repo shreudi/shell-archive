@@ -19,7 +19,8 @@ Item {
 
     // --- Local State ---
     property point lastCursorPos: Qt.point(-1, -1)
-    property var foundEntries: DesktopEntries.applications.values
+    property var defaultAppModel: []
+    property var foundEntries: []
     property var filteredCommands: []
     property var unifiedModel: []
 
@@ -81,27 +82,38 @@ Item {
     }
 
     // --- Search ---
+    function buildDefaultAppModel() {
+        const source = DesktopEntries.applications.values
+        const m = []
+        for (let i = 0; i < source.length; i++) {
+            const e = source[i]
+            m.push({
+                "header": false,
+                "kind": "app",
+                "name": e.name,
+                "subtitle": e.genericName || "",
+                "entry": e
+            })
+        }
+        defaultAppModel = m
+    }
+
     function filterApps() {
         const query = filterText.toLowerCase().trim()
-        if (query.length === 0) {
-            foundEntries = DesktopEntries.applications.values
-        } else {
-            // Early-bailout loop — cap results to keep filtering off the QML thread.
-            const results = []
-            const source = DesktopEntries.applications.values
-            for (let i = 0; i < source.length; i++) {
-                const e = source[i]
-                const name = e.name.toLowerCase()
-                const genericName = (e.genericName || "").toLowerCase()
-                const keywords = (e.keywords || []).join(" ").toLowerCase()
-                if (name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
-                    results.push(e)
-                    if (results.length >= 50)
-                        break
-                }
+        const results = []
+        const source = DesktopEntries.applications.values
+        for (let i = 0; i < source.length; i++) {
+            const e = source[i]
+            const name = e.name.toLowerCase()
+            const genericName = (e.genericName || "").toLowerCase()
+            const keywords = (e.keywords || []).join(" ").toLowerCase()
+            if (name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
+                results.push(e)
+                if (results.length >= 50)
+                    break
             }
-            foundEntries = results
         }
+        foundEntries = results
     }
 
     function filterCommands() {
@@ -119,35 +131,29 @@ Item {
     // with their rows (header = { header, title, icon }; row = app/cmd item).
     function rebuildModel() {
         const m = []
-        const searching = filterText.trim().length > 0
         if (!commandMode && foundEntries.length > 0) {
-            if (searching) {
-                m.push({
-                    "header": true,
-                    "title": "Applications",
-                    "icon": "apps"
-                })
-            }
+            m.push({
+                "header": true,
+                "title": "Applications",
+                "icon": "apps"
+            })
             for (let i = 0; i < foundEntries.length; i++) {
                 const e = foundEntries[i]
                 m.push({
                     "header": false,
                     "kind": "app",
                     "name": e.name,
-                    "iconSource": Quickshell.iconPath(e.icon, true),
                     "subtitle": e.genericName || "",
                     "entry": e
                 })
             }
         }
         if (filteredCommands.length > 0) {
-            if (searching) {
-                m.push({
-                    "header": true,
-                    "title": "Commands",
-                    "icon": "terminal"
-                })
-            }
+            m.push({
+                "header": true,
+                "title": "Commands",
+                "icon": "terminal"
+            })
             for (let i = 0; i < filteredCommands.length; i++) {
                 const c = filteredCommands[i]
                 m.push({
@@ -167,7 +173,21 @@ Item {
     }
 
     // View contract entry point — re-filter from the current filterText.
+    // When no search query is active, bypass filtering/command logic and restore
+    // the cached default application list immediately.
     function refresh() {
+        if (filterText.trim().length === 0) {
+            filteredCommands = []
+            foundEntries = []
+            if (defaultAppModel.length === 0)
+                buildDefaultAppModel()
+            unifiedModel = defaultAppModel
+            list.currentIndex = firstSelectable()
+            if (list.currentIndex >= 0)
+                list.positionViewAtIndex(0, ListView.Beginning)
+            return
+        }
+
         filterApps()
         filterCommands()
         rebuildModel()
@@ -186,6 +206,16 @@ Item {
 
         interval: 60
         onTriggered: root.refresh()
+    }
+
+    Connections {
+        function onApplicationsChanged() {
+            root.defaultAppModel = []
+            if (root.filterText.trim().length === 0)
+                root.refresh()
+        }
+
+        target: DesktopEntries
     }
 
     // Categorized results: Applications section, then Commands section.
@@ -237,8 +267,8 @@ Item {
                 index: rowItem.index
                 modelData: rowItem.modelData
                 list: list
-                iconSource: rowItem.modelData.kind === "app" ? rowItem.modelData.iconSource : ""
-                iconText: rowItem.modelData.kind === "cmd" ? rowItem.modelData.iconText : ""
+                iconSource: rowItem.modelData.kind === "app" ? (rowItem.modelData.entry && rowItem.modelData.entry.icon ? Quickshell.iconPath(rowItem.modelData.entry.icon) : "") : ""
+                iconText: rowItem.modelData.kind === "cmd" ? (rowItem.modelData.iconText || "") : ""
                 subtitleText: rowItem.modelData.subtitle || ""
             }
         }
