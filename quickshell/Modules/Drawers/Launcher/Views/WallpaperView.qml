@@ -127,7 +127,8 @@ Item {
         root.selectedWallpaperUrl = root.unifiedModel[targetIdx].fileUrl
         carousel.positionViewAtIndex(targetIdx, ListView.Center)
         root.lastPreviewIndex = targetIdx
-        root.updatePreview()
+        if (MatusConfig.wallpaper.livePreview)
+            root.updatePreview()
     }
 
     // Signal handlers read a not-yet-flushed unifiedModel so always seed one tick
@@ -168,7 +169,8 @@ Item {
         lastCarouselMove = 0
         lastPreviewIndex = -1
         MatusMatugenService.previewSourceIndex = -1
-        MatusWallpaperService.stopPreview()
+        if (MatusWallpaperService.previewPath.length > 0)
+            MatusWallpaperService.stopPreview()
         root.selectedWallpaperUrl = ""
         root.indexSeeded = false
     }
@@ -197,6 +199,8 @@ Item {
 
     // Live-previews the centered wallpaper on the background (no matugen run so its fast)
     function updatePreview() {
+        if (!MatusConfig.wallpaper.livePreview)
+            return
         if (root.suspended || !root.indexSeeded || root.unifiedModel.length === 0)
             return
         const targetUrl = root.currentItemUrl()
@@ -232,7 +236,7 @@ Item {
             closeRequested()
             return
         }
-        MatusWallpaperService.applyWallpaper(targetUrl)
+        MatusWallpaperService.applyWallpaper(targetUrl, true)
         MatusLogger.log("Launcher", "Applied wallpaper from carousel")
         closeRequested()
     }
@@ -259,7 +263,8 @@ Item {
         previewDebounce.stop()
         glideResetTimer.stop()
         MatusMatugenService.previewSourceIndex = -1
-        MatusWallpaperService.stopPreview()
+        if (MatusWallpaperService.previewPath.length > 0)
+            MatusWallpaperService.stopPreview()
     }
 
     // Debounces keystrokes before re-filtering
@@ -287,6 +292,16 @@ Item {
     }
 
     Connections {
+        function onLivePreviewChanged() {
+            if (!MatusConfig.wallpaper.livePreview) {
+                previewDebounce.stop()
+                if (MatusWallpaperService.previewPath.length > 0)
+                    MatusWallpaperService.stopPreview()
+            } else {
+                root.updatePreview()
+            }
+        }
+
         function onParallaxEnabledChanged() {
             root.indexSeeded = false
             root.seedCurrentIndex()
@@ -387,7 +402,9 @@ Item {
                 var newUrl = root.currentItemUrl()
                 if (newUrl.length > 0)
                     root.selectedWallpaperUrl = newUrl
-                previewDebounce.schedule()
+                MatusMatugenService.previewSourceIndex = -1
+                if (MatusConfig.wallpaper.livePreview)
+                    previewDebounce.schedule()
             }
         }
         onModelChanged: {

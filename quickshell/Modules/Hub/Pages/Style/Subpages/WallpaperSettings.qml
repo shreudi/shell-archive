@@ -249,6 +249,21 @@ HubPageBase {
         ]
     }
 
+    MatusToggleRow {
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
+        checked: MatusConfig.wallpaper.livePreview
+        first: false
+        last: false
+        iconName: "visibility"
+        title: "Live preview"
+        subtitle: "Preview wallpapers on the desktop while browsing in launcher"
+        onToggled: {
+            MatusConfig.wallpaper.livePreview = !MatusConfig.wallpaper.livePreview
+            MatusLogger.log("Set", "Wallpaper live preview: " + MatusConfig.wallpaper.livePreview)
+        }
+    }
+
     MatusConnectedRow {
         id: previewTransitionRow
 
@@ -260,6 +275,7 @@ HubPageBase {
         }
 
         enabled: MatusConfig.wallpaper.enabled
+        visible: MatusConfig.wallpaper.livePreview
         active: MatusConfig.wallpaper.enabled
         first: false
         last: false
