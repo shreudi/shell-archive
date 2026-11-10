@@ -201,7 +201,7 @@ Item {
 
     // Live-previews the centered wallpaper on the background (no matugen run so its fast)
     function updatePreview() {
-        if (!MatusConfig.wallpaper.livePreview)
+        if (!MatusConfig.wallpaper.livePreview || root.applyingWallpaper)
             return
         if (root.suspended || !root.indexSeeded || root.unifiedModel.length === 0)
             return
@@ -218,6 +218,8 @@ Item {
     }
 
     function activateCurrent() {
+        if (root.applyingWallpaper)
+            return
         if (root.unifiedModel.length === 0)
             return
         const targetUrl = root.currentItemUrl()

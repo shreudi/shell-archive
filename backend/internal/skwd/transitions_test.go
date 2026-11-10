@@ -158,6 +158,28 @@ func TestProbePaperPresets(t *testing.T) {
 	applyPaperPresets(nil, []byte(`[]`))
 	applyPaperPresets([]TransitionFamily{}, []byte(`[]`))
 
+	// Test malformed JSON does not corrupt catalog
+	corrupted := CanonicalFamilies()
+	origShaderCount := len(corrupted[0].Shaders)
+	applyPaperPresets(corrupted, []byte("{bad-json"))
+	if len(corrupted[0].Shaders) != origShaderCount {
+		t.Errorf("malformed JSON altered catalog")
+	}
+
+	// Test that preset without duration_ms does not erase canonical duration
+	freshFamilies := CanonicalFamilies()
+	applyPaperPresets(freshFamilies, []byte(`[{"id": "photo-cutout", "label": "Preserved Duration"}]`))
+	for _, s := range freshFamilies[6].Shaders {
+		if s.ID == "photo-cutout" {
+			if s.DurationMS != 3400 {
+				t.Errorf("expected canonical duration 3400 to be preserved when preset omits duration_ms, got %d", s.DurationMS)
+			}
+			if s.Label != "Preserved Duration" {
+				t.Errorf("expected label 'Preserved Duration', got %q", s.Label)
+			}
+		}
+	}
+
 	// Test updating existing preset in studio family and adding new preset
 	families := CanonicalFamilies()
 	testJSON := []byte(`[

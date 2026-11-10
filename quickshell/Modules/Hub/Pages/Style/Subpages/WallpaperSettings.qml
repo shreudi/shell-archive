@@ -291,7 +291,7 @@ HubPageBase {
         interactive: false
         iconName: "motion_blur"
         title: "Preview transition"
-        subtitle: modes[activeIndex].desc
+        subtitle: (modes[activeIndex] && modes[activeIndex].desc) || ""
 
         rightChildren: [
             MatusSplitButton {

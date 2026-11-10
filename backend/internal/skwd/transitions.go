@@ -224,7 +224,7 @@ func probePaperPresets(families []TransitionFamily) {
 
 	out, err := exec.CommandContext(ctx, binPath, "transitions").Output()
 	if err != nil {
-		logger.Debugf("SKWD", "skwd-paper-v2 transitions probe failed: %v", err)
+		logger.Debugf("SKWD", "%s transitions probe failed: %v", binName, err)
 		return
 	}
 
@@ -263,7 +263,9 @@ func applyPaperPresets(families []TransitionFamily, data []byte) {
 				for j := range families[i].Shaders {
 					if families[i].Shaders[j].ID == preset.ID {
 						families[i].Shaders[j].Label = label
-						families[i].Shaders[j].DurationMS = preset.DurationMS
+						if preset.DurationMS > 0 {
+							families[i].Shaders[j].DurationMS = preset.DurationMS
+						}
 						found = true
 						break
 					}

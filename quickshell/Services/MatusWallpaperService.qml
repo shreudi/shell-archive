@@ -459,13 +459,10 @@ Item {
         MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"")
         MatusMatugenService.recolor()
 
-        // Delegated, hold the preview until walld confirms the apply
         previewDirection = 0
-        if (delegated(clean)) {
+        previewPath = ""
+        if (delegated(clean))
             applyToWalld(clean, useTransition === true)
-        } else {
-            previewPath = ""
-        }
     }
 
     // Shows a wallpaper on the background for preview
@@ -484,11 +481,10 @@ Item {
     function stopPreview() {
         if (previewPath.length === 0)
             return
-        var oldPreview = previewPath
         previewPath = ""
         previewDirection = 0
         MatusLogger.log("Wp", "Stopped wallpaper preview")
-        if (delegated(currentPath) && !walldApplyPending && oldPreview !== currentPath && cleanPath(oldPreview) !== cleanPath(currentPath))
+        if (delegated(currentPath) && !walldApplyPending && (!walldRenderReady || cleanPath(walldAppliedPath) !== cleanPath(currentPath)))
             applyToWalld(currentPath, false)
     }
 
@@ -591,7 +587,7 @@ Item {
         }
         if (s.indexOf("sand-") === 0)
             return "sand"
-        return "break"
+        return cat.length > 0 ? (cat[0].key || "random") : "random"
     }
 
     function skwdFamilyItem(familyKey) {
