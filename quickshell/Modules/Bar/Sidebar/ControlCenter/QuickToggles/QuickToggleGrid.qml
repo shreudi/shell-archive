@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import "QuickToggleCatalog.js" as QuickToggleCatalog
+import "QuickToggleLayout.js" as QuickToggleLayout
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
-import "QuickToggleCatalog.js" as QuickToggleCatalog
-import "QuickToggleLayout.js" as QuickToggleLayout
 
 // Single-panel quick toggle grid: 4-column bin-packed tile grid with
 // live drag-to-reorder, corner-arc resize, and categorized unused-toggle tray.
@@ -301,7 +301,7 @@ Item {
 
                 model: pageToggleModel
 
-                delegate: AndroidToggleDelegateChooser {
+                delegate: QuickToggleDelegateChooser {
                     editMode: root.editMode
                     isUnused: false
                     baseCellWidth: root.baseCellWidth
@@ -322,7 +322,7 @@ Item {
                 }
             }
 
-            // Calming and collected Android-style quote shown when grid is empty
+            // Calming quote shown when grid is empty
             Column {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm

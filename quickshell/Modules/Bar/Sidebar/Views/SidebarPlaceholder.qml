@@ -70,14 +70,14 @@ Item {
 
                 MatusIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "dashboard_customize"
+                    text: root.icon
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.pixelSize: Theming.iconSizeXXl
                 }
 
                 MatusText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Placeholder"
+                    text: root.title
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     size: Theming.fontSizeLarge
                     weight: MatusText.Weight.Bold

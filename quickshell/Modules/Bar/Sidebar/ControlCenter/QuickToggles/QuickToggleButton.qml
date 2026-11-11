@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import "ColorUtils.js" as ColorUtils
+import "QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import "ColorUtils.js" as ColorUtils
-import "QuickToggleResize.js" as Resize
 
 // The regular (non-expressive) quick-toggle face, ported from ii-p3drovfx.
 // One shared icon circle and one label pair survive every grid size: the tile

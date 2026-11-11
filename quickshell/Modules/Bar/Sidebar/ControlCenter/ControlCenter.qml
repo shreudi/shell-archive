@@ -5,23 +5,22 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Bar.Sidebar.AndroidGrid
+import qs.Modules.Bar.Sidebar.ControlCenter.Dialogs as Dialogs
+import qs.Modules.Bar.Sidebar.ControlCenter.QuickToggles
 
 // Control Center view in the sidebar: header, scrolling single-panel quick toggle grid,
-// bottom tray for editing toggles, and edit mode control hint pill.
+// bottom tray for editing toggles, edit mode control hint pill, and encapsulated detail sheets.
 Item {
     id: root
 
     // --- Public API ---
     property bool isOpen: false
     property bool settingsOpen: false
+    property var bar: null
     property alias editMode: quickGrid.editMode
+    property string activeDialog: ""
 
     // --- Signals ---
-    signal openWifiDialog
-    signal openBluetoothDialog
-    signal openAudioOutputDialog
-    signal openAudioInputDialog
     signal settingsRequested
     signal lockRequested
     signal powerRequested
@@ -31,7 +30,7 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        SidebarHeader {
+        ControlCenterHeader {
             Layout.fillWidth: true
             isOpen: root.isOpen
             editMode: quickGrid.editMode
@@ -65,10 +64,10 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: quickGrid.implicitHeight
                     isOpen: root.isOpen
-                    onOpenWifiDialog: root.openWifiDialog()
-                    onOpenBluetoothDialog: root.openBluetoothDialog()
-                    onOpenAudioOutputDialog: root.openAudioOutputDialog()
-                    onOpenAudioInputDialog: root.openAudioInputDialog()
+                    onOpenWifiDialog: root.activeDialog = "wifi"
+                    onOpenBluetoothDialog: root.activeDialog = "bluetooth"
+                    onOpenAudioOutputDialog: root.activeDialog = "audioOutput"
+                    onOpenAudioInputDialog: root.activeDialog = "audioInput"
                 }
             }
         }
@@ -83,10 +82,10 @@ Item {
             visible: opacity > 0.01
             scale: quickGrid.editMode ? 1.0 : 0.96
 
-            onOpenWifiDialog: root.openWifiDialog()
-            onOpenBluetoothDialog: root.openBluetoothDialog()
-            onOpenAudioOutputDialog: root.openAudioOutputDialog()
-            onOpenAudioInputDialog: root.openAudioInputDialog()
+            onOpenWifiDialog: root.activeDialog = "wifi"
+            onOpenBluetoothDialog: root.activeDialog = "bluetooth"
+            onOpenAudioOutputDialog: root.activeDialog = "audioOutput"
+            onOpenAudioInputDialog: root.activeDialog = "audioInput"
 
             transform: Translate {
                 y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)
@@ -163,5 +162,14 @@ Item {
                 }
             }
         }
+    }
+
+    // Modal In-View Detail Dialog Overlay
+    Dialogs.DialogHost {
+        id: dialogHost
+
+        activeDialog: root.activeDialog
+        bar: root.bar
+        onCloseRequested: root.activeDialog = ""
     }
 }

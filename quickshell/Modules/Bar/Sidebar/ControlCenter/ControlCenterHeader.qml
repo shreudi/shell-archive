@@ -10,9 +10,9 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Top Header for the right-edge Sidebar in the Android dashboard style.
+// Header for the Control Center view in the right-edge Sidebar.
 // Renders an expressive banner with wallpaper preview, user avatar,
-// greeting, uptime, and MatusIconButton action buttons with Cookie9Sided leap morphs.
+// greeting, uptime, and action buttons (edit mode, settings, lock, power, close).
 Rectangle {
     id: root
 

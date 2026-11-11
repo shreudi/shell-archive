@@ -1,13 +1,13 @@
 pragma ComponentBehavior: Bound
 
+import "QuickToggleCatalog.js" as QuickToggleCatalog
+import "QuickToggleResize.js" as QuickToggleResize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import "QuickToggleCatalog.js" as QuickToggleCatalog
-import "QuickToggleResize.js" as QuickToggleResize
 
-// Shared editing surface attached to Android quick-toggle delegates.
+// Shared editing surface attached to quick-toggle delegates.
 // Handles mouse reorder dragging and resize handle gestures.
 Item {
     id: root

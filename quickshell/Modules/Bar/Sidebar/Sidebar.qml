@@ -174,6 +174,7 @@ Item {
             })
         }
 
+        mainContent.resetPage()
         root.closeFinished()
     }
 

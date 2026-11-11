@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
-import qs.Modules.Bar.Sidebar.Details as Details
+import qs.Modules.Bar.Sidebar.ControlCenter.Details as Details
 
 // In-Sidebar modal dialog host that displays Wi-Fi, Bluetooth, and Audio device selection.
 Rectangle {

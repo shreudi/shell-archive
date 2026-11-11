@@ -6,7 +6,7 @@ import qs.Components.Animations
 import qs.Components.Sliders
 import qs.Components.Visual
 
-// Android-style continuous fader slider base widget using MatusSlider.
+// Continuous fader slider base widget using MatusSlider.
 // Wraps MatusSlider with inset icon, dynamic handle-anchored value indicator
 // tooltip, guarded value binding, and right-click menu trigger.
 Item {

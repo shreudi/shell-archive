@@ -5,7 +5,7 @@ import QtQuick
 import qs.Core
 import qs.Services
 import qs.Components.Visual
-import qs.Modules.Bar.Sidebar.Toggles as Toggles
+import qs.Modules.Bar.Sidebar.ControlCenter.Toggles as Toggles
 
 // Delegate root for one quick-toggle grid slot (ii-p3drovfx delegate structure).
 // The stable model keeps this item alive across edits; packed geometry drives
@@ -195,7 +195,7 @@ Item {
             anchors.fill: parent
             active: root.isStandardToggle
 
-            sourceComponent: AndroidQuickToggleButton {
+            sourceComponent: QuickToggleButton {
                 effectiveSizeW: root.effectiveSizeW
                 effectiveSizeH: root.effectiveSizeH
                 baseCellWidth: root.baseCellWidth
@@ -386,7 +386,7 @@ Item {
             anchors.fill: parent
             active: root.isSliderType
 
-            sourceComponent: AndroidSliderWidgetBase {
+            sourceComponent: QuickToggleSlider {
                 editMode: root.editMode
 
                 trackIcon: {
@@ -508,7 +508,6 @@ Item {
         id: editOverlay
 
         target: root
-        visualItem: visual
     }
 
     Timer {

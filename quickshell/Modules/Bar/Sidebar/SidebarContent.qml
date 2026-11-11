@@ -3,10 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Modules.Bar.Sidebar.Dialogs as Dialogs
+import qs.Modules.Bar.Sidebar.ControlCenter as ControlCenterModule
+import qs.Modules.Bar.Sidebar.Views as Views
 
 // Main content container for the right-edge Sidebar.
-// Hosts a horizontal multi-view Flickable (Control Center + Placeholder view)
+// Hosts a horizontal multi-view Flickable (Control Center + Placeholder views)
 // with generous page gutter spacing and an interactive page dot indicator at the bottom.
 Item {
     id: root
@@ -17,10 +18,9 @@ Item {
     property bool settingsOpen: false
     property bool isOpen: false
 
-    property string activeDialog: ""
     property string pendingAction: ""
     property int currentPage: 0
-    readonly property int pageCount: 2
+    readonly property int pageCount: 3
     readonly property real pageSpacing: Math.round(32 * Theming.spacingMultiplier)
     readonly property real pageStep: viewsFlickable.width + root.pageSpacing
 
@@ -36,11 +36,17 @@ Item {
         snapAnim.start()
     }
 
+    function resetPage() {
+        root.currentPage = 0
+        if (viewsFlickable)
+            viewsFlickable.contentX = 0
+    }
+
     anchors.fill: parent
 
     Keys.onEscapePressed: event => {
-        if (root.activeDialog !== "") {
-            root.activeDialog = ""
+        if (controlCenterView.activeDialog !== "") {
+            controlCenterView.activeDialog = ""
             event.accepted = true
             return
         }
@@ -67,6 +73,9 @@ Item {
         Flickable {
             id: viewsFlickable
 
+            property int dragStartPage: 0
+            property bool flickHandled: false
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: (width * root.pageCount) + (root.pageSpacing * Math.max(0, root.pageCount - 1))
@@ -81,30 +90,62 @@ Item {
                     viewsFlickable.contentX = root.currentPage * root.pageStep
             }
 
-            onMovementEnded: {
-                let target = Math.round(contentX / root.pageStep)
-                target = Math.max(0, Math.min(target, root.pageCount - 1))
-                root.goToPage(target)
+            onDragStarted: {
+                viewsFlickable.dragStartPage = root.currentPage
+                viewsFlickable.flickHandled = false
             }
 
-            // Mouse wheel horizontal paging
+            onFlickStarted: {
+                viewsFlickable.flickHandled = true
+                const vel = horizontalVelocity
+                cancelFlick()
+                if (vel < -80 && root.currentPage < root.pageCount - 1)
+                    root.goToPage(Math.min(viewsFlickable.dragStartPage + 1, root.pageCount - 1))
+                else if (vel > 80 && root.currentPage > 0)
+                    root.goToPage(Math.max(viewsFlickable.dragStartPage - 1, 0))
+                else
+                    root.goToPage(viewsFlickable.dragStartPage)
+            }
+
+            onDragEnded: {
+                if (viewsFlickable.flickHandled)
+                    return
+                const delta = contentX - (viewsFlickable.dragStartPage * root.pageStep)
+                const threshold = width * 0.10
+                if (delta > threshold && root.currentPage < root.pageCount - 1)
+                    root.goToPage(viewsFlickable.dragStartPage + 1)
+                else if (delta < -threshold && root.currentPage > 0)
+                    root.goToPage(viewsFlickable.dragStartPage - 1)
+                else
+                    root.goToPage(viewsFlickable.dragStartPage)
+            }
+
+            onMovementEnded: {
+                if (!snapAnim.running && !viewsFlickable.flickHandled) {
+                    let target = Math.round(contentX / root.pageStep)
+                    target = Math.max(0, Math.min(target, root.pageCount - 1))
+                    root.goToPage(target)
+                }
+            }
+
+            // Mouse wheel horizontal paging (guarded against rapid overshoot)
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.NoButton
                 onWheel: wheelEvent => {
-                    if (controlCenterView.editMode || root.activeDialog !== "")
+                    if (controlCenterView.editMode || controlCenterView.activeDialog !== "")
                         return
-                    if (Math.abs(wheelEvent.angleDelta.x) > Math.abs(wheelEvent.angleDelta.y)) {
-                        if (wheelEvent.angleDelta.x < 0 && root.currentPage < root.pageCount - 1)
-                            root.goToPage(root.currentPage + 1)
-                        else if (wheelEvent.angleDelta.x > 0 && root.currentPage > 0)
-                            root.goToPage(root.currentPage - 1)
-                    } else {
-                        if (wheelEvent.angleDelta.y < 0 && root.currentPage < root.pageCount - 1)
-                            root.goToPage(root.currentPage + 1)
-                        else if (wheelEvent.angleDelta.y > 0 && root.currentPage > 0)
-                            root.goToPage(root.currentPage - 1)
+                    if (snapAnim.running) {
+                        wheelEvent.accepted = true
+                        return
                     }
+                    const dx = wheelEvent.angleDelta.x
+                    const dy = wheelEvent.angleDelta.y
+                    const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy
+                    if (delta < -10 && root.currentPage < root.pageCount - 1)
+                        root.goToPage(root.currentPage + 1)
+                    else if (delta > 10 && root.currentPage > 0)
+                        root.goToPage(root.currentPage - 1)
                     wheelEvent.accepted = true
                 }
             }
@@ -114,7 +155,7 @@ Item {
 
                 target: viewsFlickable
                 property: "contentX"
-                duration: MatusMotion.durationMedium3
+                duration: MatusMotion.durationMedium1
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: MatusMotion.curveEmphasizedDecel
             }
@@ -124,18 +165,15 @@ Item {
                 height: viewsFlickable.height
 
                 // Page 0: Control Center View
-                SidebarControlCenter {
+                ControlCenterModule.ControlCenter {
                     id: controlCenterView
 
                     width: viewsFlickable.width
                     height: viewsFlickable.height
+                    bar: root.bar
                     isOpen: root.isOpen
                     settingsOpen: root.settingsOpen
 
-                    onOpenWifiDialog: root.activeDialog = "wifi"
-                    onOpenBluetoothDialog: root.activeDialog = "bluetooth"
-                    onOpenAudioOutputDialog: root.activeDialog = "audioOutput"
-                    onOpenAudioInputDialog: root.activeDialog = "audioInput"
                     onSettingsRequested: {
                         root.closeRequested()
                         hubOpenTimer.restart()
@@ -151,12 +189,26 @@ Item {
                     onCloseRequested: root.closeRequested()
                 }
 
-                // Page 1: Empty Placeholder View (Dashboard style)
-                SidebarPlaceholder {
-                    id: placeholderView
+                // Page 1: Placeholder 1 View
+                Views.SidebarPlaceholder {
+                    id: placeholder1View
 
                     width: viewsFlickable.width
                     height: viewsFlickable.height
+                    icon: "widgets"
+                    title: "Placeholder 1"
+                    subtitle: "Work in progress"
+                }
+
+                // Page 2: Placeholder 2 View
+                Views.SidebarPlaceholder {
+                    id: placeholder2View
+
+                    width: viewsFlickable.width
+                    height: viewsFlickable.height
+                    icon: "dashboard_customize"
+                    title: "Placeholder 2"
+                    subtitle: "Work in progress"
                 }
             }
         }
@@ -207,15 +259,6 @@ Item {
                 }
             }
         }
-    }
-
-    // Modal In-Sidebar Detail Dialog Overlay
-    Dialogs.DialogHost {
-        id: dialogHost
-
-        activeDialog: root.activeDialog
-        bar: root.bar
-        onCloseRequested: root.activeDialog = ""
     }
 
     // Timers for seamless overlay transitions

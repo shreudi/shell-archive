@@ -161,7 +161,7 @@ Item {
                             Repeater {
                                 model: unusedToggleModel
 
-                                delegate: AndroidToggleDelegateChooser {
+                                delegate: QuickToggleDelegateChooser {
                                     editMode: root.editMode
                                     isUnused: true
                                     baseCellWidth: root.panel.trayCellWidth
