@@ -1,9 +1,9 @@
 ---
-name: code-review
+name: check-review
 description: Comprehensive review skill for Matushell code quality. Checks QML readability conventions, token multipliers, strict 8ms performance rules, Wayland gotchas, component catalog reuse, and Go backend best practices.
 ---
 
-# Code Review Skill
+# Check Code Review to SPECIFIC RULES Skill
 
 This skill guides reviewing code changes, pull requests, or newly written modules in Matushell against the project's strict architecture, readability conventions, performance budgets, and Wayland constraints.
 
