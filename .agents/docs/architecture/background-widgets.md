@@ -58,6 +58,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 | **Cookie Clock** | `CookieClock.qml` | M3 Expressive morphing cookie shape (`MaterialShape`) with animated rotation on state changes. |
 | **Pixel Clock** | `PixelClock.qml` | Google Pixel-style overlapping large digits rendered in heavyweight display typography. |
 | **Stacked Clock** | `StackedClock.qml` | Vertical two-row digital clock (Hours on top, Minutes on bottom) with accent pill highlights. |
+| **Smooth Clock** | `SmoothClock.qml` | Lockscreen-style oversized digital clock with date and live weather information. |
 
 ---
 

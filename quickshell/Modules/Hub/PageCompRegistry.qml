@@ -151,6 +151,11 @@ Singleton {
                 Component {
                     ImageConverterSettings {}
                 }
+
+                // id: 19
+                Component {
+                    SmoothClockSettings {}
+                }
             }
         },
         // 2 — Status Bar

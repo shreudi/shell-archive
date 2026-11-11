@@ -84,6 +84,7 @@ HubPageBase {
         MatusConfig.backgroundWidgets.clock.cookie.enabled = false
         MatusConfig.backgroundWidgets.clock.pixel.enabled = false
         MatusConfig.backgroundWidgets.clock.stacked.enabled = false
+        MatusConfig.backgroundWidgets.clock.smooth.enabled = false
         MatusConfig.backgroundWidgets.atAGlance.enabled = false
         MatusConfig.backgroundWidgets.weather.card.enabled = false
         MatusConfig.backgroundWidgets.weather.pill.enabled = false
@@ -196,6 +197,17 @@ HubPageBase {
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.clock.stacked.enabled = !MatusConfig.backgroundWidgets.clock.stacked.enabled
                         MatusLogger.log("Set", "Stacked clock enabled: " + MatusConfig.backgroundWidgets.clock.stacked.enabled)
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Smooth Clock"
+                    isAdded: MatusConfig.backgroundWidgets.clock.smooth.enabled
+                    subPageIdx: 19
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.clock.smooth.enabled = !MatusConfig.backgroundWidgets.clock.smooth.enabled
+                        MatusLogger.log("Set", "Smooth clock enabled: " + MatusConfig.backgroundWidgets.clock.smooth.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }

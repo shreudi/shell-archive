@@ -601,6 +601,13 @@ Item {
                         property int fontSize: 84
                         property int labelFontSize: 42
                     }
+
+                    property JsonObject smooth: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property bool showDateAndWeather: true
+                    }
                 }
 
                 property JsonObject atAGlance: JsonObject {

@@ -87,19 +87,21 @@ RowLayout {
             }
 
             Rectangle {
+                visible: MatusWeatherService.description !== ""
                 Layout.preferredWidth: 6
                 Layout.preferredHeight: 6
                 radius: 6 / 2
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: Theming.surfaceOn
+                Layout.alignment: Qt.AlignVCenter
             }
 
             MatusText {
                 visible: MatusWeatherService.description !== ""
                 text: MatusWeatherService.description
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-                size: Math.round(18 * Theming.fontMultiplier)
+                color: Theming.surfaceOn
+                size: Math.round(22 * Theming.fontMultiplier)
                 axes: ({
-                        "wght": 500,
+                        "wght": 600,
                         "wdth": 100,
                         "ROND": 100
                     })
