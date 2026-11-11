@@ -110,6 +110,20 @@ Item {
         border.width: 1
         border.color: Theming.withAlpha(Theming.surfaceVariantOn, root.editMode ? 0.35 : 0.0)
 
+        Behavior on radius {
+            enabled: !root.isDragging
+
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
         Behavior on border.color {
             MatusColorAnim {
                 type: MatusAnim.FastEffects
