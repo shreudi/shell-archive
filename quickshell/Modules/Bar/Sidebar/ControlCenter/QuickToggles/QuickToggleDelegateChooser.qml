@@ -228,11 +228,16 @@ Item {
                     case "dnd":
                         return MatusNotificationService.dndEnabled ? "On" : "Off"
                     case "gameMode":
-                        return MatusGamemodeService.gameModeActive ? "Active" : "Off"
+                        return MatusGamemodeService.active ? "Active" : "Off"
                     case "powerProfile":
-                        return MatusPowerProfileService.activeProfile || "Balanced"
+                        const prof = MatusPowerProfileService.activeProfile || "balanced"
+                        return prof.charAt(0).toUpperCase() + prof.slice(1).replace("-", " ")
                     case "screenRecord":
-                        return MatusRecorderService.isRecording ? "Recording" : "Ready"
+                        return MatusRecorderService.isRecording ? (MatusRecorderService.formattedElapsed || "Recording") : "Ready"
+                    case "audio":
+                        return MatusAudioService.outputMuted ? "Muted" : (MatusAudioService.outputVolume + "%")
+                    case "mic":
+                        return MatusAudioService.inputMuted ? "Muted" : (MatusAudioService.inputVolume + "%")
                     default:
                         return ""
                     }
@@ -253,7 +258,14 @@ Item {
                     case "gameMode":
                         return "sports_esports"
                     case "powerProfile":
-                        return "speed"
+                        switch (MatusPowerProfileService.activeProfile) {
+                        case "performance":
+                            return "speed"
+                        case "power-saver":
+                            return "energy_savings_leaf"
+                        default:
+                            return "balance"
+                        }
                     case "screenSnip":
                         return "screenshot_region"
                     case "screenRecord":
@@ -261,9 +273,9 @@ Item {
                     case "colorPicker":
                         return "colorize"
                     case "audio":
-                        return MatusAudioService.outputMuted ? "volume_off" : "volume_up"
+                        return (MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0) ? "volume_off" : "volume_up"
                     case "mic":
-                        return MatusAudioService.inputMuted ? "mic_off" : "mic"
+                        return (MatusAudioService.inputMuted || MatusAudioService.inputVolume === 0) ? "mic_off" : "mic"
                     default:
                         return "widgets"
                     }
@@ -282,15 +294,21 @@ Item {
                     case "dnd":
                         return Boolean(MatusNotificationService.dndEnabled)
                     case "gameMode":
-                        return Boolean(MatusGamemodeService.gameModeActive)
+                        return Boolean(MatusGamemodeService.active)
+                    case "powerProfile":
+                        return MatusPowerProfileService.activeProfile === "performance"
                     case "screenRecord":
                         return Boolean(MatusRecorderService.isRecording)
+                    case "audio":
+                        return Boolean(!MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0)
+                    case "mic":
+                        return Boolean(!MatusAudioService.inputMuted && MatusAudioService.inputVolume > 0)
                     default:
                         return false
                     }
                 }
 
-                hasMenu: root.toggleType === "network" || root.toggleType === "bluetooth"
+                hasMenu: root.toggleType === "network" || root.toggleType === "bluetooth" || root.toggleType === "audio" || root.toggleType === "mic"
 
                 onClicked: {
                     switch (root.toggleType) {
@@ -346,6 +364,12 @@ Item {
                     case "bluetooth":
                         MatusBluetoothService.toggle()
                         break
+                    case "audio":
+                        MatusAudioService.toggleOutputMute()
+                        break
+                    case "mic":
+                        MatusAudioService.toggleInputMute()
+                        break
                     }
                 }
 
@@ -354,6 +378,10 @@ Item {
                         root.openWifiDialog()
                     else if (root.toggleType === "bluetooth")
                         root.openBluetoothDialog()
+                    else if (root.toggleType === "audio")
+                        root.openAudioOutputDialog()
+                    else if (root.toggleType === "mic")
+                        root.openAudioInputDialog()
                 }
             }
         }

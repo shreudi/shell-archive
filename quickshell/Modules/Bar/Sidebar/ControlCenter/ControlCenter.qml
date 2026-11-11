@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Bar.Sidebar.ControlCenter.Components as Components
 import qs.Modules.Bar.Sidebar.ControlCenter.Dialogs as Dialogs
 import qs.Modules.Bar.Sidebar.ControlCenter.QuickToggles
 
@@ -49,6 +50,25 @@ Item {
             onLockRequested: root.lockRequested()
             onPowerRequested: root.powerRequested()
             onCloseRequested: root.closeRequested()
+        }
+
+        Components.RecordingSection {
+            Layout.fillWidth: true
+            visible: MatusRecorderService.isRecording
+            opacity: visible ? 1.0 : 0.0
+            scale: visible ? 1.0 : 0.96
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
         }
 
         Flickable {

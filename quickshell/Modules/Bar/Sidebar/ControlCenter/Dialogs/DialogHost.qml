@@ -3,11 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.ControlCenter.Details as Details
 
 // In-Sidebar modal dialog host that displays Wi-Fi, Bluetooth, and Audio device selection.
-Rectangle {
+Item {
     id: root
 
     // --- Public API ---
@@ -33,94 +34,134 @@ Rectangle {
     signal closeRequested
 
     anchors.fill: parent
-    radius: Theming.radiusLg
-    color: Theming.surface
-    visible: activeDialog !== ""
+    visible: activeDialog !== "" || opacity > 0.01
+    opacity: activeDialog !== "" ? 1.0 : 0.0
     z: 50
 
     Behavior on opacity {
-        NumberAnimation {
-            duration: MatusMotion.durationFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveStandardEffects
+        MatusAnim {
+            type: MatusAnim.FastEffects
         }
     }
 
-    // Full-surface hover & click sink to prevent click-through to underlying toggles
-    MouseArea {
+    // Background dimming scrim
+    Rectangle {
         anchors.fill: parent
-        hoverEnabled: true
-        onClicked: function (event) {
-            event.accepted = true
+        color: Theming.withAlpha(Theming.scrim, 0.45)
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.closeRequested()
         }
     }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: Theming.panelPadding
-        spacing: Theming.spacingSm
+    // Centered dialog card overlay (takes ~55% of sidebar height)
+    Rectangle {
+        id: dialogCard
 
-        // Top Navigation Header
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Theming.rowHeightTall
+        anchors.centerIn: parent
+        width: parent.width
+        height: Math.round(parent.height * 0.55)
+        radius: Theming.radiusLg
+        color: Theming.surface
+        border.width: 1
+        border.color: Theming.withAlpha(Theming.outlineVariant, 0.3)
+        clip: true
+
+        scale: root.activeDialog !== "" ? 1.0 : 0.92
+
+        transform: Translate {
+            y: root.activeDialog !== "" ? 0 : Math.round(16 * Theming.spacingMultiplier)
+
+            Behavior on y {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+
+        // Full-surface hover & click sink to consume clicks inside the dialog
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: function (event) {
+                event.accepted = true
+            }
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Theming.panelPadding
             spacing: Theming.spacingSm
 
-            Rectangle {
-                Layout.preferredWidth: Math.round(36 * Theming.paddingMultiplier)
-                Layout.preferredHeight: width
-                radius: width / 2
-                color: Theming.surfaceContainerHigh
+            // Top Navigation Header
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theming.rowHeightSlim
+                spacing: Theming.spacingSm
 
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "arrow_back"
-                    color: Theming.surfaceVariantOn
-                    font.pixelSize: Theming.iconSizeSm
+                Rectangle {
+                    Layout.preferredWidth: Math.round(36 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: width
+                    radius: width / 2
+                    color: Theming.surfaceContainerHigh
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "arrow_back"
+                        color: Theming.surfaceVariantOn
+                        font.pixelSize: Theming.iconSizeSm
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.closeRequested()
+                    }
                 }
 
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.closeRequested()
+                MatusText {
+                    text: root.dialogTitle
+                    size: Theming.fontSizeLarge
+                    weight: MatusText.Weight.DemiBold
+                    Layout.fillWidth: true
                 }
             }
 
-            MatusText {
-                text: root.dialogTitle
-                size: Theming.fontSizeLarge
-                weight: MatusText.Weight.DemiBold
+            MatusDivider {
                 Layout.fillWidth: true
             }
-        }
 
-        MatusDivider {
-            Layout.fillWidth: true
-        }
+            // Dialog Content Viewport
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
 
-        // Dialog Content Viewport
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+                Loader {
+                    id: contentLoader
 
-            Loader {
-                id: contentLoader
+                    anchors.fill: parent
+                    active: root.activeDialog !== ""
 
-                anchors.fill: parent
-                active: root.activeDialog !== ""
-
-                sourceComponent: {
-                    switch (root.activeDialog) {
-                    case "wifi":
-                        return wifiDialogComponent
-                    case "bluetooth":
-                        return bluetoothDialogComponent
-                    case "audioOutput":
-                        return audioOutputComponent
-                    case "audioInput":
-                        return audioInputComponent
-                    default:
-                        return null
+                    sourceComponent: {
+                        switch (root.activeDialog) {
+                        case "wifi":
+                            return wifiDialogComponent
+                        case "bluetooth":
+                            return bluetoothDialogComponent
+                        case "audioOutput":
+                            return audioOutputComponent
+                        case "audioInput":
+                            return audioInputComponent
+                        default:
+                            return null
+                        }
                     }
                 }
             }

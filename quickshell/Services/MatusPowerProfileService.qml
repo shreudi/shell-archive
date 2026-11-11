@@ -28,6 +28,14 @@ Item {
         })
     }
 
+    function cycleProfile() {
+        if (!root.available || !root.availableProfiles || root.availableProfiles.length === 0)
+            return
+        const currentIdx = root.availableProfiles.indexOf(root.activeProfile)
+        const nextIdx = (currentIdx + 1) % root.availableProfiles.length
+        root.setProfile(root.availableProfiles[nextIdx])
+    }
+
     Component.onCompleted: {
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("get_power_profile")
