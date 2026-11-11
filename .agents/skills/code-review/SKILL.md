@@ -1,77 +1,89 @@
 ---
 name: code-review
-description: Comprehensive review skill for Matushell code quality. Checks QML readability conventions, token multipliers, strict 8ms performance rules, Wayland gotchas, component catalog reuse, and Go backend best practices.
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-# Code Review Skill
+Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
-This skill guides reviewing code changes, pull requests, or newly written modules in Matushell against the project's strict architecture, readability conventions, performance budgets, and Wayland constraints.
+- **Standards**: does the code conform to this repo's documented coding standards?
+- **Spec**: does the code faithfully implement the originating issue / spec?
 
----
+Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-## 1. Review Checklist Matrix
+The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ Code Review Checklist                                                       │
-│                                                                             │
-│ 1. Readability & Conventions  → Section ordering, no '_' prefixes, comments│
-│ 2. Design Tokens & Scaling    → Hardcoded base × Theming.*Multiplier        │
-│ 3. Component Catalog Reuse    → quickshell/Components/ primitives, no reinvention      │
-│ 4. Performance Constraints    → 8ms budget, layer.enabled gating, FBO bounds│
-│ 5. Wayland & Quickshell Rules → Gotchas check, seat grabs, input masks      │
-│ 6. Go Backend & IPC Standards → Mutex write locks, error framing, dux-go    │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+## Process
 
----
+### 1. Pin the fixed point
 
-## 2. QML Readability & Style Conventions (`refactor-readability`)
+Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-- [ ] **No Underscore Prefixes:** Verify properties and functions have NO `_` prefix, public or private. Distinguish private state with `// --- Local State ---`.
-- [ ] **Qt Section Ordering:** Confirm the exact section order:
-  `id` → `property` declarations (API → internal → animations) → `signal` declarations → JavaScript `functions` → object properties (bindings) → child objects → inline `component` declarations.
-- [ ] **Connections Signal Handlers:** Inside `Connections` blocks, place signal handler functions BEFORE properties like `target` or `enabled`.
-- [ ] **Concise Comments:** Ensure comments explain *why*, not *what*. Verify each major layout/container has exactly ONE concise comment on the line above it.
-- [ ] **Separation of Concerns:** Confirm layout files do not inline heavy popup instantiations, complex input masks, or global shortcut bindings.
+Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
----
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
-## 3. Design Tokens & Layout Multipliers (`.agents/docs/ui/design-tokens.md`)
+### 2. Identify the spec source
 
-- [ ] **Scale Multipliers Applied:** Ensure all dimensions, fonts, padding, spacing, and radii use the scaling multipliers:
-  - Fonts: `* Theming.fontMultiplier`
-  - Padding / Dimensions: `* Theming.paddingMultiplier`
-  - Spacing / Gaps: `* Theming.spacingMultiplier`
-  - Radii: `* Theming.radiusMultiplier`
-- [ ] **No Token Soup:** Ensure context-specific dimensions use a hardcoded base number multiplied by the multiplier (e.g. `40 * Theming.paddingMultiplier`), not complex additions of multiple tokens.
-- [ ] **Color Roles:** Ensure colors use `Theming.<role>` and `Theming.withAlpha()`. Zero hardcoded hex codes.
+Look for the originating spec, in this order:
 
----
+1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
+2. A path the user passed as an argument.
+3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
+4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
-## 4. Performance & Frame Budget (`.agents/docs/constraints/performance.md`)
+### 3. Identify the standards sources
 
-- [ ] **8ms Frame Budget:** Ensure heavy computation (JSON parsing, large file reads, image processing) is offloaded to the Go daemon or background worker pools.
-- [ ] **`layer.enabled` Gating:** Ensure `layer.enabled` is NOT enabled permanently on resizing containers. Shader effects must gate `layer.enabled` strictly to active animation states (e.g. `layer.enabled: ripple.running`).
-- [ ] **Clipping Primitives:** Ensure `Quickshell.Widgets.ClippingRectangle` or `MatusMaskedImage` is used for rounded image/child clipping instead of allocating full `MultiEffect` mask pairs.
-- [ ] **Process Spawns:** Zero `Process` or shell forks for tasks handled natively by Quickshell APIs or the Go daemon.
-- [ ] **Timer Throttling:** Ensure no high-frequency polling timers exist on the QML thread.
+Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
 
----
+On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
-## 5. Wayland & Quickshell Gotchas (`.agents/docs/constraints/gotchas.md`)
+- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
+- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
 
-- [ ] **Input Masks (`Region`):** Check that layer surfaces with transparent hitboxes provide a dynamic `mask: Region` and gate inactive zones to `null`.
-- [ ] **`activePopups` Counter:** Verify popout panels increment `MatusOverlays.activePopups` on open and decrement on close.
-- [ ] **Bar Widgets Chrome:** Verify bar widgets in `quickshell/Modules/Bar/Widgets/` hold NO chrome of their own and delegate all slot backgrounds to `MatusBarGroup` / `MatusBarChrome`.
-- [ ] **Idle Monitors & Seat Grabs:** Ensure `IdleMonitor` timeouts are never changed on live instances; verify lockscreen grace periods do not trigger the black screen trap.
+Each smell reads *what it is* → *how to fix*; match it against the diff:
 
----
+- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
+- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
+- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
+- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
+- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
+- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
+- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
+- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
+- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
+- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
+- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
+- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-## 6. Go Backend & IPC Standards (`.agents/docs/backend/`)
+### 4. Spawn both sub-agents in parallel
 
-- [ ] **Per-Connection Write Locks:** Ensure all socket responses and broadcasts in Go acquire `client.mu.Lock()` with write deadlines to prevent interleaved JSON lines.
-- [ ] **Subsystem Isolation:** Verify subsystems in `backend/internal/` do not import sibling subsystems directly.
-- [ ] **Native Wayland Client (`dux-go`):** Verify screencopy and color picking use in-memory POSIX shm buffers (`memfd_create`) rather than spawning CLI tools (`grim`/`slurp`/`hyprpicker`).
-- [ ] **Leveled Logging:** Ensure Go code uses `matus/internal/logger` (`logger.Debugf`, `logger.Infof`, `logger.Errorf`), never raw `fmt.Println`.
-- [ ] **Testing:** Verify table-driven tests exist for new Go packages (`make test`).
+Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+
+**Standards sub-agent prompt** should include:
+
+- The full diff command and commit list.
+- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+
+**Spec sub-agent prompt** should include:
+
+- The diff command and commit list.
+- The path or fetched contents of the spec.
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+
+If the spec is missing, skip the Spec sub-agent and note this in the final report.
+
+### 5. Aggregate
+
+Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+
+End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+## Why two axes
+
+A change can pass one axis and fail the other:
+
+- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
+- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
+
+Reporting them separately stops one axis from masking the other.
