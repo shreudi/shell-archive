@@ -52,25 +52,6 @@ Item {
             onCloseRequested: root.closeRequested()
         }
 
-        Components.RecordingSection {
-            Layout.fillWidth: true
-            visible: MatusRecorderService.isRecording
-            opacity: visible ? 1.0 : 0.0
-            scale: visible ? 1.0 : 0.96
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-        }
-
         Flickable {
             id: gridScroll
 
@@ -101,6 +82,19 @@ Item {
                     onSnipRequested: root.snipRequested()
                     onRecordRequested: root.recordRequested()
                     onColorPickerRequested: root.colorPickerRequested()
+                }
+
+                // Bottom scroll clearance when recording banner overlay is pinned
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: MatusRecorderService.isRecording ? Math.round(60 * Theming.paddingMultiplier) : 0
+                    visible: MatusRecorderService.isRecording
+
+                    Behavior on Layout.preferredHeight {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
                 }
             }
         }
@@ -197,6 +191,45 @@ Item {
                     color: Theming.primaryContainerOn
                 }
             }
+        }
+    }
+
+    // Pinned bottom recording overlay banner container (surfaceContainerLow, floats over the grid)
+    Rectangle {
+        id: recordingContainer
+
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: recordingBanner.implicitHeight + Theming.spacingSm * 2
+        radius: Theming.radiusLg
+        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+        z: 20
+
+        opacity: MatusRecorderService.isRecording ? 1.0 : 0.0
+        visible: opacity > 0.01
+
+        transform: Translate {
+            y: MatusRecorderService.isRecording ? 0 : Math.round(24 * Theming.spacingMultiplier)
+
+            Behavior on y {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        Components.RecordingSection {
+            id: recordingBanner
+
+            anchors.fill: parent
+            anchors.margins: Theming.spacingSm
         }
     }
 

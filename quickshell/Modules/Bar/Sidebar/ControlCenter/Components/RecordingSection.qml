@@ -25,7 +25,7 @@ Rectangle {
     height: Math.round(52 * Theming.paddingMultiplier)
     implicitHeight: height
     radius: height / 2
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.surfaceContainer
 
     // Main layout container with padding within outer rectangle
     RowLayout {
