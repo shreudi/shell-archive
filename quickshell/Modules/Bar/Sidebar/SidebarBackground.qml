@@ -11,6 +11,9 @@ Item {
     // --- Public API ---
     property var bar: null
     property var targetScreen: null
+    property real frameThickness: 0
+
+    readonly property real effectiveFrameThickness: root.frameThickness > 0 ? root.frameThickness : ((root.bar && root.bar.geometry && root.bar.geometry.frameInset > 0) ? root.bar.geometry.frameInset : MatusConfig.bar.connectedFrameThickness)
 
     readonly property bool hasBar: {
         if (!bar)
@@ -116,13 +119,13 @@ Item {
             bottomRightRadius: 0
             fillets: [
                 {
-                    "x": Math.max(0, parent.width - waterdropBg.filletSize),
+                    "x": Math.max(0, parent.width - waterdropBg.filletSize - root.effectiveFrameThickness),
                     "y": 0,
                     "size": waterdropBg.filletSize,
                     "corner": MatusConcavedRect.CornerEnum.BottomRight
                 },
                 {
-                    "x": Math.max(0, parent.width - waterdropBg.filletSize),
+                    "x": Math.max(0, parent.width - waterdropBg.filletSize - root.effectiveFrameThickness),
                     "y": Math.max(0, parent.height - waterdropBg.filletSize),
                     "size": waterdropBg.filletSize,
                     "corner": MatusConcavedRect.CornerEnum.TopRight

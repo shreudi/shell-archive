@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import "QuickToggleCatalog.js" as QuickToggleCatalog
-import "QuickToggleLayout.js" as QuickToggleLayout
 import "QuickToggleResize.js" as QuickToggleResize
 import QtQuick
 import qs.Core
@@ -21,20 +20,20 @@ Item {
     property bool resizePressed: false
     property real resizeStartReferenceX: 0
     property real resizeStartReferenceY: 0
+    property real resizeStartWidth: 0
+    property real resizeStartHeight: 0
+    property real previewWidth: 0
+    property real previewHeight: 0
+    property real resizeOriginX: 0
+    property real resizeOriginY: 0
+    property real directionX: 0
+    property real directionY: 1
 
     readonly property bool editMode: target ? target.editMode : false
     readonly property bool isUnused: target ? target.isUnused : false
     readonly property bool pageFocused: root.isUnused || !target?.panel || target.pageIndex === target.panel.currentPage
     readonly property var controller: target && target.panel ? target.panel.editController : null
     readonly property bool canResize: target && target.pageIndex >= 0 && !root.isUnused && QuickToggleCatalog.isResizable(target.buttonData?.type ?? "", target.gridColumns)
-    readonly property real directionX: root.resizing && editOverlayLoader.item && editOverlayLoader.item.directionX !== undefined ? editOverlayLoader.item.directionX : 0
-    readonly property real directionY: root.resizing && editOverlayLoader.item && editOverlayLoader.item.directionY !== undefined ? editOverlayLoader.item.directionY : 0
-
-    // Live preview boundaries during resize
-    readonly property real previewWidth: root.resizing && editOverlayLoader.item && editOverlayLoader.item.previewWidth > 0 ? editOverlayLoader.item.previewWidth : (root.target ? root.target.width : 0)
-    readonly property real previewHeight: root.resizing && editOverlayLoader.item && editOverlayLoader.item.previewHeight > 0 ? editOverlayLoader.item.previewHeight : (root.target ? root.target.height : 0)
-    readonly property real resizeOriginX: root.resizing && editOverlayLoader.item ? editOverlayLoader.item.resizeOriginX : (root.target ? root.target.x : 0)
-    readonly property real resizeOriginY: root.resizing && editOverlayLoader.item ? editOverlayLoader.item.resizeOriginY : (root.target ? root.target.y : 0)
 
     // Reorder drag tracking
     property real pressPointerPanelX: 0
@@ -65,6 +64,12 @@ Item {
         var ok = root.controller.beginResize(root.target.buttonData.id, root.target.pageIndex)
         if (!ok)
             return false
+        root.resizeOriginX = root.target.x
+        root.resizeOriginY = root.target.y
+        root.resizeStartWidth = root.target.width
+        root.resizeStartHeight = root.target.height
+        root.previewWidth = root.resizeStartWidth
+        root.previewHeight = root.resizeStartHeight
         root.resizing = true
         root.resizePressed = true
         return true
@@ -73,22 +78,24 @@ Item {
     function previewResize(deltaX, deltaY) {
         if (!root.resizing || !root.controller)
             return
-        var catalogSize = QuickToggleCatalog.normalizeSize(root.target.buttonData.type, root.target.buttonData.sizeW, root.target.buttonData.sizeH, root.target.gridColumns)
         var bounds = QuickToggleResize.bounds(root.target.buttonData.type, root.target.gridColumns)
-        var maxW = bounds ? bounds.maxW : root.target.gridColumns
-        var maxH = bounds ? bounds.maxH : 2
-        var minW = bounds ? bounds.minW : 1
-        var minH = bounds ? bounds.minH : 1
+        var minH = (root.target && root.target.isSliderType && root.target.compactRowHeight) ? root.target.compactRowHeight : root.target.baseCellHeight
+        var geometry = QuickToggleResize.pixels(root.resizeStartWidth, root.resizeStartHeight, deltaX, deltaY, root.target.baseCellWidth, root.target.baseCellHeight, root.target.cellSpacing, bounds, minH)
+        var dx = geometry.width - root.previewWidth
+        var dy = geometry.height - root.previewHeight
+        var distance = Math.sqrt(dx * dx + dy * dy)
+        if (distance > 0.25) {
+            root.directionX = dx / distance
+            root.directionY = dy / distance
+        }
+        root.previewWidth = geometry.width
+        root.previewHeight = geometry.height
+        root.controller.resizePreviewBottom = root.resizeOriginY + geometry.height
 
-        var currentSizeW = catalogSize[0]
-        var currentSizeH = catalogSize[1]
-        var nextW = QuickToggleLayout.resizeSpanFromDelta(currentSizeW, deltaX, root.target.baseCellWidth, root.target.cellSpacing, maxW)
-        var nextH = QuickToggleLayout.resizeSpanFromDelta(currentSizeH, deltaY, root.target.baseCellHeight, root.target.cellSpacing, maxH)
-        nextW = Math.max(minW, Math.min(nextW, maxW))
-        nextH = Math.max(minH, Math.min(nextH, maxH))
-
-        var cand = QuickToggleResize.candidate(root.target.buttonData.type, nextW, nextH, root.target.gridColumns, catalogSize)
-        root.controller.previewResize(cand[0], cand[1])
+        var spanW = QuickToggleResize.spanFromPixelWidth(geometry.width, root.target.baseCellWidth, root.target.baseCellHeight, root.target.cellSpacing)
+        var spanH = QuickToggleResize.spanFromPixelHeight(geometry.height, root.target.baseCellHeight, root.target.cellSpacing)
+        var size = QuickToggleResize.candidate(root.target.buttonData.type, spanW, spanH, root.target.gridColumns, [root.controller.candidateSizeW, root.controller.candidateSizeH])
+        root.controller.previewResize(size[0], size[1])
     }
 
     function finishResize() {
@@ -105,16 +112,19 @@ Item {
             return
         if (root.controller)
             root.controller.cancel()
+        root.resizing = false
         root.resizePressed = false
     }
 
     anchors.fill: parent
+    visible: root.editMode
 
     // In edit mode: full-tile reorder drag area
     MouseArea {
         id: editInteraction
 
         anchors.fill: parent
+        visible: root.editMode
         enabled: root.editMode && root.pageFocused && !root.resizing
         hoverEnabled: true
         preventStealing: true
@@ -229,18 +239,8 @@ Item {
         visible: opacity > 0.01
 
         sourceComponent: Item {
-            readonly property real directionX: resizeHandle.pressed ? 1 : 0
-            readonly property real directionY: resizeHandle.pressed ? 1 : 0
-            readonly property real previewWidth: resizeHandle.pressed ? resizeHandle.previewWidth : 0
-            readonly property real previewHeight: resizeHandle.pressed ? resizeHandle.previewHeight : 0
-            readonly property real resizeOriginX: root.target ? root.target.x : 0
-            readonly property real resizeOriginY: root.target ? root.target.y : 0
-
             QuickToggleResizeHandle {
                 id: resizeHandle
-
-                readonly property real previewWidth: root.target ? root.target.width : 0
-                readonly property real previewHeight: root.target ? root.target.height : 0
 
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom

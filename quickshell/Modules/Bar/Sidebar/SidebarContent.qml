@@ -74,7 +74,27 @@ Item {
             id: viewsFlickable
 
             property int dragStartPage: 0
-            property bool flickHandled: false
+            property bool releaseHandled: false
+
+            function handleRelease() {
+                if (viewsFlickable.releaseHandled)
+                    return
+                viewsFlickable.releaseHandled = true
+
+                const vel = viewsFlickable.horizontalVelocity
+                const delta = viewsFlickable.contentX - (viewsFlickable.dragStartPage * root.pageStep)
+                const threshold = viewsFlickable.width * 0.15
+                let target = viewsFlickable.dragStartPage
+
+                if (vel > 120 || delta > threshold)
+                    target = viewsFlickable.dragStartPage + 1
+                else if (vel < -120 || delta < -threshold)
+                    target = viewsFlickable.dragStartPage - 1
+
+                target = Math.max(0, Math.min(target, root.pageCount - 1))
+                viewsFlickable.cancelFlick()
+                root.goToPage(target)
+            }
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -86,47 +106,17 @@ Item {
             interactive: !controlCenterView.editMode
 
             onWidthChanged: {
-                if (!viewsFlickable.moving)
+                if (!viewsFlickable.moving && !snapAnim.running)
                     viewsFlickable.contentX = root.currentPage * root.pageStep
             }
 
             onDragStarted: {
                 viewsFlickable.dragStartPage = root.currentPage
-                viewsFlickable.flickHandled = false
+                viewsFlickable.releaseHandled = false
             }
 
-            onFlickStarted: {
-                viewsFlickable.flickHandled = true
-                const vel = horizontalVelocity
-                cancelFlick()
-                if (vel < -80 && root.currentPage < root.pageCount - 1)
-                    root.goToPage(Math.min(viewsFlickable.dragStartPage + 1, root.pageCount - 1))
-                else if (vel > 80 && root.currentPage > 0)
-                    root.goToPage(Math.max(viewsFlickable.dragStartPage - 1, 0))
-                else
-                    root.goToPage(viewsFlickable.dragStartPage)
-            }
-
-            onDragEnded: {
-                if (viewsFlickable.flickHandled)
-                    return
-                const delta = contentX - (viewsFlickable.dragStartPage * root.pageStep)
-                const threshold = width * 0.10
-                if (delta > threshold && root.currentPage < root.pageCount - 1)
-                    root.goToPage(viewsFlickable.dragStartPage + 1)
-                else if (delta < -threshold && root.currentPage > 0)
-                    root.goToPage(viewsFlickable.dragStartPage - 1)
-                else
-                    root.goToPage(viewsFlickable.dragStartPage)
-            }
-
-            onMovementEnded: {
-                if (!snapAnim.running && !viewsFlickable.flickHandled) {
-                    let target = Math.round(contentX / root.pageStep)
-                    target = Math.max(0, Math.min(target, root.pageCount - 1))
-                    root.goToPage(target)
-                }
-            }
+            onFlickStarted: viewsFlickable.handleRelease()
+            onDragEnded: viewsFlickable.handleRelease()
 
             // Mouse wheel horizontal paging (guarded against rapid overshoot)
             MouseArea {
@@ -158,6 +148,7 @@ Item {
                 duration: MatusMotion.durationMedium1
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: MatusMotion.curveEmphasizedDecel
+                onFinished: viewsFlickable.releaseHandled = false
             }
 
             Row {

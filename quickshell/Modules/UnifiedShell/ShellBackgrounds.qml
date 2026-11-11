@@ -300,6 +300,7 @@ Item {
         BarSidebar.SidebarBackground {
             bar: root.bar
             targetScreen: root.targetScreen
+            frameThickness: root.rightThickness
         }
 
         // === 5. Dock Preview Background ===
