@@ -60,12 +60,10 @@ Item {
         id: dialogCard
 
         anchors.centerIn: parent
-        width: parent.width
+        width: Math.round(parent.width * 0.9)
         height: Math.round(parent.height * 0.55)
         radius: Theming.radiusLg
-        color: Theming.surface
-        border.width: 1
-        border.color: Theming.withAlpha(Theming.outlineVariant, 0.3)
+        color: Theming.surfaceContainerLow
         clip: true
 
         scale: root.activeDialog !== "" ? 1.0 : 0.92
@@ -115,7 +113,7 @@ Item {
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "arrow_back"
-                        color: Theming.surfaceVariantOn
+                        color: Theming.surfaceOn
                         font.pixelSize: Theming.iconSizeSm
                     }
 
@@ -130,6 +128,7 @@ Item {
                     text: root.dialogTitle
                     size: Theming.fontSizeLarge
                     weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
                     Layout.fillWidth: true
                 }
             }
