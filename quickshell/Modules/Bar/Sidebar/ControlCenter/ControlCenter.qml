@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.ControlCenter.Dialogs as Dialogs
@@ -25,6 +26,14 @@ Item {
     signal lockRequested
     signal powerRequested
     signal closeRequested
+    signal snipRequested
+    signal recordRequested
+    signal colorPickerRequested
+
+    // Ref held while the CC content tree is alive
+    MatusServiceRef {
+        service: MatusNightLightService
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -49,6 +58,7 @@ Item {
             Layout.fillHeight: true
             contentWidth: width
             contentHeight: contentCol.implicitHeight
+            flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
             clip: true
 
@@ -68,6 +78,9 @@ Item {
                     onOpenBluetoothDialog: root.activeDialog = "bluetooth"
                     onOpenAudioOutputDialog: root.activeDialog = "audioOutput"
                     onOpenAudioInputDialog: root.activeDialog = "audioInput"
+                    onSnipRequested: root.snipRequested()
+                    onRecordRequested: root.recordRequested()
+                    onColorPickerRequested: root.colorPickerRequested()
                 }
             }
         }
@@ -86,6 +99,9 @@ Item {
             onOpenBluetoothDialog: root.activeDialog = "bluetooth"
             onOpenAudioOutputDialog: root.activeDialog = "audioOutput"
             onOpenAudioInputDialog: root.activeDialog = "audioInput"
+            onSnipRequested: root.snipRequested()
+            onRecordRequested: root.recordRequested()
+            onColorPickerRequested: root.colorPickerRequested()
 
             transform: Translate {
                 y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)

@@ -178,6 +178,9 @@ Item {
     signal openAudioInputDialog
     signal openBluetoothDialog
     signal openWifiDialog
+    signal snipRequested
+    signal recordRequested
+    signal colorPickerRequested
 
     // --- Functions ---
     function packedHeight(packed) {
@@ -319,6 +322,9 @@ Item {
                     onOpenAudioInputDialog: root.openAudioInputDialog()
                     onOpenBluetoothDialog: root.openBluetoothDialog()
                     onOpenWifiDialog: root.openWifiDialog()
+                    onSnipRequested: root.snipRequested()
+                    onRecordRequested: root.recordRequested()
+                    onColorPickerRequested: root.colorPickerRequested()
                 }
             }
 

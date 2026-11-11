@@ -107,9 +107,9 @@ Item {
             connectRight: true
             connectLeft: false
             bodyX: 0
-            bodyY: 0
+            bodyY: waterdropBg.filletSize
             bodyWidth: parent.width
-            bodyHeight: parent.height
+            bodyHeight: Math.max(0, parent.height - 2 * waterdropBg.filletSize)
             topLeftRadius: Theming.radiusLg
             bottomLeftRadius: Theming.radiusLg
             topRightRadius: 0

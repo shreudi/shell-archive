@@ -182,6 +182,18 @@ Item {
                         root.pendingAction = "lock"
                         root.closeRequested()
                     }
+                    onSnipRequested: {
+                        root.pendingAction = "snip"
+                        root.closeRequested()
+                    }
+                    onRecordRequested: {
+                        root.pendingAction = "record"
+                        root.closeRequested()
+                    }
+                    onColorPickerRequested: {
+                        root.pendingAction = "colorPicker"
+                        root.closeRequested()
+                    }
                     onPowerRequested: {
                         root.closeRequested()
                         powerOpenTimer.restart()

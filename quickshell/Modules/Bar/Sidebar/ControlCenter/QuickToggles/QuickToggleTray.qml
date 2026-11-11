@@ -20,6 +20,9 @@ Item {
     signal openAudioInputDialog
     signal openBluetoothDialog
     signal openWifiDialog
+    signal snipRequested
+    signal recordRequested
+    signal colorPickerRequested
 
     implicitHeight: visible && trayLoader.active && trayLoader.item ? trayLoader.item.implicitHeight : 0
 
@@ -179,6 +182,9 @@ Item {
                                     onOpenAudioInputDialog: root.openAudioInputDialog()
                                     onOpenBluetoothDialog: root.openBluetoothDialog()
                                     onOpenWifiDialog: root.openWifiDialog()
+                                    onSnipRequested: root.snipRequested()
+                                    onRecordRequested: root.recordRequested()
+                                    onColorPickerRequested: root.colorPickerRequested()
                                 }
                             }
                         }

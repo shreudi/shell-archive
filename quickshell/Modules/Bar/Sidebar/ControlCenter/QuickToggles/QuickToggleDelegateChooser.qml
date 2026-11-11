@@ -80,6 +80,12 @@ Item {
 
     signal openWifiDialog
 
+    signal snipRequested
+
+    signal recordRequested
+
+    signal colorPickerRequested
+
     // --- Functions ---
     function replayEntrance() {
         if (root.entranceTrigger < 0)
@@ -207,36 +213,7 @@ Item {
                 resizeDirectionX: editOverlay.directionX
                 resizeDirectionY: editOverlay.directionY
 
-                name: {
-                    switch (root.toggleType) {
-                    case "network":
-                        return "Internet"
-                    case "bluetooth":
-                        return "Bluetooth"
-                    case "nightLight":
-                        return "Night Light"
-                    case "idleInhibitor":
-                        return "Keep Awake"
-                    case "dnd":
-                        return "Do Not Disturb"
-                    case "gameMode":
-                        return "Game Mode"
-                    case "powerProfile":
-                        return "Power Profile"
-                    case "screenSnip":
-                        return "Screen Snip"
-                    case "screenRecord":
-                        return "Screen Record"
-                    case "colorPicker":
-                        return "Color Picker"
-                    case "audio":
-                        return "Output Mute"
-                    case "mic":
-                        return "Mic Mute"
-                    default:
-                        return root.toggleType
-                    }
-                }
+                name: QuickToggleCatalog.displayName(root.toggleType)
 
                 statusText: {
                     switch (root.toggleType) {
@@ -341,16 +318,16 @@ Item {
                         MatusPowerProfileService.cycleProfile()
                         break
                     case "screenSnip":
-                        Qt.callLater(() => MatusOverlays.snipRequested(1))
+                        root.snipRequested()
                         break
                     case "screenRecord":
                         if (MatusRecorderService.isRecording)
                             MatusRecorderService.stopRecording()
                         else
-                            MatusOverlays.recordRequested(0)
+                            root.recordRequested()
                         break
                     case "colorPicker":
-                        Qt.callLater(() => MatusOverlays.pickColor())
+                        root.colorPickerRequested()
                         break
                     case "audio":
                         MatusAudioService.toggleOutputMute()

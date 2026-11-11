@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import "QuickToggleCatalog.js" as QuickToggleCatalog
+import "QuickToggleLayout.js" as QuickToggleLayout
 import "QuickToggleResize.js" as QuickToggleResize
 import QtQuick
 import qs.Core
@@ -40,6 +41,7 @@ Item {
     property real pressPointerPanelY: 0
     property real pressItemPanelX: 0
     property real pressItemPanelY: 0
+    property bool hasDragged: false
 
     // --- Functions ---
     function resizePointerInStableReference(sourceItem, localX, localY) {
@@ -72,7 +74,7 @@ Item {
         if (!root.resizing || !root.controller)
             return
         var catalogSize = QuickToggleCatalog.normalizeSize(root.target.buttonData.type, root.target.buttonData.sizeW, root.target.buttonData.sizeH, root.target.gridColumns)
-        var bounds = QuickToggleCatalog.footprintBounds(root.target.buttonData.type, root.target.gridColumns)
+        var bounds = QuickToggleResize.bounds(root.target.buttonData.type, root.target.gridColumns)
         var maxW = bounds ? bounds.maxW : root.target.gridColumns
         var maxH = bounds ? bounds.maxH : 2
         var minW = bounds ? bounds.minW : 1
@@ -80,26 +82,13 @@ Item {
 
         var currentSizeW = catalogSize[0]
         var currentSizeH = catalogSize[1]
-        var nextW = QuickToggleResize.resizeSpanFromDelta(currentSizeW, deltaX, root.target.baseCellWidth, root.target.cellSpacing, maxW)
-        var nextH = QuickToggleResize.resizeSpanFromDelta(currentSizeH, deltaY, root.target.baseCellHeight, root.target.cellSpacing, maxH)
+        var nextW = QuickToggleLayout.resizeSpanFromDelta(currentSizeW, deltaX, root.target.baseCellWidth, root.target.cellSpacing, maxW)
+        var nextH = QuickToggleLayout.resizeSpanFromDelta(currentSizeH, deltaY, root.target.baseCellHeight, root.target.cellSpacing, maxH)
         nextW = Math.max(minW, Math.min(nextW, maxW))
         nextH = Math.max(minH, Math.min(nextH, maxH))
 
-        // Quantize candidate to allowed footprint
-        var allowed = QuickToggleCatalog.allowedFootprints(root.target.buttonData.type, root.target.gridColumns)
-        var best = [nextW, nextH]
-        var bestDist = 999999
-        for (var i = 0; i < allowed.length; i++) {
-            var cand = allowed[i]
-            var dw = cand[0] - nextW
-            var dh = cand[1] - nextH
-            var dist = dw * dw + dh * dh
-            if (dist < bestDist) {
-                bestDist = dist
-                best = cand
-            }
-        }
-        root.controller.previewResize(best[0], best[1])
+        var cand = QuickToggleResize.candidate(root.target.buttonData.type, nextW, nextH, root.target.gridColumns, catalogSize)
+        root.controller.previewResize(cand[0], cand[1])
     }
 
     function finishResize() {
@@ -135,22 +124,19 @@ Item {
         onPressed: event => {
             if (!root.isUnused && !root.controller)
                 return
-            if (!root.isUnused) {
-                root.target.isDragging = true
-                var pointer = root.target.panel ? root.target.panel.mapFromItem(editInteraction, event.x, event.y) : {
-                    "x": event.x,
-                    "y": event.y
-                }
-                var origin = root.target.panel ? root.target.panel.mapFromItem(root.target, 0, 0) : {
-                    "x": 0,
-                    "y": 0
-                }
-                root.pressPointerPanelX = pointer.x
-                root.pressPointerPanelY = pointer.y
-                root.pressItemPanelX = origin.x
-                root.pressItemPanelY = origin.y
-                root.controller.beginReorder(root.target.buttonData.id, root.target.pageIndex)
+            root.hasDragged = false
+            var pointer = root.target.panel ? root.target.panel.mapFromItem(editInteraction, event.x, event.y) : {
+                "x": event.x,
+                "y": event.y
             }
+            var origin = root.target.panel ? root.target.panel.mapFromItem(root.target, 0, 0) : {
+                "x": 0,
+                "y": 0
+            }
+            root.pressPointerPanelX = pointer.x
+            root.pressPointerPanelY = pointer.y
+            root.pressItemPanelX = origin.x
+            root.pressItemPanelY = origin.y
         }
 
         onPositionChanged: event => {
@@ -162,6 +148,16 @@ Item {
             }
             var dx = pointer.x - root.pressPointerPanelX
             var dy = pointer.y - root.pressPointerPanelY
+
+            if (!root.hasDragged) {
+                if (Math.hypot(dx, dy) < 6)
+                    return
+                root.hasDragged = true
+                if (root.controller)
+                    root.controller.beginReorder(root.target.buttonData.id, root.target.pageIndex)
+            }
+
+            root.target.isDragging = true
             var currentOrigin = root.target.panel ? root.target.panel.mapFromItem(root.target, 0, 0) : {
                 "x": 0,
                 "y": 0
@@ -189,26 +185,29 @@ Item {
             if (root.target.panel && root.target.panel.cancelDragScroll)
                 root.target.panel.cancelDragScroll()
 
-            if (!root.isUnused && root.controller && root.controller.active) {
-                root.target.isDragging = false
-                root.target.dragOffsetX = 0
-                root.target.dragOffsetY = 0
-                root.controller.commitReorder()
-                return
-            }
-
             root.target.isDragging = false
             root.target.dragOffsetX = 0
             root.target.dragOffsetY = 0
 
-            if (root.controller && root.controller.active)
-                root.controller.cancel()
-            if (!root.controller)
+            if (root.isUnused) {
+                if (root.controller)
+                    root.controller.addToggle(root.target.buttonData.type, root.target.pageIndex)
                 return
-            if (root.isUnused)
-                root.controller.addToggle(root.target.buttonData.type, root.target.pageIndex)
-            else
+            }
+
+            if (root.controller && root.controller.active) {
+                if (root.hasDragged) {
+                    root.controller.commitReorder()
+                } else {
+                    root.controller.cancel()
+                    root.controller.removeToggle(root.target.buttonData.id)
+                }
+                return
+            }
+
+            if (!root.hasDragged && root.controller) {
                 root.controller.removeToggle(root.target.buttonData.id)
+            }
         }
 
         onCanceled: {

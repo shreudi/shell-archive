@@ -99,8 +99,8 @@ Item {
         // waterdrop
         return sidebarWidth * revealProgress
     }
-    readonly property real bgHeight: panelHeight
-    readonly property real bgY: panelY
+    readonly property real bgHeight: isWaterdrop ? (panelHeight + 2 * filletSize) : panelHeight
+    readonly property real bgY: isWaterdrop ? (panelY - filletSize) : panelY
     readonly property real bgX: {
         if (isFloat)
             return screenWidth - (sidebarWidth + rightMargin) * revealProgress
@@ -171,6 +171,21 @@ Item {
             mainContent.pendingAction = ""
             Qt.callLater(function () {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')")
+            })
+        } else if (mainContent.pendingAction === "snip") {
+            mainContent.pendingAction = ""
+            Qt.callLater(function () {
+                MatusOverlays.snipRequested(0)
+            })
+        } else if (mainContent.pendingAction === "record") {
+            mainContent.pendingAction = ""
+            Qt.callLater(function () {
+                MatusOverlays.recordRequested(0)
+            })
+        } else if (mainContent.pendingAction === "colorPicker") {
+            mainContent.pendingAction = ""
+            Qt.callLater(function () {
+                MatusOverlays.pickColor()
             })
         }
 
