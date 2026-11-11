@@ -21,7 +21,7 @@ Item {
         // Top Header Bar
         Rectangle {
             Layout.fillWidth: true
-            height: Theming.rowHeightTall
+            implicitHeight: Theming.rowHeightTall
             radius: Theming.radius
             color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
@@ -29,13 +29,6 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: Theming.panelPadding
                 anchors.rightMargin: Theming.panelPadding
-                spacing: Theming.spacingMd
-
-                MatusIcon {
-                    text: root.icon
-                    font.pixelSize: Theming.iconSizeLg
-                    color: Theming.primary
-                }
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -44,7 +37,7 @@ Item {
                     MatusText {
                         text: root.title
                         size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Bold
+                        weight: MatusText.Weight.DemiBold
                         color: Theming.surfaceOn
                     }
 
@@ -80,7 +73,7 @@ Item {
                     text: root.title
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.Bold
+                    weight: MatusText.Weight.DemiBold
                 }
 
                 MatusText {
