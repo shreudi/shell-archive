@@ -212,6 +212,7 @@ Rectangle {
 
                 opacity: MatusNetworkService.wifiEnabled ? 0 : 1
                 shape: MaterialShape.Shape.Cookie6Sided
+                size: 190 * Theming.paddingMultiplier
                 contentMode: MaterialStateCookie.ContentMode.IconAndText
                 iconName: "signal_wifi_off"
                 labelText: "Wi-Fi off"
