@@ -374,7 +374,7 @@ Item {
     }
 
     function _historySnapshot(notifData) {
-        // Field names mirror NotifData so NotificationPanelCard consumes both shapes.
+        // Field names mirror NotifData so NotificationGroupedCard consumes both shapes.
         // Image points to persistent disk cache path (or original file url) so history preserves image previews.
         var img = ""
         if (notifData.cachedImagePath)

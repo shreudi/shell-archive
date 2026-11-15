@@ -9,7 +9,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Notifications.Components
+import qs.Modules.Notifications.Components
 
 // Notification popup toast card supporting deck-stack peeking, smooth body & action expansion,
 // rich markdown preview, inline actions, and swipe-to-dismiss.

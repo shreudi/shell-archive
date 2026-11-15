@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Modules.Bar.Popout.Notifications
+import qs.Modules.Notifications
 
 // Dashboard notifications view: full-card notification center using
 // StackView transitions between Active Notifications and History, controlled

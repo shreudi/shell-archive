@@ -8,7 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Notifications.Components
+import qs.Modules.Notifications.Components
 
 // Grouped notification card: hosts one or more notifications for a single app
 Item {

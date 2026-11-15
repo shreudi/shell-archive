@@ -6,12 +6,12 @@ import qs.Core
 import qs.Services
 import qs.Modules.Bar
 import qs.Modules.Hub
+import qs.Modules.Notifications
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Sidebar as BarSidebar
 import qs.Modules.Bar.Popout.ActiveWindow
 import qs.Modules.Bar.Popout.Dashboard
 import qs.Modules.Bar.Popout.MediaPlayer
-import qs.Modules.Bar.Popout.Notifications
 import qs.Modules.Bar.Popout.PowerProfile
 import qs.Modules.Bar.Popout.SystemMonitor
 import qs.Modules.Bar.Popout.SystemTray as SystemTray
@@ -129,7 +129,7 @@ Item {
         asynchronous: true
         onLoaded: MatusOverlays.notifyLoaded("notificationPanel")
 
-        sourceComponent: NotificationPanel {
+        sourceComponent: BarSidebar.NotificationPanel {
             bar: root.bar
             onCloseFinished: notificationPanelLoader.active = false
         }

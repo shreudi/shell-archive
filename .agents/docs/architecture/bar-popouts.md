@@ -157,8 +157,9 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 ### 6.3 Media Player (`quickshell/Modules/Bar/Popout/MediaPlayer/`)
 - **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard Music tab card (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService`, whose clock runs globally once lyrics exist).
 
-### 6.4 Notification Panel (`quickshell/Modules/Bar/Popout/Notifications/`)
+### 6.4 Notification Panel (`quickshell/Modules/Bar/Sidebar/NotificationPanel.qml`)
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.
+- **Location:** The panel wrapper lives in the Sidebar module; the shared notification domain (toast popup window `Notifications.qml` with its `NotificationPopupCard`, center view `NotificationView.qml`, `NotificationGroupedCard`, and `Components/`) lives in the root module `quickshell/Modules/Notifications/` — the toast surface is a standalone `matushell:notifpopup` PanelWindow, not a popout.
 
 ### 6.5 Power Profile (`quickshell/Modules/Bar/Popout/PowerProfile/`)
 - **Features:** D-Bus Power Profiles switcher (`performance`, `balanced`, `power-saver`) and battery wave gauge shader (`wavegauge.frag`).

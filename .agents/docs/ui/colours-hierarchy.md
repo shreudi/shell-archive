@@ -44,7 +44,7 @@ Desktop / Wallpaper
   │
   ├─ 3. Nested Inset Rows & Cards (Theming.surface with layerTransparency) — Tone 6
   │    ├─ Control Center Device List (DeviceListRow, DeviceListHeader, DeviceListCap)
-  │    ├─ Notification Panel Cards (NotificationPanelCard inside tabBody)
+  │    ├─ Notification Grouped Cards (NotificationGroupedCard inside tabBody)
   │    ├─ Settings Hub Rows (MatusConnectedRow / MatusConnectedRect settings rows)
   │    ├─ Settings Hub Sidebar Inactive Tabs (HubTabButton)
   │    └─ Inactive Button Base (MatusButton.qml default)

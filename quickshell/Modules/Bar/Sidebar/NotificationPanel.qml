@@ -3,9 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Modules.Notifications
 import qs.Modules.Bar.Popout
 
-// Notification history popout: BarPopout wrapper listing notifications
+// Notification history popout panel (Sidebar module): BarPopout wrapper listing notifications
 // with incremental model sync and empty state. Loaded warm inside ShellOverlays.
 Item {
     id: root

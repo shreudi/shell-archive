@@ -10,7 +10,6 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Notifications
 
 // Shared notification center view: hosts the animated tab stack (active vs history),
 // empty state with MaterialStateCookie, and the unified bottom control bar.
@@ -464,7 +463,7 @@ FocusScope {
                             values: tab.groupedModel
                         }
 
-                        delegate: NotificationPanelCard {
+                        delegate: NotificationGroupedCard {
                             width: notifColumn.width
                             panelOpen: tab.panelOpen
                             timeTick: tab.timeTick
