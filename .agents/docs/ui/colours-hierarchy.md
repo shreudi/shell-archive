@@ -38,13 +38,13 @@ Desktop / Wallpaper
   │    ├─ Dashboard Cards (DashboardHome profile & calendar, DashboardNav rail, DashboardPlaceholder)
   │    ├─ System Monitor Metric Cards (TempCard, RamDiskCard, UsagesCard)
   │    ├─ Media Player Popout (controlsContainer pill, album art placeholder)
-  │    ├─ Notification Panel (NotificationPanel tabBody, header pill, action buttons, NotificationPopupCard toast)
+  │    ├─ Sidebar Notifications View (surfaceContainerLow canvas rect; NotificationView tabs, header pill, action buttons, NotificationPopupCard toast) + Dashboard notifications canvas (DashboardNotifications, surfaceContainerLow)
   │    ├─ Drawers / Launcher (Launcher search field, Calculator result card, Clipboard loading placeholder)
   │    └─ Settings Hub Containers (HubSidebar.qml, HubPageBase.qml Header & Body cards)
   │
   ├─ 3. Nested Inset Rows & Cards (Theming.surface with layerTransparency) — Tone 6
   │    ├─ Control Center Device List (DeviceListRow, DeviceListHeader, DeviceListCap)
-  │    ├─ Notification Grouped Cards (NotificationGroupedCard inside tabBody)
+  │    ├─ Notification Grouped Cards (NotificationGroupedCard surfaceContainer body + surfaceContainerHigh connected segments & thumbnail, inset in the surfaceContainerLow view canvas)
   │    ├─ Settings Hub Rows (MatusConnectedRow / MatusConnectedRect settings rows)
   │    ├─ Settings Hub Sidebar Inactive Tabs (HubTabButton)
   │    └─ Inactive Button Base (MatusButton.qml default)

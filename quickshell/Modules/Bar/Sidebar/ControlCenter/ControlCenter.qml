@@ -6,8 +6,8 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Bar.Sidebar.Views.ControlCenter.Components as Components
-import qs.Modules.Bar.Sidebar.Views.ControlCenter.QuickToggles
+import qs.Modules.Bar.Sidebar.ControlCenter.Components as Components
+import qs.Modules.Bar.Sidebar.ControlCenter.QuickToggles
 
 // Control Center view in the sidebar: header, scrolling single-panel quick toggle grid,
 // bottom tray for editing toggles, edit mode control hint pill, and encapsulated detail sheets.

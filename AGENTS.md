@@ -177,7 +177,7 @@ Matushell/
 │   │   │   ├── Hitboxes/             # Bar hover zones + section/island input hitboxes
 │   │   │   ├── Components/         # Bar widget shells (MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
 │   │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
-│   │   │   ├── Sidebar/            # Edge-docked sidebar host (Control Center) + NotificationPanel popout
+│   │   │   ├── Sidebar/            # Edge-docked sidebar host: multi-view pages (ControlCenter/, Notifications/, placeholder)
 │   │   │   ├── Popout/             # Bar popout system
 │   │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
 │   │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)

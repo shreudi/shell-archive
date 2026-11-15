@@ -588,7 +588,7 @@ Item {
                         implicitWidth: Theming.iconCircleSize
                         implicitHeight: Theming.iconCircleSize
                         radius: Math.round(width / 2)
-                        color: Theming.surfaceContainerHighest
+                        color: Theming.surfaceContainerHigh
 
                         MatusMaskedImage {
                             anchors.fill: parent

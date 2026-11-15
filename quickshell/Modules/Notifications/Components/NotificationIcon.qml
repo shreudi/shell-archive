@@ -138,9 +138,9 @@ Rectangle {
         width: root.width * 0.5
         height: root.height * 0.5
         radius: width / 2
-        color: Theming.surfaceContainerHighest
+        color: Theming.surfaceContainerHigh
         border.width: 1.5
-        border.color: Theming.surfaceContainerHighest
+        border.color: Theming.surfaceContainerHigh
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         anchors.bottomMargin: -2
