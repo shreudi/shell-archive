@@ -53,6 +53,57 @@ Item {
     property real compactRowHeight: 44
     property var compactToggleTypes: null
 
+    readonly property var gridMetrics: ({
+            cellWidth: root.baseCellWidth,
+            cellHeight: root.baseCellHeight,
+            spacing: root.cellSpacing,
+            compactHeight: root.compactRowHeight,
+            compactTypes: root.compactToggleTypes
+        })
+
+    readonly property var sliderDescriptor: {
+        switch (root.toggleType) {
+        case "volumeSlider":
+            return {
+                icon: QuickToggleCatalog.volumeIcon(MatusAudioService.outputVolume, MatusAudioService.outputMuted),
+                value: MatusAudioService.outputVolume || 0,
+                active: !MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0,
+                set: function (val) {
+                    MatusAudioService.suppressOsd()
+                    MatusAudioService.setOutputVolume(val)
+                }
+            }
+        case "brightnessSlider":
+            const bri = MatusDisplayService.brightness || 0
+            return {
+                icon: bri <= 33 ? "brightness_low" : (bri <= 66 ? "brightness_medium" : "brightness_high"),
+                value: bri,
+                active: bri > 0,
+                set: function (val) {
+                    MatusDisplayService.suppressOsd()
+                    MatusDisplayService.setBrightness(val)
+                }
+            }
+        case "micSlider":
+            return {
+                icon: QuickToggleCatalog.micIcon(MatusAudioService.inputVolume, MatusAudioService.inputMuted),
+                value: MatusAudioService.inputVolume || 0,
+                active: !MatusAudioService.inputMuted && MatusAudioService.inputVolume > 0,
+                set: function (val) {
+                    MatusAudioService.suppressOsd()
+                    MatusAudioService.setInputVolume(val)
+                }
+            }
+        default:
+            return {
+                icon: "tune",
+                value: 50,
+                active: true,
+                set: function () {}
+            }
+        }
+    }
+
     readonly property bool hasExplicitGeometry: root.buttonData && root.buttonData.layoutX !== undefined && root.buttonData.layoutY !== undefined
     readonly property var connectedBluetoothDev: (root.toggleType === "bluetooth" && MatusBluetoothService.devices) ? (MatusBluetoothService.devices.values.find(d => d && d.connected) ?? null) : null
 
@@ -276,73 +327,11 @@ Item {
                 effectiveSizeW: root.effectiveSizeW
                 effectiveSizeH: root.effectiveSizeH
 
-                trackIcon: {
-                    switch (root.toggleType) {
-                    case "volumeSlider":
-                        if (MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0)
-                            return "volume_off"
-                        const vol = MatusAudioService.outputVolume || 0
-                        if (vol <= 33)
-                            return "volume_mute"
-                        if (vol <= 66)
-                            return "volume_down"
-                        return "volume_up"
-                    case "brightnessSlider":
-                        const bri = MatusDisplayService.brightness || 0
-                        if (bri <= 33)
-                            return "brightness_low"
-                        if (bri <= 66)
-                            return "brightness_medium"
-                        return "brightness_high"
-                    case "micSlider":
-                        return (MatusAudioService.inputMuted || MatusAudioService.inputVolume === 0) ? "mic_off" : "mic"
-                    default:
-                        return "tune"
-                    }
-                }
-
-                value: {
-                    switch (root.toggleType) {
-                    case "volumeSlider":
-                        return MatusAudioService.outputVolume || 0
-                    case "brightnessSlider":
-                        return MatusDisplayService.brightness || 0
-                    case "micSlider":
-                        return MatusAudioService.inputVolume || 0
-                    default:
-                        return 50
-                    }
-                }
-
-                active: {
-                    switch (root.toggleType) {
-                    case "volumeSlider":
-                        return !MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0
-                    case "brightnessSlider":
-                        return MatusDisplayService.brightness > 0
-                    case "micSlider":
-                        return !MatusAudioService.inputMuted && MatusAudioService.inputVolume > 0
-                    default:
-                        return true
-                    }
-                }
-
+                trackIcon: root.sliderDescriptor.icon
+                value: root.sliderDescriptor.value
+                active: root.sliderDescriptor.active
                 onMoved: function (val) {
-                    const intVal = Math.round(val)
-                    switch (root.toggleType) {
-                    case "volumeSlider":
-                        MatusAudioService.suppressOsd()
-                        MatusAudioService.setOutputVolume(intVal)
-                        break
-                    case "brightnessSlider":
-                        MatusDisplayService.suppressOsd()
-                        MatusDisplayService.setBrightness(intVal)
-                        break
-                    case "micSlider":
-                        MatusAudioService.suppressOsd()
-                        MatusAudioService.setInputVolume(intVal)
-                        break
-                    }
+                    root.sliderDescriptor.set(Math.round(val))
                 }
 
                 onIconClicked: root.performToggleAction()

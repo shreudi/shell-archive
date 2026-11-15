@@ -343,7 +343,41 @@ function isCompactItem(item, compactTypes) {
     return compactTypes.indexOf(item.type) !== -1;
 }
 
-function rowPixelHeights(packed, cellHeight, spacing, compactHeight, compactTypes) {
+function resolveGridMetrics(metricsOrCellWidth, cellHeight, spacing, compactHeight, compactTypes) {
+    if (metricsOrCellWidth && typeof metricsOrCellWidth === "object") {
+        return {
+            cellWidth: (Number(metricsOrCellWidth.cellWidth || metricsOrCellWidth.baseCellWidth) > 0) ? Number(metricsOrCellWidth.cellWidth || metricsOrCellWidth.baseCellWidth) : 98,
+            cellHeight: (Number(metricsOrCellWidth.cellHeight || metricsOrCellWidth.baseCellHeight) > 0) ? Number(metricsOrCellWidth.cellHeight || metricsOrCellWidth.baseCellHeight) : 56,
+            spacing: (isFinite(Number(metricsOrCellWidth.spacing)) && Number(metricsOrCellWidth.spacing) >= 0) ? Number(metricsOrCellWidth.spacing) : 6,
+            compactHeight: Number(metricsOrCellWidth.compactHeight || metricsOrCellWidth.compactRowHeight || 0),
+            compactTypes: metricsOrCellWidth.compactTypes || metricsOrCellWidth.compactToggleTypes || null
+        };
+    }
+    return {
+        cellWidth: (Number(metricsOrCellWidth) > 0) ? Number(metricsOrCellWidth) : 98,
+        cellHeight: (Number(cellHeight) > 0) ? Number(cellHeight) : 56,
+        spacing: (isFinite(Number(spacing)) && Number(spacing) >= 0) ? Number(spacing) : 6,
+        compactHeight: Number(compactHeight || 0),
+        compactTypes: compactTypes || null
+    };
+}
+
+function rowPixelHeights(packed, metricsOrCellHeight, spacing, compactHeight, compactTypes) {
+    var metrics;
+    if (metricsOrCellHeight && typeof metricsOrCellHeight === "object") {
+        metrics = resolveGridMetrics(metricsOrCellHeight);
+    } else {
+        metrics = {
+            cellHeight: Number(metricsOrCellHeight || 0),
+            spacing: Number(spacing || 0),
+            compactHeight: Number(compactHeight || 0),
+            compactTypes: compactTypes || null
+        };
+    }
+    var cellHeight = metrics.cellHeight;
+    compactHeight = metrics.compactHeight;
+    compactTypes = metrics.compactTypes;
+
     var rows = Math.max(0, Number(packed && packed.rowsUsed) || 0);
     if (!(compactHeight > 0) || !(cellHeight > 0) || compactHeight >= cellHeight
             || !compactTypes || compactTypes.length === 0)
@@ -372,17 +406,18 @@ function rowPixelHeights(packed, cellHeight, spacing, compactHeight, compactType
     return heights;
 }
 
-function positionedItems(items, packed, cellWidth, cellHeight, spacing, compactHeight, compactTypes) {
+function positionedItems(items, packed, metricsOrCellWidth, cellHeight, spacing, compactHeight, compactTypes) {
+    var metrics = resolveGridMetrics(metricsOrCellWidth, cellHeight, spacing, compactHeight, compactTypes);
     var source = toArray(items);
     var packedItems = packed && packed.items ? toArray(packed.items) : [];
     var byId = Object.create(null);
-    var cw = (Number(cellWidth) > 0) ? Number(cellWidth) : 98;
-    var ch = (Number(cellHeight) > 0) ? Number(cellHeight) : 56;
-    var sp = (isFinite(Number(spacing)) && Number(spacing) >= 0) ? Number(spacing) : 6;
+    var cw = metrics.cellWidth;
+    var ch = metrics.cellHeight;
+    var sp = metrics.spacing;
     var stepX = Math.max(1, cw + sp);
     var stepY = Math.max(1, ch + sp);
     var rowY = null;
-    var rowHeights = rowPixelHeights(packed, ch, sp, compactHeight, compactTypes);
+    var rowHeights = rowPixelHeights(packed, metrics);
     if (rowHeights) {
         rowY = [];
         var acc = 0;

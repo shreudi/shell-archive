@@ -15,142 +15,142 @@ Item {
     property string toggleType: ""
     property var connectedBluetoothDev: null
 
-    // --- Normalized State Properties ---
-    readonly property string name: {
-        switch (root.toggleType) {
-        case "audio":
-            return MatusAudioService.outputMuted ? "Output Off" : "Output On"
-        case "mic":
-            return MatusAudioService.inputMuted ? "Mic Off" : "Mic On"
-        default:
-            return QuickToggleCatalog.displayName(root.toggleType)
-        }
-    }
-
-    readonly property string statusText: {
-        switch (root.toggleType) {
+    // --- Unified Normalized Tile State ---
+    readonly property var currentTile: {
+        const type = root.toggleType
+        switch (type) {
         case "network":
-            return MatusNetworkService.ethernetConnected ? "Ethernet" : (MatusNetworkService.wifiConnected ? (MatusNetworkService.currentWifiSSID || "Connected") : "Disconnected")
+            {
+                const eth = MatusNetworkService.ethernetConnected
+                const wifiConn = MatusNetworkService.wifiConnected
+                const strength = MatusNetworkService.wifiSignalStrength
+                return {
+                    name: QuickToggleCatalog.displayName(type),
+                    statusText: eth ? "Ethernet" : (wifiConn ? (MatusNetworkService.currentWifiSSID || "Connected") : "Disconnected"),
+                    icon: MatusNetworkService.signalIcon || "wifi",
+                    toggled: Boolean(MatusNetworkService.wifiEnabled || eth),
+                    heroValue: eth ? "LAN" : (wifiConn ? String(strength) : ""),
+                    heroLevel: (eth || !wifiConn) ? -1 : (strength / 100)
+                }
+            }
         case "bluetooth":
-            return MatusBluetoothService.connected ? "Connected" : (MatusBluetoothService.btEnabled ? "On" : "Off")
-        case "nightLight":
-            return MatusNightLightService.nightLightEnabled ? "On" : "Off"
-        case "idleInhibitor":
-            return MatusIdleService.idleInhibited ? "Active" : "Off"
-        case "dnd":
-            return MatusNotificationService.dndEnabled ? "On" : "Off"
-        case "gameMode":
-            return MatusGamemodeService.active ? "Active" : "Off"
-        case "powerProfile":
-            const prof = MatusPowerProfileService.activeProfile || "balanced"
-            return prof.charAt(0).toUpperCase() + prof.slice(1).replace("-", " ")
-        case "screenRecord":
-            return MatusRecorderService.isRecording ? (MatusRecorderService.formattedElapsed || "Recording") : "Ready"
-        case "audio":
-            return MatusAudioService.outputMuted ? "Muted" : (MatusAudioService.outputVolume + "%")
-        case "mic":
-            return MatusAudioService.inputMuted ? "Muted" : (MatusAudioService.inputVolume + "%")
-        default:
-            return ""
-        }
-    }
-
-    readonly property string icon: {
-        const fallback = QuickToggleCatalog.defaultIcon(root.toggleType)
-        if (fallback !== "")
-            return fallback
-        switch (root.toggleType) {
-        case "network":
-            return MatusNetworkService.signalIcon || "wifi"
-        case "bluetooth":
-            return MatusBluetoothService.statusIcon || "bluetooth"
-        case "powerProfile":
-            switch (MatusPowerProfileService.activeProfile) {
-            case "performance":
-                return "rocket_launch"
-            case "power-saver":
-                return "energy_savings_leaf"
-            default:
-                return "airwave"
+            {
+                const dev = root.connectedBluetoothDev
+                const hasBat = dev && dev.batteryAvailable
+                const batVal = hasBat ? (dev.battery <= 1 ? dev.battery * 100 : dev.battery) : 0
+                return {
+                    name: QuickToggleCatalog.displayName(type),
+                    statusText: MatusBluetoothService.connected ? "Connected" : (MatusBluetoothService.btEnabled ? "On" : "Off"),
+                    icon: MatusBluetoothService.statusIcon || "bluetooth",
+                    toggled: Boolean(MatusBluetoothService.btEnabled),
+                    heroValue: hasBat ? String(Math.round(batVal)) : "",
+                    heroLevel: hasBat ? Math.min(1, dev.battery <= 1 ? dev.battery : dev.battery / 100) : -1
+                }
             }
         case "audio":
-            const outVol = MatusAudioService.outputVolume || 0
-            return (MatusAudioService.outputMuted || outVol === 0) ? "volume_off" : (outVol < 50 ? "volume_down" : "volume_up")
+            {
+                const vol = MatusAudioService.outputVolume || 0
+                const muted = MatusAudioService.outputMuted
+                return {
+                    name: muted ? "Output Off" : "Output On",
+                    statusText: muted ? "Muted" : (vol + "%"),
+                    icon: QuickToggleCatalog.volumeIcon(vol, muted),
+                    toggled: Boolean(!muted && vol > 0),
+                    heroValue: String(vol),
+                    heroLevel: vol / 100
+                }
+            }
         case "mic":
-            return (MatusAudioService.inputMuted || MatusAudioService.inputVolume === 0) ? "mic_off" : "mic"
-        default:
-            return "tune"
-        }
-    }
-
-    readonly property bool toggled: {
-        switch (root.toggleType) {
-        case "network":
-            return Boolean(MatusNetworkService.wifiEnabled || MatusNetworkService.ethernetConnected)
-        case "bluetooth":
-            return Boolean(MatusBluetoothService.btEnabled)
+            {
+                const vol = MatusAudioService.inputVolume || 0
+                const muted = MatusAudioService.inputMuted
+                return {
+                    name: muted ? "Mic Off" : "Mic On",
+                    statusText: muted ? "Muted" : (vol + "%"),
+                    icon: QuickToggleCatalog.micIcon(vol, muted),
+                    toggled: Boolean(!muted && vol > 0),
+                    heroValue: String(vol),
+                    heroLevel: vol / 100
+                }
+            }
         case "nightLight":
-            return Boolean(MatusNightLightService.nightLightEnabled)
+            return {
+                name: QuickToggleCatalog.displayName(type),
+                statusText: MatusNightLightService.nightLightEnabled ? "On" : "Off",
+                icon: QuickToggleCatalog.defaultIcon(type) || "nightlight",
+                toggled: Boolean(MatusNightLightService.nightLightEnabled),
+                heroValue: "",
+                heroLevel: -1
+            }
         case "idleInhibitor":
-            return Boolean(MatusIdleService.idleInhibited)
+            return {
+                name: QuickToggleCatalog.displayName(type),
+                statusText: MatusIdleService.idleInhibited ? "Active" : "Off",
+                icon: QuickToggleCatalog.defaultIcon(type) || "coffee",
+                toggled: Boolean(MatusIdleService.idleInhibited),
+                heroValue: "",
+                heroLevel: -1
+            }
         case "dnd":
-            return Boolean(MatusNotificationService.dndEnabled)
+            return {
+                name: QuickToggleCatalog.displayName(type),
+                statusText: MatusNotificationService.dndEnabled ? "On" : "Off",
+                icon: QuickToggleCatalog.defaultIcon(type) || "notifications_off",
+                toggled: Boolean(MatusNotificationService.dndEnabled),
+                heroValue: "",
+                heroLevel: -1
+            }
         case "gameMode":
-            return Boolean(MatusGamemodeService.active)
+            return {
+                name: QuickToggleCatalog.displayName(type),
+                statusText: MatusGamemodeService.active ? "Active" : "Off",
+                icon: QuickToggleCatalog.defaultIcon(type) || "sports_esports",
+                toggled: Boolean(MatusGamemodeService.active),
+                heroValue: "",
+                heroLevel: -1
+            }
         case "powerProfile":
-            return true
+            {
+                const prof = MatusPowerProfileService.activeProfile || "balanced"
+                const profIcon = prof === "performance" ? "rocket_launch" : (prof === "power-saver" ? "energy_savings_leaf" : "airwave")
+                return {
+                    name: QuickToggleCatalog.displayName(type),
+                    statusText: prof.charAt(0).toUpperCase() + prof.slice(1).replace("-", " "),
+                    icon: profIcon,
+                    toggled: true,
+                    heroValue: "",
+                    heroLevel: -1
+                }
+            }
         case "screenRecord":
-            return Boolean(MatusRecorderService.isRecording)
-        case "audio":
-            return Boolean(!MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0)
-        case "mic":
-            return Boolean(!MatusAudioService.inputMuted && MatusAudioService.inputVolume > 0)
+            return {
+                name: QuickToggleCatalog.displayName(type),
+                statusText: MatusRecorderService.isRecording ? (MatusRecorderService.formattedElapsed || "Recording") : "Ready",
+                icon: QuickToggleCatalog.defaultIcon(type) || "screen_record",
+                toggled: Boolean(MatusRecorderService.isRecording),
+                heroValue: "",
+                heroLevel: -1
+            }
         default:
-            return false
+            return {
+                name: QuickToggleCatalog.displayName(type),
+                statusText: "",
+                icon: QuickToggleCatalog.defaultIcon(type) || "tune",
+                toggled: false,
+                heroValue: "",
+                heroLevel: -1
+            }
         }
     }
 
+    readonly property string name: currentTile.name
+    readonly property string statusText: currentTile.statusText
+    readonly property string icon: currentTile.icon
+    readonly property bool toggled: currentTile.toggled
     readonly property bool available: true
-
-    readonly property string heroValue: {
-        switch (root.toggleType) {
-        case "audio":
-            return String(MatusAudioService.outputVolume)
-        case "mic":
-            return String(MatusAudioService.inputVolume)
-        case "network":
-            if (MatusNetworkService.ethernetConnected)
-                return "LAN"
-            return MatusNetworkService.wifiConnected ? String(MatusNetworkService.wifiSignalStrength) : ""
-        case "bluetooth":
-            return (root.connectedBluetoothDev && root.connectedBluetoothDev.batteryAvailable) ? String(Math.round(root.connectedBluetoothDev.battery <= 1 ? root.connectedBluetoothDev.battery * 100 : root.connectedBluetoothDev.battery)) : ""
-        default:
-            return ""
-        }
-    }
-
-    readonly property string heroUnit: {
-        if (root.heroValue === "" || root.heroLevel < 0)
-            return ""
-        return "%"
-    }
-
-    readonly property real heroLevel: {
-        switch (root.toggleType) {
-        case "audio":
-            return MatusAudioService.outputVolume / 100
-        case "mic":
-            return MatusAudioService.inputVolume / 100
-        case "network":
-            if (MatusNetworkService.ethernetConnected || !MatusNetworkService.wifiConnected)
-                return -1
-            return MatusNetworkService.wifiSignalStrength / 100
-        case "bluetooth":
-            return (root.connectedBluetoothDev && root.connectedBluetoothDev.batteryAvailable) ? Math.min(1, root.connectedBluetoothDev.battery <= 1 ? root.connectedBluetoothDev.battery : root.connectedBluetoothDev.battery / 100) : -1
-        default:
-            return -1
-        }
-    }
+    readonly property string heroValue: currentTile.heroValue
+    readonly property real heroLevel: currentTile.heroLevel
+    readonly property string heroUnit: (heroValue === "" || heroLevel < 0) ? "" : "%"
 
     readonly property string endpointType: QuickToggleCatalog.endpointType(root.toggleType)
     readonly property bool centerExpandedIcon: QuickToggleCatalog.centerExpandedIcon(root.toggleType)

@@ -44,7 +44,7 @@ Item {
             onCloseRequested: root.closeRequested()
         }
 
-        Flickable {
+        MatusFadeFlickable {
             id: gridScroll
 
             Layout.fillWidth: true
@@ -53,11 +53,7 @@ Item {
             contentHeight: contentCol.implicitHeight
             flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
-            clip: true
-            layer.enabled: true
-            layer.effect: MatusFadeEffect {
-                view: gridScroll
-            }
+            layer.enabled: contentHeight > height
 
             ColumnLayout {
                 id: contentCol

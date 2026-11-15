@@ -32,7 +32,7 @@ Item {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: Theming.spacingXs
 
                     MatusText {
                         text: root.title

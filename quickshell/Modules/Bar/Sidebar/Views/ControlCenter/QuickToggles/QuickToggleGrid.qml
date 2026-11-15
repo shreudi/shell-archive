@@ -43,6 +43,14 @@ Item {
 
     readonly property real compactRowHeight: Math.round(44 * Theming.paddingMultiplier)
 
+    readonly property var gridMetrics: ({
+            cellWidth: root.baseCellWidth,
+            cellHeight: root.baseCellHeight,
+            spacing: root.spacing,
+            compactHeight: root.compactRowHeight,
+            compactTypes: root.compactToggleTypes
+        })
+
     property int layoutRevision: 0
 
     // --- Model & Pages State ---
@@ -87,7 +95,7 @@ Item {
             result.push(QuickToggleLayout.positionedItems(source[i] || [], packed[i] || {
                 "rowsUsed": 0,
                 "items": []
-            }, root.baseCellWidth, root.baseCellHeight, root.spacing, root.compactRowHeight, root.compactToggleTypes))
+            }, root.gridMetrics))
         return result
     }
 
@@ -167,7 +175,13 @@ Item {
                 "id": id,
                 "label": meta.label,
                 "icon": meta.icon,
-                "items": QuickToggleLayout.positionedItems(items, packed, root.trayCellWidth, root.baseCellHeight, root.spacing, root.compactRowHeight, root.compactToggleTypes),
+                "items": QuickToggleLayout.positionedItems(items, packed, {
+                    cellWidth: root.trayCellWidth,
+                    cellHeight: root.baseCellHeight,
+                    spacing: root.spacing,
+                    compactHeight: root.compactRowHeight,
+                    compactTypes: root.compactToggleTypes
+                }),
                 "height": root.packedHeight(packed)
             })
         }
@@ -191,7 +205,7 @@ Item {
         const rows = packed ? packed.rowsUsed : 0
         if (rows === 0)
             return 0
-        const rowHeights = QuickToggleLayout.rowPixelHeights(packed, root.baseCellHeight, root.spacing, root.compactRowHeight, root.compactToggleTypes)
+        const rowHeights = QuickToggleLayout.rowPixelHeights(packed, root.gridMetrics)
         if (!rowHeights)
             return rows * (root.baseCellHeight + root.spacing) - root.spacing
         let total = 0
@@ -205,7 +219,7 @@ Item {
             return baseCellHeight
         const packedPage = packedPages[pageIndex]
         const rows = packedPage ? packedPage.rowsUsed : 0
-        const rowHeights = QuickToggleLayout.rowPixelHeights(packedPage, baseCellHeight, spacing, compactRowHeight, compactToggleTypes)
+        const rowHeights = QuickToggleLayout.rowPixelHeights(packedPage, root.gridMetrics)
         if (!rowHeights)
             return Math.max(baseCellHeight, rows * (baseCellHeight + spacing) - spacing)
         let total = 0

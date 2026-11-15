@@ -182,7 +182,7 @@ Item {
             }
 
             if (!root.isUnused && root.controller && root.controller.targetPage === root.target.pageIndex) {
-                root.controller.previewReorderAt(root.target.pageIndex, gridPos.x, gridPos.y, root.target.baseCellWidth, root.target.baseCellHeight, root.target.cellSpacing, root.target.panel ? root.target.panel.compactRowHeight : 0, root.target.panel ? root.target.panel.compactToggleTypes : null)
+                root.controller.previewReorderAt(root.target.pageIndex, gridPos.x, gridPos.y, root.target.gridMetrics)
             }
 
             if (root.target.panel && root.target.panel.handleDragScrollRequest) {

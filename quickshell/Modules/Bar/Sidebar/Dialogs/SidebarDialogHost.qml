@@ -133,26 +133,17 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theming.rowHeightSlim
-                spacing: Theming.spacingSm
+                spacing: Theming.spacingMd
 
-                Rectangle {
-                    Layout.preferredWidth: Math.round(36 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: width
-                    radius: width / 2
-                    color: Theming.surfaceContainerHigh
-
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: "arrow_back"
-                        color: Theming.surfaceOn
-                        font.pixelSize: Theming.iconSizeSm
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.closeRequested()
-                    }
+                MatusIconButton {
+                    iconName: "arrow_back"
+                    buttonSize: Math.round(36 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    bgColor: Theming.surfaceContainerHigh
+                    iconColor: Theming.surfaceOn
+                    hoverColor: Theming.primaryContainer
+                    hoverIconColor: Theming.primaryContainerOn
+                    onClicked: root.closeRequested()
                 }
 
                 MatusText {

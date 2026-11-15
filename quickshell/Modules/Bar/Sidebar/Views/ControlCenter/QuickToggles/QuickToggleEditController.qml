@@ -152,7 +152,7 @@ Item {
         return true
     }
 
-    function previewReorderAt(pageIndex, pointerX, pointerY, cellWidth, cellHeight, spacing, compactHeight, compactTypes) {
+    function previewReorderAt(pageIndex, pointerX, pointerY, metricsOrCellWidth, cellHeight, spacing, compactHeight, compactTypes) {
         if (!active || mode !== "reorder")
             return false
         if (pageIndex < 0 || pageIndex >= draftPages.length)
@@ -164,11 +164,30 @@ Item {
             return false
         const size = QuickToggleLayout.itemSize(page[draggedIndex])
 
+        let cw = root.cellWidth
+        let ch = root.cellHeight
+        let sp = root.spacing
+        let compH = 0
+        let compTypes = null
+        if (metricsOrCellWidth && typeof metricsOrCellWidth === "object") {
+            cw = metricsOrCellWidth.cellWidth || metricsOrCellWidth.baseCellWidth || cw
+            ch = metricsOrCellWidth.cellHeight || metricsOrCellWidth.baseCellHeight || ch
+            sp = (metricsOrCellWidth.spacing !== undefined) ? metricsOrCellWidth.spacing : sp
+            compH = metricsOrCellWidth.compactHeight || metricsOrCellWidth.compactRowHeight || 0
+            compTypes = metricsOrCellWidth.compactTypes || metricsOrCellWidth.compactToggleTypes || null
+        } else {
+            cw = metricsOrCellWidth || cw
+            ch = cellHeight || ch
+            sp = (spacing !== undefined) ? spacing : sp
+            compH = compactHeight || 0
+            compTypes = compactTypes || null
+        }
+
         let rowHeights = null
-        if (compactHeight > 0 && compactTypes && compactTypes.length > 0) {
+        if (compH > 0 && compTypes && compTypes.length > 0) {
             for (let ci = 0; ci < page.length; ci++) {
-                if (page[ci] && compactTypes.indexOf(page[ci].type) !== -1) {
-                    rowHeights = QuickToggleLayout.rowPixelHeights(QuickToggleLayout.pack(page, root.columns, root.cellWidth, root.cellHeight, root.spacing), cellHeight, spacing, compactHeight, compactTypes)
+                if (page[ci] && compTypes.indexOf(page[ci].type) !== -1) {
+                    rowHeights = QuickToggleLayout.rowPixelHeights(QuickToggleLayout.pack(page, root.columns, cw, ch, sp), ch, sp, compH, compTypes)
                     break
                 }
             }
@@ -180,9 +199,9 @@ Item {
             "columns": root.columns,
             "columnSpan": size.width,
             "rowSpan": size.height,
-            "cellWidth": cellWidth,
-            "cellHeight": cellHeight,
-            "spacing": spacing,
+            "cellWidth": cw,
+            "cellHeight": ch,
+            "spacing": sp,
             "rowHeights": rowHeights
         }, dragCellState, {
             "hysteresis": root.reorderHysteresis,

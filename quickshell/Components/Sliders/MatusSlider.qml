@@ -108,7 +108,7 @@ T.Slider {
         }
     }
 
-    property real _animPosition: revealActive ? root.visualPosition : 0.0
+    property real animPosition: revealActive ? root.visualPosition : 0.0
 
     readonly property real _remainingOpacity: Math.min(_emptyLength, 12) / 12
 
@@ -122,11 +122,11 @@ T.Slider {
 
     readonly property real _mainAvailable: availableWidth - (_handleGap * 2)
 
-    readonly property real _filledLength: Math.max(0, _handleGap + (_animPosition * _mainAvailable) - (_thickness / 2 + _handleGap))
+    readonly property real _filledLength: Math.max(0, _handleGap + (animPosition * _mainAvailable) - (_thickness / 2 + _handleGap))
 
-    readonly property real _emptyLength: Math.max(0, _handleGap + ((1 - _animPosition) * _mainAvailable) - (_thickness / 2 + _handleGap))
+    readonly property real _emptyLength: Math.max(0, _handleGap + ((1 - animPosition) * _mainAvailable) - (_thickness / 2 + _handleGap))
 
-    readonly property real _handlePos: _handleGap + (_animPosition * _mainAvailable)
+    readonly property real _handlePos: _handleGap + (animPosition * _mainAvailable)
 
     readonly property color _activeColor: root.active ? Theming.primary : Theming.outlineVariant
 
@@ -258,7 +258,7 @@ T.Slider {
         }
     }
 
-    Behavior on _animPosition {
+    Behavior on animPosition {
         enabled: !pressed
 
         MatusAnim {

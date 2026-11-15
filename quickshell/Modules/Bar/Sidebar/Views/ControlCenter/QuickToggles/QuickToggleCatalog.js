@@ -126,6 +126,21 @@ function defaultIcon(type) {
     }
 }
 
+function volumeIcon(volume, muted) {
+    if (muted || volume === 0)
+        return "volume_off";
+    var vol = volume || 0;
+    if (vol <= 33)
+        return "volume_mute";
+    if (vol <= 66)
+        return "volume_down";
+    return "volume_up";
+}
+
+function micIcon(volume, muted) {
+    return (muted || !volume) ? "mic_off" : "mic";
+}
+
 // Widget tiles render as real delegates in the tray; nothing needs a cheap preview.
 function usesTrayPreview(type) {
     return false;
