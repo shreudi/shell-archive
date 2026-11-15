@@ -82,7 +82,16 @@ Item {
 
     readonly property color colBackgroundActive: ColorUtils.mix(Theming.surfaceOn, root.colBackground, Theming.opacityPress)
 
-    readonly property color colBackgroundToggled: ColorUtils.mix(Theming.primary, Theming.surfaceContainer, 1 - root.layer2Mix)
+    readonly property color colBackgroundToggled: {
+        if (root.expressiveActive) {
+            if (root.expressiveVariant === "type")
+                return Theming.primaryContainer
+            if (root.expressiveVariant === "poster")
+                return Theming.primary
+            return Theming.surfaceContainer
+        }
+        return ColorUtils.mix(Theming.primary, Theming.surfaceContainer, 1 - root.layer2Mix)
+    }
 
     readonly property color colBackgroundToggledHover: ColorUtils.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityHover)
 
@@ -120,9 +129,6 @@ Item {
         const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
         return Math.round(value * factor)
     }
-
-    // Debug: expressive variant resolution (temporary).
-    onExpressiveVariantChanged: MatusLogger.error("QTExp", root.name + " variant=" + root.expressiveVariant + " size=" + root.effectiveSizeW + "x" + root.effectiveSizeH)
 
     anchors.fill: parent
 

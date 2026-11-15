@@ -343,7 +343,8 @@ Item {
                     case "gameMode":
                         return Boolean(MatusGamemodeService.active)
                     case "powerProfile":
-                        return MatusPowerProfileService.activeProfile === "performance"
+                        // Always active: the tile reflects the current profile via its text.
+                        return true
                     case "screenRecord":
                         return Boolean(MatusRecorderService.isRecording)
                     case "audio":

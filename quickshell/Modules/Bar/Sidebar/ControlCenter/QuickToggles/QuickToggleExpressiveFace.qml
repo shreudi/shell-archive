@@ -74,8 +74,6 @@ Item {
 
     opacity: tile.available || tile.editMode ? 1 : 0.45
 
-    Component.onCompleted: MatusLogger.error("QTExp", "constructed variant=" + root.activeVariant + " direct=" + (tile ? tile.expressiveVariant : "null-tile") + " size=" + width + "x" + height + " hero=" + root.heroValue + " name=" + root.tile.name)
-
     // A new face arrives with a short fade instead of popping in.
     Loader {
         id: faceLoader
@@ -96,10 +94,7 @@ Item {
             }
         }
 
-        onLoaded: {
-            MatusLogger.error("QTExp", "face built: " + (item ? item.toString() : "NULL") + " size=" + (item ? item.width + "x" + item.height : "-") + " opacity=" + opacity + " children=" + (item ? item.children.length : -1))
-            faceFade.restart()
-        }
+        onLoaded: faceFade.restart()
     }
 
     MatusAnim {
@@ -125,6 +120,9 @@ Item {
             readonly property color ink: root.isOn ? Theming.primaryContainerOn : Theming.surfaceOn
             readonly property bool hasLevel: root.heroLevel >= 0
             readonly property real level: Math.max(0, Math.min(1, root.heroLevel))
+            // Statusless toggles center the icon + caption pair instead of
+            // docking it left beside an empty status line.
+            readonly property bool compact: !root.hasHero && root.tile.statusText === ""
 
             property real boldness: root.isOn ? 1 : 0
 
@@ -200,7 +198,7 @@ Item {
             MatusIcon {
                 id: typeIcon
 
-                x: typeItem.pad
+                x: typeItem.compact ? Math.round((typeItem.width - (width + root.s(12) + typeCol.implicitWidth)) / 2) : typeItem.pad
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.tile.buttonIcon
                 font.pixelSize: root.s(24)
@@ -215,13 +213,15 @@ Item {
             }
 
             Column {
+                id: typeCol
+
                 x: typeIcon.x + typeIcon.width + root.s(12)
-                width: typeItem.width - x - typeItem.pad
+                width: typeItem.compact ? implicitWidth : typeItem.width - x - typeItem.pad
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: -root.s(2)
 
                 MatusText {
-                    width: parent.width
+                    width: typeItem.compact ? implicitWidth : parent.width
                     text: root.tile.name.toUpperCase()
                     elide: Text.ElideRight
                     size: root.s(Theming.fontSizeSmallest)
@@ -232,7 +232,7 @@ Item {
                 }
 
                 MatusText {
-                    width: parent.width
+                    width: typeItem.compact ? implicitWidth : parent.width
                     text: root.hasHero ? root.heroValue + root.heroUnit : root.tile.statusText
                     elide: Text.ElideRight
                     size: root.s(Theming.fontSizeLarger)
