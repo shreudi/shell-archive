@@ -1,56 +1,40 @@
 pragma ComponentBehavior: Bound
 
-import "ColorUtils.js" as ColorUtils
-import "QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import "ColorUtils.js" as ColorUtils
+import "QuickToggleResize.js" as Resize
 
-// The regular (non-expressive) quick-toggle face, ported from ii-p3drovfx.
-// One shared icon circle and one label pair survive every grid size: the tile
-// morphs continuously between square / wide / tall footprints while resizing.
-// A GroupButton-style color matrix drives idle / hover / press / toggled states.
+// QuickToggle button chrome: manages the visual surface, background elevation,
+// state color matrix, corner radius squish, and pointer interactions, delegating
+// all internal layout presentations to the deepened QuickTogglePresentation module.
 Item {
     id: root
 
     // --- Public API ---
-    property string name: ""
-    property string statusText: ""
+    // Injected TileState contract
+    property var tileState: null
+
+    // Backward-compatible individual properties
+    property string name: tileState ? tileState.name : ""
+    property string statusText: tileState ? tileState.statusText : ""
     property real expandedStatusTransparency: 0.3
     property real resizeDirectionX: 0
     property real resizeDirectionY: 1
-    property string buttonIcon: "circle"
-    property bool toggled: false
-    property bool available: true
-    property bool hasMenu: false
-    property bool centerExpandedIcon: false
+    property string buttonIcon: tileState ? tileState.icon : "circle"
+    property bool toggled: tileState ? tileState.toggled : false
+    property bool available: tileState ? tileState.available : true
+    property bool hasMenu: tileState ? tileState.hasMenu : false
+    property bool centerExpandedIcon: tileState ? tileState.centerExpandedIcon : false
     property var connectedBluetoothDev: null
-    // When set (network/bluetooth/audio/mic) and the tile is taller than one row,
-    // the endpoint face replaces the morph content (ii-p3drovfx *EndpointPanel).
-    property string endpointType: ""
+    property string endpointType: tileState ? tileState.endpointType : ""
     property real settledWidth: 0
     property real settledHeight: 0
-    readonly property bool endpointActive: root.endpointType !== "" && root.isTall
-    // Big reading fed to the expressive faces (volume / signal / battery).
-    property string heroValue: ""
-    property string heroUnit: ""
-    property real heroLevel: -1
-    // Expressive footprint variants merged from ii-p3drovfx; footprints not
-    // listed keep the standard morph/endpoint faces.
-    readonly property string expressiveVariant: {
-        if (root.isOneByOne)
-            return ""
-        if (root.effectiveSizeH === 1)
-            return root.effectiveSizeW === 2 ? "type" : (root.effectiveSizeW >= 3 ? "chip" : "")
-        // Square-width (pill) and one-column tiles share the spine face when tall.
-        if (root.isSquare || root.effectiveSizeW === 1)
-            return root.effectiveSizeH >= 3 ? "spine" : ""
-        if (root.effectiveSizeW === 2)
-            return root.effectiveSizeH >= 3 ? "poster" : ""
-        return ""
-    }
-    readonly property bool expressiveActive: root.expressiveVariant !== ""
+    property string heroValue: tileState ? tileState.heroValue : ""
+    property string heroUnit: tileState ? tileState.heroUnit : ""
+    property real heroLevel: tileState ? tileState.heroLevel : -1
     property bool editMode: false
     property bool isUnused: false
     property bool isDragging: false
@@ -60,62 +44,92 @@ Item {
     property real baseCellHeight: 56
     property real cellSpacing: 6
 
-    // --- Morph progress ---
+    // Effective normalized TileState contract
+    readonly property var effectiveTileState: root.tileState || ({
+            "id": "",
+            "name": root.name,
+            "statusText": root.statusText,
+            "icon": root.buttonIcon,
+            "toggled": root.toggled,
+            "available": root.available,
+            "hasMenu": root.hasMenu,
+            "centerExpandedIcon": root.centerExpandedIcon,
+            "endpointType": root.endpointType,
+            "heroValue": root.heroValue,
+            "heroUnit": root.heroUnit,
+            "heroLevel": root.heroLevel,
+            "connecting": false,
+            "caption": root.name,
+            "title": root.statusText,
+            "shapeRest": root.toggled ? "Cookie9Sided" : "Circle",
+            "shapeHover": "Cookie12Sided",
+            "accentColor": (root.endpointType === "mic") ? Theming.tertiary : Theming.primary,
+            "accentContainerColor": (root.endpointType === "mic") ? Theming.tertiaryContainer : Theming.primaryContainer,
+            "onAccentContainerColor": (root.endpointType === "mic") ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
+        })
+
+    // --- Morph Progress ---
     readonly property bool isSquare: root.effectiveSizeW === 0
-
     readonly property bool isWide: root.effectiveSizeW > 1
-
     readonly property bool isTall: root.effectiveSizeH > 1
-
     readonly property bool isOneByOne: (root.effectiveSizeW === 1 || root.effectiveSizeW === 0) && root.effectiveSizeH === 1
 
     readonly property real morphWideProgress: Resize.progress(background.width, root.baseCellWidth, root.baseCellWidth * 2 + root.cellSpacing)
-
     readonly property real morphTallProgress: Resize.progress(background.height, root.baseCellHeight, root.baseCellHeight * 2 + root.cellSpacing)
 
-    // --- State colors (GroupButton matrix) ---
-    // Wide/tall tiles with an inner state fade the fill toward the layer color,
-    // since the state then lives inside the tile, not on its background.
-    readonly property real layer2Mix: Math.max(root.hasMenu ? root.morphWideProgress : 0, root.morphTallProgress * (1 - root.morphWideProgress))
+    // Resolved layout variant for button background matrix
+    readonly property string presentationVariant: {
+        if (root.isOneByOne)
+            return "adaptive"
+        if (root.effectiveSizeH === 1) {
+            if (root.effectiveSizeW === 2)
+                return "banner"
+            if (root.effectiveSizeW >= 3)
+                return "chip"
+        }
+        if (root.isSquare || root.effectiveSizeW === 1) {
+            if (root.effectiveSizeH >= 3)
+                return "spine"
+        }
+        if (root.effectiveSizeW === 2) {
+            if (root.effectiveSizeH >= 3)
+                return "poster"
+        }
+        if (root.effectiveTileState.endpointType !== "" && root.isTall)
+            return "metric"
+        return "adaptive"
+    }
+
+    // --- State Colors (GroupButton Matrix) ---
+    readonly property real layer2Mix: Math.max(root.effectiveTileState.hasMenu ? root.morphWideProgress : 0, root.morphTallProgress * (1 - root.morphWideProgress))
 
     readonly property color colBackground: Theming.surfaceContainer
-
     readonly property color colBackgroundHover: ColorUtils.mix(Theming.surfaceOn, root.colBackground, Theming.opacityHover)
-
     readonly property color colBackgroundActive: ColorUtils.mix(Theming.surfaceOn, root.colBackground, Theming.opacityPress)
 
     readonly property color colBackgroundToggled: {
-        if (root.expressiveActive) {
-            if (root.expressiveVariant === "type")
-                return Theming.primaryContainer
-            if (root.expressiveVariant === "poster")
-                return Theming.primary
+        if (root.presentationVariant === "banner")
+            return Theming.primaryContainer
+        if (root.presentationVariant === "poster")
+            return Theming.primary
+        if (root.presentationVariant === "chip" || root.presentationVariant === "spine" || root.presentationVariant === "metric")
             return Theming.surfaceContainer
-        }
         return ColorUtils.mix(Theming.primary, Theming.surfaceContainer, 1 - root.layer2Mix)
     }
 
     readonly property color colBackgroundToggledHover: ColorUtils.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityHover)
-
     readonly property color colBackgroundToggledActive: ColorUtils.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityPress)
 
-    // transparentize(c, 0) keeps the color opaque — ii's enabled/disabled dim.
-    readonly property color colText: ColorUtils.transparentize(root.toggled ? ColorUtils.mix(Theming.primaryOn, Theming.surfaceVariantOn, 1 - root.layer2Mix) : Theming.surfaceVariantOn, root.available ? 0 : 0.7)
+    readonly property color colText: ColorUtils.transparentize(root.effectiveTileState.toggled ? ColorUtils.mix(Theming.primaryOn, Theming.surfaceVariantOn, 1 - root.layer2Mix) : Theming.surfaceVariantOn, root.effectiveTileState.available ? 0 : 0.7)
+    readonly property color colIcon: root.effectiveTileState.toggled ? Theming.primaryOn : ColorUtils.mix(root.colText, Theming.surfaceVariantOn, 1 - root.morphWideProgress)
 
-    readonly property color colIcon: root.toggled ? Theming.primaryOn : ColorUtils.mix(root.colText, Theming.surfaceVariantOn, 1 - root.morphWideProgress)
-
-    // --- Radius morph ---
+    // --- Radius Morph ---
     readonly property real fullRadius: Math.min(background.width, background.height) / 2
-
     readonly property real squareMorphProgress: Resize.progress(background.width, root.baseCellHeight, root.baseCellWidth)
+    readonly property real buttonRadius: background.width < root.baseCellWidth ? (root.effectiveTileState.toggled ? Resize.mix(root.fullRadius, root.scaled(Theming.radiusLg), root.squareMorphProgress) : Resize.mix(root.scaled(Theming.radiusLg), root.fullRadius, root.squareMorphProgress)) : Math.min(root.fullRadius, Resize.mix(root.effectiveTileState.toggled ? root.scaled(Theming.radiusLg) : root.fullRadius, root.scaled(Theming.radiusLg), root.morphTallProgress))
+    readonly property real buttonRadiusPressed: root.isSquare ? (root.effectiveTileState.toggled ? root.fullRadius : root.scaled(Theming.radiusSm)) : root.scaled(Theming.radiusSm)
 
-    readonly property real buttonRadius: background.width < root.baseCellWidth ? (root.toggled ? Resize.mix(root.fullRadius, root.scaled(Theming.radiusLg), root.squareMorphProgress) : Resize.mix(root.scaled(Theming.radiusLg), root.fullRadius, root.squareMorphProgress)) : Math.min(root.fullRadius, Resize.mix(root.toggled ? root.scaled(Theming.radiusLg) : root.fullRadius, root.scaled(Theming.radiusLg), root.morphTallProgress))
-
-    readonly property real buttonRadiusPressed: root.isSquare ? (root.toggled ? root.fullRadius : root.scaled(Theming.radiusSm)) : root.scaled(Theming.radiusSm)
-
-    // Radius exposed for the edit overlay's border/grip geometry.
     readonly property real radius: background.isPressed ? root.buttonRadiusPressed : root.buttonRadius
-
     readonly property bool isHovered: interaction.containsMouse
 
     // --- Signals ---
@@ -123,9 +137,7 @@ Item {
     signal openMenu
     signal iconClicked
 
-    // --- Chrome scale (QuickToggleMetrics) ---
-    // Every metric inside a tile is proportional to the cell height, damped so a
-    // twice-as-tall cell does not double the type; at the reference (56) this is 1.
+    // --- Scale Helper ---
     function scaled(value) {
         const reference = 56
         const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
@@ -134,7 +146,7 @@ Item {
 
     anchors.fill: parent
 
-    // The pressable visual surface.
+    // Pressable visual surface
     Rectangle {
         id: background
 
@@ -142,7 +154,7 @@ Item {
 
         anchors.fill: parent
         radius: background.isPressed ? root.buttonRadiusPressed : root.buttonRadius
-        color: root.toggled ? (background.isPressed ? root.colBackgroundToggledActive : root.isHovered ? root.colBackgroundToggledHover : root.colBackgroundToggled) : (background.isPressed ? root.colBackgroundActive : root.isHovered ? root.colBackgroundHover : root.colBackground)
+        color: root.effectiveTileState.toggled ? (background.isPressed ? root.colBackgroundToggledActive : root.isHovered ? root.colBackgroundToggledHover : root.colBackgroundToggled) : (background.isPressed ? root.colBackgroundActive : root.isHovered ? root.colBackgroundHover : root.colBackground)
         border.width: 1
         border.color: Theming.withAlpha(Theming.surfaceVariantOn, root.editMode ? 0.35 : 0.0)
 
@@ -166,16 +178,15 @@ Item {
             }
         }
 
-        // Surface input sink, declared FIRST so the face MouseAreas above it
-        // (endpoint shape, PowerSpot, dialog arrow) receive their clicks first;
-        // taps on the remaining surface fall through to here.
+        // Base input surface: declared first so face hit targets (PowerSpot, DialogArrow)
+        // receive their clicks first; taps on the remaining surface fall through here.
         MouseArea {
             id: interaction
 
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            enabled: root.available || root.editMode
+            enabled: root.effectiveTileState.available || root.editMode
             acceptedButtons: Qt.LeftButton | Qt.RightButton
 
             onPressed: mouse => {
@@ -194,71 +205,46 @@ Item {
 
             onClicked: mouse => {
                 if (mouse.button === Qt.RightButton) {
-                    if (root.hasMenu)
+                    if (root.effectiveTileState.hasMenu)
                         root.openMenu()
                     return
                 }
-                // Expanded tiles route their surface click to the dialog; the
-                // shared icon circle keeps the plain toggle action. Audio/mic
-                // endpoints keep the mute toggle on the whole surface — their
-                // dialog stays on right-click, long-press, or the chevron.
-                if ((root.isWide || root.isTall) && root.hasMenu && root.endpointType !== "audio" && root.endpointType !== "mic")
+                // Expanded tiles route surface clicks to dialog sheet; icon circle retains toggle.
+                // Audio/mic keep toggle on surface.
+                if ((root.isWide || root.isTall) && root.effectiveTileState.hasMenu && root.effectiveTileState.endpointType !== "audio" && root.effectiveTileState.endpointType !== "mic")
                     root.openMenu()
                 else
                     root.clicked()
             }
 
             onPressAndHold: mouse => {
-                if (mouse.button === Qt.LeftButton && root.hasMenu)
+                if (mouse.button === Qt.LeftButton && root.effectiveTileState.hasMenu)
                     root.openMenu()
             }
         }
 
-        // Single face host: loads exactly one face (Expressive, Endpoint, or Morph)
-        // based on active footprint and variant rules, avoiding scene-graph duplication.
-        Loader {
-            id: faceLoader
-
+        // Deepened presentation host: renders the active TileFace layout
+        QuickTogglePresentation {
             anchors.fill: parent
-            sourceComponent: {
-                if (root.expressiveActive)
-                    return expressiveFaceComp
-                if (root.endpointActive)
-                    return endpointFaceComp
-                return morphFaceComp
-            }
-        }
+            tileState: root.effectiveTileState
+            gridSpan: Qt.size(root.effectiveSizeW, root.effectiveSizeH)
+            settledSize: Qt.size(root.settledWidth > 0 ? root.settledWidth : width, root.settledHeight > 0 ? root.settledHeight : height)
+            resizeDirection: Qt.vector2d(root.resizeDirectionX, root.resizeDirectionY)
+            cornerRadius: background.radius
+            baseCellWidth: root.baseCellWidth
+            baseCellHeight: root.baseCellHeight
+            cellSpacing: root.cellSpacing
+            morphWideProgress: root.morphWideProgress
+            morphTallProgress: root.morphTallProgress
+            colText: root.colText
+            colIcon: root.colIcon
+            expandedStatusTransparency: root.expandedStatusTransparency
+            editMode: root.editMode
+            isDragging: root.isDragging
 
-        Component {
-            id: morphFaceComp
-
-            QuickToggleMorphContent {
-                anchors.fill: parent
-                tile: root
-                button: background
-            }
-        }
-
-        Component {
-            id: endpointFaceComp
-
-            QuickToggleEndpointFace {
-                anchors.fill: parent
-                tile: root
-                endpointType: root.endpointType
-                onShapeToggled: root.clicked()
-            }
-        }
-
-        Component {
-            id: expressiveFaceComp
-
-            QuickToggleExpressiveFace {
-                anchors.fill: parent
-                tile: root
-                onMainToggled: root.clicked()
-                onAltActivated: root.openMenu()
-            }
+            onToggled: root.clicked()
+            onMenuRequested: root.openMenu()
+            onIconClicked: root.iconClicked()
         }
 
         MatusRipple {
@@ -266,7 +252,7 @@ Item {
 
             anchors.fill: parent
             cornerRadius: parent.radius
-            rippleColor: root.toggled ? Theming.primaryOn : Theming.primary
+            rippleColor: root.effectiveTileState.toggled ? Theming.primaryOn : Theming.primary
         }
     }
 }

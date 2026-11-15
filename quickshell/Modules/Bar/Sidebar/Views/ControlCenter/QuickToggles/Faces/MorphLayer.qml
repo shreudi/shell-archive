@@ -4,7 +4,6 @@ import QtQuick
 
 // Directional dissolve clip layer used while a tile morphs between sizes.
 // The gesture owns progress; no Behavior may chase its per-frame values.
-// Ported from ii-p3drovfx's QuickToggleMorphLayer.
 Item {
     id: root
 

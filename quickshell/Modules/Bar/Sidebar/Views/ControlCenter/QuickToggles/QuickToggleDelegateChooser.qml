@@ -5,7 +5,7 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Delegate root for one quick-toggle grid slot (ii-p3drovfx delegate structure).
+// Delegate root for one quick-toggle grid slot.
 // The stable model keeps this item alive across edits; packed geometry drives
 // x/y through bindings, while the visual wrapper inside follows drag/resize
 // previews so the layout owner never chases the pointer.
@@ -181,6 +181,13 @@ Item {
         opacity: 0.5
     }
 
+    QuickToggleStateAdapter {
+        id: toggleStateAdapter
+
+        toggleType: root.toggleType
+        connectedBluetoothDev: root.connectedBluetoothDev
+    }
+
     // Visual wrapper: follows drag offset and resize preview, plays the entrance.
     Item {
         id: visual
@@ -247,146 +254,10 @@ Item {
                 resizeDirectionX: editOverlay.directionX
                 resizeDirectionY: editOverlay.directionY
 
-                // Audio/mic tiles rename with state: an unmuted tile reads
-                // "on" instead of promising a mute that already happened.
-                name: {
-                    switch (root.toggleType) {
-                    case "audio":
-                        return MatusAudioService.outputMuted ? "Output Mute" : "Output On"
-                    case "mic":
-                        return MatusAudioService.inputMuted ? "Mic Mute" : "Mic On"
-                    default:
-                        return QuickToggleCatalog.displayName(root.toggleType)
-                    }
-                }
-                centerExpandedIcon: QuickToggleCatalog.centerExpandedIcon(root.toggleType)
-                endpointType: QuickToggleCatalog.endpointType(root.toggleType)
-                connectedBluetoothDev: root.connectedBluetoothDev
+                tileState: toggleStateAdapter.state
                 settledWidth: root.allocatedWidth
                 settledHeight: root.height
-                heroValue: {
-                    switch (root.toggleType) {
-                    case "audio":
-                        return String(MatusAudioService.outputVolume)
-                    case "mic":
-                        return String(MatusAudioService.inputVolume)
-                    case "network":
-                        if (MatusNetworkService.ethernetConnected)
-                            return "LAN"
-                        return MatusNetworkService.wifiConnected ? String(MatusNetworkService.wifiSignalStrength) : ""
-                    case "bluetooth":
-                        return (root.connectedBluetoothDev && root.connectedBluetoothDev.batteryAvailable) ? String(Math.round(root.connectedBluetoothDev.battery <= 1 ? root.connectedBluetoothDev.battery * 100 : root.connectedBluetoothDev.battery)) : ""
-                    default:
-                        return ""
-                    }
-                }
-                heroUnit: {
-                    if (root.heroValue === "" || root.heroLevel < 0)
-                        return ""
-                    return "%"
-                }
-                heroLevel: {
-                    switch (root.toggleType) {
-                    case "audio":
-                        return MatusAudioService.outputVolume / 100
-                    case "mic":
-                        return MatusAudioService.inputVolume / 100
-                    case "network":
-                        if (MatusNetworkService.ethernetConnected || !MatusNetworkService.wifiConnected)
-                            return -1
-                        return MatusNetworkService.wifiSignalStrength / 100
-                    case "bluetooth":
-                        return (root.connectedBluetoothDev && root.connectedBluetoothDev.batteryAvailable) ? Math.min(1, root.connectedBluetoothDev.battery <= 1 ? root.connectedBluetoothDev.battery : root.connectedBluetoothDev.battery / 100) : -1
-                    default:
-                        return -1
-                    }
-                }
 
-                statusText: {
-                    switch (root.toggleType) {
-                    case "network":
-                        return MatusNetworkService.ethernetConnected ? "Ethernet" : (MatusNetworkService.wifiConnected ? (MatusNetworkService.currentWifiSSID || "Connected") : "Disconnected")
-                    case "bluetooth":
-                        return MatusBluetoothService.connected ? "Connected" : (MatusBluetoothService.btEnabled ? "On" : "Off")
-                    case "nightLight":
-                        return MatusNightLightService.nightLightEnabled ? "On" : "Off"
-                    case "idleInhibitor":
-                        return MatusIdleService.idleInhibited ? "Active" : "Off"
-                    case "dnd":
-                        return MatusNotificationService.dndEnabled ? "On" : "Off"
-                    case "gameMode":
-                        return MatusGamemodeService.active ? "Active" : "Off"
-                    case "powerProfile":
-                        const prof = MatusPowerProfileService.activeProfile || "balanced"
-                        return prof.charAt(0).toUpperCase() + prof.slice(1).replace("-", " ")
-                    case "screenRecord":
-                        return MatusRecorderService.isRecording ? (MatusRecorderService.formattedElapsed || "Recording") : "Ready"
-                    case "audio":
-                        return MatusAudioService.outputMuted ? "Muted" : (MatusAudioService.outputVolume + "%")
-                    case "mic":
-                        return MatusAudioService.inputMuted ? "Muted" : (MatusAudioService.inputVolume + "%")
-                    default:
-                        return ""
-                    }
-                }
-
-                buttonIcon: {
-                    const fallback = QuickToggleCatalog.defaultIcon(root.toggleType)
-                    if (fallback !== "")
-                        return fallback
-                    switch (root.toggleType) {
-                    case "network":
-                        return MatusNetworkService.signalIcon || "wifi"
-                    case "bluetooth":
-                        return MatusBluetoothService.statusIcon || "bluetooth"
-                    case "powerProfile":
-                        switch (MatusPowerProfileService.activeProfile) {
-                        case "performance":
-                            return "speed"
-                        case "power-saver":
-                            return "energy_savings_leaf"
-                        default:
-                            return "balance"
-                        }
-                    case "audio":
-                        const outVol = MatusAudioService.outputVolume || 0
-                        return (MatusAudioService.outputMuted || outVol === 0) ? "volume_off" : (outVol < 50 ? "volume_down" : "volume_up")
-                    case "mic":
-                        return (MatusAudioService.inputMuted || MatusAudioService.inputVolume === 0) ? "mic_off" : "mic"
-                    default:
-                        return "tune"
-                    }
-                }
-
-                toggled: {
-                    switch (root.toggleType) {
-                    case "network":
-                        return Boolean(MatusNetworkService.wifiEnabled || MatusNetworkService.ethernetConnected)
-                    case "bluetooth":
-                        return Boolean(MatusBluetoothService.btEnabled)
-                    case "nightLight":
-                        return Boolean(MatusNightLightService.nightLightEnabled)
-                    case "idleInhibitor":
-                        return Boolean(MatusIdleService.idleInhibited)
-                    case "dnd":
-                        return Boolean(MatusNotificationService.dndEnabled)
-                    case "gameMode":
-                        return Boolean(MatusGamemodeService.active)
-                    case "powerProfile":
-                        // Always active: the tile reflects the current profile via its text.
-                        return true
-                    case "screenRecord":
-                        return Boolean(MatusRecorderService.isRecording)
-                    case "audio":
-                        return Boolean(!MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0)
-                    case "mic":
-                        return Boolean(!MatusAudioService.inputMuted && MatusAudioService.inputVolume > 0)
-                    default:
-                        return false
-                    }
-                }
-
-                hasMenu: QuickToggleCatalog.hasMenu(root.toggleType)
                 onClicked: root.performToggleAction()
                 onIconClicked: root.performToggleAction()
                 onOpenMenu: root.openDialogRequested(QuickToggleCatalog.menuDialog(root.toggleType))

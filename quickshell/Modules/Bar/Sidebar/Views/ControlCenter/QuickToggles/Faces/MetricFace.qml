@@ -2,138 +2,66 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// The tall (height > 1) face of the network / bluetooth / audio endpoint
-// toggles, ported from ii-p3drovfx's *EndpointPanel: a Material shape that is
-// both the toggle button and the state (cookie while live, circle while off),
-// a caption + title block, and one big number that absorbs the spare space.
-// Four formats (wide/tall/narrow/compact) are decided on the SETTLED tile size
-// so the layout never flips mid resize gesture; the parts are placed from the
-// live size so they track the preview continuously.
+// Telemetry metric tile face: an interactive MaterialShape showing state,
+// a caption + title block, and a prominent telemetry reading with calibrated unit.
 Item {
     id: root
 
     // --- Public API ---
-    required property var tile
-    property string endpointType: "network" // network | bluetooth | audio | mic
+    required property var tileState
 
-    // --- Endpoint state (per type, read straight from the services like the other Toggles) ---
-    readonly property bool isAudio: endpointType === "audio"
+    property real settledWidth: 0
+    property real settledHeight: 0
+    property real baseCellHeight: 56
+    property bool editMode: false
 
-    readonly property bool isMic: endpointType === "mic"
-
-    readonly property bool isInput: isMic
-
-    readonly property bool live: {
-        if (endpointType === "network")
-            return MatusNetworkService.wifiConnected || MatusNetworkService.ethernetConnected
-        if (endpointType === "bluetooth")
-            return MatusBluetoothService.connected
-        if (isMic)
-            return !MatusAudioService.inputMuted && MatusAudioService.inputVolume > 0
-        return !MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0
-    }
-
-    readonly property bool enabledState: tile ? (isAudio || isMic || tile.toggled) : false
-
-    readonly property bool connecting: {
-        if (endpointType === "network")
-            return MatusNetworkService.isConnecting
-        if (endpointType === "bluetooth")
-            return MatusBluetoothService.discovering
-        return false
-    }
-
-    readonly property var btDevice: tile ? tile.connectedBluetoothDev : null
-
-    readonly property string symbol: tile ? tile.buttonIcon : "circle"
-
-    readonly property string caption: {
-        if (endpointType === "network") {
-            if (MatusNetworkService.ethernetConnected)
-                return "Ethernet"
-            if (connecting)
-                return "Connecting"
-            if (!MatusNetworkService.wifiEnabled)
-                return "Wi-Fi off"
-            if (!MatusNetworkService.wifiConnected)
-                return "Disconnected"
-            return "Wi-Fi"
-        }
-        if (endpointType === "bluetooth") {
-            if (MatusBluetoothService.connected)
-                return "Bluetooth · Connected"
-            if (connecting)
-                return "Bluetooth · Searching..."
-            if (MatusBluetoothService.btEnabled)
-                return "Bluetooth · No devices"
-            return "Bluetooth off"
-        }
-        const muted = isMic ? MatusAudioService.inputMuted : MatusAudioService.outputMuted
-        const label = isInput ? "Audio input" : "Audio output"
-        return muted ? label + " · Muted" : label
-    }
-
-    readonly property string title: {
-        if (endpointType === "network") {
-            if (MatusNetworkService.ethernetConnected)
-                return MatusNetworkService.ethernetName || "Ethernet"
-            return MatusNetworkService.currentWifiSSID || "Wi-Fi"
-        }
-        if (endpointType === "bluetooth")
-            return btDevice !== null ? (btDevice.name || "Bluetooth") : (MatusBluetoothService.btEnabled ? "No devices" : "Bluetooth")
-        if (isMic)
-            return MatusAudioService.defaultSourceDescription || "Input"
-        return MatusAudioService.defaultSinkDescription || "Output"
-    }
-
-    readonly property bool showPct: tile ? (tile.heroUnit === "%") : false
-
+    // State mapped from tileState contract (with safe null-guards for initial component evaluation)
+    readonly property bool isInput: Boolean(tileState && (tileState.endpointType === "mic" || tileState.id === "mic"))
+    readonly property bool live: Boolean(tileState && tileState.toggled)
+    readonly property bool enabledState: Boolean(tileState && tileState.available !== false)
+    readonly property bool connecting: Boolean(tileState && tileState.connecting)
+    readonly property string symbol: (tileState && tileState.icon) ? tileState.icon : "circle"
+    readonly property string caption: (tileState && (tileState.caption || tileState.name)) ? (tileState.caption || tileState.name) : ""
+    readonly property string title: (tileState && (tileState.title || tileState.statusText)) ? (tileState.title || tileState.statusText) : ""
+    readonly property bool showPct: Boolean(tileState && tileState.heroUnit === "%")
     readonly property string digitsText: {
-        if (connecting)
+        if (root.connecting)
             return "···"
-        if ((isAudio && MatusAudioService.outputMuted) || (isMic && MatusAudioService.inputMuted))
-            return "--"
-        return (tile && tile.heroValue !== "") ? tile.heroValue : "--"
+        if (tileState && tileState.heroValue && tileState.heroValue !== "")
+            return String(tileState.heroValue)
+        return "--"
     }
 
-    // Accent family of the tile (never mixed: shape, digits % and chevron share it).
     readonly property color colAccent: isInput ? Theming.tertiary : Theming.primary
-
     readonly property color colAccentContainer: isInput ? Theming.tertiaryContainer : Theming.primaryContainer
-
     readonly property color colOnAccentContainer: isInput ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
 
-    // Shape is state: cookie/blob while live, circle while off, burst while searching.
     readonly property string shapeRest: {
-        if (!enabledState)
+        if (!root.enabledState)
             return "Circle"
-        if (endpointType === "network")
-            return live ? "Cookie9Sided" : (connecting ? "SoftBurst" : "Circle")
-        if (endpointType === "bluetooth")
-            return live ? "Cookie9Sided" : (connecting ? "SoftBurst" : "Circle")
-        return live ? (isInput ? "Clover4Leaf" : "Cookie9Sided") : "Circle"
+        if (root.connecting)
+            return "SoftBurst"
+        if (root.isInput)
+            return root.live ? "Clover4Leaf" : "Circle"
+        return root.live ? "Cookie9Sided" : "Circle"
     }
-
     readonly property string shapeHover: {
-        if (!enabledState || !live)
-            return connecting ? "Sunny" : "Circle"
-        if (isInput)
-            return endpointType === "network" ? "Cookie12Sided" : "Sunny"
+        if (!root.enabledState && !root.connecting)
+            return "Circle"
+        if (root.connecting)
+            return "Sunny"
+        if (root.isInput)
+            return "Sunny"
         return "Cookie12Sided"
     }
 
-    // --- Format (settled size) & geometry (live size) ---
-    readonly property real settledW: Math.max(1, (tile.settledWidth > 0 ? tile.settledWidth : tile.width) - tile.scaled(24))
-
-    readonly property real settledH: Math.max(1, (tile.settledHeight > 0 ? tile.settledHeight : tile.height) - tile.scaled(24))
-
-    // Content inset; matches settledW/H, which already subtract 2 * pad when
-    // deciding the format.
+    // Format (settled size) & live stage geometry
+    readonly property real settledW: Math.max(1, (root.settledWidth > 0 ? root.settledWidth : width) - root.s(24))
+    readonly property real settledH: Math.max(1, (root.settledHeight > 0 ? root.settledHeight : height) - root.s(24))
     readonly property real pad: root.s(12)
 
     readonly property string format: {
@@ -269,11 +197,12 @@ Item {
 
     // --- Functions ---
     function s(value) {
-        return tile.scaled(value)
+        const reference = 56
+        const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
+        return Math.round(value * factor)
     }
 
-    // --- Content stage: everything is laid out inside this inset so no face
-    // part touches the tile silhouette. ---
+    // --- Content stage: laid out within inset ---
     Item {
         id: stage
 
@@ -282,7 +211,7 @@ Item {
         width: Math.max(1, root.width - root.pad * 2)
         height: Math.max(1, root.height - root.pad * 2)
 
-        // --- Toggle button: the shape is the state ---
+        // --- Toggle button shape ---
         Item {
             id: shapeSlot
 
@@ -336,20 +265,20 @@ Item {
             HoverHandler {
                 id: shapeHover
 
-                enabled: !root.tile.editMode
+                enabled: !root.editMode
             }
 
             MouseArea {
                 id: shapeArea
 
                 anchors.fill: parent
-                enabled: !root.tile.editMode
+                enabled: !root.editMode
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.shapeToggled()
             }
         }
 
-        // --- The one big number ---
+        // --- Telemetry reading ---
         Item {
             id: digitsBox
 
@@ -362,9 +291,7 @@ Item {
                 })
 
             readonly property real digitW: Math.max(0.3, digitMetrics.advanceWidth / 100)
-
             readonly property real pctRatio: 0.34
-
             readonly property real px: Math.round(Math.max(root.s(12), Math.min(height * 0.92, width / (root.digitsText.length * digitW + (root.showPct ? pctRatio * 0.62 : 0)))))
 
             x: root.geometry.digits.x
@@ -378,8 +305,6 @@ Item {
                 }
             }
 
-            // Calibrated on the real font: how wide one digit is per pixel of size,
-            // so the whole row (digits + %) fits the box without HorizontalFit churn.
             TextMetrics {
                 id: digitMetrics
 
@@ -436,7 +361,7 @@ Item {
             }
         }
 
-        // --- Caption + title block (single line in compact, with a menu chevron) ---
+        // --- Caption + title block ---
         Item {
             id: nameBlock
 
