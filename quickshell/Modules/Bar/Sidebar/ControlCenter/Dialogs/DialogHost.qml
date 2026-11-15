@@ -14,9 +14,23 @@ Item {
     // --- Public API ---
     property string activeDialog: ""
     property var bar: null
+    property string effectiveMode: "float"
+
+    readonly property bool isFloat: effectiveMode === "float"
+    readonly property bool isWaterdrop: effectiveMode === "waterdrop"
+
+    readonly property real cornerRadiusTL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
+    readonly property real cornerRadiusBL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
+    readonly property real cornerRadiusTR: isFloat ? Theming.radiusLg : 0
+    readonly property real cornerRadiusBR: isFloat ? Theming.radiusLg : 0
+
+    // Holds the active dialog type during exit animation so content stays rendered
+    property string displayedDialog: ""
+    readonly property bool isOpen: activeDialog !== ""
+    property real openProgress: 0.0
 
     readonly property string dialogTitle: {
-        switch (activeDialog) {
+        switch (displayedDialog) {
         case "wifi":
             return "Wi-Fi Networks"
         case "bluetooth":
@@ -33,21 +47,46 @@ Item {
     // --- Signals ---
     signal closeRequested
 
-    anchors.fill: parent
-    visible: activeDialog !== "" || opacity > 0.01
-    opacity: activeDialog !== "" ? 1.0 : 0.0
-    z: 50
-
-    Behavior on opacity {
-        MatusAnim {
-            type: MatusAnim.FastEffects
+    onActiveDialogChanged: {
+        if (activeDialog !== "") {
+            displayedDialog = activeDialog
+            openProgress = 1.0
+            root.forceActiveFocus()
+        } else {
+            openProgress = 0.0
         }
     }
 
-    // Background dimming scrim
+    anchors.fill: parent
+    visible: openProgress > 0.001
+    z: 50
+
+    Keys.onEscapePressed: event => {
+        root.closeRequested()
+        event.accepted = true
+    }
+
+    Behavior on openProgress {
+        NumberAnimation {
+            duration: root.isOpen ? MatusMotion.durationFastSpatial : MatusMotion.durationMedium1
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.isOpen ? MatusMotion.curveFastSpatial : MatusMotion.curveFastEffects
+            onRunningChanged: {
+                if (!running && !root.isOpen)
+                    root.displayedDialog = ""
+            }
+        }
+    }
+
+    // Background dimming scrim covering the entire sidebar
     Rectangle {
         anchors.fill: parent
         color: Theming.withAlpha(Theming.scrim, 0.45)
+        opacity: Math.min(1.0, root.openProgress)
+        topLeftRadius: root.cornerRadiusTL
+        topRightRadius: root.cornerRadiusTR
+        bottomLeftRadius: root.cornerRadiusBL
+        bottomRightRadius: root.cornerRadiusBR
 
         MouseArea {
             anchors.fill: parent
@@ -55,33 +94,24 @@ Item {
         }
     }
 
-    // Centered dialog card overlay (takes ~55% of sidebar height)
+    // Centered dialog card overlay
     Rectangle {
         id: dialogCard
 
         anchors.centerIn: parent
-        width: Math.round(parent.width * 0.9)
-        height: Math.round(parent.height * 0.55)
+        width: Math.round(parent.width * 0.92)
+        height: Math.round(parent.height * 0.60)
         radius: Theming.radiusLg
         color: Theming.surfaceContainerLow
+        border.width: 1
+        border.color: Theming.withAlpha(Theming.outlineVariant, 0.3)
         clip: true
 
-        scale: root.activeDialog !== "" ? 1.0 : 0.92
+        opacity: Math.min(1.0, root.openProgress)
+        scale: 0.92 + 0.08 * root.openProgress
 
         transform: Translate {
-            y: root.activeDialog !== "" ? 0 : Math.round(16 * Theming.spacingMultiplier)
-
-            Behavior on y {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-        }
-
-        Behavior on scale {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
+            y: Math.round(16 * Theming.spacingMultiplier * (1 - root.openProgress))
         }
 
         // Full-surface hover & click sink to consume clicks inside the dialog
@@ -146,10 +176,10 @@ Item {
                     id: contentLoader
 
                     anchors.fill: parent
-                    active: root.activeDialog !== ""
+                    active: root.displayedDialog !== ""
 
                     sourceComponent: {
-                        switch (root.activeDialog) {
+                        switch (root.displayedDialog) {
                         case "wifi":
                             return wifiDialogComponent
                         case "bluetooth":

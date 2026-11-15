@@ -1,10 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
-import qs.Modules.Bar.Sidebar.ControlCenter as ControlCenterModule
 import qs.Modules.Bar.Sidebar.Views as Views
+import qs.Modules.Bar.Sidebar.ControlCenter as ControlCenterModule
+import qs.Modules.Bar.Sidebar.ControlCenter.Dialogs as Dialogs
 
 // Main content container for the right-edge Sidebar.
 // Hosts a horizontal multi-view Flickable (Control Center + Placeholder views)
@@ -14,6 +16,7 @@ Item {
 
     // --- Public API ---
     property var bar: null
+    property string effectiveMode: "float"
     property var hubToggleFn: null
     property bool settingsOpen: false
     property bool isOpen: false
@@ -66,9 +69,19 @@ Item {
 
     // Main layout: horizontal views flickable + bottom page indicator dots
     ColumnLayout {
+        id: mainLayout
+
         anchors.fill: parent
         anchors.margins: Theming.panelPadding
         spacing: Theming.spacingSm
+
+        layer.enabled: dialogHost.openProgress > 0.001
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blurMax: 32
+            blur: dialogHost.openProgress
+        }
 
         Flickable {
             id: viewsFlickable
@@ -103,7 +116,7 @@ Item {
             flickableDirection: Flickable.HorizontalFlick
             boundsBehavior: Flickable.StopAtBounds
             clip: true
-            interactive: !controlCenterView.editMode
+            interactive: !controlCenterView.editMode && dialogHost.openProgress <= 0.001
 
             onWidthChanged: {
                 if (!viewsFlickable.moving && !snapAnim.running)
@@ -240,6 +253,17 @@ Item {
                 }
             }
         }
+    }
+
+    // Modal In-Sidebar Detail Dialog Overlay (blurs & scrims the entire sidebar content)
+    Dialogs.DialogHost {
+        id: dialogHost
+
+        anchors.fill: parent
+        activeDialog: controlCenterView.activeDialog
+        effectiveMode: root.effectiveMode
+        bar: root.bar
+        onCloseRequested: controlCenterView.activeDialog = ""
     }
 
     // Timers for seamless overlay transitions

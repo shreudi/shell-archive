@@ -7,7 +7,6 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.ControlCenter.Components as Components
-import qs.Modules.Bar.Sidebar.ControlCenter.Dialogs as Dialogs
 import qs.Modules.Bar.Sidebar.ControlCenter.QuickToggles
 
 // Control Center view in the sidebar: header, scrolling single-panel quick toggle grid,
@@ -181,15 +180,6 @@ Item {
                 anchors.fill: parent
                 anchors.margins: Theming.spacingSm
             }
-        }
-
-        // Modal In-View Detail Dialog Overlay
-        Dialogs.DialogHost {
-            id: dialogHost
-
-            activeDialog: root.activeDialog
-            bar: root.bar
-            onCloseRequested: root.activeDialog = ""
         }
     }
 }

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Modules.Bar
@@ -47,6 +48,11 @@ Item {
     readonly property bool isWaterdrop: effectiveMode === "waterdrop"
     readonly property bool isHugging: effectiveMode === "hugging"
     readonly property bool isConnected: !isFloat
+
+    readonly property real cornerRadiusTL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
+    readonly property real cornerRadiusBL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
+    readonly property real cornerRadiusTR: isFloat ? Theming.radiusLg : 0
+    readonly property real cornerRadiusBR: isFloat ? Theming.radiusLg : 0
 
     // Clearances derived from status bar
     readonly property int frameInset: bar && bar.geometry ? bar.geometry.frameInset : 0
@@ -251,16 +257,23 @@ Item {
             }
         }
 
-        Item {
+        ClippingRectangle {
             id: contentSlot
 
             anchors.fill: parent
+            color: "transparent"
+            clip: true
+            topLeftRadius: root.cornerRadiusTL
+            topRightRadius: root.cornerRadiusTR
+            bottomLeftRadius: root.cornerRadiusBL
+            bottomRightRadius: root.cornerRadiusBR
 
             SidebarContent {
                 id: mainContent
 
                 anchors.fill: parent
                 bar: root.bar
+                effectiveMode: root.effectiveMode
                 hubToggleFn: root.hubToggleFn
                 settingsOpen: root.settingsOpen
                 isOpen: root.isOpen
