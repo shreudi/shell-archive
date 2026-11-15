@@ -22,7 +22,9 @@ Item {
     property real stepSize: 1
     property bool sliderEnabled: true
     property bool active: root.value > root.minValue
-    property bool revealActive: true
+    property bool revealActive: false
+    property int revealDelay: 100
+    property bool effectiveRevealActive: false
     property bool editMode: false
     property bool showValueIndicator: true
     property alias showValue: root.showValueIndicator
@@ -39,8 +41,39 @@ Item {
     signal iconClicked
     signal openMenu
 
+    // --- Functions ---
+    function updateRevealState() {
+        if (!root.revealActive) {
+            revealTimer.stop()
+            root.effectiveRevealActive = false
+            return
+        }
+        if (root.revealDelay > 0)
+            revealTimer.restart()
+        else
+            root.effectiveRevealActive = true
+    }
+
     anchors.fill: parent
     opacity: root.enabled && root.sliderEnabled ? 1 : Theming.opacityDisabled
+
+    onRevealActiveChanged: root.updateRevealState()
+
+    Component.onCompleted: {
+        if (root.revealActive)
+            root.updateRevealState()
+    }
+
+    Timer {
+        id: revealTimer
+
+        interval: MatusMotion.scaledMs(root.revealDelay)
+        repeat: false
+        onTriggered: {
+            if (root.revealActive)
+                root.effectiveRevealActive = true
+        }
+    }
 
     MatusSlider {
         id: slider
@@ -53,7 +86,7 @@ Item {
         x: root.vertical ? Math.round((root.width - width) / 2) : 0
         y: root.vertical ? Math.round((root.height - height) / 2) : 0
         variant: MatusSlider.Variant.M
-        revealActive: root.revealActive
+        revealActive: root.effectiveRevealActive
         from: root.minValue
         to: root.maxValue
         stepSize: root.stepSize
@@ -117,7 +150,7 @@ Item {
             NumberAnimation {
                 duration: valueIndicator.isIndicatorActive ? MatusMotion.durationFastEffects : MatusMotion.durationShort2
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveFastEffects
+                easing.bezierCurve: valueIndicator.isIndicatorActive ? MatusMotion.curveFastEffects : MatusMotion.curveFastSpatial
             }
         }
 

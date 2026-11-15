@@ -20,6 +20,7 @@ Item {
     required property var model
 
     property int buttonIndex: root.index
+    property bool isOpen: root.panel ? Boolean(root.panel.isOpen) : false
     property bool editMode: false
     property bool isUnused: false
     property int pageIndex: 0
@@ -270,6 +271,7 @@ Item {
             active: root.isSliderType
 
             sourceComponent: QuickToggleSlider {
+                revealActive: root.isOpen
                 editMode: root.editMode
                 effectiveSizeW: root.effectiveSizeW
                 effectiveSizeH: root.effectiveSizeH

@@ -184,6 +184,7 @@ Item {
                                 model: unusedToggleModel
 
                                 delegate: QuickToggleDelegateChooser {
+                                    isOpen: root.panel ? Boolean(root.panel.isOpen) : false
                                     editMode: root.editMode
                                     isUnused: true
                                     baseCellWidth: root.panel.trayCellWidth

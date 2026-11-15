@@ -309,6 +309,7 @@ Item {
                 model: pageToggleModel
 
                 delegate: QuickToggleDelegateChooser {
+                    isOpen: root.isOpen
                     editMode: root.editMode
                     isUnused: false
                     baseCellWidth: root.baseCellWidth

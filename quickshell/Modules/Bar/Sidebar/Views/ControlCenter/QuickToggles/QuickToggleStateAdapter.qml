@@ -19,9 +19,9 @@ Item {
     readonly property string name: {
         switch (root.toggleType) {
         case "audio":
-            return MatusAudioService.outputMuted ? "Output Mute" : "Output On"
+            return MatusAudioService.outputMuted ? "Output Off" : "Output On"
         case "mic":
-            return MatusAudioService.inputMuted ? "Mic Mute" : "Mic On"
+            return MatusAudioService.inputMuted ? "Mic Off" : "Mic On"
         default:
             return QuickToggleCatalog.displayName(root.toggleType)
         }

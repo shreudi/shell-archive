@@ -49,8 +49,8 @@ function displayName(type) {
     case "screenSnip": return "Screen Snip";
     case "screenRecord": return "Screen Record";
     case "colorPicker": return "Color Picker";
-    case "audio": return "Output Mute";
-    case "mic": return "Mic Mute";
+    case "audio": return "Output";
+    case "mic": return "Mic";
     case "volumeSlider": return "Volume";
     case "brightnessSlider": return "Brightness";
     case "micSlider": return "Mic Level";

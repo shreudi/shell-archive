@@ -6,8 +6,8 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Chip face (3+x1): wide banner where state lives in an animated status chip
-// that expands with its text content and checkmark indicator.
+// Chip face (3+x1): wide banner with icon badge, title/subtitle status,
+// and right-aligned On/Off toggle chip.
 Item {
     id: root
 
@@ -18,11 +18,8 @@ Item {
     property bool editMode: false
 
     readonly property bool isOn: Boolean(tileState.toggled)
-    readonly property string heroValue: tileState.heroValue || ""
-    readonly property string heroUnit: tileState.heroUnit || ""
-    readonly property bool hasHero: heroValue !== ""
-
     readonly property real pad: root.scaled(8)
+    readonly property real toggleChipWidth: Math.round(root.scaled(62) * Math.max(1.0, Theming.fontMultiplier))
 
     // --- Static Axes ---
     readonly property var axesWide: ({
@@ -48,12 +45,18 @@ Item {
         height: width
         anchors.verticalCenter: parent.verticalCenter
         radius: Theming.radius
-        color: Theming.secondaryContainer
+        color: root.isOn ? Theming.secondaryContainer : Theming.surfaceContainerHigh
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
 
         PowerSpot {
             anchors.fill: parent
             size: parent.width
-            ink: Theming.secondaryContainerOn
+            ink: root.isOn ? Theming.secondaryContainerOn : Theming.surfaceVariantOn
             editMode: root.editMode
             available: root.tileState.available !== false
             onClicked: root.mainToggled()
@@ -64,11 +67,17 @@ Item {
             text: root.tileState.icon
             font.pixelSize: Math.round(root.scaled(22) * Theming.fontMultiplier)
             fill: root.isOn ? 1 : 0
-            color: Theming.secondaryContainerOn
+            color: root.isOn ? Theming.secondaryContainerOn : Theming.surfaceVariantOn
 
             Behavior on fill {
                 NumberAnimation {
                     duration: MatusMotion.durationDefaultEffects
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }
@@ -76,7 +85,7 @@ Item {
 
     Column {
         x: chipBadge.x + chipBadge.width + root.scaled(12)
-        width: chip.x - x - root.scaled(10)
+        width: toggleChip.x - x - root.scaled(10)
         anchors.verticalCenter: parent.verticalCenter
 
         MatusText {
@@ -90,37 +99,31 @@ Item {
 
         MatusText {
             width: parent.width
-            visible: text !== "" && root.hasHero
+            visible: text !== ""
             text: root.tileState.statusText || ""
             elide: Text.ElideRight
             size: Math.round(root.scaled(12) * Theming.fontMultiplier)
+            weight: MatusText.Weight.DemiBold
             color: Theming.surfaceVariantOn
         }
     }
 
-    TextMetrics {
-        id: chipMetrics
-
-        font.family: Theming.fontFamily
-        font.pixelSize: Math.round(root.scaled(11) * Theming.fontMultiplier)
-        font.weight: Font.DemiBold
-        text: chip.label
-    }
-
     Rectangle {
-        id: chip
+        id: toggleChip
 
-        readonly property string label: root.hasHero ? (root.heroValue + root.heroUnit) : (root.isOn ? (root.tileState.statusText || "On") : "Off")
-        readonly property real checkSpace: root.isOn ? root.scaled(16) + root.scaled(4) : 0
+        readonly property bool isHovered: chipMouse.containsMouse
+        readonly property bool isPressed: chipMouse.pressed
 
-        width: Math.round(Math.min(chipMetrics.advanceWidth + checkSpace + root.scaled(24), root.width * 0.5))
-        height: root.scaled(32)
+        width: root.toggleChipWidth
+        height: root.scaled(30)
         x: root.width - width - root.scaled(12)
         anchors.verticalCenter: parent.verticalCenter
         radius: height / 2
-        color: root.isOn ? Theming.primary : Theming.surfaceContainerHigh
+        color: root.isOn ? (isPressed ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityPress) : (isHovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.primary)) : (isPressed ? Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHigh, Theming.opacityPress) : (isHovered ? Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHigh, Theming.opacityHover) : Theming.surfaceContainerHigh))
 
-        Behavior on width {
+        scale: isPressed ? 0.95 : (isHovered ? 1.02 : 1.0)
+
+        Behavior on scale {
             MatusAnim {
                 type: MatusAnim.FastSpatial
             }
@@ -132,30 +135,47 @@ Item {
             }
         }
 
-        MatusIcon {
-            x: root.scaled(12)
-            anchors.verticalCenter: parent.verticalCenter
-            text: "check"
-            font.pixelSize: Math.round(root.scaled(16) * Theming.fontMultiplier)
-            color: Theming.primaryOn
-            opacity: root.isOn ? 1 : 0
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
+        Behavior on border.color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
 
-        MatusText {
-            x: root.scaled(12) + chip.checkSpace
-            width: chip.width - x - root.scaled(12)
-            anchors.verticalCenter: parent.verticalCenter
-            text: chip.label
-            elide: Text.ElideRight
-            size: Math.round(root.scaled(11) * Theming.fontMultiplier)
-            weight: MatusText.Weight.DemiBold
-            color: root.isOn ? Theming.primaryOn : Theming.surfaceVariantOn
+        MouseArea {
+            id: chipMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            enabled: !root.editMode && (root.tileState.available !== false)
+            onClicked: root.mainToggled()
+        }
+
+        Row {
+            anchors.centerIn: parent
+            spacing: root.scaled(4)
+
+            MatusIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "check"
+                font.pixelSize: Math.round(root.scaled(14) * Theming.fontMultiplier)
+                color: Theming.primaryOn
+                visible: root.isOn
+            }
+
+            MatusText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.isOn ? "On" : "Off"
+                size: Math.round(root.scaled(11) * Theming.fontMultiplier)
+                weight: MatusText.Weight.DemiBold
+                color: root.isOn ? Theming.primaryOn : Theming.surfaceVariantOn
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
         }
     }
 }

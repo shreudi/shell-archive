@@ -15,7 +15,7 @@ Face layouts are resolved deterministically based on grid footprint ($W \times H
 | **`AdaptiveFace`** | $1\times 1$, $1\times 2$, $2\times 1$, $2\times 2$ | Default reflow footprint | Continuous smooth morphing between centered icon square and wide horizontal label reflow during live grid resizing gestures. |
 | **`MetricFace`** | $H > 1$ (tall) | Hardware toggles with telemetry (`endpointType`: network, bluetooth, audio, mic) | Interactive `MaterialShape` indicating connection state, calibrated large digits, battery / signal percentage, and active device name. |
 | **`BannerFace`** | $2\times 1$ | Expressive wide toggle (non-endpoint) | Variable-font weight transitions (`wght 400` $\to$ `wght 700`) and animated scalloped progress fill indicating quantitative levels. |
-| **`ChipFace`** | $3+\times 1$ | Extra-wide banner | Left power icon spot, central label block, and an encapsulated right status chip with a checkmark badge. |
+| **`ChipFace`** | $3+\times 1$ | Extra-wide banner | Left power icon spot, central label block, and a right-aligned On/Off toggle chip. |
 | **`SpineFace`** | $1\times 3+$ | Tall vertical column | Top circular icon spot, vertical condensed slanted typography running down the column spine, and bottom interactive trigger. |
 | **`PosterFace`** | $2\times 3+$ | Large feature card | Hero reading or multi-line headline typography cascading in with staggered animations upon state toggle. |
 
