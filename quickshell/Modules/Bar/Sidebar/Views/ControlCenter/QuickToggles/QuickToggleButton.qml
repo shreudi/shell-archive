@@ -1,11 +1,10 @@
 pragma ComponentBehavior: Bound
 
+import "QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import "ColorUtils.js" as ColorUtils
-import "QuickToggleResize.js" as Resize
 
 // QuickToggle button chrome: manages the visual surface, background elevation,
 // state color matrix, corner radius squish, and pointer interactions, delegating
@@ -104,8 +103,8 @@ Item {
     readonly property real layer2Mix: Math.max(root.effectiveTileState.hasMenu ? root.morphWideProgress : 0, root.morphTallProgress * (1 - root.morphWideProgress))
 
     readonly property color colBackground: Theming.surfaceContainer
-    readonly property color colBackgroundHover: ColorUtils.mix(Theming.surfaceOn, root.colBackground, Theming.opacityHover)
-    readonly property color colBackgroundActive: ColorUtils.mix(Theming.surfaceOn, root.colBackground, Theming.opacityPress)
+    readonly property color colBackgroundHover: Theming.mix(Theming.surfaceOn, root.colBackground, Theming.opacityHover)
+    readonly property color colBackgroundActive: Theming.mix(Theming.surfaceOn, root.colBackground, Theming.opacityPress)
 
     readonly property color colBackgroundToggled: {
         if (root.presentationVariant === "banner")
@@ -114,14 +113,14 @@ Item {
             return Theming.primary
         if (root.presentationVariant === "chip" || root.presentationVariant === "spine" || root.presentationVariant === "metric")
             return Theming.surfaceContainer
-        return ColorUtils.mix(Theming.primary, Theming.surfaceContainer, 1 - root.layer2Mix)
+        return Theming.mix(Theming.primary, Theming.surfaceContainer, 1 - root.layer2Mix)
     }
 
-    readonly property color colBackgroundToggledHover: ColorUtils.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityHover)
-    readonly property color colBackgroundToggledActive: ColorUtils.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityPress)
+    readonly property color colBackgroundToggledHover: Theming.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityHover)
+    readonly property color colBackgroundToggledActive: Theming.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityPress)
 
-    readonly property color colText: ColorUtils.transparentize(root.effectiveTileState.toggled ? ColorUtils.mix(Theming.primaryOn, Theming.surfaceVariantOn, 1 - root.layer2Mix) : Theming.surfaceVariantOn, root.effectiveTileState.available ? 0 : 0.7)
-    readonly property color colIcon: root.effectiveTileState.toggled ? Theming.primaryOn : ColorUtils.mix(root.colText, Theming.surfaceVariantOn, 1 - root.morphWideProgress)
+    readonly property color colText: Theming.transparentize(root.effectiveTileState.toggled ? Theming.mix(Theming.primaryOn, Theming.surfaceVariantOn, 1 - root.layer2Mix) : Theming.surfaceVariantOn, root.effectiveTileState.available ? 0 : 0.7)
+    readonly property color colIcon: root.effectiveTileState.toggled ? Theming.primaryOn : Theming.mix(root.colText, Theming.surfaceVariantOn, 1 - root.morphWideProgress)
 
     // --- Radius Morph ---
     readonly property real fullRadius: Math.min(background.width, background.height) / 2

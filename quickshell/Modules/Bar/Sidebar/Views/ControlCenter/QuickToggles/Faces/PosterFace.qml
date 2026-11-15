@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
@@ -21,11 +22,11 @@ Item {
     readonly property string heroUnit: tileState.heroUnit || ""
     readonly property bool hasHero: heroValue !== ""
 
-    readonly property real pad: root.s(16)
+    readonly property real pad: root.scaled(16)
     readonly property color ink: root.isOn ? Theming.primaryOn : Theming.surfaceOn
     readonly property var lines: root.hasHero ? [root.heroValue] : (tileState.name || "").toUpperCase().split(/\s+/).filter(word => word.length > 0).slice(0, 3)
-    readonly property real stageTop: posterIcon.y + posterIcon.height + root.s(8)
-    readonly property real stageHeight: posterFooter.y - stageTop - root.s(6)
+    readonly property real stageTop: posterIcon.y + posterIcon.height + root.scaled(8)
+    readonly property real stageHeight: posterFooter.y - stageTop - root.scaled(6)
 
     // --- Static Axes ---
     readonly property var axesWide: ({
@@ -49,15 +50,13 @@ Item {
     signal altActivated
 
     // --- Functions ---
-    function s(value) {
-        const reference = 56
-        const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
-        return Math.round(value * factor)
+    function scaled(value) {
+        return Resize.scaleForCell(value, root.baseCellHeight)
     }
 
     PowerSpot {
         anchors.centerIn: posterIcon
-        size: root.s(38)
+        size: root.scaled(38)
         ink: root.ink
         editMode: root.editMode
         available: root.tileState.available !== false
@@ -70,7 +69,7 @@ Item {
         x: root.pad
         y: root.pad
         text: root.tileState.icon
-        font.pixelSize: root.s(22)
+        font.pixelSize: Math.round(root.scaled(22) * Theming.fontMultiplier)
         fill: root.isOn ? 1 : 0
         color: root.ink
 
@@ -82,9 +81,9 @@ Item {
     }
 
     DialogArrow {
-        x: root.width - width - root.pad + root.s(4)
-        y: root.pad - root.s(4)
-        size: root.s(30)
+        x: root.width - width - root.pad + root.scaled(4)
+        y: root.pad - root.scaled(4)
+        size: root.scaled(30)
         contentColor: root.ink
         hasMenu: Boolean(root.tileState.hasMenu)
         editMode: root.editMode
@@ -162,7 +161,7 @@ Item {
 
                     opacity: 1 - line.deal * 0.8
                     text: line.modelData
-                    size: inkW > 0 && inkH > 0 ? Math.max(10, Math.floor(Math.min(line.width / inkW, (line.height - root.s(4)) / inkH))) : 10
+                    size: inkW > 0 && inkH > 0 ? Math.max(10, Math.floor(Math.min(line.width / inkW, (line.height - root.scaled(4)) / inkH))) : 10
                     axes: root.hasHero ? root.axesDigitsBold : root.axesPoster
                     color: root.ink
 
@@ -189,7 +188,7 @@ Item {
             visible: root.hasHero
             text: root.tileState.name + (root.heroUnit !== "" ? " (" + root.heroUnit + ")" : "")
             elide: Text.ElideRight
-            size: root.s(Theming.fontSizeNormal)
+            size: Math.round(root.scaled(14) * Theming.fontMultiplier)
             axes: root.axesWide
             color: root.ink
         }
@@ -199,7 +198,7 @@ Item {
             visible: text !== ""
             text: root.tileState.statusText || ""
             elide: Text.ElideRight
-            size: root.s(Theming.fontSizeSmaller)
+            size: Math.round(root.scaled(12) * Theming.fontMultiplier)
             color: root.ink
             opacity: 0.72
         }

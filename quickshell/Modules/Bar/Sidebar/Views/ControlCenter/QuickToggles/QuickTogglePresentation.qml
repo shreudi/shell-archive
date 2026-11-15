@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
+import "Faces" as Faces
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import "Faces" as Faces
 
 // Deepened QuickToggle Presentation Module: single entry point for all
 // quick-toggle tile layouts (Adaptive, Metric, Banner, Chip, Spine, Poster).
@@ -67,13 +67,13 @@ Item {
                 return "spine"
         }
 
+        if (root.isEndpoint && root.isTall)
+            return "metric"
+
         if (root.effectiveSizeW === 2) {
             if (root.effectiveSizeH >= 3)
                 return "poster"
         }
-
-        if (root.isEndpoint && root.isTall)
-            return "metric"
 
         return "adaptive"
     }

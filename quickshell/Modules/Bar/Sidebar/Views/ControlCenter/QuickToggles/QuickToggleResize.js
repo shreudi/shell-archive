@@ -87,3 +87,9 @@ function progress(value, start, end) {
     var t = clamp((value - start) / Math.max(0.001, end - start), 0, 1);
     return t * t * (3 - 2 * t);
 }
+
+function scaleForCell(value, baseCellHeight) {
+    var reference = 56;
+    var factor = baseCellHeight > 0 ? Math.max(1, Math.pow(baseCellHeight / reference, 0.65)) : 1;
+    return Math.round(value * factor);
+}

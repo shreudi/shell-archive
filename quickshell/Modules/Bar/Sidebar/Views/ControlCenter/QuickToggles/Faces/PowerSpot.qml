@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import "../ColorUtils.js" as ColorUtils
 
 // Hover target on the icon that switches the toggle without opening the dialog sheet.
 Item {
@@ -24,7 +23,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: ColorUtils.transparentize(spot.ink, spotArea.pressed ? 0.7 : 0.82)
+        color: Theming.transparentize(spot.ink, spotArea.pressed ? 0.7 : 0.82)
         opacity: spot.hovered ? 1 : 0
 
         Behavior on opacity {

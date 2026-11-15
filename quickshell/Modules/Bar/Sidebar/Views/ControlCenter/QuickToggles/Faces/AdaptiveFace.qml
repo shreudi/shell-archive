@@ -1,10 +1,9 @@
 pragma ComponentBehavior: Bound
 
+import "../QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Visual
-import "../ColorUtils.js" as ColorUtils
-import "../QuickToggleResize.js" as Resize
 
 // Adaptive tile face: one shared icon surface and label pair smoothly reflowing
 // across generic footprints (1x1, 1x2, 2x1, 2x2).
@@ -48,9 +47,7 @@ Item {
 
     // --- Functions ---
     function scaled(value) {
-        const reference = 56
-        const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
-        return Math.round(value * factor)
+        return Resize.scaleForCell(value, root.baseCellHeight)
     }
 
     // --- Shared icon surface ---
@@ -136,7 +133,7 @@ Item {
             x: (parent.width - width) / 2 * root.tall * root.center
             width: Math.min(implicitWidth, parent.width)
             text: (root.tileState && root.tileState.name) ? root.tileState.name : ""
-            size: Math.round(Resize.mix(root.scaled(Theming.fontSizeSmallie), root.scaled(Theming.fontSizeSmall), root.tall * root.wide))
+            size: Math.round(Resize.mix(root.scaled(11), root.scaled(13), root.tall * root.wide) * Theming.fontMultiplier)
             weight: MatusText.Weight.DemiBold
             color: root.colText
             elide: Text.ElideRight
@@ -150,8 +147,8 @@ Item {
             width: Math.min(implicitWidth, parent.width)
             text: (root.tileState && root.tileState.statusText) ? root.tileState.statusText : ""
             visible: text !== ""
-            size: Math.round(root.scaled(Theming.fontSizeSmaller))
-            color: ColorUtils.transparentize(root.colText, root.expandedStatusTransparency * root.tall)
+            size: Math.round(root.scaled(12) * Theming.fontMultiplier)
+            color: Theming.transparentize(root.colText, root.expandedStatusTransparency * root.tall)
             elide: Text.ElideRight
         }
     }

@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
+import "QuickToggleCatalog.js" as QuickToggleCatalog
 import QtQuick
 import qs.Core
 import qs.Services
-import "QuickToggleCatalog.js" as QuickToggleCatalog
 
 // QuickToggle State Adapter: deep module mapping raw system service signals
 // and properties into a unified, normalized TileState contract.
@@ -67,11 +67,11 @@ Item {
         case "powerProfile":
             switch (MatusPowerProfileService.activeProfile) {
             case "performance":
-                return "speed"
+                return "rocket_launch"
             case "power-saver":
                 return "energy_savings_leaf"
             default:
-                return "balance"
+                return "airwave"
             }
         case "audio":
             const outVol = MatusAudioService.outputVolume || 0

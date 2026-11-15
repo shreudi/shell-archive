@@ -25,7 +25,7 @@ Item {
     readonly property string toggleWidgetId: "controlCenterToggle"
 
     // Width scales with paddingMultiplier
-    readonly property int configuredWidth: (MatusConfig.sidebar && MatusConfig.sidebar.width) ? MatusConfig.sidebar.width : 490
+    readonly property int configuredWidth: (MatusConfig.sidebar && MatusConfig.sidebar.width) ? MatusConfig.sidebar.width : 420
     readonly property int sidebarWidth: Math.min(Math.round(configuredWidth * Theming.paddingMultiplier), screenWidth - Math.round(60 * Theming.paddingMultiplier))
     readonly property int filletSize: Theming.bulgeSize
 

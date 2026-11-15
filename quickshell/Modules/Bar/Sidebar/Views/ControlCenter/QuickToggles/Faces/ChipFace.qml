@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
@@ -21,7 +22,7 @@ Item {
     readonly property string heroUnit: tileState.heroUnit || ""
     readonly property bool hasHero: heroValue !== ""
 
-    readonly property real pad: root.s(8)
+    readonly property real pad: root.scaled(8)
 
     // --- Static Axes ---
     readonly property var axesWide: ({
@@ -35,10 +36,8 @@ Item {
     signal altActivated
 
     // --- Functions ---
-    function s(value) {
-        const reference = 56
-        const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
-        return Math.round(value * factor)
+    function scaled(value) {
+        return Resize.scaleForCell(value, root.baseCellHeight)
     }
 
     Rectangle {
@@ -63,7 +62,7 @@ Item {
         MatusIcon {
             anchors.centerIn: parent
             text: root.tileState.icon
-            font.pixelSize: root.s(22)
+            font.pixelSize: Math.round(root.scaled(22) * Theming.fontMultiplier)
             fill: root.isOn ? 1 : 0
             color: Theming.secondaryContainerOn
 
@@ -76,15 +75,15 @@ Item {
     }
 
     Column {
-        x: chipBadge.x + chipBadge.width + root.s(12)
-        width: chip.x - x - root.s(10)
+        x: chipBadge.x + chipBadge.width + root.scaled(12)
+        width: chip.x - x - root.scaled(10)
         anchors.verticalCenter: parent.verticalCenter
 
         MatusText {
             width: parent.width
             text: root.tileState.name
             elide: Text.ElideRight
-            size: root.s(Theming.fontSizeNormal)
+            size: Math.round(root.scaled(14) * Theming.fontMultiplier)
             axes: root.axesWide
             color: Theming.surfaceOn
         }
@@ -94,7 +93,7 @@ Item {
             visible: text !== "" && root.hasHero
             text: root.tileState.statusText || ""
             elide: Text.ElideRight
-            size: root.s(Theming.fontSizeSmaller)
+            size: Math.round(root.scaled(12) * Theming.fontMultiplier)
             color: Theming.surfaceVariantOn
         }
     }
@@ -103,7 +102,7 @@ Item {
         id: chipMetrics
 
         font.family: Theming.fontFamily
-        font.pixelSize: root.s(Theming.fontSizeSmallie)
+        font.pixelSize: Math.round(root.scaled(11) * Theming.fontMultiplier)
         font.weight: Font.DemiBold
         text: chip.label
     }
@@ -112,11 +111,11 @@ Item {
         id: chip
 
         readonly property string label: root.hasHero ? (root.heroValue + root.heroUnit) : (root.isOn ? (root.tileState.statusText || "On") : "Off")
-        readonly property real checkSpace: root.isOn ? root.s(16) + root.s(4) : 0
+        readonly property real checkSpace: root.isOn ? root.scaled(16) + root.scaled(4) : 0
 
-        width: Math.round(Math.min(chipMetrics.advanceWidth + checkSpace + root.s(24), root.width * 0.5))
-        height: root.s(32)
-        x: root.width - width - root.s(12)
+        width: Math.round(Math.min(chipMetrics.advanceWidth + checkSpace + root.scaled(24), root.width * 0.5))
+        height: root.scaled(32)
+        x: root.width - width - root.scaled(12)
         anchors.verticalCenter: parent.verticalCenter
         radius: height / 2
         color: root.isOn ? Theming.primary : Theming.surfaceContainerHigh
@@ -134,10 +133,10 @@ Item {
         }
 
         MatusIcon {
-            x: root.s(12)
+            x: root.scaled(12)
             anchors.verticalCenter: parent.verticalCenter
             text: "check"
-            font.pixelSize: root.s(16)
+            font.pixelSize: Math.round(root.scaled(16) * Theming.fontMultiplier)
             color: Theming.primaryOn
             opacity: root.isOn ? 1 : 0
 
@@ -149,12 +148,12 @@ Item {
         }
 
         MatusText {
-            x: root.s(12) + chip.checkSpace
-            width: chip.width - x - root.s(12)
+            x: root.scaled(12) + chip.checkSpace
+            width: chip.width - x - root.scaled(12)
             anchors.verticalCenter: parent.verticalCenter
             text: chip.label
             elide: Text.ElideRight
-            size: root.s(Theming.fontSizeSmallie)
+            size: Math.round(root.scaled(11) * Theming.fontMultiplier)
             weight: MatusText.Weight.DemiBold
             color: root.isOn ? Theming.primaryOn : Theming.surfaceVariantOn
         }

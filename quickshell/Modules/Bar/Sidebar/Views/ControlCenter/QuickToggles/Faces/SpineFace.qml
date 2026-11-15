@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 
+import "../QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import "../ColorUtils.js" as ColorUtils
 
 // Spine face (1x3+): vertical column where the name runs up the tile
 // in slanted condensed typography along the spine.
@@ -18,7 +18,7 @@ Item {
     property bool editMode: false
 
     readonly property bool isOn: Boolean(tileState.toggled)
-    readonly property real pad: root.s(10)
+    readonly property real pad: root.scaled(10)
     readonly property real run: root.height - badge.y - badge.height - pad * 2
     readonly property var words: (tileState.name || "").split(/\s+/).filter(word => word.length > 0)
     readonly property int split: Math.ceil(words.length / 2)
@@ -40,10 +40,8 @@ Item {
     signal altActivated
 
     // --- Functions ---
-    function s(value) {
-        const reference = 56
-        const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
-        return Math.round(value * factor)
+    function scaled(value) {
+        return Resize.scaleForCell(value, root.baseCellHeight)
     }
 
     Rectangle {
@@ -74,7 +72,7 @@ Item {
         MatusIcon {
             anchors.centerIn: parent
             text: root.tileState.icon
-            font.pixelSize: root.s(26)
+            font.pixelSize: Math.round(root.scaled(26) * Theming.fontMultiplier)
             fill: root.isOn ? 1 : 0
             color: root.isOn ? Theming.tertiaryOn : Theming.surfaceVariantOn
 
@@ -120,7 +118,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
         size: longest > 0 ? Math.max(10, Math.floor(Math.min(root.run / longest, root.across * 0.8 / (root.lines * 0.86)))) : 10
         axes: root.axesSpine
-        color: root.isOn ? Theming.tertiaryContainerOn : ColorUtils.transparentize(Theming.surfaceOn, 0.35)
+        color: root.isOn ? Theming.tertiaryContainerOn : Theming.transparentize(Theming.surfaceOn, 0.35)
 
         Behavior on color {
             MatusColorAnim {

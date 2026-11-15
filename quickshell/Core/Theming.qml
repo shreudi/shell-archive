@@ -569,6 +569,11 @@ Item {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
     }
 
+    function transparentize(c, percentage) {
+        var col = Qt.color(c)
+        return Qt.rgba(col.r, col.g, col.b, col.a * (1 - percentage))
+    }
+
     function mix(c1, c2, ratio) {
         var a = Qt.color(c1)
         var b = Qt.color(c2)

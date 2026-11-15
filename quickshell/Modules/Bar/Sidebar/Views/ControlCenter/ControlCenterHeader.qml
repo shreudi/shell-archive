@@ -42,6 +42,9 @@ Rectangle {
         return u.charAt(0).toUpperCase() + u.slice(1)
     }
 
+    readonly property real bottomBarY: root.enableBanner ? wallpaperArea.height : 0
+    readonly property real bottomBarHeight: root.enableBanner ? (root.height - wallpaperArea.height) : root.height
+
     // --- Signals ---
     signal editModeToggled
     signal dispatchAfterCloseRequested(var actionFn)
@@ -176,10 +179,8 @@ Rectangle {
         anchors.leftMargin: Theming.spacingSm
         anchors.right: actionButtonsRow.left
         anchors.rightMargin: Theming.spacingSm
-        anchors.top: root.enableBanner ? wallpaperArea.bottom : undefined
-        anchors.bottom: root.enableBanner ? parent.bottom : undefined
-        anchors.verticalCenter: root.enableBanner ? undefined : parent.verticalCenter
-        spacing: -4
+        y: Math.round(root.bottomBarY + (root.bottomBarHeight - height) / 2)
+        spacing: -Math.round(4 * Theming.fontMultiplier)
 
         MatusText {
             Layout.fillWidth: true
@@ -204,9 +205,7 @@ Rectangle {
 
         anchors.right: parent.right
         anchors.rightMargin: Theming.spacingSm
-        anchors.top: root.enableBanner ? wallpaperArea.bottom : undefined
-        anchors.bottom: root.enableBanner ? parent.bottom : undefined
-        anchors.verticalCenter: root.enableBanner ? undefined : parent.verticalCenter
+        y: Math.round(root.bottomBarY + (root.bottomBarHeight - height) / 2)
         spacing: Math.round(3 * Theming.spacingMultiplier)
 
         MatusIconButton {

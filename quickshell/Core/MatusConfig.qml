@@ -577,7 +577,7 @@ Item {
             }
 
             property JsonObject sidebar: JsonObject {
-                property int width: 430
+                property int width: 420
                 property JsonObject quickToggles: JsonObject {
                     property int columns: 4
                     property var pages: root.defaultSidebarPages

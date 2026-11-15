@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
 import qs.Components.Animations
@@ -60,15 +61,15 @@ Item {
     }
 
     // Format (settled size) & live stage geometry
-    readonly property real settledW: Math.max(1, (root.settledWidth > 0 ? root.settledWidth : width) - root.s(24))
-    readonly property real settledH: Math.max(1, (root.settledHeight > 0 ? root.settledHeight : height) - root.s(24))
-    readonly property real pad: root.s(12)
+    readonly property real settledW: Math.max(1, (root.settledWidth > 0 ? root.settledWidth : width) - root.scaled(24))
+    readonly property real settledH: Math.max(1, (root.settledHeight > 0 ? root.settledHeight : height) - root.scaled(24))
+    readonly property real pad: root.scaled(12)
 
     readonly property string format: {
         const w = settledW, h = settledH
-        if (w < s(100))
+        if (w < root.scaled(100))
             return "narrow"
-        if (w >= s(250) && w >= h * 2)
+        if (w >= root.scaled(250) && w >= h * 2)
             return "wide"
         if (h >= w * 1.2)
             return "tall"
@@ -81,10 +82,10 @@ Item {
         switch (format) {
         case "wide":
             {
-                const size = Math.max(s(40), Math.min(s(84), Math.round(H * 0.72)))
+                const size = Math.max(root.scaled(40), Math.min(root.scaled(84), Math.round(H * 0.72)))
                 const digitsW = Math.round(Math.min(W * 0.46, H * 1.8))
-                const colX = size + s(16)
-                const nameH = s(44)
+                const colX = size + root.scaled(16)
+                const nameH = root.scaled(44)
                 g.shape = {
                     "x": 0,
                     "y": (H - size) / 2,
@@ -100,7 +101,7 @@ Item {
                 g.name = {
                     "x": colX,
                     "y": (H - nameH) / 2,
-                    "w": Math.max(0, W - colX - digitsW - s(12)),
+                    "w": Math.max(0, W - colX - digitsW - root.scaled(12)),
                     "h": nameH,
                     "single": false,
                     "show": true
@@ -109,8 +110,8 @@ Item {
             }
         case "tall":
             {
-                const size = Math.min(W, s(52))
-                const nameH = s(36)
+                const size = Math.min(W, root.scaled(52))
+                const nameH = root.scaled(36)
                 g.shape = {
                     "x": 0,
                     "y": 0,
@@ -118,9 +119,9 @@ Item {
                 }
                 g.digits = {
                     "x": 0,
-                    "y": size + s(4),
+                    "y": size + root.scaled(4),
                     "w": W,
-                    "h": Math.max(0, H - size - s(4) - nameH - s(6)),
+                    "h": Math.max(0, H - size - root.scaled(4) - nameH - root.scaled(6)),
                     "align": Text.AlignLeft
                 }
                 g.name = {
@@ -135,8 +136,8 @@ Item {
             }
         case "narrow":
             {
-                const size = Math.min(W, Math.round(H * 0.42), s(44))
-                const gap = s(4)
+                const size = Math.min(W, Math.round(H * 0.42), root.scaled(44))
+                const gap = root.scaled(4)
                 g.shape = {
                     "x": (W - size) / 2,
                     "y": 0,
@@ -162,19 +163,19 @@ Item {
         default:
             {
                 // compact: 2x2, 2x3, 3x2 ...
-                const nameH = s(18)
-                const gap = s(6)
-                const topH = Math.max(s(24), H - nameH - gap)
-                const size = Math.min(topH, s(46))
+                const nameH = root.scaled(18)
+                const gap = root.scaled(6)
+                const topH = Math.max(root.scaled(24), H - nameH - gap)
+                const size = Math.min(topH, root.scaled(46))
                 g.shape = {
                     "x": 0,
                     "y": 0,
                     "size": size
                 }
                 g.digits = {
-                    "x": size + s(8),
+                    "x": size + root.scaled(8),
                     "y": 0,
-                    "w": Math.max(0, W - size - s(8)),
+                    "w": Math.max(0, W - size - root.scaled(8)),
                     "h": topH,
                     "align": Text.AlignRight
                 }
@@ -196,10 +197,8 @@ Item {
     signal shapeToggled
 
     // --- Functions ---
-    function s(value) {
-        const reference = 56
-        const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
-        return Math.round(value * factor)
+    function scaled(value) {
+        return Resize.scaleForCell(value, root.baseCellHeight)
     }
 
     // --- Content stage: laid out within inset ---
@@ -218,9 +217,9 @@ Item {
             readonly property bool pressed: shapeArea.pressed
             readonly property bool hovered: shapeHover.hovered
 
-            x: root.geometry.shape.x
-            y: root.geometry.shape.y
-            width: root.geometry.shape.size
+            x: root.geometry?.shape?.x ?? 0
+            y: root.geometry?.shape?.y ?? 0
+            width: root.geometry?.shape?.size ?? 0
             height: width
 
             MaterialShape {
@@ -292,12 +291,12 @@ Item {
 
             readonly property real digitW: Math.max(0.3, digitMetrics.advanceWidth / 100)
             readonly property real pctRatio: 0.34
-            readonly property real px: Math.round(Math.max(root.s(12), Math.min(height * 0.92, width / (root.digitsText.length * digitW + (root.showPct ? pctRatio * 0.62 : 0)))))
+            readonly property real px: Math.round(Math.max(root.scaled(12), Math.min(height * 0.92, width / (root.digitsText.length * digitW + (root.showPct ? pctRatio * 0.62 : 0)))))
 
-            x: root.geometry.digits.x
-            y: root.geometry.digits.y
-            width: root.geometry.digits.w
-            height: root.geometry.digits.h
+            x: root.geometry?.digits?.x ?? 0
+            y: root.geometry?.digits?.y ?? 0
+            width: root.geometry?.digits?.w ?? 0
+            height: root.geometry?.digits?.h ?? 0
 
             Behavior on boldness {
                 MatusAnim {
@@ -319,7 +318,7 @@ Item {
 
                 spacing: 1
                 anchors.verticalCenter: parent.verticalCenter
-                x: root.geometry.digits.align === Text.AlignRight ? parent.width - width : (root.geometry.digits.align === Text.AlignHCenter ? (parent.width - width) / 2 : 0)
+                x: (root.geometry?.digits?.align ?? Text.AlignRight) === Text.AlignRight ? parent.width - width : ((root.geometry?.digits?.align ?? Text.AlignRight) === Text.AlignHCenter ? (parent.width - width) / 2 : 0)
 
                 MatusText {
                     id: digitsText
@@ -347,7 +346,7 @@ Item {
                         anchors.top: parent.top
                         anchors.topMargin: Math.round(digitsBox.px * 0.18)
                         text: "%"
-                        size: Math.max(root.s(9), Math.round(digitsBox.px * digitsBox.pctRatio))
+                        size: Math.max(root.scaled(9), Math.round(digitsBox.px * digitsBox.pctRatio))
                         weight: MatusText.Weight.Bold
                         color: root.live ? root.colAccent : Theming.surfaceVariantOn
 
@@ -365,13 +364,13 @@ Item {
         Item {
             id: nameBlock
 
-            readonly property bool single: root.geometry.name.single
+            readonly property bool single: root.geometry?.name?.single ?? false
 
-            visible: root.geometry.name.show
-            x: root.geometry.name.x
-            y: root.geometry.name.y
-            width: root.geometry.name.w
-            height: root.geometry.name.h
+            visible: root.geometry?.name?.show ?? false
+            x: root.geometry?.name?.x ?? 0
+            y: root.geometry?.name?.y ?? 0
+            width: root.geometry?.name?.w ?? 0
+            height: root.geometry?.name?.h ?? 0
 
             MatusText {
                 id: captionText
@@ -379,7 +378,7 @@ Item {
                 visible: !nameBlock.single
                 width: parent.width
                 text: root.caption
-                size: root.s(Theming.fontSizeSmallest + 1)
+                size: Math.round(root.scaled(11) * Theming.fontMultiplier)
                 weight: MatusText.Weight.Bold
                 color: Theming.surfaceVariantOn
                 elide: Text.ElideRight
@@ -389,9 +388,9 @@ Item {
                 id: deviceText
 
                 y: nameBlock.single ? (parent.height - height) / 2 : captionText.height
-                width: nameBlock.single ? Math.max(0, parent.width - chevron.width - root.s(2)) : parent.width
+                width: nameBlock.single ? Math.max(0, parent.width - chevron.width - root.scaled(2)) : parent.width
                 text: nameBlock.single && !root.live ? root.caption : root.title
-                size: nameBlock.single ? root.s(Theming.fontSizeSmaller) : root.s(root.format === "wide" ? Theming.fontSizeLarger : Theming.fontSizeSmall)
+                size: nameBlock.single ? Math.round(root.scaled(12) * Theming.fontMultiplier) : Math.round(root.scaled(root.format === "wide" ? 16 : 13) * Theming.fontMultiplier)
                 weight: nameBlock.single ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
                 color: Theming.surfaceOn
                 elide: Text.ElideRight
@@ -404,7 +403,7 @@ Item {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: "unfold_more"
-                font.pixelSize: root.s(16)
+                font.pixelSize: Math.round(root.scaled(16) * Theming.fontMultiplier)
                 color: root.live ? root.colAccent : Theming.surfaceVariantOn
             }
         }

@@ -4,7 +4,6 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
-import "../ColorUtils.js" as ColorUtils
 
 // Thin ring with an arrow that opens the tile's dialog sheet.
 Item {
@@ -27,7 +26,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: ColorUtils.transparentize(arrow.contentColor, 0.88)
+        color: Theming.transparentize(arrow.contentColor, 0.88)
         opacity: arrow.hovered ? 1 : 0
 
         Behavior on opacity {
@@ -42,13 +41,13 @@ Item {
         radius: width / 2
         color: "transparent"
         border.width: 1
-        border.color: ColorUtils.transparentize(arrow.contentColor, 0.45)
+        border.color: Theming.transparentize(arrow.contentColor, 0.45)
     }
 
     MatusIcon {
         anchors.centerIn: parent
         text: "arrow_outward"
-        font.pixelSize: Math.round(arrow.size * (16 / 30))
+        font.pixelSize: Math.round(arrow.size * (16 / 30) * Theming.fontMultiplier)
         color: arrow.contentColor
     }
 
