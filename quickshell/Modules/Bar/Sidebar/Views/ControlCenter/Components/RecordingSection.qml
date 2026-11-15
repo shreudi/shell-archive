@@ -6,28 +6,26 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.ControlCenter.Components
 
-// Recording status section for Control Center popout.
+// Recording status section for Control Center sidebar.
 // Displays live recording state, duration timer, and quick pause/stop controls.
 Rectangle {
     id: root
 
     // --- Public API ---
-    property real buttonHeight: Theming.rowHeight
+    property real buttonHeight: Math.round(44 * Theming.paddingMultiplier)
 
     // --- Local State ---
     readonly property bool paused: MatusRecorderService.isPaused
-    // Purposely hardcoded
     readonly property color recordRed: "#e53935"
     readonly property color recordWhite: "#ffffff"
     readonly property color recordDotOverlay: Theming.withAlpha(recordWhite, 0.2)
 
-    width: parent.width
-    height: Theming.rowHeightTall
+    width: parent ? parent.width : 420
+    height: Math.round(52 * Theming.paddingMultiplier)
     implicitHeight: height
     radius: height / 2
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.surfaceContainer
 
     // Main layout container with padding within outer rectangle
     RowLayout {
@@ -146,30 +144,78 @@ Rectangle {
             }
         }
 
-        // Action Controls (Pause stretches, Stop is a 1:1 circle)
-        QuickActionButton {
-            id: pauseButton
+        // Pause/Resume pill button
+        Rectangle {
+            id: pauseBtn
 
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: true
-            buttonHeight: root.buttonHeight
+            Layout.fillHeight: true
+            radius: height / 2
             color: !root.paused ? Theming.primaryContainer : Theming.primary
-            iconColor: !root.paused ? Theming.primaryContainerOn : Theming.primaryOn
-            iconName: !root.paused ? "pause" : "play_arrow"
-            active: root.paused
-            onClicked: MatusRecorderService.togglePause()
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            MatusRipple {
+                id: pauseRipple
+
+                anchors.fill: parent
+                cornerRadius: parent.radius
+                rippleColor: !root.paused ? Theming.primaryContainerOn : Theming.primaryOn
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: !root.paused ? "pause" : "play_arrow"
+                color: !root.paused ? Theming.primaryContainerOn : Theming.primaryOn
+                font.pixelSize: Theming.iconSize
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => pauseRipple.triggerRipple(mouse.x, mouse.y)
+                onClicked: MatusRecorderService.togglePause()
+            }
         }
 
-        QuickActionButton {
-            id: stopButton
+        // Stop circular button
+        Rectangle {
+            id: stopBtn
 
             Layout.alignment: Qt.AlignVCenter
-            Layout.preferredWidth: root.buttonHeight
-            buttonHeight: root.buttonHeight
+            Layout.preferredWidth: height
+            Layout.fillHeight: true
+            radius: height / 2
             color: root.recordRed
-            iconColor: root.recordWhite
-            iconName: "stop"
-            onClicked: MatusRecorderService.stopRecording()
+
+            MatusRipple {
+                id: stopRipple
+
+                anchors.fill: parent
+                cornerRadius: parent.radius
+                rippleColor: root.recordWhite
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "stop"
+                color: root.recordWhite
+                font.pixelSize: Theming.iconSize
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => stopRipple.triggerRipple(mouse.x, mouse.y)
+                onClicked: MatusRecorderService.stopRecording()
+            }
         }
     }
 }

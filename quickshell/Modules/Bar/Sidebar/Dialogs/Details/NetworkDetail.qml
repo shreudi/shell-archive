@@ -8,7 +8,7 @@ import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.ControlCenter.Components
+import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 
 Rectangle {
     id: root
@@ -125,7 +125,7 @@ Rectangle {
         // Scan header with tap-to-rescan
         DeviceListHeader {
             visible: !root.showEthernet && MatusNetworkService.wifiEnabled
-            label: "Wi-Fi Networks"
+            label: "Available Networks"
             interactive: !MatusNetworkService.isScanning
             showProgress: root.progressVisible
             onClicked: {

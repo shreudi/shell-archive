@@ -17,7 +17,7 @@ Rectangle {
     // --- Layout & Geometry ---
     width: parent ? parent.width : 0
     height: visible ? 50 * Theming.paddingMultiplier : 0
-    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     topLeftRadius: Theming.radiusSm
     topRightRadius: Theming.radiusSm
     bottomLeftRadius: height / 2

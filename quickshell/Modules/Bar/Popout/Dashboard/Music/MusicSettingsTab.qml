@@ -359,8 +359,11 @@ Item {
             MatusSlider {
                 id: volumeSlider
 
-                anchors.fill: parent
-                orientation: Qt.Vertical
+                isVertical: true
+                width: parent.height
+                height: parent.width
+                x: Math.round((parent.width - width) / 2)
+                y: Math.round((parent.height - height) / 2)
                 variant: MatusSlider.Variant.M
                 iconMode: MatusSlider.IconMode.Inset
                 icon: root.appVolume > 0.5 ? "volume_up" : (root.appVolume > 0 ? "volume_down" : "volume_mute")

@@ -16,10 +16,107 @@ Item {
     readonly property bool gamemodeEffectiveDirectScanout: services.gamemode.hyprDirectScanout && services.gamemode.hyprHwCursor && services.gamemode.disableShellOnFullscreen
     readonly property bool configLoaded: configFile._fileLoaded
 
+    // Canonical default sidebar quick-toggle layout — lives outside the JSON
+    // adapter so it is never serialized; also the reset target of the
+    // edit-mode tray.
+    readonly property var defaultSidebarPages: [[
+            {
+                "id": "network",
+                "type": "network",
+                "sizeW": 2,
+                "sizeH": 2
+            },
+            {
+                "id": "bluetooth",
+                "type": "bluetooth",
+                "sizeW": 2,
+                "sizeH": 2
+            },
+            {
+                "id": "volumeSlider",
+                "type": "volumeSlider",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "micSlider",
+                "type": "micSlider",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "brightnessSlider",
+                "type": "brightnessSlider",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "nightLight",
+                "type": "nightLight",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "idleInhibitor",
+                "type": "idleInhibitor",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "dnd",
+                "type": "dnd",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "gameMode",
+                "type": "gameMode",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "audio",
+                "type": "audio",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "mic",
+                "type": "mic",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "screenSnip",
+                "type": "screenSnip",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "colorPicker",
+                "type": "colorPicker",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "screenRecord",
+                "type": "screenRecord",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "powerProfile",
+                "type": "powerProfile",
+                "sizeW": 4,
+                "sizeH": 2
+            }
+        ]]
+
     // --- Public API: Domain Objects ---
 
     property JsonObject bar: adapter.bar
     property JsonObject dock: adapter.dock
+    property JsonObject sidebar: adapter.sidebar
     property JsonObject lockscreen: adapter.lockscreen
     property JsonObject appearance: adapter.appearance
     property JsonObject animation: adapter.animation
@@ -476,6 +573,14 @@ Item {
                         MatusLogger.error("Cfg", "dock.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
                         roundCornerRadius = clamped
                     }
+                }
+            }
+
+            property JsonObject sidebar: JsonObject {
+                property int width: 420
+                property JsonObject quickToggles: JsonObject {
+                    property int columns: 4
+                    property var pages: root.defaultSidebarPages
                 }
             }
 

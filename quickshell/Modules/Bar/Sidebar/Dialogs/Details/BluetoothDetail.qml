@@ -8,7 +8,7 @@ import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.ControlCenter.Components
+import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 
 Rectangle {
     id: root

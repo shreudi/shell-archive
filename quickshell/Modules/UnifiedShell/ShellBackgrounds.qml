@@ -10,6 +10,7 @@ import qs.Modules.Drawers
 import qs.Modules.Bar.Background as BarBackgrounds
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Popout
+import qs.Modules.Bar.Sidebar as BarSidebar
 import qs.Modules.Drawers.Dock
 
 // The whole unified shell backgrounds, renders the bar, drawers, popup and frame shape.
@@ -293,6 +294,13 @@ Item {
         // === 4. Bar Popout Background ===
         BarPopoutBackground {
             hasBar: root.hasBar
+        }
+
+        // === 4b. Sidebar Background ===
+        BarSidebar.SidebarBackground {
+            bar: root.bar
+            targetScreen: root.targetScreen
+            frameThickness: root.rightThickness
         }
 
         // === 5. Dock Preview Background ===

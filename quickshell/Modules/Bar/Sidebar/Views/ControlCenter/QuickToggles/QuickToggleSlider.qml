@@ -1,0 +1,185 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.Core
+import qs.Components.Animations
+import qs.Components.Sliders
+import qs.Components.Visual
+
+// Continuous fader slider base widget using MatusSlider.
+// Wraps MatusSlider with inset icon, dynamic handle-anchored value indicator
+// tooltip, guarded value binding, and right-click menu trigger.
+Item {
+    id: root
+
+    // --- Public API ---
+    property string trackIcon: "volume_up"
+    property alias materialSymbol: root.trackIcon
+    property int value: 0
+    property alias sliderValue: root.value
+    property int minValue: 0
+    property int maxValue: 100
+    property real stepSize: 1
+    property bool sliderEnabled: true
+    property bool active: root.value > root.minValue
+    property bool revealActive: false
+    property int revealDelay: 100
+    property bool effectiveRevealActive: false
+    property bool editMode: false
+    property bool showValueIndicator: true
+    property alias showValue: root.showValueIndicator
+    property string unit: ""
+    property int effectiveSizeW: 4
+    property int effectiveSizeH: 1
+
+    // Square-width (0) or one column wide, and multiple cells tall, renders as
+    // a vertical pill fader.
+    readonly property bool vertical: root.effectiveSizeW <= 1 && root.effectiveSizeH > 1
+
+    // --- Signals ---
+    signal moved(real value)
+    signal iconClicked
+    signal openMenu
+
+    // --- Functions ---
+    function updateRevealState() {
+        if (!root.revealActive) {
+            revealTimer.stop()
+            root.effectiveRevealActive = false
+            return
+        }
+        if (root.revealDelay > 0)
+            revealTimer.restart()
+        else
+            root.effectiveRevealActive = true
+    }
+
+    anchors.fill: parent
+    opacity: root.enabled && root.sliderEnabled ? 1 : Theming.opacityDisabled
+
+    onRevealActiveChanged: root.updateRevealState()
+
+    Component.onCompleted: {
+        if (root.revealActive)
+            root.updateRevealState()
+    }
+
+    Timer {
+        id: revealTimer
+
+        interval: MatusMotion.scaledMs(root.revealDelay)
+        repeat: false
+        onTriggered: {
+            if (root.revealActive)
+                root.effectiveRevealActive = true
+        }
+    }
+
+    MatusSlider {
+        id: slider
+
+        // Vertical renders the horizontal control rotated -90°, so the frame
+        // is swapped and centered inside the tile.
+        isVertical: root.vertical
+        width: root.vertical ? root.height : root.width
+        height: root.vertical ? root.width : root.height
+        x: root.vertical ? Math.round((root.width - width) / 2) : 0
+        y: root.vertical ? Math.round((root.height - height) / 2) : 0
+        variant: MatusSlider.Variant.M
+        revealActive: root.effectiveRevealActive
+        from: root.minValue
+        to: root.maxValue
+        stepSize: root.stepSize
+        enabled: root.sliderEnabled && root.enabled && !root.editMode
+        active: root.active
+        icon: root.trackIcon
+        iconMode: MatusSlider.IconMode.Inset
+        iconClickable: !root.editMode
+
+        onMoved: root.moved(slider.value)
+        onIconClicked: root.iconClicked()
+    }
+
+    // Edit mode border outline
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: "transparent"
+        border.width: 1
+        border.color: Theming.withAlpha(Theming.surfaceVariantOn, root.editMode ? 0.35 : 0.0)
+
+        Behavior on border.color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+    }
+
+    // Value Indicator Tooltip
+    Rectangle {
+        id: valueIndicator
+
+        // Handle centre along the slider's local track axis.
+        readonly property real handleTrackCenter: slider.handle ? (slider.handle.x + (slider.handle.width / 2)) : 0
+        readonly property real indicatorWidth: Math.max(height, indicatorText.implicitWidth + Math.round(28 * Theming.spacingMultiplier))
+        readonly property bool isIndicatorActive: root.showValueIndicator && slider.pressed
+
+        width: indicatorWidth
+        height: Math.round(38 * Theming.paddingMultiplier)
+        radius: height / 2
+        color: Theming.surfaceContainerHigh
+        z: 99
+
+        x: root.vertical ? Math.round((root.width - width) / 2) : (root.width > width ? Math.max(0, Math.min(root.width - width, handleTrackCenter - (width / 2))) : (handleTrackCenter - (width / 2)))
+        y: root.vertical ? Math.round(root.height - handleTrackCenter - height - 6 * Theming.spacingMultiplier) : (slider.handle ? slider.handle.y : 0) - height - Math.round(6 * Theming.spacingMultiplier)
+
+        transformOrigin: Item.Bottom
+        scale: isIndicatorActive ? 1.0 : 0.0
+        opacity: isIndicatorActive ? 1.0 : 0.0
+        visible: opacity > 0
+
+        Behavior on scale {
+            NumberAnimation {
+                duration: valueIndicator.isIndicatorActive ? MatusMotion.durationFastSpatial : MatusMotion.durationShort2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: valueIndicator.isIndicatorActive ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveEmphasizedAccel
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: valueIndicator.isIndicatorActive ? MatusMotion.durationFastEffects : MatusMotion.durationShort2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: valueIndicator.isIndicatorActive ? MatusMotion.curveFastEffects : MatusMotion.curveFastSpatial
+            }
+        }
+
+        MatusText {
+            id: indicatorText
+
+            anchors.centerIn: parent
+            text: Math.round(slider.value) + root.unit
+            color: Theming.surfaceOn
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.Medium
+        }
+    }
+
+    // Re-assert external value while not dragging (Gotchas / CC SliderRow pattern)
+    Binding {
+        target: slider
+        property: "value"
+        value: root.value
+        when: !slider.pressed
+        delayed: true
+    }
+
+    // Right-click menu trigger (e.g. audio device selection)
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        cursorShape: Qt.PointingHandCursor
+        enabled: !root.editMode
+        onClicked: root.openMenu()
+    }
+}
