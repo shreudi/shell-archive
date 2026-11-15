@@ -23,7 +23,7 @@ Item {
     property bool sliderEnabled: true
     property bool active: root.value > root.minValue
     property bool revealActive: false
-    property int revealDelay: 100
+    property int revealDelay: 90
     property bool effectiveRevealActive: false
     property bool editMode: false
     property bool showValueIndicator: true
