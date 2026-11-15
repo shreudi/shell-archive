@@ -214,6 +214,10 @@ Item {
                 resizeDirectionY: editOverlay.directionY
 
                 name: QuickToggleCatalog.displayName(root.toggleType)
+                centerExpandedIcon: QuickToggleCatalog.centerExpandedIcon(root.toggleType)
+                endpointType: QuickToggleCatalog.endpointType(root.toggleType)
+                settledWidth: root.allocatedWidth
+                settledHeight: root.height
 
                 statusText: {
                     switch (root.toggleType) {

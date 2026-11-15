@@ -96,6 +96,23 @@ function categoryOrder() {
     return ["connectivity", "system", "sliders", "widgets"];
 }
 
+// Network/Bluetooth use the expanded-icon treatment: a larger icon docked left
+// when wide, and a band-centered icon with centered labels when tall
+// (ii-p3drovfx centerExpandedIcon).
+function centerExpandedIcon(type) {
+    var resolved = canonicalType(type);
+    return resolved === "network" || resolved === "bluetooth";
+}
+
+// Types that swap to the endpoint face (shape icon + caption/title + big
+// metric) when resized taller than one row (ii-p3drovfx *EndpointPanel).
+function endpointType(type) {
+    var resolved = canonicalType(type);
+    if (resolved === "network" || resolved === "bluetooth" || resolved === "audio" || resolved === "mic")
+        return resolved;
+    return "";
+}
+
 // Widget tiles render as real delegates in the tray; nothing needs a cheap preview.
 function usesTrayPreview(type) {
     return false;

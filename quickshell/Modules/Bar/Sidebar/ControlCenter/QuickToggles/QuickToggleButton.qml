@@ -24,6 +24,13 @@ Item {
     property bool toggled: false
     property bool available: true
     property bool hasMenu: false
+    property bool centerExpandedIcon: false
+    // When set (network/bluetooth/audio/mic) and the tile is taller than one row,
+    // the endpoint face replaces the morph content (ii-p3drovfx *EndpointPanel).
+    property string endpointType: ""
+    property real settledWidth: 0
+    property real settledHeight: 0
+    readonly property bool endpointActive: root.endpointType !== "" && root.isTall
     property bool editMode: false
     property bool isUnused: false
     property bool isDragging: false
@@ -132,8 +139,25 @@ Item {
 
         QuickToggleMorphContent {
             anchors.fill: parent
+            visible: !root.endpointActive
             tile: root
             button: background
+        }
+
+        // Tall endpoint face: shape icon + caption/title + big metric number.
+        // Background taps fall through to the MouseArea below (opens the dialog);
+        // the shape itself toggles. Built only for endpoint toggle types.
+        Loader {
+            anchors.fill: parent
+            active: root.endpointType !== ""
+
+            sourceComponent: QuickToggleEndpointFace {
+                anchors.fill: parent
+                visible: root.endpointActive
+                tile: root
+                endpointType: root.endpointType
+                onShapeToggled: root.clicked()
+            }
         }
 
         MatusRipple {
