@@ -189,7 +189,7 @@ Item {
                     width: viewsFlickable.width
                     height: viewsFlickable.height
                     icon: "dashboard_customize"
-                    title: "Placeholder 2"
+                    title: "Placeholder"
                     subtitle: "Work in progress"
                 }
             }

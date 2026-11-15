@@ -18,39 +18,6 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        // Top Header Bar
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: Theming.rowHeightTall
-            radius: Theming.radius
-            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theming.panelPadding
-                anchors.rightMargin: Theming.panelPadding
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: Theming.spacingXs
-
-                    MatusText {
-                        text: root.title
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
-                    }
-
-                    MatusText {
-                        text: root.subtitle
-                        size: Theming.fontSizeSmall
-                        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-                    }
-                }
-            }
-        }
-
-        // Main Placeholder Canvas Card
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
