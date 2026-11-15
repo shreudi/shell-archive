@@ -53,6 +53,7 @@ Item {
     property var compactToggleTypes: null
 
     readonly property bool hasExplicitGeometry: root.buttonData && root.buttonData.layoutX !== undefined && root.buttonData.layoutY !== undefined
+    readonly property var connectedBluetoothDev: (root.toggleType === "bluetooth" && MatusBluetoothService.devices) ? (MatusBluetoothService.devices.values.find(d => d && d.connected) ?? null) : null
 
     // --- Size: the packer owns it (pixelWidth flexes for justified square rows) ---
     readonly property bool isSquare: root.effectiveSizeW === 0
@@ -80,6 +81,54 @@ Item {
             return
         root.entranceProgress = 0
         entranceDelay.restart()
+    }
+
+    function performToggleAction() {
+        switch (root.toggleType) {
+        case "network":
+            MatusNetworkService.toggleWifi()
+            break
+        case "bluetooth":
+            MatusBluetoothService.toggle()
+            break
+        case "nightLight":
+            MatusNightLightService.toggle()
+            break
+        case "idleInhibitor":
+            if (!MatusGamemodeService.checkOsdLock("keepawake"))
+                MatusIdleService.toggle()
+            break
+        case "dnd":
+            if (!MatusGamemodeService.checkOsdLock("dnd"))
+                MatusNotificationService.toggleDnd()
+            break
+        case "gameMode":
+            MatusGamemodeService.toggle()
+            break
+        case "powerProfile":
+            MatusPowerProfileService.cycleProfile()
+            break
+        case "screenSnip":
+            root.dispatchAfterCloseRequested(() => MatusOverlays.snipRequested(0))
+            break
+        case "screenRecord":
+            if (MatusRecorderService.isRecording)
+                MatusRecorderService.stopRecording()
+            else
+                root.dispatchAfterCloseRequested(() => MatusOverlays.recordRequested(0))
+            break
+        case "colorPicker":
+            root.dispatchAfterCloseRequested(() => MatusOverlays.pickColor())
+            break
+        case "audio":
+        case "volumeSlider":
+            MatusAudioService.toggleOutputMute()
+            break
+        case "mic":
+        case "micSlider":
+            MatusAudioService.toggleInputMute()
+            break
+        }
     }
 
     onEntranceTriggerChanged: root.replayEntrance()
@@ -212,6 +261,7 @@ Item {
                 }
                 centerExpandedIcon: QuickToggleCatalog.centerExpandedIcon(root.toggleType)
                 endpointType: QuickToggleCatalog.endpointType(root.toggleType)
+                connectedBluetoothDev: root.connectedBluetoothDev
                 settledWidth: root.allocatedWidth
                 settledHeight: root.height
                 heroValue: {
@@ -225,10 +275,7 @@ Item {
                             return "LAN"
                         return MatusNetworkService.wifiConnected ? String(MatusNetworkService.wifiSignalStrength) : ""
                     case "bluetooth":
-                        {
-                            const dev = MatusBluetoothService.devices?.values.find(d => d && d.connected)
-                            return dev && dev.batteryAvailable ? String(Math.round(dev.battery <= 1 ? dev.battery * 100 : dev.battery)) : ""
-                        }
+                        return (root.connectedBluetoothDev && root.connectedBluetoothDev.batteryAvailable) ? String(Math.round(root.connectedBluetoothDev.battery <= 1 ? root.connectedBluetoothDev.battery * 100 : root.connectedBluetoothDev.battery)) : ""
                     default:
                         return ""
                     }
@@ -249,10 +296,7 @@ Item {
                             return -1
                         return MatusNetworkService.wifiSignalStrength / 100
                     case "bluetooth":
-                        {
-                            const dev = MatusBluetoothService.devices?.values.find(d => d && d.connected)
-                            return dev && dev.batteryAvailable ? Math.min(1, dev.battery <= 1 ? dev.battery : dev.battery / 100) : -1
-                        }
+                        return (root.connectedBluetoothDev && root.connectedBluetoothDev.batteryAvailable) ? Math.min(1, root.connectedBluetoothDev.battery <= 1 ? root.connectedBluetoothDev.battery : root.connectedBluetoothDev.battery / 100) : -1
                     default:
                         return -1
                     }
@@ -287,19 +331,14 @@ Item {
                 }
 
                 buttonIcon: {
+                    const fallback = QuickToggleCatalog.defaultIcon(root.toggleType)
+                    if (fallback !== "")
+                        return fallback
                     switch (root.toggleType) {
                     case "network":
                         return MatusNetworkService.signalIcon || "wifi"
                     case "bluetooth":
                         return MatusBluetoothService.statusIcon || "bluetooth"
-                    case "nightLight":
-                        return "bedtime"
-                    case "idleInhibitor":
-                        return "coffee"
-                    case "dnd":
-                        return "notifications_paused"
-                    case "gameMode":
-                        return "sports_esports"
                     case "powerProfile":
                         switch (MatusPowerProfileService.activeProfile) {
                         case "performance":
@@ -309,14 +348,9 @@ Item {
                         default:
                             return "balance"
                         }
-                    case "screenSnip":
-                        return "screenshot_region"
-                    case "screenRecord":
-                        return "screen_record"
-                    case "colorPicker":
-                        return "colorize"
                     case "audio":
-                        return (MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0) ? "volume_off" : "volume_up"
+                        const outVol = MatusAudioService.outputVolume || 0
+                        return (MatusAudioService.outputMuted || outVol === 0) ? "volume_off" : (outVol < 50 ? "volume_down" : "volume_up")
                     case "mic":
                         return (MatusAudioService.inputMuted || MatusAudioService.inputVolume === 0) ? "mic_off" : "mic"
                     default:
@@ -352,81 +386,10 @@ Item {
                     }
                 }
 
-                hasMenu: root.toggleType === "network" || root.toggleType === "bluetooth" || root.toggleType === "audio" || root.toggleType === "mic"
-
-                onClicked: {
-                    switch (root.toggleType) {
-                    case "network":
-                        MatusNetworkService.toggleWifi()
-                        break
-                    case "bluetooth":
-                        MatusBluetoothService.toggle()
-                        break
-                    case "nightLight":
-                        MatusNightLightService.toggle()
-                        break
-                    case "idleInhibitor":
-                        if (!MatusGamemodeService.checkOsdLock("keepawake"))
-                            MatusIdleService.toggle()
-                        break
-                    case "dnd":
-                        if (!MatusGamemodeService.checkOsdLock("dnd"))
-                            MatusNotificationService.toggleDnd()
-                        break
-                    case "gameMode":
-                        MatusGamemodeService.toggle()
-                        break
-                    case "powerProfile":
-                        MatusPowerProfileService.cycleProfile()
-                        break
-                    case "screenSnip":
-                        root.dispatchAfterCloseRequested(() => MatusOverlays.snipRequested(0))
-                        break
-                    case "screenRecord":
-                        if (MatusRecorderService.isRecording)
-                            MatusRecorderService.stopRecording()
-                        else
-                            root.dispatchAfterCloseRequested(() => MatusOverlays.recordRequested(0))
-                        break
-                    case "colorPicker":
-                        root.dispatchAfterCloseRequested(() => MatusOverlays.pickColor())
-                        break
-                    case "audio":
-                        MatusAudioService.toggleOutputMute()
-                        break
-                    case "mic":
-                        MatusAudioService.toggleInputMute()
-                        break
-                    }
-                }
-
-                onIconClicked: {
-                    switch (root.toggleType) {
-                    case "network":
-                        MatusNetworkService.toggleWifi()
-                        break
-                    case "bluetooth":
-                        MatusBluetoothService.toggle()
-                        break
-                    case "audio":
-                        MatusAudioService.toggleOutputMute()
-                        break
-                    case "mic":
-                        MatusAudioService.toggleInputMute()
-                        break
-                    }
-                }
-
-                onOpenMenu: {
-                    if (root.toggleType === "network")
-                        root.openDialogRequested("wifi")
-                    else if (root.toggleType === "bluetooth")
-                        root.openDialogRequested("bluetooth")
-                    else if (root.toggleType === "audio")
-                        root.openDialogRequested("audioOutput")
-                    else if (root.toggleType === "mic")
-                        root.openDialogRequested("audioInput")
-                }
+                hasMenu: QuickToggleCatalog.hasMenu(root.toggleType)
+                onClicked: root.performToggleAction()
+                onIconClicked: root.performToggleAction()
+                onOpenMenu: root.openDialogRequested(QuickToggleCatalog.menuDialog(root.toggleType))
             }
         }
 
@@ -509,23 +472,8 @@ Item {
                     }
                 }
 
-                onIconClicked: {
-                    switch (root.toggleType) {
-                    case "volumeSlider":
-                        MatusAudioService.toggleOutputMute()
-                        break
-                    case "micSlider":
-                        MatusAudioService.toggleInputMute()
-                        break
-                    }
-                }
-
-                onOpenMenu: {
-                    if (root.toggleType === "volumeSlider")
-                        root.openDialogRequested("audioOutput")
-                    else if (root.toggleType === "micSlider")
-                        root.openDialogRequested("audioInput")
-                }
+                onIconClicked: root.performToggleAction()
+                onOpenMenu: root.openDialogRequested(QuickToggleCatalog.menuDialog(root.toggleType))
             }
         }
     }

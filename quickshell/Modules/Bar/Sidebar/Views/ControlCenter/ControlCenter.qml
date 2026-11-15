@@ -125,44 +125,44 @@ Item {
                 }
             }
         }
+    }
 
-        // Pinned bottom recording overlay banner container (surfaceContainerLow, floats over the grid)
-        Rectangle {
-            id: recordingContainer
+    // Pinned bottom recording overlay banner container (surfaceContainerLow, floats over the grid)
+    Rectangle {
+        id: recordingContainer
 
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: recordingBanner.implicitHeight + Theming.spacingSm * 2
-            radius: Theming.radiusLg
-            color: Theming.surfaceContainerLow
-            z: 20
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: recordingBanner.implicitHeight + Theming.spacingSm * 2
+        radius: Theming.radiusLg
+        color: Theming.surfaceContainerLow
+        z: 20
 
-            opacity: MatusRecorderService.isRecording ? 1.0 : 0.0
-            visible: opacity > 0.01
+        opacity: MatusRecorderService.isRecording ? 1.0 : 0.0
+        visible: opacity > 0.01
 
-            transform: Translate {
-                y: MatusRecorderService.isRecording ? 0 : Math.round(24 * Theming.spacingMultiplier)
+        transform: Translate {
+            y: MatusRecorderService.isRecording ? 0 : Math.round(24 * Theming.spacingMultiplier)
 
-                Behavior on y {
-                    MatusAnim {
-                        type: MatusAnim.FastSpatial
-                    }
-                }
-            }
-
-            Behavior on opacity {
+            Behavior on y {
                 MatusAnim {
-                    type: MatusAnim.FastEffects
+                    type: MatusAnim.FastSpatial
                 }
             }
+        }
 
-            Components.RecordingSection {
-                id: recordingBanner
-
-                anchors.fill: parent
-                anchors.margins: Theming.spacingSm
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
             }
+        }
+
+        Components.RecordingSection {
+            id: recordingBanner
+
+            anchors.fill: parent
+            anchors.margins: Theming.spacingSm
         }
     }
 }

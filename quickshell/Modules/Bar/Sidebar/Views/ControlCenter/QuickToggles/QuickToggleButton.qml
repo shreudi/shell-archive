@@ -25,6 +25,7 @@ Item {
     property bool available: true
     property bool hasMenu: false
     property bool centerExpandedIcon: false
+    property var connectedBluetoothDev: null
     // When set (network/bluetooth/audio/mic) and the tile is taller than one row,
     // the endpoint face replaces the morph content (ii-p3drovfx *EndpointPanel).
     property string endpointType: ""
@@ -213,37 +214,46 @@ Item {
             }
         }
 
-        QuickToggleMorphContent {
+        // Single face host: loads exactly one face (Expressive, Endpoint, or Morph)
+        // based on active footprint and variant rules, avoiding scene-graph duplication.
+        Loader {
+            id: faceLoader
+
             anchors.fill: parent
-            visible: !root.endpointActive && !root.expressiveActive
-            tile: root
-            button: background
+            sourceComponent: {
+                if (root.expressiveActive)
+                    return expressiveFaceComp
+                if (root.endpointActive)
+                    return endpointFaceComp
+                return morphFaceComp
+            }
         }
 
-        // Tall endpoint face: shape icon + caption/title + big metric number.
-        // Background taps fall through to the MouseArea below (opens the dialog);
-        // the shape itself toggles. Built only for endpoint toggle types.
-        Loader {
-            anchors.fill: parent
-            active: root.endpointType !== ""
+        Component {
+            id: morphFaceComp
 
-            sourceComponent: QuickToggleEndpointFace {
+            QuickToggleMorphContent {
                 anchors.fill: parent
-                visible: root.endpointActive && !root.expressiveActive
+                tile: root
+                button: background
+            }
+        }
+
+        Component {
+            id: endpointFaceComp
+
+            QuickToggleEndpointFace {
+                anchors.fill: parent
                 tile: root
                 endpointType: root.endpointType
                 onShapeToggled: root.clicked()
             }
         }
 
-        // Expressive footprint face (type/chip/spine/poster); wins over both
-        // standard faces. The icon is the PowerSpot (toggle); background taps
-        // still fall through to the MouseArea below (dialog).
-        Loader {
-            anchors.fill: parent
-            active: root.expressiveActive
+        Component {
+            id: expressiveFaceComp
 
-            sourceComponent: QuickToggleExpressiveFace {
+            QuickToggleExpressiveFace {
                 anchors.fill: parent
                 tile: root
                 onMainToggled: root.clicked()

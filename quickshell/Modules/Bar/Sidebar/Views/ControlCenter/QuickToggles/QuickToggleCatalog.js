@@ -94,6 +94,38 @@ function endpointType(type) {
     return "";
 }
 
+// Dialog sheet ID triggered when a tile or slider opens its menu.
+function menuDialog(type) {
+    var resolved = canonicalType(type);
+    if (resolved === "network")
+        return "wifi";
+    if (resolved === "bluetooth")
+        return "bluetooth";
+    if (resolved === "audio" || resolved === "volumeSlider")
+        return "audioOutput";
+    if (resolved === "mic" || resolved === "micSlider")
+        return "audioInput";
+    return "";
+}
+
+function hasMenu(type) {
+    return menuDialog(type) !== "";
+}
+
+// Static icon glyphs for toggles without dynamic state icons.
+function defaultIcon(type) {
+    switch (canonicalType(type)) {
+    case "nightLight": return "bedtime";
+    case "idleInhibitor": return "coffee";
+    case "dnd": return "notifications_paused";
+    case "gameMode": return "sports_esports";
+    case "screenSnip": return "screenshot_region";
+    case "screenRecord": return "screen_record";
+    case "colorPicker": return "colorize";
+    default: return "";
+    }
+}
+
 // Widget tiles render as real delegates in the tray; nothing needs a cheap preview.
 function usesTrayPreview(type) {
     return false;

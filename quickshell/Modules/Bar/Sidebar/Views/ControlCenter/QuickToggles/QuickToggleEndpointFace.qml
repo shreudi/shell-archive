@@ -38,13 +38,7 @@ Item {
         return !MatusAudioService.outputMuted && MatusAudioService.outputVolume > 0
     }
 
-    readonly property bool enabledState: {
-        if (endpointType === "network")
-            return MatusNetworkService.wifiEnabled || MatusNetworkService.ethernetConnected
-        if (endpointType === "bluetooth")
-            return MatusBluetoothService.btEnabled
-        return true
-    }
+    readonly property bool enabledState: tile ? (isAudio || isMic || tile.toggled) : false
 
     readonly property bool connecting: {
         if (endpointType === "network")
@@ -54,21 +48,9 @@ Item {
         return false
     }
 
-    readonly property var btDevice: endpointType === "bluetooth" ? (MatusBluetoothService.devices?.values.find(dev => dev && dev.connected) ?? null) : null
+    readonly property var btDevice: tile ? tile.connectedBluetoothDev : null
 
-    readonly property bool hasBattery: btDevice !== null && btDevice.batteryAvailable
-
-    readonly property int batteryPercent: hasBattery ? Math.round(btDevice.battery <= 1 ? btDevice.battery * 100 : btDevice.battery) : 0
-
-    readonly property string symbol: {
-        if (endpointType === "network")
-            return MatusNetworkService.signalIcon || "wifi"
-        if (endpointType === "bluetooth")
-            return MatusBluetoothService.statusIcon || "bluetooth"
-        if (isMic)
-            return MatusAudioService.inputMuted || MatusAudioService.inputVolume === 0 ? "mic_off" : "mic"
-        return MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : (MatusAudioService.outputVolume < 50 ? "volume_down" : "volume_up")
-    }
+    readonly property string symbol: tile ? tile.buttonIcon : "circle"
 
     readonly property string caption: {
         if (endpointType === "network") {
@@ -109,30 +91,14 @@ Item {
         return MatusAudioService.defaultSinkDescription || "Output"
     }
 
-    readonly property bool showPct: {
-        if (endpointType === "network")
-            return live && !MatusNetworkService.ethernetConnected
-        if (endpointType === "bluetooth")
-            return live && hasBattery
-        return true
-    }
+    readonly property bool showPct: tile ? (tile.heroUnit === "%") : false
 
     readonly property string digitsText: {
-        if (endpointType === "network") {
-            if (MatusNetworkService.ethernetConnected)
-                return "LAN"
-            if (live)
-                return String(MatusNetworkService.wifiSignalStrength)
-            return connecting ? "···" : "--"
-        }
-        if (endpointType === "bluetooth") {
-            if (live)
-                return hasBattery ? String(batteryPercent) : "--"
-            return connecting ? "···" : "--"
-        }
-        const volume = isMic ? MatusAudioService.inputVolume : MatusAudioService.outputVolume
-        const muted = isMic ? MatusAudioService.inputMuted : MatusAudioService.outputMuted
-        return muted ? "--" : String(volume)
+        if (connecting)
+            return "···"
+        if ((isAudio && MatusAudioService.outputMuted) || (isMic && MatusAudioService.inputMuted))
+            return "--"
+        return (tile && tile.heroValue !== "") ? tile.heroValue : "--"
     }
 
     // Accent family of the tile (never mixed: shape, digits % and chevron share it).
