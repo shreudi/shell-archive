@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -9,14 +8,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 
 // Dashboard profile card content: avatar clipped to a MaterialShape that
-// morphs Clover4Leaf → Sunny on hover (plugin's built-in 350ms morph).
-// Each open replays an entrance: a blob morphs into the clover via manual
-// morphProgress control (Circle → Clover4Leaf), letting the spatial spring
-// overshoot past 1.0 and stretch the petals into place. Hovering also
-// darkens the image and reveals a camera affordance; clicking opens the
-// yad picker via MatusFaceService. Image-to-shape clipping follows the
-// MediaShapeButton pattern: the layer-enabled shape doubles as a
-// MultiEffect maskSource, so the masked image tracks the morphing outline.
+// morphs Clover4Leaf → Sunny on hover
 Item {
     id: root
 
@@ -27,8 +19,6 @@ Item {
     readonly property int avatarSize: Math.round(160 * Theming.paddingMultiplier)
 
     // --- Functions ---
-    // Reset to the pre-entrance blob state — the warm loader keeps this
-    // content alive between opens, so each open must restart cleanly
     function resetEntrance() {
         shapeMorph.stop()
         faceShape.fromShape = MaterialShape.Shape.Circle
@@ -53,20 +43,15 @@ Item {
             Qt.callLater(startEntrance)
     }
 
-    // Shape backdrop — fallback surface when no image, doubles as the mask.
-    // The layer flattens it to a texture, which MultiEffect requires of a maskSource.
-    MaterialShape {
+    // Shape backdrop and content clip
+    ClippingMaterialShape {
         id: faceShape
 
         anchors.centerIn: parent
         implicitSize: root.avatarSize
-        layer.enabled: true
-        layer.smooth: true
         shape: avatarMA.containsMouse ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Clover4Leaf
         color: Theming.primaryContainer
 
-        // Blob → clover entrance, driven through the plugin's manual morph
-        // controls so our spring curve (not the built-in 350ms one) shapes it
         SequentialAnimation {
             id: shapeMorph
 
@@ -84,20 +69,6 @@ Item {
                 easing.bezierCurve: MatusMotion.curveDefaultSpatial
             }
         }
-    }
-
-    // Face image + hover-darken overlay, both clipped to the morphing shape
-    Item {
-        id: faceClip
-
-        anchors.fill: faceShape
-        layer.enabled: faceImage.status === Image.Ready
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: faceShape
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
-        }
 
         Image {
             id: faceImage
@@ -114,7 +85,7 @@ Item {
             visible: status === Image.Ready
         }
 
-        // Hover-darken (UserAccountView literal 0.35)
+        // Hover-darken
         Rectangle {
             anchors.fill: parent
             color: "black"
@@ -128,7 +99,7 @@ Item {
         }
     }
 
-    // Person fallback over the colored shape while no image is loaded
+    // Person fallback
     MatusIcon {
         id: personIcon
 
@@ -139,7 +110,7 @@ Item {
         visible: faceImage.status !== Image.Ready
     }
 
-    // Edit affordance, fades in on hover
+    // Edit fade hover
     MatusIcon {
         anchors.centerIn: faceShape
         text: "photo_camera"
@@ -155,7 +126,7 @@ Item {
         }
     }
 
-    // Hover + click tracker — sits on top so hover spans the whole avatar
+    // Hover + click tracker
     MouseArea {
         id: avatarMA
 
