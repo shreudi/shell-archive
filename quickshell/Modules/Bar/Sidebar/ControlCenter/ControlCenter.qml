@@ -140,20 +140,23 @@ Item {
             }
         }
 
-        // Edit mode control hint pill
+        // Pinned bottom recording overlay banner container (surfaceContainerLow, floats over the grid)
         Rectangle {
-            id: hintPill
+            id: recordingContainer
 
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
-            radius: Theming.radius
-            color: Theming.withAlpha(Theming.primaryContainer, 0.7)
-            opacity: quickGrid.editMode ? 1.0 : 0.0
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: recordingBanner.implicitHeight + Theming.spacingSm * 2
+            radius: Theming.radiusLg
+            color: Theming.surfaceContainerLow
+            z: 20
+
+            opacity: MatusRecorderService.isRecording ? 1.0 : 0.0
             visible: opacity > 0.01
-            scale: quickGrid.editMode ? 1.0 : 0.96
 
             transform: Translate {
-                y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)
+                y: MatusRecorderService.isRecording ? 0 : Math.round(24 * Theming.spacingMultiplier)
 
                 Behavior on y {
                     MatusAnim {
@@ -168,77 +171,21 @@ Item {
                 }
             }
 
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
+            Components.RecordingSection {
+                id: recordingBanner
 
-            RowLayout {
-                anchors.centerIn: parent
-                spacing: Theming.spacingSm
-
-                MatusIcon {
-                    text: "touch_app"
-                    font.pixelSize: Theming.iconSizeSm
-                    color: Theming.primary
-                }
-
-                MatusText {
-                    text: "Drag to reorder • Pull corner to resize • Tap to remove"
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Medium
-                    color: Theming.primaryContainerOn
-                }
-            }
-        }
-    }
-
-    // Pinned bottom recording overlay banner container (surfaceContainerLow, floats over the grid)
-    Rectangle {
-        id: recordingContainer
-
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: recordingBanner.implicitHeight + Theming.spacingSm * 2
-        radius: Theming.radiusLg
-        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-        z: 20
-
-        opacity: MatusRecorderService.isRecording ? 1.0 : 0.0
-        visible: opacity > 0.01
-
-        transform: Translate {
-            y: MatusRecorderService.isRecording ? 0 : Math.round(24 * Theming.spacingMultiplier)
-
-            Behavior on y {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
+                anchors.fill: parent
+                anchors.margins: Theming.spacingSm
             }
         }
 
-        Behavior on opacity {
-            MatusAnim {
-                type: MatusAnim.FastEffects
-            }
+        // Modal In-View Detail Dialog Overlay
+        Dialogs.DialogHost {
+            id: dialogHost
+
+            activeDialog: root.activeDialog
+            bar: root.bar
+            onCloseRequested: root.activeDialog = ""
         }
-
-        Components.RecordingSection {
-            id: recordingBanner
-
-            anchors.fill: parent
-            anchors.margins: Theming.spacingSm
-        }
-    }
-
-    // Modal In-View Detail Dialog Overlay
-    Dialogs.DialogHost {
-        id: dialogHost
-
-        activeDialog: root.activeDialog
-        bar: root.bar
-        onCloseRequested: root.activeDialog = ""
     }
 }

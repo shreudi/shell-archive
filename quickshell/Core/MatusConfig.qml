@@ -16,6 +16,66 @@ Item {
     readonly property bool gamemodeEffectiveDirectScanout: services.gamemode.hyprDirectScanout && services.gamemode.hyprHwCursor && services.gamemode.disableShellOnFullscreen
     readonly property bool configLoaded: configFile._fileLoaded
 
+    // Canonical default sidebar quick-toggle layout — lives outside the JSON
+    // adapter so it is never serialized; also the reset target of the
+    // edit-mode tray.
+    readonly property var defaultSidebarPages: [[
+            {
+                "id": "network",
+                "type": "network",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "bluetooth",
+                "type": "bluetooth",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "nightLight",
+                "type": "nightLight",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "idleInhibitor",
+                "type": "idleInhibitor",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "dnd",
+                "type": "dnd",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "gameMode",
+                "type": "gameMode",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "powerProfile",
+                "type": "powerProfile",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "mediaWidget",
+                "type": "mediaWidget",
+                "sizeW": 2,
+                "sizeH": 2
+            },
+            {
+                "id": "systemResources",
+                "type": "systemResources",
+                "sizeW": 2,
+                "sizeH": 2
+            }
+        ]]
+
     // --- Public API: Domain Objects ---
 
     property JsonObject bar: adapter.bar
@@ -487,62 +547,7 @@ Item {
                 property int width: 490
                 property JsonObject quickToggles: JsonObject {
                     property int columns: 4
-                    property var pages: [[
-                            {
-                                "id": "network",
-                                "type": "network",
-                                "sizeW": 2,
-                                "sizeH": 1
-                            },
-                            {
-                                "id": "bluetooth",
-                                "type": "bluetooth",
-                                "sizeW": 2,
-                                "sizeH": 1
-                            },
-                            {
-                                "id": "nightLight",
-                                "type": "nightLight",
-                                "sizeW": 1,
-                                "sizeH": 1
-                            },
-                            {
-                                "id": "idleInhibitor",
-                                "type": "idleInhibitor",
-                                "sizeW": 1,
-                                "sizeH": 1
-                            },
-                            {
-                                "id": "dnd",
-                                "type": "dnd",
-                                "sizeW": 1,
-                                "sizeH": 1
-                            },
-                            {
-                                "id": "gameMode",
-                                "type": "gameMode",
-                                "sizeW": 1,
-                                "sizeH": 1
-                            },
-                            {
-                                "id": "powerProfile",
-                                "type": "powerProfile",
-                                "sizeW": 2,
-                                "sizeH": 1
-                            },
-                            {
-                                "id": "mediaWidget",
-                                "type": "mediaWidget",
-                                "sizeW": 2,
-                                "sizeH": 2
-                            },
-                            {
-                                "id": "systemResources",
-                                "type": "systemResources",
-                                "sizeW": 2,
-                                "sizeH": 2
-                            }
-                        ]]
+                    property var pages: root.defaultSidebarPages
                 }
             }
 

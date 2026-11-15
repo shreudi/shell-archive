@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Visual
 
 // Unused-toggle catalog for the quick panel, hosted OUTSIDE the sidebar's
@@ -40,6 +41,29 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             spacing: root.panel.spacing
+
+            // Edit header: names the tray and hosts the layout reset, which
+            // only appears once the layout drifts from the default.
+            RowLayout {
+                width: parent.width
+                spacing: Theming.spacing
+
+                MatusText {
+                    text: "Layout"
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceVariantOn
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                MatusResetButton {
+                    isModified: root.panel.layoutModified
+                    onClicked: root.panel.resetLayout()
+                }
+            }
 
             Repeater {
                 model: root.panel.traySections
@@ -188,6 +212,37 @@ Item {
                                 }
                             }
                         }
+                    }
+                }
+            }
+            // Control hints banner, styled like the section cards but
+            // primary container colored.
+            Rectangle {
+                width: parent.width
+                height: root.panel.traySectionHeaderHeight
+                radius: Theming.radiusLg
+                color: Theming.primaryContainer
+
+                RowLayout {
+                    anchors.fill: parent
+                    // Clear of the corner's curve, matching section headers.
+                    anchors.leftMargin: 18
+                    anchors.rightMargin: 16
+                    spacing: Theming.spacing
+
+                    MatusIcon {
+                        text: "touch_app"
+                        color: Theming.primaryContainerOn
+                        font.pixelSize: Theming.iconSize
+                    }
+
+                    MatusText {
+                        Layout.fillWidth: true
+                        text: "Drag to reorder • Pull corner to resize • Tap to remove"
+                        elide: Text.ElideRight
+                        size: Theming.fontSizeSmall
+                        weight: MatusText.Weight.Medium
+                        color: Theming.primaryContainerOn
                     }
                 }
             }

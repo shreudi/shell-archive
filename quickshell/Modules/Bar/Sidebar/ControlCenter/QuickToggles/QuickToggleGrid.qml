@@ -92,6 +92,11 @@ Item {
     }
 
     readonly property bool isEmpty: !root.positionedPages || root.positionedPages.length === 0 || !root.positionedPages[0] || root.positionedPages[0].length === 0
+    readonly property bool layoutModified: {
+        if (!MatusConfig.configLoaded)
+            return false
+        return JSON.stringify(root.pages) !== JSON.stringify(QuickToggleCatalog.normalizePages(MatusConfig.defaultSidebarPages, root.columns))
+    }
     readonly property real emptyHeight: Math.round(180 * Theming.paddingMultiplier)
     readonly property real currentContentHeight: root.isEmpty ? root.emptyHeight : Math.max(root.pageHeight(0), root.editController ? root.editController.resizePreviewBottom : 0)
 
@@ -183,6 +188,14 @@ Item {
     signal colorPickerRequested
 
     // --- Functions ---
+    // Restores the shipped layout, canceling any in-flight edit transaction.
+    function resetLayout() {
+        if (root.editController.active)
+            root.editController.cancel()
+        MatusConfig.sidebar.quickToggles.pages = MatusConfig.defaultSidebarPages
+        root.layoutRevision++
+    }
+
     function packedHeight(packed) {
         const rows = packed ? packed.rowsUsed : 0
         if (rows === 0)
