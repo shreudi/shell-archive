@@ -62,6 +62,10 @@ Item {
             flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
             clip: true
+            layer.enabled: true
+            layer.effect: MatusFadeEffect {
+                view: gridScroll
+            }
 
             ColumnLayout {
                 id: contentCol

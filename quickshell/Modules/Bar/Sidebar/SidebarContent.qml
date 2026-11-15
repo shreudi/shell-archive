@@ -118,28 +118,6 @@ Item {
             onFlickStarted: viewsFlickable.handleRelease()
             onDragEnded: viewsFlickable.handleRelease()
 
-            // Mouse wheel horizontal paging (guarded against rapid overshoot)
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.NoButton
-                onWheel: wheelEvent => {
-                    if (controlCenterView.editMode || controlCenterView.activeDialog !== "")
-                        return
-                    if (snapAnim.running) {
-                        wheelEvent.accepted = true
-                        return
-                    }
-                    const dx = wheelEvent.angleDelta.x
-                    const dy = wheelEvent.angleDelta.y
-                    const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy
-                    if (delta < -10 && root.currentPage < root.pageCount - 1)
-                        root.goToPage(root.currentPage + 1)
-                    else if (delta > 10 && root.currentPage > 0)
-                        root.goToPage(root.currentPage - 1)
-                    wheelEvent.accepted = true
-                }
-            }
-
             NumberAnimation {
                 id: snapAnim
 
