@@ -31,6 +31,24 @@ Item {
     property real settledWidth: 0
     property real settledHeight: 0
     readonly property bool endpointActive: root.endpointType !== "" && root.isTall
+    // Big reading fed to the expressive faces (volume / signal / battery).
+    property string heroValue: ""
+    property string heroUnit: ""
+    property real heroLevel: -1
+    // Expressive footprint variants merged from ii-p3drovfx; footprints not
+    // listed keep the standard morph/endpoint faces.
+    readonly property string expressiveVariant: {
+        if (root.isOneByOne || root.isSquare)
+            return ""
+        if (root.effectiveSizeH === 1)
+            return root.effectiveSizeW === 2 ? "type" : (root.effectiveSizeW >= 3 ? "chip" : "")
+        if (root.effectiveSizeW === 1)
+            return root.effectiveSizeH >= 3 ? "spine" : ""
+        if (root.effectiveSizeW === 2)
+            return root.effectiveSizeH >= 3 ? "poster" : ""
+        return ""
+    }
+    readonly property bool expressiveActive: root.expressiveVariant !== ""
     property bool editMode: false
     property bool isUnused: false
     property bool isDragging: false
@@ -103,6 +121,9 @@ Item {
         return Math.round(value * factor)
     }
 
+    // Debug: expressive variant resolution (temporary).
+    onExpressiveVariantChanged: MatusLogger.error("QTExp", root.name + " variant=" + root.expressiveVariant + " size=" + root.effectiveSizeW + "x" + root.effectiveSizeH)
+
     anchors.fill: parent
 
     // The pressable visual surface.
@@ -139,7 +160,7 @@ Item {
 
         QuickToggleMorphContent {
             anchors.fill: parent
-            visible: !root.endpointActive
+            visible: !root.endpointActive && !root.expressiveActive
             tile: root
             button: background
         }
@@ -153,10 +174,25 @@ Item {
 
             sourceComponent: QuickToggleEndpointFace {
                 anchors.fill: parent
-                visible: root.endpointActive
+                visible: root.endpointActive && !root.expressiveActive
                 tile: root
                 endpointType: root.endpointType
                 onShapeToggled: root.clicked()
+            }
+        }
+
+        // Expressive footprint face (type/chip/spine/poster); wins over both
+        // standard faces. The icon is the PowerSpot (toggle); background taps
+        // still fall through to the MouseArea below (dialog).
+        Loader {
+            anchors.fill: parent
+            active: root.expressiveActive
+
+            sourceComponent: QuickToggleExpressiveFace {
+                anchors.fill: parent
+                tile: root
+                onMainToggled: root.clicked()
+                onAltActivated: root.openMenu()
             }
         }
 

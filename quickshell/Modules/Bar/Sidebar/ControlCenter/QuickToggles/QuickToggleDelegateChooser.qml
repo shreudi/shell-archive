@@ -218,6 +218,49 @@ Item {
                 endpointType: QuickToggleCatalog.endpointType(root.toggleType)
                 settledWidth: root.allocatedWidth
                 settledHeight: root.height
+                heroValue: {
+                    switch (root.toggleType) {
+                    case "audio":
+                        return String(MatusAudioService.outputVolume)
+                    case "mic":
+                        return String(MatusAudioService.inputVolume)
+                    case "network":
+                        if (MatusNetworkService.ethernetConnected)
+                            return "LAN"
+                        return MatusNetworkService.wifiConnected ? String(MatusNetworkService.wifiSignalStrength) : ""
+                    case "bluetooth":
+                        {
+                            const dev = MatusBluetoothService.devices?.values.find(d => d && d.connected)
+                            return dev && dev.batteryAvailable ? String(Math.round(dev.battery <= 1 ? dev.battery * 100 : dev.battery)) : ""
+                        }
+                    default:
+                        return ""
+                    }
+                }
+                heroUnit: {
+                    if (root.heroValue === "" || root.heroLevel < 0)
+                        return ""
+                    return "%"
+                }
+                heroLevel: {
+                    switch (root.toggleType) {
+                    case "audio":
+                        return MatusAudioService.outputVolume / 100
+                    case "mic":
+                        return MatusAudioService.inputVolume / 100
+                    case "network":
+                        if (MatusNetworkService.ethernetConnected || !MatusNetworkService.wifiConnected)
+                            return -1
+                        return MatusNetworkService.wifiSignalStrength / 100
+                    case "bluetooth":
+                        {
+                            const dev = MatusBluetoothService.devices?.values.find(d => d && d.connected)
+                            return dev && dev.batteryAvailable ? Math.min(1, dev.battery <= 1 ? dev.battery : dev.battery / 100) : -1
+                        }
+                    default:
+                        return -1
+                    }
+                }
 
                 statusText: {
                     switch (root.toggleType) {
