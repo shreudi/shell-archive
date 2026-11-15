@@ -7,15 +7,6 @@ import qs.Components.Visual
 MaterialShape {
     id: root
 
-    enum ShapePreset {
-        Cookie4Sided,
-        Cookie6Sided,
-        Cookie7Sided,
-        Cookie9Sided,
-        Cookie12Sided,
-        Sunny
-    }
-
     enum ContentMode {
         IconOnly,
         TextOnly,
@@ -27,12 +18,11 @@ MaterialShape {
     property string labelText: ""
     property real verticalCenterOffset: 0
     property real spacing: Theming.spacing
-    property int shapePreset: MaterialStateCookie.ShapePreset.Cookie9Sided
     property int contentMode: MaterialStateCookie.ContentMode.IconAndText
     property color containerColor: Theming.primaryContainer
     property color iconColor: Theming.primaryContainerOn
     property color textColor: Theming.primaryContainerOn
-    property real size: 150 * Theming.paddingMultiplier
+    property real size: 112 * Theming.paddingMultiplier
 
     // --- Animations & State ---
     property real leapRotation: 0
@@ -55,30 +45,9 @@ MaterialShape {
         springClock.restart()
     }
 
-    // Maps the scoped enum to MaterialShape.Shape values (QML auto-increments
-    // enum ints from 0, so a raw pass-through would misroute the shape).
-    function _resolveShape(preset) {
-        switch (preset) {
-        case MaterialStateCookie.ShapePreset.Cookie4Sided:
-            return MaterialShape.Shape.Cookie4Sided
-        case MaterialStateCookie.ShapePreset.Cookie6Sided:
-            return MaterialShape.Shape.Cookie6Sided
-        case MaterialStateCookie.ShapePreset.Cookie7Sided:
-            return MaterialShape.Shape.Cookie7Sided
-        case MaterialStateCookie.ShapePreset.Cookie12Sided:
-            return MaterialShape.Shape.Cookie12Sided
-        case MaterialStateCookie.ShapePreset.Sunny:
-            return MaterialShape.Shape.Sunny
-        case MaterialStateCookie.ShapePreset.Cookie9Sided:
-        default:
-            return MaterialShape.Shape.Cookie9Sided
-        }
-    }
-
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.verticalCenter: parent.verticalCenter
     anchors.verticalCenterOffset: verticalCenterOffset
-    shape: root._resolveShape(root.shapePreset)
     color: containerColor
     implicitSize: size
     transformOrigin: Item.Center

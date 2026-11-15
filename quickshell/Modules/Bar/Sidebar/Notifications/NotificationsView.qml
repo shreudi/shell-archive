@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Widgets
 import qs.Core
+import qs.Components.Shapes
 import qs.Modules.Notifications
 
 // Notifications view in the sidebar: surfaceContainerLow canvas wrapping the
@@ -21,6 +23,27 @@ Rectangle {
     onIsOpenChanged: {
         if (!isOpen)
             notifView.resetTab()
+    }
+
+    // Rounded-corner clip layer hosting the decorative corner mass, mirroring
+    // the reference card's scalloped blob (ours bleeds off the bottom-left)
+    ClippingRectangle {
+        anchors.fill: parent
+        color: "transparent"
+        topLeftRadius: root.radius
+        topRightRadius: root.radius
+        bottomLeftRadius: root.radius
+        bottomRightRadius: root.radius
+
+        MaterialShape {
+            width: Math.round(280 * Theming.paddingMultiplier)
+            height: width
+            x: -width * 0.32
+            y: parent.height - height * 0.62
+            shape: MaterialShape.Shape.Sunny
+            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+            rotation: 22
+        }
     }
 
     NotificationView {

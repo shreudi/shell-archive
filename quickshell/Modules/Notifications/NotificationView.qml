@@ -11,8 +11,8 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared notification center view: hosts the animated tab stack (active vs history),
-// empty state with MaterialStateCookie, and the unified bottom control bar.
+// Shared notification center view: hosts the animated header (icon badge, tab title, live count),
+// the tab stack (active vs history), empty state with MaterialStateCookie, and the unified bottom control bar.
 FocusScope {
     id: root
 
@@ -73,6 +73,8 @@ FocusScope {
         Qt.callLater(startEntrance)
     }
 
+    onActiveTabChanged: headerBadge.triggerLeap()
+
     Component.onCompleted: {
         if (isOpen) {
             refresh()
@@ -128,6 +130,97 @@ FocusScope {
     ColumnLayout {
         anchors.fill: parent
         spacing: Theming.spacingMd
+
+        // Header: tinted icon badge + tab title + live count subtitle
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theming.spacing
+
+            MatusIconButton {
+                id: headerBadge
+
+                Layout.alignment: Qt.AlignVCenter
+                clickable: false
+                buttonSize: Math.round(48 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeLg
+                iconName: root.activeTab === 0 ? "notifications" : "history"
+                bgColor: Theming.primaryContainer
+                iconColor: Theming.primaryContainerOn
+                restShape: MaterialShape.Shape.Cookie7Sided
+            }
+
+            ColumnLayout {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: Theming.spacingXs
+
+                MatusText {
+                    id: headerTitle
+
+                    text: root.activeTab === 0 ? "Notifications" : "History"
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                    onTextChanged: {
+                        if (root.isOpen && !headerTextAnim.running)
+                            headerChangeAnim.restart()
+                    }
+
+                    PopAnim {
+                        id: headerTextAnim
+
+                        target: headerTitle
+                        delayBase: 160
+                    }
+
+                    ParallelAnimation {
+                        id: headerChangeAnim
+
+                        NumberAnimation {
+                            target: headerTitle
+                            property: "opacity"
+                            from: 0.2
+                            to: 1.0
+                            duration: MatusMotion.durationFastEffects
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveFastEffects
+                        }
+
+                        NumberAnimation {
+                            target: headerTitle
+                            property: "scale"
+                            from: 0.92
+                            to: 1.0
+                            duration: MatusMotion.durationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        }
+                    }
+                }
+
+                MatusText {
+                    text: root.activeTab === 0 ? MatusNotificationService.notificationCount + " active" : MatusNotificationService.historyCount + " entries"
+                    size: Theming.fontSizeSmall
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+            }
+
+            MatusIconButton {
+                Layout.alignment: Qt.AlignVCenter
+                buttonSize: Math.round(48 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeLg
+                iconName: root.activeTab === 0 ? "history" : "arrow_back"
+                restShape: MaterialShape.Shape.Cookie7Sided
+                morphShape: MaterialShape.Shape.Cookie7Sided
+                bgColor: Theming.primaryContainer
+                iconColor: Theming.primaryContainerOn
+                onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
+            }
+        }
 
         // Animated tab stack (Active vs History)
         StackView {
@@ -238,91 +331,24 @@ FocusScope {
             }
         }
 
-        // Unified bottom control bar
-        RowLayout {
+        // Bottom control bar: clears the active tab's list
+        MatusButton {
             Layout.fillWidth: true
-            spacing: Theming.spacingSm
-
-            MatusButton {
-                Layout.alignment: Qt.AlignVCenter
-                size: MatusButton.Size.S
-                iconName: "clear_all"
-                iconSize: Theming.iconSizeLg
-                showIcon: true
-                customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
-                customTextColor: Theming.primaryContainerOn
-                onClicked: {
-                    if (root.activeTab === 1) {
-                        MatusNotificationService.clearHistory()
-                    } else {
-                        root.notifModel = []
-                        MatusNotificationService.clearAll()
-                    }
+            size: MatusButton.Size.S
+            iconName: "clear_all"
+            iconSize: Theming.iconSizeLg
+            showIcon: true
+            text: root.activeTab === 1 ? "Clear History" : "Clear All"
+            textAlignment: Qt.AlignHCenter
+            customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
+            customTextColor: Theming.primaryContainerOn
+            onClicked: {
+                if (root.activeTab === 1) {
+                    MatusNotificationService.clearHistory()
+                } else {
+                    root.notifModel = []
+                    MatusNotificationService.clearAll()
                 }
-            }
-
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                Layout.fillWidth: true
-                color: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
-                radius: Theming.radiusLg
-                implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-
-                MatusText {
-                    id: notifCountText
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.activeTab === 0 ? "Notifications (" + MatusNotificationService.notificationCount + ")" : "History (" + MatusNotificationService.historyCount + ")"
-                    color: Theming.primaryContainerOn
-                    size: 14 * Theming.fontMultiplier
-                    weight: MatusText.Weight.DemiBold
-                    onTextChanged: {
-                        if (root.isOpen && !headerTextAnim.running)
-                            headerChangeAnim.restart()
-                    }
-
-                    PopAnim {
-                        id: headerTextAnim
-
-                        target: notifCountText
-                        delayBase: 160
-                    }
-
-                    ParallelAnimation {
-                        id: headerChangeAnim
-
-                        NumberAnimation {
-                            target: notifCountText
-                            property: "opacity"
-                            from: 0.2
-                            to: 1.0
-                            duration: MatusMotion.durationFastEffects
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastEffects
-                        }
-
-                        NumberAnimation {
-                            target: notifCountText
-                            property: "scale"
-                            from: 0.92
-                            to: 1.0
-                            duration: MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
-                        }
-                    }
-                }
-            }
-
-            MatusButton {
-                Layout.alignment: Qt.AlignVCenter
-                size: MatusButton.Size.S
-                iconName: root.activeTab === 0 ? "history" : "arrow_back"
-                iconSize: Theming.iconSizeLg
-                customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
-                customTextColor: Theming.primaryContainerOn
-                onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
             }
         }
     }
@@ -516,9 +542,11 @@ FocusScope {
                 MaterialStateCookie {
                     id: emptyCookie
 
-                    shapePreset: MaterialStateCookie.ShapePreset.Sunny
+                    shape: MaterialShape.Shape.SoftBurst
                     contentMode: MaterialStateCookie.ContentMode.IconOnly
                     iconName: tab.isHistory ? "history" : "notifications_off"
+                    containerColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                    iconColor: Theming.withAlpha(Theming.surfaceOn, 0.7)
                     verticalCenterOffset: -(Theming.spacingLg + Theming.spacingMd)
                 }
 
