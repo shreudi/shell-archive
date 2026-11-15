@@ -79,6 +79,7 @@ fn.tagged_rule(float_50_60_tag, {
 -- 60% x 70%
 fn.tagged_rule(float_60_70_tag, {
     "(Select|Open)( a)? (File|Folder)(s)?", -- File dialogs
+    "File Upload.*",                         -- Portal file upload dialogs
     "Save As",                              -- Save dialogs
     "Library",                              -- Save dialogs (some apps)
 }, "title")
