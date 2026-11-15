@@ -24,43 +24,91 @@ Item {
                 "id": "network",
                 "type": "network",
                 "sizeW": 2,
-                "sizeH": 1
+                "sizeH": 2
             },
             {
                 "id": "bluetooth",
                 "type": "bluetooth",
                 "sizeW": 2,
+                "sizeH": 2
+            },
+            {
+                "id": "volumeSlider",
+                "type": "volumeSlider",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "micSlider",
+                "type": "micSlider",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "brightnessSlider",
+                "type": "brightnessSlider",
+                "sizeW": 4,
                 "sizeH": 1
             },
             {
                 "id": "nightLight",
                 "type": "nightLight",
-                "sizeW": 1,
+                "sizeW": 2,
                 "sizeH": 1
             },
             {
                 "id": "idleInhibitor",
                 "type": "idleInhibitor",
-                "sizeW": 1,
+                "sizeW": 2,
                 "sizeH": 1
             },
             {
                 "id": "dnd",
                 "type": "dnd",
-                "sizeW": 1,
+                "sizeW": 2,
                 "sizeH": 1
             },
             {
                 "id": "gameMode",
                 "type": "gameMode",
+                "sizeW": 2,
+                "sizeH": 1
+            },
+            {
+                "id": "audio",
+                "type": "audio",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "mic",
+                "type": "mic",
+                "sizeW": 4,
+                "sizeH": 1
+            },
+            {
+                "id": "screenSnip",
+                "type": "screenSnip",
                 "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "colorPicker",
+                "type": "colorPicker",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
+                "id": "screenRecord",
+                "type": "screenRecord",
+                "sizeW": 2,
                 "sizeH": 1
             },
             {
                 "id": "powerProfile",
                 "type": "powerProfile",
-                "sizeW": 2,
-                "sizeH": 1
+                "sizeW": 4,
+                "sizeH": 2
             }
         ]]
 
