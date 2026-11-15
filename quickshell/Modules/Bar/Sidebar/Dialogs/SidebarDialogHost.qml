@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
+import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.Dialogs.Details as Details
 
@@ -31,9 +33,9 @@ Item {
     readonly property string dialogTitle: {
         switch (displayedDialog) {
         case "wifi":
-            return "Wi-Fi Networks"
+            return "Network Connection"
         case "bluetooth":
-            return "Bluetooth Devices"
+            return "Bluetooth Connection"
         case "audioOutput":
             return "Output Devices"
         case "audioInput":
@@ -159,6 +161,26 @@ Item {
                     weight: MatusText.Weight.DemiBold
                     color: Theming.surfaceOn
                     Layout.fillWidth: true
+                }
+
+                MatusToggleSwitch {
+                    id: dialogToggle
+
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: (root.displayedDialog === "wifi" && MatusNetworkService.wifiAvailable && !MatusNetworkService.ethernetConnected) || (root.displayedDialog === "bluetooth" && MatusBluetoothService.adapter !== null)
+                    checked: {
+                        if (root.displayedDialog === "wifi")
+                            return MatusNetworkService.wifiEnabled
+                        if (root.displayedDialog === "bluetooth")
+                            return MatusBluetoothService.btEnabled
+                        return false
+                    }
+                    onToggled: {
+                        if (root.displayedDialog === "wifi")
+                            MatusNetworkService.toggleWifi()
+                        else if (root.displayedDialog === "bluetooth")
+                            MatusBluetoothService.toggle()
+                    }
                 }
             }
 

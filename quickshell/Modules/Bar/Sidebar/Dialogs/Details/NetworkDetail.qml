@@ -125,7 +125,7 @@ Rectangle {
         // Scan header with tap-to-rescan
         DeviceListHeader {
             visible: !root.showEthernet && MatusNetworkService.wifiEnabled
-            label: "Wi-Fi Networks"
+            label: "Available Networks"
             interactive: !MatusNetworkService.isScanning
             showProgress: root.progressVisible
             onClicked: {
