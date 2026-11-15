@@ -17,13 +17,8 @@ Item {
     required property var panel
     property bool editMode: false
 
-    signal openAudioOutputDialog
-    signal openAudioInputDialog
-    signal openBluetoothDialog
-    signal openWifiDialog
-    signal snipRequested
-    signal recordRequested
-    signal colorPickerRequested
+    signal openDialogRequested(string dialogId)
+    signal dispatchAfterCloseRequested(var actionFn)
 
     implicitHeight: visible && trayLoader.active && trayLoader.item ? trayLoader.item.implicitHeight : 0
 
@@ -202,13 +197,8 @@ Item {
                                     gridRef: unusedCanvas
                                     entranceTrigger: root.panel.entranceTrigger
 
-                                    onOpenAudioOutputDialog: root.openAudioOutputDialog()
-                                    onOpenAudioInputDialog: root.openAudioInputDialog()
-                                    onOpenBluetoothDialog: root.openBluetoothDialog()
-                                    onOpenWifiDialog: root.openWifiDialog()
-                                    onSnipRequested: root.snipRequested()
-                                    onRecordRequested: root.recordRequested()
-                                    onColorPickerRequested: root.colorPickerRequested()
+                                    onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
+                                    onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
                                 }
                             }
                         }

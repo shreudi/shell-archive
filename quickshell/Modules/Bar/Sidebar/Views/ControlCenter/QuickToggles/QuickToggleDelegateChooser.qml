@@ -68,19 +68,8 @@ Item {
     readonly property bool entranceRunning: entranceAnim.running || entranceDelay.running
 
     // --- Signals ---
-    signal openAudioOutputDialog
-
-    signal openAudioInputDialog
-
-    signal openBluetoothDialog
-
-    signal openWifiDialog
-
-    signal snipRequested
-
-    signal recordRequested
-
-    signal colorPickerRequested
+    signal openDialogRequested(string dialogId)
+    signal dispatchAfterCloseRequested(var actionFn)
 
     // --- Functions ---
     function replayEntrance() {
@@ -391,16 +380,16 @@ Item {
                         MatusPowerProfileService.cycleProfile()
                         break
                     case "screenSnip":
-                        root.snipRequested()
+                        root.dispatchAfterCloseRequested(() => MatusOverlays.snipRequested(0))
                         break
                     case "screenRecord":
                         if (MatusRecorderService.isRecording)
                             MatusRecorderService.stopRecording()
                         else
-                            root.recordRequested()
+                            root.dispatchAfterCloseRequested(() => MatusOverlays.recordRequested(0))
                         break
                     case "colorPicker":
-                        root.colorPickerRequested()
+                        root.dispatchAfterCloseRequested(() => MatusOverlays.pickColor())
                         break
                     case "audio":
                         MatusAudioService.toggleOutputMute()
@@ -430,13 +419,13 @@ Item {
 
                 onOpenMenu: {
                     if (root.toggleType === "network")
-                        root.openWifiDialog()
+                        root.openDialogRequested("wifi")
                     else if (root.toggleType === "bluetooth")
-                        root.openBluetoothDialog()
+                        root.openDialogRequested("bluetooth")
                     else if (root.toggleType === "audio")
-                        root.openAudioOutputDialog()
+                        root.openDialogRequested("audioOutput")
                     else if (root.toggleType === "mic")
-                        root.openAudioInputDialog()
+                        root.openDialogRequested("audioInput")
                 }
             }
         }
@@ -533,9 +522,9 @@ Item {
 
                 onOpenMenu: {
                     if (root.toggleType === "volumeSlider")
-                        root.openAudioOutputDialog()
+                        root.openDialogRequested("audioOutput")
                     else if (root.toggleType === "micSlider")
-                        root.openAudioInputDialog()
+                        root.openDialogRequested("audioInput")
                 }
             }
         }

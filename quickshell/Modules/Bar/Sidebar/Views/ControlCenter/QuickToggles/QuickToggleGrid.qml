@@ -175,13 +175,8 @@ Item {
     }
 
     // --- Signals ---
-    signal openAudioOutputDialog
-    signal openAudioInputDialog
-    signal openBluetoothDialog
-    signal openWifiDialog
-    signal snipRequested
-    signal recordRequested
-    signal colorPickerRequested
+    signal openDialogRequested(string dialogId)
+    signal dispatchAfterCloseRequested(var actionFn)
 
     // --- Functions ---
     // Restores the shipped layout, canceling any in-flight edit transaction.
@@ -327,13 +322,8 @@ Item {
                     gridRef: pageCanvas
                     entranceTrigger: root.entranceTrigger
 
-                    onOpenAudioOutputDialog: root.openAudioOutputDialog()
-                    onOpenAudioInputDialog: root.openAudioInputDialog()
-                    onOpenBluetoothDialog: root.openBluetoothDialog()
-                    onOpenWifiDialog: root.openWifiDialog()
-                    onSnipRequested: root.snipRequested()
-                    onRecordRequested: root.recordRequested()
-                    onColorPickerRequested: root.colorPickerRequested()
+                    onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
+                    onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
                 }
             }
 

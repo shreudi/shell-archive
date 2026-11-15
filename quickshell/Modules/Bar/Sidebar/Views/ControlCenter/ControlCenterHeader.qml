@@ -43,9 +43,7 @@ Rectangle {
 
     // --- Signals ---
     signal editModeToggled
-    signal settingsRequested
-    signal lockRequested
-    signal powerRequested
+    signal dispatchAfterCloseRequested(var actionFn)
     signal closeRequested
 
     width: parent.width
@@ -237,7 +235,7 @@ Rectangle {
             hoverColor: Theming.primary
             hoverIconColor: Theming.primaryOn
             rippleColor: Theming.primaryOn
-            onClicked: root.settingsRequested()
+            onClicked: root.dispatchAfterCloseRequested(() => MatusOverlays.requestOverlay("hub"))
         }
 
         MatusIconButton {
@@ -251,7 +249,7 @@ Rectangle {
             hoverColor: Theming.primary
             hoverIconColor: Theming.primaryOn
             rippleColor: Theming.primaryOn
-            onClicked: root.lockRequested()
+            onClicked: root.dispatchAfterCloseRequested(() => Hyprland.dispatch("hl.dsp.global('matushell:lock')"))
         }
 
         MatusIconButton {
@@ -265,7 +263,7 @@ Rectangle {
             hoverColor: Theming.primary
             hoverIconColor: Theming.primaryOn
             rippleColor: Theming.primaryOn
-            onClicked: root.powerRequested()
+            onClicked: root.dispatchAfterCloseRequested(() => MatusOverlays.togglePowerMenu())
         }
     }
 }

@@ -6,8 +6,8 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Bar.Sidebar.ControlCenter.Components as Components
-import qs.Modules.Bar.Sidebar.ControlCenter.QuickToggles
+import qs.Modules.Bar.Sidebar.Views.ControlCenter.Components as Components
+import qs.Modules.Bar.Sidebar.Views.ControlCenter.QuickToggles
 
 // Control Center view in the sidebar: header, scrolling single-panel quick toggle grid,
 // bottom tray for editing toggles, edit mode control hint pill, and encapsulated detail sheets.
@@ -19,16 +19,11 @@ Item {
     property bool settingsOpen: false
     property var bar: null
     property alias editMode: quickGrid.editMode
-    property string activeDialog: ""
 
     // --- Signals ---
-    signal settingsRequested
-    signal lockRequested
-    signal powerRequested
+    signal openDialogRequested(string dialogId)
+    signal dispatchAfterCloseRequested(var actionFn)
     signal closeRequested
-    signal snipRequested
-    signal recordRequested
-    signal colorPickerRequested
 
     // Ref held while the CC content tree is alive
     MatusServiceRef {
@@ -45,9 +40,7 @@ Item {
             editMode: quickGrid.editMode
             settingsOpen: root.settingsOpen
             onEditModeToggled: quickGrid.editMode = !quickGrid.editMode
-            onSettingsRequested: root.settingsRequested()
-            onLockRequested: root.lockRequested()
-            onPowerRequested: root.powerRequested()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
             onCloseRequested: root.closeRequested()
         }
 
@@ -78,13 +71,8 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: quickGrid.implicitHeight
                     isOpen: root.isOpen
-                    onOpenWifiDialog: root.activeDialog = "wifi"
-                    onOpenBluetoothDialog: root.activeDialog = "bluetooth"
-                    onOpenAudioOutputDialog: root.activeDialog = "audioOutput"
-                    onOpenAudioInputDialog: root.activeDialog = "audioInput"
-                    onSnipRequested: root.snipRequested()
-                    onRecordRequested: root.recordRequested()
-                    onColorPickerRequested: root.colorPickerRequested()
+                    onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
+                    onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
                 }
 
                 // Bottom scroll clearance when recording banner overlay is pinned
@@ -112,13 +100,8 @@ Item {
             visible: opacity > 0.01
             scale: quickGrid.editMode ? 1.0 : 0.96
 
-            onOpenWifiDialog: root.activeDialog = "wifi"
-            onOpenBluetoothDialog: root.activeDialog = "bluetooth"
-            onOpenAudioOutputDialog: root.activeDialog = "audioOutput"
-            onOpenAudioInputDialog: root.activeDialog = "audioInput"
-            onSnipRequested: root.snipRequested()
-            onRecordRequested: root.recordRequested()
-            onColorPickerRequested: root.colorPickerRequested()
+            onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
 
             transform: Translate {
                 y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)

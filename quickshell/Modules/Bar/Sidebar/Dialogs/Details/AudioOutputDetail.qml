@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.Services
-import qs.Modules.Bar.Sidebar.ControlCenter.Details.Components
+import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 
 // Wraps AudioDeviceList to display output (speaker) devices
 AudioDeviceList {

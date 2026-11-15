@@ -95,6 +95,7 @@ Item {
     // --- Animation State ---
     property real revealProgress: 0
     property bool popupRegistered: false
+    property var pendingActionCallback: null
 
     // --- Background Geometry (exposed for SidebarBackground in ShellBackgrounds) ---
     readonly property real bgWidth: {
@@ -160,6 +161,17 @@ Item {
         revealProgress = 0
     }
 
+    function dispatchAfterClose(actionFn) {
+        if (!actionFn)
+            return
+        if (isOpen) {
+            pendingActionCallback = actionFn
+            close()
+        } else {
+            actionFn()
+        }
+    }
+
     function toggle() {
         isOpen ? close() : open()
     }
@@ -173,26 +185,10 @@ Item {
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
 
-        if (mainContent.pendingAction === "lock") {
-            mainContent.pendingAction = ""
-            Qt.callLater(function () {
-                Hyprland.dispatch("hl.dsp.global('matushell:lock')")
-            })
-        } else if (mainContent.pendingAction === "snip") {
-            mainContent.pendingAction = ""
-            Qt.callLater(function () {
-                MatusOverlays.snipRequested(0)
-            })
-        } else if (mainContent.pendingAction === "record") {
-            mainContent.pendingAction = ""
-            Qt.callLater(function () {
-                MatusOverlays.recordRequested(0)
-            })
-        } else if (mainContent.pendingAction === "colorPicker") {
-            mainContent.pendingAction = ""
-            Qt.callLater(function () {
-                MatusOverlays.pickColor()
-            })
+        const callback = root.pendingActionCallback
+        root.pendingActionCallback = null
+        if (callback) {
+            Qt.callLater(callback)
         }
 
         mainContent.resetPage()
@@ -278,6 +274,7 @@ Item {
                 settingsOpen: root.settingsOpen
                 isOpen: root.isOpen
                 onCloseRequested: root.closeRequested()
+                onDispatchAfterCloseRequested: fn => root.dispatchAfterClose(fn)
             }
         }
     }

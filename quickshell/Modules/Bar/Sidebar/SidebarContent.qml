@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
+import qs.Modules.Bar.Sidebar.Dialogs as Dialogs
 import qs.Modules.Bar.Sidebar.Views as Views
-import qs.Modules.Bar.Sidebar.ControlCenter as ControlCenterModule
-import qs.Modules.Bar.Sidebar.ControlCenter.Dialogs as Dialogs
+import qs.Modules.Bar.Sidebar.Views.ControlCenter as ControlCenterModule
 
 // Main content container for the right-edge Sidebar.
 // Hosts a horizontal multi-view Flickable (Control Center + Placeholder views)
@@ -21,7 +21,7 @@ Item {
     property bool settingsOpen: false
     property bool isOpen: false
 
-    property string pendingAction: ""
+    property string activeDialog: ""
     property int currentPage: 0
     readonly property int pageCount: 3
     readonly property real pageSpacing: Math.round(32 * Theming.spacingMultiplier)
@@ -29,8 +29,17 @@ Item {
 
     // --- Signals ---
     signal closeRequested
+    signal dispatchAfterCloseRequested(var actionFn)
 
     // --- Functions ---
+    function openDialog(dialogId) {
+        root.activeDialog = dialogId
+    }
+
+    function closeDialog() {
+        root.activeDialog = ""
+    }
+
     function goToPage(index) {
         if (index < 0 || index >= root.pageCount)
             return
@@ -41,6 +50,7 @@ Item {
 
     function resetPage() {
         root.currentPage = 0
+        root.activeDialog = ""
         if (viewsFlickable)
             viewsFlickable.contentX = 0
     }
@@ -48,8 +58,8 @@ Item {
     anchors.fill: parent
 
     Keys.onEscapePressed: event => {
-        if (controlCenterView.activeDialog !== "") {
-            controlCenterView.activeDialog = ""
+        if (dialogHost.isOpen) {
+            root.closeDialog()
             event.accepted = true
             return
         }
@@ -156,30 +166,8 @@ Item {
                     isOpen: root.isOpen
                     settingsOpen: root.settingsOpen
 
-                    onSettingsRequested: {
-                        root.closeRequested()
-                        hubOpenTimer.restart()
-                    }
-                    onLockRequested: {
-                        root.pendingAction = "lock"
-                        root.closeRequested()
-                    }
-                    onSnipRequested: {
-                        root.pendingAction = "snip"
-                        root.closeRequested()
-                    }
-                    onRecordRequested: {
-                        root.pendingAction = "record"
-                        root.closeRequested()
-                    }
-                    onColorPickerRequested: {
-                        root.pendingAction = "colorPicker"
-                        root.closeRequested()
-                    }
-                    onPowerRequested: {
-                        root.closeRequested()
-                        powerOpenTimer.restart()
-                    }
+                    onOpenDialogRequested: dialogId => root.openDialog(dialogId)
+                    onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
                     onCloseRequested: root.closeRequested()
                 }
 
@@ -256,33 +244,13 @@ Item {
     }
 
     // Modal In-Sidebar Detail Dialog Overlay (blurs & scrims the entire sidebar content)
-    Dialogs.DialogHost {
+    Dialogs.SidebarDialogHost {
         id: dialogHost
 
         anchors.fill: parent
-        activeDialog: controlCenterView.activeDialog
+        activeDialog: root.activeDialog
         effectiveMode: root.effectiveMode
         bar: root.bar
-        onCloseRequested: controlCenterView.activeDialog = ""
-    }
-
-    // Timers for seamless overlay transitions
-    Timer {
-        id: hubOpenTimer
-
-        interval: MatusMotion.scaledMs(230)
-        repeat: false
-        onTriggered: {
-            if (root.hubToggleFn)
-                root.hubToggleFn()
-        }
-    }
-
-    Timer {
-        id: powerOpenTimer
-
-        interval: MatusMotion.scaledMs(230)
-        repeat: false
-        onTriggered: MatusOverlays.togglePowerMenu()
+        onCloseRequested: root.closeDialog()
     }
 }
