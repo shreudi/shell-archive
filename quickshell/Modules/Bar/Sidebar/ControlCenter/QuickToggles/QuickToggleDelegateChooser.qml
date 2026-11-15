@@ -4,7 +4,6 @@ import "QuickToggleCatalog.js" as QuickToggleCatalog
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.ControlCenter.Toggles as Toggles
 
 // Delegate root for one quick-toggle grid slot (ii-p3drovfx delegate structure).
@@ -213,7 +212,18 @@ Item {
                 resizeDirectionX: editOverlay.directionX
                 resizeDirectionY: editOverlay.directionY
 
-                name: QuickToggleCatalog.displayName(root.toggleType)
+                // Audio/mic tiles rename with state: an unmuted tile reads
+                // "on" instead of promising a mute that already happened.
+                name: {
+                    switch (root.toggleType) {
+                    case "audio":
+                        return MatusAudioService.outputMuted ? "Output Mute" : "Output On"
+                    case "mic":
+                        return MatusAudioService.inputMuted ? "Mic Mute" : "Mic On"
+                    default:
+                        return QuickToggleCatalog.displayName(root.toggleType)
+                    }
+                }
                 centerExpandedIcon: QuickToggleCatalog.centerExpandedIcon(root.toggleType)
                 endpointType: QuickToggleCatalog.endpointType(root.toggleType)
                 settledWidth: root.allocatedWidth
@@ -441,6 +451,8 @@ Item {
 
             sourceComponent: QuickToggleSlider {
                 editMode: root.editMode
+                effectiveSizeW: root.effectiveSizeW
+                effectiveSizeH: root.effectiveSizeH
 
                 trackIcon: {
                     switch (root.toggleType) {

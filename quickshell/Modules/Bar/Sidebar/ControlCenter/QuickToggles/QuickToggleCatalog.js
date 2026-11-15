@@ -166,7 +166,7 @@ function normalizeSize(type, width, height, columns) {
     var metadata = TOGGLE_TYPES[resolvedType];
     var cols = positiveColumns(columns);
     var fallback = defaultSize(resolvedType);
-    var minW = metadata && metadata.minWidth !== undefined ? metadata.minWidth : ((metadata && metadata.kind === "toggle") ? 0 : 1);
+    var minW = metadata && metadata.minWidth !== undefined ? metadata.minWidth : ((metadata && metadata.kind === "widget") ? 1 : 0);
     var minH = metadata && metadata.minHeight !== undefined ? metadata.minHeight : 1;
     var rawW = finiteInteger(width, fallback[0]);
     var normalizedWidth = Math.max(minW, rawW);
@@ -204,9 +204,8 @@ function normalizeSize(type, width, height, columns) {
         return [best[0], best[1]];
     }
 
-    if (normalizedWidth === 0 && normalizedHeight > 1)
-        normalizedWidth = 1;
-
+    // sizeW 0 is the legal square-width footprint (tile width = one cell
+    // height) for any height, including pills (0 x N).
     return [Math.min(normalizedWidth, cols), normalizedHeight];
 }
 
@@ -219,7 +218,7 @@ function isSizeAllowed(type, width, height, columns) {
         return false;
 
     var metadata = TOGGLE_TYPES[resolvedType];
-    var minW = metadata && metadata.minWidth !== undefined ? Math.min(metadata.minWidth, positiveColumns(columns)) : ((metadata && metadata.kind === "toggle") ? 0 : 1);
+    var minW = metadata && metadata.minWidth !== undefined ? Math.min(metadata.minWidth, positiveColumns(columns)) : ((metadata && metadata.kind === "widget") ? 1 : 0);
     var minH = metadata && metadata.minHeight !== undefined ? metadata.minHeight : 1;
     if (!metadata)
         return requestedWidth >= 1 && requestedWidth <= positiveColumns(columns) && requestedHeight >= 1;

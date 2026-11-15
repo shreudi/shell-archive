@@ -6,6 +6,12 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
+// M3 Android-style slider primitive.
+// Vertical orientation renders the SAME horizontal layout rotated -90° (value
+// grows upward, inset icon docks at the bottom edge but stays upright), so
+// both orientations are pixel-identical by construction. Consumers give the
+// item its on-screen frame: when vertical, size it swapped (width = on-screen
+// height, height = on-screen width) and center it — see QuickToggleSlider.
 T.Slider {
     id: root
 
@@ -22,11 +28,21 @@ T.Slider {
     }
 
     property int variant: MatusSlider.Variant.S
+    // On-screen orientation. The control's internal axis always stays
+    // horizontal; vertical is achieved by rotating the whole control -90°,
+    // which Qt maps input events through correctly.
+    property bool isVertical: false
+
     property bool active: true
+
     property bool revealActive: true
+
     property string icon: ""
+
     property int iconMode: MatusSlider.IconMode.None
+
     property bool iconClickable: false
+
     property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
     readonly property real _trackHeight: {
@@ -92,7 +108,7 @@ T.Slider {
         }
     }
 
-    property real _animPosition: revealActive ? (horizontal ? root.visualPosition : root.position) : 0.0
+    property real _animPosition: revealActive ? root.visualPosition : 0.0
 
     readonly property real _remainingOpacity: Math.min(_emptyLength, 12) / 12
 
@@ -104,7 +120,7 @@ T.Slider {
         return pressed ? Math.round(7 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier)
     }
 
-    readonly property real _mainAvailable: (horizontal ? availableWidth : availableHeight) - (_handleGap * 2)
+    readonly property real _mainAvailable: availableWidth - (_handleGap * 2)
 
     readonly property real _filledLength: Math.max(0, _handleGap + (_animPosition * _mainAvailable) - (_thickness / 2 + _handleGap))
 
@@ -125,8 +141,10 @@ T.Slider {
     topPadding: 0
     bottomPadding: 0
 
-    implicitHeight: horizontal ? _handleSize : 200
-    implicitWidth: horizontal ? 200 : _handleSize
+    rotation: root.isVertical ? -90 : 0
+
+    implicitHeight: _handleSize
+    implicitWidth: 200
 
     background: Item {
         width: root.availableWidth
@@ -142,13 +160,16 @@ T.Slider {
             visible: active
             width: root._iconSize
             height: root._iconSize
-            x: root.horizontal ? root._iconPadding * 2 : (parent.width - width) / 2
-            y: root.horizontal ? (parent.height - height) / 2 : parent.height - height - root._iconPadding * 2
+            x: root._iconPadding * 2
+            y: (parent.height - height) / 2
 
             sourceComponent: Item {
                 visible: root.icon !== "" && root._iconSize > 0
 
+                // Counter-rotate so the glyph reads upright when the control
+                // itself is rotated for the vertical orientation.
                 MatusIcon {
+                    rotation: root.isVertical ? 90 : 0
                     text: root.icon
                     color: root.active && root.visualPosition > 0 ? Theming.primaryOn : Theming.surfaceVariantOn
                     font.pixelSize: root._iconSize
@@ -171,37 +192,33 @@ T.Slider {
         }
 
         Rectangle {
-            width: root.horizontal ? root._filledLength : root._trackHeight
-            height: root.horizontal ? root._trackHeight : root._filledLength
+            width: root._filledLength
+            height: root._trackHeight
 
-            anchors.verticalCenter: root.horizontal ? parent.verticalCenter : undefined
-            anchors.horizontalCenter: root.horizontal ? undefined : parent.horizontalCenter
-            anchors.left: root.horizontal ? parent.left : undefined
-            anchors.bottom: root.horizontal ? undefined : parent.bottom
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
 
             color: root.enabled ? root._activeColor : root._disabledColor
 
-            topLeftRadius: root.horizontal ? root._shape : 2
+            topLeftRadius: root._shape
             bottomLeftRadius: root._shape
             topRightRadius: 2
-            bottomRightRadius: root.horizontal ? 2 : root._shape
+            bottomRightRadius: 2
         }
 
         Rectangle {
-            width: root.horizontal ? root._emptyLength : root._trackHeight
-            height: root.horizontal ? root._trackHeight : root._emptyLength
+            width: root._emptyLength
+            height: root._trackHeight
 
-            anchors.verticalCenter: root.horizontal ? parent.verticalCenter : undefined
-            anchors.horizontalCenter: root.horizontal ? undefined : parent.horizontalCenter
-            anchors.right: root.horizontal ? parent.right : undefined
-            anchors.top: root.horizontal ? undefined : parent.top
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
 
             color: root.enabled ? root._inactiveColor : root._disabledColor
 
-            topLeftRadius: root.horizontal ? 2 : root._shape
+            topLeftRadius: 2
             bottomLeftRadius: 2
             topRightRadius: root._shape
-            bottomRightRadius: root.horizontal ? root._shape : 2
+            bottomRightRadius: root._shape
         }
 
         Rectangle {
@@ -214,22 +231,19 @@ T.Slider {
             color: root._activeColor
             opacity: root._remainingOpacity
 
-            anchors.verticalCenter: root.horizontal ? parent.verticalCenter : undefined
-            anchors.horizontalCenter: root.horizontal ? undefined : parent.horizontalCenter
-            anchors.right: root.horizontal ? parent.right : undefined
-            anchors.top: root.horizontal ? undefined : parent.top
-            anchors.rightMargin: root.horizontal ? Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity) : 0
-            anchors.topMargin: root.horizontal ? 0 : Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity)
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            anchors.rightMargin: Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity)
         }
     }
 
     handle: Rectangle {
-        width: root.horizontal ? root._thickness : root._handleSize
-        height: root.horizontal ? root._handleSize : root._thickness
-        x: root.horizontal ? root._handlePos - (width / 2) : (root.availableWidth - width) / 2
-        y: root.horizontal ? (root.availableHeight - height) / 2 : root.availableHeight - root._handlePos - (height / 2)
+        width: root._thickness
+        height: root._handleSize
+        x: root._handlePos - (width / 2)
+        y: (root.availableHeight - height) / 2
         color: root.enabled ? root._activeColor : root._disabledColor
-        radius: (root.horizontal ? width : height) / 2
+        radius: width / 2
 
         Behavior on width {
             MatusAnim {

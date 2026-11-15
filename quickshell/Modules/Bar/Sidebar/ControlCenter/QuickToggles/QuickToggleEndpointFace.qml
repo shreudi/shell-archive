@@ -166,6 +166,10 @@ Item {
 
     readonly property real settledH: Math.max(1, (tile.settledHeight > 0 ? tile.settledHeight : tile.height) - tile.scaled(24))
 
+    // Content inset; matches settledW/H, which already subtract 2 * pad when
+    // deciding the format.
+    readonly property real pad: root.s(12)
+
     readonly property string format: {
         const w = settledW, h = settledH
         if (w < s(100))
@@ -178,7 +182,7 @@ Item {
     }
 
     readonly property var geometry: {
-        const W = width, H = height
+        const W = stage.width, H = stage.height
         const g = {}
         switch (format) {
         case "wide":
@@ -302,46 +306,37 @@ Item {
         return tile.scaled(value)
     }
 
-    // --- Toggle button: the shape is the state ---
+    // --- Content stage: everything is laid out inside this inset so no face
+    // part touches the tile silhouette. ---
     Item {
-        id: shapeSlot
+        id: stage
 
-        readonly property bool pressed: shapeArea.pressed
-        readonly property bool hovered: shapeHover.hovered
+        x: root.pad
+        y: root.pad
+        width: Math.max(1, root.width - root.pad * 2)
+        height: Math.max(1, root.height - root.pad * 2)
 
-        x: root.geometry.shape.x
-        y: root.geometry.shape.y
-        width: root.geometry.shape.size
-        height: width
+        // --- Toggle button: the shape is the state ---
+        Item {
+            id: shapeSlot
 
-        MaterialShape {
-            anchors.fill: parent
-            shapeString: shapeSlot.hovered ? root.shapeHover : root.shapeRest
-            color: root.live ? root.colAccentContainer : Theming.surfaceContainerHigh
-            scale: shapeSlot.pressed ? 0.95 : (shapeSlot.hovered ? 1.02 : 1)
+            readonly property bool pressed: shapeArea.pressed
+            readonly property bool hovered: shapeHover.hovered
 
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
+            x: root.geometry.shape.x
+            y: root.geometry.shape.y
+            width: root.geometry.shape.size
+            height: width
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
+            MaterialShape {
+                anchors.fill: parent
+                shapeString: shapeSlot.hovered ? root.shapeHover : root.shapeRest
+                color: root.live ? root.colAccentContainer : Theming.surfaceContainerHigh
+                scale: shapeSlot.pressed ? 0.95 : (shapeSlot.hovered ? 1.02 : 1)
 
-            MatusIcon {
-                anchors.centerIn: parent
-                text: root.symbol
-                font.pixelSize: Math.round(parent.width * 0.5)
-                fill: root.live ? 1 : 0
-                color: root.live ? root.colOnAccentContainer : Theming.surfaceVariantOn
-
-                Behavior on fill {
-                    NumberAnimation {
-                        duration: MatusMotion.durationDefaultEffects
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
                     }
                 }
 
@@ -350,101 +345,19 @@ Item {
                         type: MatusAnim.FastEffects
                     }
                 }
-            }
-        }
 
-        HoverHandler {
-            id: shapeHover
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: root.symbol
+                    font.pixelSize: Math.round(parent.width * 0.5)
+                    fill: root.live ? 1 : 0
+                    color: root.live ? root.colOnAccentContainer : Theming.surfaceVariantOn
 
-            enabled: !root.tile.editMode
-        }
-
-        MouseArea {
-            id: shapeArea
-
-            anchors.fill: parent
-            enabled: !root.tile.editMode
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.shapeToggled()
-        }
-    }
-
-    // --- The one big number ---
-    Item {
-        id: digitsBox
-
-        property real boldness: root.live ? 1 : 0
-
-        readonly property var digitAxes: ({
-                "wght": Math.round(560 + 200 * boldness),
-                "wdth": Math.round(30 + 10 * boldness),
-                "ROND": 100
-            })
-
-        readonly property real digitW: Math.max(0.3, digitMetrics.advanceWidth / 100)
-
-        readonly property real pctRatio: 0.34
-
-        readonly property real px: Math.round(Math.max(root.s(12), Math.min(height * 0.92, width / (root.digitsText.length * digitW + (root.showPct ? pctRatio * 0.62 : 0)))))
-
-        x: root.geometry.digits.x
-        y: root.geometry.digits.y
-        width: root.geometry.digits.w
-        height: root.geometry.digits.h
-
-        Behavior on boldness {
-            MatusAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        // Calibrated on the real font: how wide one digit is per pixel of size,
-        // so the whole row (digits + %) fits the box without HorizontalFit churn.
-        TextMetrics {
-            id: digitMetrics
-
-            text: "0"
-            font.family: Theming.fontFamily
-            font.pixelSize: 100
-            font.variableAxes: digitsBox.digitAxes
-        }
-
-        Row {
-            id: digitsRow
-
-            spacing: 1
-            anchors.verticalCenter: parent.verticalCenter
-            x: root.geometry.digits.align === Text.AlignRight ? parent.width - width : (root.geometry.digits.align === Text.AlignHCenter ? (parent.width - width) / 2 : 0)
-
-            MatusText {
-                id: digitsText
-
-                text: root.digitsText
-                size: digitsBox.px
-                axes: digitsBox.digitAxes
-                color: root.live ? Theming.surfaceOn : Theming.surfaceVariantOn
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
+                    Behavior on fill {
+                        NumberAnimation {
+                            duration: MatusMotion.durationDefaultEffects
+                        }
                     }
-                }
-            }
-
-            Item {
-                visible: root.showPct
-                width: pctText.implicitWidth
-                height: digitsText.implicitHeight
-
-                MatusText {
-                    id: pctText
-
-                    anchors.top: parent.top
-                    anchors.topMargin: Math.round(digitsBox.px * 0.18)
-                    text: "%"
-                    size: Math.max(root.s(9), Math.round(digitsBox.px * digitsBox.pctRatio))
-                    weight: MatusText.Weight.Bold
-                    color: root.live ? root.colAccent : Theming.surfaceVariantOn
 
                     Behavior on color {
                         MatusColorAnim {
@@ -453,54 +366,156 @@ Item {
                     }
                 }
             }
-        }
-    }
 
-    // --- Caption + title block (single line in compact, with a menu chevron) ---
-    Item {
-        id: nameBlock
+            HoverHandler {
+                id: shapeHover
 
-        readonly property bool single: root.geometry.name.single
+                enabled: !root.tile.editMode
+            }
 
-        visible: root.geometry.name.show
-        x: root.geometry.name.x
-        y: root.geometry.name.y
-        width: root.geometry.name.w
-        height: root.geometry.name.h
+            MouseArea {
+                id: shapeArea
 
-        MatusText {
-            id: captionText
-
-            visible: !nameBlock.single
-            width: parent.width
-            text: root.caption
-            size: root.s(Theming.fontSizeSmallest + 1)
-            weight: MatusText.Weight.Bold
-            color: Theming.surfaceVariantOn
-            elide: Text.ElideRight
+                anchors.fill: parent
+                enabled: !root.tile.editMode
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.shapeToggled()
+            }
         }
 
-        MatusText {
-            id: deviceText
+        // --- The one big number ---
+        Item {
+            id: digitsBox
 
-            y: nameBlock.single ? (parent.height - height) / 2 : captionText.height
-            width: nameBlock.single ? Math.max(0, parent.width - chevron.width - root.s(2)) : parent.width
-            text: nameBlock.single && !root.live ? root.caption : root.title
-            size: nameBlock.single ? root.s(Theming.fontSizeSmaller) : root.s(root.format === "wide" ? Theming.fontSizeLarger : Theming.fontSizeSmall)
-            weight: nameBlock.single ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-            color: Theming.surfaceOn
-            elide: Text.ElideRight
+            property real boldness: root.live ? 1 : 0
+
+            readonly property var digitAxes: ({
+                    "wght": Math.round(560 + 200 * boldness),
+                    "wdth": Math.round(30 + 10 * boldness),
+                    "ROND": 100
+                })
+
+            readonly property real digitW: Math.max(0.3, digitMetrics.advanceWidth / 100)
+
+            readonly property real pctRatio: 0.34
+
+            readonly property real px: Math.round(Math.max(root.s(12), Math.min(height * 0.92, width / (root.digitsText.length * digitW + (root.showPct ? pctRatio * 0.62 : 0)))))
+
+            x: root.geometry.digits.x
+            y: root.geometry.digits.y
+            width: root.geometry.digits.w
+            height: root.geometry.digits.h
+
+            Behavior on boldness {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            // Calibrated on the real font: how wide one digit is per pixel of size,
+            // so the whole row (digits + %) fits the box without HorizontalFit churn.
+            TextMetrics {
+                id: digitMetrics
+
+                text: "0"
+                font.family: Theming.fontFamily
+                font.pixelSize: 100
+                font.variableAxes: digitsBox.digitAxes
+            }
+
+            Row {
+                id: digitsRow
+
+                spacing: 1
+                anchors.verticalCenter: parent.verticalCenter
+                x: root.geometry.digits.align === Text.AlignRight ? parent.width - width : (root.geometry.digits.align === Text.AlignHCenter ? (parent.width - width) / 2 : 0)
+
+                MatusText {
+                    id: digitsText
+
+                    text: root.digitsText
+                    size: digitsBox.px
+                    axes: digitsBox.digitAxes
+                    color: root.live ? Theming.surfaceOn : Theming.surfaceVariantOn
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                Item {
+                    visible: root.showPct
+                    width: pctText.implicitWidth
+                    height: digitsText.implicitHeight
+
+                    MatusText {
+                        id: pctText
+
+                        anchors.top: parent.top
+                        anchors.topMargin: Math.round(digitsBox.px * 0.18)
+                        text: "%"
+                        size: Math.max(root.s(9), Math.round(digitsBox.px * digitsBox.pctRatio))
+                        weight: MatusText.Weight.Bold
+                        color: root.live ? root.colAccent : Theming.surfaceVariantOn
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+                }
+            }
         }
 
-        MatusIcon {
-            id: chevron
+        // --- Caption + title block (single line in compact, with a menu chevron) ---
+        Item {
+            id: nameBlock
 
-            visible: nameBlock.single
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            text: "unfold_more"
-            font.pixelSize: root.s(16)
-            color: root.live ? root.colAccent : Theming.surfaceVariantOn
+            readonly property bool single: root.geometry.name.single
+
+            visible: root.geometry.name.show
+            x: root.geometry.name.x
+            y: root.geometry.name.y
+            width: root.geometry.name.w
+            height: root.geometry.name.h
+
+            MatusText {
+                id: captionText
+
+                visible: !nameBlock.single
+                width: parent.width
+                text: root.caption
+                size: root.s(Theming.fontSizeSmallest + 1)
+                weight: MatusText.Weight.Bold
+                color: Theming.surfaceVariantOn
+                elide: Text.ElideRight
+            }
+
+            MatusText {
+                id: deviceText
+
+                y: nameBlock.single ? (parent.height - height) / 2 : captionText.height
+                width: nameBlock.single ? Math.max(0, parent.width - chevron.width - root.s(2)) : parent.width
+                text: nameBlock.single && !root.live ? root.caption : root.title
+                size: nameBlock.single ? root.s(Theming.fontSizeSmaller) : root.s(root.format === "wide" ? Theming.fontSizeLarger : Theming.fontSizeSmall)
+                weight: nameBlock.single ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
+                color: Theming.surfaceOn
+                elide: Text.ElideRight
+            }
+
+            MatusIcon {
+                id: chevron
+
+                visible: nameBlock.single
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: "unfold_more"
+                font.pixelSize: root.s(16)
+                color: root.live ? root.colAccent : Theming.surfaceVariantOn
+            }
         }
     }
 }

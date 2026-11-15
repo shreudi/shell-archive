@@ -6,7 +6,7 @@ function sizes(type, columns) {
     var key = type + ":" + columns;
     if (sizeCache[key]) return sizeCache[key];
     var result = [];
-    var minW = Catalog.kind(type) === "toggle" ? 0 : 1;
+    var minW = Catalog.kind(type) === "widget" ? 1 : 0;
     for (var h = 1; h <= 8; h++) {
         for (var w = minW; w <= columns; w++) {
             if (Catalog.isSizeAllowed(type, w, h, columns))

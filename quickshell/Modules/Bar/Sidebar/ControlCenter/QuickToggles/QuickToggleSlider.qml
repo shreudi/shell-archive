@@ -27,6 +27,12 @@ Item {
     property bool showValueIndicator: true
     property alias showValue: root.showValueIndicator
     property string unit: ""
+    property int effectiveSizeW: 4
+    property int effectiveSizeH: 1
+
+    // Square-width (0) or one column wide, and multiple cells tall, renders as
+    // a vertical pill fader.
+    readonly property bool vertical: root.effectiveSizeW <= 1 && root.effectiveSizeH > 1
 
     // --- Signals ---
     signal moved(real value)
@@ -39,7 +45,13 @@ Item {
     MatusSlider {
         id: slider
 
-        anchors.fill: parent
+        // Vertical renders the horizontal control rotated -90°, so the frame
+        // is swapped and centered inside the tile.
+        isVertical: root.vertical
+        width: root.vertical ? root.height : root.width
+        height: root.vertical ? root.width : root.height
+        x: root.vertical ? Math.round((root.width - width) / 2) : 0
+        y: root.vertical ? Math.round((root.height - height) / 2) : 0
         variant: MatusSlider.Variant.M
         revealActive: root.revealActive
         from: root.minValue
@@ -74,7 +86,8 @@ Item {
     Rectangle {
         id: valueIndicator
 
-        readonly property real targetCenterX: slider.handle ? (slider.handle.x + (slider.handle.width / 2)) : 0
+        // Handle centre along the slider's local track axis.
+        readonly property real handleTrackCenter: slider.handle ? (slider.handle.x + (slider.handle.width / 2)) : 0
         readonly property real indicatorWidth: Math.max(height, indicatorText.implicitWidth + Math.round(28 * Theming.spacingMultiplier))
         readonly property bool isIndicatorActive: root.showValueIndicator && slider.pressed
 
@@ -84,8 +97,8 @@ Item {
         color: Theming.surfaceContainerHigh
         z: 99
 
-        x: root.width > width ? Math.max(0, Math.min(root.width - width, targetCenterX - (width / 2))) : (targetCenterX - (width / 2))
-        y: (slider.handle ? slider.handle.y : 0) - height - Math.round(6 * Theming.spacingMultiplier)
+        x: root.vertical ? Math.round((root.width - width) / 2) : (root.width > width ? Math.max(0, Math.min(root.width - width, handleTrackCenter - (width / 2))) : (handleTrackCenter - (width / 2)))
+        y: root.vertical ? Math.round(root.height - handleTrackCenter - height - 6 * Theming.spacingMultiplier) : (slider.handle ? slider.handle.y : 0) - height - Math.round(6 * Theming.spacingMultiplier)
 
         transformOrigin: Item.Bottom
         scale: isIndicatorActive ? 1.0 : 0.0

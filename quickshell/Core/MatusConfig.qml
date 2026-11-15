@@ -481,7 +481,10 @@ Item {
             }
 
             property JsonObject sidebar: JsonObject {
-                property int width: 460
+                // 4 columns of exactly 2:1 cells (112 = 2 x 56):
+                // 4 x 112 + 2 x 12 pad + 3 x 6 spacing = 490, so square-width
+                // (pill) tiles pack as exact half-cells.
+                property int width: 490
                 property JsonObject quickToggles: JsonObject {
                     property int columns: 4
                     property var pages: [[

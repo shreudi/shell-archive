@@ -38,11 +38,12 @@ Item {
     // Expressive footprint variants merged from ii-p3drovfx; footprints not
     // listed keep the standard morph/endpoint faces.
     readonly property string expressiveVariant: {
-        if (root.isOneByOne || root.isSquare)
+        if (root.isOneByOne)
             return ""
         if (root.effectiveSizeH === 1)
             return root.effectiveSizeW === 2 ? "type" : (root.effectiveSizeW >= 3 ? "chip" : "")
-        if (root.effectiveSizeW === 1)
+        // Square-width (pill) and one-column tiles share the spine face when tall.
+        if (root.isSquare || root.effectiveSizeW === 1)
             return root.effectiveSizeH >= 3 ? "spine" : ""
         if (root.effectiveSizeW === 2)
             return root.effectiveSizeH >= 3 ? "poster" : ""
@@ -164,6 +165,54 @@ Item {
             }
         }
 
+        // Surface input sink, declared FIRST so the face MouseAreas above it
+        // (endpoint shape, PowerSpot, dialog arrow) receive their clicks first;
+        // taps on the remaining surface fall through to here.
+        MouseArea {
+            id: interaction
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            enabled: root.available || root.editMode
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+
+            onPressed: mouse => {
+                if (mouse.button === Qt.LeftButton) {
+                    background.isPressed = true
+                    pressRipple.triggerRipple(mouse.x, mouse.y)
+                }
+            }
+
+            onReleased: mouse => {
+                if (mouse.button === Qt.LeftButton)
+                    background.isPressed = false
+            }
+
+            onCanceled: background.isPressed = false
+
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    if (root.hasMenu)
+                        root.openMenu()
+                    return
+                }
+                // Expanded tiles route their surface click to the dialog; the
+                // shared icon circle keeps the plain toggle action. Audio/mic
+                // endpoints keep the mute toggle on the whole surface — their
+                // dialog stays on right-click, long-press, or the chevron.
+                if ((root.isWide || root.isTall) && root.hasMenu && root.endpointType !== "audio" && root.endpointType !== "mic")
+                    root.openMenu()
+                else
+                    root.clicked()
+            }
+
+            onPressAndHold: mouse => {
+                if (mouse.button === Qt.LeftButton && root.hasMenu)
+                    root.openMenu()
+            }
+        }
+
         QuickToggleMorphContent {
             anchors.fill: parent
             visible: !root.endpointActive && !root.expressiveActive
@@ -208,49 +257,6 @@ Item {
             anchors.fill: parent
             cornerRadius: parent.radius
             rippleColor: root.toggled ? Theming.primaryOn : Theming.primary
-        }
-
-        MouseArea {
-            id: interaction
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            enabled: root.available || root.editMode
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-            onPressed: mouse => {
-                if (mouse.button === Qt.LeftButton) {
-                    background.isPressed = true
-                    pressRipple.triggerRipple(mouse.x, mouse.y)
-                }
-            }
-
-            onReleased: mouse => {
-                if (mouse.button === Qt.LeftButton)
-                    background.isPressed = false
-            }
-
-            onCanceled: background.isPressed = false
-
-            onClicked: mouse => {
-                if (mouse.button === Qt.RightButton) {
-                    if (root.hasMenu)
-                        root.openMenu()
-                    return
-                }
-                // Expanded tiles route their surface click to the dialog; the
-                // shared icon circle keeps the plain toggle action.
-                if ((root.isWide || root.isTall) && root.hasMenu)
-                    root.openMenu()
-                else
-                    root.clicked()
-            }
-
-            onPressAndHold: mouse => {
-                if (mouse.button === Qt.LeftButton && root.hasMenu)
-                    root.openMenu()
-            }
         }
     }
 }
