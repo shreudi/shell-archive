@@ -61,18 +61,6 @@ Item {
                 "type": "powerProfile",
                 "sizeW": 2,
                 "sizeH": 1
-            },
-            {
-                "id": "mediaWidget",
-                "type": "mediaWidget",
-                "sizeW": 2,
-                "sizeH": 2
-            },
-            {
-                "id": "systemResources",
-                "type": "systemResources",
-                "sizeW": 2,
-                "sizeH": 2
             }
         ]]
 

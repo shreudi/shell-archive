@@ -20,20 +20,7 @@ var TOGGLE_TYPES = {
 
     volumeSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
     micSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
-    brightnessSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
-
-    mediaWidget: {
-        kind: "widget",
-        category: "widgets",
-        defaultSize: [4, 2],
-        allowedSizes: [[2, 1], [2, 2], [4, 2], [4, 3]]
-    },
-    systemResources: {
-        kind: "widget",
-        category: "widgets",
-        defaultSize: [2, 2],
-        allowedSizes: [[2, 1], [2, 2], [4, 2]]
-    }
+    brightnessSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 }
 };
 
 function allTypes() {
@@ -41,10 +28,6 @@ function allTypes() {
 }
 
 function canonicalType(type) {
-    if (type === "media" || type === "media_widget")
-        return "mediaWidget";
-    if (type === "resources" || type === "system_resources" || type === "system")
-        return "systemResources";
     if (type === "brightness")
         return "brightnessSlider";
     if (type === "volume")
@@ -71,8 +54,6 @@ function displayName(type) {
     case "volumeSlider": return "Volume";
     case "brightnessSlider": return "Brightness";
     case "micSlider": return "Mic Level";
-    case "mediaWidget": return "Media Player";
-    case "systemResources": return "Resources";
     default: return type;
     }
 }
@@ -93,7 +74,7 @@ function category(type) {
 }
 
 function categoryOrder() {
-    return ["connectivity", "system", "sliders", "widgets"];
+    return ["connectivity", "system", "sliders"];
 }
 
 // Network/Bluetooth use the expanded-icon treatment: a larger icon docked left
@@ -302,8 +283,10 @@ function normalizePages(rawPages, columns, options) {
             seen[id] = { "page": pageIndex, "index": itemIndex };
 
             var sourceWidth = source.sizeW !== undefined ? source.sizeW : source.size;
-            if (!hasType(type))
+            if (!hasType(type)) {
                 warn(options, "[QuickToggleCatalog] Ignoring unknown toggle type: " + type);
+                continue;
+            }
             var sourceSize = item(type, id, sourceWidth, source.sizeH, columns, source);
             page.push(sourceSize);
         }

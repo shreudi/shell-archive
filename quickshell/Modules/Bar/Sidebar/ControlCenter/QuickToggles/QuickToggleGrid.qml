@@ -137,10 +137,6 @@ Item {
             "sliders": {
                 "label": "Sliders",
                 "icon": "linear_scale"
-            },
-            "widgets": {
-                "label": "Widgets",
-                "icon": "widgets"
             }
         })
 

@@ -4,7 +4,6 @@ import "QuickToggleCatalog.js" as QuickToggleCatalog
 import QtQuick
 import qs.Core
 import qs.Services
-import qs.Modules.Bar.Sidebar.ControlCenter.Toggles as Toggles
 
 // Delegate root for one quick-toggle grid slot (ii-p3drovfx delegate structure).
 // The stable model keeps this item alive across edits; packed geometry drives
@@ -46,9 +45,7 @@ Item {
     readonly property int effectiveSizeH: root.catalogSize[1]
     readonly property string toggleType: root.buttonData ? String(root.buttonData.type ?? "") : ""
     readonly property bool isSliderType: root.toggleType === "volumeSlider" || root.toggleType === "brightnessSlider" || root.toggleType === "micSlider"
-    readonly property bool isMediaWidget: root.toggleType === "mediaWidget"
-    readonly property bool isResourcesWidget: root.toggleType === "systemResources"
-    readonly property bool isStandardToggle: !root.isSliderType && !root.isMediaWidget && !root.isResourcesWidget
+    readonly property bool isStandardToggle: !root.isSliderType
     property real baseCellWidth: 98
     property real baseCellHeight: 56
     property real cellSpacing: 6
@@ -334,7 +331,7 @@ Item {
                     case "mic":
                         return (MatusAudioService.inputMuted || MatusAudioService.inputVolume === 0) ? "mic_off" : "mic"
                     default:
-                        return "widgets"
+                        return "tune"
                     }
                 }
 
@@ -540,30 +537,6 @@ Item {
                     else if (root.toggleType === "micSlider")
                         root.openAudioInputDialog()
                 }
-            }
-        }
-
-        // Media widget instance
-        Loader {
-            anchors.fill: parent
-            active: root.isMediaWidget
-
-            sourceComponent: Toggles.MediaWidgetToggle {
-                effectiveSizeW: root.effectiveSizeW
-                effectiveSizeH: root.effectiveSizeH
-                editMode: root.editMode
-            }
-        }
-
-        // System resources instance
-        Loader {
-            anchors.fill: parent
-            active: root.isResourcesWidget
-
-            sourceComponent: Toggles.SystemResourcesToggle {
-                effectiveSizeW: root.effectiveSizeW
-                effectiveSizeH: root.effectiveSizeH
-                editMode: root.editMode
             }
         }
     }
