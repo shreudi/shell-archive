@@ -455,8 +455,6 @@ Item {
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
             readonly property var weItem: wpCard.isWE ? MatusWallpaperService.weItemFor(fileUrl) : null
 
-            onFileUrlChanged: thumbImage.applySource()
-
             width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
             height: root.cardHeight
             z: isCurrent ? 2 : 1
@@ -483,45 +481,16 @@ Item {
                     radius: thumb.radius
                     color: "transparent"
 
-                    Image {
+                    MatusWallVisual {
                         id: thumbImage
 
                         readonly property real parallaxNorm: Math.max(-1, Math.min(1, wpCard.centerNorm))
 
-                        // Source applied imperatively so daemon thumb_ready
-                        // completions can force a reload once the skwd thumb lands.
-                        function applySource() {
-                            var u = MatusWallpaperService.thumbUrl(wpCard.fileUrl)
-                            if (source === u)
-                                source = ""
-                            source = u
-                        }
-
                         x: -root.parallaxPad - parallaxNorm * root.parallaxPad
                         width: root.cardWidthMax + 2 * root.parallaxPad
                         height: parent.height
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: false
-                        // Hide until decoded so a recycled card never flashes the previous
-                        // wallpaper's pixmap (loading indicator covers the load).
-                        visible: status === Image.Ready
-                        sourceSize.width: MatusWallpaperService.thumbDecodeSize
-                        sourceSize.height: MatusWallpaperService.thumbDecodeSize
-                        Component.onCompleted: applySource()
-                        onStatusChanged: if (status === Image.Error)
-                            MatusWallpaperService.ensureThumb(wpCard.fileUrl)
+                        path: wpCard.fileUrl
                     }
-                }
-
-                // Reload once the skwd thumb lands.
-                Connections {
-                    function onThumbReady(path) {
-                        if (MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpCard.fileUrl))
-                            thumbImage.applySource()
-                    }
-
-                    target: MatusWallpaperService
                 }
 
                 // Animated-source chip (video vs GIF vs WE glyph)

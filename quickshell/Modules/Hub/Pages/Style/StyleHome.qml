@@ -65,15 +65,13 @@ HubPageBase {
                         maskSpreadAtMin: 1.0
                     }
 
-                    Image {
+                    MatusWallVisual {
                         anchors.fill: parent
                         visible: MatusConfig.wallpaper.enabled
                         opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
-                        source: MatusWallpaperService.stillImageUrl !== "" ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../../assets/wallpaper/matushell.png")
-                        sourceSize: Qt.size(1040, 584)
-                        cache: false
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
+                        poster: true
+                        decodeSize: Qt.size(1040, 584)
+                        path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
                         scale: previewHover.hovered && visible ? 1.04 : 1.0
 
                         Behavior on scale {

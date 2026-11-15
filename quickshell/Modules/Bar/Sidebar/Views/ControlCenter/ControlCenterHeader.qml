@@ -68,21 +68,9 @@ Rectangle {
         color: "transparent"
         visible: root.enableBanner
 
-        Image {
+        MatusWallVisual {
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            source: {
-                const p = MatusWallpaperService.currentPath || ""
-                if (!p)
-                    return ""
-                const lower = p.toLowerCase()
-                const isVideo = lower.endsWith(".mp4") || lower.endsWith(".webm") || lower.endsWith(".mkv") || lower.endsWith(".mov")
-                if (isVideo || MatusWallpaperService.isWallpaperEngine(p))
-                    return MatusWallpaperService.thumbUrl(p)
-                return p.startsWith("file://") ? p : ("file://" + p)
-            }
-            asynchronous: true
-            cache: false
+            path: MatusWallpaperService.currentPath
         }
 
         // Bottom gradient scrim for smooth visual blending into the container surface

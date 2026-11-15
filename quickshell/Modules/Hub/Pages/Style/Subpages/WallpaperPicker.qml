@@ -422,8 +422,6 @@ HubPageBase {
                                 readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
                                 readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
 
-                                onFileUrlChanged: thumbImage.applySource()
-
                                 width: GridView.view.cellWidth - Theming.spacingMd
                                 height: GridView.view.cellHeight - Theming.spacingMd
 
@@ -457,39 +455,11 @@ HubPageBase {
                                         radius: thumb.radius
                                         color: "transparent"
 
-                                        Image {
+                                        MatusWallVisual {
                                             id: thumbImage
 
-                                            // Source applied imperatively so daemon thumb_ready
-                                            // completions can force a reload once the skwd thumb lands.
-                                            function applySource() {
-                                                var u = MatusWallpaperService.thumbUrl(wpDelegate.fileUrl)
-                                                if (source === u)
-                                                    source = ""
-                                                source = u
-                                            }
-
                                             anchors.fill: parent
-                                            fillMode: Image.PreserveAspectCrop
-                                            asynchronous: true
-                                            // Hide until decoded so a recycled card never flashes the
-                                            // previous wallpaper's pixmap (spinner covers the load).
-                                            visible: status === Image.Ready
-                                            sourceSize.width: MatusWallpaperService.thumbDecodeSize
-                                            sourceSize.height: MatusWallpaperService.thumbDecodeSize
-                                            Component.onCompleted: applySource()
-                                            onStatusChanged: if (status === Image.Error)
-                                                MatusWallpaperService.ensureThumb(wpDelegate.fileUrl)
-                                        }
-
-                                        // Reload once the skwd thumb lands.
-                                        Connections {
-                                            function onThumbReady(path) {
-                                                if (MatusWallpaperService.cleanPath(path) === MatusWallpaperService.cleanPath(wpDelegate.fileUrl))
-                                                    thumbImage.applySource()
-                                            }
-
-                                            target: MatusWallpaperService
+                                            path: wpDelegate.fileUrl
                                         }
 
                                         // Animated-source chip (video vs GIF glyph)
@@ -974,7 +944,6 @@ HubPageBase {
                                     readonly property string itemTitle: modelData.title || modelData.id || ""
                                     readonly property string itemId: modelData.id ? String(modelData.id) : ""
                                     readonly property string itemType: modelData.type || "scene"
-                                    readonly property string itemPreview: MatusWallpaperService.posterUrlFor(itemPath)
                                     readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(itemPath)
 
                                     width: GridView.view.cellWidth - Theming.spacingMd
@@ -1004,17 +973,11 @@ HubPageBase {
                                             radius: weThumb.radius
                                             color: "transparent"
 
-                                            Image {
+                                            MatusWallVisual {
                                                 id: weThumbImg
 
                                                 anchors.fill: parent
-                                                fillMode: Image.PreserveAspectCrop
-                                                asynchronous: true
-                                                cache: false
-                                                visible: status === Image.Ready
-                                                source: weDelegate.itemPreview
-                                                sourceSize.width: MatusWallpaperService.thumbDecodeSize
-                                                sourceSize.height: MatusWallpaperService.thumbDecodeSize
+                                                path: weDelegate.itemPath
                                             }
 
                                             MaterialLoadingIndicator {
