@@ -188,7 +188,7 @@ Item {
             Layout.preferredWidth: root.editing ? root.notesWidth + Theming.spacingMd + root.todoWidth : root.notesWidth
             Layout.fillHeight: true
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
             Behavior on Layout.preferredWidth {
                 MatusAnim {

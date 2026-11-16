@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Weather hero card: atmospheric artwork behind two surfaceContainer cards —
+// Weather hero card: atmospheric artwork behind primaryContainer and surfaceContainerLow cards —
 // primary typography + shape cluster in the left card, and 7-day forecast,
 // wavy divider, and detail metrics in the right card.
 Item {
@@ -17,7 +17,7 @@ Item {
     // --- Layout & Geometry ---
     readonly property int heroPadding: Math.round(18 * Theming.paddingMultiplier)
 
-    // Background surfaceContainer card shapes
+    // Background card shapes
     RowLayout {
         anchors.fill: parent
         spacing: Theming.spacingMd
@@ -33,7 +33,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
         }
     }
 

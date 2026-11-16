@@ -82,7 +82,7 @@ ColumnLayout {
                     implicitWidth: Math.round(64 * Theming.paddingMultiplier)
                     implicitHeight: Math.round(104 * Theming.paddingMultiplier)
                     radius: Theming.radiusMd
-                    color: hourCell.isNow ? Theming.primaryContainer : hourCell.hourIsNight ? Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency * 0.8) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+                    color: hourCell.isNow ? Theming.primaryContainer : hourCell.hourIsNight ? Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency * 0.8) : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
                     transform: Translate {
                         id: cardTranslate

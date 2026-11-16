@@ -24,7 +24,7 @@ Item {
     // --- Local State ---
     readonly property var availablePlayers: MatusMprisService.availablePlayers
     readonly property bool hasArt: root.player ? (root.player.trackArtUrl || "") !== "" : false
-    readonly property color cardColor: Theming.withAlpha(root.hasArt ? Theming.surfaceContainer : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+    readonly property color cardColor: Theming.withAlpha(root.hasArt ? Theming.surfaceContainerLow : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property var sinkNodes: {
         if (!Pipewire.ready)
             return []

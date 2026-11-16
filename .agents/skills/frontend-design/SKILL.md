@@ -30,8 +30,8 @@ Speak Material 3 color role language. Never use raw hex colors or ad-hoc graysca
 | Tier | Token | Standard Usage |
 | :--- | :--- | :--- |
 | **Base Canvas** | `Theming.surface` + `baseTransparency` | Root windows, frame ring, bar/drawer backgrounds, popout body base, OSD, modal backdrops, Hub window |
-| **Primary Cards & Pills** | `Theming.surfaceContainer` + `layerTransparency` | Bar widget pills, Control Center sections, Dashboard cards, Hub sidebar/page cards |
-| **Nested Inset Rows** | `Theming.surface` + `layerTransparency` | Rows/cards inside a `surfaceContainer` host (recessed cut-out look) |
+| **Lowest Container Tier / Primary Cards** | `Theming.surfaceContainerLow` + `layerTransparency` | Dashboard cards & nav rail, Sidebar/Notifications canvas, lowest container surfaces resting on base canvas |
+| **Nested Inset Rows** | `Theming.surface` + `layerTransparency` | Rows/cards inside a container host (recessed cut-out look) |
 | **Elevated Chips & Badges** | `Theming.surfaceContainerHighest` | Floating badges, interactive tags, and draggable chips |
 | **Active States** | `Theming.primaryContainer` / `primaryContainerOn` | Active buttons, selected tabs, checked states (never colored borders) |
 | **Sliders & Progress** | Active `Theming.primary`, Inactive `Theming.secondaryContainer` | Expressive continuous tracks and indicators |

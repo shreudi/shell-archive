@@ -15,6 +15,8 @@ import qs.Components.Visual
 Item {
     id: root
 
+    visible: false
+
     // --- Public API ---
     property var bar: null
 

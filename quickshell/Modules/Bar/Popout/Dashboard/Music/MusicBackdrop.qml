@@ -115,6 +115,6 @@ Item {
     // Card-shaped surface shared by the visible backdrops and the mask source
     component CardRect: Rectangle {
         radius: Theming.radiusLg
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
     }
 }

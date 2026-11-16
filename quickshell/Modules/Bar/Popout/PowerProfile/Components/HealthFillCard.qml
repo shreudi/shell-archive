@@ -6,12 +6,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Health pill (expressive fill card): a primary pill grows over a recessed
-// unfilled track — the fill width IS the battery health percentage, and the
-// "Health N% · Condition" label rides inside the fill. The fill grows from
-// zero like a slider track reveal, gated halfway through the popout's open
-// (same contentSpatialProgress gate as the CC slider rows) so the growth
-// plays against the arriving card; the label fades in behind it.
+// Health pill
 Rectangle {
     id: root
 
@@ -19,18 +14,14 @@ Rectangle {
     property bool active: false
 
     // --- Local State ---
-    // No battery device (AC-powered desktop) — the fill reports the power
-    // source instead of health, padded to 98% so the pill still reads as a fill
     readonly property bool onAc: !MatusBatteryService.isPresent
     readonly property bool healthSupported: MatusBatteryService.isPresent && MatusBatteryService.healthSupported
     readonly property string condition: !root.healthSupported ? "Good" : (MatusBatteryService.healthPercentage >= 80 ? "Good" : MatusBatteryService.healthPercentage >= 60 ? "Fair" : "Poor")
     readonly property real fillRatio: root.onAc ? 0.98 : (!root.healthSupported ? 0.98 : MatusBatteryService.healthPercentage / 100)
-    // Slider-style reveal — active is gated halfway through the popout open
-    // by the host (CC SliderRow pattern)
     property real revealProgress: root.active ? 1.0 : 0.0
 
     radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
     Behavior on revealProgress {
         MatusAnim {
@@ -38,8 +29,7 @@ Rectangle {
         }
     }
 
-    // Fill track — recessed unfilled pill, the primary fill width IS the
-    // health percentage
+    // Fill track
     Item {
         id: track
 
