@@ -128,8 +128,9 @@ Item {
     // --- Radius Morph ---
     readonly property real fullRadius: Math.min(background.width, background.height) / 2
     readonly property real squareMorphProgress: Resize.progress(background.width, root.baseCellHeight, root.baseCellWidth)
-    readonly property real buttonRadius: background.width < root.baseCellWidth ? (root.effectiveTileState.toggled ? Resize.mix(root.fullRadius, root.scaled(Theming.radiusLg), root.squareMorphProgress) : Resize.mix(root.scaled(Theming.radiusLg), root.fullRadius, root.squareMorphProgress)) : Math.min(root.fullRadius, Resize.mix(root.effectiveTileState.toggled ? root.scaled(Theming.radiusLg) : root.fullRadius, root.scaled(Theming.radiusLg), root.morphTallProgress))
-    readonly property real buttonRadiusPressed: root.isSquare ? (root.effectiveTileState.toggled ? root.fullRadius : root.scaled(Theming.radiusSm)) : root.scaled(Theming.radiusSm)
+    readonly property real tallTargetRadius: (root.effectiveSizeW <= 1) ? root.fullRadius : root.scaled(Theming.radiusLg)
+    readonly property real buttonRadius: background.width < root.baseCellWidth ? (root.effectiveTileState.toggled ? Resize.mix(root.fullRadius, root.scaled(Theming.radiusLg), root.squareMorphProgress) : Resize.mix(root.scaled(Theming.radiusLg), root.fullRadius, root.squareMorphProgress)) : Math.min(root.fullRadius, Resize.mix(root.effectiveTileState.toggled && !root.isTall ? root.scaled(Theming.radiusLg) : root.fullRadius, root.tallTargetRadius, root.morphTallProgress))
+    readonly property real buttonRadiusPressed: (root.effectiveSizeW <= 1 && root.isTall) ? Math.max(root.scaled(Theming.radiusLg), root.fullRadius - root.scaled(6)) : (root.isSquare ? (root.effectiveTileState.toggled ? root.fullRadius : root.scaled(Theming.radiusSm)) : root.scaled(Theming.radiusSm))
 
     readonly property real radius: background.isPressed ? root.buttonRadiusPressed : root.buttonRadius
     readonly property bool isHovered: interaction.containsMouse

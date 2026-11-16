@@ -12,7 +12,7 @@ Item {
     // --- Public API ---
     property var config: null
     property var persistedPages: []
-    property int columns: 4
+    property int columns: 5
     property real cellWidth: 98
     property real cellHeight: 56
     property real spacing: 6

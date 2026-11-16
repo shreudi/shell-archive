@@ -46,6 +46,8 @@ T.Slider {
     property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
     readonly property real _trackHeight: {
+        if (root.isVertical)
+            return Math.max(Math.round(44 * Theming.paddingMultiplier), Math.round(root.availableHeight - 16 * Theming.paddingMultiplier))
         switch (variant) {
         case MatusSlider.Variant.XXS:
             return Math.round(10 * Theming.paddingMultiplier)
@@ -61,6 +63,8 @@ T.Slider {
     }
 
     readonly property real _shape: {
+        if (root.isVertical)
+            return root._trackHeight / 2
         switch (variant) {
         case MatusSlider.Variant.XXS:
         case MatusSlider.Variant.XS:
@@ -74,6 +78,8 @@ T.Slider {
     }
 
     readonly property real _handleSize: {
+        if (root.isVertical)
+            return root._trackHeight
         switch (variant) {
         case MatusSlider.Variant.XXS:
             return Math.round(18 * Theming.paddingMultiplier)
@@ -160,18 +166,20 @@ T.Slider {
             visible: active
             width: root._iconSize
             height: root._iconSize
-            x: root._iconPadding * 2
+            x: root.isVertical ? (parent.width - width - root._iconPadding * 2) : (root._iconPadding * 2)
             y: (parent.height - height) / 2
 
             sourceComponent: Item {
                 visible: root.icon !== "" && root._iconSize > 0
+
+                readonly property bool iconOnActive: root.active && (root.isVertical ? (root._filledLength >= (insetIconLoader.x + insetIconLoader.width / 2)) : (root.visualPosition > 0))
 
                 // Counter-rotate so the glyph reads upright when the control
                 // itself is rotated for the vertical orientation.
                 MatusIcon {
                     rotation: root.isVertical ? 90 : 0
                     text: root.icon
-                    color: root.active && root.visualPosition > 0 ? Theming.primaryOn : Theming.surfaceVariantOn
+                    color: parent.iconOnActive ? Theming.primaryOn : Theming.surfaceVariantOn
                     font.pixelSize: root._iconSize
 
                     anchors.centerIn: parent
@@ -224,7 +232,7 @@ T.Slider {
         Rectangle {
             id: endDot
 
-            visible: root.enabled && root.active
+            visible: root.enabled && root.active && !root.isVertical
             width: Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity)
             height: width
             radius: width / 2
