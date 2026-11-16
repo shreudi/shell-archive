@@ -330,7 +330,7 @@ HubPageBase {
         last: false
         iconName: "web_asset"
         title: "Panel parallax"
-        subtitle: "Shift the wallpaper toward open panels and the expanded island"
+        subtitle: "Shift the wallpaper toward open panels, sidebar, and the expanded island"
         onToggled: {
             MatusConfig.wallpaper.parallaxPanel = !MatusConfig.wallpaper.parallaxPanel
             MatusLogger.log("Set", "Wallpaper panel parallax: " + MatusConfig.wallpaper.parallaxPanel)
