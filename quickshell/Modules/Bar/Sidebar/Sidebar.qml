@@ -227,9 +227,9 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
+            duration: !root.isOpen ? MatusMotion.durationNormal : MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            easing.bezierCurve: !root.isOpen ? MatusMotion.curveStandardDecel : MatusMotion.curveDefaultSpatial
             onRunningChanged: {
                 if (!running && !root.isOpen)
                     root.finishClose()
