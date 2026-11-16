@@ -186,7 +186,8 @@ Item {
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
-            MatusOverlays.requestOverlay("controlCenter")
+            // Control Center lives as the sidebar's first view (page 0)
+            MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [0])
         }
 
         function onTogglePowerMenu() {

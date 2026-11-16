@@ -45,7 +45,7 @@ Item {
 
                 MatusText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Work in progress"
+                    text: root.subtitle
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     size: Theming.fontSizeNormal
                 }

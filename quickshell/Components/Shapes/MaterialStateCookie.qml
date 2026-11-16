@@ -48,6 +48,7 @@ MaterialShape {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.verticalCenter: parent.verticalCenter
     anchors.verticalCenterOffset: verticalCenterOffset
+    shape: MaterialShape.Shape.Cookie9Sided
     color: containerColor
     implicitSize: size
     transformOrigin: Item.Center

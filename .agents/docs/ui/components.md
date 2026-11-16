@@ -581,13 +581,13 @@ The M3 "nothing" empty-state watermark — a static cluster of three `MaterialSh
     ```
 
 ### 7.3 `MaterialStateCookie`
-Big state-morphing cookie shape with centered icon/text content — the empty/disabled-state visual for Control Center details (Network, Bluetooth) and the notification panel. Root type is `MaterialShape`; the `ShapePreset` enum maps to shape values internally. **No `Matus` prefix** — part of the `MaterialShape` family.
+Big state-morphing cookie shape with centered icon/text content — the empty/disabled-state visual for Control Center details (Network, Bluetooth) and the notification panel. Root type is `MaterialShape`; inherits the `MaterialShape.Shape` enum directly. **No `Matus` prefix** — part of the `MaterialShape` family.
 *   **Properties:**
     *   `iconName` (`string`, Default: `""`), `labelText` (`string`, Default: `""`): Centered content; visibility gated by `contentMode`.
-    *   `shapePreset` (`ShapePreset` enum, Default: `Cookie9Sided`): `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Sunny`.
+    *   `shape` (`MaterialShape.Shape` enum, Default: `MaterialShape.Shape.Cookie9Sided`): Inherited from `MaterialShape`. Set to any `MaterialShape.Shape` (e.g. `Cookie7Sided`, `Cookie6Sided`, `SoftBurst`).
     *   `contentMode` (`ContentMode` enum, Default: `IconAndText`): `IconOnly`, `TextOnly`, `IconAndText`.
     *   `containerColor` / `iconColor` / `textColor` (`color`): Defaults follow `Theming.primaryContainer`(+On).
-    *   `size` (`real`, Default: `150 * Theming.paddingMultiplier`): Sets `implicitSize`.
+    *   `size` (`real`, Default: `112 * Theming.paddingMultiplier`): Sets `implicitSize`.
     *   `verticalCenterOffset` (`real`), `spacing` (`real`).
 *   **Leap animation:** `triggerLeap()` rotates the shape from −35° back to 0 via an underdamped spring (stiffness=180, ζ=0.99); the inner content counter-rotates to stay upright.
 

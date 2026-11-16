@@ -39,7 +39,7 @@ FocusScope {
     }
 
     function setTab(idx) {
-        if (idx === root.activeTab)
+        if (idx === root.activeTab || tabStack.busy)
             return
         root.activeTab = idx
         if (idx === 1)
@@ -49,7 +49,10 @@ FocusScope {
     }
 
     function resetTab() {
-        setTab(0)
+        if (root.activeTab === 0)
+            return
+        root.activeTab = 0
+        tabStack.pop(StackView.Immediate)
     }
 
     function resetEntrance() {
@@ -220,7 +223,7 @@ FocusScope {
                 engage: MatusIconButton.Engage.Morph
                 bgColor: Theming.primaryContainer
                 iconColor: Theming.primaryContainerOn
-                enabled: root.activeTab === 0 ? MatusNotificationService.notificationCount > 0 : MatusNotificationService.historyCount > 0
+                enabled: !tabStack.busy && (root.activeTab === 0 ? MatusNotificationService.notificationCount > 0 : MatusNotificationService.historyCount > 0)
                 onClicked: {
                     if (root.activeTab === 1) {
                         MatusNotificationService.clearHistory()
@@ -242,6 +245,7 @@ FocusScope {
                 engage: MatusIconButton.Engage.Morph
                 bgColor: Theming.primaryContainer
                 iconColor: Theming.primaryContainerOn
+                enabled: !tabStack.busy
                 onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
             }
         }
@@ -348,7 +352,7 @@ FocusScope {
                 id: historyTab
 
                 visible: false
-                listModel: (root.isOpen && root.activeTab === 1) ? MatusNotificationService.historyList : []
+                listModel: root.isOpen ? MatusNotificationService.historyList : []
                 isHistory: true
                 panelOpen: root.isOpen
                 timeTick: root.timeTick
