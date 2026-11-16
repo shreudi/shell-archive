@@ -133,16 +133,26 @@ ColumnLayout {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.hourStr
                         color: Theming.primaryContainerOn
-                        size: Math.round(42 * Theming.fontMultiplier)
-                        weight: MatusText.Weight.DemiBold
+                        size: Math.round(48 * Theming.fontMultiplier)
+                        axes: ({
+                                "wght": 700,
+                                "wdth": 100,
+                                "ROND": 100,
+                                "opsz": 144
+                            })
                     }
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: root.minStr
                         color: Theming.primaryContainerOn
-                        size: Math.round(42 * Theming.fontMultiplier)
-                        weight: MatusText.Weight.DemiBold
+                        size: Math.round(48 * Theming.fontMultiplier)
+                        axes: ({
+                                "wght": 700,
+                                "wdth": 100,
+                                "ROND": 100,
+                                "opsz": 144
+                            })
                     }
                 }
 
@@ -157,7 +167,11 @@ ColumnLayout {
                     text: root.meridian
                     color: Theming.primaryContainerOn
                     size: Theming.fontSizeHuge
-                    weight: MatusText.Weight.DemiBold
+                    axes: ({
+                            "wght": 700,
+                            "wdth": 100,
+                            "ROND": 100
+                        })
                 }
 
                 Item {
@@ -214,8 +228,12 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDate(root.now, "ddd").toUpperCase()
                     color: Theming.primary
-                    size: Math.round(48 * Theming.fontMultiplier)
-                    weight: MatusText.Weight.DemiBold
+                    size: Math.round(56 * Theming.fontMultiplier)
+                    axes: ({
+                            "wght": 800,
+                            "wdth": 100,
+                            "slnt": -10
+                        })
 
                     RevealAnim {
                         target: weekdayText

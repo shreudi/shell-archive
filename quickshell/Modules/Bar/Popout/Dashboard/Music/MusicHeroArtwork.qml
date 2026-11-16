@@ -211,11 +211,12 @@ Rectangle {
                 id: titleText
 
                 text: root.title
-                size: Theming.fontSizeHuge
+                size: Theming.fontSizeHugeass
                 color: Theming.primaryContainerOn
                 axes: ({
-                        "wght": 800,
-                        "wdth": 100
+                        "wght": 850,
+                        "wdth": 100,
+                        "slnt": -10
                     })
                 elide: Text.ElideRight
                 Layout.fillWidth: true
