@@ -44,6 +44,7 @@ Item {
     readonly property bool isSquare: effectiveSizeW === 0
     readonly property bool isWide: effectiveSizeW > 1
     readonly property bool isTall: effectiveSizeH > 1
+    readonly property bool isTallNarrow: effectiveSizeH > effectiveSizeW
     readonly property bool isOneByOne: (effectiveSizeW === 1 || effectiveSizeW === 0) && effectiveSizeH === 1
     readonly property bool isEndpoint: Boolean(tileState && tileState.endpointType && tileState.endpointType !== "")
 
@@ -149,6 +150,7 @@ Item {
         Faces.MetricFace {
             anchors.fill: parent
             tileState: root.tileState
+            isTallNarrow: root.isTallNarrow
             settledWidth: root.settledSize.width
             settledHeight: root.settledSize.height
             baseCellHeight: root.baseCellHeight

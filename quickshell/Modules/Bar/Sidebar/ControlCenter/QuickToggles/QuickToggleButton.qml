@@ -71,6 +71,7 @@ Item {
     readonly property bool isSquare: root.effectiveSizeW === 0
     readonly property bool isWide: root.effectiveSizeW > 1
     readonly property bool isTall: root.effectiveSizeH > 1
+    readonly property bool isTallNarrow: root.effectiveSizeH > root.effectiveSizeW
     readonly property bool isOneByOne: (root.effectiveSizeW === 1 || root.effectiveSizeW === 0) && root.effectiveSizeH === 1
 
     readonly property real morphWideProgress: Resize.progress(background.width, root.baseCellWidth, root.baseCellWidth * 2 + root.cellSpacing)
@@ -90,12 +91,12 @@ Item {
             if (root.effectiveSizeH >= 3)
                 return "spine"
         }
+        if (root.effectiveTileState.endpointType !== "" && root.isTall)
+            return "metric"
         if (root.effectiveSizeW === 2) {
             if (root.effectiveSizeH >= 3)
                 return "poster"
         }
-        if (root.effectiveTileState.endpointType !== "" && root.isTall)
-            return "metric"
         return "adaptive"
     }
 
@@ -111,8 +112,10 @@ Item {
             return Theming.primaryContainer
         if (root.presentationVariant === "poster")
             return Theming.primary
-        if (root.presentationVariant === "chip" || root.presentationVariant === "spine" || root.presentationVariant === "metric")
+        if (root.presentationVariant === "chip" || root.presentationVariant === "spine")
             return Theming.surfaceContainer
+        if (root.presentationVariant === "metric")
+            return root.isTallNarrow ? ((root.effectiveTileState.endpointType === "mic") ? Theming.tertiary : Theming.primary) : Theming.surfaceContainer
         return Theming.mix(Theming.primary, Theming.surfaceContainer, 1 - root.layer2Mix)
     }
 

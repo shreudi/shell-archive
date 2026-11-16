@@ -18,11 +18,13 @@ Item {
     property real settledWidth: 0
     property real settledHeight: 0
     property real baseCellHeight: 56
+    property bool isTallNarrow: false
     property bool editMode: false
 
     // State mapped from tileState contract (with safe null-guards for initial component evaluation)
     readonly property bool isInput: Boolean(tileState && (tileState.endpointType === "mic" || tileState.id === "mic"))
     readonly property bool live: Boolean(tileState && tileState.toggled)
+    readonly property bool onPrimaryBackground: root.live && root.isTallNarrow
     readonly property bool enabledState: Boolean(tileState && tileState.available !== false)
     readonly property bool connecting: Boolean(tileState && tileState.connecting)
     readonly property string symbol: (tileState && tileState.icon) ? tileState.icon : "circle"
@@ -40,6 +42,7 @@ Item {
     readonly property color colAccent: isInput ? Theming.tertiary : Theming.primary
     readonly property color colAccentContainer: isInput ? Theming.tertiaryContainer : Theming.primaryContainer
     readonly property color colOnAccentContainer: isInput ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
+    readonly property color colOnAccent: isInput ? Theming.tertiaryOn : Theming.primaryOn
 
     readonly property string shapeRest: {
         if (!root.enabledState)
@@ -326,7 +329,7 @@ Item {
                     text: root.digitsText
                     size: digitsBox.px
                     axes: digitsBox.digitAxes
-                    color: root.live ? Theming.surfaceOn : Theming.surfaceVariantOn
+                    color: root.onPrimaryBackground ? root.colOnAccent : (root.live ? Theming.surfaceOn : Theming.surfaceVariantOn)
 
                     Behavior on color {
                         MatusColorAnim {
@@ -348,7 +351,7 @@ Item {
                         text: "%"
                         size: Math.max(root.scaled(9), Math.round(digitsBox.px * digitsBox.pctRatio))
                         weight: MatusText.Weight.Bold
-                        color: root.live ? root.colAccent : Theming.surfaceVariantOn
+                        color: root.onPrimaryBackground ? root.colOnAccent : (root.live ? root.colAccent : Theming.surfaceVariantOn)
 
                         Behavior on color {
                             MatusColorAnim {
@@ -380,7 +383,7 @@ Item {
                 text: root.caption
                 size: Math.round(root.scaled(11) * Theming.fontMultiplier)
                 weight: MatusText.Weight.Bold
-                color: Theming.surfaceVariantOn
+                color: root.onPrimaryBackground ? Theming.transparentize(root.colOnAccent, 0.28) : Theming.surfaceVariantOn
                 elide: Text.ElideRight
             }
 
@@ -392,7 +395,7 @@ Item {
                 text: nameBlock.single && !root.live ? root.caption : root.title
                 size: nameBlock.single ? Math.round(root.scaled(12) * Theming.fontMultiplier) : Math.round(root.scaled(root.format === "wide" ? 16 : 13) * Theming.fontMultiplier)
                 weight: nameBlock.single ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                color: Theming.surfaceOn
+                color: root.onPrimaryBackground ? root.colOnAccent : Theming.surfaceOn
                 elide: Text.ElideRight
             }
 
@@ -404,7 +407,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "unfold_more"
                 font.pixelSize: Math.round(root.scaled(16) * Theming.fontMultiplier)
-                color: root.live ? root.colAccent : Theming.surfaceVariantOn
+                color: root.onPrimaryBackground ? root.colOnAccent : (root.live ? root.colAccent : Theming.surfaceVariantOn)
             }
         }
     }
