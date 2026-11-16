@@ -53,15 +53,17 @@ Item {
     // Clearances derived from status bar
     readonly property int frameInset: bar && bar.geometry ? bar.geometry.frameInset : 0
     readonly property int barThickness: bar && bar.geometry ? bar.geometry.thickness : 0
-    readonly property bool isBarTop: bar && bar.geometry ? (bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.Start) : true
-    readonly property bool isBarBottom: bar && bar.geometry ? (bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) : false
-    readonly property bool isBarRight: bar && bar.geometry ? (bar.geometry.orientation === BarGeometry.Orientation.Vertical && bar.geometry.edge === BarGeometry.Edge.End) : (MatusConfig.bar.position === "right")
+    readonly property bool isBarTop: bar && bar.geometry ? bar.geometry.isTop : (MatusConfig.bar.position === "top")
+    readonly property bool isBarBottom: bar && bar.geometry ? bar.geometry.isBottom : (MatusConfig.bar.position === "bottom")
+    readonly property bool isBarRight: bar && bar.geometry ? bar.geometry.isRight : (MatusConfig.bar.position === "right")
     readonly property bool isLeft: isBarRight
 
-    readonly property real cornerRadiusTL: isLeft ? (isFloat ? Theming.radiusLg : 0) : ((isFloat || isWaterdrop) ? Theming.radiusLg : 0)
-    readonly property real cornerRadiusBL: isLeft ? (isFloat ? Theming.radiusLg : 0) : ((isFloat || isWaterdrop) ? Theming.radiusLg : 0)
-    readonly property real cornerRadiusTR: isLeft ? ((isFloat || isWaterdrop) ? Theming.radiusLg : 0) : (isFloat ? Theming.radiusLg : 0)
-    readonly property real cornerRadiusBR: isLeft ? ((isFloat || isWaterdrop) ? Theming.radiusLg : 0) : (isFloat ? Theming.radiusLg : 0)
+    readonly property real leftCornerRadius: (isFloat || (isWaterdrop && !isLeft)) ? Theming.radiusLg : 0
+    readonly property real rightCornerRadius: (isFloat || (isWaterdrop && isLeft)) ? Theming.radiusLg : 0
+    readonly property real cornerRadiusTL: leftCornerRadius
+    readonly property real cornerRadiusBL: leftCornerRadius
+    readonly property real cornerRadiusTR: rightCornerRadius
+    readonly property real cornerRadiusBR: rightCornerRadius
 
     readonly property real topClearance: {
         if (isFloat)

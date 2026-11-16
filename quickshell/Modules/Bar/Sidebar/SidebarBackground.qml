@@ -26,7 +26,8 @@ Item {
     // --- Active Overlay State ---
     readonly property var activeOverlay: MatusOverlays.activeOverlay
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isSidebar === true
-    readonly property bool isLeft: hasOverlay ? (activeOverlay.isLeft === true) : ((root.bar && root.bar.geometry) ? (root.bar.geometry.orientation === BarGeometry.Orientation.Vertical && root.bar.geometry.edge === BarGeometry.Edge.End) : (MatusConfig.bar.position === "right"))
+    readonly property bool isBarRight: (root.bar && root.bar.geometry) ? root.bar.geometry.isRight : (MatusConfig.bar.position === "right")
+    readonly property bool isLeft: hasOverlay ? (activeOverlay.isLeft === true) : isBarRight
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property string effectiveMode: hasOverlay ? activeOverlay.effectiveMode : "float"
     readonly property bool isFloat: effectiveMode === "float"

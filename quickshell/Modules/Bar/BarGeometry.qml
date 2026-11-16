@@ -29,6 +29,10 @@ Item {
     readonly property int edge: (MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start
     // Boolean projection of orientation; canonical vertical test (edge tests use Edge.Start/End).
     readonly property bool isVertical: orientation === BarGeometry.Orientation.Vertical
+    readonly property bool isTop: !isVertical && edge === BarGeometry.Edge.Start
+    readonly property bool isBottom: !isVertical && edge === BarGeometry.Edge.End
+    readonly property bool isLeft: isVertical && edge === BarGeometry.Edge.Start
+    readonly property bool isRight: isVertical && edge === BarGeometry.Edge.End
 
     // --- Mode ---
     readonly property bool isTransparent: MatusConfig.bar.mode === "transparent"
