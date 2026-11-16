@@ -6,7 +6,7 @@ import qs.Core
 import qs.Components.Shapes
 import qs.Modules.Notifications
 
-// Notifications view in the sidebar: surfaceContainerLow canvas wrapping the
+// SidebarNotification: notifications view in the sidebar — surfaceContainerLow canvas wrapping the
 // shared notification center (active/history tab stack) as the sidebar's second page.
 Rectangle {
     id: root

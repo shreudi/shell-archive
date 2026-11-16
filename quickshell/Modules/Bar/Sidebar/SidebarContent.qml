@@ -172,7 +172,7 @@ Item {
                 }
 
                 // Page 1: Notifications View
-                NotificationsView {
+                SidebarNotification {
                     id: notificationsView
 
                     width: viewsFlickable.width

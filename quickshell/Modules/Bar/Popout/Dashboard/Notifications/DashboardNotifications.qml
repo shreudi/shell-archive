@@ -5,9 +5,8 @@ import qs.Core
 import qs.Modules.Notifications
 
 // Dashboard notifications view: full-card notification center using
-// StackView transitions between Active Notifications and History, controlled
-// by a unified bottom bar (clear current tab, live counters, and history toggle)
-// hosting the shared NotificationView.
+// StackView transitions between Active Notifications and History, with a
+// header clear action and tab cycle, hosting the shared NotificationView.
 Rectangle {
     id: root
 

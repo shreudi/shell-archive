@@ -158,7 +158,7 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 - **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard Music tab card (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService`, whose clock runs globally once lyrics exist).
 
 ### 6.4 Notification Panel (`quickshell/Modules/Bar/Sidebar/Notifications/`)
-- **Not a popout anymore:** the notification panel renders as the sidebar's second view (`NotificationsView` wrapping the shared `NotificationView`, page index 1 in `SidebarContent`, with `SidebarPlaceholder` remaining page 2). `MatusOverlays.toggleNotifPanel` routes to `requestOverlay("controlCenter", "toggleToPage", [1])` — `Sidebar.toggleToPage()` opens the sidebar on that page, or closes it when it is already showing.
+- **Not a popout anymore:** the notification panel renders as the sidebar's second view (`SidebarNotification` wrapping the shared `NotificationView`, page index 1 in `SidebarContent`, with `SidebarPlaceholder` remaining page 2). `MatusOverlays.toggleNotifPanel` routes to `requestOverlay("controlCenter", "toggleToPage", [1])` — `Sidebar.toggleToPage()` opens the sidebar on that page, or closes it when it is already showing.
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.
 - **Shared domain:** the toast popup window `Notifications.qml` with its `NotificationPopupCard`, center view `NotificationView.qml`, `NotificationGroupedCard`, and `Components/` live in the root module `quickshell/Modules/Notifications/` — the toast surface is a standalone `matushell:notifpopup` PanelWindow, not a popout.
 

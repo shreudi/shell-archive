@@ -11,8 +11,8 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared notification center view: hosts the animated header (icon badge, tab title, live count),
-// the tab stack (active vs history), empty state with MaterialStateCookie, and the unified bottom control bar.
+// Shared notification center view: hosts the animated header (icon badge, tab title, live count,
+// clear action, tab cycle) and the tab stack (active vs history) with empty state MaterialStateCookie.
 FocusScope {
     id: root
 
@@ -209,13 +209,37 @@ FocusScope {
                 Layout.preferredHeight: 1
             }
 
+            // Clear button
             MatusIconButton {
                 Layout.alignment: Qt.AlignVCenter
-                buttonSize: Math.round(48 * Theming.paddingMultiplier)
+                buttonSize: Math.round(34 * Theming.paddingMultiplier)
+                iconSize: Theming.iconSizeLg
+                iconName: "clear_all"
+                restShape: MaterialShape.Shape.Square
+                morphShape: MaterialShape.Shape.Slanted
+                engage: MatusIconButton.Engage.Morph
+                bgColor: Theming.primaryContainer
+                iconColor: Theming.primaryContainerOn
+                enabled: root.activeTab === 0 ? MatusNotificationService.notificationCount > 0 : MatusNotificationService.historyCount > 0
+                onClicked: {
+                    if (root.activeTab === 1) {
+                        MatusNotificationService.clearHistory()
+                    } else {
+                        root.notifModel = []
+                        MatusNotificationService.clearAll()
+                    }
+                }
+            }
+
+            // Tab cycle button
+            MatusIconButton {
+                Layout.alignment: Qt.AlignVCenter
+                buttonSize: Math.round(34 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeLg
                 iconName: root.activeTab === 0 ? "history" : "arrow_back"
-                restShape: MaterialShape.Shape.Cookie7Sided
-                morphShape: MaterialShape.Shape.Cookie7Sided
+                restShape: MaterialShape.Shape.Circle
+                morphShape: MaterialShape.Shape.Cookie6Sided
+                engage: MatusIconButton.Engage.Morph
                 bgColor: Theming.primaryContainer
                 iconColor: Theming.primaryContainerOn
                 onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
@@ -328,27 +352,6 @@ FocusScope {
                 isHistory: true
                 panelOpen: root.isOpen
                 timeTick: root.timeTick
-            }
-        }
-
-        // Bottom control bar: clears the active tab's list
-        MatusButton {
-            Layout.fillWidth: true
-            size: MatusButton.Size.S
-            iconName: "clear_all"
-            iconSize: Theming.iconSizeLg
-            showIcon: true
-            text: root.activeTab === 1 ? "Clear History" : "Clear All"
-            textAlignment: Qt.AlignHCenter
-            customColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
-            customTextColor: Theming.primaryContainerOn
-            onClicked: {
-                if (root.activeTab === 1) {
-                    MatusNotificationService.clearHistory()
-                } else {
-                    root.notifModel = []
-                    MatusNotificationService.clearAll()
-                }
             }
         }
     }
