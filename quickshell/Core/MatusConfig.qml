@@ -663,6 +663,7 @@ Item {
 
             property JsonObject backgroundWidgets: JsonObject {
                 property bool enabled: true
+                property real globalScale: 1.0
 
                 property JsonObject clock: JsonObject {
                     property JsonObject cookie: JsonObject {
@@ -670,6 +671,7 @@ Item {
                         property string style: "material"
                         property real x: 840
                         property real y: 408
+                        property real scale: 1.0
                         property string shape: "Cookie9Sided"
                         property string dialNumberStyle: "full"
                         property string hourHandStyle: "classic"
@@ -685,6 +687,7 @@ Item {
                         property string style: "material"
                         property real x: -1
                         property real y: -1
+                        property real scale: 1.0
                         property string orientation: "vertical"
                         property string softColor: "primary"
                         property string boldColor: "inverseSurface"
@@ -696,6 +699,7 @@ Item {
                         property string style: "material"
                         property real x: -1
                         property real y: -1
+                        property real scale: 1.0
                         property bool showDate: true
                         property string timeColor: "primary"
                         property string labelColor: "surface"
@@ -710,6 +714,7 @@ Item {
                         property bool enabled: false
                         property real x: -1
                         property real y: -1
+                        property real scale: 1.0
                         property bool showDateAndWeather: true
                     }
                 }
@@ -718,6 +723,7 @@ Item {
                     property bool enabled: true
                     property real x: 144
                     property real y: 168
+                    property real scale: 1.0
                     property bool showGreeting: true
                     property bool showDate: true
                     property bool showQuote: true
@@ -736,6 +742,7 @@ Item {
                         property bool enabled: false
                         property real x: -1
                         property real y: -1
+                        property real scale: 1.0
                         property string sizeMode: "1x3"
                         property string style: "material"
                         property string backgroundColor: "primaryContainer"
@@ -746,6 +753,7 @@ Item {
                         property bool enabled: true
                         property real x: 1584
                         property real y: 360
+                        property real scale: 1.0
                         property string style: "material"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
@@ -756,6 +764,7 @@ Item {
                     property bool enabled: false
                     property real x: 64
                     property real y: 200
+                    property real scale: 1.0
                     property string content: ""
                     property int fontSize: 32
                     property string alignment: "center"
@@ -766,6 +775,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property string sizeMode: "2x2"
                     property string style: "material"
                 }
@@ -774,6 +784,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property string sizeMode: "2x2"
                     property string style: "material"
                 }
@@ -782,6 +793,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property string sizeMode: "2x2"
                     property string style: "material"
                 }
@@ -790,6 +802,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property bool vertical: false
                     property string style: "material"
                 }
@@ -798,6 +811,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property bool vertical: false
                     property bool freePositioning: false
                     property string fillMode: "wave"
@@ -823,6 +837,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property string sizeMode: "2x2"
                     property string style: "material"
                 }
@@ -831,6 +846,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property string sizeMode: "1x3"
                     property string style: "material"
                     property string backgroundMode: "art"
@@ -838,6 +854,7 @@ Item {
 
                 property JsonObject customImage: JsonObject {
                     property bool enabled: false
+                    property real scale: 1.0
                     property var images: []
                 }
 
@@ -845,6 +862,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property string path: ""
                     property int size: 200
                     property int outlineWidth: 8
@@ -855,6 +873,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property string style: "material"
                 }
             }

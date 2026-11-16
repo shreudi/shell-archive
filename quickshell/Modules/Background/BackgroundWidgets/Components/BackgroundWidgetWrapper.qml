@@ -5,32 +5,48 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Background AbstractWidget-style draggable wrapper
+// Background AbstractWidget-style draggable wrapper with uniform scaling and layout mode cycling
 Item {
     id: root
 
+    // --- Public API ---
     default property alias content: contentSlot.data
 
-    // --- Public API ---
     property bool locked: root.canvas ? root.canvas.locked : true
     property real initialX: 100
     property real initialY: 100
-    property bool resizable: false
-    property string resizeMode: "horizontal"
+    property bool resizable: true
+    property string resizeMode: "diagonal"
     property int settingsSubPage: -1
-    readonly property bool dragging: dragArea.drag.active
+    property real widgetScale: 1.0
+    property var availableModes: []
+    property string currentMode: ""
     property var canvas: null
+
+    // --- Layout & Geometry ---
+    readonly property bool dragging: dragArea.drag.active
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: (root.isResizing ? root.livePreviewScale : root.widgetScale) * root.globalScale
+    readonly property real visualMarginX: width * (root.scale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.scale - 1.0) / 2.0
 
     // --- Local State ---
     property bool pulsing: false
     property bool lockPulseArmed: false
+    property bool isResizing: false
+    property real livePreviewScale: root.widgetScale
+    property real resizeStartDist: 1.0
+    property real resizeStartScale: 1.0
+    property point resizeCenter: Qt.point(0, 0)
 
     signal positionCommitted(real newX, real newY)
-    // Live width updates while the resize handle is dragged
+    signal scaleCommitted(real newScale)
+    signal modeChanged(string newMode)
+    signal modeCycleRequested
     signal widthResized(real newWidth)
     signal resizeFinished(real finalWidth)
 
-    // --- Canvas & Coordinate Math ---
+    // --- Functions ---
 
     function findCanvas(item) {
         var p = item
@@ -43,13 +59,23 @@ Item {
     }
 
     function clampX(value) {
-        var maxX = root.canvas ? Math.max(0, root.canvas.width - root.width) : 0
-        return Math.max(0, Math.min(maxX, Math.round(value)))
+        if (!root.canvas)
+            return value
+        var minX = root.visualMarginX
+        var maxX = root.canvas.width - root.width - root.visualMarginX
+        if (maxX < minX)
+            return minX
+        return Math.max(minX, Math.min(maxX, Math.round(value)))
     }
 
     function clampY(value) {
-        var maxY = root.canvas ? Math.max(0, root.canvas.height - root.height) : 0
-        return Math.max(0, Math.min(maxY, Math.round(value)))
+        if (!root.canvas)
+            return value
+        var minY = root.visualMarginY
+        var maxY = root.canvas.height - root.height - root.visualMarginY
+        if (maxY < minY)
+            return minY
+        return Math.max(minY, Math.min(maxY, Math.round(value)))
     }
 
     function applyConfigPosition() {
@@ -70,13 +96,69 @@ Item {
         root.canvas.setCenterActive(nearX, nearY)
     }
 
+    function quantizeScale(raw, freeStep) {
+        var clamped = Math.max(0.50, Math.min(2.00, raw))
+        if (freeStep)
+            return Math.round(clamped * 100) / 100
+        if (Math.abs(clamped - 1.0) <= 0.03)
+            return 1.0
+        return Math.max(0.50, Math.min(2.00, Math.round(clamped / 0.05) * 0.05))
+    }
+
+    function beginResize(mouse) {
+        var center = root.mapToItem(null, root.width / 2, root.height / 2)
+        var cursor = (mouse.scenePosition !== undefined) ? mouse.scenePosition : (mouse.globalPosition !== undefined ? mouse.globalPosition : resizeHandle.mapToItem(null, mouse.x, mouse.y))
+        root.resizeCenter = Qt.point(center.x, center.y)
+        root.resizeStartDist = Math.max(1, Math.hypot(cursor.x - center.x, cursor.y - center.y))
+        root.resizeStartScale = root.widgetScale
+        root.isResizing = true
+        root.livePreviewScale = root.resizeStartScale
+    }
+
+    function updateResize(mouse) {
+        if (!root.isResizing)
+            return
+        var cursor = (mouse.scenePosition !== undefined) ? mouse.scenePosition : (mouse.globalPosition !== undefined ? mouse.globalPosition : resizeHandle.mapToItem(null, mouse.x, mouse.y))
+        var dist = Math.max(1, Math.hypot(cursor.x - root.resizeCenter.x, cursor.y - root.resizeCenter.y))
+        var rawScale = root.resizeStartScale * (dist / root.resizeStartDist)
+        var freeStep = Boolean(mouse.modifiers & Qt.ShiftModifier)
+        root.livePreviewScale = root.quantizeScale(rawScale, freeStep)
+    }
+
+    function finishResize() {
+        if (!root.isResizing)
+            return
+        root.isResizing = false
+        root.widgetScale = root.livePreviewScale
+        root.scaleCommitted(root.livePreviewScale)
+        root.applyConfigPosition()
+        root.positionCommitted(root.x, root.y)
+    }
+
+    function resetScale() {
+        root.isResizing = false
+        root.livePreviewScale = 1.0
+        root.widgetScale = 1.0
+        root.scaleCommitted(1.0)
+        root.applyConfigPosition()
+        root.positionCommitted(root.x, root.y)
+    }
+
+    function cycleMode() {
+        if (root.availableModes.length <= 1)
+            return
+        var idx = root.availableModes.indexOf(root.currentMode)
+        var nextIdx = (idx + 1) % root.availableModes.length
+        var nextMode = root.availableModes[nextIdx]
+        root.modeChanged(nextMode)
+        root.modeCycleRequested()
+    }
+
     implicitWidth: contentSlot.children.length > 0 ? contentSlot.children[0].implicitWidth : 0
     implicitHeight: contentSlot.children.length > 0 ? contentSlot.children[0].implicitHeight : 0
     width: implicitWidth
     height: implicitHeight
-
-    // No lift scale while dragging
-    scale: root.pulsing ? 1.04 : 1.0
+    scale: root.pulsing ? root.effectiveScale * 1.04 : root.effectiveScale
 
     Component.onCompleted: {
         root.canvas = root.findCanvas(root)
@@ -89,13 +171,10 @@ Item {
     onYChanged: if (root.dragging)
         root.updateCenterHighlight()
 
-    // Re-clamp when the hosted content's size changes (clock style swap, live
-    // font sliders) — same imperative-position problem as the canvas resize
-    // handler below: nothing else pulls an overhanging widget back on-surface.
-    onImplicitWidthChanged: if (root.canvas && !root.dragging)
+    onImplicitWidthChanged: if (root.canvas && !root.dragging && !root.isResizing)
         root.applyConfigPosition()
 
-    onImplicitHeightChanged: if (root.canvas && !root.dragging)
+    onImplicitHeightChanged: if (root.canvas && !root.dragging && !root.isResizing)
         root.applyConfigPosition()
 
     onLockedChanged: {
@@ -112,7 +191,6 @@ Item {
             root.updateCenterHighlight()
             return
         }
-        // Commit free-form position on release: clamp to bounds without grid snap, clear guides, then persist.
         root.x = root.clampX(root.x)
         root.y = root.clampY(root.y)
         if (root.canvas)
@@ -120,18 +198,15 @@ Item {
         root.positionCommitted(root.x, root.y)
     }
 
-    // Re-apply the config position when the canvas resizes (resolution or scaling
-    // changes) — x/y are imperative, so nothing else clamps them back on-screen and
-    // the widget would otherwise sit off-surface, ungrabbable, with a persisted
-    // out-of-bounds position.
+    // Re-apply the config position when the canvas resizes
     Connections {
         function onWidthChanged() {
-            if (!root.dragging)
+            if (!root.dragging && !root.isResizing)
                 root.applyConfigPosition()
         }
 
         function onHeightChanged() {
-            if (!root.dragging)
+            if (!root.dragging && !root.isResizing)
                 root.applyConfigPosition()
         }
 
@@ -144,11 +219,11 @@ Item {
 
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        drag.target: root.locked ? undefined : root
-        drag.minimumX: 0
-        drag.minimumY: 0
-        drag.maximumX: root.canvas ? Math.max(0, root.canvas.width - root.width) : 0
-        drag.maximumY: root.canvas ? Math.max(0, root.canvas.height - root.height) : 0
+        drag.target: root.locked || root.isResizing ? undefined : root
+        drag.minimumX: root.canvas ? root.visualMarginX : 0
+        drag.minimumY: root.canvas ? root.visualMarginY : 0
+        drag.maximumX: root.canvas ? Math.max(root.visualMarginX, root.canvas.width - root.width - root.visualMarginX) : 0
+        drag.maximumY: root.canvas ? Math.max(root.visualMarginY, root.canvas.height - root.height - root.visualMarginY) : 0
         cursorShape: root.locked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
 
         onClicked: mouse => {
@@ -166,9 +241,7 @@ Item {
         }
     }
 
-    // Footprint outline while arranging — drawn inside the bounds (nebula
-    // WidgetHost) so it never shifts placement, and over the content so the
-    // true footprint stays visible on transparent widgets
+    // Footprint outline while arranging
     Rectangle {
         anchors.fill: parent
         visible: root.dragging
@@ -187,28 +260,61 @@ Item {
         }
     }
 
+    // Floating percentage readout badge, counter-scaled so it stays 1:1 pixel sharp
+    Rectangle {
+        id: resizeReadout
+
+        visible: root.isResizing
+        opacity: root.isResizing ? 1.0 : 0.0
+        z: 100
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.top
+        anchors.bottomMargin: 10 / Math.max(0.001, root.scale)
+        scale: 1.0 / Math.max(0.001, root.scale)
+        transformOrigin: Item.Bottom
+
+        implicitWidth: readoutText.implicitWidth + 20
+        implicitHeight: readoutText.implicitHeight + 8
+        radius: Theming.radiusFull
+        color: Theming.primary
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: MatusMotion.durationShort2
+                easing.bezierCurve: MatusMotion.curveDefaultEffects
+            }
+        }
+
+        MatusText {
+            id: readoutText
+
+            anchors.centerIn: parent
+            text: Math.round(root.livePreviewScale * 100) + "%"
+            font.pixelSize: Theming.fontSizeSm
+            font.weight: Font.Medium
+            color: Theming.primaryOn
+        }
+    }
+
     HoverHandler {
         id: wrapperHover
     }
 
-    // Bottom-right handle cluster: width resize (when the host enables it) at
-    // the corner, settings gear beside it. Opacity-only reveal, `visible`
-    // never flips (gotchas §14); hidden while locked or dragging, and cursors stay
-    // conditional since Qt keeps advertising a disabled area's hover cursor.
-    Rectangle {
-        id: resizeHandle
+    // Bottom-right handle cluster: corner resize grip, mode cycle, settings gear
+    Item {
+        id: handleCluster
 
-        readonly property bool revealed: wrapperHover.hovered || resizeArea.containsMouse
-
-        visible: root.resizable
-        opacity: root.locked || root.dragging || !resizeHandle.revealed ? 0.0 : 1.0
-        width: Math.round(24 * Theming.paddingMultiplier)
-        height: Math.round(24 * Theming.paddingMultiplier)
+        z: 99
+        visible: !root.locked && !root.dragging
+        opacity: wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing ? 1.0 : 0.0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: -Math.round(8 * Theming.paddingMultiplier)
-        radius: Math.round(8 * Theming.radiusMultiplier)
-        color: Theming.primaryContainer
+        anchors.rightMargin: -8 / Math.max(0.001, root.scale)
+        anchors.bottomMargin: -8 / Math.max(0.001, root.scale)
+        scale: 1.0 / Math.max(0.001, root.scale)
+        transformOrigin: Item.BottomRight
+        width: handleRow.implicitWidth
+        height: handleRow.implicitHeight
 
         Behavior on opacity {
             NumberAnimation {
@@ -217,91 +323,105 @@ Item {
             }
         }
 
-        MouseArea {
-            id: resizeArea
+        Row {
+            id: handleRow
 
-            // --- Local State ---
-            property real startGlobalX: 0
-            property real startGlobalY: 0
-            property real startWidth: 0
+            spacing: 6
+            layoutDirection: Qt.RightToLeft
 
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: !root.locked && !root.dragging
-            preventStealing: true
-            cursorShape: root.locked ? Qt.ArrowCursor : (root.resizeMode === "diagonal" ? Qt.SizeFDiagCursor : Qt.SizeHorCursor)
-            onPressed: mouse => {
-                const global = mapToItem(null, mouse.x, mouse.y)
-                startGlobalX = global.x
-                startGlobalY = global.y
-                startWidth = root.width
-            }
-            onPositionChanged: mouse => {
-                if (!pressed)
-                    return
-                const global = mapToItem(null, mouse.x, mouse.y)
-                const dx = global.x - startGlobalX
-                const dy = global.y - startGlobalY
-                const delta = root.resizeMode === "diagonal" ? (Math.abs(dx) > Math.abs(dy) ? dx : dy) : dx
-                const maxW = root.canvas ? (root.canvas.width - root.x) : 9999
-                root.widthResized(Math.min(maxW, Math.max(60, startWidth + delta)))
-            }
-            onReleased: {
-                root.resizeFinished(root.width)
-            }
+            // Corner resize grip
+            Rectangle {
+                id: resizeHandle
 
-            MatusIcon {
-                anchors.centerIn: parent
-                text: root.resizeMode === "diagonal" ? "open_in_full" : "swap_horiz"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: Theming.primaryContainerOn
-            }
-        }
-    }
+                visible: root.resizable
+                width: 24
+                height: 24
+                radius: 8
+                color: resizeArea.pressed || resizeArea.containsMouse ? Theming.primary : Theming.primaryContainer
 
-    // Settings handle — deep links to the Background Widgets settings page
-    // (Hub). Sits next to the resize handle when one exists, hugging the
-    // corner alone otherwise.
-    Rectangle {
-        id: settingsHandle
+                MouseArea {
+                    id: resizeArea
 
-        readonly property bool revealed: wrapperHover.hovered || settingsArea.containsMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: !root.locked && !root.dragging
+                    preventStealing: true
+                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.SizeFDiagCursor
 
-        visible: true
-        opacity: root.locked || root.dragging || !settingsHandle.revealed ? 0.0 : 1.0
-        width: Math.round(24 * Theming.paddingMultiplier)
-        height: Math.round(24 * Theming.paddingMultiplier)
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: -Math.round(8 * Theming.paddingMultiplier)
-        anchors.right: root.resizable ? resizeHandle.left : parent.right
-        anchors.rightMargin: root.resizable ? Math.round(8 * Theming.spacingMultiplier) : -Math.round(8 * Theming.paddingMultiplier)
-        radius: Math.round(8 * Theming.radiusMultiplier)
-        color: Theming.primaryContainer
+                    onPressed: mouse => root.beginResize(mouse)
+                    onPositionChanged: mouse => root.updateResize(mouse)
+                    onReleased: root.finishResize()
+                    onCanceled: root.finishResize()
+                    onDoubleClicked: root.resetScale()
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationShort4
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
-            }
-        }
-
-        MouseArea {
-            id: settingsArea
-
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: !root.locked && !root.dragging
-            cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
-            onClicked: {
-                MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
-                MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage)
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "open_in_full"
+                        font.pixelSize: 15
+                        color: resizeArea.pressed || resizeArea.containsMouse ? Theming.primaryOn : Theming.primaryContainerOn
+                    }
+                }
             }
 
-            MatusIcon {
-                anchors.centerIn: parent
-                text: "settings"
-                font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                color: Theming.primaryContainerOn
+            // Layout mode cycle button
+            Rectangle {
+                id: modeHandle
+
+                visible: root.availableModes.length > 1
+                width: 24
+                height: 24
+                radius: 8
+                color: modeArea.pressed || modeArea.containsMouse ? Theming.primary : Theming.primaryContainer
+
+                MouseArea {
+                    id: modeArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: !root.locked && !root.dragging
+                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+
+                    onClicked: root.cycleMode()
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "dashboard_customize"
+                        font.pixelSize: 15
+                        color: modeArea.pressed || modeArea.containsMouse ? Theming.primaryOn : Theming.primaryContainerOn
+                    }
+                }
+            }
+
+            // Settings gear button
+            Rectangle {
+                id: settingsHandle
+
+                visible: root.settingsSubPage >= 0
+                width: 24
+                height: 24
+                radius: 8
+                color: settingsArea.pressed || settingsArea.containsMouse ? Theming.primary : Theming.primaryContainer
+
+                MouseArea {
+                    id: settingsArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: !root.locked && !root.dragging
+                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+
+                    onClicked: {
+                        MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
+                        MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage)
+                    }
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: "settings"
+                        font.pixelSize: 15
+                        color: settingsArea.pressed || settingsArea.containsMouse ? Theming.primaryOn : Theming.primaryContainerOn
+                    }
+                }
             }
         }
     }
@@ -315,6 +435,8 @@ Item {
     }
 
     Behavior on scale {
+        enabled: !root.isResizing
+
         MatusAnim {
             type: MatusAnim.FastSpatial
         }
