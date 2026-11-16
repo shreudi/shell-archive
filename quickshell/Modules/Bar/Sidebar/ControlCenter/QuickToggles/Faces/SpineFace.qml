@@ -25,7 +25,8 @@ Item {
     readonly property color colOnAccentContainer: isInput ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
 
     readonly property real pad: root.scaled(10)
-    readonly property real run: root.height - badge.y - badge.height - pad * 2
+    readonly property real bottomPad: root.scaled(root.lines > 1 ? 24 : 14)
+    readonly property real run: root.height - badge.y - badge.height - pad - bottomPad
     readonly property var words: (tileState.name || "").split(/\s+/).filter(word => word.length > 0)
     readonly property int split: Math.ceil(words.length / 2)
     readonly property string lineA: words.length > 1 ? words.slice(0, split).join(" ") : (tileState.name || "")
