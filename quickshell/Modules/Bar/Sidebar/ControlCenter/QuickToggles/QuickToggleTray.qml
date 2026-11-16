@@ -214,23 +214,20 @@ Item {
                 radius: Theming.radiusLg
                 color: Theming.primaryContainer
 
-                RowLayout {
-                    anchors.fill: parent
-                    // Clear of the corner's curve, matching section headers.
-                    anchors.leftMargin: 18
-                    anchors.rightMargin: 16
+                Row {
+                    anchors.centerIn: parent
                     spacing: Theming.spacing
 
                     MatusIcon {
+                        anchors.verticalCenter: parent.verticalCenter
                         text: "touch_app"
                         color: Theming.primaryContainerOn
                         font.pixelSize: Theming.iconSize
                     }
 
                     MatusText {
-                        Layout.fillWidth: true
-                        text: "Drag to reorder • Pull corner to resize • Tap to remove"
-                        elide: Text.ElideRight
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Drag to reorder and resize • Tap to remove"
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
                         color: Theming.primaryContainerOn

@@ -7,7 +7,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Single-panel quick toggle grid: 4-column bin-packed tile grid with
+// Single-panel quick toggle grid: 5-column bin-packed tile grid with
 // live drag-to-reorder, corner-arc resize, and categorized unused-toggle tray.
 Item {
     id: root
@@ -15,7 +15,7 @@ Item {
     // --- Public API ---
     property bool editMode: false
     property bool isOpen: false
-    property int columns: (MatusConfig.sidebar && MatusConfig.sidebar.quickToggles) ? MatusConfig.sidebar.quickToggles.columns || 4 : 4
+    property int columns: (MatusConfig.sidebar && MatusConfig.sidebar.quickToggles) ? MatusConfig.sidebar.quickToggles.columns || 5 : 5
     property real spacing: Math.round(6 * Theming.spacingMultiplier)
     property real surfacePad: Math.round(12 * Theming.paddingMultiplier)
     readonly property int currentPage: 0
@@ -24,9 +24,9 @@ Item {
 
     // --- Layout & Cell Metrics ---
     readonly property real baseCellWidth: {
-        const panelWidth = root.width > 0 ? root.width : (root.parent ? root.parent.width : 420)
+        const panelWidth = root.width > 0 ? root.width : (root.parent ? root.parent.width : 450)
         const available = panelWidth - (root.surfacePad * 2) - (root.spacing * Math.max(0, root.columns - 1))
-        return Math.max(1, available / Math.max(1, root.columns))
+        return Math.floor(Math.max(1, available / Math.max(1, root.columns)))
     }
 
     readonly property real gridWidth: Math.max(0, (root.columns * root.baseCellWidth) + (Math.max(0, root.columns - 1) * root.spacing))

@@ -46,6 +46,8 @@ T.Slider {
     property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
     readonly property real _trackHeight: {
+        if (root.isVertical)
+            return Math.max(Math.round(44 * Theming.paddingMultiplier), Math.round(root.availableHeight - 16 * Theming.paddingMultiplier))
         switch (variant) {
         case MatusSlider.Variant.XXS:
             return Math.round(10 * Theming.paddingMultiplier)
@@ -61,6 +63,8 @@ T.Slider {
     }
 
     readonly property real _shape: {
+        if (root.isVertical)
+            return root._trackHeight / 2
         switch (variant) {
         case MatusSlider.Variant.XXS:
         case MatusSlider.Variant.XS:
@@ -74,6 +78,8 @@ T.Slider {
     }
 
     readonly property real _handleSize: {
+        if (root.isVertical)
+            return Math.min(root.availableHeight, Math.round(root._trackHeight + 8 * Theming.paddingMultiplier))
         switch (variant) {
         case MatusSlider.Variant.XXS:
             return Math.round(18 * Theming.paddingMultiplier)
@@ -112,9 +118,15 @@ T.Slider {
 
     readonly property real _remainingOpacity: Math.min(_emptyLength, 12) / 12
 
-    readonly property real _thickness: pressed ? 2 : Math.max(Theming.radiusTrack, 3)
+    readonly property real _thickness: {
+        if (root.isVertical)
+            return pressed ? Math.round(3 * Theming.paddingMultiplier) : Math.round(5 * Theming.paddingMultiplier)
+        return pressed ? 2 : Math.max(Theming.radiusTrack, 3)
+    }
 
     readonly property real _handleGap: {
+        if (root.isVertical)
+            return pressed ? Math.round(8 * Theming.paddingMultiplier) : Math.round(7 * Theming.paddingMultiplier)
         if (variant === MatusSlider.Variant.XXS)
             return pressed ? Math.round(4 * Theming.paddingMultiplier) : Math.round(3 * Theming.paddingMultiplier)
         return pressed ? Math.round(7 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier)
@@ -225,7 +237,7 @@ T.Slider {
             id: endDot
 
             visible: root.enabled && root.active
-            width: Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity)
+            width: Math.round((root.isVertical ? 6 : 4) * Theming.paddingMultiplier * root._remainingOpacity)
             height: width
             radius: width / 2
             color: root._activeColor
@@ -233,7 +245,7 @@ T.Slider {
 
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(4 * Theming.paddingMultiplier * root._remainingOpacity)
+            anchors.rightMargin: Math.round((root.isVertical ? 10 : 4) * Theming.paddingMultiplier * root._remainingOpacity)
         }
     }
 

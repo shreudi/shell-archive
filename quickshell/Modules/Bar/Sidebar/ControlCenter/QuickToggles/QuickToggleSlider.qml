@@ -103,7 +103,7 @@ Item {
     // Edit mode border outline
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Math.min(width, height) / 2
         color: "transparent"
         border.width: 1
         border.color: Theming.withAlpha(Theming.surfaceVariantOn, root.editMode ? 0.35 : 0.0)

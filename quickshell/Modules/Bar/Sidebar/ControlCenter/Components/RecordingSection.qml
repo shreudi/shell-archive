@@ -21,7 +21,7 @@ Rectangle {
     readonly property color recordWhite: "#ffffff"
     readonly property color recordDotOverlay: Theming.withAlpha(recordWhite, 0.2)
 
-    width: parent ? parent.width : 420
+    width: parent ? parent.width : 450
     height: Math.round(52 * Theming.paddingMultiplier)
     implicitHeight: height
     radius: height / 2
