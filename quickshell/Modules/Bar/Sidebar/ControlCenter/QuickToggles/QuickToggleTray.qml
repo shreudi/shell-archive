@@ -229,7 +229,7 @@ Item {
 
                     MatusText {
                         Layout.fillWidth: true
-                        text: "Drag to reorder • Pull corner to resize • Tap to remove"
+                        text: "Drag to reorder and resize •  Tap to remove"
                         elide: Text.ElideRight
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
