@@ -30,6 +30,7 @@ Item {
     property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     property real canvasX: 0
     property real canvasY: 0
+    property real visualScale: 1.0
 
     // Wallpaper texture (full screen texture for real-time UV coordinate mapping)
     Image {
@@ -56,7 +57,7 @@ Item {
         property real itemHeight: root.height
         property real cornerRadius: root.cornerRadius
         property vector2d uvOffset: Qt.vector2d(root.screenWidth > 0 ? root.canvasX / root.screenWidth : 0, root.screenHeight > 0 ? root.canvasY / root.screenHeight : 0)
-        property vector2d uvScale: Qt.vector2d(root.screenWidth > 0 ? root.width / root.screenWidth : 1, root.screenHeight > 0 ? root.height / root.screenHeight : 1)
+        property vector2d uvScale: Qt.vector2d(root.screenWidth > 0 ? (root.width * root.visualScale) / root.screenWidth : 1, root.screenHeight > 0 ? (root.height * root.visualScale) / root.screenHeight : 1)
         property real blurRadius: root.blurRadius
         property real ditherStrength: root.ditherStrength
         property real frostOpacity: root.frostOpacity

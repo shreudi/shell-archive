@@ -46,13 +46,13 @@ Item {
     RowLayout {
         id: contentLayout
 
-        spacing: Math.round(18 * Theming.spacingMultiplier)
+        spacing: 18
 
         // Large digital time digits
         MatusText {
             text: root.timeString
             color: Theming.surfaceOn
-            size: Math.round(96 * Theming.fontMultiplier)
+            size: 96
             axes: ({
                     "wght": 700,
                     "wdth": 100,
@@ -66,13 +66,13 @@ Item {
         ColumnLayout {
             visible: root.showDateAndWeather
             Layout.alignment: Qt.AlignVCenter
-            spacing: Math.round(4 * Theming.spacingMultiplier)
+            spacing: 4
 
             // Date (e.g. "Fri, Jun 6")
             MatusText {
                 text: root.dateString
                 color: Theming.surfaceOn
-                size: Math.round(22 * Theming.fontMultiplier)
+                size: 22
                 axes: ({
                         "wght": 600,
                         "wdth": 100,
@@ -92,14 +92,14 @@ Item {
                     text: MatusWeatherService.iconName !== "" ? MatusWeatherService.iconName : "wb_sunny"
                     fill: 1
                     color: Theming.surfaceOn
-                    font.pixelSize: Math.round(22 * Theming.fontMultiplier)
+                    font.pixelSize: 22
                     Layout.alignment: Qt.AlignVCenter
                 }
 
                 MatusText {
                     text: MatusWeatherService.temperature
                     color: Theming.surfaceOn
-                    size: Math.round(22 * Theming.fontMultiplier)
+                    size: 22
                     axes: ({
                             "wght": 600,
                             "wdth": 100,
@@ -121,7 +121,7 @@ Item {
                     visible: MatusWeatherService.description !== ""
                     text: MatusWeatherService.description
                     color: Theming.surfaceOn
-                    size: Math.round(22 * Theming.fontMultiplier)
+                    size: 22
                     axes: ({
                             "wght": 600,
                             "wdth": 100,

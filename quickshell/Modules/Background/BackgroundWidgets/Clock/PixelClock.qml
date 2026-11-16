@@ -23,6 +23,9 @@ Item {
     // --- Screen & Canvas Coordinate Tracking ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0
+    readonly property real visualMarginX: baseWidth * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginY: baseHeight * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -37,6 +40,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout State ---
@@ -45,9 +50,9 @@ Item {
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
     // --- Padding & Card Dimensions ---
-    readonly property real padH: Math.round(24 * Theming.paddingMultiplier)
-    readonly property real padV: Math.round(18 * Theming.paddingMultiplier)
-    readonly property real cornerRadius: Math.round(24 * Theming.radiusMultiplier)
+    readonly property real padH: 24
+    readonly property real padV: 18
+    readonly property real cornerRadius: 24
     readonly property real baseWidth: root.isVertical ? 276 : 420
     readonly property real baseHeight: root.isVertical ? 252 : 150
 
@@ -266,10 +271,11 @@ Item {
                 MatusDitherBlur {
                     anchors.fill: parent
                     cornerRadius: 0
-                    canvasX: root.canvasX
-                    canvasY: root.canvasY
+                    canvasX: root.visualCanvasX
+                    canvasY: root.visualCanvasY
                     screenWidth: root.screenWidth
                     screenHeight: root.screenHeight
+                    visualScale: root.widgetScale
                 }
             }
         }

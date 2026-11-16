@@ -28,6 +28,9 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
+    readonly property real visualMarginX: implicitSize * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginY: implicitSize * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -42,6 +45,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Colors & Styling ---
@@ -447,10 +452,11 @@ Item {
                         height: Math.ceil(parent.height * 1.5)
                         rotation: -cookieContainer.ambientRotation
                         cornerRadius: 0
-                        canvasX: root.canvasX - (width - parent.width) / 2
-                        canvasY: root.canvasY - (height - parent.height) / 2
+                        canvasX: root.visualCanvasX - (width - parent.width) / 2 * root.widgetScale
+                        canvasY: root.visualCanvasY - (height - parent.height) / 2 * root.widgetScale
                         screenWidth: root.screenWidth
                         screenHeight: root.screenHeight
+                        visualScale: root.widgetScale
                     }
                 }
             }
@@ -527,7 +533,7 @@ Item {
                             text: String((numRotator.index + 1) * 3)
                             color: Theming.withAlpha(marksRoot.color, 0.22)
                             font.family: Theming.fontFamilyDisplay
-                            font.pixelSize: Math.round(52 * Theming.fontMultiplier)
+                            font.pixelSize: 52
                             font.bold: true
                         }
                     }
@@ -627,7 +633,7 @@ Item {
             text: ("0" + (colRoot.hour === 0 ? 12 : colRoot.hour)).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: Math.round(70 * Theming.fontMultiplier)
+            font.pixelSize: 70
             font.weight: Font.Medium
             font.letterSpacing: 4
         }
@@ -637,7 +643,7 @@ Item {
             text: ("0" + colRoot.minute).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: Math.round(70 * Theming.fontMultiplier)
+            font.pixelSize: 70
             font.weight: Font.Medium
             font.letterSpacing: 4
         }
@@ -819,7 +825,7 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: root.isMaterial ? Theming.tertiaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.primaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: Math.round(22 * Theming.fontMultiplier)
+                    font.pixelSize: 22
                     font.bold: true
                 }
             }
@@ -846,7 +852,7 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "MM")
                     color: root.isMaterial ? Theming.secondaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.secondaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: Math.round(20 * Theming.fontMultiplier)
+                    font.pixelSize: 20
                     font.bold: true
                 }
             }
@@ -874,7 +880,7 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: dateRoot.onColor
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                    font.pixelSize: 14
                     font.bold: true
                 }
             }
