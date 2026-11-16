@@ -108,11 +108,11 @@ Item {
     readonly property color colBackgroundActive: Theming.mix(Theming.surfaceOn, root.colBackground, Theming.opacityPress)
 
     readonly property color colBackgroundToggled: {
-        if (root.presentationVariant === "banner")
-            return Theming.primaryContainer
+        if (root.presentationVariant === "banner" || root.presentationVariant === "spine")
+            return (root.effectiveTileState.endpointType === "mic") ? Theming.tertiaryContainer : Theming.primaryContainer
         if (root.presentationVariant === "poster")
             return Theming.primary
-        if (root.presentationVariant === "chip" || root.presentationVariant === "spine")
+        if (root.presentationVariant === "chip")
             return Theming.surfaceContainer
         if (root.presentationVariant === "metric")
             return root.isTallNarrow ? ((root.effectiveTileState.endpointType === "mic") ? Theming.tertiary : Theming.primary) : Theming.surfaceContainer

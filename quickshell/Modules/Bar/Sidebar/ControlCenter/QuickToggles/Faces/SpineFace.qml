@@ -18,6 +18,12 @@ Item {
     property bool editMode: false
 
     readonly property bool isOn: Boolean(tileState.toggled)
+    readonly property bool isInput: Boolean(tileState && (tileState.endpointType === "mic" || tileState.id === "mic"))
+    readonly property color colAccent: isInput ? Theming.tertiary : ((tileState && tileState.accentColor) ? tileState.accentColor : Theming.primary)
+    readonly property color colAccentOn: isInput ? Theming.tertiaryOn : Theming.primaryOn
+    readonly property color colAccentContainer: isInput ? Theming.tertiaryContainer : Theming.primaryContainer
+    readonly property color colOnAccentContainer: isInput ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
+
     readonly property real pad: root.scaled(10)
     readonly property real run: root.height - badge.y - badge.height - pad * 2
     readonly property var words: (tileState.name || "").split(/\s+/).filter(word => word.length > 0)
@@ -52,7 +58,7 @@ Item {
         x: root.pad
         y: root.pad
         radius: width / 2
-        color: root.isOn ? Theming.tertiary : Theming.surfaceContainerHigh
+        color: root.isOn ? root.colAccent : Theming.surfaceContainerHigh
 
         Behavior on color {
             MatusColorAnim {
@@ -63,7 +69,7 @@ Item {
         PowerSpot {
             anchors.fill: parent
             size: parent.width
-            ink: root.isOn ? Theming.tertiaryOn : Theming.surfaceVariantOn
+            ink: root.isOn ? root.colAccentOn : Theming.surfaceVariantOn
             editMode: root.editMode
             available: root.tileState.available !== false
             onClicked: root.mainToggled()
@@ -74,7 +80,7 @@ Item {
             text: root.tileState.icon
             font.pixelSize: Math.round(root.scaled(26) * Theming.fontMultiplier)
             fill: root.isOn ? 1 : 0
-            color: root.isOn ? Theming.tertiaryOn : Theming.surfaceVariantOn
+            color: root.isOn ? root.colAccentOn : Theming.surfaceVariantOn
 
             Behavior on fill {
                 NumberAnimation {
@@ -118,7 +124,7 @@ Item {
         verticalAlignment: Text.AlignVCenter
         size: longest > 0 ? Math.max(10, Math.floor(Math.min(root.run / longest, root.across * 0.8 / (root.lines * 0.86)))) : 10
         axes: root.axesSpine
-        color: root.isOn ? Theming.tertiaryContainerOn : Theming.transparentize(Theming.surfaceOn, 0.35)
+        color: root.isOn ? root.colOnAccentContainer : Theming.transparentize(Theming.surfaceOn, 0.35)
 
         Behavior on color {
             MatusColorAnim {
