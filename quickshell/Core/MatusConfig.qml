@@ -33,21 +33,27 @@ Item {
                 "sizeH": 2
             },
             {
+                "id": "screenSnip",
+                "type": "screenSnip",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
                 "id": "volumeSlider",
                 "type": "volumeSlider",
-                "sizeW": 4,
+                "sizeW": 5,
                 "sizeH": 1
             },
             {
                 "id": "micSlider",
                 "type": "micSlider",
-                "sizeW": 4,
+                "sizeW": 5,
                 "sizeH": 1
             },
             {
                 "id": "brightnessSlider",
                 "type": "brightnessSlider",
-                "sizeW": 4,
+                "sizeW": 5,
                 "sizeH": 1
             },
             {
@@ -63,55 +69,48 @@ Item {
                 "sizeH": 1
             },
             {
+                "id": "mic",
+                "type": "mic",
+                "sizeW": 1,
+                "sizeH": 6
+            },
+            {
                 "id": "dnd",
                 "type": "dnd",
                 "sizeW": 2,
                 "sizeH": 1
             },
             {
+                "id": "screenRecord",
+                "type": "screenRecord",
+                "sizeW": 1,
+                "sizeH": 1
+            },
+            {
                 "id": "gameMode",
                 "type": "gameMode",
-                "sizeW": 2,
+                "sizeW": 1,
                 "sizeH": 1
             },
             {
                 "id": "audio",
                 "type": "audio",
-                "sizeW": 4,
-                "sizeH": 1
-            },
-            {
-                "id": "mic",
-                "type": "mic",
-                "sizeW": 4,
-                "sizeH": 1
-            },
-            {
-                "id": "screenSnip",
-                "type": "screenSnip",
                 "sizeW": 1,
-                "sizeH": 1
+                "sizeH": 6
+            },
+            {
+                "id": "powerProfile",
+                "type": "powerProfile",
+                "sizeW": 3,
+                "sizeH": 5
             },
             {
                 "id": "colorPicker",
                 "type": "colorPicker",
                 "sizeW": 1,
                 "sizeH": 1
-            },
-            {
-                "id": "screenRecord",
-                "type": "screenRecord",
-                "sizeW": 2,
-                "sizeH": 1
-            },
-            {
-                "id": "powerProfile",
-                "type": "powerProfile",
-                "sizeW": 4,
-                "sizeH": 2
             }
         ]]
-
     // --- Public API: Domain Objects ---
 
     property JsonObject bar: adapter.bar
