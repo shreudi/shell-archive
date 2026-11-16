@@ -17,6 +17,7 @@ Item {
     // --- Public API ---
     property var bar: null
     property string effectiveMode: "float"
+    property bool isLeft: false
     property var hubToggleFn: null
     property bool settingsOpen: false
     property bool isOpen: false
@@ -146,9 +147,9 @@ Item {
 
                 target: viewsFlickable
                 property: "contentX"
-                duration: MatusMotion.durationMedium1
+                duration: MatusMotion.durationNormal
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveEmphasizedDecel
+                easing.bezierCurve: MatusMotion.curveEmphasized
                 onFinished: viewsFlickable.releaseHandled = false
             }
 
@@ -250,6 +251,7 @@ Item {
         anchors.fill: parent
         activeDialog: root.activeDialog
         effectiveMode: root.effectiveMode
+        isLeft: root.isLeft
         bar: root.bar
         onCloseRequested: root.closeDialog()
     }

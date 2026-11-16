@@ -7,8 +7,9 @@ import qs.Core
 import qs.Services
 import qs.Modules.Bar
 
-// Right-edge Sidebar host: renders the Control Center as an edge-docked
-// panel supporting float, waterdrop, and hugging/connected modes.
+// Edge-docked Sidebar host: renders the Control Center as a panel docked to the
+// right screen edge by default (or left edge when status bar is on the right),
+// supporting float, waterdrop, and hugging/connected modes.
 Item {
     id: root
 
@@ -49,17 +50,20 @@ Item {
     readonly property bool isHugging: effectiveMode === "hugging"
     readonly property bool isConnected: !isFloat
 
-    readonly property real cornerRadiusTL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
-    readonly property real cornerRadiusBL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
-    readonly property real cornerRadiusTR: isFloat ? Theming.radiusLg : 0
-    readonly property real cornerRadiusBR: isFloat ? Theming.radiusLg : 0
-
     // Clearances derived from status bar
     readonly property int frameInset: bar && bar.geometry ? bar.geometry.frameInset : 0
     readonly property int barThickness: bar && bar.geometry ? bar.geometry.thickness : 0
-    readonly property bool isBarTop: bar && bar.geometry ? (bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.Start) : true
-    readonly property bool isBarBottom: bar && bar.geometry ? (bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) : false
-    readonly property bool isBarRight: bar && bar.geometry ? (bar.geometry.orientation === BarGeometry.Orientation.Vertical && bar.geometry.edge === BarGeometry.Edge.End) : false
+    readonly property bool isBarTop: bar && bar.geometry ? bar.geometry.isTop : (MatusConfig.bar.position === "top")
+    readonly property bool isBarBottom: bar && bar.geometry ? bar.geometry.isBottom : (MatusConfig.bar.position === "bottom")
+    readonly property bool isBarRight: bar && bar.geometry ? bar.geometry.isRight : (MatusConfig.bar.position === "right")
+    readonly property bool isLeft: isBarRight
+
+    readonly property real leftCornerRadius: (isFloat || (isWaterdrop && !isLeft)) ? Theming.radiusLg : 0
+    readonly property real rightCornerRadius: (isFloat || (isWaterdrop && isLeft)) ? Theming.radiusLg : 0
+    readonly property real cornerRadiusTL: leftCornerRadius
+    readonly property real cornerRadiusBL: leftCornerRadius
+    readonly property real cornerRadiusTR: rightCornerRadius
+    readonly property real cornerRadiusBR: rightCornerRadius
 
     readonly property real topClearance: {
         if (isFloat)
@@ -78,11 +82,9 @@ Item {
         return topClearance
     }
 
-    readonly property real rightMargin: {
-        if (isFloat)
-            return isBarRight ? (barThickness + Theming.barPadding) : (frameInset + Theming.barPadding)
-        return 0
-    }
+    readonly property real edgeMargin: isFloat ? (frameInset + Theming.barPadding) : 0
+    readonly property real leftMargin: isLeft ? edgeMargin : 0
+    readonly property real rightMargin: !isLeft ? edgeMargin : 0
 
     readonly property real panelHeight: {
         if (isWaterdrop)
@@ -109,14 +111,19 @@ Item {
     readonly property real bgHeight: isWaterdrop ? (panelHeight + 2 * filletSize) : panelHeight
     readonly property real bgY: isWaterdrop ? (panelY - filletSize) : panelY
     readonly property real bgX: {
+        if (isLeft) {
+            if (isFloat)
+                return -sidebarWidth + (sidebarWidth + leftMargin) * revealProgress
+            return 0
+        }
         if (isFloat)
             return screenWidth - (sidebarWidth + rightMargin) * revealProgress
         return screenWidth - bgWidth
     }
 
-    // Parallax pan contract (right-edge docked panel)
+    // Parallax pan contract (right-edge docked panel, or left-edge docked when isLeft)
     readonly property bool fixedMiddlePan: false
-    readonly property real parallaxPanX: screenWidth - (sidebarWidth + rightMargin) / 2
+    readonly property real parallaxPanX: isLeft ? ((sidebarWidth + leftMargin) / 2) : (screenWidth - (sidebarWidth + rightMargin) / 2)
 
     // --- Signals ---
     signal closeRequested
@@ -227,9 +234,9 @@ Item {
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
+            duration: !root.isOpen ? MatusMotion.durationNormal : MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            easing.bezierCurve: !root.isOpen ? MatusMotion.curveStandardDecel : MatusMotion.curveDefaultSpatial
             onRunningChanged: {
                 if (!running && !root.isOpen)
                     root.finishClose()
@@ -257,7 +264,7 @@ Item {
         id: contentHost
 
         visible: false
-        x: root.isFloat ? (root.screenWidth - (root.sidebarWidth + root.rightMargin) * root.revealProgress) : (root.screenWidth - root.sidebarWidth * root.revealProgress)
+        x: root.isLeft ? (-root.sidebarWidth + (root.sidebarWidth + root.leftMargin) * root.revealProgress) : (root.screenWidth - (root.sidebarWidth + root.rightMargin) * root.revealProgress)
         y: root.panelY
         width: root.sidebarWidth
         height: root.panelHeight
@@ -290,6 +297,7 @@ Item {
                 anchors.fill: parent
                 bar: root.bar
                 effectiveMode: root.effectiveMode
+                isLeft: root.isLeft
                 hubToggleFn: root.hubToggleFn
                 settingsOpen: root.settingsOpen
                 isOpen: root.isOpen

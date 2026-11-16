@@ -300,7 +300,7 @@ Item {
         BarSidebar.SidebarBackground {
             bar: root.bar
             targetScreen: root.targetScreen
-            frameThickness: root.rightThickness
+            frameThickness: (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End) ? root.leftThickness : root.rightThickness
         }
 
         // === 5. Dock Preview Background ===
