@@ -408,6 +408,15 @@ func TestWalldWantedByConfigMissingFile(t *testing.T) {
 	}
 }
 
+func TestWalldWantedNilSafety(t *testing.T) {
+	if walldWanted(nil, nil) {
+		t.Error("walldWanted(nil, nil) must return false")
+	}
+	if isGamemodeWallpaperDisabled(nil, nil) {
+		t.Error("isGamemodeWallpaperDisabled(nil, nil) must return false")
+	}
+}
+
 func TestReconcileIgnoresUnreadableConfig(t *testing.T) {
 	recorded, svc := newReconcileHarness(t, "not-json")
 

@@ -5,6 +5,7 @@ import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.Core
 import qs.Services
 
@@ -143,11 +144,14 @@ Item {
     }
 
     function restoreHyprlandOverrides(): void {
+        // matus-keep: Hyprland configuration reload is a top-level IPC socket command
+        // rather than a window/layout keybind dispatcher, so Quickshell.Hyprland.dispatch
+        // cannot invoke it. execDetached runs asynchronously off-thread to avoid UI stalls.
         Quickshell.execDetached(["hyprctl", "reload"])
     }
 
     function restoreFromState(): void {
-        if (!MatusState.stateLoaded)
+        if (!MatusState.stateLoaded || !MatusConfig.configLoaded)
             return
         if (MatusState.gamemodeActive && !root.active) {
             root.prevDnd = MatusState.gamemodePrevDnd
@@ -162,14 +166,14 @@ Item {
     }
 
     Component.onCompleted: {
-        if (MatusState.stateLoaded)
-            restoreFromState()
+        if (MatusState.stateLoaded && MatusConfig.configLoaded)
+            root.restoreFromState()
     }
 
     onActiveChanged: {
         if (root.active) {
             if (!root.restoring) {
-                root.prevDnd = MatusConfig.appearance.dndEnabled
+                root.prevDnd = MatusNotificationService.dndEnabled
                 root.prevKeepAwake = MatusState.idleInhibited
                 root.prevCava = MatusCavaService.enabled
                 root.prevWallpaper = MatusWallpaperService.enabled
@@ -221,10 +225,61 @@ Item {
 
     Connections {
         function onStateLoadedChanged() {
-            if (MatusState.stateLoaded)
+            if (!MatusState.stateLoaded)
+                return
+            if (root.active)
+                root.persistState()
+            else if (MatusConfig.configLoaded)
                 root.restoreFromState()
         }
 
         target: MatusState
+    }
+
+    Connections {
+        function onConfigLoadedChanged() {
+            if (MatusConfig.configLoaded) {
+                if (!root.active) {
+                    if (MatusState.stateLoaded)
+                        root.restoreFromState()
+                } else {
+                    root.applyHyprlandOverrides()
+                }
+            }
+        }
+
+        target: MatusConfig
+    }
+
+    // One-time migration for legacy pre-PR sidecar (~/.config/matushell/gamemode-state.json).
+    // Safely migrates stashed active state to MatusState and removes the obsolete file.
+    FileView {
+        id: legacyStateFile
+
+        path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/matushell/gamemode-state.json"
+        blockLoading: true
+        watchChanges: false
+        onLoaded: {
+            if (legacyAdapter.active && !MatusState.gamemodeActive) {
+                MatusState.gamemodeActive = true
+                MatusState.gamemodePrevDnd = legacyAdapter.prevDnd
+                MatusState.gamemodePrevKeepAwake = legacyAdapter.prevKeepAwake
+                MatusState.gamemodePrevCava = legacyAdapter.prevCava
+                MatusState.gamemodePrevWallpaper = legacyAdapter.prevWallpaper
+                if (MatusState.stateLoaded && MatusConfig.configLoaded)
+                    root.restoreFromState()
+            }
+            Quickshell.execDetached(["rm", "-f", legacyStateFile.path])
+        }
+
+        JsonAdapter {
+            id: legacyAdapter
+
+            property bool active: false
+            property bool prevDnd: false
+            property bool prevKeepAwake: false
+            property bool prevCava: true
+            property bool prevWallpaper: true
+        }
     }
 }

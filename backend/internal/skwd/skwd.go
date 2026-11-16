@@ -118,7 +118,7 @@ func walldWantedByConfig() bool {
 	if err != nil {
 		return false
 	}
-	return walldWanted(cfg)
+	return walldWanted(cfg, nil)
 }
 
 func (s *Service) handleWalldEvent(ev Event) {
