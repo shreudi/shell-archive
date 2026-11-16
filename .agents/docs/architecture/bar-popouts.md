@@ -12,7 +12,7 @@ Agent Navigation Card:
 
 ## 1. Overview & Two-Part Render Contract
 
-The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Notifications Panel, Power Profile, System Monitor, System Tray, Active Window).
+The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Power Profile, System Monitor, System Tray, Active Window). The notification panel is not a popout — it renders as the sidebar's second view (see §6.4).
 
 **Vertical bars.** Popouts slide out sideways from the left/right edge: the unified `targetAcross()` pins the across axis to the bar edge (`BarGeometry` `startPos`/`endPos`) and `targetAlong()` anchors along the bar via `BarGeometry.anchorFor()`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
 
@@ -88,7 +88,7 @@ Popout placement is calculated dynamically in the unified `computeTargetX()`/`co
 ### 3.1 Popout Size & Anchoring Modes (`BarPopout.SizeMode`)
 Popouts declare their sizing and placement strategy via `sizeMode: BarPopout.SizeMode.*`:
 - **`SizeMode.Small` (Widget Anchored):** Used by compact popouts (`ActiveWindow`, `SystemTrayPopup`, `PowerProfile`). Centers directly beneath the triggering widget item (`anchorWidget` or resolved via `bar.getWidgetItem(toggleWidgetId)`). Renders double concave flare fillets (`doubleRoundedCorners = true`).
-- **`SizeMode.Normal` (Section Anchored):** Default mode used by standard-sized popouts (`ControlCenter`, `NotificationPanel`, `MediaPlayer`, `SystemMonitor`). Aligns horizontally with the widget's bar section (`left`, `middle`, `right`).
+- **`SizeMode.Normal` (Section Anchored):** Default mode used by standard-sized popouts (`ControlCenter`, `MediaPlayer`, `SystemMonitor`). Aligns horizontally with the widget's bar section (`left`, `middle`, `right`).
 - **`SizeMode.Big` (Middle Anchored):** Used by wide multi-view popouts (`Dashboard`). Always centers in the middle section of the bar regardless of triggering widget location, maintaining clean geometry and symmetric fillets during width morphs.
 
 ### 3.2 Popout Position Modes (`BarPopout.PositionMode`)
@@ -157,8 +157,10 @@ Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in C
 ### 6.3 Media Player (`quickshell/Modules/Bar/Popout/MediaPlayer/`)
 - **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard Music tab card (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService`, whose clock runs globally once lyrics exist).
 
-### 6.4 Notification Panel (`quickshell/Modules/Bar/Popout/Notifications/`)
+### 6.4 Notification Panel (`quickshell/Modules/Bar/Sidebar/Notifications/`)
+- **Not a popout anymore:** the notification panel renders as the sidebar's second view (`SidebarNotification` wrapping the shared `NotificationView`, page index 1 in `SidebarContent`, with `SidebarPlaceholder` remaining page 2). `MatusOverlays.toggleNotifPanel` routes to `requestOverlay("controlCenter", "toggleToPage", [1])` — `Sidebar.toggleToPage()` opens the sidebar on that page, or closes it when it is already showing.
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.
+- **Shared domain:** the toast popup window `Notifications.qml` with its `NotificationPopupCard`, center view `NotificationView.qml`, `NotificationGroupedCard`, and `Components/` live in the root module `quickshell/Modules/Notifications/` — the toast surface is a standalone `matushell:notifpopup` PanelWindow, not a popout.
 
 ### 6.5 Power Profile (`quickshell/Modules/Bar/Popout/PowerProfile/`)
 - **Features:** D-Bus Power Profiles switcher (`performance`, `balanced`, `power-saver`) and battery wave gauge shader (`wavegauge.frag`).

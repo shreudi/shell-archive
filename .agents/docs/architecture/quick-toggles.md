@@ -1,9 +1,9 @@
 <!--
 Agent Navigation Card:
 - Domain: Control Center Quick Toggles Architecture & Presentation Deepening
-- Primary Code Locations: quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/
+- Primary Code Locations: quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/
 - Key Symbols: QuickToggleButton, QuickTogglePresentation, QuickToggleStateAdapter, AdaptiveFace, MetricFace, BannerFace, ChipFace, SpineFace, PosterFace
-- Related Docs: .agents/docs/architecture/bar-popouts.md, .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/Faces/README.md
+- Related Docs: .agents/docs/architecture/bar-popouts.md, .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/Faces/README.md
 -->
 
 # Quick Toggles Architecture & Deep Module Taxonomy
@@ -98,22 +98,22 @@ The read-only data structure passed through the presentation hierarchy:
 
 Every face maintains **100% visual and interactive parity** with the Material 3 Expressive design tokens:
 
-1. **`AdaptiveFace`** (`quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/Faces/AdaptiveFace.qml`):
+1. **`AdaptiveFace`** (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/Faces/AdaptiveFace.qml`):
    - Standard reflow layout for general footprints ($1\times 1$, $1\times 2$, $2\times 1$, $2\times 2$).
    - Uses `MorphLayer` directional dissolve to smoothly crossfade between square icon centering and wide two-column label reflow during live grid resizing gestures.
-2. **`MetricFace`** (`quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/Faces/MetricFace.qml`):
+2. **`MetricFace`** (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/Faces/MetricFace.qml`):
    - Tall hardware telemetry layout ($H > 1$).
    - Features interactive `MaterialShape` power spots with shape-morph settle animations, calibrated large digits (`Theming.fontSizes.displayMedium`), unit descriptors, and bottom connection badges.
-3. **`BannerFace`** (`quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/Faces/BannerFace.qml`):
+3. **`BannerFace`** (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/Faces/BannerFace.qml`):
    - Typographic $2\times 1$ card.
    - Features animated variable-font weight transitions (`wght 400` $\to$ `wght 700`) and a scalloped level fill bar for quantitative hero levels.
-4. **`ChipFace`** (`quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/Faces/ChipFace.qml`):
+4. **`ChipFace`** (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/Faces/ChipFace.qml`):
    - Wide $3+\times 1$ horizontal card.
    - Displays an icon spot, headline text column, and an encapsulated right-aligned status chip with a checkmark badge.
-5. **`SpineFace`** (`quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/Faces/SpineFace.qml`):
+5. **`SpineFace`** (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/Faces/SpineFace.qml`):
    - Vertical column layout ($1\times 3+$).
    - Features a top icon circle, rotated vertical title running along the card spine in condensed typography, and a bottom circular trigger spot.
-6. **`PosterFace`** (`quickshell/Modules/Bar/Sidebar/Views/ControlCenter/QuickToggles/Faces/PosterFace.qml`):
+6. **`PosterFace`** (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/Faces/PosterFace.qml`):
    - Large card layout ($2\times 3+$).
    - Staggers headline typography across three cascading lines with animated opacity and translate reveal triggers on state toggles.
 

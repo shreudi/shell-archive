@@ -2,12 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Modules.Bar.Popout.Notifications
+import qs.Modules.Notifications
 
 // Dashboard notifications view: full-card notification center using
-// StackView transitions between Active Notifications and History, controlled
-// by a unified bottom bar (clear current tab, live counters, and history toggle)
-// matching the exact structure and behavior of NotificationPanel.
+// StackView transitions between Active Notifications and History, with a
+// header clear action and tab cycle, hosting the shared NotificationView.
 Rectangle {
     id: root
 
@@ -26,7 +25,7 @@ Rectangle {
     implicitWidth: Math.round(500 * Theming.paddingMultiplier)
     implicitHeight: Math.round(440 * Theming.paddingMultiplier)
     radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
     NotificationView {
         id: notifView

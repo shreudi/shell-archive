@@ -176,6 +176,22 @@ Item {
         isOpen ? close() : open()
     }
 
+    function openToPage(index) {
+        if (MatusPolkitService.isActive)
+            return
+        if (!isOpen)
+            open()
+        mainContent.goToPage(index)
+    }
+
+    // Toggle semantics targeted at one view: close when that view is already showing
+    function toggleToPage(index) {
+        if (isOpen && mainContent.currentPage === index)
+            close()
+        else
+            openToPage(index)
+    }
+
     function finishClose() {
         if (isOpen)
             return

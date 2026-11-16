@@ -8,7 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Bar.Popout.Notifications.Components as NotifComponents
+import qs.Modules.Notifications.Components as NotifComponents
 
 // Translucent frosted glass notification deck for the lockscreen: displays 3 cards
 // in a stacked deck with peeking cards and MultiEffect depth blur, smoothly fanning out

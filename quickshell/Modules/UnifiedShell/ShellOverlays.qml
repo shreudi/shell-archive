@@ -6,12 +6,12 @@ import qs.Core
 import qs.Services
 import qs.Modules.Bar
 import qs.Modules.Hub
+import qs.Modules.Notifications
 import qs.Modules.Bar.Modal
 import qs.Modules.Bar.Sidebar as BarSidebar
 import qs.Modules.Bar.Popout.ActiveWindow
 import qs.Modules.Bar.Popout.Dashboard
 import qs.Modules.Bar.Popout.MediaPlayer
-import qs.Modules.Bar.Popout.Notifications
 import qs.Modules.Bar.Popout.PowerProfile
 import qs.Modules.Bar.Popout.SystemMonitor
 import qs.Modules.Bar.Popout.SystemTray as SystemTray
@@ -32,7 +32,6 @@ Item {
         MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false)
         MatusOverlays.registerOverlay("dashboard", dashboardLoader, false)
         MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false)
-        MatusOverlays.registerOverlay("notificationPanel", notificationPanelLoader, false)
         MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false)
         MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false)
         MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false)
@@ -122,20 +121,6 @@ Item {
     }
 
     Loader {
-        id: notificationPanelLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("notificationPanel")
-
-        sourceComponent: NotificationPanel {
-            bar: root.bar
-            onCloseFinished: notificationPanelLoader.active = false
-        }
-    }
-
-    Loader {
         id: systemMonitorLoader
 
         active: false
@@ -201,7 +186,8 @@ Item {
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
-            MatusOverlays.requestOverlay("controlCenter")
+            // Control Center lives as the sidebar's first view (page 0)
+            MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [0])
         }
 
         function onTogglePowerMenu() {
@@ -212,7 +198,8 @@ Item {
         }
 
         function onToggleNotifPanel() {
-            MatusOverlays.requestOverlay("notificationPanel")
+            // The notification panel lives as the sidebar's second view
+            MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [1])
         }
 
         function onToggleMediaPlayer(anchorWidget) {

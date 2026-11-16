@@ -177,6 +177,7 @@ Matushell/
 │   │   │   ├── Hitboxes/             # Bar hover zones + section/island input hitboxes
 │   │   │   ├── Components/         # Bar widget shells (MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
 │   │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
+│   │   │   ├── Sidebar/            # Edge-docked sidebar host: multi-view pages (ControlCenter/, Notifications/, placeholder)
 │   │   │   ├── Popout/             # Bar popout system
 │   │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
 │   │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
@@ -184,7 +185,7 @@ Matushell/
 │   │   │   │   ├── ControlCenter/  # Control center (ControlRow/SliderRow rows, detail rows + detail panels)
 │   │   │   │   ├── Dashboard/      # Dashboard popout (home, clock/timer, music, notes, weather views)
 │   │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
-│   │   │   │   ├── Notifications/  # Notification toasts (own popup window) + notification panel
+│   │   │   │   ├── Notifications/  # Dashboard notifications view
 │   │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
 │   │   │   │   ├── SystemMonitor/  # Resource monitor popout (liquid + ring metric cards)
 │   │   │   │   └── SystemTray/     # System tray popup
@@ -197,6 +198,7 @@ Matushell/
 │   │   │       ├── Components/      # Launcher sub-components (LauncherList)
 │   │   │       └── Views/           # Dedicated view modes (App, Calculator, Clipboard, Emojis)
 │   │   ├── Hub/              # Settings hub (regular xdg toplevel window; Pages/<Page>/{Home + Subpages/} + Components/)
+│   │   ├── Notifications/    # Notification domain root module: toast popup window (matushell:notifpopup) + shared cards/view/components
 │   │   ├── Lockscreen/       # Lock screen (WlSessionLock + PAM authentication)
 │   │   ├── Osd/              # On-screen display (volume, brightness)
 │   │   │   └── Components/         # OSD content cards (OsdProgress, OsdText)

@@ -4,9 +4,9 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
+import qs.Modules.Bar.Sidebar.ControlCenter as ControlCenterModule
 import qs.Modules.Bar.Sidebar.Dialogs as Dialogs
-import qs.Modules.Bar.Sidebar.Views as Views
-import qs.Modules.Bar.Sidebar.Views.ControlCenter as ControlCenterModule
+import qs.Modules.Bar.Sidebar.Notifications
 
 // Main content container for the right-edge Sidebar.
 // Hosts a horizontal multi-view Flickable (Control Center + Placeholder views)
@@ -171,25 +171,25 @@ Item {
                     onCloseRequested: root.closeRequested()
                 }
 
-                // Page 1: Placeholder 1 View
-                Views.SidebarPlaceholder {
-                    id: placeholder1View
+                // Page 1: Notifications View
+                SidebarNotification {
+                    id: notificationsView
 
                     width: viewsFlickable.width
                     height: viewsFlickable.height
-                    icon: "widgets"
-                    title: "Placeholder 1"
-                    subtitle: "Work in progress"
+                    isOpen: root.isOpen
+
+                    onCloseRequested: root.closeRequested()
                 }
 
                 // Page 2: Placeholder 2 View
-                Views.SidebarPlaceholder {
+                SidebarPlaceholder {
                     id: placeholder2View
 
                     width: viewsFlickable.width
                     height: viewsFlickable.height
                     icon: "dashboard_customize"
-                    title: "Placeholder 2"
+                    title: "Placeholder"
                     subtitle: "Work in progress"
                 }
             }

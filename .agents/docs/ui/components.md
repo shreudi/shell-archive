@@ -275,7 +275,7 @@ Value stepper input control: `[−] value [+]` pill.
 
 ### 4.6 `MatusConnectedRect` (`quickshell/Components/Rows/`)
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
-*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives connectedness from `first || last`, so middle rows stay standalone plain cards. The notification stacks (`NotificationPopupCard` toast deck, `NotificationPanelCard` inner cards + footer segment) use `NotificationConnectedCard` (`quickshell/Modules/Bar/Popout/Notifications/Components/NotificationConnectedCard.qml`) with continuous swipe-tracked corner interpolation (`topFree`/`bottomFree` per edge) so shared edges morph dynamically while cards slide or fan.
+*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives connectedness from `first || last`, so middle rows stay standalone plain cards. The notification stacks (`NotificationPopupCard` toast deck, `NotificationGroupedCard` inner cards + footer segment) use `NotificationConnectedCard` (`quickshell/Modules/Notifications/Components/NotificationConnectedCard.qml`) with continuous swipe-tracked corner interpolation (`topFree`/`bottomFree` per edge) so shared edges morph dynamically while cards slide or fan.
 *   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
 *   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
 
@@ -306,7 +306,7 @@ Expandable connected card row integrating `MatusConnectedRect` with an embedded 
 ## 5. Overlays (`quickshell/Components/Overlays/`)
 
 ### 5.1 `BarPopout` (`quickshell/Modules/Bar/Popout/`)
-Bar popout host that centralizes anchor-widget/section-aware positioning, overshoot buffers, and the connected-mode sliding-curtain animation. Renders as a plain `Item` inside the unified shell surface (z3) — no `PanelWindow` of its own. Its connected-mode background (`BarPopoutBackground`, same directory) is rendered inside `ShellBackgrounds` at z1 (two-part render contract — see [unified-shell.md §4](../architecture/unified-shell.md)). Used by Control Center, NotificationPanel, MediaPlayer, PowerProfile, SystemMonitor, SystemTrayPopup, and the multi-view Dashboard.
+Bar popout host that centralizes anchor-widget/section-aware positioning, overshoot buffers, and the connected-mode sliding-curtain animation. Renders as a plain `Item` inside the unified shell surface (z3) — no `PanelWindow` of its own. Its connected-mode background (`BarPopoutBackground`, same directory) is rendered inside `ShellBackgrounds` at z1 (two-part render contract — see [unified-shell.md §4](../architecture/unified-shell.md)). Used by Control Center, MediaPlayer, PowerProfile, SystemMonitor, SystemTrayPopup, and the multi-view Dashboard.
 *   **Properties:**
     *   `bar` (`var`, Default: `MatusOverlays.barContent`): Reference to the bar content (provides `screen`, `getSectionForWidget()`, `getWidgetItem()`, and `BarGeometry` anchoring via `bar.geometry.anchorFor()`, `bar.geometry.startPos`/`endPos`).
     *   `sizeMode` (enum `SizeMode`, Default: `Normal`): Placement strategy — `Small` (widget-anchored), `Normal` (section-anchored), `Big` (middle-anchored). See [bar-popouts.md §3.1](../architecture/bar-popouts.md).
@@ -581,13 +581,13 @@ The M3 "nothing" empty-state watermark — a static cluster of three `MaterialSh
     ```
 
 ### 7.3 `MaterialStateCookie`
-Big state-morphing cookie shape with centered icon/text content — the empty/disabled-state visual for Control Center details (Network, Bluetooth) and the notification panel. Root type is `MaterialShape`; the `ShapePreset` enum maps to shape values internally. **No `Matus` prefix** — part of the `MaterialShape` family.
+Big state-morphing cookie shape with centered icon/text content — the empty/disabled-state visual for Control Center details (Network, Bluetooth) and the notification panel. Root type is `MaterialShape`; inherits the `MaterialShape.Shape` enum directly. **No `Matus` prefix** — part of the `MaterialShape` family.
 *   **Properties:**
     *   `iconName` (`string`, Default: `""`), `labelText` (`string`, Default: `""`): Centered content; visibility gated by `contentMode`.
-    *   `shapePreset` (`ShapePreset` enum, Default: `Cookie9Sided`): `Cookie4Sided`, `Cookie6Sided`, `Cookie7Sided`, `Cookie9Sided`, `Cookie12Sided`, `Sunny`.
+    *   `shape` (`MaterialShape.Shape` enum, Default: `MaterialShape.Shape.Cookie9Sided`): Inherited from `MaterialShape`. Set to any `MaterialShape.Shape` (e.g. `Cookie7Sided`, `Cookie6Sided`, `SoftBurst`).
     *   `contentMode` (`ContentMode` enum, Default: `IconAndText`): `IconOnly`, `TextOnly`, `IconAndText`.
     *   `containerColor` / `iconColor` / `textColor` (`color`): Defaults follow `Theming.primaryContainer`(+On).
-    *   `size` (`real`, Default: `150 * Theming.paddingMultiplier`): Sets `implicitSize`.
+    *   `size` (`real`, Default: `112 * Theming.paddingMultiplier`): Sets `implicitSize`.
     *   `verticalCenterOffset` (`real`), `spacing` (`real`).
 *   **Leap animation:** `triggerLeap()` rotates the shape from −35° back to 0 via an underdamped spring (stiffness=180, ζ=0.99); the inner content counter-rotates to stay upright.
 
