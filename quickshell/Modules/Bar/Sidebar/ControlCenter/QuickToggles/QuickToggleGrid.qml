@@ -24,7 +24,7 @@ Item {
 
     // --- Layout & Cell Metrics ---
     readonly property real baseCellWidth: {
-        const panelWidth = root.width > 0 ? root.width : (root.parent ? root.parent.width : 420)
+        const panelWidth = root.width > 0 ? root.width : (root.parent ? root.parent.width : 450)
         const available = panelWidth - (root.surfacePad * 2) - (root.spacing * Math.max(0, root.columns - 1))
         return Math.max(1, available / Math.max(1, root.columns))
     }

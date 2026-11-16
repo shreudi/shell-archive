@@ -197,17 +197,25 @@ function normalizeSize(type, width, height, columns) {
     var minW = metadata && metadata.minWidth !== undefined ? metadata.minWidth : ((metadata && metadata.kind === "widget") ? 1 : 0);
     var minH = metadata && metadata.minHeight !== undefined ? metadata.minHeight : 1;
     var rawW = finiteInteger(width, fallback[0]);
-    var normalizedWidth = Math.max(minW, rawW);
     var normalizedHeight = Math.max(minH, finiteInteger(height, fallback[1]));
 
-    if (!metadata)
-        return [Math.min(normalizedWidth, cols), normalizedHeight];
-
-    if (metadata.fixedHeight !== undefined)
+    if (metadata && metadata.fixedHeight !== undefined)
         normalizedHeight = metadata.fixedHeight;
 
     if (metadata.maxHeight !== undefined)
         normalizedHeight = Math.min(normalizedHeight, metadata.maxHeight);
+
+    // Height > 1 vertical tiles must be at least 1 column wide to maintain grid alignment.
+    // Width 0 (square cell width = cellHeight) is only allowed for single-row (height === 1) compact toggles.
+    // Sliders must also be at least 1 column wide.
+    if (normalizedHeight > 1 || (metadata && metadata.kind === "slider")) {
+        minW = Math.max(1, minW);
+    }
+
+    var normalizedWidth = Math.max(minW, rawW);
+
+    if (!metadata)
+        return [Math.min(normalizedWidth, cols), normalizedHeight];
 
     if (metadata.allowedSizes) {
         var fittingSizes = [];
@@ -248,6 +256,9 @@ function isSizeAllowed(type, width, height, columns) {
     var metadata = TOGGLE_TYPES[resolvedType];
     var minW = metadata && metadata.minWidth !== undefined ? Math.min(metadata.minWidth, positiveColumns(columns)) : ((metadata && metadata.kind === "widget") ? 1 : 0);
     var minH = metadata && metadata.minHeight !== undefined ? metadata.minHeight : 1;
+    if (requestedHeight > 1 || (metadata && metadata.kind === "slider")) {
+        minW = Math.max(1, minW);
+    }
     if (!metadata)
         return requestedWidth >= 1 && requestedWidth <= positiveColumns(columns) && requestedHeight >= 1;
     if (metadata.allowedSizes) {

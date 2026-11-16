@@ -6,8 +6,9 @@ function sizes(type, columns) {
     var key = type + ":" + columns;
     if (sizeCache[key]) return sizeCache[key];
     var result = [];
-    var minW = Catalog.kind(type) === "widget" ? 1 : 0;
+    var isWidgetOrSlider = Catalog.kind(type) === "widget" || Catalog.kind(type) === "slider";
     for (var h = 1; h <= 8; h++) {
+        var minW = (h > 1 || isWidgetOrSlider) ? 1 : 0;
         for (var w = minW; w <= columns; w++) {
             if (Catalog.isSizeAllowed(type, w, h, columns))
                 result.push([w, h]);
