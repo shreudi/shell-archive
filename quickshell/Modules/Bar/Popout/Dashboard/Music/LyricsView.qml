@@ -384,6 +384,7 @@ Item {
                 return line.index < root.centreItem ? Infinity : -1
             }
             promoted: root.synced && index === root.centreItem
+            centreItem: root.centreItem
             synced: root.synced
             following: root.following
             playing: MatusLyricsService.playing
