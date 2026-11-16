@@ -362,7 +362,7 @@ quickshell/
 | **Waterdrop Bar** | `waterdrop` | Sidebar renders with concave fillets at the top-right and bottom-right edges, fusing into the right bezel. |
 | **Hugging / Connected Bar** | `connected` | Sidebar renders flush against the right edge with concave flare fillets on top-left and bottom-left. |
 | **Vertical Bar (Left)** | Any | Sidebar opens from the right edge with full height without colliding with the left status bar. |
-| **Vertical Bar (Right)** | Any | Sidebar opens from the right edge, taking clearance from the right vertical bar thickness. |
+| **Vertical Bar (Right)** | Any | Sidebar opens mirrored from the left edge (mirrored background, slide animation, and corner radii), avoiding collision with the right vertical bar. |
 | **Edit Mode Reorder** | Any | Dragging a tile over another swaps slots with reflow animation; dragging to edge scrolls pages. |
 | **Tile Resize** | Any | Dragging the corner handle resizes from 1x1 to 2x1 or 2x2 with clean candidate snapping. |
 | **Persistence Test** | Any | Changes made in edit mode survive restarting the shell (`killall qs && make run`). |

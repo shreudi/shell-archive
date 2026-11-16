@@ -16,14 +16,15 @@ Item {
     property string activeDialog: ""
     property var bar: null
     property string effectiveMode: "float"
+    property bool isLeft: false
 
     readonly property bool isFloat: effectiveMode === "float"
     readonly property bool isWaterdrop: effectiveMode === "waterdrop"
 
-    readonly property real cornerRadiusTL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
-    readonly property real cornerRadiusBL: (isFloat || isWaterdrop) ? Theming.radiusLg : 0
-    readonly property real cornerRadiusTR: isFloat ? Theming.radiusLg : 0
-    readonly property real cornerRadiusBR: isFloat ? Theming.radiusLg : 0
+    readonly property real cornerRadiusTL: isLeft ? (isFloat ? Theming.radiusLg : 0) : ((isFloat || isWaterdrop) ? Theming.radiusLg : 0)
+    readonly property real cornerRadiusBL: isLeft ? (isFloat ? Theming.radiusLg : 0) : ((isFloat || isWaterdrop) ? Theming.radiusLg : 0)
+    readonly property real cornerRadiusTR: isLeft ? ((isFloat || isWaterdrop) ? Theming.radiusLg : 0) : (isFloat ? Theming.radiusLg : 0)
+    readonly property real cornerRadiusBR: isLeft ? ((isFloat || isWaterdrop) ? Theming.radiusLg : 0) : (isFloat ? Theming.radiusLg : 0)
 
     // Holds the active dialog type during exit animation so content stays rendered
     property string displayedDialog: ""

@@ -28,9 +28,9 @@ Item {
     readonly property real nudgeX: {
         if (!panelOverlay || panelIsMiddle)
             return 0
-        // Edge-docked sidebar always opens on the right edge.
+        // Edge-docked sidebar: opens on right edge by default, or left when bar is on right.
         if (panelOverlay.isSidebar === true)
-            return openNudge
+            return (panelOverlay.isLeft === true) ? -openNudge : openNudge
         // Vertical bar: side panels always open towards the bar, fixed nudge.
         if (MatusOverlays.barContent?.geometry?.orientation === BarGeometry.Orientation.Vertical)
             return MatusOverlays.barContent?.geometry?.edge === BarGeometry.Edge.Start ? -openNudge : openNudge

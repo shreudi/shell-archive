@@ -17,6 +17,7 @@ Item {
     // --- Public API ---
     property var bar: null
     property string effectiveMode: "float"
+    property bool isLeft: false
     property var hubToggleFn: null
     property bool settingsOpen: false
     property bool isOpen: false
@@ -250,6 +251,7 @@ Item {
         anchors.fill: parent
         activeDialog: root.activeDialog
         effectiveMode: root.effectiveMode
+        isLeft: root.isLeft
         bar: root.bar
         onCloseRequested: root.closeDialog()
     }
