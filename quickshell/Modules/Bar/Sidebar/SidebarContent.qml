@@ -146,9 +146,9 @@ Item {
 
                 target: viewsFlickable
                 property: "contentX"
-                duration: MatusMotion.durationMedium1
+                duration: MatusMotion.durationNormal
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveEmphasizedDecel
+                easing.bezierCurve: MatusMotion.curveEmphasized
                 onFinished: viewsFlickable.releaseHandled = false
             }
 
