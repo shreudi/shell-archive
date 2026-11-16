@@ -46,6 +46,7 @@ Item {
     readonly property real trackLen: root.player && root.player.length ? root.player.length : 0
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
+    property real widgetScale: MatusConfig.backgroundWidgets.media.scale ?? 1.0
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
@@ -62,15 +63,19 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualMarginX: (root.width * root.widgetScale - root.width) / 2
+    readonly property real visualMarginY: (root.height * root.widgetScale - root.height) / 2
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real singleWidth: 132
+    readonly property real cardHeight: 128
     readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
-    readonly property real buttonSize: Math.round(34 * Theming.paddingMultiplier)
-    readonly property real buttonIconSize: Math.round(18 * Theming.fontMultiplier)
+    readonly property real cornerRadius: 26
+    readonly property real buttonSize: 34
+    readonly property real buttonIconSize: 18
 
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
@@ -115,7 +120,7 @@ Item {
         case "2x3":
             return root.doubleCardHeight
         case "1x3":
-            return root.cardHeight + (root.showLyrics ? Math.round(140 * Theming.paddingMultiplier) : 0)
+            return root.cardHeight + (root.showLyrics ? 140 : 0)
         default:
             return root.cardHeight
         }
@@ -208,7 +213,7 @@ Item {
             PropertyChanges {
                 target: root
                 widgetWidth: root.snapWidth3
-                widgetHeight: root.cardHeight + (root.showLyrics ? Math.round(140 * Theming.paddingMultiplier) : 0)
+                widgetHeight: root.cardHeight + (root.showLyrics ? 140 : 0)
             }
 
             PropertyChanges {
@@ -352,10 +357,11 @@ Item {
             MatusDitherBlur {
                 anchors.fill: parent
                 cornerRadius: root.cornerRadius
-                canvasX: root.canvasX
-                canvasY: root.canvasY
+                canvasX: root.visualCanvasX
+                canvasY: root.visualCanvasY
                 screenWidth: root.screenWidth
                 screenHeight: root.screenHeight
+                visualScale: root.widgetScale
             }
 
             Rectangle {
@@ -396,7 +402,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: Math.round(54 * Theming.paddingMultiplier)
+                height: 54
                 gradient: Gradient {
                     orientation: Gradient.Vertical
 
@@ -425,14 +431,14 @@ Item {
             RowLayout {
                 anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
-                spacing: Math.round(4 * Theming.spacingMultiplier)
+                anchors.bottomMargin: 8
+                spacing: 4
                 visible: root.hasPlayer
 
                 MediaCircleButton {
                     iconName: "skip_previous"
-                    iconSize: Math.round(15 * Theming.paddingMultiplier)
-                    buttonSize: Math.round(26 * Theming.paddingMultiplier)
+                    iconSize: 15
+                    buttonSize: 26
                     onClicked: {
                         if (root.player)
                             root.player.previous()
@@ -441,8 +447,8 @@ Item {
 
                 PlayPauseMorphButton {
                     isPlaying: root.isPlaying
-                    buttonSize: Math.round(30 * Theming.paddingMultiplier)
-                    iconSize: Math.round(16 * Theming.paddingMultiplier)
+                    buttonSize: 30
+                    iconSize: 16
                     onClicked: {
                         if (root.player)
                             root.player.togglePlaying()
@@ -451,8 +457,8 @@ Item {
 
                 MediaCircleButton {
                     iconName: "skip_next"
-                    iconSize: Math.round(15 * Theming.paddingMultiplier)
-                    buttonSize: Math.round(26 * Theming.paddingMultiplier)
+                    iconSize: 15
+                    buttonSize: 26
                     onClicked: {
                         if (root.player)
                             root.player.next()
@@ -463,13 +469,13 @@ Item {
             // Empty state (no player)
             ColumnLayout {
                 anchors.centerIn: parent
-                spacing: Math.round(4 * Theming.spacingMultiplier)
+                spacing: 4
                 visible: !root.hasPlayer
 
                 MatusIcon {
                     Layout.alignment: Qt.AlignHCenter
                     text: "music_off"
-                    font.pixelSize: Math.round(28 * Theming.fontMultiplier)
+                    font.pixelSize: 28
                     color: Theming.withAlpha(root.onSurface, 0.45)
                 }
 
@@ -489,28 +495,28 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(12 * Theming.spacingMultiplier)
+            anchors.margins: 12
+            spacing: 12
 
             // Album art square
             MatusMaskedImage {
-                Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
+                Layout.preferredWidth: 92
+                Layout.preferredHeight: 92
                 Layout.alignment: Qt.AlignVCenter
-                radius: Math.round(18 * Theming.paddingMultiplier)
+                radius: 18
                 color: Theming.surfaceContainerHigh
                 source: root.artUrl
                 sourceSize: Qt.size(240, 240)
                 fallbackIcon: "music_note"
                 fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
+                fallbackIconSize: 32
             }
 
             // Track details & compact transport column
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: Math.round(2 * Theming.spacingMultiplier)
+                spacing: 2
 
                 MatusText {
                     Layout.fillWidth: true
@@ -546,8 +552,8 @@ Item {
                 // Transport buttons pill
                 Rectangle {
                     Layout.alignment: Qt.AlignRight
-                    implicitWidth: transportPillRow1x2.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                    implicitWidth: transportPillRow1x2.implicitWidth + 12
+                    implicitHeight: 36
                     radius: height / 2
                     color: root.controlPillBg
                     border.width: root.cardBorderWidth
@@ -557,12 +563,12 @@ Item {
                         id: transportPillRow1x2
 
                         anchors.centerIn: parent
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        spacing: 4
 
                         MediaCircleButton {
                             iconName: "skip_previous"
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(15 * Theming.paddingMultiplier)
+                            buttonSize: 28
+                            iconSize: 15
                             onClicked: {
                                 if (root.player)
                                     root.player.previous()
@@ -571,8 +577,8 @@ Item {
 
                         PlayPauseMorphButton {
                             isPlaying: root.isPlaying
-                            buttonSize: Math.round(30 * Theming.paddingMultiplier)
-                            iconSize: Math.round(16 * Theming.paddingMultiplier)
+                            buttonSize: 30
+                            iconSize: 16
                             onClicked: {
                                 if (root.player)
                                     root.player.togglePlaying()
@@ -581,8 +587,8 @@ Item {
 
                         MediaCircleButton {
                             iconName: "skip_next"
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(15 * Theming.paddingMultiplier)
+                            buttonSize: 28
+                            iconSize: 15
                             onClicked: {
                                 if (root.player)
                                     root.player.next()
@@ -600,20 +606,20 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: 12
+            spacing: 8
 
             // Hero album art thumbnail
             MatusMaskedImage {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(96 * Theming.paddingMultiplier)
-                radius: Math.round(16 * Theming.paddingMultiplier)
+                Layout.preferredHeight: 96
+                radius: 16
                 color: Theming.surfaceContainerHigh
                 source: root.artUrl
                 sourceSize: Qt.size(240, 240)
                 fallbackIcon: "music_note"
                 fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                fallbackIconSize: Math.round(40 * Theming.paddingMultiplier)
+                fallbackIconSize: 40
             }
 
             // Track metadata
@@ -677,8 +683,8 @@ Item {
             // Centered control pill
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: heroPillRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-                implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                implicitWidth: heroPillRow.implicitWidth + 14
+                implicitHeight: 36
                 radius: height / 2
                 color: root.controlPillBg
                 border.width: root.cardBorderWidth
@@ -688,12 +694,12 @@ Item {
                     id: heroPillRow
 
                     anchors.centerIn: parent
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
+                    spacing: 6
 
                     MediaCircleButton {
                         iconName: "skip_previous"
-                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        buttonSize: 28
+                        iconSize: 15
                         onClicked: {
                             if (root.player)
                                 root.player.previous()
@@ -702,8 +708,8 @@ Item {
 
                     PlayPauseMorphButton {
                         isPlaying: root.isPlaying
-                        buttonSize: Math.round(30 * Theming.paddingMultiplier)
-                        iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        buttonSize: 30
+                        iconSize: 16
                         onClicked: {
                             if (root.player)
                                 root.player.togglePlaying()
@@ -712,8 +718,8 @@ Item {
 
                     MediaCircleButton {
                         iconName: "skip_next"
-                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        buttonSize: 28
+                        iconSize: 15
                         onClicked: {
                             if (root.player)
                                 root.player.next()
@@ -739,34 +745,34 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-                    spacing: Math.round(12 * Theming.spacingMultiplier)
+                    anchors.margins: 12
+                    spacing: 12
 
                     // Album art square
                     MatusMaskedImage {
-                        Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
-                        Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
+                        Layout.preferredWidth: 92
+                        Layout.preferredHeight: 92
                         Layout.alignment: Qt.AlignVCenter
-                        radius: Math.round(18 * Theming.paddingMultiplier)
+                        radius: 18
                         color: Theming.surfaceContainerHigh
                         source: root.artUrl
                         sourceSize: Qt.size(240, 240)
                         fallbackIcon: "music_note"
                         fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                        fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
+                        fallbackIconSize: 32
                     }
 
                     // Metadata, controls, seek bar & timestamps column
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
+                        spacing: 2
 
                         // Top row: Artist & Title on left, Transport pill on right
                         RowLayout {
                             Layout.fillWidth: true
-                            Layout.topMargin: Math.round(12 * Theming.paddingMultiplier)
-                            spacing: Math.round(8 * Theming.spacingMultiplier)
+                            Layout.topMargin: 12
+                            spacing: 8
 
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -796,8 +802,8 @@ Item {
                             // Transport buttons pill (with lyrics button inside on the left)
                             Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
-                                implicitWidth: transportPillRow1x3.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-                                implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                                implicitWidth: transportPillRow1x3.implicitWidth + 12
+                                implicitHeight: 36
                                 radius: height / 2
                                 color: root.controlPillBg
                                 border.width: root.cardBorderWidth
@@ -807,21 +813,21 @@ Item {
                                     id: transportPillRow1x3
 
                                     anchors.centerIn: parent
-                                    spacing: Math.round(4 * Theming.spacingMultiplier)
+                                    spacing: 4
 
                                     MediaCircleButton {
                                         iconName: "lyrics"
                                         active: root.showLyrics
                                         activeColor: Theming.primary
-                                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                                        buttonSize: 28
+                                        iconSize: 15
                                         onClicked: root.showLyrics = !root.showLyrics
                                     }
 
                                     MediaCircleButton {
                                         iconName: "skip_previous"
-                                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                                        buttonSize: 28
+                                        iconSize: 15
                                         onClicked: {
                                             if (root.player)
                                                 root.player.previous()
@@ -830,8 +836,8 @@ Item {
 
                                     PlayPauseMorphButton {
                                         isPlaying: root.isPlaying
-                                        buttonSize: Math.round(30 * Theming.paddingMultiplier)
-                                        iconSize: Math.round(16 * Theming.paddingMultiplier)
+                                        buttonSize: 30
+                                        iconSize: 16
                                         onClicked: {
                                             if (root.player)
                                                 root.player.togglePlaying()
@@ -840,8 +846,8 @@ Item {
 
                                     MediaCircleButton {
                                         iconName: "skip_next"
-                                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                                        buttonSize: 28
+                                        iconSize: 15
                                         onClicked: {
                                             if (root.player)
                                                 root.player.next()
@@ -889,7 +895,7 @@ Item {
 
             // Divider Line
             Rectangle {
-                width: parent.width - Math.round(24 * Theming.paddingMultiplier)
+                width: parent.width - 24
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: 1
                 color: root.dividerColor
@@ -899,7 +905,7 @@ Item {
             // Expandable Lyrics Drawer
             Item {
                 width: parent.width
-                height: root.showLyrics ? Math.round(138 * Theming.paddingMultiplier) : 0
+                height: root.showLyrics ? 138 : 0
                 clip: true
                 visible: root.showLyrics
 
@@ -913,7 +919,7 @@ Item {
 
                 LyricsView {
                     anchors.fill: parent
-                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                    anchors.margins: 8
                 }
             }
         }
@@ -925,26 +931,26 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: 14
+            spacing: 8
 
             // Top Header
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
-                spacing: Math.round(12 * Theming.spacingMultiplier)
+                Layout.preferredHeight: 52
+                spacing: 12
 
                 // Mini album art
                 MatusMaskedImage {
-                    Layout.preferredWidth: Math.round(48 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
-                    radius: Math.round(12 * Theming.paddingMultiplier)
+                    Layout.preferredWidth: 48
+                    Layout.preferredHeight: 48
+                    radius: 12
                     color: Theming.surfaceContainerHigh
                     source: root.artUrl
                     sourceSize: Qt.size(120, 120)
                     fallbackIcon: "music_note"
                     fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                    fallbackIconSize: Math.round(24 * Theming.paddingMultiplier)
+                    fallbackIconSize: 24
                 }
 
                 // Metadata
@@ -974,8 +980,8 @@ Item {
 
                 // Compact top transport pill
                 Rectangle {
-                    implicitWidth: headerPillRow.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
+                    implicitWidth: headerPillRow.implicitWidth + 12
+                    implicitHeight: 36
                     radius: height / 2
                     color: root.controlPillBg
                     border.width: root.cardBorderWidth
@@ -985,12 +991,12 @@ Item {
                         id: headerPillRow
 
                         anchors.centerIn: parent
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        spacing: 4
 
                         MediaCircleButton {
                             iconName: "skip_previous"
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(16 * Theming.paddingMultiplier)
+                            buttonSize: 28
+                            iconSize: 16
                             onClicked: {
                                 if (root.player)
                                     root.player.previous()
@@ -999,8 +1005,8 @@ Item {
 
                         PlayPauseMorphButton {
                             isPlaying: root.isPlaying
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(15 * Theming.paddingMultiplier)
+                            buttonSize: 28
+                            iconSize: 15
                             onClicked: {
                                 if (root.player)
                                     root.player.togglePlaying()
@@ -1009,8 +1015,8 @@ Item {
 
                         MediaCircleButton {
                             iconName: "skip_next"
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Math.round(16 * Theming.paddingMultiplier)
+                            buttonSize: 28
+                            iconSize: 16
                             onClicked: {
                                 if (root.player)
                                     root.player.next()
@@ -1036,28 +1042,28 @@ Item {
                 // Synced Lyrics View
                 LyricsView {
                     anchors.fill: parent
-                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                    anchors.margins: 8
                     visible: MatusLyricsService.lines && MatusLyricsService.lines.length > 0
                 }
 
                 // Fallback (when no lyrics)
                 RowLayout {
                     anchors.fill: parent
-                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                    spacing: Math.round(16 * Theming.spacingMultiplier)
+                    anchors.margins: 8
+                    spacing: 16
                     visible: !MatusLyricsService.lines || MatusLyricsService.lines.length === 0
 
                     // Ambient Vinyl Art Disc
                     Item {
-                        Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
-                        Layout.preferredHeight: Math.round(140 * Theming.paddingMultiplier)
+                        Layout.preferredWidth: 140
+                        Layout.preferredHeight: 140
                         Layout.alignment: Qt.AlignCenter
 
                         VinylDisc {
                             anchors.centerIn: parent
                             width: parent.width
                             height: parent.height
-                            discSize: Math.round(116 * Theming.paddingMultiplier)
+                            discSize: 116
                             isOpen: root.visible && (!MatusLyricsService.lines || MatusLyricsService.lines.length === 0)
                             player: root.player
                         }
@@ -1068,7 +1074,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         MatusText {
                             Layout.fillWidth: true
@@ -1089,7 +1095,7 @@ Item {
                         }
 
                         Item {
-                            Layout.preferredHeight: Math.round(8 * Theming.paddingMultiplier)
+                            Layout.preferredHeight: 8
                         }
 
                         MediaSeekTrack {
@@ -1136,8 +1142,8 @@ Item {
         property real position: 0
         property real duration: 0
         property bool canSeek: false
-        property real trackHeight: Math.round(4 * Theming.paddingMultiplier)
-        property real hitHeight: Math.round(16 * Theming.paddingMultiplier)
+        property real trackHeight: 4
+        property real hitHeight: 16
         property bool isDragging: false
         property real dragNormalized: 0
 
@@ -1181,7 +1187,7 @@ Item {
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 x: Math.max(0, Math.min(parent.width - width, (parent.width * seekTrack.currentRatio) - (width / 2)))
-                width: seekMouseArea.containsMouse || seekTrack.isDragging ? Math.round(10 * Theming.paddingMultiplier) : 0
+                width: seekMouseArea.containsMouse || seekTrack.isDragging ? 10 : 0
                 height: width
                 radius: width / 2
                 color: Theming.primary
@@ -1242,8 +1248,8 @@ Item {
 
         // --- Public API ---
         property bool isPlaying: false
-        property real buttonSize: Math.round(34 * Theming.paddingMultiplier)
-        property real iconSize: Math.round(18 * Theming.paddingMultiplier)
+        property real buttonSize: 34
+        property real iconSize: 18
         property real rotationAngle: playPauseBtn.isPlaying ? 24 : 0
 
         signal clicked
@@ -1304,8 +1310,8 @@ Item {
 
         // --- Public API ---
         property string iconName: ""
-        property real buttonSize: Math.round(30 * Theming.paddingMultiplier)
-        property real iconSize: Math.round(16 * Theming.paddingMultiplier)
+        property real buttonSize: 30
+        property real iconSize: 16
         property bool active: false
         property color activeColor: Theming.primary
 

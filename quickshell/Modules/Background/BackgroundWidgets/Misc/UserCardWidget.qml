@@ -34,6 +34,7 @@ Item {
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
+    property real widgetScale: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
@@ -50,6 +51,10 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualMarginX: (root.width * root.widgetScale - root.width) / 2
+    readonly property real visualMarginY: (root.height * root.widgetScale - root.height) / 2
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Time of Day & Weather State ---
     readonly property string greetingIcon: {
@@ -116,11 +121,11 @@ Item {
     }
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real singleWidth: 132
+    readonly property real cardHeight: 128
     readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
@@ -372,10 +377,11 @@ Item {
                 anchors.fill: parent
                 cornerRadius: root.cornerRadius
                 rimGlow: 0
-                canvasX: root.canvasX
-                canvasY: root.canvasY
+                canvasX: root.visualCanvasX
+                canvasY: root.visualCanvasY
                 screenWidth: root.screenWidth
                 screenHeight: root.screenHeight
+                visualScale: root.widgetScale
             }
 
             Rectangle {
@@ -426,36 +432,36 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(12 * Theming.spacingMultiplier)
+            anchors.margins: 12
+            spacing: 12
 
             // Avatar Squircle Thumbnail
             MatusMaskedImage {
-                Layout.preferredWidth: Math.round(88 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(88 * Theming.paddingMultiplier)
+                Layout.preferredWidth: 88
+                Layout.preferredHeight: 88
                 Layout.alignment: Qt.AlignVCenter
-                radius: Math.round(18 * Theming.paddingMultiplier)
+                radius: 18
                 color: Theming.surfaceContainerHigh
                 source: root.avatarSource
                 sourceSize: Qt.size(200, 200)
                 fallbackIcon: "person"
                 fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.40)
-                fallbackIconSize: Math.round(34 * Theming.paddingMultiplier)
+                fallbackIconSize: 34
             }
 
             // Greeting & Metadata Column
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: Math.round(2 * Theming.spacingMultiplier)
+                spacing: 2
 
                 // Time of day badge row
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Math.round(4 * Theming.spacingMultiplier)
+                    spacing: 4
 
                     MatusIcon {
-                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                        font.pixelSize: 14
                         text: root.greetingIcon
                         color: Theming.primary
                     }
@@ -495,13 +501,13 @@ Item {
                 // Bottom session shortcuts row
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
+                    spacing: 6
 
                     // Compact uptime chip
                     Rectangle {
-                        Layout.maximumWidth: Math.round(100 * Theming.paddingMultiplier)
-                        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                        implicitWidth: uptimeRow.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                        Layout.maximumWidth: 100
+                        implicitHeight: 28
+                        implicitWidth: uptimeRow.implicitWidth + 10
                         radius: height / 2
                         color: root.chipFill
                         border.width: root.cardBorderWidth
@@ -511,10 +517,10 @@ Item {
                             id: uptimeRow
 
                             anchors.centerIn: parent
-                            spacing: Math.round(4 * Theming.spacingMultiplier)
+                            spacing: 4
 
                             MatusIcon {
-                                font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                                font.pixelSize: 12
                                 text: "schedule"
                                 color: Theming.withAlpha(root.onSurface, 0.70)
                             }
@@ -535,8 +541,8 @@ Item {
                     // Lock button: using the same icon button component as 2x2
                     MatusIconButton {
                         iconName: "lock"
-                        buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                        iconSize: Math.round(14 * Theming.paddingMultiplier)
+                        buttonSize: 28
+                        iconSize: 14
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         bgColor: root.iconBtnBg
@@ -557,18 +563,18 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: 12
+            spacing: 8
 
             // Top Hero Wallpaper Banner (92px) — without redundant top settings button
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(92 * Theming.paddingMultiplier)
+                Layout.preferredHeight: 92
 
                 // Clipped Wallpaper Banner Image
                 ClippingRectangle {
                     anchors.fill: parent
-                    radius: Math.round(16 * Theming.paddingMultiplier)
+                    radius: 16
                     color: Theming.surfaceContainerHigh
 
                     Image {
@@ -586,9 +592,9 @@ Item {
                 MatusMaskedImage {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-                    anchors.bottomMargin: -Math.round(14 * Theming.paddingMultiplier)
-                    width: Math.round(64 * Theming.paddingMultiplier)
+                    anchors.leftMargin: 10
+                    anchors.bottomMargin: -14
+                    width: 64
                     height: width
                     radius: width / 2
                     color: Theming.surfaceContainer
@@ -596,7 +602,7 @@ Item {
                     sourceSize: Qt.size(160, 160)
                     fallbackIcon: "person"
                     fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                    fallbackIconSize: Math.round(28 * Theming.paddingMultiplier)
+                    fallbackIconSize: 28
 
                     Rectangle {
                         anchors.fill: parent
@@ -610,7 +616,7 @@ Item {
 
             // Spacing offset for overlapping avatar
             Item {
-                Layout.preferredHeight: Math.round(8 * Theming.paddingMultiplier)
+                Layout.preferredHeight: 8
             }
 
             // User Identity Info Column
@@ -620,7 +626,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
+                    spacing: 6
 
                     MatusText {
                         text: root.username
@@ -632,8 +638,8 @@ Item {
 
                     // Hostname chip
                     Rectangle {
-                        implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-                        implicitWidth: hostText.implicitWidth + Math.round(8 * Theming.paddingMultiplier)
+                        implicitHeight: 18
+                        implicitWidth: hostText.implicitWidth + 8
                         radius: height / 2
                         color: Theming.withAlpha(Theming.primary, 0.15)
                         visible: root.hostname !== ""
@@ -663,20 +669,20 @@ Item {
             // Weather Glance Chip
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                radius: Math.round(8 * Theming.radiusMultiplier)
+                implicitHeight: 28
+                radius: 8
                 color: root.chipFill
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
-                    anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 6
 
                     MatusIcon {
-                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                        font.pixelSize: 14
                         text: root.quip.icon
                         color: Theming.primary
                     }
@@ -700,18 +706,18 @@ Item {
             // Action Buttons Deck Row (Lock, Settings, Power)
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: 6
 
                 UserLockPillButton {
                     Layout.fillWidth: true
-                    buttonHeight: Math.round(36 * Theming.paddingMultiplier)
+                    buttonHeight: 36
                     onClicked: root.lockNow()
                 }
 
                 MatusIconButton {
                     iconName: "settings"
-                    buttonSize: Math.round(36 * Theming.paddingMultiplier)
-                    iconSize: Math.round(17 * Theming.paddingMultiplier)
+                    buttonSize: 36
+                    iconSize: 17
                     engage: MatusIconButton.Engage.Leap
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     bgColor: root.iconBtnBg
@@ -724,8 +730,8 @@ Item {
 
                 MatusIconButton {
                     iconName: "power_settings_new"
-                    buttonSize: Math.round(36 * Theming.paddingMultiplier)
-                    iconSize: Math.round(17 * Theming.paddingMultiplier)
+                    buttonSize: 36
+                    iconSize: 17
                     engage: MatusIconButton.Engage.Leap
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     bgColor: root.iconBtnBg
@@ -745,18 +751,18 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: 14
+            spacing: 8
 
             // Top Hero Wallpaper Banner (112px)
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(112 * Theming.paddingMultiplier)
+                Layout.preferredHeight: 112
 
                 // Clipped Wallpaper Banner Image
                 ClippingRectangle {
                     anchors.fill: parent
-                    radius: Math.round(18 * Theming.paddingMultiplier)
+                    radius: 18
                     color: Theming.surfaceContainerHigh
 
                     Image {
@@ -773,10 +779,10 @@ Item {
                     MatusIconButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                        anchors.margins: 8
                         iconName: "settings"
-                        buttonSize: Math.round(30 * Theming.paddingMultiplier)
-                        iconSize: Math.round(16 * Theming.paddingMultiplier)
+                        buttonSize: 30
+                        iconSize: 16
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         bgColor: Theming.withAlpha(Theming.surface, 0.65)
@@ -792,9 +798,9 @@ Item {
                 MatusMaskedImage {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
-                    anchors.bottomMargin: -Math.round(16 * Theming.paddingMultiplier)
-                    width: Math.round(72 * Theming.paddingMultiplier)
+                    anchors.leftMargin: 14
+                    anchors.bottomMargin: -16
+                    width: 72
                     height: width
                     radius: width / 2
                     color: Theming.surfaceContainer
@@ -802,7 +808,7 @@ Item {
                     sourceSize: Qt.size(180, 180)
                     fallbackIcon: "person"
                     fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                    fallbackIconSize: Math.round(32 * Theming.paddingMultiplier)
+                    fallbackIconSize: 32
 
                     Rectangle {
                         anchors.fill: parent
@@ -816,13 +822,13 @@ Item {
 
             // Spacing offset for overlapping avatar
             Item {
-                Layout.preferredHeight: Math.round(8 * Theming.paddingMultiplier)
+                Layout.preferredHeight: 8
             }
 
             // Profile Info & Greeting Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(10 * Theming.spacingMultiplier)
+                spacing: 10
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -830,7 +836,7 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         MatusText {
                             text: root.username
@@ -841,8 +847,8 @@ Item {
                         }
 
                         Rectangle {
-                            implicitHeight: Math.round(20 * Theming.paddingMultiplier)
-                            implicitWidth: hostText3.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                            implicitHeight: 20
+                            implicitWidth: hostText3.implicitWidth + 10
                             radius: height / 2
                             color: Theming.withAlpha(Theming.primary, 0.15)
                             visible: root.hostname !== ""
@@ -871,9 +877,9 @@ Item {
 
                 // Weather Glance chip on the right
                 Rectangle {
-                    implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-                    implicitWidth: quipRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-                    radius: Math.round(8 * Theming.radiusMultiplier)
+                    implicitHeight: 28
+                    implicitWidth: quipRow.implicitWidth + 14
+                    radius: 8
                     color: root.chipFill
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
@@ -882,10 +888,10 @@ Item {
                         id: quipRow
 
                         anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         MatusIcon {
-                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                            font.pixelSize: 14
                             text: root.quip.icon
                             color: Theming.primary
                         }
@@ -905,20 +911,20 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: Math.round(10 * Theming.spacingMultiplier)
+                spacing: 10
 
                 // 3-Column Uptime Counters Card
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: Math.round(16 * Theming.radiusMultiplier)
+                    radius: 16
                     color: root.chipFill
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                        anchors.margins: 8
                         spacing: 0
 
                         UserStatColumn {
@@ -931,7 +937,7 @@ Item {
 
                         Rectangle {
                             Layout.preferredWidth: 1
-                            Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
+                            Layout.preferredHeight: 28
                             color: root.dividerColor
                         }
 
@@ -945,7 +951,7 @@ Item {
 
                         Rectangle {
                             Layout.preferredWidth: 1
-                            Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
+                            Layout.preferredHeight: 28
                             color: root.dividerColor
                         }
 
@@ -961,18 +967,18 @@ Item {
 
                 // Action buttons row
                 RowLayout {
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
+                    spacing: 6
 
                     UserLockPillButton {
-                        implicitWidth: Math.round(104 * Theming.paddingMultiplier)
-                        buttonHeight: Math.round(44 * Theming.paddingMultiplier)
+                        implicitWidth: 104
+                        buttonHeight: 44
                         onClicked: root.lockNow()
                     }
 
                     MatusIconButton {
                         iconName: "power_settings_new"
-                        buttonSize: Math.round(44 * Theming.paddingMultiplier)
-                        iconSize: Math.round(19 * Theming.paddingMultiplier)
+                        buttonSize: 44
+                        iconSize: 19
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         bgColor: root.iconBtnBg
@@ -996,7 +1002,7 @@ Item {
         id: lockBtn
 
         // --- Public API ---
-        property real buttonHeight: Math.round(36 * Theming.paddingMultiplier)
+        property real buttonHeight: 36
 
         signal clicked
 
@@ -1040,10 +1046,10 @@ Item {
 
         RowLayout {
             anchors.centerIn: parent
-            spacing: Math.round(6 * Theming.spacingMultiplier)
+            spacing: 6
 
             MatusIcon {
-                font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+                font.pixelSize: 16
                 text: "lock"
                 fill: 1
                 color: root.lockBtnOn
