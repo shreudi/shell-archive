@@ -227,7 +227,7 @@ Item {
 
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Drag to reorder and resize •  Tap to remove"
+                        text: "Drag to reorder and resize • Tap to remove"
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
                         color: Theming.primaryContainerOn

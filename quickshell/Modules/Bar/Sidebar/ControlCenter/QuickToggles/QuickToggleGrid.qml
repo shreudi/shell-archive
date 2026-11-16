@@ -7,7 +7,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Single-panel quick toggle grid: 4-column bin-packed tile grid with
+// Single-panel quick toggle grid: 5-column bin-packed tile grid with
 // live drag-to-reorder, corner-arc resize, and categorized unused-toggle tray.
 Item {
     id: root

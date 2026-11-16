@@ -18,9 +18,9 @@ var TOGGLE_TYPES = {
     audio: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
     mic: { kind: "toggle", category: "system", defaultSize: [1, 1], maxHeight: 8 },
 
-    volumeSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
-    micSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 },
-    brightnessSlider: { kind: "slider", category: "sliders", defaultSize: [4, 1], maxHeight: 8 }
+    volumeSlider: { kind: "slider", category: "sliders", defaultSize: [5, 1], maxHeight: 8 },
+    micSlider: { kind: "slider", category: "sliders", defaultSize: [5, 1], maxHeight: 8 },
+    brightnessSlider: { kind: "slider", category: "sliders", defaultSize: [5, 1], maxHeight: 8 }
 };
 
 function allTypes() {
@@ -241,7 +241,7 @@ function normalizeSize(type, width, height, columns) {
     }
 
     // sizeW 0 is the legal square-width footprint (tile width = one cell
-    // height) for any height, including pills (0 x N).
+    // height) for single-row compact toggles (height === 1).
     return [Math.min(normalizedWidth, cols), normalizedHeight];
 }
 
