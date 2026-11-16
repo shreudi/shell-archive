@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "LyricsLayout.js" as LyricsModel
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Visual
 
@@ -21,6 +22,7 @@ Item {
     required property var backgroundMetrics
     property real clock: -1
     property bool promoted: false
+    property int centreItem: -1
     property bool synced: true
     property bool following: true
     property bool playing: false
@@ -46,7 +48,31 @@ Item {
     readonly property bool shrunk: synced && following && !isPlain && !promoted
     readonly property int weight: !synced || item.group?.parts[0]?.background ? MatusText.Weight.Medium : MatusText.Weight.Bold
     readonly property real fontPixelSize: Math.round(leadFontSize)
+    readonly property int distance: synced && following && centreItem >= 0 ? Math.abs(index - centreItem) : 0
+    readonly property real targetBlur: {
+        if (distance <= 0)
+            return 0.0
+        switch (distance) {
+        case 1:
+            return 0.05
+        case 2:
+            return 0.55
+        default:
+            return 0.9
+        }
+    }
+    property real blurAmount: targetBlur
     property var layouts: []
+
+    Behavior on blurAmount {
+        enabled: root.animationsEnabled && !root.holding
+
+        NumberAnimation {
+            duration: root.moveDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: LyricsModel.metrics.trackCurve
+        }
+    }
 
     signal activated
 
@@ -145,6 +171,14 @@ Item {
         height: root.height
         transform: Translate {
             y: root.shift
+        }
+
+        layer.enabled: root.blurAmount > 0.001
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blurMax: 4
+            blur: root.blurAmount
         }
 
         Repeater {
@@ -321,7 +355,10 @@ Item {
                 readonly property real feather: width > 0 ? lead / width : 0
                 readonly property color restColor: !lyricsPart.timed && lyricsPart.sung ? lyricsPart.fillColor : lyricsPart.restColor
 
-                x: Math.round(lyricsPart.alignment === Text.AlignLeft ? 0 : lyricsPart.alignment === Text.AlignRight ? lyricsPart.width - width : (lyricsPart.width - width) / 2)
+                readonly property real centerX: Math.max(0, (lyricsPart.width - width) / 2)
+                readonly property real shiftAmount: Math.round(centerX * LyricsModel.metrics.vocalShiftShare)
+
+                x: Math.round(lyricsPart.alignment === Text.AlignHCenter ? centerX : lyricsPart.alignment === Text.AlignLeft ? centerX - shiftAmount : centerX + shiftAmount)
                 y: index * lyricsPart.layout.rowHeight
                 width: modelData.width
                 height: lyricsPart.layout.rowHeight
