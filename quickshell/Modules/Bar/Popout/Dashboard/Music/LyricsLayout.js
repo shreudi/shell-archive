@@ -25,6 +25,7 @@ var metrics = {
     trackPushShare: 0.06,
     trackCurve: [0.25, 0.3, 0.13, 1, 1, 1],
     edgeFadeRatio: 0.2,
+    vocalShiftShare: 0.35,
     scrollStiffness: Math.pow(10000 / 650, 2),
     scrollDamping: 2 * Math.sqrt(Math.pow(10000 / 650, 2)),
     scrollSettleDistance: 0.5,

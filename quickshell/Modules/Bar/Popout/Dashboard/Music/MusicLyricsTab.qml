@@ -15,6 +15,9 @@ Item {
 
     LyricsView {
         anchors.fill: parent
-        anchors.margins: Theming.spacingXs
+        anchors.leftMargin: Theming.panelPaddingSm
+        anchors.rightMargin: Theming.panelPaddingSm
+        anchors.topMargin: Theming.spacingXs
+        anchors.bottomMargin: Theming.spacingXs
     }
 }
