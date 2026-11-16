@@ -102,4 +102,13 @@ type minimalConfig struct {
 		Directories     []string `json:"directories"`
 		WeWorkshopDir   string   `json:"weWorkshopDir"`
 	} `json:"wallpaper"`
+	Services struct {
+		Gamemode struct {
+			WallpaperDisable *bool `json:"wallpaperDisable"`
+		} `json:"gamemode"`
+	} `json:"services"`
+}
+
+type minimalState struct {
+	GamemodeActive bool `json:"gamemodeActive"`
 }

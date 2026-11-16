@@ -146,6 +146,26 @@ Item {
         Quickshell.execDetached(["hyprctl", "reload"])
     }
 
+    function restoreFromState(): void {
+        if (!MatusState.stateLoaded)
+            return
+        if (MatusState.gamemodeActive && !root.active) {
+            root.prevDnd = MatusState.gamemodePrevDnd
+            root.prevKeepAwake = MatusState.gamemodePrevKeepAwake
+            root.prevCava = MatusState.gamemodePrevCava
+            root.prevWallpaper = MatusState.gamemodePrevWallpaper
+            root.restoring = true
+            root.enable()
+            root.restoring = false
+            MatusLogger.log("Game", "Game Mode restored after shell restart")
+        }
+    }
+
+    Component.onCompleted: {
+        if (MatusState.stateLoaded)
+            restoreFromState()
+    }
+
     onActiveChanged: {
         if (root.active) {
             if (!root.restoring) {
@@ -197,26 +217,6 @@ Item {
         }
 
         target: Hyprland
-    }
-
-    function restoreFromState(): void {
-        if (!MatusState.stateLoaded)
-            return
-        if (MatusState.gamemodeActive && !root.active) {
-            root.prevDnd = MatusState.gamemodePrevDnd
-            root.prevKeepAwake = MatusState.gamemodePrevKeepAwake
-            root.prevCava = MatusState.gamemodePrevCava
-            root.prevWallpaper = MatusState.gamemodePrevWallpaper
-            root.restoring = true
-            root.enable()
-            root.restoring = false
-            MatusLogger.log("Game", "Game Mode restored after shell restart")
-        }
-    }
-
-    Component.onCompleted: {
-        if (MatusState.stateLoaded)
-            restoreFromState()
     }
 
     Connections {

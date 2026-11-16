@@ -342,6 +342,64 @@ func TestWalldWantedByConfig(t *testing.T) {
 	}
 }
 
+func TestWalldWantedByConfigGamemode(t *testing.T) {
+	tests := []struct {
+		name      string
+		config    string
+		state     string
+		want      bool
+	}{
+		{
+			name:   "gamemode active with default wallpaperDisable unloads walld",
+			config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`,
+			state:  `{"gamemodeActive":true}`,
+			want:   false,
+		},
+		{
+			name:   "gamemode active with explicit wallpaperDisable=true unloads walld",
+			config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false},"services":{"gamemode":{"wallpaperDisable":true}}}`,
+			state:  `{"gamemodeActive":true}`,
+			want:   false,
+		},
+		{
+			name:   "gamemode active with wallpaperDisable=false keeps walld",
+			config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false},"services":{"gamemode":{"wallpaperDisable":false}}}`,
+			state:  `{"gamemodeActive":true}`,
+			want:   true,
+		},
+		{
+			name:   "gamemode inactive keeps walld",
+			config: `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`,
+			state:  `{"gamemodeActive":false}`,
+			want:   true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tmpDir := t.TempDir()
+			t.Setenv("XDG_CONFIG_HOME", tmpDir)
+			t.Setenv("XDG_CACHE_HOME", tmpDir)
+			t.Setenv("HOME", tmpDir)
+
+			cfgDir := filepath.Join(tmpDir, "matushell")
+			if err := os.MkdirAll(cfgDir, 0700); err != nil {
+				t.Fatalf("failed to create config dir: %v", err)
+			}
+			if err := os.WriteFile(filepath.Join(cfgDir, "config.json"), []byte(tt.config), 0600); err != nil {
+				t.Fatalf("failed to seed config: %v", err)
+			}
+			if err := os.WriteFile(filepath.Join(cfgDir, "state.json"), []byte(tt.state), 0600); err != nil {
+				t.Fatalf("failed to seed state: %v", err)
+			}
+
+			if got := walldWantedByConfig(); got != tt.want {
+				t.Errorf("walldWantedByConfig() = %v; want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestWalldWantedByConfigMissingFile(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())

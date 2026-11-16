@@ -756,7 +756,8 @@ Item {
 
     // Delegated wallpaper: skwd renders EVERYTHING (stills, GIFs, videos)
     function delegated(path) {
-        return enabled && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.parallaxEnabled
+        var p = cleanPath(path !== undefined && path !== null ? path : currentPath)
+        return enabled && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.parallaxEnabled && p.length > 0
     }
 
     // Pauses/resumes walld playback via the shell's gating (lock, screen-off,
@@ -830,6 +831,8 @@ Item {
 
     // Walld is wanted whenever delegation holds
     function syncWalldUnload() {
+        if (!MatusConfig.configLoaded)
+            return
         if (delegated(currentPath)) {
             resumeWalld()
             if (!walldRenderReady && !walldApplyPending)
@@ -855,6 +858,8 @@ Item {
 
     // Recomputes stillImageUrl
     function refreshStillImageUrl(force) {
+        if (!MatusConfig.configLoaded)
+            return
         var p = resolvedPath()
         var url = enabled && MatusConfig.wallpaper.enabled && p.length > 0 ? posterUrlFor(p) : ""
         if (!force && url === stillImageUrl)
@@ -988,13 +993,15 @@ Item {
     // --- Listeners & Timers ---
 
     Component.onCompleted: {
-        refreshStillImageUrl(false)
+        if (MatusConfig.configLoaded) {
+            refreshStillImageUrl(false)
+            syncWalldUnload()
+        }
         if (MatusDaemonService.isConnected) {
             MatusDaemonService.send("skwd_status", {})
             refreshWallpaperEngine()
             refreshWorkshopInventory()
         }
-        syncWalldUnload()
     }
 
     onCurrentPathChanged: {
@@ -1008,6 +1015,17 @@ Item {
     }
 
     onWalldPlaybackPausedChanged: syncWalldPause()
+
+    Connections {
+        function onConfigLoadedChanged() {
+            if (MatusConfig.configLoaded) {
+                root.refreshStillImageUrl(false)
+                root.syncWalldUnload()
+            }
+        }
+
+        target: MatusConfig
+    }
 
     // When wallpaper is disabled unload walld
     Connections {

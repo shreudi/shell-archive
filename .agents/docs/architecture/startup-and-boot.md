@@ -60,5 +60,6 @@ Non-anchored services (such as `MatusNightLightService`) are consumer-gated via 
 ## 5. Anti-Patterns & Best Practices
 
 - **Never map an interactive layer surface ungated:** Always bind `opacity: revealOpacity` or `visible: shellReady`.
+- **Never execute hardware or external daemon control logic ungated on `MatusConfig.configLoaded`:** Singletons instantiated at frame 1 evaluate properties against QML fallback defaults before config is loaded from disk. External orchestration (e.g. `MatusWallpaperService.syncWalldUnload`) must guard on `MatusConfig.configLoaded` to prevent spurious boot unload commands.
 - **No monolithic state machines:** Avoid complex multi-phased boot orchestrators; let individual components reactively bind to `shellReady`.
 - **Zero synchronous filesystem stalls:** Do not block UI thread startup with synchronous file I/O or CLI commands.

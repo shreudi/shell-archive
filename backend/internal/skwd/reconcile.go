@@ -108,9 +108,46 @@ func (s *Service) Reconcile() {
 
 	if !enabled {
 		s.unloadWalld("wallpaper disabled")
+	} else if isGamemodeWallpaperDisabled(cfg) {
+		s.unloadWalld("game mode active (wallpaper disabled)")
 	} else if parallax {
 		s.unloadWalld("parallax active (stills only)")
 	}
+}
+
+func readMatusState() (*minimalState, error) {
+	cacheHome := os.Getenv("XDG_CACHE_HOME")
+	if cacheHome == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			home = os.Getenv("HOME")
+		}
+		cacheHome = filepath.Join(home, ".cache")
+	}
+
+	statePath := filepath.Join(cacheHome, "matushell", "state.json")
+	data, err := os.ReadFile(statePath)
+	if err != nil {
+		return nil, err
+	}
+
+	var state minimalState
+	if err := json.Unmarshal(data, &state); err != nil {
+		return nil, err
+	}
+	return &state, nil
+}
+
+func isGamemodeWallpaperDisabled(cfg *minimalConfig) bool {
+	state, err := readMatusState()
+	if err != nil || !state.GamemodeActive {
+		return false
+	}
+	// In MatusConfig, services.gamemode.wallpaperDisable defaults to true
+	if cfg.Services.Gamemode.WallpaperDisable != nil && !*cfg.Services.Gamemode.WallpaperDisable {
+		return false
+	}
+	return true
 }
 
 // walldWanted is the delegation predicate shared by the boot gate and
@@ -120,6 +157,9 @@ func walldWanted(cfg *minimalConfig) bool {
 		return false
 	}
 	if cfg.Wallpaper.ParallaxEnabled == nil || *cfg.Wallpaper.ParallaxEnabled {
+		return false
+	}
+	if isGamemodeWallpaperDisabled(cfg) {
 		return false
 	}
 	return cleanPath(cfg.Wallpaper.Path) != ""

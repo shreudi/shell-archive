@@ -70,7 +70,7 @@ Full details: Go side in `backend/architecture.md` §5, wire contract in `ipc-pr
 | Fullscreen, other-app audio pause | walld (built-in watchers, armed off-by-default) | `EnsureSkwdConfig` writes `playback.fullscreen = true`, `fullscreenScope = "display"` |
 | Session lock, screen-off, eco/battery pause, window appearance pause, manual pause | matushell | QML `walldPlaybackPaused` → `skwd_set_paused`; re-asserted on every apply confirmation |
 | Which wallpaper, which output | matushell | `Reconcile()` re-applies config on every walld (re)connect |
-| Whether walld is resident at all | matushell | Non-delegated applied wallpaper (parallax/disabled) → unload: QML `syncWalldUnload`, Go `Reconcile`/`walldWanted`; `skwd_apply` respawns on demand. Previews and lock/screen-off/eco stay pause-only so resume is instant |
+| Whether walld is resident at all | matushell | Non-delegated applied wallpaper (parallax/disabled/game-mode active) → unload: QML `syncWalldUnload`, Go `Reconcile`/`walldWanted`; `skwd_apply` respawns on demand. Previews and lock/screen-off/eco stay pause-only so resume is instant |
 | Decode, render, VRAM | skwd-paper renderers | walld spawns/supervises; we group-kill walld |
 
 Two structural rules with teeth:
@@ -84,7 +84,7 @@ Two structural rules with teeth:
 | :--- | :--- | :--- |
 | `client.go` | NDJSON JSON-RPC client: single-write framing, id-correlated in-flight map, event routing, 2s reconnect poll (nudgeable for on-demand spawns), socket write-error cleanup triggering reconnect, bounded reads (8MB line cap) | `ResolveSocketPath`, `Call`, `Nudge`, `readLoop`, `handleLine`, `failInFlight` |
 | `supervise.go` | Spawn/supervise walld: discovery, config arming, 30s respawn cooldown, single-Wait ownership with waitDone channel, process-group SIGTERM→SIGKILL, unload suppression | `NewSupervisor`, `EnsureSkwdConfig`, `EnsureRunning`, `StopTemporarily`, `Resume`, `killChild` |
-| `reconcile.go` | Config-as-source-of-truth on every walld connect: parallax off → apply (any type); parallax on or disabled → full unload (pause fallback for an external walld); 5s recent apply dedupe | `Reconcile`, `walldWanted`, `readMatusConfig`, `cleanPath`, `unloadWalld` |
+| `reconcile.go` | Config-as-source-of-truth on every walld connect: parallax off → apply (any type); parallax on, disabled, or Game Mode active → full unload (pause fallback for an external walld); 5s recent apply dedupe | `Reconcile`, `walldWanted`, `readMatusConfig`, `cleanPath`, `unloadWalld`, `isGamemodeWallpaperDisabled` |
 | `classify.go` | Wire-kind classification for `wall.apply` — upstream does NO extension auto-detect on the apply path, so the kind is always explicit. Animated vs single-frame GIFs decided by a ≥2-frame content probe (mirrors upstream `animated_gif` without decoding pixels) | `wallpaperType`, `isAnimatedGIF`, `wallKindStatic`, `wallKindVideo` |
 | `transitions.go` | Dynamic transition discovery: canonical 7-family catalog (`wall-proto` aligned), `skwd-paper-v2 transitions` CLI probe for studio presets, label formatting | `CanonicalFamilies`, `DiscoverTransitions`, `GetTransitionsCatalog`, `FormatShaderLabel` |
 | `skwd.go` | IPC surface + event fan-out + boot spawn gate + flat outputs unwrapping for status | `registerHandlers` (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status`/`skwd_transitions` + aliases), `handleApply` (derives type, clears unload suppression, spawns on demand, waits out the boot), `walldWantedByConfig`, `handleWalldEvent` → `skwd_wall_*` broadcasts |
