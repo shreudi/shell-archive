@@ -33,6 +33,9 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
+    readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -47,13 +50,15 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real cardWidth: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cardHeight: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real cardWidth: 132
+    readonly property real cardHeight: 132
+    readonly property real cornerRadius: 26
 
     // --- Style State Machine ---
     // Content ink & secondary strength
@@ -246,10 +251,11 @@ Item {
                 MatusDitherBlur {
                     anchors.fill: parent
                     cornerRadius: root.cornerRadius
-                    canvasX: root.canvasX + frame.cardX
-                    canvasY: root.canvasY + frame.cardY
+                    canvasX: root.visualCanvasX + frame.cardX * root.widgetScale
+                    canvasY: root.visualCanvasY + frame.cardY * root.widgetScale
                     screenWidth: root.screenWidth
                     screenHeight: root.screenHeight
+                    visualScale: root.widgetScale
                 }
 
                 Rectangle {
@@ -394,10 +400,10 @@ Item {
         MatusIconButton {
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: Math.round(12 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
-            buttonSize: Math.round(44 * Theming.paddingMultiplier)
-            iconSize: Math.round(22 * Theming.fontMultiplier)
+            anchors.topMargin: 12
+            anchors.rightMargin: 12
+            buttonSize: 44
+            iconSize: 22
             iconName: pomoCard.actionIcon
             restShape: MaterialShape.Shape.Flower
             morphShape: MaterialShape.Shape.Cookie9Sided
@@ -423,14 +429,14 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
-            anchors.bottomMargin: Math.round(14 * Theming.paddingMultiplier)
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            anchors.bottomMargin: 14
             spacing: 2
 
             MatusText {
                 text: MatusPomodoroService.finished ? "00:00" : MatusPomodoroService.timeString
-                size: Math.round(22 * Theming.fontMultiplier)
+                size: 22
                 weight: MatusText.Weight.DemiBold
                 color: MatusPomodoroService.finished ? Theming.primary : pomoCard.contentOnColor
                 features: ({
@@ -441,7 +447,7 @@ Item {
             // Mode Label (Clickable to switch mode)
             Item {
                 implicitWidth: pomoModeRow.implicitWidth
-                implicitHeight: Math.round(18 * Theming.paddingMultiplier)
+                implicitHeight: 18
 
                 RowLayout {
                     id: pomoModeRow
@@ -575,10 +581,10 @@ Item {
         MatusIconButton {
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: Math.round(12 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
-            buttonSize: Math.round(44 * Theming.paddingMultiplier)
-            iconSize: Math.round(22 * Theming.fontMultiplier)
+            anchors.topMargin: 12
+            anchors.rightMargin: 12
+            buttonSize: 44
+            iconSize: 22
             iconName: "timer"
             restShape: MaterialShape.Shape.Sunny
             morphShape: MaterialShape.Shape.Cookie9Sided
@@ -602,9 +608,9 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
-            anchors.bottomMargin: Math.round(14 * Theming.paddingMultiplier)
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            anchors.bottomMargin: 14
             spacing: 2
 
             RowLayout {
@@ -612,7 +618,7 @@ Item {
 
                 MatusText {
                     text: stopwCard.timeParts.main
-                    size: Math.round(20 * Theming.fontMultiplier)
+                    size: 20
                     weight: MatusText.Weight.DemiBold
                     color: stopwCard.contentOnColor
                     features: ({
@@ -622,7 +628,7 @@ Item {
 
                 MatusText {
                     text: stopwCard.timeParts.cs
-                    size: Math.round(14 * Theming.fontMultiplier)
+                    size: 14
                     weight: MatusText.Weight.Medium
                     color: Theming.withAlpha(stopwCard.contentOnColor, 0.70)
                     features: ({
@@ -645,8 +651,8 @@ Item {
                 // Reset Chip (visible when paused with elapsed time)
                 Rectangle {
                     visible: MatusStopwatchService.elapsedMs > 0 && !MatusStopwatchService.active
-                    implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-                    implicitWidth: Math.round(18 * Theming.paddingMultiplier)
+                    implicitHeight: 18
+                    implicitWidth: 18
                     radius: height / 2
                     color: root.chipFill
                     border.width: root.cardBorderWidth
@@ -655,7 +661,7 @@ Item {
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "replay"
-                        font.pixelSize: Math.round(11 * Theming.fontMultiplier)
+                        font.pixelSize: 11
                         color: root.chipOn
                     }
 
@@ -726,10 +732,10 @@ Item {
         MatusIconButton {
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.topMargin: Math.round(12 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
-            buttonSize: Math.round(44 * Theming.paddingMultiplier)
-            iconSize: Math.round(22 * Theming.fontMultiplier)
+            anchors.topMargin: 12
+            anchors.rightMargin: 12
+            buttonSize: 44
+            iconSize: 22
             iconName: timerCard.actionIcon
             restShape: MaterialShape.Shape.Bun
             morphShape: MaterialShape.Shape.Cookie9Sided
@@ -756,14 +762,14 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
-            anchors.bottomMargin: Math.round(14 * Theming.paddingMultiplier)
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            anchors.bottomMargin: 14
             spacing: 2
 
             MatusText {
                 text: MatusTimerService.timeString
-                size: Math.round(22 * Theming.fontMultiplier)
+                size: 22
                 weight: MatusText.Weight.DemiBold
                 color: timerCard.isOverflow ? Theming.error : timerCard.contentOnColor
                 features: ({
@@ -781,7 +787,7 @@ Item {
 
             // Quick Add Chips (+1m, +5m, Reset)
             RowLayout {
-                spacing: Math.round(4 * Theming.spacingMultiplier)
+                spacing: 4
 
                 // +1m Chip
                 QuickAddChip {
@@ -796,8 +802,8 @@ Item {
                 // Reset Chip (visible if time was modified or expired)
                 Rectangle {
                     visible: MatusTimerService.remainingMs !== MatusTimerService.setSeconds * 1000 || timerCard.isOverflow
-                    implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-                    implicitWidth: Math.round(18 * Theming.paddingMultiplier)
+                    implicitHeight: 18
+                    implicitWidth: 18
                     radius: height / 2
                     color: root.chipFill
                     border.width: root.cardBorderWidth
@@ -806,7 +812,7 @@ Item {
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "replay"
-                        font.pixelSize: Math.round(10 * Theming.fontMultiplier)
+                        font.pixelSize: 10
                         color: root.chipOn
                     }
 
@@ -869,8 +875,8 @@ Item {
         // --- Public API ---
         property int minutes: 1
 
-        implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-        implicitWidth: Math.round(32 * Theming.paddingMultiplier)
+        implicitHeight: 18
+        implicitWidth: 32
         radius: height / 2
         color: root.chipFill
         border.width: root.cardBorderWidth

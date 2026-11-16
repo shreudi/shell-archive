@@ -33,6 +33,9 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.notes.scale ?? 1.0
+    readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -47,6 +50,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
@@ -108,14 +113,14 @@ Item {
     readonly property color emptySwatchFill: root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHighest
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
-    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real singleWidth: 132
+    readonly property real cardHeight: 128
+    readonly property real doubleCardHeight: 268
+    readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
-    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
+    readonly property real snapWidth2: 276
 
     // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
@@ -355,10 +360,11 @@ Item {
         MatusDitherBlur {
             anchors.fill: parent
             cornerRadius: root.cornerRadius
-            canvasX: root.canvasX
-            canvasY: root.canvasY
+            canvasX: root.visualCanvasX
+            canvasY: root.visualCanvasY
             screenWidth: root.screenWidth
             screenHeight: root.screenHeight
+            visualScale: root.widgetScale
         }
     }
 
@@ -380,20 +386,20 @@ Item {
                 // Hero header strip (tinted by the note color)
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: 36
                     color: root.heroNote && root.heroNote.color !== "" ? Theming.mix(root.heroNote.color, Theming.primary, 0.6) : Theming.primary
                     topLeftRadius: root.cornerRadius
                     topRightRadius: root.cornerRadius
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-                        anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+                        spacing: 4
 
                         MatusIcon {
                             text: root.heroNote && root.heroNote.pinned ? "push_pin" : "sticky_note_2"
-                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                            font.pixelSize: 14
                             fill: root.heroNote && root.heroNote.pinned ? 1 : 0
                             color: Theming.primaryOn
                         }
@@ -409,7 +415,7 @@ Item {
 
                         MatusIcon {
                             text: "add"
-                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                            font.pixelSize: 14
                             color: Theming.primaryOn
                         }
                     }
@@ -428,8 +434,8 @@ Item {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
+                        anchors.margins: 10
+                        spacing: 2
 
                         MatusText {
                             Layout.fillWidth: true
@@ -485,18 +491,18 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: 10
+            spacing: 8
 
             // Left Action & Count Pill Pane
             ColumnLayout {
-                Layout.preferredWidth: Math.round(76 * Theming.paddingMultiplier)
+                Layout.preferredWidth: 76
                 Layout.fillHeight: true
-                spacing: Math.round(4 * Theming.spacingMultiplier)
+                spacing: 4
 
                 Item {
-                    implicitWidth: Math.round(34 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(34 * Theming.paddingMultiplier)
+                    implicitWidth: 34
+                    implicitHeight: 34
 
                     MaterialShape {
                         anchors.fill: parent
@@ -507,7 +513,7 @@ Item {
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "sticky_note_2"
-                        font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                        font.pixelSize: 18
                         color: root.badgeInk
                     }
                 }
@@ -524,7 +530,7 @@ Item {
                 }
 
                 MatusIconButton {
-                    buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                    buttonSize: 28
                     iconSize: Theming.iconSizeSm
                     iconName: "add"
                     morphShape: MaterialShape.Shape.Cookie9Sided
@@ -539,19 +545,19 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: Math.round(16 * Theming.radiusMultiplier)
+                radius: 16
                 color: root.heroNote && root.heroNote.color !== "" ? Theming.withAlpha(root.heroNote.color, root.tintedCardAlpha) : root.plainCardFill
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
+                    anchors.margins: 8
+                    spacing: 2
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        spacing: 4
 
                         MatusText {
                             Layout.fillWidth: true
@@ -565,7 +571,7 @@ Item {
                         MatusIcon {
                             visible: root.heroNote && root.heroNote.pinned
                             text: "push_pin"
-                            font.pixelSize: Math.round(13 * Theming.fontMultiplier)
+                            font.pixelSize: 13
                             fill: 1
                             color: Theming.primary
                         }
@@ -585,7 +591,7 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        spacing: 4
 
                         MatusText {
                             text: root.heroNote ? Qt.formatDateTime(new Date(root.heroNote.updatedAt || Date.now()), "d MMM, hh:mm") : ""
@@ -599,7 +605,7 @@ Item {
 
                         MatusIcon {
                             text: "edit"
-                            font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                            font.pixelSize: 12
                             color: root.dimColor
                         }
                     }
@@ -628,10 +634,10 @@ Item {
 
             // Deck stage machine: "list" <-> "edit", driven by root.mode.
             // Viewport handles margins and clips slide handoffs; stages slide ± shift within it
-            readonly property real stageShift: Math.round(20 * Theming.paddingMultiplier)
+            readonly property real stageShift: 20
 
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            anchors.margins: 12
             clip: true
             state: root.mode
 
@@ -704,12 +710,12 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    spacing: Math.round(8 * Theming.spacingMultiplier)
+                    spacing: 8
 
                     // Header Row
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         NoteHeaderBadge {}
 
@@ -729,7 +735,7 @@ Item {
                         }
 
                         MatusIconButton {
-                            buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                            buttonSize: 32
                             iconSize: Theming.iconSizeSm
                             iconName: "add"
                             morphShape: MaterialShape.Shape.Cookie9Sided
@@ -752,7 +758,7 @@ Item {
                         layer.effect: MatusFadeEffect {
                             view: notesListView
                         }
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
                         model: ScriptModel {
                             objectProp: "id"
                             values: MatusNotesService.notes
@@ -780,12 +786,12 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.alignment: Qt.AlignCenter
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         MatusIcon {
                             Layout.alignment: Qt.AlignHCenter
                             text: "edit_note"
-                            font.pixelSize: Math.round(38 * Theming.fontMultiplier)
+                            font.pixelSize: 38
                             color: Theming.withAlpha(root.onSurface, 0.28)
                         }
 
@@ -818,15 +824,15 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
+                    spacing: 6
 
                     // Header Bar
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         MatusIconButton {
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            buttonSize: 28
                             iconSize: Theming.iconSizeSm
                             iconName: "arrow_back"
                             bgColor: root.softButtonFill
@@ -844,7 +850,7 @@ Item {
                         }
 
                         MatusIconButton {
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            buttonSize: 28
                             iconSize: Theming.iconSizeSm
                             iconName: "push_pin"
                             active: root.isPinned
@@ -858,7 +864,7 @@ Item {
 
                         MatusIconButton {
                             visible: !root.isNewNote
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            buttonSize: 28
                             iconSize: Theming.iconSizeSm
                             iconName: "delete"
                             bgColor: "transparent"
@@ -873,7 +879,7 @@ Item {
                         }
 
                         MatusIconButton {
-                            buttonSize: Math.round(32 * Theming.paddingMultiplier)
+                            buttonSize: 32
                             iconSize: Theming.iconSizeSm
                             iconName: "check"
                             morphShape: MaterialShape.Shape.Cookie9Sided
@@ -887,8 +893,8 @@ Item {
                     // Title Input Field
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round(36 * Theming.paddingMultiplier)
-                        radius: Math.round(10 * Theming.radiusMultiplier)
+                        Layout.preferredHeight: 36
+                        radius: 10
                         color: root.fieldFill
                         // Focus ring is a functional affordance; idle hairline is glass-only
                         border.color: titleInput.activeFocus ? Theming.primary : root.fieldBorderColor
@@ -909,8 +915,8 @@ Item {
                             id: titleInput
 
                             anchors.fill: parent
-                            anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-                            anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
                             verticalAlignment: TextInput.AlignVCenter
                             text: root.editingTitle
                             color: root.onSurface
@@ -941,7 +947,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: Math.round(12 * Theming.radiusMultiplier)
+                        radius: 12
                         color: root.fieldFill
                         border.color: bodyTextEdit.activeFocus ? Theming.primary : root.fieldBorderColor
                         border.width: bodyTextEdit.activeFocus ? 2 : root.cardBorderWidth
@@ -969,7 +975,7 @@ Item {
                             }
 
                             anchors.fill: parent
-                            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                            anchors.margins: 8
                             contentWidth: width
                             contentHeight: Math.max(height, bodyTextEdit.implicitHeight)
                             clip: true
@@ -1017,11 +1023,11 @@ Item {
                     // Footer Palette Toolbar
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        Layout.bottomMargin: 2
+                        spacing: 4
 
                         Row {
-                            spacing: Math.round(4 * Theming.spacingMultiplier)
+                            spacing: 4
 
                             Repeater {
                                 model: MatusNotesService.notePalette
@@ -1034,8 +1040,8 @@ Item {
 
                                     readonly property bool isSelected: root.editingColor === swatchItem.modelData
 
-                                    width: Math.round(20 * Theming.paddingMultiplier)
-                                    height: Math.round(20 * Theming.paddingMultiplier)
+                                    width: 20
+                                    height: 20
 
                                     Rectangle {
                                         anchors.fill: parent
@@ -1048,7 +1054,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: swatchItem.isSelected ? "check" : (swatchItem.modelData === "" ? "block" : "")
                                             color: swatchItem.modelData === "" ? Theming.surfaceOn : Qt.rgba(0, 0, 0, 0.65)
-                                            font.pixelSize: Math.round(10 * Theming.fontMultiplier)
+                                            font.pixelSize: 10
                                         }
                                     }
 
@@ -1068,7 +1074,7 @@ Item {
                         MatusIcon {
                             text: "schedule"
                             color: root.hintColor
-                            font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                            font.pixelSize: 12
                         }
 
                         MatusText {
@@ -1088,8 +1094,8 @@ Item {
 
     // Shape icon badge in notes header
     component NoteHeaderBadge: Item {
-        implicitWidth: Math.round(32 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(32 * Theming.paddingMultiplier)
+        implicitWidth: 32
+        implicitHeight: 32
 
         MaterialShape {
             anchors.fill: parent
@@ -1100,7 +1106,7 @@ Item {
         MatusIcon {
             anchors.centerIn: parent
             text: "sticky_note_2"
-            font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+            font.pixelSize: 16
             color: root.badgeInk
         }
     }
@@ -1110,8 +1116,8 @@ Item {
         property int count: 0
 
         visible: count > 0
-        implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-        implicitWidth: countText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+        implicitHeight: 18
+        implicitWidth: countText.implicitWidth + 10
         radius: height / 2
         color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceContainerHighest, 0.85))
         border.width: root.cardBorderWidth
@@ -1149,8 +1155,8 @@ Item {
         signal pinClicked
         signal deleteClicked
 
-        implicitHeight: contentCol.implicitHeight + Math.round(14 * Theming.paddingMultiplier)
-        radius: Math.round(14 * Theming.radiusMultiplier)
+        implicitHeight: contentCol.implicitHeight + 14
+        radius: 14
         color: cardBg
         border.width: root.cardBorderWidth
         border.color: root.cardBorderColor
@@ -1197,16 +1203,16 @@ Item {
             id: contentCol
 
             anchors.fill: parent
-            anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.topMargin: Math.round(8 * Theming.paddingMultiplier)
-            anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
-            spacing: Math.round(3 * Theming.spacingMultiplier)
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            anchors.topMargin: 8
+            anchors.bottomMargin: 8
+            spacing: 3
 
             // Title & Pin Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(4 * Theming.spacingMultiplier)
+                spacing: 4
 
                 MatusText {
                     Layout.fillWidth: true
@@ -1221,15 +1227,15 @@ Item {
                 // Pin toggle button with interactive MouseArea (z: 2)
                 Item {
                     z: 2
-                    implicitWidth: Math.round(24 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(24 * Theming.paddingMultiplier)
+                    implicitWidth: 24
+                    implicitHeight: 24
 
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "push_pin"
                         fill: cardDelegate.noteData && cardDelegate.noteData.pinned ? 1 : 0
                         color: cardDelegate.noteData && cardDelegate.noteData.pinned ? (cardDelegate.isTinted ? cardDelegate.cardTint : (root.isMaterial ? root.onSurface : Theming.primary)) : Theming.withAlpha(root.onSurface, 0.4)
-                        font.pixelSize: Math.round(15 * Theming.fontMultiplier)
+                        font.pixelSize: 15
 
                         Behavior on color {
                             MatusColorAnim {
@@ -1265,11 +1271,11 @@ Item {
             // Date & Delete action row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(4 * Theming.spacingMultiplier)
+                spacing: 4
 
                 Rectangle {
-                    implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-                    implicitWidth: dateRow.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                    implicitHeight: 18
+                    implicitWidth: dateRow.implicitWidth + 10
                     radius: height / 2
                     color: root.idleChipFill
 
@@ -1281,7 +1287,7 @@ Item {
 
                         MatusIcon {
                             text: "schedule"
-                            font.pixelSize: Math.round(10 * Theming.fontMultiplier)
+                            font.pixelSize: 10
                             color: root.dimColor
                         }
 
@@ -1303,8 +1309,8 @@ Item {
                     property bool copied: false
 
                     z: 2
-                    implicitWidth: Math.round(22 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(22 * Theming.paddingMultiplier)
+                    implicitWidth: 22
+                    implicitHeight: 22
 
                     Timer {
                         id: copyFeedbackTimer
@@ -1316,7 +1322,7 @@ Item {
                     MatusIcon {
                         anchors.centerIn: parent
                         text: parent.copied ? "check" : "content_copy"
-                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                        font.pixelSize: 14
                         color: parent.copied ? Theming.primary : Theming.withAlpha(root.onSurface, 0.6)
                     }
 
@@ -1343,13 +1349,13 @@ Item {
                 // Quick delete icon with interactive MouseArea (z: 2)
                 Item {
                     z: 2
-                    implicitWidth: Math.round(22 * Theming.paddingMultiplier)
-                    implicitHeight: Math.round(22 * Theming.paddingMultiplier)
+                    implicitWidth: 22
+                    implicitHeight: 22
 
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "delete"
-                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                        font.pixelSize: 14
                         color: Theming.withAlpha(Theming.error, 0.75)
                     }
 

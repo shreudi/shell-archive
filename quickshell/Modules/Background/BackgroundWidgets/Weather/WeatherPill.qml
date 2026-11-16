@@ -29,6 +29,9 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
+    readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -43,12 +46,14 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout & Geometry ---
 
-    implicitWidth: Math.round(240 * Theming.paddingMultiplier)
-    implicitHeight: Math.round(240 * Theming.paddingMultiplier)
+    implicitWidth: 240
+    implicitHeight: 240
     width: implicitWidth
     height: implicitHeight
 
@@ -108,10 +113,11 @@ Item {
         MatusDitherBlur {
             anchors.fill: parent
             cornerRadius: 0
-            canvasX: root.canvasX
-            canvasY: root.canvasY
+            canvasX: root.visualCanvasX
+            canvasY: root.visualCanvasY
             screenWidth: root.screenWidth
             screenHeight: root.screenHeight
+            visualScale: root.widgetScale
         }
     }
 
@@ -189,11 +195,11 @@ Item {
     MatusText {
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.rightMargin: Math.round(36 * Theming.paddingMultiplier)
-        anchors.topMargin: Math.round(42 * Theming.paddingMultiplier)
+        anchors.rightMargin: 36
+        anchors.topMargin: 42
         text: MatusWeatherService.temperature.replace("°C", "°").replace("°F", "°")
         color: root.accentColor
-        size: Math.round(76 * Theming.fontMultiplier)
+        size: 76
         axes: ({
                 "wght": 700,
                 "wdth": 100
@@ -203,13 +209,13 @@ Item {
 
     // Condition icon — Cookie9 disc, bottom-left
     MaterialShape {
-        width: Math.round(100 * Theming.paddingMultiplier)
-        height: Math.round(100 * Theming.paddingMultiplier)
+        width: 100
+        height: 100
 
         anchors {
             left: parent.left
             bottom: parent.bottom
-            margins: Math.round(24 * Theming.paddingMultiplier)
+            margins: 24
         }
 
         shape: MaterialShape.Shape.Cookie9Sided
@@ -220,7 +226,7 @@ Item {
             text: MatusWeatherService.iconName
             fill: 1
             color: root.accentColorOn
-            font.pixelSize: Math.round(50 * Theming.fontMultiplier)
+            font.pixelSize: 50
         }
     }
 }

@@ -33,6 +33,9 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
+    readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -47,6 +50,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Date & Calendar State ---
     property int monthShift: 0
@@ -57,7 +62,7 @@ Item {
     readonly property int todayMonth: clock.date.getMonth()
     readonly property int todayYear: clock.date.getFullYear()
     readonly property bool isCurrentMonthViewing: root.monthShift === 0
-    readonly property real switchSlideDistance: Math.round(28 * Theming.paddingMultiplier)
+    readonly property real switchSlideDistance: 28
 
     property var viewingDate: new Date(root.todayYear, root.todayMonth + root.monthShift, 1)
     property var weeks: root.getMonthMatrix(root.viewingDate, root.todayDay, root.todayMonth, root.todayYear)
@@ -71,15 +76,15 @@ Item {
     }
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
-    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real singleWidth: 132
+    readonly property real cardHeight: 128
+    readonly property real doubleCardHeight: 268
+    readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
-    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
-    readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
+    readonly property real snapWidth2: 276
+    readonly property real snapWidth3: 420
 
     // --- Style State Machine ---
     // Content ink & secondary strength
@@ -402,10 +407,11 @@ Item {
             MatusDitherBlur {
                 anchors.fill: parent
                 cornerRadius: root.cornerRadius
-                canvasX: root.canvasX
-                canvasY: root.canvasY
+                canvasX: root.visualCanvasX
+                canvasY: root.visualCanvasY
                 screenWidth: root.screenWidth
                 screenHeight: root.screenHeight
+                visualScale: root.widgetScale
             }
 
             Rectangle {
@@ -434,14 +440,14 @@ Item {
                 // Top primary header strip
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.round(38 * Theming.paddingMultiplier)
+                    Layout.preferredHeight: 38
                     color: Theming.primary
                     topLeftRadius: root.cornerRadius
                     topRightRadius: root.cornerRadius
 
                     RowLayout {
                         anchors.centerIn: parent
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        spacing: 4
 
                         MatusText {
                             text: root.today.toLocaleDateString(Qt.locale(), "MMMM")
@@ -471,7 +477,7 @@ Item {
                         MatusText {
                             Layout.alignment: Qt.AlignHCenter
                             text: String(root.today.getDate())
-                            size: Math.round(44 * Theming.fontMultiplier)
+                            size: 44
                             weight: MatusText.Weight.DemiBold
                             color: root.onSurface
                         }
@@ -495,18 +501,18 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            anchors.margins: 12
+            spacing: 8
 
             // Top Header Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: 6
 
                 // Month & Year Capsule Chip
                 Rectangle {
-                    implicitHeight: Math.round(26 * Theming.paddingMultiplier)
-                    implicitWidth: monthRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+                    implicitHeight: 26
+                    implicitWidth: monthRow.implicitWidth + 14
                     radius: height / 2
                     color: root.primaryChipFill
                     border.width: root.cardBorderWidth
@@ -516,10 +522,10 @@ Item {
                         id: monthRow
 
                         anchors.centerIn: parent
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        spacing: 4
 
                         MatusIcon {
-                            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                            font.pixelSize: 14
                             text: "calendar_month"
                             color: root.primaryChipIcon
                         }
@@ -539,8 +545,8 @@ Item {
 
                 // Week Number Tag
                 Rectangle {
-                    implicitHeight: Math.round(22 * Theming.paddingMultiplier)
-                    implicitWidth: weekText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                    implicitHeight: 22
+                    implicitWidth: weekText.implicitWidth + 10
                     radius: height / 2
                     color: root.pillTagFill
                     border.width: root.cardBorderWidth
@@ -562,15 +568,15 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: Math.round(14 * Theming.radiusMultiplier)
+                radius: 14
                 color: root.innerCardFill
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
+                    anchors.margins: 8
+                    spacing: 2
 
                     // Weekday initials row
                     RowLayout {
@@ -584,8 +590,8 @@ Item {
                                 required property string modelData
 
                                 Layout.fillWidth: true
-                                Layout.preferredWidth: Math.round(24 * Theming.paddingMultiplier)
-                                implicitHeight: Math.round(16 * Theming.paddingMultiplier)
+                                Layout.preferredWidth: 24
+                                implicitHeight: 16
 
                                 MatusText {
                                     anchors.centerIn: parent
@@ -618,7 +624,7 @@ Item {
 
                                 CalendarDayCell {
                                     anchors.centerIn: parent
-                                    cellSize: Math.round(30 * Theming.paddingMultiplier)
+                                    cellSize: 30
                                     day: weekCellDelegate.modelData.day
                                     currentMonth: weekCellDelegate.modelData.currentMonth
                                     isToday: weekCellDelegate.modelData.isToday
@@ -658,13 +664,13 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-                spacing: Math.round(8 * Theming.spacingMultiplier)
+                anchors.margins: 14
+                spacing: 8
 
                 // Top Navigation Header Row
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Math.round(4 * Theming.spacingMultiplier)
+                    spacing: 4
 
                     // Clipped Title Viewport
                     Item {
@@ -726,7 +732,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: Math.round(18 * Theming.radiusMultiplier)
+                    radius: 18
                     color: root.innerCardFill
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
@@ -734,8 +740,8 @@ Item {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        anchors.margins: 10
+                        spacing: 4
 
                         // Weekday initials row
                         RowLayout {
@@ -749,8 +755,8 @@ Item {
                                     required property string modelData
 
                                     Layout.fillWidth: true
-                                    Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
-                                    implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                                    Layout.preferredWidth: 28
+                                    implicitHeight: 20
 
                                     MatusText {
                                         anchors.centerIn: parent
@@ -812,7 +818,7 @@ Item {
 
                                                     CalendarDayCell {
                                                         anchors.centerIn: parent
-                                                        cellSize: Math.round(28 * Theming.paddingMultiplier)
+                                                        cellSize: 28
                                                         day: cellDelegate.modelData.day
                                                         currentMonth: cellDelegate.modelData.currentMonth
                                                         isToday: cellDelegate.modelData.isToday
@@ -864,19 +870,19 @@ Item {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-                spacing: Math.round(12 * Theming.spacingMultiplier)
+                anchors.margins: 14
+                spacing: 12
 
                 // Left Hero Date Pane
                 ColumnLayout {
-                    Layout.preferredWidth: Math.round(112 * Theming.paddingMultiplier)
+                    Layout.preferredWidth: 112
                     Layout.fillHeight: true
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
+                    spacing: 2
 
                     // Material 3 Shape Icon Badge
                     Item {
-                        implicitWidth: Math.round(44 * Theming.paddingMultiplier)
-                        implicitHeight: Math.round(44 * Theming.paddingMultiplier)
+                        implicitWidth: 44
+                        implicitHeight: 44
 
                         MaterialShape {
                             anchors.fill: parent
@@ -887,7 +893,7 @@ Item {
                         MatusIcon {
                             anchors.centerIn: parent
                             text: "calendar_month"
-                            font.pixelSize: Math.round(22 * Theming.paddingMultiplier)
+                            font.pixelSize: 22
                             fill: 1
                             color: Theming.primaryOn
                         }
@@ -920,15 +926,15 @@ Item {
                     // Massive Day Number
                     MatusText {
                         text: String(root.today.getDate())
-                        size: Math.round(64 * Theming.fontMultiplier)
+                        size: 64
                         weight: MatusText.Weight.DemiBold
                         color: Theming.primary
                     }
 
                     // Year & Week Pill Tag
                     Rectangle {
-                        implicitHeight: Math.round(20 * Theming.paddingMultiplier)
-                        implicitWidth: yearWeekText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                        implicitHeight: 20
+                        implicitWidth: yearWeekText.implicitWidth + 10
                         radius: height / 2
                         color: root.pillTagFill
                         border.width: root.cardBorderWidth
@@ -950,7 +956,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: Math.round(18 * Theming.radiusMultiplier)
+                    radius: 18
                     color: root.innerCardFill
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
@@ -958,13 +964,13 @@ Item {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        anchors.margins: 10
+                        spacing: 4
 
                         // Month Navigation Header Row
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: Math.round(4 * Theming.spacingMultiplier)
+                            spacing: 4
 
                             // Clipped Title Viewport
                             Item {
@@ -1034,8 +1040,8 @@ Item {
                                     required property string modelData
 
                                     Layout.fillWidth: true
-                                    Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
-                                    implicitHeight: Math.round(20 * Theming.paddingMultiplier)
+                                    Layout.preferredWidth: 28
+                                    implicitHeight: 20
 
                                     MatusText {
                                         anchors.centerIn: parent
@@ -1097,7 +1103,7 @@ Item {
 
                                                     CalendarDayCell {
                                                         anchors.centerIn: parent
-                                                        cellSize: Math.round(28 * Theming.paddingMultiplier)
+                                                        cellSize: 28
                                                         day: cellDelegate3.modelData.day
                                                         currentMonth: cellDelegate3.modelData.currentMonth
                                                         isToday: cellDelegate3.modelData.isToday
@@ -1135,8 +1141,8 @@ Item {
 
         signal clicked
 
-        implicitWidth: Math.round(26 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(26 * Theming.paddingMultiplier)
+        implicitWidth: 26
+        implicitHeight: 26
         radius: height / 2
         color: navMouseArea.containsPress ? root.controlWashPress : (navMouseArea.containsMouse ? root.controlWashHover : root.controlWashIdle)
 
@@ -1149,7 +1155,7 @@ Item {
         MatusIcon {
             anchors.centerIn: parent
             text: navBtn.iconName
-            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+            font.pixelSize: 14
             color: root.onSurface
         }
 
@@ -1170,8 +1176,8 @@ Item {
         // --- Public API ---
         signal clicked
 
-        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        implicitWidth: todayText.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
+        implicitHeight: 24
+        implicitWidth: todayText.implicitWidth + 16
         radius: height / 2
         color: todayMouseArea.containsPress ? Theming.mix(Theming.primary, Theming.primaryOn, 0.75) : (todayMouseArea.containsMouse ? Theming.withAlpha(Theming.primary, 0.90) : Theming.primary)
 
@@ -1183,7 +1189,7 @@ Item {
 
         RowLayout {
             anchors.centerIn: parent
-            spacing: Math.round(4 * Theming.spacingMultiplier)
+            spacing: 4
 
             MatusText {
                 id: todayText
@@ -1213,7 +1219,7 @@ Item {
         property int day: 0
         property bool currentMonth: true
         property bool isToday: false
-        property real cellSize: Math.round(28 * Theming.paddingMultiplier)
+        property real cellSize: 28
 
         signal clicked
 

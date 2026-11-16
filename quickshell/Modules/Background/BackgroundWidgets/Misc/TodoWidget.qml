@@ -34,6 +34,9 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
+    readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -48,6 +51,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
@@ -124,15 +129,15 @@ Item {
     readonly property color deleteHoverIcon: root.isMaterial ? Theming.errorContainerOn : Theming.error
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
-    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real singleWidth: 132
+    readonly property real cardHeight: 128
+    readonly property real doubleCardHeight: 268
+    readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
-    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
-    readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
+    readonly property real snapWidth2: 276
+    readonly property real snapWidth3: 420
 
     // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
@@ -361,10 +366,11 @@ Item {
         MatusDitherBlur {
             anchors.fill: parent
             cornerRadius: root.cornerRadius
-            canvasX: root.canvasX
-            canvasY: root.canvasY
+            canvasX: root.visualCanvasX
+            canvasY: root.visualCanvasY
             screenWidth: root.screenWidth
             screenHeight: root.screenHeight
+            visualScale: root.widgetScale
         }
     }
 
@@ -378,13 +384,13 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            anchors.margins: 12
             spacing: 0
 
             // Header Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: 6
 
                 TodoHeaderBadge {}
 
@@ -409,7 +415,7 @@ Item {
 
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
+                    spacing: 2
 
                     MatusSwapText {
                         Layout.alignment: Qt.AlignHCenter
@@ -430,9 +436,9 @@ Item {
 
                     TodoProgressBar {
                         Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: Math.round(92 * Theming.paddingMultiplier)
-                        Layout.preferredHeight: Math.round(6 * Theming.paddingMultiplier)
-                        Layout.topMargin: Math.round(8 * Theming.spacingMultiplier)
+                        Layout.preferredWidth: 92
+                        Layout.preferredHeight: 6
+                        Layout.topMargin: 8
                         progress: root.progressRatio
                     }
                 }
@@ -446,27 +452,27 @@ Item {
 
         Item {
             anchors.fill: parent
-            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+            anchors.margins: 8
 
             // Glance Card
             Rectangle {
                 anchors.fill: parent
-                radius: Math.round(14 * Theming.radiusMultiplier)
+                radius: 14
                 color: root.innerCardFill
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
-                    anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
-                    anchors.topMargin: Math.round(10 * Theming.paddingMultiplier)
-                    anchors.bottomMargin: Math.round(10 * Theming.paddingMultiplier)
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 10
+                    anchors.topMargin: 10
+                    anchors.bottomMargin: 10
 
                     // Top Row: hero percentage, count, clear-done
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         TodoHeaderBadge {}
 
@@ -480,7 +486,7 @@ Item {
                         }
 
                         MatusText {
-                            Layout.topMargin: Math.round(2 * Theming.spacingMultiplier)
+                            Layout.topMargin: 2
                             text: root.totalCount === 0 ? "All caught up!" : (root.doneCount + " of " + root.totalCount + " done")
                             size: Theming.fontSizeSmallie
                             weight: MatusText.Weight.Regular
@@ -502,7 +508,7 @@ Item {
                     // Bottom Progress Anchor
                     TodoProgressBar {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.round(5 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: 5
                         progress: root.progressRatio
                     }
                 }
@@ -516,13 +522,13 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(6 * Theming.spacingMultiplier)
+            anchors.margins: 12
+            spacing: 6
 
             // Header Row: Title, Badge, Action Buttons
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: 6
 
                 TodoHeaderBadge {}
 
@@ -553,7 +559,7 @@ Item {
             // Filter Chip Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: 6
 
                 TodoFilterChip {
                     label: "All (" + root.totalCount + ")"
@@ -595,27 +601,27 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            anchors.margins: 12
             spacing: root.cardSpacing
 
             // Left Hero Stats Panel
             Rectangle {
-                Layout.preferredWidth: Math.round(140 * Theming.paddingMultiplier)
+                Layout.preferredWidth: 140
                 Layout.fillHeight: true
-                radius: Math.round(18 * Theming.paddingMultiplier)
+                radius: 18
                 color: root.heroPanelFill
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                    spacing: Math.round(8 * Theming.spacingMultiplier)
+                    anchors.margins: 10
+                    spacing: 8
 
                     // Hero Header
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
+                        spacing: 6
 
                         TodoHeaderBadge {}
 
@@ -632,8 +638,8 @@ Item {
                     // Progress Stats Hero Card
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: heroStatsCol.implicitHeight + Math.round(16 * Theming.paddingMultiplier)
-                        radius: Math.round(12 * Theming.paddingMultiplier)
+                        implicitHeight: heroStatsCol.implicitHeight + 16
+                        radius: 12
                         color: root.innerCardFill
                         border.width: root.cardBorderWidth
                         border.color: root.cardBorderColor
@@ -645,13 +651,13 @@ Item {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.top: parent.top
-                            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                            spacing: Math.round(2 * Theming.spacingMultiplier)
+                            anchors.margins: 8
+                            spacing: 2
 
                             MatusSwapText {
                                 Layout.fillWidth: true
                                 text: Math.round(root.progressRatio * 100) + "%"
-                                size: Math.round(24 * Theming.fontMultiplier)
+                                size: 24
                                 weight: MatusText.Weight.DemiBold
                                 color: Theming.primary
                             }
@@ -667,8 +673,8 @@ Item {
 
                             TodoProgressBar {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: Math.round(4 * Theming.paddingMultiplier)
-                                Layout.topMargin: Math.round(3 * Theming.spacingMultiplier)
+                                Layout.preferredHeight: 4
+                                Layout.topMargin: 3
                                 progress: root.progressRatio
                             }
                         }
@@ -717,7 +723,7 @@ Item {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: Math.round(6 * Theming.spacingMultiplier)
+                spacing: 6
 
                 // Task List Header
                 RowLayout {
@@ -762,8 +768,8 @@ Item {
 
     // Shape icon badge in header (identical to NotesWidget)
     component TodoHeaderBadge: Item {
-        implicitWidth: Math.round(32 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(32 * Theming.paddingMultiplier)
+        implicitWidth: 32
+        implicitHeight: 32
 
         MaterialShape {
             anchors.fill: parent
@@ -774,7 +780,7 @@ Item {
         MatusIcon {
             anchors.centerIn: parent
             text: "checklist"
-            font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+            font.pixelSize: 16
             color: root.isMaterial ? Theming.primaryOn : Theming.primaryContainerOn
         }
     }
@@ -784,8 +790,8 @@ Item {
         property int count: 0
 
         visible: count > 0
-        implicitHeight: Math.round(18 * Theming.paddingMultiplier)
-        implicitWidth: countText.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+        implicitHeight: 18
+        implicitWidth: countText.implicitWidth + 10
         radius: height / 2
         color: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : (root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(Theming.surfaceContainerHighest, 0.85))
         border.width: root.cardBorderWidth
@@ -828,7 +834,7 @@ Item {
 
     // Clear-done morphing action button (same shape/size as TodoAddButton, tertiary)
     component TodoActionButton: MatusIconButton {
-        buttonSize: Math.round(32 * Theming.paddingMultiplier)
+        buttonSize: 32
         iconSize: Theming.iconSizeSm
         morphShape: MaterialShape.Shape.Cookie9Sided
         bgColor: Theming.tertiary
@@ -838,7 +844,7 @@ Item {
 
     // Header add/close morphing button (2x2 32px, 2x3 28px)
     component TodoAddButton: MatusIconButton {
-        property real buttonDiameter: Math.round(32 * Theming.paddingMultiplier)
+        property real buttonDiameter: 32
 
         buttonSize: buttonDiameter
         iconSize: Theming.iconSizeSm
@@ -860,8 +866,8 @@ Item {
 
         signal clicked
 
-        implicitHeight: Math.round(24 * Theming.paddingMultiplier)
-        implicitWidth: chipText.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+        implicitHeight: 24
+        implicitWidth: chipText.implicitWidth + 14
         radius: height / 2
         color: chip.active ? Theming.primary : (chipMouse.containsMouse ? root.chipHover : root.chipIdle)
         border.width: chip.active ? 0 : root.cardBorderWidth
@@ -905,8 +911,8 @@ Item {
 
         signal clicked
 
-        implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-        radius: Math.round(8 * Theming.paddingMultiplier)
+        implicitHeight: 28
+        radius: 8
         color: catRow.active ? Theming.primary : (catMouse.containsMouse ? root.catHover : "transparent")
 
         Behavior on color {
@@ -923,7 +929,7 @@ Item {
 
             MatusIcon {
                 text: catRow.iconName
-                font.pixelSize: Math.round(13 * Theming.fontMultiplier)
+                font.pixelSize: 13
                 color: catRow.active ? Theming.primaryOn : (catMouse.containsMouse ? root.onSurface : Theming.withAlpha(root.onSurface, 0.60))
             }
 
@@ -937,8 +943,8 @@ Item {
             }
 
             Rectangle {
-                implicitWidth: Math.max(Math.round(18 * Theming.paddingMultiplier), catCountText.implicitWidth + Math.round(8 * Theming.paddingMultiplier))
-                implicitHeight: Math.round(16 * Theming.paddingMultiplier)
+                implicitWidth: Math.max(18, catCountText.implicitWidth + 8)
+                implicitHeight: 16
                 radius: 999
                 color: catRow.active ? root.pillActive : root.pillIdle
 
@@ -977,7 +983,7 @@ Item {
             MatusIcon {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.totalCount === 0 ? "task_alt" : "search_off"
-                font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
+                font.pixelSize: 36
                 color: Theming.withAlpha(root.onSurface, 0.28)
             }
 
@@ -1085,8 +1091,8 @@ Item {
             root.draggingTargetIndex = Math.max(0, Math.min(totalItems - 1, rawTarget))
         }
 
-        implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-        radius: Math.round(10 * Theming.paddingMultiplier)
+        implicitHeight: 36
+        radius: 10
         color: taskCard.isDragging ? root.cardFillDragging : (taskCard.isDone ? root.cardFillDone : (delegateHover.hovered || cardMouse.containsMouse ? root.cardFillHover : root.cardFillIdle))
         opacity: root.dimDoneCard && taskCard.isDone ? 0.55 : 1.0
         // Style chrome hairline (glass) plus a primary drag-affordance ring while reordering
@@ -1141,14 +1147,14 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
-            spacing: Math.round(6 * Theming.spacingMultiplier)
+            anchors.leftMargin: 10
+            anchors.rightMargin: 6
+            spacing: 6
 
             // Morphing Interactive Checkbox
             Item {
-                Layout.preferredWidth: Math.round(20 * Theming.paddingMultiplier)
-                Layout.preferredHeight: Math.round(20 * Theming.paddingMultiplier)
+                Layout.preferredWidth: 20
+                Layout.preferredHeight: 20
 
                 HoverHandler {
                     id: checkHover
@@ -1158,7 +1164,7 @@ Item {
                     id: checkShape
 
                     anchors.centerIn: parent
-                    implicitSize: Math.round(18 * Theming.paddingMultiplier)
+                    implicitSize: 18
                     shape: taskCard.isDone ? root.getTaskShape(taskCard.modelData) : MaterialShape.Shape.Square
                     color: taskCard.isDone ? Theming.primary : (checkHover.hovered ? Theming.withAlpha(Theming.primary, 0.15) : "transparent")
                     strokeWidth: taskCard.isDone ? 0 : 1.5
@@ -1185,7 +1191,7 @@ Item {
 
                     MatusIcon {
                         anchors.centerIn: parent
-                        font.pixelSize: Math.round(12 * Theming.paddingMultiplier)
+                        font.pixelSize: 12
                         text: "check"
                         color: Theming.primaryOn
                         scale: taskCard.isDone ? 1.0 : 0.4
@@ -1340,8 +1346,8 @@ Item {
 
                 // Interactive Drag Grip Handle (smooth drag up/down reorder)
                 Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredWidth: 18
+                    Layout.preferredHeight: 18
 
                     Rectangle {
                         anchors.fill: parent
@@ -1350,7 +1356,7 @@ Item {
 
                         MatusIcon {
                             anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            font.pixelSize: 13
                             text: "drag_indicator"
                             color: dragGripMouse.pressed || taskCard.isDragging ? Theming.primary : (dragGripMouse.containsMouse ? root.onSurface : Theming.withAlpha(root.onSurface, 0.60))
                         }
@@ -1413,8 +1419,8 @@ Item {
 
                 // Quick Delete Button
                 Item {
-                    Layout.preferredWidth: Math.round(18 * Theming.paddingMultiplier)
-                    Layout.preferredHeight: Math.round(18 * Theming.paddingMultiplier)
+                    Layout.preferredWidth: 18
+                    Layout.preferredHeight: 18
 
                     Rectangle {
                         anchors.fill: parent
@@ -1423,7 +1429,7 @@ Item {
 
                         MatusIcon {
                             anchors.centerIn: parent
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                            font.pixelSize: 13
                             text: "close"
                             color: deleteMouse.containsMouse ? root.deleteHoverIcon : Theming.withAlpha(root.onSurface, 0.60)
                         }
