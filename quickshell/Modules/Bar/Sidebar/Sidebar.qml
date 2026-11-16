@@ -114,6 +114,10 @@ Item {
         return screenWidth - bgWidth
     }
 
+    // Parallax pan contract (right-edge docked panel)
+    readonly property bool fixedMiddlePan: false
+    readonly property real parallaxPanX: screenWidth - (sidebarWidth + rightMargin) / 2
+
     // --- Signals ---
     signal closeRequested
     signal closeFinished
