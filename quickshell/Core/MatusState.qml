@@ -20,6 +20,12 @@ Item {
     property bool desktopWidgetEditing: false
     readonly property bool stateLoaded: stateFile._fileLoaded
 
+    property alias gamemodeActive: adapter.gamemodeActive
+    property alias gamemodePrevDnd: adapter.gamemodePrevDnd
+    property alias gamemodePrevKeepAwake: adapter.gamemodePrevKeepAwake
+    property alias gamemodePrevCava: adapter.gamemodePrevCava
+    property alias gamemodePrevWallpaper: adapter.gamemodePrevWallpaper
+
     property alias pomodoroFocusTime: adapter.pomodoroFocusTime
     property alias pomodoroBreakTime: adapter.pomodoroBreakTime
     property alias pomodoroAutoContinue: adapter.pomodoroAutoContinue
@@ -98,6 +104,11 @@ Item {
             property bool idleInhibited: false
             property string lastPlayerIdentity: ""
             property bool disableShellOnFullscreen: false
+            property bool gamemodeActive: false
+            property bool gamemodePrevDnd: false
+            property bool gamemodePrevKeepAwake: false
+            property bool gamemodePrevCava: true
+            property bool gamemodePrevWallpaper: true
             property int pomodoroFocusTime: 1500
             property int pomodoroBreakTime: 300
             property bool pomodoroAutoContinue: false

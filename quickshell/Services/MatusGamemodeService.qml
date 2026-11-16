@@ -5,7 +5,6 @@ import QtQuick
 import QtCore
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import qs.Core
 import qs.Services
 
@@ -89,16 +88,18 @@ Item {
         return true
     }
 
-    // Sidecar sync — makes Game Mode restart-safe (like the old gamemode.sh
-    // gamemode.prev stash): a shell restart mid-game no longer strands the
-    // Hyprland overrides or loses the pre-gamemode states.
+    // Sidecar sync — makes Game Mode restart-safe (persisted in MatusState):
+    // a shell restart mid-game no longer strands the Hyprland overrides or
+    // loses the pre-gamemode states.
     function persistState(): void {
-        adapter.active = root.active
+        if (!MatusState.stateLoaded)
+            return
+        MatusState.gamemodeActive = root.active
         if (root.active) {
-            adapter.prevDnd = root.prevDnd
-            adapter.prevKeepAwake = root.prevKeepAwake
-            adapter.prevCava = root.prevCava
-            adapter.prevWallpaper = root.prevWallpaper
+            MatusState.gamemodePrevDnd = root.prevDnd
+            MatusState.gamemodePrevKeepAwake = root.prevKeepAwake
+            MatusState.gamemodePrevCava = root.prevCava
+            MatusState.gamemodePrevWallpaper = root.prevWallpaper
         }
     }
 
@@ -198,47 +199,32 @@ Item {
         target: Hyprland
     }
 
-    // Restart-safe state sidecar (pattern from MatusConfig's settings FileView).
-    FileView {
-        id: stateFile
-
-        property bool fileLoaded: false
-
-        preload: false
-        blockLoading: true
-        path: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/matushell/gamemode-state.json"
-        onLoaded: {
-            fileLoaded = true
-            if (adapter.active && !root.active) {
-                root.prevDnd = adapter.prevDnd
-                root.prevKeepAwake = adapter.prevKeepAwake
-                root.prevCava = adapter.prevCava
-                root.prevWallpaper = adapter.prevWallpaper
-                root.restoring = true
-                root.enable()
-                root.restoring = false
-                MatusLogger.log("Game", "Game Mode restored after shell restart")
-            }
+    function restoreFromState(): void {
+        if (!MatusState.stateLoaded)
+            return
+        if (MatusState.gamemodeActive && !root.active) {
+            root.prevDnd = MatusState.gamemodePrevDnd
+            root.prevKeepAwake = MatusState.gamemodePrevKeepAwake
+            root.prevCava = MatusState.gamemodePrevCava
+            root.prevWallpaper = MatusState.gamemodePrevWallpaper
+            root.restoring = true
+            root.enable()
+            root.restoring = false
+            MatusLogger.log("Game", "Game Mode restored after shell restart")
         }
-        onAdapterUpdated: {
-            if (fileLoaded)
-                writeAdapter()
-        }
-        onLoadFailed: function (error) {
-            if (error === FileViewError.FileNotFound) {
-                fileLoaded = true
-                writeAdapter()
-            }
+    }
+
+    Component.onCompleted: {
+        if (MatusState.stateLoaded)
+            restoreFromState()
+    }
+
+    Connections {
+        function onStateLoadedChanged() {
+            if (MatusState.stateLoaded)
+                root.restoreFromState()
         }
 
-        JsonAdapter {
-            id: adapter
-
-            property bool active: false
-            property bool prevDnd: false
-            property bool prevKeepAwake: false
-            property bool prevCava: true
-            property bool prevWallpaper: true
-        }
+        target: MatusState
     }
 }
