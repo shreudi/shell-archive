@@ -27,6 +27,15 @@ Text {
     // font.variableAxes depends on its own write (fontChanged) -> binding loop.
     property string family: Theming.fontFamily
 
+    // True while this text or any ancestor is scaled or rotated (switches to distance-field QtRendering)
+    readonly property bool transformed: {
+        for (var p = root; p; p = p.parent) {
+            if (Math.abs(p.scale - 1.0) > 0.001 || p.rotation % 360 !== 0)
+                return true
+        }
+        return false
+    }
+
     // --- Helper Functions ---
     function resolvedAxes() {
         if (axes !== null)
@@ -71,7 +80,9 @@ Text {
     }
 
     // --- Layout & Styling ---
-    renderType: Text.NativeRendering
+    renderType: root.transformed ? Text.QtRendering : Text.NativeRendering
+    antialiasing: true
+    smooth: true
     verticalAlignment: Text.AlignVCenter
     font.family: root.family
     font.pixelSize: Theming.fontSizeSmall
