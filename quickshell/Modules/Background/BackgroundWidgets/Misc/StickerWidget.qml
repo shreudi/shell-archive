@@ -50,30 +50,34 @@ Item {
             anchors.fill: parent
             renderScale: root.renderScale
 
-            Image {
-                id: stickerImage
-
+            Item {
                 anchors.fill: parent
-                source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
-                fillMode: Image.PreserveAspectFit
-                cache: false
-                smooth: true
-                mipmap: true
-                sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
-                visible: root.imagePath !== ""
 
-                layer.enabled: root.outlineWidth > 0
-                layer.smooth: true
-                layer.textureSize: Qt.size(Math.round(parent.width), Math.round(parent.height))
+                Image {
+                    id: stickerImage
 
-                layer.effect: MultiEffect {
-                    shadowEnabled: root.outlineWidth > 0
-                    shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
-                    blurMax: Math.round(32 * root.renderScale)
-                    shadowColor: root.glowColor === "black" ? "#000000" : root.glowColor === "primary" ? Theming.primary : "#ffffff"
-                    shadowOpacity: 1.0
-                    shadowHorizontalOffset: 0
-                    shadowVerticalOffset: 0
+                    anchors.fill: parent
+                    source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    smooth: true
+                    mipmap: true
+                    sourceSize: Qt.size(Math.ceil(root.widgetSize * root.renderScale * 2), Math.ceil(root.widgetSize * root.renderScale * 2))
+                    visible: root.imagePath !== ""
+
+                    layer.enabled: root.outlineWidth > 0
+                    layer.smooth: true
+                    layer.textureSize: Qt.size(Math.round(root.widgetSize * root.renderScale), Math.round(root.widgetSize * root.renderScale))
+
+                    layer.effect: MultiEffect {
+                        shadowEnabled: root.outlineWidth > 0
+                        shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
+                        blurMax: Math.round(32 * root.renderScale)
+                        shadowColor: root.glowColor === "black" ? "#000000" : root.glowColor === "primary" ? Theming.primary : "#ffffff"
+                        shadowOpacity: 1.0
+                        shadowHorizontalOffset: 0
+                        shadowVerticalOffset: 0
+                    }
                 }
             }
         }
