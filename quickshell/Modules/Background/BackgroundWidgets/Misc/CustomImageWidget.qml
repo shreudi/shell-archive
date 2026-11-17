@@ -46,7 +46,7 @@ Item {
         // Natural shape with soft corners
         ClippingRectangle {
             anchors.fill: parent
-            radius: Math.round(root.cornerRadius * Theming.radiusMultiplier)
+            radius: root.cornerRadius
             color: root.imagePath === "" ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : "transparent"
             border.color: root.imagePath === "" ? Theming.withAlpha(Theming.primary, 0.45) : "transparent"
             border.width: root.imagePath === "" ? 2 : 0

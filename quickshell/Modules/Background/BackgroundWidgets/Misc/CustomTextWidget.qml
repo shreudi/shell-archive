@@ -17,8 +17,8 @@ Item {
     readonly property var cfg: MatusConfig.backgroundWidgets.customText
     readonly property color textColor: root.cfg.color === "" ? Theming.surfaceOn : Theming.roleColor(root.cfg.color)
 
-    implicitWidth: displayText.implicitWidth + Math.round(32 * Theming.paddingMultiplier)
-    implicitHeight: displayText.implicitHeight + Math.round(32 * Theming.paddingMultiplier)
+    implicitWidth: displayText.implicitWidth + 32
+    implicitHeight: displayText.implicitHeight + 32
     width: implicitWidth
     height: implicitHeight
 

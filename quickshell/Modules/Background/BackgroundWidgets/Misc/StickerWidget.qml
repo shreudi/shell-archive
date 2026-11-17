@@ -68,7 +68,7 @@ Item {
         // Placeholder container plus hover hint
         Rectangle {
             anchors.fill: parent
-            radius: Math.round(16 * Theming.radiusMultiplier)
+            radius: 16
             color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.75)
             border.color: Theming.withAlpha(Theming.primary, 0.45)
             border.width: 2

@@ -767,16 +767,6 @@ Variants {
                         })
                     }
 
-                    onWidthResized: newWidth => {
-                        imageComp.widgetSize = Math.max(80, Math.round(newWidth))
-                    }
-
-                    onResizeFinished: finalWidth => {
-                        gridCanvas.commitImageEntry(modelData.id, {
-                            size: Math.max(80, Math.round(imageComp.widgetSize))
-                        })
-                    }
-
                     MiscWidgets.CustomImageWidget {
                         id: imageComp
 
@@ -819,16 +809,6 @@ Variants {
                     onScaleCommitted: newScale => {
                         gridCanvas.commitStickerEntry(modelData.id, {
                             scale: newScale
-                        })
-                    }
-
-                    onWidthResized: newWidth => {
-                        stickerComp.widgetSize = Math.max(60, Math.round(newWidth))
-                    }
-
-                    onResizeFinished: finalWidth => {
-                        gridCanvas.commitStickerEntry(modelData.id, {
-                            size: Math.max(60, Math.round(stickerComp.widgetSize))
                         })
                     }
 

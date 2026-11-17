@@ -43,8 +43,6 @@ Item {
     signal scaleCommitted(real newScale)
     signal modeChanged(string newMode)
     signal modeCycleRequested
-    signal widthResized(real newWidth)
-    signal resizeFinished(real finalWidth)
 
     // --- Functions ---
 
