@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 
 // M3 Expressive media control pill shared by the Media popout and the
@@ -21,6 +22,9 @@ Rectangle {
     property real pausedBaseSize: 65
     property real playingBaseSize: 100
     property real playPauseIconSize: Theming.iconSizeLg
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.012
+    property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
 
     // --- Local State ---
     property var optimisticIsPlaying: null
@@ -29,17 +33,46 @@ Rectangle {
     radius: height / 2
     implicitWidth: controlsRow.implicitWidth
     implicitHeight: root.buttonSize
-    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(pillHover.hovered ? Theming.surfaceContainer : Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    scale: (root.nudgeOnHover && pillHover.hovered) ? root.hoverScale : 1.0
+    transformOrigin: Item.Center
+
+    transform: Translate {
+        y: (root.nudgeOnHover && pillHover.hovered) ? root.nudgeY : 0
+
+        Behavior on y {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
+
     onPlayerChanged: {
         optimisticTimer.stop()
         optimisticActive = false
         optimisticIsPlaying = null
     }
 
+    Behavior on color {
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    HoverHandler {
+        id: pillHover
+    }
+
     RowLayout {
         id: controlsRow
 
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.centerIn: parent
         spacing: root.buttonSpacing
 
         // Shuffle button
