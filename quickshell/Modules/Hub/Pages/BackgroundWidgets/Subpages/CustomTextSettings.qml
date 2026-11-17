@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
@@ -24,6 +23,29 @@ HubPageBase {
         {
             "text": "Right",
             "value": "right"
+        }
+    ]
+
+    readonly property var fontTypeModel: [
+        {
+            "text": "Regular",
+            "value": "regular"
+        },
+        {
+            "text": "Bold",
+            "value": "bold"
+        },
+        {
+            "text": "Thin",
+            "value": "thin"
+        },
+        {
+            "text": "Slanted",
+            "value": "slanted"
+        },
+        {
+            "text": "Smooth",
+            "value": "smooth"
         }
     ]
 
@@ -66,7 +88,9 @@ HubPageBase {
         last: false
         title: "Content"
         iconName: "edit"
+        active: isModified
         inputText: MatusConfig.backgroundWidgets.customText.content
+        inputWidth: 340
         placeholderText: "Your text"
         isModified: MatusConfig.backgroundWidgets.customText.content !== ""
         onTextSubmitted: function (text) {
@@ -96,6 +120,28 @@ HubPageBase {
             MatusConfig.backgroundWidgets.customText.fontSize = val
             MatusLogger.log("Set", "Custom text size: " + val + "px")
         }
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.customText.enabled
+        first: false
+        last: false
+        interactive: false
+        iconName: "font_download"
+        title: "Font style"
+        subtitle: "Regular, bold, thin, slanted, or smooth typography"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root.fontTypeModel
+                currentIndex: root.keyIndex(root.fontTypeModel, MatusConfig.backgroundWidgets.customText.fontStyle || "regular")
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.customText.fontStyle = root.fontTypeModel[index].value
+                    MatusLogger.log("Set", "Custom text font style: " + root.fontTypeModel[index].value)
+                }
+            }
+        ]
     }
 
     MatusConnectedRow {

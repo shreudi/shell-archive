@@ -767,6 +767,7 @@ Item {
                     property real scale: 1.0
                     property string content: ""
                     property int fontSize: 32
+                    property string fontStyle: "regular"
                     property string alignment: "center"
                     property string color: ""
                 }
