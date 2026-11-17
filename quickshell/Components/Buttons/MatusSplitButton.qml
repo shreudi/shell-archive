@@ -21,6 +21,7 @@ Item {
         IconOnly
     }
 
+    // --- Public API ---
     property var model: []
     property int currentIndex: 0
     property int type: MatusSplitButton.Type.Filled
@@ -32,29 +33,32 @@ Item {
     property real buttonHeight: Theming.rowHeightSlim
     property real fontSize: Theming.fontSizeNormal
     property real iconSize: Theming.iconSizeSm
+    property real iconFill: 1.0
     property bool expanded: false
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
+    property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
 
-    readonly property var _currentItem: model.length > currentIndex ? model[currentIndex] : null
-    readonly property string _currentText: _itemText(_currentItem, true)
-    readonly property string _currentIcon: _itemIcon(_currentItem, true)
-    readonly property bool _showCurrentIcon: (mode === MatusSplitButton.Mode.TextAndIcon || mode === MatusSplitButton.Mode.IconOnly) && _currentIcon !== ""
-    readonly property bool _showCurrentText: (mode === MatusSplitButton.Mode.TextAndIcon || mode === MatusSplitButton.Mode.TextOnly) && _currentText !== ""
+    // --- Local State ---
+    readonly property bool hovered: (leftMouse.containsMouse || rightMouse.containsMouse) && enabled
+    readonly property var currentItem: model.length > currentIndex ? model[currentIndex] : null
+    readonly property string currentText: itemText(currentItem, true)
+    readonly property string currentIcon: itemIcon(currentItem, true)
+    readonly property bool showCurrentIcon: (mode === MatusSplitButton.Mode.TextAndIcon || mode === MatusSplitButton.Mode.IconOnly) && currentIcon !== ""
+    readonly property bool showCurrentText: (mode === MatusSplitButton.Mode.TextAndIcon || mode === MatusSplitButton.Mode.TextOnly) && currentText !== ""
 
-    readonly property color _bg: type === MatusSplitButton.Type.Filled ? Theming.primary : Theming.secondaryContainer
-    readonly property color _fg: type === MatusSplitButton.Type.Filled ? Theming.primaryOn : Theming.secondaryContainerOn
-    readonly property color _disabledBg: Theming.withAlpha(Theming.surfaceOn, 0.12)
-    readonly property color _disabledFg: Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
+    readonly property color bgColor: type === MatusSplitButton.Type.Filled ? Theming.primary : Theming.secondaryContainer
+    readonly property color fgColor: type === MatusSplitButton.Type.Filled ? Theming.primaryOn : Theming.secondaryContainerOn
+    readonly property color disabledBgColor: Theming.withAlpha(Theming.surfaceOn, 0.12)
+    readonly property color disabledFgColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
 
+    // --- Signals ---
     signal selected(int index)
     signal actionClicked
 
-    function _mix(c1, c2, ratio) {
-        var a = Qt.color(c1)
-        var b = Qt.color(c2)
-        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a)
-    }
-
-    function _itemText(item, preferActive) {
+    // --- Functions ---
+    function itemText(item, preferActive) {
         if (!item)
             return ""
         if (typeof item === "string")
@@ -62,7 +66,7 @@ Item {
         return preferActive && item.activeText ? item.activeText : (item.text || "")
     }
 
-    function _itemIcon(item, preferActive) {
+    function itemIcon(item, preferActive) {
         if (!item || typeof item !== "object")
             return ""
         return preferActive && item.activeIcon ? item.activeIcon : (item.icon || "")
@@ -86,6 +90,7 @@ Item {
 
             readonly property bool hovered: root.enabled && leftMouse.containsMouse && !leftMouse.containsPress
 
+            z: leftMouse.containsMouse ? 1 : 0
             width: root.customWidth > 0 ? (root.customWidth - rightHalf.width - row.spacing) : (leftContent.implicitWidth + Theming.spacingMd * 2)
             height: root.buttonHeight
             topLeftRadius: height / 2
@@ -94,12 +99,36 @@ Item {
             bottomRightRadius: Theming.radiusTrack
             color: {
                 if (!root.enabled)
-                    return root._disabledBg
+                    return root.disabledBgColor
                 if (leftMouse.containsPress)
-                    return root._mix(root._bg, root._fg, 0.7)
+                    return Theming.mix(root.bgColor, root.fgColor, 0.7)
                 if (leftMouse.containsMouse)
-                    return root._mix(root._bg, root._fg, 0.87)
-                return root._bg
+                    return Theming.mix(root.bgColor, root.fgColor, 0.87)
+                return root.bgColor
+            }
+            scale: (root.nudgeOnHover && root.enabled) ? (leftMouse.containsPress ? root.pressScale : (leftMouse.containsMouse ? root.hoverScale : 1.0)) : 1.0
+            transformOrigin: Item.Center
+
+            transform: Translate {
+                y: (root.nudgeOnHover && root.enabled) ? (leftMouse.containsPress ? Math.round(1 * Theming.paddingMultiplier) : (leftMouse.containsMouse ? root.nudgeY : 0)) : 0
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
             }
 
             RowLayout {
@@ -114,10 +143,11 @@ Item {
                 spacing: Theming.spacingSm
 
                 MatusIcon {
-                    visible: root._showCurrentIcon
-                    text: root._currentIcon
-                    color: root.enabled ? root._fg : root._disabledFg
+                    visible: root.showCurrentIcon
+                    text: root.currentIcon
+                    color: root.enabled ? root.fgColor : root.disabledFgColor
                     font.pixelSize: root.iconSize
+                    fill: root.iconFill
                     Layout.alignment: Qt.AlignVCenter
 
                     Behavior on color {
@@ -128,9 +158,9 @@ Item {
                 }
 
                 MatusText {
-                    visible: root._showCurrentText
-                    text: root._currentText
-                    color: root.enabled ? root._fg : root._disabledFg
+                    visible: root.showCurrentText
+                    text: root.currentText
+                    color: root.enabled ? root.fgColor : root.disabledFgColor
                     size: root.fontSize
                     weight: MatusText.Weight.DemiBold
                     Layout.alignment: Qt.AlignVCenter
@@ -159,12 +189,6 @@ Item {
                         root.expanded = !root.expanded
                 }
             }
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
         }
 
         // --- Right half (chevron toggle) ---
@@ -173,6 +197,7 @@ Item {
 
             readonly property real fullRadius: height / 2
 
+            z: rightMouse.containsMouse ? 1 : 0
             width: root.buttonHeight
             height: root.buttonHeight
             topLeftRadius: root.expanded ? fullRadius : Theming.radiusTrack
@@ -181,19 +206,56 @@ Item {
             bottomRightRadius: fullRadius
             color: {
                 if (!root.enabled)
-                    return root._disabledBg
+                    return root.disabledBgColor
                 if (rightMouse.containsPress)
-                    return root._mix(root._bg, root._fg, 0.7)
+                    return Theming.mix(root.bgColor, root.fgColor, 0.7)
                 if (rightMouse.containsMouse)
-                    return root._mix(root._bg, root._fg, 0.87)
-                return root._bg
+                    return Theming.mix(root.bgColor, root.fgColor, 0.87)
+                return root.bgColor
+            }
+            scale: (root.nudgeOnHover && root.enabled) ? (rightMouse.containsPress ? root.pressScale : (rightMouse.containsMouse ? root.hoverScale : 1.0)) : 1.0
+            transformOrigin: Item.Center
+
+            transform: Translate {
+                y: (root.nudgeOnHover && root.enabled) ? (rightMouse.containsPress ? Math.round(1 * Theming.paddingMultiplier) : (rightMouse.containsMouse ? root.nudgeY : 0)) : 0
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on topLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            Behavior on bottomLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
             }
 
             MatusIcon {
                 anchors.centerIn: parent
                 text: "expand_more"
-                color: root.enabled ? root._fg : root._disabledFg
+                color: root.enabled ? root.fgColor : root.disabledFgColor
                 font.pixelSize: root.iconSize
+                fill: root.iconFill
                 rotation: root.expanded ? 180 : 0
 
                 Behavior on rotation {
@@ -217,24 +279,6 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 enabled: root.enabled
                 onClicked: root.expanded = !root.expanded
-            }
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on topLeftRadius {
-                MatusAnim {
-                    type: MatusAnim.EmphasizedSmall
-                }
-            }
-
-            Behavior on bottomLeftRadius {
-                MatusAnim {
-                    type: MatusAnim.EmphasizedSmall
-                }
             }
         }
     }
@@ -275,12 +319,12 @@ Item {
                 Item {
                     id: menuCard
 
-                    readonly property real _effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, _measuredContentWidth, 200)
-                    readonly property real _measuredContentWidth: widestText.implicitWidth + root.iconSize * 2 + Theming.spacingSm * 5
+                    readonly property real effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.implicitWidth, measuredContentWidth, 200)
+                    readonly property real measuredContentWidth: widestText.implicitWidth + root.iconSize * 2 + Theming.spacingSm * 5
 
                     // menuOnTop forces above; otherwise auto-flips above when the
                     // menu would overflow the window bottom
-                    readonly property bool _opensUp: {
+                    readonly property bool opensUp: {
                         const _transform = watcher.transform
                         // force binding re-eval on transform change
                         if (root.menuOnTop)
@@ -308,17 +352,23 @@ Item {
                         if (!ci)
                             return 0
 
-                        if (_opensUp)
+                        if (opensUp)
                             return rightHalf.mapToItem(ci, 0, 0).y - height - Theming.spacingSm
                         return rightHalf.mapToItem(ci, 0, rightHalf.height).y + Theming.spacingSm
                     }
-                    width: menuCard._effectiveWidth
+                    width: menuCard.effectiveWidth
                     height: menuContent.implicitHeight + Theming.spacingSm * 2
                     opacity: 0
+
+                    Component.onCompleted: {
+                        menuCard.opacity = 1
+                        menuScale.yScale = 1
+                    }
+
                     transform: Scale {
                         id: menuScale
 
-                        origin.y: menuCard._opensUp ? menuCard.height : 0
+                        origin.y: menuCard.opensUp ? menuCard.height : 0
                         yScale: 0.1
 
                         Behavior on yScale {
@@ -327,9 +377,11 @@ Item {
                             }
                         }
                     }
-                    Component.onCompleted: {
-                        menuCard.opacity = 1
-                        menuScale.yScale = 1
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
                     }
 
                     MatusText {
@@ -374,8 +426,8 @@ Item {
                                 readonly property bool isSelected: index === root.currentIndex
                                 readonly property bool isFirst: index === 0
                                 readonly property bool isLast: index === root.model.length - 1
-                                readonly property string _text: typeof modelData === "string" ? modelData : (modelData.text || "")
-                                readonly property string _icon: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
+                                readonly property string itemText: typeof modelData === "string" ? modelData : (modelData.text || "")
+                                readonly property string itemIcon: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
 
                                 width: menuContent.width
                                 height: root.buttonHeight
@@ -386,6 +438,18 @@ Item {
                                 bottomRightRadius: isLast ? Theming.radiusMd : radius
                                 color: isSelected ? Theming.secondaryContainer : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+
+                                Behavior on radius {
+                                    MatusAnim {
+                                        type: MatusAnim.EmphasizedSmall
+                                    }
+                                }
+
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.leftMargin: Theming.spacingMd
@@ -393,21 +457,23 @@ Item {
                                     spacing: Theming.spacingSm
 
                                     MatusIcon {
+                                        visible: menuItem.isSelected
                                         text: menuItem.isSelected ? "check" : ""
                                         color: Theming.secondaryContainerOn
                                         font.pixelSize: root.iconSize
-                                        visible: menuItem.isSelected
+                                        fill: 1.0
                                     }
 
                                     MatusIcon {
-                                        text: menuItem._icon
+                                        visible: text !== ""
+                                        text: menuItem.itemIcon
                                         color: menuItem.isSelected ? Theming.secondaryContainerOn : Theming.surfaceVariantOn
                                         font.pixelSize: root.iconSize
-                                        visible: text !== ""
+                                        fill: root.iconFill
                                     }
 
                                     MatusText {
-                                        text: menuItem._text
+                                        text: menuItem.itemText
                                         color: menuItem.isSelected ? Theming.secondaryContainerOn : Theming.surfaceOn
                                         size: root.fontSize
                                         weight: MatusText.Weight.Medium
@@ -427,25 +493,7 @@ Item {
                                         root.expanded = false
                                     }
                                 }
-
-                                Behavior on color {
-                                    MatusColorAnim {
-                                        type: MatusAnim.FastEffects
-                                    }
-                                }
-
-                                Behavior on radius {
-                                    MatusAnim {
-                                        type: MatusAnim.EmphasizedSmall
-                                    }
-                                }
                             }
-                        }
-                    }
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.FastEffects
                         }
                     }
                 }
