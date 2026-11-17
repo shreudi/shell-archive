@@ -71,6 +71,9 @@ General-purpose action button that handles and animates its width dynamically.
     *   `textAlignment` (`int`, Default: `Text.AlignLeft`): Text layout alignment.
     *   `buttonHeight` (`real`, Default: `40`): Component height.
     *   `customColor` / `customTextColor` (`color`, Default: `null`): Custom overrides.
+    *   `iconFill` (`real`, Default: `active ? 1 : 0`): Material Symbols variable axis fill.
+    *   `nudgeOnHover` (`bool`, Default: `true`): Enables tactile hover lift and press sink.
+    *   `hoverScale` (`real`, Default: `1.02`), `pressScale` (`real`, Default: `0.97`), `nudgeY` (`real`, Default: `-1.5 * paddingMultiplier`): Nudge magnitude and scale targets animated with `MatusAnim.FastSpatial`.
 *   **Signals:**
     *   `clicked()`: Click event.
 *   **Layout Tip:** When distributing width evenly in a `RowLayout`, set `Layout.fillWidth: true` and `Layout.preferredWidth: 1` on each button.
