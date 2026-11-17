@@ -102,7 +102,7 @@ ColumnLayout {
                     padding: Math.round(8 * Theming.paddingMultiplier)
                     restShape: MaterialShape.Shape.Cookie9Sided
                     morphShape: MaterialShape.Shape.Cookie12Sided
-                    containerColor: Theming.withAlpha(Theming.primaryContainer, Theming.baseTransparency)
+                    containerColor: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.baseTransparency)
                     iconColor: Theming.primary
                     iconFill: 1
                     leapOnHover: true

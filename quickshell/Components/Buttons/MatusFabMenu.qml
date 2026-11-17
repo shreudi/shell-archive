@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
@@ -23,7 +24,7 @@ Item {
     property int itemHeight: Math.round(38 * Theming.paddingMultiplier)
     property int buttonSize: MatusButton.Size.M
     property bool enableScrim: false
-    property color scrimColor: Qt.rgba(0, 0, 0, 0.35)
+    property color scrimColor: Theming.withAlpha(Theming.scrim, Theming.opacityScrim)
 
     // Menu overlay extents for consumer reservation
     readonly property real menuWidth: menuCol.implicitWidth
@@ -43,11 +44,10 @@ Item {
         color: root.scrimColor
         radius: Theming.radius
 
-        anchors.fill: parent
-        anchors.margins: -1000
+        anchors.fill: root.QsWindow ? root.QsWindow.contentItem : parent
 
         Behavior on opacity {
-            MatusColorAnim {
+            MatusAnim {
                 type: MatusAnim.FastEffects
             }
         }
@@ -111,7 +111,7 @@ Item {
         property real offsetY: root.expanded ? 0 : Math.round(12 * Theming.paddingMultiplier)
 
         implicitWidth: itemRow.implicitWidth
-        implicitHeight: Math.max(root.miniFabSize, labelPill.implicitHeight)
+        implicitHeight: Math.max(root.itemHeight, root.miniFabSize)
 
         opacity: root.expanded ? 1.0 : 0.0
         scale: root.expanded ? 1.0 : 0.3
@@ -162,7 +162,8 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onPressed: function (mouse) {
-                miniRipple.triggerRipple(miniFab.x + mouse.x - miniFab.x, miniFab.y + mouse.y - miniFab.y)
+                const pt = itemMouse.mapToItem(miniFab, mouse.x, mouse.y)
+                miniRipple.triggerRipple(pt.x, pt.y)
             }
             onClicked: {
                 root.expanded = false

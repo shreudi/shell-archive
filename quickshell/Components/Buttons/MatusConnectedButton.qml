@@ -74,7 +74,7 @@ Item {
                 }
 
                 readonly property real pillRadius: height / 2
-                readonly property real pressedRadius: Math.max(4, Math.round(6 * Theming.radiusMultiplier))
+                readonly property real pressedRadius: Theming.radiusSm
                 readonly property real leftEndRadius: isFirst || isSelected ? pillRadius : Theming.radiusTrack
                 readonly property real rightEndRadius: isLast || isSelected ? pillRadius : Theming.radiusTrack
 
@@ -114,7 +114,7 @@ Item {
                     MatusIcon {
                         visible: segment.showIcon
                         text: segment.iconName
-                        fill: segment.isSelected ? 1 : 0
+                        fill: (segment.isSelected || segment.isPressed) ? 1 : 0
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.pixelSize: root.iconSize
                         Layout.alignment: Qt.AlignVCenter
@@ -126,9 +126,8 @@ Item {
                         }
 
                         Behavior on fill {
-                            NumberAnimation {
-                                duration: MatusMotion.durationFastSpatial
-                                easing.type: Easing.OutCubic
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
                             }
                         }
                     }

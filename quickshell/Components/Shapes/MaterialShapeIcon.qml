@@ -145,9 +145,8 @@ MaterialShape {
             }
 
             Behavior on fill {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.OutCubic
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }

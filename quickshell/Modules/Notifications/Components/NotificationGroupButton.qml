@@ -34,7 +34,7 @@ Rectangle {
     implicitWidth: contentRow.implicitWidth + Theming.spacingLg
     // Pill at rest, squishes to a rounded rect on press (M3 state-layer shape morph)
     radius: ma.containsPress ? root.pressedRadius : height / 2
-    color: Theming.withAlpha(root.baseColor, ma.containsMouse ? 0.45 : 0.2)
+    color: Theming.withAlpha(root.baseColor, ma.containsMouse ? Theming.opacityDisabled : Theming.opacityPress)
     scale: root.nudgeOnHover ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
 

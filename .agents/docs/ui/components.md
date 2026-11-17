@@ -156,7 +156,7 @@ Material 3 Expressive Speed Dial FAB Menu ported from ii-p3drovfx (`FabMenu.qml`
     *   `menuWidth` / `menuHeight` (`real`, readonly): Menu overlay extents for consumer-side reservation.
 *   **Signals:**
     *   `selected(int index)`: Emitted on item click; `expanded` resets to `false` automatically.
-*   **Items:** Each entry consists of a circular mini-FAB (`miniFabSize` with `MatusIcon` and ripple) paired with a floating pill label (`Theming.surfaceContainerHighest`). Staggered scale (`0.3 → 1.0`), translation, and fade play on expand/collapse with inverted order timing.
+*   **Items:** Each entry consists of a circular mini-FAB (`miniFabSize` with `MatusIcon` and ripple) paired with a floating pill label (`Theming.surfaceContainerHigh`). Staggered scale (`0.3 → 1.0`), translation, and fade play on expand/collapse with inverted order timing.
 
 ### 2.8 `QuickActionButton` (CC-local — `quickshell/Modules/Bar/Popout/ControlCenter/Components/`)
 quick-action button tile for the CC quick-actions grid: a 56px tile whose radius morphs pill → squarish (`16 * radiusMultiplier`) on active → tighter on press (fast-spatial curve), paired with a `MatusIcon` FILL-axis flip — filled glyph on the `primary` tile when active, outlined glyph on the neutral `surfaceContainerHigh` tile when off. Icon is `anchors.centerIn` anchored (no `MatusButton` reuse — that component's icon container hugs the left when text is hidden).

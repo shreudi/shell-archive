@@ -101,9 +101,9 @@ Item {
                 if (!root.enabled)
                     return root.disabledBgColor
                 if (leftMouse.containsPress)
-                    return Theming.mix(root.bgColor, root.fgColor, 0.7)
+                    return Theming.mix(root.fgColor, root.bgColor, Theming.opacityPress)
                 if (leftMouse.containsMouse)
-                    return Theming.mix(root.bgColor, root.fgColor, 0.87)
+                    return Theming.mix(root.fgColor, root.bgColor, Theming.opacityHover)
                 return root.bgColor
             }
             scale: (root.nudgeOnHover && root.enabled) ? (leftMouse.containsPress ? root.pressScale : (leftMouse.containsMouse ? root.hoverScale : 1.0)) : 1.0
@@ -208,9 +208,9 @@ Item {
                 if (!root.enabled)
                     return root.disabledBgColor
                 if (rightMouse.containsPress)
-                    return Theming.mix(root.bgColor, root.fgColor, 0.7)
+                    return Theming.mix(root.fgColor, root.bgColor, Theming.opacityPress)
                 if (rightMouse.containsMouse)
-                    return Theming.mix(root.bgColor, root.fgColor, 0.87)
+                    return Theming.mix(root.fgColor, root.bgColor, Theming.opacityHover)
                 return root.bgColor
             }
             scale: (root.nudgeOnHover && root.enabled) ? (rightMouse.containsPress ? root.pressScale : (rightMouse.containsMouse ? root.hoverScale : 1.0)) : 1.0
