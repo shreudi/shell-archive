@@ -16,6 +16,10 @@ Item {
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.customText
     readonly property color textColor: root.cfg.color === "" ? Theming.surfaceOn : Theming.roleColor(root.cfg.color)
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
 
     implicitWidth: displayText.implicitWidth + 32
     implicitHeight: displayText.implicitHeight + 32
@@ -24,6 +28,8 @@ Item {
 
     // Soft drop shadow so free text reads over bright wallpapers
     layer.enabled: true
+    layer.smooth: true
+    layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
 
     layer.effect: MultiEffect {
         shadowEnabled: true

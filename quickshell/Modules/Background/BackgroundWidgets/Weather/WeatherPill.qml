@@ -30,6 +30,9 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real widgetScale: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
     readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
@@ -81,6 +84,7 @@ Item {
         visible: false
         layer.enabled: true
         layer.smooth: true
+        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
         shape: MaterialShape.Shape.Pill
         color: "black"
     }
@@ -103,6 +107,7 @@ Item {
         visible: root.isBlur
         layer.enabled: root.isBlur
         layer.smooth: true
+        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: pillShapeMask
@@ -127,6 +132,7 @@ Item {
         visible: root.isGlass
         layer.enabled: root.isGlass
         layer.smooth: true
+        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: pillShapeMask

@@ -1261,7 +1261,6 @@ Item {
             weight: dayCell.isToday ? MatusText.Weight.DemiBold : (dayCell.currentMonth ? MatusText.Weight.Medium : MatusText.Weight.Regular)
             color: dayCell.isToday ? Theming.primaryOn : root.onSurface
             opacity: dayCell.currentMonth ? 1.0 : 0.30
-            renderType: Text.NativeRendering
 
             Behavior on color {
                 MatusColorAnim {

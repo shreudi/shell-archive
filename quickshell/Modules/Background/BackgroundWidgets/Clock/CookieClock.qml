@@ -29,6 +29,9 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real visualMarginX: implicitSize * (root.widgetScale - 1.0) / 2.0
     readonly property real visualMarginY: implicitSize * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
@@ -86,86 +89,91 @@ Item {
         precision: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle !== "hide" ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-    // Cookie shape background container with optional continuous rotation
-    Item {
-        id: cookieContainer
-
-        // Ambient spin accumulator, kept in [0, 360); unwinds back to upright on disable
-        property real ambientRotation: 0
-
-        // Settle back to the default orientation — fresh revolution from upright
-        // while continuous rotation is on, animated unwind otherwise. Called on
-        // the config toggle and on surface hide/reveal (spin pauses while covered).
-        function settleRotation() {
-            ambientSpin.stop()
-            if (root.surfaceHidden)
-                return
-            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
-                ambientReset.stop()
-                ambientSpin.start()
-            } else if (ambientRotation > 0.5) {
-                ambientReset.to = ambientRotation > 180 ? 360 : 0
-                ambientReset.restart()
-            }
-        }
-
-        Component.onCompleted: {
-            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate && !root.surfaceHidden)
-                ambientSpin.start()
-        }
-
+    // Cookie shape background container with optional continuous rotation (supersampled for crisp scaling)
+    MatusSupersampled {
         anchors.fill: parent
-        rotation: ambientRotation
+        renderScale: root.renderScale
 
-        // Continuous ambient spin — always restarts from upright on enable
-        RotationAnimation on ambientRotation {
-            id: ambientSpin
+        Item {
+            id: cookieContainer
 
-            running: false
-            duration: 30000
-            from: 0
-            to: 360
-            loops: Animation.Infinite
-        }
+            // Ambient spin accumulator, kept in [0, 360); unwinds back to upright on disable
+            property real ambientRotation: 0
 
-        // Settle to upright when switched off, taking the shortest way (360 ≡ 0)
-        NumberAnimation {
-            id: ambientReset
-
-            target: cookieContainer
-            property: "ambientRotation"
-            duration: MatusMotion.durationLong2
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveEmphasized
-            onStopped: cookieContainer.ambientRotation = 0
-        }
-
-        Connections {
-            function onConstantlyRotateChanged() {
-                cookieContainer.settleRotation()
+            // Settle back to the default orientation — fresh revolution from upright
+            // while continuous rotation is on, animated unwind otherwise. Called on
+            // the config toggle and on surface hide/reveal (spin pauses while covered).
+            function settleRotation() {
+                ambientSpin.stop()
+                if (root.surfaceHidden)
+                    return
+                if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
+                    ambientReset.stop()
+                    ambientSpin.start()
+                } else if (ambientRotation > 0.5) {
+                    ambientReset.to = ambientRotation > 180 ? 360 : 0
+                    ambientReset.restart()
+                }
             }
 
-            target: MatusConfig.backgroundWidgets.clock.cookie
-        }
-
-        // Resume the spin (or finish the unwind) once the surface is visible again
-        Connections {
-            function onSurfaceHiddenChanged() {
-                cookieContainer.settleRotation()
+            Component.onCompleted: {
+                if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate && !root.surfaceHidden)
+                    ambientSpin.start()
             }
 
-            target: root
-        }
-
-        // Loader selecting background preset container
-        Loader {
             anchors.fill: parent
-            sourceComponent: {
-                if (root.isMaterial)
-                    return materialContainer
-                if (root.isBlur)
-                    return blurContainer
-                return glassContainer
+            rotation: ambientRotation
+
+            // Continuous ambient spin — always restarts from upright on enable
+            RotationAnimation on ambientRotation {
+                id: ambientSpin
+
+                running: false
+                duration: 30000
+                from: 0
+                to: 360
+                loops: Animation.Infinite
+            }
+
+            // Settle to upright when switched off, taking the shortest way (360 ≡ 0)
+            NumberAnimation {
+                id: ambientReset
+
+                target: cookieContainer
+                property: "ambientRotation"
+                duration: MatusMotion.durationLong2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveEmphasized
+                onStopped: cookieContainer.ambientRotation = 0
+            }
+
+            Connections {
+                function onConstantlyRotateChanged() {
+                    cookieContainer.settleRotation()
+                }
+
+                target: MatusConfig.backgroundWidgets.clock.cookie
+            }
+
+            // Resume the spin (or finish the unwind) once the surface is visible again
+            Connections {
+                function onSurfaceHiddenChanged() {
+                    cookieContainer.settleRotation()
+                }
+
+                target: root
+            }
+
+            // Loader selecting background preset container
+            Loader {
+                anchors.fill: parent
+                sourceComponent: {
+                    if (root.isMaterial)
+                        return materialContainer
+                    if (root.isBlur)
+                        return blurContainer
+                    return glassContainer
+                }
             }
         }
     }
@@ -535,6 +543,7 @@ Item {
                             font.family: Theming.fontFamilyDisplay
                             font.pixelSize: 52
                             font.bold: true
+                            renderType: Text.QtRendering
                         }
                     }
                 }

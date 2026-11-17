@@ -27,6 +27,8 @@ Item {
     readonly property bool dragging: dragArea.drag.active
     readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
     readonly property real effectiveScale: (root.isResizing ? root.livePreviewScale : root.widgetScale) * root.globalScale
+    readonly property real settledScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.settledScale))
     readonly property real visualMarginX: width * (root.scale - 1.0) / 2.0
     readonly property real visualMarginY: height * (root.scale - 1.0) / 2.0
 

@@ -755,6 +755,8 @@ Item {
                         Layout.fillHeight: true
                         clip: true
                         layer.enabled: notesListView.visibleArea.heightRatio < 0.999
+                        layer.smooth: true
+                        layer.textureSize: Qt.size(Math.round(width * root.widgetScale), Math.round(height * root.widgetScale))
                         layer.effect: MatusFadeEffect {
                             view: notesListView
                         }

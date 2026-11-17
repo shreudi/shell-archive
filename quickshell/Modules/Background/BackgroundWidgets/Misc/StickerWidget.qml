@@ -20,6 +20,10 @@ Item {
     property int outlineWidth: 8
     // "black" | "white" | "primary"
     property string glowColor: "white"
+    property real widgetScale: 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
 
     // --- Local State ---
     property bool dropHover: false
@@ -53,6 +57,8 @@ Item {
             visible: root.imagePath !== ""
 
             layer.enabled: root.outlineWidth > 0
+            layer.smooth: true
+            layer.textureSize: Qt.size(Math.round(parent.width * root.renderScale), Math.round(parent.height * root.renderScale))
 
             layer.effect: MultiEffect {
                 shadowEnabled: root.outlineWidth > 0

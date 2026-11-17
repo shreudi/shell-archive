@@ -26,6 +26,9 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
     readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
@@ -130,15 +133,20 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // Main Container Loader: Material (raw text) vs Glass card vs Blur card
-    Loader {
+    // Main Container Loader: Material (raw text) vs Glass card vs Blur card (supersampled for crisp scaling)
+    MatusSupersampled {
         anchors.fill: parent
-        sourceComponent: {
-            if (root.isMaterial)
-                return materialContainer
-            if (root.isBlur)
-                return blurContainer
-            return glassContainer
+        renderScale: root.renderScale
+
+        Loader {
+            anchors.fill: parent
+            sourceComponent: {
+                if (root.isMaterial)
+                    return materialContainer
+                if (root.isBlur)
+                    return blurContainer
+                return glassContainer
+            }
         }
     }
 

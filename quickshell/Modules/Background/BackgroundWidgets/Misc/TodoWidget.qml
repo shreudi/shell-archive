@@ -1002,6 +1002,8 @@ Item {
             anchors.fill: parent
             clip: true
             layer.enabled: listView.visibleArea.heightRatio < 0.999
+            layer.smooth: true
+            layer.textureSize: Qt.size(Math.round(width * root.widgetScale), Math.round(height * root.widgetScale))
             layer.effect: MatusFadeEffect {
                 view: listView
             }

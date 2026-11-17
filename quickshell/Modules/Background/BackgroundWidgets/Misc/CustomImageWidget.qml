@@ -21,6 +21,10 @@ Item {
     property real widgetSize: 200
     property string shapeName: "Rounded"
     property int cornerRadius: 24
+    property real widgetScale: 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
 
     // --- Local State ---
     property bool dropHover: false
@@ -71,6 +75,7 @@ Item {
             visible: false
             layer.enabled: !root.isRounded
             layer.smooth: true
+            layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
         }
 
         MaterialShape {
@@ -82,6 +87,8 @@ Item {
             visible: !root.isRounded
 
             layer.enabled: !root.isRounded
+            layer.smooth: true
+            layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: shapeMask

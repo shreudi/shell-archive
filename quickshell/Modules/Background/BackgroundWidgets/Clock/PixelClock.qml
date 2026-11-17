@@ -24,6 +24,9 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real visualMarginX: baseWidth * (root.widgetScale - 1.0) / 2.0
     readonly property real visualMarginY: baseHeight * (root.widgetScale - 1.0) / 2.0
     readonly property real canvasX: {
@@ -128,15 +131,20 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // Main Container Loader: Material (raw glyphs) vs Glass card vs Blur card
-    Loader {
+    // Main Container Loader: Material (raw glyphs) vs Glass card vs Blur card (supersampled for crisp scaling)
+    MatusSupersampled {
         anchors.fill: parent
-        sourceComponent: {
-            if (root.isMaterial)
-                return materialContainer
-            if (root.isBlur)
-                return blurContainer
-            return glassContainer
+        renderScale: root.renderScale
+
+        Loader {
+            anchors.fill: parent
+            sourceComponent: {
+                if (root.isMaterial)
+                    return materialContainer
+                if (root.isBlur)
+                    return blurContainer
+                return glassContainer
+            }
         }
     }
 
@@ -520,7 +528,7 @@ Item {
             color: root.tintSoft
             font.family: Theming.fontFamilyDisplay
             font.pixelSize: root.isVertical ? Math.round(root.baseWidth * 0.20) : Math.round(root.baseHeight * 0.50)
-            renderType: Text.NativeRendering
+            renderType: Math.abs(root.widgetScale - 1.0) > 0.001 ? Text.QtRendering : Text.NativeRendering
             z: 4
         }
     }
@@ -533,6 +541,7 @@ Item {
     component GlyphTile: Text {
         width: root.tileW
         height: root.tileH
+        renderType: Math.abs(root.widgetScale - 1.0) > 0.001 ? Text.QtRendering : Text.NativeRendering
         font {
             family: root.useTitan ? Theming.fontFamilyDisplay : Theming.fontFamily
             pixelSize: root.glyphSize
