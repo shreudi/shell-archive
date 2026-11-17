@@ -40,13 +40,49 @@ Rectangle {
 
     // Sizing presets lookup table: height, iconSize, fontSize, pressedRadius, squareRadius
     readonly property var sizeMetrics: ({
-        [MatusButton.Size.XXS]: { height: Math.round(28 * Theming.paddingMultiplier), icon: Math.round(14 * Theming.fontMultiplier), font: Theming.fontSizeSmallie, pressedRadius: Math.round(4 * Theming.radiusMultiplier), squareRadius: Math.round(8 * Theming.radiusMultiplier) },
-        [MatusButton.Size.XS]:  { height: Math.round(32 * Theming.paddingMultiplier), icon: Theming.iconSizeSm, font: Theming.fontSizeSmallie, pressedRadius: Math.round(4 * Theming.radiusMultiplier), squareRadius: Math.round(8 * Theming.radiusMultiplier) },
-        [MatusButton.Size.S]:   { height: Math.round(36 * Theming.paddingMultiplier), icon: Theming.iconSizeSm, font: Theming.fontSizeSmall,   pressedRadius: Math.round(4 * Theming.radiusMultiplier), squareRadius: Math.round(8 * Theming.radiusMultiplier) },
-        [MatusButton.Size.M]:   { height: Math.round(40 * Theming.paddingMultiplier), icon: Theming.iconSizeSm, font: Theming.fontSizeSmall,   pressedRadius: Math.round(6 * Theming.radiusMultiplier), squareRadius: Math.round(10 * Theming.radiusMultiplier) },
-        [MatusButton.Size.L]:   { height: Math.round(48 * Theming.paddingMultiplier), icon: Theming.iconSize,   font: Theming.fontSizeNormal,  pressedRadius: Math.round(8 * Theming.radiusMultiplier), squareRadius: Math.round(12 * Theming.radiusMultiplier) },
-        [MatusButton.Size.XL]:  { height: Math.round(56 * Theming.paddingMultiplier), icon: Theming.iconSizeMd, font: Theming.fontSizeLarge,   pressedRadius: Math.round(8 * Theming.radiusMultiplier), squareRadius: Math.round(12 * Theming.radiusMultiplier) }
-    })
+            [MatusButton.Size.XXS]: {
+                height: Math.round(28 * Theming.paddingMultiplier),
+                icon: Math.round(14 * Theming.fontMultiplier),
+                font: Theming.fontSizeSmallie,
+                pressedRadius: Math.round(4 * Theming.radiusMultiplier),
+                squareRadius: Math.round(8 * Theming.radiusMultiplier)
+            },
+            [MatusButton.Size.XS]: {
+                height: Math.round(32 * Theming.paddingMultiplier),
+                icon: Theming.iconSizeSm,
+                font: Theming.fontSizeSmallie,
+                pressedRadius: Math.round(4 * Theming.radiusMultiplier),
+                squareRadius: Math.round(8 * Theming.radiusMultiplier)
+            },
+            [MatusButton.Size.S]: {
+                height: Math.round(36 * Theming.paddingMultiplier),
+                icon: Theming.iconSizeSm,
+                font: Theming.fontSizeSmall,
+                pressedRadius: Math.round(4 * Theming.radiusMultiplier),
+                squareRadius: Math.round(8 * Theming.radiusMultiplier)
+            },
+            [MatusButton.Size.M]: {
+                height: Math.round(40 * Theming.paddingMultiplier),
+                icon: Theming.iconSizeSm,
+                font: Theming.fontSizeSmall,
+                pressedRadius: Math.round(6 * Theming.radiusMultiplier),
+                squareRadius: Math.round(10 * Theming.radiusMultiplier)
+            },
+            [MatusButton.Size.L]: {
+                height: Math.round(48 * Theming.paddingMultiplier),
+                icon: Theming.iconSize,
+                font: Theming.fontSizeNormal,
+                pressedRadius: Math.round(8 * Theming.radiusMultiplier),
+                squareRadius: Math.round(12 * Theming.radiusMultiplier)
+            },
+            [MatusButton.Size.XL]: {
+                height: Math.round(56 * Theming.paddingMultiplier),
+                icon: Theming.iconSizeMd,
+                font: Theming.fontSizeLarge,
+                pressedRadius: Math.round(8 * Theming.radiusMultiplier),
+                squareRadius: Math.round(12 * Theming.radiusMultiplier)
+            }
+        })
     readonly property var currentMetrics: sizeMetrics[root.size] ?? sizeMetrics[MatusButton.Size.M]
 
     readonly property real sizeHeight: currentMetrics.height
