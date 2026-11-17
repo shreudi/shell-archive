@@ -36,12 +36,31 @@ RowLayout {
             Layout.maximumWidth: root.parent ? Math.max(0, root.parent.width - Theming.spacingSm) : 0
             implicitWidth: actionLabel.implicitWidth + Theming.spacingMd
             implicitHeight: actionLabel.implicitHeight + Theming.spacingSm * 2
-            scale: actionArea.containsPress ? 0.94 : 1.0
+            scale: actionArea.containsPress ? 0.94 : (actionArea.containsMouse ? 1.05 : 1.0)
+            transformOrigin: Item.Center
+
+            transform: Translate {
+                y: actionArea.containsPress ? Math.round(0.8 * Theming.paddingMultiplier) : (actionArea.containsMouse ? Math.round(-1 * Theming.paddingMultiplier) : 0)
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
 
             Behavior on scale {
                 MatusAnim {
                     type: MatusAnim.FastSpatial
                 }
+            }
+
+            MatusRipple {
+                id: chipRipple
+
+                anchors.fill: parent
+                cornerRadius: Math.round(4 * Theming.radiusMultiplier)
+                rippleColor: root.actionColor
             }
 
             MatusText {
@@ -50,9 +69,12 @@ RowLayout {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.right: parent.right
+                anchors.leftMargin: Math.round(Theming.spacingMd / 2)
+                anchors.rightMargin: Math.round(Theming.spacingMd / 2)
+                horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: actionChip.modelData ? actionChip.modelData.text : ""
-                color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacitySecondary) : actionArea.containsMouse ? Theming.withAlpha(root.actionColor, Theming.opacityNearFull) : root.actionColor
+                color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacitySecondary) : actionArea.containsMouse ? root.actionColor : Theming.withAlpha(root.actionColor, Theming.opacityNearFull)
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
 
@@ -69,6 +91,7 @@ RowLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => chipRipple.triggerRipple(mouse.x, mouse.y)
                 onClicked: {
                     if (actionChip.modelData) {
                         actionChip.modelData.invoke()
