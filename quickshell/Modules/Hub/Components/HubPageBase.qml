@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
@@ -93,12 +94,18 @@ ColumnLayout {
                     }
                 }
 
-                // Icon + title
-                MatusIcon {
+                // Icon + title with spinning morphing M3 shape
+                MaterialShapeIcon {
                     visible: !root.isSubPage && root.titleIconName !== ""
-                    text: root.titleIconName
-                    color: Theming.primary
-                    font.pixelSize: Theming.fontSizeHuge
+                    iconName: root.titleIconName
+                    iconSize: Theming.iconSizeMd
+                    padding: Math.round(8 * Theming.paddingMultiplier)
+                    restShape: MaterialShape.Shape.Cookie9Sided
+                    morphShape: MaterialShape.Shape.Cookie12Sided
+                    containerColor: Theming.withAlpha(Theming.primaryContainer, Theming.baseTransparency)
+                    iconColor: Theming.primary
+                    iconFill: 1
+                    leapOnHover: true
                     Layout.alignment: Qt.AlignVCenter
                 }
 
