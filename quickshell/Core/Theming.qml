@@ -149,10 +149,10 @@ Item {
 
     // --- Public API: Scale Multipliers ---
 
-    readonly property real fontMultiplier: 0.6 + (MatusConfig.appearance.fontScale * 0.08)
-    readonly property real paddingMultiplier: 0.6 + (MatusConfig.appearance.paddingScale * 0.08)
-    readonly property real spacingMultiplier: 0.6 + (MatusConfig.appearance.spacingScale * 0.08)
-    readonly property real radiusMultiplier: MatusConfig.appearance.radiusScale / 5.0
+    readonly property real fontMultiplier: 0.6 + ((MatusConfig.appearance?.fontScale ?? 5) * 0.08)
+    readonly property real paddingMultiplier: 0.6 + ((MatusConfig.appearance?.paddingScale ?? 5) * 0.08)
+    readonly property real spacingMultiplier: 0.6 + ((MatusConfig.appearance?.spacingScale ?? 5) * 0.08)
+    readonly property real radiusMultiplier: (MatusConfig.appearance?.radiusScale ?? 5) / 5.0
 
     // --- Public API: Font Size Tokens (scaled by fontMultiplier) ---
 
