@@ -178,9 +178,9 @@ ColumnLayout {
         property color shapeTint: Theming.primaryContainer
         property color shapeOnTint: Theming.primaryContainerOn
         property bool nudgeOnHover: true
-        property real hoverScale: 1.05
-        property real pressScale: 0.94
-        property real nudgeY: Math.round(-2 * Theming.paddingMultiplier)
+        property real hoverScale: 1.02
+        property real pressScale: 0.97
+        property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
 
         // Spring leap state
         property real leapRotation: 0
@@ -190,10 +190,10 @@ ColumnLayout {
         readonly property bool isHovered: cardMa.containsMouse
 
         // Underdamped spring constants
-        readonly property real stiffness: 180
+        readonly property real stiffness: 160
         readonly property real dampingRatio: 0.99
         readonly property real visibilityThreshold: 0.005
-        readonly property real leapStartAngle: -35
+        readonly property real leapStartAngle: -20
         readonly property real springWn: Math.sqrt(stiffness)
         readonly property real springWd: springWn * Math.sqrt(1 - dampingRatio * dampingRatio)
         readonly property real springZa: dampingRatio * springWn
@@ -245,7 +245,7 @@ ColumnLayout {
             transformOrigin: Item.Center
 
             transform: Translate {
-                y: card.nudgeOnHover ? (cardMa.containsPress ? Math.round(1 * Theming.paddingMultiplier) : (card.isHovered ? card.nudgeY : 0)) : 0
+                y: card.nudgeOnHover ? (cardMa.containsPress ? Math.round(0.8 * Theming.paddingMultiplier) : (card.isHovered ? card.nudgeY : 0)) : 0
 
                 Behavior on y {
                     MatusAnim {
