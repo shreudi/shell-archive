@@ -9,7 +9,8 @@ import qs.Components.Animations
 import qs.Components.Inputs
 import qs.Components.Visual
 
-// Searchable dropdown
+// Searchable dropdown with Material 3 Expressive tactile feedback,
+// squircle corner morphing, and animated flyout search menu.
 Item {
     id: root
 
@@ -25,11 +26,19 @@ Item {
     property int listHeight: Math.round(240 * Theming.paddingMultiplier)
     property int maxResults: 60
     property string placeholderText: "Search..."
+    property real iconFill: 1.0
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
+    property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
 
     // --- Local State ---
+    readonly property bool hovered: button.hovered
+    readonly property bool isEngaged: button.isEngaged
     readonly property var currentEntry: entries.find(e => (e.value ?? e.label) === selectedValue) ?? null
     readonly property string currentText: currentEntry ? currentEntry.label : promptText
 
+    // --- Signals ---
     signal entrySelected(var entry)
 
     implicitHeight: buttonHeight
@@ -42,26 +51,66 @@ Item {
 
         readonly property bool hovered: root.enabled && buttonArea.containsMouse
         readonly property bool pressed: root.enabled && buttonArea.containsPress
+        readonly property bool isEngaged: root.enabled && (buttonArea.containsMouse || root.expanded)
+        readonly property real cornerRadius: button.pressed ? Math.round(8 * Theming.radiusMultiplier) : (root.expanded ? Theming.radiusMd : height / 2)
 
         anchors.left: root.customWidth > 0 ? parent.left : undefined
         anchors.right: root.customWidth > 0 ? parent.right : undefined
         anchors.centerIn: root.customWidth > 0 ? undefined : parent
         height: root.buttonHeight
         implicitWidth: buttonRow.implicitWidth + Theming.spacingLg * 2
-        radius: height / 2
+        radius: cornerRadius
         color: Theming.primaryContainer
+        scale: (root.nudgeOnHover && root.enabled) ? (button.pressed ? root.pressScale : (button.isEngaged ? root.hoverScale : 1.0)) : 1.0
+        transformOrigin: Item.Center
+
+        transform: Translate {
+            y: (root.nudgeOnHover && root.enabled) ? (button.pressed ? Math.round(1 * Theming.paddingMultiplier) : (button.isEngaged ? root.nudgeY : 0)) : 0
+
+            Behavior on y {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        Behavior on radius {
+            MatusAnim {
+                type: MatusAnim.EmphasizedSmall
+            }
+        }
 
         // M3 state layer — hover/press scrim over the pill
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: Theming.withAlpha(Theming.surfaceOn, button.pressed ? Theming.opacityPress : button.hovered ? Theming.opacityHover : 0)
+            color: Theming.withAlpha(Theming.surfaceOn, button.pressed ? Theming.opacityPress : button.isEngaged ? Theming.opacityHover : 0)
 
             Behavior on color {
                 MatusColorAnim {
                     type: MatusAnim.FastEffects
                 }
             }
+        }
+
+        MatusRipple {
+            id: ripple
+
+            anchors.fill: parent
+            cornerRadius: button.radius
+            rippleColor: Theming.withAlpha(Theming.primaryContainerOn, 0.16)
         }
 
         RowLayout {
@@ -73,24 +122,36 @@ Item {
             spacing: Theming.spacingSm
 
             MatusText {
-                Layout.fillWidth: true
                 text: root.currentText
                 color: Theming.primaryContainerOn
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.Medium
+                Layout.fillWidth: true
                 elide: Text.ElideRight
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
             }
 
             MatusIcon {
                 text: "keyboard_arrow_down"
                 color: Theming.withAlpha(Theming.primaryContainerOn, Theming.opacitySecondary)
                 font.pixelSize: Theming.iconSizeMd
-
+                fill: root.iconFill
                 rotation: root.expanded ? 180 : 0
 
                 Behavior on rotation {
                     MatusAnim {
                         type: MatusAnim.DefaultSpatial
+                    }
+                }
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -103,6 +164,7 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             enabled: root.enabled
+            onPressed: mouse => ripple.triggerRipple(mouse.x, mouse.y)
             onClicked: root.expanded = !root.expanded
         }
     }
@@ -143,12 +205,14 @@ Item {
                 Item {
                     id: menuCard
 
-                    // Defaults to the trigger's width so menu and button align
-                    readonly property real effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(root.width, Math.round(280 * Theming.paddingMultiplier))
+                    // Matches the trigger's scaled visual width so menu and button align pixel-perfect
+                    readonly property real targetButtonScale: (root.nudgeOnHover && root.enabled) ? root.hoverScale : 1.0
+                    readonly property real scaledButtonWidth: Math.round(button.width * targetButtonScale)
+                    readonly property real effectiveWidth: root.menuWidth > 0 ? root.menuWidth : Math.max(scaledButtonWidth, Math.round(280 * Theming.paddingMultiplier))
 
                     // Auto-flips above when the card would overflow the window bottom
                     readonly property bool opensUp: {
-                        const _transform = watcher.transform
+                        const currentTransform = watcher.transform
                         // force binding re-eval on transform change
                         var ci = button.QsWindow.contentItem
                         if (!ci)
@@ -163,7 +227,7 @@ Item {
                     }
 
                     x: {
-                        const _transform = watcher.transform
+                        const currentTransform = watcher.transform
                         // force binding re-eval on transform change
                         var ci = button.QsWindow.contentItem
                         if (!ci)
@@ -173,7 +237,7 @@ Item {
                         return Math.max(Theming.spacingSm, Math.min(pos.x, ci.width - width - Theming.spacingSm))
                     }
                     y: {
-                        const _transform = watcher.transform
+                        const currentTransform = watcher.transform
                         // force binding re-eval on transform change
                         var ci = button.QsWindow.contentItem
                         if (!ci)
@@ -186,6 +250,13 @@ Item {
                     width: menuCard.effectiveWidth
                     height: searchList.implicitHeight + Theming.spacingMd * 2
                     opacity: 0
+
+                    Component.onCompleted: {
+                        menuCard.opacity = 1
+                        menuScale.yScale = 1
+                        searchList.forceActiveFocus()
+                    }
+
                     transform: Scale {
                         id: menuScale
 
@@ -198,10 +269,11 @@ Item {
                             }
                         }
                     }
-                    Component.onCompleted: {
-                        menuCard.opacity = 1
-                        menuScale.yScale = 1
-                        searchList.forceActiveFocus()
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
                     }
 
                     // Intercept clicks on card padding so they do not dismiss the menu
@@ -241,12 +313,6 @@ Item {
                             root.entrySelected(entry)
                             root.expanded = false
                         }
-                    }
-                }
-
-                Behavior on opacity {
-                    MatusAnim {
-                        type: MatusAnim.FastEffects
                     }
                 }
             }
