@@ -30,6 +30,12 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
+    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -44,6 +50,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
@@ -82,15 +90,15 @@ Item {
     readonly property real tileHighlightBorderWidth: root.isGlass ? 1 : 0
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real singleWidth: Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cardHeight: Math.round(128 * Theming.paddingMultiplier)
-    readonly property real doubleHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real singleWidth: 132
+    readonly property real cardHeight: 128
+    readonly property real doubleHeight: 268
+    readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
-    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
-    readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
+    readonly property real snapWidth2: 276
+    readonly property real snapWidth3: 420
     readonly property bool isExpanded: root.sizeMode === "2x3"
 
     // --- Layout & Dimensions ---
@@ -291,10 +299,11 @@ Item {
             MatusDitherBlur {
                 anchors.fill: parent
                 cornerRadius: root.cornerRadius
-                canvasX: root.canvasX
-                canvasY: root.canvasY
+                canvasX: root.visualCanvasX
+                canvasY: root.visualCanvasY
                 screenWidth: root.screenWidth
                 screenHeight: root.screenHeight
+                visualScale: root.effectiveScale
             }
         }
     }
@@ -312,7 +321,7 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                anchors.margins: 14
                 spacing: 0
 
                 // Top Condition Badge Row
@@ -322,9 +331,9 @@ Item {
                     WeatherCookieIcon {
                         Layout.preferredWidth: implicitWidth
                         Layout.preferredHeight: implicitHeight
-                        implicitWidth: Math.round(34 * Theming.paddingMultiplier)
-                        implicitHeight: Math.round(34 * Theming.paddingMultiplier)
-                        glyphSize: Math.round(18 * Theming.fontMultiplier)
+                        implicitWidth: 34
+                        implicitHeight: 34
+                        glyphSize: 18
                     }
 
                     Item {
@@ -334,8 +343,8 @@ Item {
                     // Feels like micro badge
                     Rectangle {
                         visible: root.wx.feelsLike !== ""
-                        Layout.preferredHeight: Math.round(22 * Theming.paddingMultiplier)
-                        Layout.preferredWidth: feelsText1x1.implicitWidth + Math.round(10 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: 22
+                        Layout.preferredWidth: feelsText1x1.implicitWidth + 10
                         implicitHeight: Layout.preferredHeight
                         implicitWidth: Layout.preferredWidth
                         radius: height / 2
@@ -362,7 +371,7 @@ Item {
                 // Prominent Temperature
                 MatusText {
                     text: root.wx.temperature
-                    size: Math.round(34 * Theming.fontMultiplier)
+                    size: 34
                     weight: MatusText.Weight.DemiBold
                     color: root.onSurface
                 }
@@ -395,7 +404,7 @@ Item {
                 // Condition panel — hero slab clipped to square off the inner right edge
                 Item {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: Math.round(112 * Theming.paddingMultiplier)
+                    Layout.preferredWidth: 112
                     clip: true
 
                     Rectangle {
@@ -418,14 +427,14 @@ Item {
 
                     ColumnLayout {
                         anchors.centerIn: parent
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
+                        spacing: 2
 
                         MatusIcon {
                             Layout.alignment: Qt.AlignHCenter
                             text: root.wx.iconName
                             fill: 1
                             color: root.heroPanelOn
-                            font.pixelSize: Math.round(38 * Theming.fontMultiplier)
+                            font.pixelSize: 38
                         }
 
                         MatusText {
@@ -443,9 +452,9 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.margins: Math.round(14 * Theming.paddingMultiplier)
-                    Layout.leftMargin: Math.round(12 * Theming.paddingMultiplier)
-                    spacing: Math.round(4 * Theming.spacingMultiplier)
+                    Layout.margins: 14
+                    Layout.leftMargin: 12
+                    spacing: 4
 
                     MatusText {
                         Layout.fillWidth: true
@@ -471,7 +480,7 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
+                        spacing: 4
 
                         WeatherMetricChip {
                             icon: "humidity_mid"
@@ -480,9 +489,9 @@ Item {
 
                         Rectangle {
                             Layout.preferredWidth: 1
-                            Layout.preferredHeight: Math.round(10 * Theming.paddingMultiplier)
-                            Layout.leftMargin: Math.round(4 * Theming.spacingMultiplier)
-                            Layout.rightMargin: Math.round(4 * Theming.spacingMultiplier)
+                            Layout.preferredHeight: 10
+                            Layout.leftMargin: 4
+                            Layout.rightMargin: 4
                             color: root.dividerColor
                         }
 
@@ -505,8 +514,8 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-                spacing: Math.round(8 * Theming.spacingMultiplier)
+                anchors.margins: 14
+                spacing: 8
 
                 WeatherWideHeader {}
 
@@ -516,8 +525,8 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.leftMargin: Math.round(5 * Theming.spacingMultiplier)
-                    spacing: Math.round(16 * Theming.spacingMultiplier)
+                    Layout.leftMargin: 5
+                    spacing: 16
 
                     WeatherMetricChip {
                         icon: "humidity_mid"
@@ -545,9 +554,9 @@ Item {
 
                     ColumnLayout {
                         visible: root.wx.sunrise !== "" && root.wx.sunset !== ""
-                        Layout.topMargin: Math.round(-4 * Theming.paddingMultiplier)
-                        Layout.rightMargin: Math.round(5 * Theming.spacingMultiplier)
-                        spacing: Math.round(2 * Theming.spacingMultiplier)
+                        Layout.topMargin: -4
+                        Layout.rightMargin: 5
+                        spacing: 2
 
                         WeatherMetricChip {
                             icon: "wb_twilight"
@@ -573,8 +582,8 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Math.round(14 * Theming.paddingMultiplier)
-                spacing: Math.round(10 * Theming.spacingMultiplier)
+                anchors.margins: 14
+                spacing: 10
 
                 WeatherWideHeader {}
 
@@ -585,7 +594,7 @@ Item {
 
                     Rectangle {
                         anchors.centerIn: parent
-                        width: parent.width - Math.round(48 * Theming.paddingMultiplier)
+                        width: parent.width - 48
                         height: 1
                         opacity: 0.15
                         gradient: Gradient {
@@ -616,8 +625,8 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     columns: 3
-                    rowSpacing: Math.round(8 * Theming.spacingMultiplier)
-                    columnSpacing: Math.round(8 * Theming.spacingMultiplier)
+                    rowSpacing: 8
+                    columnSpacing: 8
 
                     WeatherMetricTile {
                         icon: "humidity_mid"
@@ -671,10 +680,10 @@ Item {
         id: cookie
 
         // --- Public API ---
-        property real glyphSize: Math.round(24 * Theming.fontMultiplier)
+        property real glyphSize: 24
 
-        implicitWidth: Math.round(48 * Theming.paddingMultiplier)
-        implicitHeight: Math.round(48 * Theming.paddingMultiplier)
+        implicitWidth: 48
+        implicitHeight: 48
         Layout.preferredWidth: implicitWidth
         Layout.preferredHeight: implicitHeight
         shape: MaterialShape.Shape.Cookie12Sided
@@ -698,7 +707,7 @@ Item {
         property string value
         property bool large: false
 
-        spacing: Math.round(4 * Theming.spacingMultiplier)
+        spacing: 4
 
         MatusIcon {
             id: chipIcon
@@ -707,7 +716,7 @@ Item {
             text: chip.icon
             color: root.onSurface
             opacity: root.dimOpacity
-            font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+            font.pixelSize: 14
         }
 
         MatusText {
@@ -734,7 +743,7 @@ Item {
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Math.round(18 * Theming.radiusMultiplier)
+        radius: 18
         color: root.tileNormalFill
         border.width: root.cardBorderWidth
         border.color: root.cardBorderColor
@@ -775,7 +784,7 @@ Item {
 
         ColumnLayout {
             anchors.centerIn: parent
-            spacing: Math.round(3 * Theming.spacingMultiplier)
+            spacing: 3
 
             MatusIcon {
                 id: tileIcon
@@ -783,7 +792,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 text: tile.icon
                 color: root.onSurface
-                font.pixelSize: Math.round(20 * Theming.fontMultiplier)
+                font.pixelSize: 20
             }
 
             MatusText {
@@ -808,20 +817,20 @@ Item {
     // Wide header shared by 1x3 and 2x3
     component WeatherWideHeader: RowLayout {
         Layout.fillWidth: true
-        spacing: Math.round(12 * Theming.spacingMultiplier)
+        spacing: 12
 
         MatusText {
             Layout.alignment: Qt.AlignTop
             text: root.wx.temperature
             color: root.accentColor
-            size: Math.round(38 * Theming.fontMultiplier)
+            size: 38
             weight: MatusText.Weight.DemiBold
         }
 
         ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: true
-            spacing: Math.round(-2 * Theming.spacingMultiplier)
+            spacing: -2
 
             MatusText {
                 Layout.fillWidth: true
@@ -843,13 +852,13 @@ Item {
         }
 
         WeatherCookieIcon {
-            Layout.topMargin: Math.round(-4 * Theming.paddingMultiplier)
+            Layout.topMargin: -4
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: implicitWidth
             Layout.preferredHeight: implicitHeight
-            implicitWidth: Math.round(48 * Theming.paddingMultiplier)
-            implicitHeight: Math.round(48 * Theming.paddingMultiplier)
-            glyphSize: Math.round(24 * Theming.fontMultiplier)
+            implicitWidth: 48
+            implicitHeight: 48
+            glyphSize: 24
         }
     }
 }

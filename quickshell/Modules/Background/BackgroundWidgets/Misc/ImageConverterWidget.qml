@@ -31,6 +31,10 @@ Item {
     readonly property color contentColor: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
+    property real widgetScale: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
@@ -47,6 +51,10 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualMarginX: (root.width * root.effectiveScale - root.width) / 2
+    readonly property real visualMarginY: (root.height * root.effectiveScale - root.height) / 2
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Local State ---
@@ -89,7 +97,7 @@ Item {
     property int queueDone: 0
     property var batchPaths: []
     // Card corner radius shared by all three backdrop containers
-    readonly property real cardRadius: Math.round(30 * Theming.radiusMultiplier)
+    readonly property real cardRadius: 30
 
     // --- Functions ---
 
@@ -149,8 +157,8 @@ Item {
 
     // --- Layout & Geometry ---
 
-    implicitWidth: Math.round(276 * Theming.paddingMultiplier)
-    implicitHeight: Math.round(252 * Theming.paddingMultiplier)
+    implicitWidth: 276
+    implicitHeight: 200
     width: implicitWidth
     height: implicitHeight
 
@@ -318,10 +326,11 @@ Item {
             MatusDitherBlur {
                 anchors.fill: parent
                 cornerRadius: root.cardRadius
-                canvasX: root.canvasX
-                canvasY: root.canvasY
+                canvasX: root.visualCanvasX
+                canvasY: root.visualCanvasY
                 screenWidth: root.screenWidth
                 screenHeight: root.screenHeight
+                visualScale: root.effectiveScale
             }
 
             ConverterCardContent {}
@@ -331,8 +340,8 @@ Item {
     // Converter card content, shared by all three backdrop presets
     component ConverterCardContent: ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Math.round(16 * Theming.paddingMultiplier)
-        spacing: Math.round(12 * Theming.spacingMultiplier)
+        anchors.margins: 16
+        spacing: 12
 
         MatusText {
             Layout.fillWidth: true
@@ -348,8 +357,8 @@ Item {
             id: dropZone
 
             Layout.fillWidth: true
-            implicitHeight: Math.round(144 * Theming.paddingMultiplier)
-            radius: Math.round(20 * Theming.radiusMultiplier)
+            implicitHeight: 144
+            radius: 20
             color: {
                 switch (root.dropStatus) {
                 case "hover":
@@ -395,19 +404,19 @@ Item {
 
             MaterialLoadingIndicator {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: -Math.round(14 * Theming.paddingMultiplier)
+                anchors.verticalCenterOffset: -14
                 visible: root.dropStatus === "converting"
                 loading: root.dropStatus === "converting"
                 containerColor: Theming.primary
                 shapeColor: Theming.primaryOn
-                implicitSize: Math.round(48 * Theming.paddingMultiplier)
+                implicitSize: 48
             }
 
             MatusIcon {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: -Math.round(14 * Theming.paddingMultiplier)
+                anchors.verticalCenterOffset: -14
                 visible: root.dropStatus !== "converting"
-                font.pixelSize: Math.round(32 * Theming.fontMultiplier)
+                font.pixelSize: 32
                 fill: root.dropStatus === "done" ? 1 : 0
                 color: {
                     switch (root.dropStatus) {
@@ -437,11 +446,11 @@ Item {
 
             MatusText {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: Math.round(22 * Theming.paddingMultiplier)
+                anchors.verticalCenterOffset: 22
                 horizontalAlignment: Text.AlignHCenter
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
-                width: parent.width - Math.round(24 * Theming.paddingMultiplier)
+                width: parent.width - 24
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 color: {
                     switch (root.dropStatus) {
@@ -505,10 +514,10 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Math.round(8 * Theming.spacingMultiplier)
+            spacing: 8
 
             MatusText {
-                Layout.leftMargin: Math.round(3 * Theming.paddingMultiplier)
+                Layout.leftMargin: 3
                 text: "Convert to:"
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium

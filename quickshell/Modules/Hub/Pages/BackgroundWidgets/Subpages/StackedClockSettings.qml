@@ -7,6 +7,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -266,7 +267,7 @@ HubPageBase {
 
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
         first: false
-        last: true
+        last: false
         connected: true
         title: "Label size"
         subtitle: "Pixel size of the weekday and meridian text"
@@ -287,6 +288,17 @@ HubPageBase {
                 return MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
             })
             MatusLogger.log("Set", "Stacked clock label size reset to 42px")
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.clock.stacked.scale = newScale
+            MatusLogger.log("Set", "Stacked clock scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

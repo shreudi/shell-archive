@@ -27,6 +27,12 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
+    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -41,12 +47,14 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Layout & Dimensions ---
-    readonly property real cardSpacing: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real cardHeight: Math.round(136 * Theming.paddingMultiplier)
-    readonly property real cardWidth: (root.vertical && root.cardType === "") ? Math.round(140 * Theming.paddingMultiplier) : Math.round(132 * Theming.paddingMultiplier)
-    readonly property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real cardSpacing: 12
+    readonly property real cardHeight: 136
+    readonly property real cardWidth: (root.vertical && root.cardType === "") ? 140 : 132
+    readonly property real cornerRadius: 26
 
     // --- Style State Machine ---
     // Hairline card chrome — glass only (material and blur have zero borders)
@@ -368,9 +376,9 @@ Item {
         readonly property real targetFill: Math.max(0.04, Math.min(0.98, card.valuePercent / 100))
         property real fillLevel: targetFill
         readonly property real cornerRadius: root.cornerRadius
-        readonly property real badgeSize: Math.round(28 * Theming.paddingMultiplier)
-        readonly property real iconSize: Math.round(15 * Theming.paddingMultiplier)
-        readonly property real targetAmplitude: root.isWaveMode ? Math.round(4 * Theming.paddingMultiplier) : 0
+        readonly property real badgeSize: 28
+        readonly property real iconSize: 15
+        readonly property real targetAmplitude: root.isWaveMode ? 4 : 0
         property real currentAmplitude: targetAmplitude
 
         // Style state properties (driven by State machine)
@@ -523,10 +531,11 @@ Item {
                 MatusDitherBlur {
                     anchors.fill: parent
                     cornerRadius: card.cornerRadius
-                    canvasX: root.canvasX + card.x
-                    canvasY: root.canvasY + card.y
+                    canvasX: root.visualCanvasX + card.x * root.effectiveScale
+                    canvasY: root.visualCanvasY + card.y * root.effectiveScale
                     screenWidth: root.screenWidth
                     screenHeight: root.screenHeight
+                    visualScale: root.effectiveScale
                 }
             }
         }
@@ -564,9 +573,9 @@ Item {
 
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                anchors.leftMargin: -Math.round(20 * Theming.paddingMultiplier)
-                anchors.bottomMargin: -Math.round(20 * Theming.paddingMultiplier)
-                implicitSize: Math.round((70 + 96 * card.fillLevel) * Theming.paddingMultiplier)
+                anchors.leftMargin: -20
+                anchors.bottomMargin: -20
+                implicitSize: Math.round(70 + 96 * card.fillLevel)
                 shape: card.currentShapePresetInt
                 color: card.isWarning ? Theming.withAlpha(Theming.error, 0.35 + 0.35 * card.fillLevel) : Theming.withAlpha(card.accentColor, 0.22 + 0.45 * card.fillLevel)
                 transform: Rotation {
@@ -625,7 +634,7 @@ Item {
             id: dryContent
 
             anchors.fill: parent
-            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+            anchors.margins: 14
 
             // Top Header: Shape Badge
             Item {
@@ -689,7 +698,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: drySubtitle.top
-                anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
+                anchors.bottomMargin: 2
                 text: Math.round(card.valuePercent) + "%"
                 size: Theming.fontSizeDisplay
                 weight: MatusText.Weight.DemiBold
@@ -729,7 +738,7 @@ Item {
 
                 Item {
                     anchors.fill: parent
-                    anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+                    anchors.margins: 14
 
                     // Top Header (Submerged): Shape Badge
                     Item {
@@ -781,7 +790,7 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: submergedSubtitle.top
-                        anchors.bottomMargin: Math.round(2 * Theming.spacingMultiplier)
+                        anchors.bottomMargin: 2
                         text: Math.round(card.valuePercent) + "%"
                         size: Theming.fontSizeDisplay
                         weight: MatusText.Weight.DemiBold

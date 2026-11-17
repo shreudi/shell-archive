@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -382,7 +383,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
         first: false
-        last: true
+        last: false
         iconName: "rotate_right"
         title: "Rotate shape"
         subtitle: "Slow continuous rotation of the outer cookie lobe shape"
@@ -391,6 +392,17 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate = !MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
             MatusLogger.log("Set", "Cookie clock rotate: " + MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate)
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.clock.cookie.scale = newScale
+            MatusLogger.log("Set", "Cookie clock scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

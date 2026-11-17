@@ -20,6 +20,10 @@ Item {
     property int outlineWidth: 8
     // "black" | "white" | "primary"
     property string glowColor: "white"
+    property real widgetScale: 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
 
     // --- Local State ---
     property bool dropHover: false
@@ -42,33 +46,46 @@ Item {
         width: implicitWidth
         height: implicitHeight
 
-        Image {
-            id: stickerImage
-
+        MatusSupersampled {
             anchors.fill: parent
-            source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
-            fillMode: Image.PreserveAspectFit
-            cache: false
-            sourceSize: Qt.size(parent.width * 2, parent.height * 2)
-            visible: root.imagePath !== ""
+            renderScale: root.renderScale
 
-            layer.enabled: root.outlineWidth > 0
+            Item {
+                anchors.fill: parent
 
-            layer.effect: MultiEffect {
-                shadowEnabled: root.outlineWidth > 0
-                shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
-                blurMax: 32
-                shadowColor: root.glowColor === "black" ? "#000000" : root.glowColor === "primary" ? Theming.primary : "#ffffff"
-                shadowOpacity: 1.0
-                shadowHorizontalOffset: 0
-                shadowVerticalOffset: 0
+                Image {
+                    id: stickerImage
+
+                    anchors.fill: parent
+                    source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    smooth: true
+                    mipmap: true
+                    sourceSize: Qt.size(Math.ceil(root.widgetSize * root.renderScale * 2), Math.ceil(root.widgetSize * root.renderScale * 2))
+                    visible: root.imagePath !== ""
+
+                    layer.enabled: root.outlineWidth > 0
+                    layer.smooth: true
+                    layer.textureSize: Qt.size(Math.round(root.widgetSize * root.renderScale), Math.round(root.widgetSize * root.renderScale))
+
+                    layer.effect: MultiEffect {
+                        shadowEnabled: root.outlineWidth > 0
+                        shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
+                        blurMax: Math.round(32 * root.renderScale)
+                        shadowColor: root.glowColor === "black" ? "#000000" : root.glowColor === "primary" ? Theming.primary : "#ffffff"
+                        shadowOpacity: 1.0
+                        shadowHorizontalOffset: 0
+                        shadowVerticalOffset: 0
+                    }
+                }
             }
         }
 
         // Placeholder container plus hover hint
         Rectangle {
             anchors.fill: parent
-            radius: Math.round(16 * Theming.radiusMultiplier)
+            radius: 16
             color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.75)
             border.color: Theming.withAlpha(Theming.primary, 0.45)
             border.width: 2

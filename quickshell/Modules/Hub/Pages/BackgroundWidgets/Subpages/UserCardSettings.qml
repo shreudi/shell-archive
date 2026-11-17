@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // User profile card settings — enable toggle and card size selector.
 HubPageBase {
@@ -117,7 +118,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.usercard.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -134,5 +135,16 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.usercard.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.usercard.scale = newScale
+            MatusLogger.log("Set", "Usercard scale: " + Math.round(newScale * 100) + "%")
+        }
     }
 }

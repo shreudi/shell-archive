@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Timers settings — enable toggle, style preset, and vertical layout switch.
 HubPageBase {
@@ -89,7 +90,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.timers.enabled
         first: false
-        last: true
+        last: false
         iconName: "view_column"
         title: "Vertical layout"
         subtitle: "Stack the three timer cards instead of a row"
@@ -98,6 +99,17 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.timers.vertical = !MatusConfig.backgroundWidgets.timers.vertical
             MatusLogger.log("Set", "Timers vertical: " + MatusConfig.backgroundWidgets.timers.vertical)
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.timers.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.timers.scale = newScale
+            MatusLogger.log("Set", "Timers scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

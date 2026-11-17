@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Resources settings — enable toggle, layout orientation, fill style, and per-card toggles.
 HubPageBase {
@@ -226,7 +227,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
         first: false
-        last: true
+        last: false
         iconName: "battery_charging_full"
         title: "Battery"
         subtitle: "Laptop battery percentage and charging state"
@@ -235,6 +236,17 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.resources.showBattery = !MatusConfig.backgroundWidgets.resources.showBattery
             MatusLogger.log("Set", "Resources show Battery: " + MatusConfig.backgroundWidgets.resources.showBattery)
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.resources.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.resources.scale = newScale
+            MatusLogger.log("Set", "Resources scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

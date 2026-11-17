@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Calendar settings — enable toggle and card size selector.
 HubPageBase {
@@ -117,7 +118,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.calendar.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -134,5 +135,16 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.calendar.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.calendar.scale = newScale
+            MatusLogger.log("Set", "Calendar scale: " + Math.round(newScale * 100) + "%")
+        }
     }
 }

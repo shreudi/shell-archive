@@ -21,7 +21,7 @@ Item {
     property int elide: Text.ElideNone
     property int horizontalAlignment: Text.AlignLeft
     property int verticalAlignment: Text.AlignVCenter
-    property int renderType: Text.NativeRendering
+    property int renderType: -1
     property real swapShift: Math.round(6 * Theming.paddingMultiplier)
     property bool animated: true
 
@@ -65,7 +65,7 @@ Item {
         elide: root.elide
         horizontalAlignment: root.horizontalAlignment
         verticalAlignment: root.verticalAlignment
-        renderType: root.renderType
+        renderType: root.renderType >= 0 ? root.renderType : (label.transformed ? Text.QtRendering : Text.NativeRendering)
         transform: Translate {
             id: swapSlide
         }

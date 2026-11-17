@@ -28,6 +28,12 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
+    readonly property real visualMarginX: implicitSize * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: implicitSize * (root.effectiveScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -42,6 +48,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Colors & Styling ---
@@ -81,187 +89,202 @@ Item {
         precision: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle !== "hide" ? SystemClock.Seconds : SystemClock.Minutes
     }
 
-    // Cookie shape background container with optional continuous rotation
-    Item {
-        id: cookieContainer
-
-        // Ambient spin accumulator, kept in [0, 360); unwinds back to upright on disable
-        property real ambientRotation: 0
-
-        // Settle back to the default orientation — fresh revolution from upright
-        // while continuous rotation is on, animated unwind otherwise. Called on
-        // the config toggle and on surface hide/reveal (spin pauses while covered).
-        function settleRotation() {
-            ambientSpin.stop()
-            if (root.surfaceHidden)
-                return
-            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
-                ambientReset.stop()
-                ambientSpin.start()
-            } else if (ambientRotation > 0.5) {
-                ambientReset.to = ambientRotation > 180 ? 360 : 0
-                ambientReset.restart()
-            }
-        }
-
-        Component.onCompleted: {
-            if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate && !root.surfaceHidden)
-                ambientSpin.start()
-        }
-
+    // Cookie shape background container with optional continuous rotation (supersampled for crisp scaling)
+    MatusSupersampled {
         anchors.fill: parent
-        rotation: ambientRotation
+        renderScale: root.renderScale
 
-        // Continuous ambient spin — always restarts from upright on enable
-        RotationAnimation on ambientRotation {
-            id: ambientSpin
+        Item {
+            id: cookieContainer
 
-            running: false
-            duration: 30000
-            from: 0
-            to: 360
-            loops: Animation.Infinite
-        }
+            // Ambient spin accumulator, kept in [0, 360); unwinds back to upright on disable
+            property real ambientRotation: 0
 
-        // Settle to upright when switched off, taking the shortest way (360 ≡ 0)
-        NumberAnimation {
-            id: ambientReset
-
-            target: cookieContainer
-            property: "ambientRotation"
-            duration: MatusMotion.durationLong2
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveEmphasized
-            onStopped: cookieContainer.ambientRotation = 0
-        }
-
-        Connections {
-            function onConstantlyRotateChanged() {
-                cookieContainer.settleRotation()
+            // Settle back to the default orientation — fresh revolution from upright
+            // while continuous rotation is on, animated unwind otherwise. Called on
+            // the config toggle and on surface hide/reveal (spin pauses while covered).
+            function settleRotation() {
+                ambientSpin.stop()
+                if (root.surfaceHidden)
+                    return
+                if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate) {
+                    ambientReset.stop()
+                    ambientSpin.start()
+                } else if (ambientRotation > 0.5) {
+                    ambientReset.to = ambientRotation > 180 ? 360 : 0
+                    ambientReset.restart()
+                }
             }
 
-            target: MatusConfig.backgroundWidgets.clock.cookie
-        }
-
-        // Resume the spin (or finish the unwind) once the surface is visible again
-        Connections {
-            function onSurfaceHiddenChanged() {
-                cookieContainer.settleRotation()
+            Component.onCompleted: {
+                if (MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate && !root.surfaceHidden)
+                    ambientSpin.start()
             }
 
-            target: root
-        }
-
-        // Loader selecting background preset container
-        Loader {
             anchors.fill: parent
-            sourceComponent: {
-                if (root.isMaterial)
-                    return materialContainer
-                if (root.isBlur)
-                    return blurContainer
-                return glassContainer
+            rotation: ambientRotation
+
+            // Continuous ambient spin — always restarts from upright on enable
+            RotationAnimation on ambientRotation {
+                id: ambientSpin
+
+                running: false
+                duration: 30000
+                from: 0
+                to: 360
+                loops: Animation.Infinite
+            }
+
+            // Settle to upright when switched off, taking the shortest way (360 ≡ 0)
+            NumberAnimation {
+                id: ambientReset
+
+                target: cookieContainer
+                property: "ambientRotation"
+                duration: MatusMotion.durationLong2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveEmphasized
+                onStopped: cookieContainer.ambientRotation = 0
+            }
+
+            Connections {
+                function onConstantlyRotateChanged() {
+                    cookieContainer.settleRotation()
+                }
+
+                target: MatusConfig.backgroundWidgets.clock.cookie
+            }
+
+            // Resume the spin (or finish the unwind) once the surface is visible again
+            Connections {
+                function onSurfaceHiddenChanged() {
+                    cookieContainer.settleRotation()
+                }
+
+                target: root
+            }
+
+            // Loader selecting background preset container
+            Loader {
+                anchors.fill: parent
+                sourceComponent: {
+                    if (root.isMaterial)
+                        return materialContainer
+                    if (root.isBlur)
+                        return blurContainer
+                    return glassContainer
+                }
             }
         }
     }
 
-    // Outer minute/hour dial markings
-    MinuteMarks {
+    // Clock dial markings, hands and indicators (supersampled for crisp scaling)
+    MatusSupersampled {
         anchors.fill: parent
-        color: root.colOnBackground
-        style: MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle
-    }
+        renderScale: root.renderScale
 
-    // Digital time column in the center — fade with zoom settle (grow away, shrink in)
-    TimeColumn {
-        anchors.centerIn: parent
-        color: Theming.withAlpha(root.colOnBackground, 0.4)
-        hour: root.clockHour
-        minute: root.clockMinute
-        opacity: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators ? 1 : 0
-        visible: opacity > 0
-        scale: 1.4 - 0.4 * opacity
+        Item {
+            anchors.fill: parent
 
-        Behavior on opacity {
-            MatusAnim {
-                type: MatusAnim.DefaultEffects
+            // Outer minute/hour dial markings
+            MinuteMarks {
+                anchors.fill: parent
+                color: root.colOnBackground
+                style: MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle
             }
-        }
 
-        Behavior on scale {
-            MorphAnim {}
-        }
-    }
+            // Digital time column in the center — fade with zoom settle (grow away, shrink in)
+            TimeColumn {
+                anchors.centerIn: parent
+                color: Theming.withAlpha(root.colOnBackground, 0.4)
+                hour: root.clockHour
+                minute: root.clockMinute
+                opacity: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators ? 1 : 0
+                visible: opacity > 0
+                scale: 1.4 - 0.4 * opacity
 
-    // Minute hand
-    FadeGroup {
-        anchors.fill: parent
-        shown: minuteHand.style !== "hide"
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.DefaultEffects
+                    }
+                }
 
-        MinuteHand {
-            id: minuteHand
+                Behavior on scale {
+                    MorphAnim {}
+                }
+            }
 
-            anchors.fill: parent
-            clockMinute: root.clockMinute
-            color: root.colMinuteHand
-            style: MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle
-        }
-    }
+            // Minute hand
+            FadeGroup {
+                anchors.fill: parent
+                shown: minuteHand.style !== "hide"
 
-    // Hour hand
-    FadeGroup {
-        anchors.fill: parent
-        shown: hourHand.style !== "hide"
+                MinuteHand {
+                    id: minuteHand
 
-        HourHand {
-            id: hourHand
+                    anchors.fill: parent
+                    clockMinute: root.clockMinute
+                    color: root.colMinuteHand
+                    style: MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle
+                }
+            }
 
-            anchors.fill: parent
-            clockHour: root.clockHour
-            clockMinute: root.clockMinute
-            color: root.colHourHand
-            style: MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle
-        }
-    }
+            // Hour hand
+            FadeGroup {
+                anchors.fill: parent
+                shown: hourHand.style !== "hide"
 
-    // Second hand
-    FadeGroup {
-        anchors.fill: parent
-        shown: secondHand.style !== "hide"
+                HourHand {
+                    id: hourHand
 
-        SecondHand {
-            id: secondHand
+                    anchors.fill: parent
+                    clockHour: root.clockHour
+                    clockMinute: root.clockMinute
+                    color: root.colHourHand
+                    style: MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle
+                }
+            }
 
-            anchors.fill: parent
-            clockSecond: root.clockSecond
-            color: root.colSecondHand
-            style: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle
-        }
-    }
+            // Second hand
+            FadeGroup {
+                anchors.fill: parent
+                shown: secondHand.style !== "hide"
 
-    // Center pivot dot
-    Rectangle {
-        z: 12
-        anchors.centerIn: parent
-        width: 10
-        height: 10
-        radius: 5
-        color: root.colMinuteHand
-    }
+                SecondHand {
+                    id: secondHand
 
-    // Date indicator
-    FadeGroup {
-        anchors.fill: parent
-        shown: dateIndicator.style !== "hide"
+                    anchors.fill: parent
+                    clockSecond: root.clockSecond
+                    color: root.colSecondHand
+                    style: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle
+                }
+            }
 
-        DateIndicator {
-            id: dateIndicator
+            // Center pivot dot
+            Rectangle {
+                z: 12
+                anchors.centerIn: parent
+                width: 10
+                height: 10
+                radius: 5
+                color: root.colMinuteHand
+            }
 
-            anchors.fill: parent
-            color: root.colDateContainer
-            date: clock.date
-            onColor: root.colOnDateContainer
-            style: MatusConfig.backgroundWidgets.clock.cookie.dateStyle
+            // Date indicator
+            FadeGroup {
+                anchors.fill: parent
+                shown: dateIndicator.style !== "hide"
+
+                DateIndicator {
+                    id: dateIndicator
+
+                    anchors.fill: parent
+                    color: root.colDateContainer
+                    date: clock.date
+                    onColor: root.colOnDateContainer
+                    style: MatusConfig.backgroundWidgets.clock.cookie.dateStyle
+                }
+            }
         }
     }
 
@@ -447,10 +470,11 @@ Item {
                         height: Math.ceil(parent.height * 1.5)
                         rotation: -cookieContainer.ambientRotation
                         cornerRadius: 0
-                        canvasX: root.canvasX - (width - parent.width) / 2
-                        canvasY: root.canvasY - (height - parent.height) / 2
+                        canvasX: root.visualCanvasX - (width - parent.width) / 2 * root.effectiveScale
+                        canvasY: root.visualCanvasY - (height - parent.height) / 2 * root.effectiveScale
                         screenWidth: root.screenWidth
                         screenHeight: root.screenHeight
+                        visualScale: root.effectiveScale
                     }
                 }
             }
@@ -527,8 +551,9 @@ Item {
                             text: String((numRotator.index + 1) * 3)
                             color: Theming.withAlpha(marksRoot.color, 0.22)
                             font.family: Theming.fontFamilyDisplay
-                            font.pixelSize: Math.round(52 * Theming.fontMultiplier)
+                            font.pixelSize: 52
                             font.bold: true
+                            renderType: Text.QtRendering
                         }
                     }
                 }
@@ -627,7 +652,7 @@ Item {
             text: ("0" + (colRoot.hour === 0 ? 12 : colRoot.hour)).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: Math.round(70 * Theming.fontMultiplier)
+            font.pixelSize: 70
             font.weight: Font.Medium
             font.letterSpacing: 4
         }
@@ -637,7 +662,7 @@ Item {
             text: ("0" + colRoot.minute).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: Math.round(70 * Theming.fontMultiplier)
+            font.pixelSize: 70
             font.weight: Font.Medium
             font.letterSpacing: 4
         }
@@ -819,7 +844,7 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: root.isMaterial ? Theming.tertiaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.primaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: Math.round(22 * Theming.fontMultiplier)
+                    font.pixelSize: 22
                     font.bold: true
                 }
             }
@@ -846,7 +871,7 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "MM")
                     color: root.isMaterial ? Theming.secondaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.secondaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: Math.round(20 * Theming.fontMultiplier)
+                    font.pixelSize: 20
                     font.bold: true
                 }
             }
@@ -874,7 +899,7 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: dateRoot.onColor
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: Math.round(14 * Theming.fontMultiplier)
+                    font.pixelSize: 14
                     font.bold: true
                 }
             }

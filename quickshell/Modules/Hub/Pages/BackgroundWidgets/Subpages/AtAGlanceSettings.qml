@@ -7,6 +7,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Modules.Hub.Components
+import "../Components"
 
 // At a Glance settings — enable toggle, line and color rows.
 HubPageBase {
@@ -230,7 +231,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
         first: false
-        last: true
+        last: false
         iconName: "open_in_full"
         title: "Reset width"
         subtitle: "Return to hugging content width (drag the corner handle to resize)"
@@ -239,6 +240,17 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.atAGlance.customWidth = 0
             MatusLogger.log("Set", "At a glance width reset to content")
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.atAGlance.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.atAGlance.scale = newScale
+            MatusLogger.log("Set", "At a glance scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

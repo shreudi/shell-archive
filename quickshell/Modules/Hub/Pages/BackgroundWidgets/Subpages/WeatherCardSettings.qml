@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -115,7 +116,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.weather.card.enabled
         first: false
-        last: !root.cardMaterialMode
+        last: false
         interactive: false
         iconName: "blur_on"
         title: "Card backdrop"
@@ -149,7 +150,7 @@ HubPageBase {
 
     ColorPaletteGrid {
         visible: root.cardMaterialMode
-        last: true
+        last: false
         iconName: "palette"
         title: "Card accent"
         subtitle: "Matugen role for temperature, icons and highlights"
@@ -158,6 +159,17 @@ HubPageBase {
         onPicked: function (value) {
             MatusConfig.backgroundWidgets.weather.card.accentColor = value
             MatusLogger.log("Set", "Weather card accent: " + value)
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.weather.card.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.weather.card.scale = newScale
+            MatusLogger.log("Set", "Weather card scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

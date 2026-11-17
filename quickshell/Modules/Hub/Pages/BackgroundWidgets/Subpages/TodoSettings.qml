@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Todo settings — enable toggle, preset style, and card size selector.
 HubPageBase {
@@ -117,7 +118,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.todo.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -134,5 +135,16 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.todo.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.todo.scale = newScale
+            MatusLogger.log("Set", "Todo scale: " + Math.round(newScale * 100) + "%")
+        }
     }
 }

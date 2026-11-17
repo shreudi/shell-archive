@@ -25,6 +25,12 @@ Item {
     // --- Screen & Canvas Coordinate Tracking ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
+    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -39,12 +45,14 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout & Padding Tokens ---
-    readonly property real padH: Math.round(24 * Theming.paddingMultiplier)
-    readonly property real padV: Math.round(18 * Theming.paddingMultiplier)
-    readonly property real cornerRadius: Math.round(24 * Theming.radiusMultiplier)
+    readonly property real padH: 24
+    readonly property real padV: 18
+    readonly property real cornerRadius: 24
 
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.clock.stacked
@@ -125,15 +133,20 @@ Item {
         precision: SystemClock.Minutes
     }
 
-    // Main Container Loader: Material (raw text) vs Glass card vs Blur card
-    Loader {
+    // Main Container Loader: Material (raw text) vs Glass card vs Blur card (supersampled for crisp scaling)
+    MatusSupersampled {
         anchors.fill: parent
-        sourceComponent: {
-            if (root.isMaterial)
-                return materialContainer
-            if (root.isBlur)
-                return blurContainer
-            return glassContainer
+        renderScale: root.renderScale
+
+        Loader {
+            anchors.fill: parent
+            sourceComponent: {
+                if (root.isMaterial)
+                    return materialContainer
+                if (root.isBlur)
+                    return blurContainer
+                return glassContainer
+            }
         }
     }
 
@@ -264,10 +277,11 @@ Item {
                 MatusDitherBlur {
                     anchors.fill: parent
                     cornerRadius: 0
-                    canvasX: root.canvasX
-                    canvasY: root.canvasY
+                    canvasX: root.visualCanvasX
+                    canvasY: root.visualCanvasY
                     screenWidth: root.screenWidth
                     screenHeight: root.screenHeight
+                    visualScale: root.effectiveScale
                 }
             }
         }

@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -173,7 +174,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "text_fields"
         title: "Typography"
@@ -190,5 +191,16 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.clock.pixel.scale = newScale
+            MatusLogger.log("Set", "Pixel clock scale: " + Math.round(newScale * 100) + "%")
+        }
     }
 }

@@ -136,6 +136,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 1
+                    widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.clock.cookie.x >= 0 ? MatusConfig.backgroundWidgets.clock.cookie.x : Math.round((canvasWindow.width - 230) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.cookie.y >= 0 ? MatusConfig.backgroundWidgets.clock.cookie.y : Math.round((canvasWindow.height - 230) / 2)
 
@@ -143,6 +144,11 @@ Variants {
                         MatusConfig.backgroundWidgets.clock.cookie.x = newX
                         MatusConfig.backgroundWidgets.clock.cookie.y = newY
                         MatusLogger.log("BgW", "Cookie clock position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.clock.cookie.scale = newScale
+                        MatusLogger.log("BgW", "Cookie clock scale committed: " + newScale)
                     }
 
                     ClockWidgets.CookieClock {}
@@ -157,6 +163,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 2
+                    widgetScale: MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.clock.pixel.x >= 0 ? MatusConfig.backgroundWidgets.clock.pixel.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.pixel.y >= 0 ? MatusConfig.backgroundWidgets.clock.pixel.y : Math.round((canvasWindow.height - 252) / 2)
 
@@ -164,6 +171,11 @@ Variants {
                         MatusConfig.backgroundWidgets.clock.pixel.x = newX
                         MatusConfig.backgroundWidgets.clock.pixel.y = newY
                         MatusLogger.log("BgW", "Pixel clock position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.clock.pixel.scale = newScale
+                        MatusLogger.log("BgW", "Pixel clock scale committed: " + newScale)
                     }
 
                     ClockWidgets.PixelClock {}
@@ -178,6 +190,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 3
+                    widgetScale: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.clock.stacked.x >= 0 ? MatusConfig.backgroundWidgets.clock.stacked.x : Math.round((canvasWindow.width - 230) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.stacked.y >= 0 ? MatusConfig.backgroundWidgets.clock.stacked.y : Math.round((canvasWindow.height - 230) / 2)
 
@@ -185,6 +198,11 @@ Variants {
                         MatusConfig.backgroundWidgets.clock.stacked.x = newX
                         MatusConfig.backgroundWidgets.clock.stacked.y = newY
                         MatusLogger.log("BgW", "Stacked clock position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.clock.stacked.scale = newScale
+                        MatusLogger.log("BgW", "Stacked clock scale committed: " + newScale)
                     }
 
                     ClockWidgets.StackedClock {}
@@ -199,6 +217,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 19
+                    widgetScale: MatusConfig.backgroundWidgets.clock.smooth.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.clock.smooth.x >= 0 ? MatusConfig.backgroundWidgets.clock.smooth.x : Math.round((canvasWindow.width - 400) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.smooth.y >= 0 ? MatusConfig.backgroundWidgets.clock.smooth.y : Math.round((canvasWindow.height - 150) / 2)
 
@@ -206,6 +225,11 @@ Variants {
                         MatusConfig.backgroundWidgets.clock.smooth.x = newX
                         MatusConfig.backgroundWidgets.clock.smooth.y = newY
                         MatusLogger.log("BgW", "Smooth clock position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.clock.smooth.scale = newScale
+                        MatusLogger.log("BgW", "Smooth clock scale committed: " + newScale)
                     }
 
                     ClockWidgets.SmoothClock {}
@@ -220,9 +244,9 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 6
+                    widgetScale: MatusConfig.backgroundWidgets.atAGlance.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.atAGlance.x >= 0 ? MatusConfig.backgroundWidgets.atAGlance.x : 144
                     initialY: MatusConfig.backgroundWidgets.atAGlance.y >= 0 ? MatusConfig.backgroundWidgets.atAGlance.y : 168
-                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.atAGlance.x = newX
@@ -230,8 +254,9 @@ Variants {
                         MatusLogger.log("BgW", "At a Glance position committed: " + newX + ", " + newY)
                     }
 
-                    onWidthResized: newWidth => {
-                        MatusConfig.backgroundWidgets.atAGlance.customWidth = newWidth
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.atAGlance.scale = newScale
+                        MatusLogger.log("BgW", "At a Glance scale committed: " + newScale)
                     }
 
                     AtAGlanceWidgets.AtAGlance {}
@@ -246,9 +271,11 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 5
+                    widgetScale: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
+                    availableModes: ["1x1", "1x2", "1x3", "2x3"]
+                    currentMode: MatusConfig.backgroundWidgets.weather.card.sizeMode || "1x3"
                     initialX: MatusConfig.backgroundWidgets.weather.card.x >= 0 ? MatusConfig.backgroundWidgets.weather.card.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.weather.card.y >= 0 ? MatusConfig.backgroundWidgets.weather.card.y : 144
-                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.weather.card.x = newX
@@ -256,12 +283,14 @@ Variants {
                         MatusLogger.log("BgW", "Weather position committed: " + newX + ", " + newY)
                     }
 
-                    onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
-                        var mid3 = 492 * Theming.paddingMultiplier
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : (newWidth < mid3 ? "1x3" : "2x3"))
-                        MatusConfig.backgroundWidgets.weather.card.sizeMode = mode
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.weather.card.scale = newScale
+                        MatusLogger.log("BgW", "Weather scale committed: " + newScale)
+                    }
+
+                    onModeChanged: newMode => {
+                        MatusConfig.backgroundWidgets.weather.card.sizeMode = newMode
+                        MatusLogger.log("BgW", "Weather mode changed: " + newMode)
                     }
 
                     WeatherWidgets.WeatherCard {}
@@ -276,6 +305,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 4
+                    widgetScale: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.weather.pill.x >= 0 ? MatusConfig.backgroundWidgets.weather.pill.x : Math.round((canvasWindow.width - 240) / 2)
                     initialY: MatusConfig.backgroundWidgets.weather.pill.y >= 0 ? MatusConfig.backgroundWidgets.weather.pill.y : 144
 
@@ -283,6 +313,11 @@ Variants {
                         MatusConfig.backgroundWidgets.weather.pill.x = newX
                         MatusConfig.backgroundWidgets.weather.pill.y = newY
                         MatusLogger.log("BgW", "Weather pill position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.weather.pill.scale = newScale
+                        MatusLogger.log("BgW", "Weather pill scale committed: " + newScale)
                     }
 
                     WeatherWidgets.WeatherPill {}
@@ -297,6 +332,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 15
+                    widgetScale: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.customText.x >= 0 ? MatusConfig.backgroundWidgets.customText.x : 64
                     initialY: MatusConfig.backgroundWidgets.customText.y >= 0 ? MatusConfig.backgroundWidgets.customText.y : 200
 
@@ -304,6 +340,11 @@ Variants {
                         MatusConfig.backgroundWidgets.customText.x = newX
                         MatusConfig.backgroundWidgets.customText.y = newY
                         MatusLogger.log("BgW", "Custom text position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.customText.scale = newScale
+                        MatusLogger.log("BgW", "Custom text scale committed: " + newScale)
                     }
 
                     MiscWidgets.CustomTextWidget {}
@@ -318,9 +359,11 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 7
+                    widgetScale: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
+                    availableModes: ["1x1", "1x2", "2x2", "2x3"]
+                    currentMode: MatusConfig.backgroundWidgets.calendar.sizeMode || "2x2"
                     initialX: MatusConfig.backgroundWidgets.calendar.x >= 0 ? MatusConfig.backgroundWidgets.calendar.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.calendar.y >= 0 ? MatusConfig.backgroundWidgets.calendar.y : 144
-                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.calendar.x = newX
@@ -328,14 +371,14 @@ Variants {
                         MatusLogger.log("BgW", "Calendar position committed: " + newX + ", " + newY)
                     }
 
-                    onWidthResized: newWidth => {
-                        // Stepped stops so one widening drag walks 1x1 → 1x2
-                        // → 2x2 → 2x3 (1x2 and 2x2 share a width)
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
-                        var midMid = (mid1 + mid2) / 2
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"))
-                        MatusConfig.backgroundWidgets.calendar.sizeMode = mode
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.calendar.scale = newScale
+                        MatusLogger.log("BgW", "Calendar scale committed: " + newScale)
+                    }
+
+                    onModeChanged: newMode => {
+                        MatusConfig.backgroundWidgets.calendar.sizeMode = newMode
+                        MatusLogger.log("BgW", "Calendar mode changed: " + newMode)
                     }
 
                     MiscWidgets.CalendarWidget {
@@ -352,9 +395,11 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 8
+                    widgetScale: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
+                    availableModes: ["1x1", "1x2", "2x2", "2x3"]
+                    currentMode: MatusConfig.backgroundWidgets.todo.sizeMode || "2x2"
                     initialX: MatusConfig.backgroundWidgets.todo.x >= 0 ? MatusConfig.backgroundWidgets.todo.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.todo.y >= 0 ? MatusConfig.backgroundWidgets.todo.y : 300
-                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.todo.x = newX
@@ -362,12 +407,14 @@ Variants {
                         MatusLogger.log("BgW", "Todo position committed: " + newX + ", " + newY)
                     }
 
-                    onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
-                        var midMid = (mid1 + mid2) / 2
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"))
-                        MatusConfig.backgroundWidgets.todo.sizeMode = mode
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.todo.scale = newScale
+                        MatusLogger.log("BgW", "Todo scale committed: " + newScale)
+                    }
+
+                    onModeChanged: newMode => {
+                        MatusConfig.backgroundWidgets.todo.sizeMode = newMode
+                        MatusLogger.log("BgW", "Todo mode changed: " + newMode)
                     }
 
                     MiscWidgets.TodoWidget {
@@ -385,9 +432,11 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 9
+                    widgetScale: MatusConfig.backgroundWidgets.notes.scale ?? 1.0
+                    availableModes: ["1x1", "1x2", "2x2"]
+                    currentMode: MatusConfig.backgroundWidgets.notes.sizeMode || "2x2"
                     initialX: MatusConfig.backgroundWidgets.notes.x >= 0 ? MatusConfig.backgroundWidgets.notes.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.notes.y >= 0 ? MatusConfig.backgroundWidgets.notes.y : 440
-                    resizable: true
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.notes.x = newX
@@ -395,11 +444,14 @@ Variants {
                         MatusLogger.log("BgW", "Notes position committed: " + newX + ", " + newY)
                     }
 
-                    onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < mid2 ? "1x2" : "2x2")
-                        MatusConfig.backgroundWidgets.notes.sizeMode = mode
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.notes.scale = newScale
+                        MatusLogger.log("BgW", "Notes scale committed: " + newScale)
+                    }
+
+                    onModeChanged: newMode => {
+                        MatusConfig.backgroundWidgets.notes.sizeMode = newMode
+                        MatusLogger.log("BgW", "Notes mode changed: " + newMode)
                     }
 
                     MiscWidgets.NotesWidget {
@@ -416,6 +468,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 10
+                    widgetScale: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.timers.x >= 0 ? MatusConfig.backgroundWidgets.timers.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.timers.y >= 0 ? MatusConfig.backgroundWidgets.timers.y : 560
 
@@ -423,6 +476,11 @@ Variants {
                         MatusConfig.backgroundWidgets.timers.x = newX
                         MatusConfig.backgroundWidgets.timers.y = newY
                         MatusLogger.log("BgW", "Timers position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.timers.scale = newScale
+                        MatusLogger.log("BgW", "Timers scale committed: " + newScale)
                     }
 
                     MiscWidgets.TimersWidget {
@@ -439,6 +497,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 11
+                    widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700
 
@@ -446,6 +505,11 @@ Variants {
                         MatusConfig.backgroundWidgets.resources.x = newX
                         MatusConfig.backgroundWidgets.resources.y = newY
                         MatusLogger.log("BgW", "Resources position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.resources.scale = newScale
+                        MatusLogger.log("BgW", "Resources scale committed: " + newScale)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -462,6 +526,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 11
+                    widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.cpuX >= 0 ? MatusConfig.backgroundWidgets.resources.cpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2))
                     initialY: MatusConfig.backgroundWidgets.resources.cpuY >= 0 ? MatusConfig.backgroundWidgets.resources.cpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
@@ -469,6 +534,11 @@ Variants {
                         MatusConfig.backgroundWidgets.resources.cpuX = newX
                         MatusConfig.backgroundWidgets.resources.cpuY = newY
                         MatusLogger.log("BgW", "CPU card position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.resources.scale = newScale
+                        MatusLogger.log("BgW", "CPU card scale committed: " + newScale)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -485,13 +555,19 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 11
-                    initialX: MatusConfig.backgroundWidgets.resources.ramX >= 0 ? MatusConfig.backgroundWidgets.resources.ramX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(144 * Theming.paddingMultiplier)
+                    widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
+                    initialX: MatusConfig.backgroundWidgets.resources.ramX >= 0 ? MatusConfig.backgroundWidgets.resources.ramX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 144
                     initialY: MatusConfig.backgroundWidgets.resources.ramY >= 0 ? MatusConfig.backgroundWidgets.resources.ramY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.ramX = newX
                         MatusConfig.backgroundWidgets.resources.ramY = newY
                         MatusLogger.log("BgW", "RAM card position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.resources.scale = newScale
+                        MatusLogger.log("BgW", "RAM card scale committed: " + newScale)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -508,13 +584,19 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 11
-                    initialX: MatusConfig.backgroundWidgets.resources.gpuX >= 0 ? MatusConfig.backgroundWidgets.resources.gpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(288 * Theming.paddingMultiplier)
+                    widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
+                    initialX: MatusConfig.backgroundWidgets.resources.gpuX >= 0 ? MatusConfig.backgroundWidgets.resources.gpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 288
                     initialY: MatusConfig.backgroundWidgets.resources.gpuY >= 0 ? MatusConfig.backgroundWidgets.resources.gpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.gpuX = newX
                         MatusConfig.backgroundWidgets.resources.gpuY = newY
                         MatusLogger.log("BgW", "GPU card position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.resources.scale = newScale
+                        MatusLogger.log("BgW", "GPU card scale committed: " + newScale)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -531,13 +613,19 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 11
-                    initialX: MatusConfig.backgroundWidgets.resources.diskX >= 0 ? MatusConfig.backgroundWidgets.resources.diskX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(432 * Theming.paddingMultiplier)
+                    widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
+                    initialX: MatusConfig.backgroundWidgets.resources.diskX >= 0 ? MatusConfig.backgroundWidgets.resources.diskX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 432
                     initialY: MatusConfig.backgroundWidgets.resources.diskY >= 0 ? MatusConfig.backgroundWidgets.resources.diskY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.diskX = newX
                         MatusConfig.backgroundWidgets.resources.diskY = newY
                         MatusLogger.log("BgW", "Disk card position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.resources.scale = newScale
+                        MatusLogger.log("BgW", "Disk card scale committed: " + newScale)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -554,13 +642,19 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 11
-                    initialX: MatusConfig.backgroundWidgets.resources.batteryX >= 0 ? MatusConfig.backgroundWidgets.resources.batteryX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + Math.round(576 * Theming.paddingMultiplier)
+                    widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
+                    initialX: MatusConfig.backgroundWidgets.resources.batteryX >= 0 ? MatusConfig.backgroundWidgets.resources.batteryX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 576
                     initialY: MatusConfig.backgroundWidgets.resources.batteryY >= 0 ? MatusConfig.backgroundWidgets.resources.batteryY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
 
                     onPositionCommitted: (newX, newY) => {
                         MatusConfig.backgroundWidgets.resources.batteryX = newX
                         MatusConfig.backgroundWidgets.resources.batteryY = newY
                         MatusLogger.log("BgW", "Battery card position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.resources.scale = newScale
+                        MatusLogger.log("BgW", "Battery card scale committed: " + newScale)
                     }
 
                     SystemWidgets.ResourcesWidget {
@@ -577,6 +671,9 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 16
+                    widgetScale: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
+                    availableModes: ["1x1", "1x2", "2x2", "2x3"]
+                    currentMode: MatusConfig.backgroundWidgets.usercard.sizeMode || "2x2"
                     initialX: MatusConfig.backgroundWidgets.usercard.x >= 0 ? MatusConfig.backgroundWidgets.usercard.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.usercard.y >= 0 ? MatusConfig.backgroundWidgets.usercard.y : 560
                     resizable: true
@@ -587,12 +684,14 @@ Variants {
                         MatusLogger.log("BgW", "Usercard position committed: " + newX + ", " + newY)
                     }
 
-                    onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
-                        var midMid = (mid1 + mid2) / 2
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : "2x3"))
-                        MatusConfig.backgroundWidgets.usercard.sizeMode = mode
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.usercard.scale = newScale
+                        MatusLogger.log("BgW", "Usercard scale committed: " + newScale)
+                    }
+
+                    onModeChanged: newMode => {
+                        MatusConfig.backgroundWidgets.usercard.sizeMode = newMode
+                        MatusLogger.log("BgW", "Usercard mode changed: " + newMode)
                     }
 
                     MiscWidgets.UserCardWidget {
@@ -609,6 +708,9 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 12
+                    widgetScale: MatusConfig.backgroundWidgets.media.scale ?? 1.0
+                    availableModes: ["1x1", "1x2", "2x2", "1x3", "2x3"]
+                    currentMode: MatusConfig.backgroundWidgets.media.sizeMode || "1x3"
                     initialX: MatusConfig.backgroundWidgets.media.x >= 0 ? MatusConfig.backgroundWidgets.media.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.media.y >= 0 ? MatusConfig.backgroundWidgets.media.y : 700
                     resizable: true
@@ -619,13 +721,14 @@ Variants {
                         MatusLogger.log("BgW", "Media position committed: " + newX + ", " + newY)
                     }
 
-                    onWidthResized: newWidth => {
-                        var mid1 = (132 + 276) * Theming.paddingMultiplier / 2
-                        var mid2 = (276 + 420) * Theming.paddingMultiplier / 2
-                        var midMid = (mid1 + mid2) / 2
-                        var midHigh = (mid2 + 420 * Theming.paddingMultiplier) / 2
-                        var mode = newWidth < mid1 ? "1x1" : (newWidth < midMid ? "1x2" : (newWidth < mid2 ? "2x2" : (newWidth < midHigh ? "1x3" : "2x3")))
-                        MatusConfig.backgroundWidgets.media.sizeMode = mode
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.media.scale = newScale
+                        MatusLogger.log("BgW", "Media scale committed: " + newScale)
+                    }
+
+                    onModeChanged: newMode => {
+                        MatusConfig.backgroundWidgets.media.sizeMode = newMode
+                        MatusLogger.log("BgW", "Media mode changed: " + newMode)
                     }
 
                     MiscWidgets.MediaWidget {
@@ -645,7 +748,7 @@ Variants {
                     required property var modelData
 
                     settingsSubPage: 14
-
+                    widgetScale: (modelData.scale !== undefined && modelData.scale > 0) ? modelData.scale : 1.0
                     initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
                     initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 200
                     resizable: true
@@ -658,19 +761,16 @@ Variants {
                         })
                     }
 
-                    onWidthResized: newWidth => {
-                        imageComp.widgetSize = Math.max(80, Math.round(newWidth))
-                    }
-
-                    onResizeFinished: finalWidth => {
+                    onScaleCommitted: newScale => {
                         gridCanvas.commitImageEntry(modelData.id, {
-                            size: Math.max(80, Math.round(imageComp.widgetSize))
+                            scale: newScale
                         })
                     }
 
                     MiscWidgets.CustomImageWidget {
                         id: imageComp
 
+                        widgetScale: imageWrapper.widgetScale
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         shapeName: modelData.shape || "Rounded"
@@ -694,7 +794,7 @@ Variants {
                     required property var modelData
 
                     settingsSubPage: 17
-
+                    widgetScale: (modelData.scale !== undefined && modelData.scale > 0) ? modelData.scale : 1.0
                     initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
                     initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 300
                     resizable: true
@@ -707,19 +807,16 @@ Variants {
                         })
                     }
 
-                    onWidthResized: newWidth => {
-                        stickerComp.widgetSize = Math.max(60, Math.round(newWidth))
-                    }
-
-                    onResizeFinished: finalWidth => {
+                    onScaleCommitted: newScale => {
                         gridCanvas.commitStickerEntry(modelData.id, {
-                            size: Math.max(60, Math.round(stickerComp.widgetSize))
+                            scale: newScale
                         })
                     }
 
                     MiscWidgets.StickerWidget {
                         id: stickerComp
 
+                        widgetScale: stickerWrapper.widgetScale
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         outlineWidth: modelData.outlineWidth !== undefined ? modelData.outlineWidth : 8
@@ -741,6 +838,7 @@ Variants {
 
                 sourceComponent: BackgroundWidgetWrapper {
                     settingsSubPage: 18
+                    widgetScale: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.imageConverter.x >= 0 ? MatusConfig.backgroundWidgets.imageConverter.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.imageConverter.y >= 0 ? MatusConfig.backgroundWidgets.imageConverter.y : 300
 
@@ -748,6 +846,11 @@ Variants {
                         MatusConfig.backgroundWidgets.imageConverter.x = newX
                         MatusConfig.backgroundWidgets.imageConverter.y = newY
                         MatusLogger.log("BgW", "Image converter position committed: " + newX + ", " + newY)
+                    }
+
+                    onScaleCommitted: newScale => {
+                        MatusConfig.backgroundWidgets.imageConverter.scale = newScale
+                        MatusLogger.log("BgW", "Image converter scale committed: " + newScale)
                     }
 
                     MiscWidgets.ImageConverterWidget {}

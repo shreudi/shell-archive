@@ -151,9 +151,9 @@ Item {
         return Text.AlignLeft
     }
 
-    // Fixed-width mode: customWidth > 0 pins the width, else the layout hugs content
-    implicitWidth: root.cfg.customWidth > 0 ? root.cfg.customWidth : content.implicitWidth
-    implicitHeight: content.implicitHeight
+    // Fixed-width mode: customWidth > 0 pins the width, else standard 275x120 base or hugs content
+    implicitWidth: root.cfg.customWidth > 0 ? root.cfg.customWidth : Math.max(275, content.implicitWidth)
+    implicitHeight: Math.max(120, content.implicitHeight)
     // Self-size the root — the wrapper reads implicit* only and nothing else
     // pushes size down, so an unsized root leaves the resize-handle anchors
     // and hover on a 0x0 rect (AnalogClock pattern)

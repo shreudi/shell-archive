@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -65,7 +66,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.weather.pill.enabled
         first: false
-        last: !root.pillMaterialMode
+        last: false
         interactive: false
         iconName: "blur_on"
         title: "Pill backdrop"
@@ -99,7 +100,7 @@ HubPageBase {
 
     ColorPaletteGrid {
         visible: root.pillMaterialMode
-        last: true
+        last: false
         iconName: "palette"
         title: "Pill accent"
         subtitle: "Matugen role for the condition icon and temperature"
@@ -108,6 +109,17 @@ HubPageBase {
         onPicked: function (value) {
             MatusConfig.backgroundWidgets.weather.pill.accentColor = value
             MatusLogger.log("Set", "Weather pill accent: " + value)
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.weather.pill.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.weather.pill.scale = newScale
+            MatusLogger.log("Set", "Weather pill scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

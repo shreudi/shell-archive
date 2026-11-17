@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -63,7 +64,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.imageConverter.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -80,5 +81,16 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.imageConverter.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.imageConverter.scale = newScale
+            MatusLogger.log("Set", "Image converter scale: " + Math.round(newScale * 100) + "%")
+        }
     }
 }

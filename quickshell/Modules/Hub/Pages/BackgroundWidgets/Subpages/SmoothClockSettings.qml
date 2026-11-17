@@ -4,6 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -35,7 +36,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.clock.smooth.enabled
         first: false
-        last: true
+        last: false
         iconName: "calendar_today"
         title: "Date & weather"
         subtitle: "Show date and live weather information alongside time"
@@ -44,6 +45,17 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather = !MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather
             MatusLogger.log("Set", "Smooth clock date & weather: " + MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather)
+        }
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.smooth.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.clock.smooth.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.clock.smooth.scale = newScale
+            MatusLogger.log("Set", "Smooth clock scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

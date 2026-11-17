@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Media player settings — enable toggle and card size selector.
 HubPageBase {
@@ -145,7 +146,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
         first: false
-        last: !root.isGlass
+        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -167,7 +168,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled && root.isGlass
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "wallpaper"
         title: "Background"
@@ -184,5 +185,16 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    WidgetScaleSliderRow {
+        visible: MatusConfig.backgroundWidgets.media.enabled
+        first: false
+        last: true
+        scaleValue: MatusConfig.backgroundWidgets.media.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.media.scale = newScale
+            MatusLogger.log("Set", "Media scale: " + Math.round(newScale * 100) + "%")
+        }
     }
 }
