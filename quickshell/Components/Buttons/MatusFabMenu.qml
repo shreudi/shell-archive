@@ -6,12 +6,9 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
+import qs.Components.Visual
 
-// FAB menu: circular icon button that expands a vertical stack of pill action
-// items above it (M3 speed dial). The component's footprint stays fab-sized —
-// the menu floats as an overlay right-pinned to the FAB's right edge (items
-// grow leftward), so consumers embedding it in sized surfaces (e.g. a masked
-// PanelWindow) must reserve menuWidth/menuHeight space themselves.
+// MatusFabMenu — Material 3 Expressive Speed Dial FAB Menu
 Item {
     id: root
 
@@ -19,14 +16,16 @@ Item {
     property var model: []
     property bool expanded: false
     property string iconName: "menu"
-    property int fabSize: Math.round(48 * Theming.paddingMultiplier)
-    property int restShape: MaterialShape.Shape.Square
-    property int morphShape: MaterialShape.Shape.Circle
+    property int fabSize: Math.round(52 * Theming.paddingMultiplier)
+    property int miniFabSize: Math.round(40 * Theming.paddingMultiplier)
+    property int restShape: MaterialShape.Shape.Circle
+    property int morphShape: MaterialShape.Shape.Square
     property int itemHeight: Math.round(38 * Theming.paddingMultiplier)
     property int buttonSize: MatusButton.Size.M
+    property bool enableScrim: false
+    property color scrimColor: Qt.rgba(0, 0, 0, 0.35)
 
-    // Menu overlay extents — consumers must reserve this space themselves
-    // (the implicit size ignores the column increase)
+    // Menu overlay extents for consumer reservation
     readonly property real menuWidth: menuCol.implicitWidth
     readonly property real menuHeight: menuCol.implicitHeight
 
@@ -35,7 +34,31 @@ Item {
     implicitWidth: fab.width
     implicitHeight: fab.height
 
-    // FAB circle (should not have layer transparency)
+    // Optional click-outside dismiss scrim
+    Rectangle {
+        id: scrim
+
+        visible: root.enableScrim && opacity > 0
+        opacity: root.expanded ? 1.0 : 0.0
+        color: root.scrimColor
+        radius: Theming.radius
+
+        anchors.fill: parent
+        anchors.margins: -1000
+
+        Behavior on opacity {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.expanded = false
+        }
+    }
+
+    // Main FAB button
     MatusIconButton {
         id: fab
 
@@ -51,18 +74,17 @@ Item {
         restShape: root.restShape
         morphShape: root.morphShape
         engage: MatusIconButton.Engage.Morph
-        onClicked: root.expanded = !root.expanded
         active: root.expanded
+        onClicked: root.expanded = !root.expanded
     }
 
-    // Expanding action menu (right edge pinned directly above the FAB's right
-    // edge; items hug content and pin right so their pill ends stay flush)
+    // Expanding Speed Dial Menu (mini-FABs + floating pill labels)
     ColumnLayout {
         id: menuCol
 
         anchors.right: fab.right
         anchors.bottom: fab.top
-        anchors.bottomMargin: Theming.spacingLg
+        anchors.bottomMargin: Theming.spacingMd
         spacing: Theming.spacingSm
         enabled: root.expanded
 
@@ -73,40 +95,33 @@ Item {
 
             FabMenuItem {
                 Layout.alignment: Qt.AlignRight
-
-                onClicked: {
-                    root.expanded = false
-                    root.selected(index)
-                }
             }
         }
     }
 
-    component FabMenuItem: MatusButton {
+    component FabMenuItem: Item {
         id: menuItem
 
         required property var modelData
         required property int index
 
-        property real offsetY: root.expanded ? 0 : 15 * Theming.paddingMultiplier
+        readonly property string itemLabel: typeof modelData === "string" ? modelData : (modelData.label ?? "")
+        readonly property string itemIcon: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
+        readonly property bool isHovered: itemMouse.containsMouse
+        property real offsetY: root.expanded ? 0 : Math.round(12 * Theming.paddingMultiplier)
 
-        buttonHeight: root.itemHeight
-        iconName: menuItem.modelData.icon
-        text: menuItem.modelData.label
-        size: root.buttonSize
+        implicitWidth: itemRow.implicitWidth
+        implicitHeight: Math.max(root.miniFabSize, labelPill.implicitHeight)
 
-        customColor: Theming.primary
-        customTextColor: Theming.primaryOn
-
-        // Individual item visibility and position based on FAB state
         opacity: root.expanded ? 1.0 : 0.0
+        scale: root.expanded ? 1.0 : 0.3
+        transformOrigin: Item.BottomRight
         visible: opacity > 0
+
         transform: Translate {
             y: menuItem.offsetY
         }
 
-        // Staggered fade animation (Bottom to Top on open, Top to Bottom on close).
-        // Effects on fade always
         Behavior on opacity {
             SequentialAnimation {
                 PauseAnimation {
@@ -118,7 +133,17 @@ Item {
             }
         }
 
-        // Staggered slide animation per button
+        Behavior on scale {
+            SequentialAnimation {
+                PauseAnimation {
+                    duration: root.expanded ? (menuRepeater.count - 1 - menuItem.index) * 40 : menuItem.index * 30
+                }
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
         Behavior on offsetY {
             SequentialAnimation {
                 PauseAnimation {
@@ -126,6 +151,90 @@ Item {
                 }
                 MatusAnim {
                     type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        MouseArea {
+            id: itemMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onPressed: function (mouse) {
+                miniRipple.triggerRipple(miniFab.x + mouse.x - miniFab.x, miniFab.y + mouse.y - miniFab.y)
+            }
+            onClicked: {
+                root.expanded = false
+                root.selected(menuItem.index)
+            }
+        }
+
+        RowLayout {
+            id: itemRow
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theming.spacingSm
+
+            // Floating pill label
+            Rectangle {
+                id: labelPill
+
+                visible: menuItem.itemLabel !== ""
+                implicitHeight: Math.round(32 * Theming.paddingMultiplier)
+                implicitWidth: labelText.implicitWidth + Theming.spacingLg * 2
+                radius: height / 2
+
+                color: menuItem.isHovered ? Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHigh, Theming.opacityHover) : Theming.surfaceContainerHigh
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                MatusText {
+                    id: labelText
+
+                    anchors.centerIn: parent
+                    text: menuItem.itemLabel
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                }
+            }
+
+            // Mini-FAB circle
+            Rectangle {
+                id: miniFab
+
+                implicitWidth: root.miniFabSize
+                implicitHeight: root.miniFabSize
+                radius: height / 2
+
+                color: menuItem.isHovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.primary
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: menuItem.itemIcon
+                    font.pixelSize: Theming.iconSizeSm
+                    color: Theming.primaryOn
+                    fill: 1
+                }
+
+                MatusRipple {
+                    id: miniRipple
+
+                    anchors.fill: parent
+                    rippleColor: Theming.primaryOn
+                    cornerRadius: parent.radius
                 }
             }
         }
