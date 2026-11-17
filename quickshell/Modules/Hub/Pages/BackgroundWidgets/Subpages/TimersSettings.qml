@@ -89,7 +89,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.timers.enabled
         first: false
-        last: true
+        last: false
         iconName: "view_column"
         title: "Vertical layout"
         subtitle: "Stack the three timer cards instead of a row"
@@ -98,6 +98,28 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.timers.vertical = !MatusConfig.backgroundWidgets.timers.vertical
             MatusLogger.log("Set", "Timers vertical: " + MatusConfig.backgroundWidgets.timers.vertical)
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.timers.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.timers.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.timers.scale = newValue / 100
+            MatusLogger.log("Set", "Timers scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.timers.scale = 1.0
+            MatusLogger.log("Set", "Timers scale reset to 100%")
         }
     }
 }

@@ -122,7 +122,7 @@ HubPageBase {
 
     MatusConnectedRow {
         first: false
-        last: true
+        last: false
         interactive: false
         active: true
         iconName: "style"
@@ -138,6 +138,27 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusSliderRow {
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Global widget scale"
+        subtitle: "Master scale multiplier for all desktop background widgets"
+        value: Math.round((MatusConfig.backgroundWidgets.globalScale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.globalScale = newValue / 100
+            MatusLogger.log("Set", "Global widget scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.globalScale = 1.0
+            MatusLogger.log("Set", "Global widget scale reset to 100%")
+        }
     }
 
     // --- Widget Categories Section ---

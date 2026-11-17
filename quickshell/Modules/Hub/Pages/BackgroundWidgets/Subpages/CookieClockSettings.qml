@@ -382,7 +382,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
         first: false
-        last: true
+        last: false
         iconName: "rotate_right"
         title: "Rotate shape"
         subtitle: "Slow continuous rotation of the outer cookie lobe shape"
@@ -391,6 +391,28 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate = !MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
             MatusLogger.log("Set", "Cookie clock rotate: " + MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate)
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.clock.cookie.scale = newValue / 100
+            MatusLogger.log("Set", "Cookie clock scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.clock.cookie.scale = 1.0
+            MatusLogger.log("Set", "Cookie clock scale reset to 100%")
         }
     }
 }

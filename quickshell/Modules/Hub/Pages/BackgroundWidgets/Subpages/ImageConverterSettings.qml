@@ -63,7 +63,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.imageConverter.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -80,5 +80,27 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.imageConverter.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.imageConverter.scale = newValue / 100
+            MatusLogger.log("Set", "Image converter scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.imageConverter.scale = 1.0
+            MatusLogger.log("Set", "Image converter scale reset to 100%")
+        }
     }
 }

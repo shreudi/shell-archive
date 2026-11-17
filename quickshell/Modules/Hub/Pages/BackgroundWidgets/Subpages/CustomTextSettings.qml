@@ -100,7 +100,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "format_align_left"
         title: "Alignment"
@@ -117,5 +117,27 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.customText.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.customText.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.customText.scale = newValue / 100
+            MatusLogger.log("Set", "Custom text scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.customText.scale = 1.0
+            MatusLogger.log("Set", "Custom text scale reset to 100%")
+        }
     }
 }

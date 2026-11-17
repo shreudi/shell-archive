@@ -286,7 +286,7 @@ HubPageBase {
 
                     Layout.fillWidth: true
                     first: true
-                    last: (entryCard.modelData.shape || "Rounded") !== "Rounded"
+                    last: false
                     connected: false
                     title: "Image size"
                     subtitle: "Dimensions of this photo on the desktop canvas"
@@ -321,7 +321,7 @@ HubPageBase {
                     Layout.fillWidth: true
                     visible: (entryCard.modelData.shape || "Rounded") === "Rounded"
                     first: false
-                    last: true
+                    last: false
                     connected: false
                     title: "Corner radius"
                     subtitle: "Soft corner curvature on the natural shape"
@@ -346,6 +346,40 @@ HubPageBase {
                             return entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
                         })
                         MatusLogger.log("Set", "Custom image corner radius reset to 24px")
+                    }
+                }
+
+                // Scale slider
+                MatusSliderRow {
+                    id: scaleSlider
+
+                    Layout.fillWidth: true
+                    first: false
+                    last: true
+                    connected: false
+                    title: "Scale"
+                    subtitle: "Visual scale percentage on desktop canvas"
+                    iconName: "aspect_ratio"
+                    sliderVariant: MatusSlider.Variant.XXS
+                    updateOnRelease: true
+                    value: Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
+                    minValue: 50
+                    maxValue: 200
+                    unit: "%"
+                    defaultValue: 100
+                    onSliderValueChanged: function (newVal) {
+                        root.commitEntry(entryCard.modelData.id, {
+                            scale: newVal / 100
+                        })
+                    }
+                    onResetClicked: {
+                        root.commitEntry(entryCard.modelData.id, {
+                            scale: 1.0
+                        })
+                        scaleSlider.value = Qt.binding(function () {
+                            return Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
+                        })
+                        MatusLogger.log("Set", "Custom image scale reset to 100%")
                     }
                 }
             }

@@ -266,7 +266,7 @@ HubPageBase {
 
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
         first: false
-        last: true
+        last: false
         connected: true
         title: "Label size"
         subtitle: "Pixel size of the weekday and meridian text"
@@ -287,6 +287,28 @@ HubPageBase {
                 return MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
             })
             MatusLogger.log("Set", "Stacked clock label size reset to 42px")
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.clock.stacked.scale = newValue / 100
+            MatusLogger.log("Set", "Stacked clock scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.clock.stacked.scale = 1.0
+            MatusLogger.log("Set", "Stacked clock scale reset to 100%")
         }
     }
 }

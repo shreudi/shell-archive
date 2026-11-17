@@ -35,7 +35,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.clock.smooth.enabled
         first: false
-        last: true
+        last: false
         iconName: "calendar_today"
         title: "Date & weather"
         subtitle: "Show date and live weather information alongside time"
@@ -44,6 +44,28 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather = !MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather
             MatusLogger.log("Set", "Smooth clock date & weather: " + MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather)
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.smooth.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.clock.smooth.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.clock.smooth.scale = newValue / 100
+            MatusLogger.log("Set", "Smooth clock scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.clock.smooth.scale = 1.0
+            MatusLogger.log("Set", "Smooth clock scale reset to 100%")
         }
     }
 }

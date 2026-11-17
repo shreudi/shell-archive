@@ -230,7 +230,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
         first: false
-        last: true
+        last: false
         iconName: "open_in_full"
         title: "Reset width"
         subtitle: "Return to hugging content width (drag the corner handle to resize)"
@@ -239,6 +239,28 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.atAGlance.customWidth = 0
             MatusLogger.log("Set", "At a glance width reset to content")
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.atAGlance.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.atAGlance.scale = newValue / 100
+            MatusLogger.log("Set", "At a glance scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.atAGlance.scale = 1.0
+            MatusLogger.log("Set", "At a glance scale reset to 100%")
         }
     }
 }

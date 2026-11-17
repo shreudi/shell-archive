@@ -173,7 +173,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "text_fields"
         title: "Typography"
@@ -190,5 +190,27 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.clock.pixel.scale = newValue / 100
+            MatusLogger.log("Set", "Pixel clock scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.clock.pixel.scale = 1.0
+            MatusLogger.log("Set", "Pixel clock scale reset to 100%")
+        }
     }
 }

@@ -226,7 +226,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
         first: false
-        last: true
+        last: false
         iconName: "battery_charging_full"
         title: "Battery"
         subtitle: "Laptop battery percentage and charging state"
@@ -235,6 +235,28 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.resources.showBattery = !MatusConfig.backgroundWidgets.resources.showBattery
             MatusLogger.log("Set", "Resources show Battery: " + MatusConfig.backgroundWidgets.resources.showBattery)
+        }
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.resources.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.resources.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.resources.scale = newValue / 100
+            MatusLogger.log("Set", "Resources scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.resources.scale = 1.0
+            MatusLogger.log("Set", "Resources scale reset to 100%")
         }
     }
 }

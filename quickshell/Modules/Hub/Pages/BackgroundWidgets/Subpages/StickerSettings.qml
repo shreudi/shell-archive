@@ -346,7 +346,7 @@ HubPageBase {
                     MatusConnectedRow {
                         Layout.fillWidth: true
                         first: false
-                        last: true
+                        last: false
                         interactive: false
                         iconName: "invert_colors"
                         title: "Glow colour"
@@ -367,6 +367,40 @@ HubPageBase {
                                 }
                             }
                         ]
+                    }
+
+                    // Scale slider
+                    MatusSliderRow {
+                        id: scaleSlider
+
+                        Layout.fillWidth: true
+                        first: false
+                        last: true
+                        connected: false
+                        title: "Scale"
+                        subtitle: "Visual scale percentage on desktop canvas"
+                        iconName: "aspect_ratio"
+                        sliderVariant: MatusSlider.Variant.XXS
+                        updateOnRelease: true
+                        value: Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
+                        minValue: 50
+                        maxValue: 200
+                        unit: "%"
+                        defaultValue: 100
+                        onSliderValueChanged: function (newVal) {
+                            root.commitEntry(entryCard.modelData.id, {
+                                scale: newVal / 100
+                            })
+                        }
+                        onResetClicked: {
+                            root.commitEntry(entryCard.modelData.id, {
+                                scale: 1.0
+                            })
+                            scaleSlider.value = Qt.binding(function () {
+                                return Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
+                            })
+                            MatusLogger.log("Set", "Sticker scale reset to 100%")
+                        }
                     }
                 }
             }

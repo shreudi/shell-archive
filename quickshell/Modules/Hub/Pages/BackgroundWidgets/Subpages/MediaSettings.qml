@@ -145,7 +145,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
         first: false
-        last: !root.isGlass
+        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -167,7 +167,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled && root.isGlass
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "wallpaper"
         title: "Background"
@@ -184,5 +184,27 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusSliderRow {
+        visible: MatusConfig.backgroundWidgets.media.enabled
+        first: false
+        last: true
+        iconName: "photo_size_select_large"
+        title: "Widget scale"
+        subtitle: "Scale size on desktop canvas"
+        value: Math.round((MatusConfig.backgroundWidgets.media.scale ?? 1.0) * 100)
+        minValue: 50
+        maxValue: 200
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.backgroundWidgets.media.scale = newValue / 100
+            MatusLogger.log("Set", "Media scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.backgroundWidgets.media.scale = 1.0
+            MatusLogger.log("Set", "Media scale reset to 100%")
+        }
     }
 }
