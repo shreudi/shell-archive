@@ -9,7 +9,6 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Overlays
-import qs.Components.Visual
 
 // World clock editor
 Item {

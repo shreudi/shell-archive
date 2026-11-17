@@ -279,6 +279,24 @@ Item {
                 bottomFree: 1.0
                 customColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
                 isCritical: root.isCritical
+                scale: footerArea.containsPress ? 0.98 : (footerArea.containsMouse ? 1.015 : 1.0)
+                transformOrigin: Item.Center
+
+                transform: Translate {
+                    y: footerArea.containsPress ? Math.round(0.8 * Theming.paddingMultiplier) : (footerArea.containsMouse ? Math.round(-1 * Theming.paddingMultiplier) : 0)
+
+                    Behavior on y {
+                        MatusAnim {
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+                }
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
 
                 // Hover/press state layer, corners track the connected segment
                 Rectangle {
@@ -304,12 +322,25 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "expand_more"
                         font.pixelSize: Theming.iconSizeSm
-                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        color: footerArea.containsMouse ? root.contentColor : Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        fill: footerArea.containsMouse ? 1.0 : 0.0
                         rotation: root.expanded ? 180 : 0
+
+                        Behavior on fill {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
+                        }
 
                         Behavior on rotation {
                             MatusAnim {
                                 type: MatusAnim.FastSpatial
+                            }
+                        }
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
                             }
                         }
                     }
@@ -317,10 +348,24 @@ Item {
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
-                        color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        color: footerArea.containsMouse ? root.contentColor : Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
                     }
+                }
+
+                MatusRipple {
+                    id: footerRipple
+
+                    anchors.fill: parent
+                    cornerRadius: footerSegment.bottomLeftRadius
+                    rippleColor: Theming.surfaceTint
                 }
 
                 MouseArea {
@@ -329,6 +374,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onPressed: mouse => footerRipple.triggerRipple(mouse.x, mouse.y)
                     onClicked: root.expanded = !root.expanded
                 }
             }
@@ -429,7 +475,7 @@ Item {
         implicitHeight: isHidden ? 0 : innerCard.implicitHeight
         height: implicitHeight
         visible: height > 0
-        clip: true
+        clip: isHidden || (root.animateHeight && height < innerCard.implicitHeight)
         opacity: isHidden ? 0 : 1.0
 
         Behavior on height {
@@ -506,10 +552,38 @@ Item {
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
             height: implicitHeight
-            customColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+            customColor: Theming.withAlpha(itemRoot.isCritical ? Theming.errorContainer : (innerHover.hovered ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh), MatusConfig.appearance.layerTransparency)
             topFree: itemRoot.topFree
             bottomFree: itemRoot.bottomFree
             isCritical: itemRoot.isCritical
+            animatedCorners: !itemSwipeHandler.active
+            scale: itemSwipeHandler.active ? 1.0 : (innerHover.hovered ? 1.010 : 1.0)
+            transformOrigin: Item.Center
+            z: innerHover.hovered ? 2 : 1
+
+            transform: Translate {
+                y: itemSwipeHandler.active ? 0 : (innerHover.hovered ? Math.round(-1 * Theming.paddingMultiplier) : 0)
+
+                Behavior on y {
+                    enabled: !itemSwipeHandler.active
+
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            Behavior on scale {
+                enabled: !itemSwipeHandler.active
+
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            HoverHandler {
+                id: innerHover
+            }
 
             ColumnLayout {
                 id: itemColumn

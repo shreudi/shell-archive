@@ -23,7 +23,11 @@ Item {
     property real iconSize: Theming.iconSizeMd
     property bool active: false
     property bool clickable: true
-    property real pressedScale: 1.0
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.06
+    property real pressedScale: 0.92
+    property real nudgeY: Math.round(-1.2 * Theming.paddingMultiplier)
+    property real pressY: Math.round(0.8 * Theming.paddingMultiplier)
     // Revert delay after release. Skips use 400 (default), repeat/shuffle use 200.
     property int pressedRevertInterval: 400
     // Morph duration. Skips use 350 (default), repeat/shuffle use 200.
@@ -43,14 +47,23 @@ Item {
     implicitHeight: buttonSize
     width: buttonSize
     height: buttonSize
+    scale: root.clickable ? (ma.containsPress ? root.pressedScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
-    scale: root.showPressed ? root.pressedScale : 1.0
+    z: (ma.containsMouse || ma.containsPress) ? 3 : 1
+
+    transform: Translate {
+        y: (root.clickable && root.nudgeOnHover) ? (ma.containsPress ? root.pressY : (ma.containsMouse ? root.nudgeY : 0)) : 0
+
+        Behavior on y {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
 
     Behavior on scale {
-        NumberAnimation {
-            duration: root.scaleDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
@@ -124,10 +137,17 @@ Item {
         height: parent.height
         text: root.iconName
         color: root.visualActive ? Theming.primaryOn : Theming.secondaryContainerOn
+        fill: (root.active || ma.containsMouse) ? 1.0 : 0.0
         font.pixelSize: root.iconSize
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         z: 2
+
+        Behavior on fill {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         Behavior on color {
             MatusColorAnim {

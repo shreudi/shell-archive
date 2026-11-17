@@ -1,9 +1,14 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
+// MatusButton — Material 3 Expressive Action Button
+// General-purpose action button with dynamic sizing presets, squircle-to-pill
+// corner morphing, tactile hover nudge, and smooth spatial transitions.
 Rectangle {
     id: root
 
@@ -16,6 +21,7 @@ Rectangle {
         XL
     }
 
+    // --- Public API ---
     property string iconName: ""
     property string text: ""
     property bool active: false
@@ -25,98 +31,41 @@ Rectangle {
     property int size: MatusButton.Size.M
     property var customColor: null
     property var customTextColor: null
+    property real iconFill: root.active ? 1 : 0
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
+    property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
     readonly property alias hovered: ma.containsMouse
 
-    readonly property real _heightXxs: Math.round(28 * Theming.paddingMultiplier)
-    readonly property real _heightXs: Math.round(32 * Theming.paddingMultiplier)
-    readonly property real _heightS: Math.round(36 * Theming.paddingMultiplier)
-    readonly property real _heightM: Math.round(40 * Theming.paddingMultiplier)
-    readonly property real _heightL: Math.round(48 * Theming.paddingMultiplier)
-    readonly property real _heightXl: Math.round(56 * Theming.paddingMultiplier)
+    // Sizing presets lookup table: height, iconSize, fontSize, pressedRadius, squareRadius
+    readonly property var sizeMetrics: ({
+        [MatusButton.Size.XXS]: { height: Math.round(28 * Theming.paddingMultiplier), icon: Math.round(14 * Theming.fontMultiplier), font: Theming.fontSizeSmallie, pressedRadius: Math.round(4 * Theming.radiusMultiplier), squareRadius: Math.round(8 * Theming.radiusMultiplier) },
+        [MatusButton.Size.XS]:  { height: Math.round(32 * Theming.paddingMultiplier), icon: Theming.iconSizeSm, font: Theming.fontSizeSmallie, pressedRadius: Math.round(4 * Theming.radiusMultiplier), squareRadius: Math.round(8 * Theming.radiusMultiplier) },
+        [MatusButton.Size.S]:   { height: Math.round(36 * Theming.paddingMultiplier), icon: Theming.iconSizeSm, font: Theming.fontSizeSmall,   pressedRadius: Math.round(4 * Theming.radiusMultiplier), squareRadius: Math.round(8 * Theming.radiusMultiplier) },
+        [MatusButton.Size.M]:   { height: Math.round(40 * Theming.paddingMultiplier), icon: Theming.iconSizeSm, font: Theming.fontSizeSmall,   pressedRadius: Math.round(6 * Theming.radiusMultiplier), squareRadius: Math.round(10 * Theming.radiusMultiplier) },
+        [MatusButton.Size.L]:   { height: Math.round(48 * Theming.paddingMultiplier), icon: Theming.iconSize,   font: Theming.fontSizeNormal,  pressedRadius: Math.round(8 * Theming.radiusMultiplier), squareRadius: Math.round(12 * Theming.radiusMultiplier) },
+        [MatusButton.Size.XL]:  { height: Math.round(56 * Theming.paddingMultiplier), icon: Theming.iconSizeMd, font: Theming.fontSizeLarge,   pressedRadius: Math.round(8 * Theming.radiusMultiplier), squareRadius: Math.round(12 * Theming.radiusMultiplier) }
+    })
+    readonly property var currentMetrics: sizeMetrics[root.size] ?? sizeMetrics[MatusButton.Size.M]
 
-    readonly property real _sizeHeight: {
-        switch (root.size) {
-        case MatusButton.Size.XXS:
-            return root._heightXxs
-        case MatusButton.Size.XS:
-            return root._heightXs
-        case MatusButton.Size.S:
-            return root._heightS
-        case MatusButton.Size.L:
-            return root._heightL
-        case MatusButton.Size.XL:
-            return root._heightXl
-        default:
-            return root._heightM
-        }
-    }
+    readonly property real sizeHeight: currentMetrics.height
+    readonly property real sizeIconSize: currentMetrics.icon
+    readonly property real sizeFontSize: currentMetrics.font
+    readonly property real pressedRadius: currentMetrics.pressedRadius
+    readonly property real squareRadius: currentMetrics.squareRadius
 
-    readonly property real _sizeIconSize: {
-        switch (root.size) {
-        case MatusButton.Size.XXS:
-            return Math.round(14 * Theming.fontMultiplier)
-        case MatusButton.Size.L:
-            return Theming.iconSize
-        case MatusButton.Size.XL:
-            return Theming.iconSizeMd
-        default:
-            return Theming.iconSizeSm
-        }
-    }
-
-    readonly property real _sizeFontSize: {
-        switch (root.size) {
-        case MatusButton.Size.XXS:
-        case MatusButton.Size.XS:
-            return Theming.fontSizeSmallie
-        case MatusButton.Size.L:
-            return Theming.fontSizeNormal
-        case MatusButton.Size.XL:
-            return Theming.fontSizeLarge
-        default:
-            return Theming.fontSizeSmall
-        }
-    }
-
-    readonly property real _pressedRadius: {
-        switch (root.size) {
-        case MatusButton.Size.XXS:
-        case MatusButton.Size.XS:
-        case MatusButton.Size.S:
-            return Math.round(4 * Theming.radiusMultiplier)
-        case MatusButton.Size.L:
-        case MatusButton.Size.XL:
-            return Math.round(8 * Theming.radiusMultiplier)
-        default:
-            return Math.round(6 * Theming.radiusMultiplier)
-        }
-    }
-
-    readonly property real _squareRadius: {
-        switch (root.size) {
-        case MatusButton.Size.XXS:
-        case MatusButton.Size.XS:
-        case MatusButton.Size.S:
-            return Math.round(8 * Theming.radiusMultiplier)
-        case MatusButton.Size.L:
-        case MatusButton.Size.XL:
-            return Math.round(12 * Theming.radiusMultiplier)
-        default:
-            return Math.round(10 * Theming.radiusMultiplier)
-        }
-    }
-
-    property real buttonHeight: root._sizeHeight
-    property real iconSize: root._sizeIconSize
+    property real buttonHeight: root.sizeHeight
+    property real iconSize: root.sizeIconSize
     property bool ready: false
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
-    readonly property real _stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
-    readonly property real _targetRadius: {
+    readonly property real stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+    readonly property real targetRadius: {
         if (ma.containsPress)
-            return root._pressedRadius
+            return root.pressedRadius
 
         if (root.active)
-            return root._squareRadius
+            return root.squareRadius
 
         return root.height / 2
     }
@@ -125,21 +74,45 @@ Rectangle {
 
     implicitHeight: root.buttonHeight
     implicitWidth: root.contentWidth
-    topLeftRadius: root._targetRadius
-    topRightRadius: root._targetRadius
-    bottomLeftRadius: root._targetRadius
-    bottomRightRadius: root._targetRadius
+    topLeftRadius: root.targetRadius
+    topRightRadius: root.targetRadius
+    bottomLeftRadius: root.targetRadius
+    bottomRightRadius: root.targetRadius
     color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
+    scale: (root.nudgeOnHover && root.enabled) ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
+    transformOrigin: Item.Center
 
     Component.onCompleted: Qt.callLater(() => root.ready = true)
+
+    transform: Translate {
+        y: (root.nudgeOnHover && root.enabled) ? (ma.containsPress ? Math.round(1 * Theming.paddingMultiplier) : (ma.containsMouse ? root.nudgeY : 0)) : 0
+
+        Behavior on y {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Behavior on color {
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
         radius: root.topLeftRadius
         color: {
             var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
-            return Theming.withAlpha(baseColor, root._stateOpacity)
+            return Theming.withAlpha(baseColor, root.stateOpacity)
         }
 
         Behavior on color {
@@ -185,8 +158,21 @@ Rectangle {
 
                 anchors.centerIn: parent
                 text: root.iconName
+                fill: root.iconFill
                 color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceVariantOn)
                 font.pixelSize: root.iconSize
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on fill {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
             }
         }
 
@@ -196,10 +182,16 @@ Rectangle {
             visible: root.showText && root.text !== ""
             text: root.text
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
-            size: root._sizeFontSize
+            size: root.sizeFontSize
             weight: MatusText.Weight.DemiBold
             Layout.fillHeight: true
             elide: Text.ElideRight
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
 
         Item {

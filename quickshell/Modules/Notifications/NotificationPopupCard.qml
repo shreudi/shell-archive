@@ -251,6 +251,7 @@ Item {
             topFree: root.topFree
             bottomFree: root.bottomFree
             isCritical: root.isCritical
+            animatedCorners: !root.dragActive
             color: Theming.surface // purposely not transparent
             opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
 

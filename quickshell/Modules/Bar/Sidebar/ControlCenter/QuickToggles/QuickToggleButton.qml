@@ -42,6 +42,10 @@ Item {
     property real baseCellWidth: 98
     property real baseCellHeight: 56
     property real cellSpacing: 6
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.010
+    property real pressScale: 0.98
+    property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
 
     // Effective normalized TileState contract
     readonly property var effectiveTileState: root.tileState || ({
@@ -156,10 +160,33 @@ Item {
         property bool isPressed: false
 
         anchors.fill: parent
+        z: (root.isHovered || background.isPressed) ? 2 : 0
         radius: background.isPressed ? root.buttonRadiusPressed : root.buttonRadius
         color: root.effectiveTileState.toggled ? (background.isPressed ? root.colBackgroundToggledActive : root.isHovered ? root.colBackgroundToggledHover : root.colBackgroundToggled) : (background.isPressed ? root.colBackgroundActive : root.isHovered ? root.colBackgroundHover : root.colBackground)
         border.width: 1
         border.color: Theming.withAlpha(Theming.surfaceVariantOn, root.editMode ? 0.35 : 0.0)
+        scale: (root.nudgeOnHover && !root.isDragging && !root.editMode && (root.effectiveTileState.available || root.editMode)) ? (background.isPressed ? root.pressScale : (root.isHovered ? root.hoverScale : 1.0)) : 1.0
+        transformOrigin: Item.Center
+
+        transform: Translate {
+            y: (root.nudgeOnHover && !root.isDragging && !root.editMode && (root.effectiveTileState.available || root.editMode)) ? (background.isPressed ? Math.round(0.8 * Theming.paddingMultiplier) : (root.isHovered ? root.nudgeY : 0)) : 0
+
+            Behavior on y {
+                enabled: !root.isDragging
+
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        Behavior on scale {
+            enabled: !root.isDragging
+
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         Behavior on radius {
             enabled: !root.isDragging

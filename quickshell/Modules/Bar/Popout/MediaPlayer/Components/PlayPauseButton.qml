@@ -20,6 +20,11 @@ Item {
     property real pausedBaseSize: 65
     property real playingBaseSize: 100
     property real iconSize: Theming.iconSizeLg
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.04
+    property real pressedScale: 0.94
+    property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
+    property real pressY: Math.round(1.0 * Theming.paddingMultiplier)
 
     // --- Local State ---
     // Layout size — tweens once per state change, so hosts reading
@@ -70,6 +75,25 @@ Item {
 
     implicitWidth: buttonSize
     implicitHeight: buttonSize
+    scale: root.clickable ? (ma.containsPress ? root.pressedScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
+    transformOrigin: Item.Center
+    z: (ma.containsMouse || ma.containsPress) ? 4 : 2
+
+    transform: Translate {
+        y: (root.clickable && root.nudgeOnHover) ? (ma.containsPress ? root.pressY : (ma.containsMouse ? root.nudgeY : 0)) : 0
+
+        Behavior on y {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
 
     // Size tween once per state change — Motion-system easing, no spring solver
     Behavior on implicitWidth {
@@ -177,8 +201,15 @@ Item {
 
         text: root.isPlaying ? "pause" : "play_arrow"
         color: root.isPlaying ? Theming.primaryOn : Theming.secondaryContainerOn
+        fill: (root.isPlaying || ma.containsMouse) ? 1.0 : 0.0
         font.pixelSize: root.iconSize
         z: 2
+
+        Behavior on fill {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
         Behavior on color {
             MatusColorAnim {

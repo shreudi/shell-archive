@@ -71,6 +71,9 @@ General-purpose action button that handles and animates its width dynamically.
     *   `textAlignment` (`int`, Default: `Text.AlignLeft`): Text layout alignment.
     *   `buttonHeight` (`real`, Default: `40`): Component height.
     *   `customColor` / `customTextColor` (`color`, Default: `null`): Custom overrides.
+    *   `iconFill` (`real`, Default: `active ? 1 : 0`): Material Symbols variable axis fill.
+    *   `nudgeOnHover` (`bool`, Default: `true`): Enables tactile hover lift and press sink.
+    *   `hoverScale` (`real`, Default: `1.02`), `pressScale` (`real`, Default: `0.97`), `nudgeY` (`real`, Default: `-1.5 * paddingMultiplier`): Nudge magnitude and scale targets animated with `MatusAnim.FastSpatial`.
 *   **Signals:**
     *   `clicked()`: Click event.
 *   **Layout Tip:** When distributing width evenly in a `RowLayout`, set `Layout.fillWidth: true` and `Layout.preferredWidth: 1` on each button.
@@ -89,6 +92,8 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
     *   `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
     *   `iconColor` (`color`, Default: `root.active && !flat ? Theming.primaryOn : Theming.primary`): Dynamic color for the inner icon when not filled. Flat mode (segmented bar slots) always resolves `primary` so the wrapping group pill carries the active state; can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
     *   `spinning` (`bool`, Default: `false`): Rotates the icon infinitely when active.
+    *   `nudgeOnHover` (`bool`, Default: `true`): Enables tactile hover lift and press sink.
+    *   `hoverScale` (`real`, Default: `1.05`), `pressScale` (`real`, Default: `0.94`), `nudgeY` (`real`, Default: `-1.5 * paddingMultiplier`): Nudge magnitude and scale targets animated with `MatusAnim.FastSpatial`.
 *   **Signals:**
     *   `clicked()`: Click event.
 
@@ -96,13 +101,19 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
 Reset-to-default circular button. Typically rendered alongside sliders or config fields. Size is `iconCircleSize * 0.75`. Extends `MatusIconButton`. Shows only when `isModified` is true, dims when not hovered.
 
 ### 2.4 `MatusConnectedButton`
-M3 connected segmented button group. Used for mutually exclusive mode selections (e.g., Float vs. Connected).
+M3 connected segmented button group ported from ii-p3drovfx / end4. Used for mutually exclusive mode selections (e.g., Float vs. Connected, Display modes). Implements official Material 3 Expressive button group mechanics.
 *   **Properties:**
-    *   `model` (`var`, Default: `[]`): Array of strings or objects.
+    *   `model` (`var`, Default: `[]`): Array of strings or `{ text, icon }` objects.
     *   `currentIndex` (`int`, Default: `0`): Selected segment index.
+    *   `mode` (`enum`, Default: `TextAndIcon`): `TextAndIcon`, `TextOnly`, `IconOnly`.
+    *   `bounce` (`bool`, Default: `true`): Enables expressive click bounce expansion and neighbor compression.
+    *   `paddingH` (`real`, Default: `14 * paddingMultiplier`): Horizontal padding per segment.
+    *   `bounceExpand` (`real`, Default: `12 * paddingMultiplier`): Expansion width on press.
+    *   `bounceCompress` (`real`, Default: `6 * paddingMultiplier`): Compression width applied to immediate neighbors.
+    *   `buttonHeight` / `fontSize` / `iconSize` (`real`): Sizing knobs.
 *   **Signals:**
     *   `selected(int index)`: Emitted on selection.
-*   **Pattern:** Segments are separated by color tiering, and selected states ripple and alter their radius dynamically to form pill ends.
+*   **Pattern:** Segments are separated by color tiering (`primary` vs `secondaryContainer`). Pressing a segment causes it to physically expand while immediate neighbors compress. The selected segment forms a full pill radius (`height / 2`), while unselected segments collapse inner corners to `Theming.radiusTrack`. Pressed states contract radii to `Theming.radiusSm` and toggle the icon's Material Symbols `fill` axis.
 
 ### 2.5 `MatusToggleSwitch`
 Animated M3 switch. Used for boolean states inside rows.
@@ -114,6 +125,11 @@ M3 split button — a pill segmented into a left "action/active display" half an
     *   `currentIndex` (`int`, Default: `0`): Selected entry.
     *   `type` (`enum`, Default: `MatusSplitButton.Type.Filled`): `Filled` (`primary` background) or `Tonal` (`secondaryContainer`).
     *   `mode` (`enum`, Default: `MatusSplitButton.Mode.TextAndIcon`): `TextAndIcon`, `TextOnly`, `IconOnly` — gates whether icon, text, or both show in the left half.
+    *   `nudgeOnHover` (`bool`, Default: `true`): Tactile lift on hover and sink on press.
+    *   `hoverScale` (`real`, Default: `1.02`): Scale applied to the hovered segment.
+    *   `pressScale` (`real`, Default: `0.97`): Scale applied on press.
+    *   `nudgeY` (`real`, Default: `Math.round(-1.5 * paddingMultiplier)`): Vertical lift offset.
+    *   `iconFill` (`real`, Default: `1.0`): Variable-font fill axis for icons.
     *   `menuOnTop` (`bool`, Default: `false`): When `true`, the flyout opens above the button instead of below.
     *   `leftOpensMenu` (`bool`, Default: `true`): When `true`, clicking the left half also toggles the menu (pure dropdown behavior). When `false`, the left half only emits `actionClicked()` and the chevron is the sole way to open the menu (true split semantics).
     *   `menuWidth` (`real`, Default: `0`): `0` = auto-size to the widest menu item (with a 200px floor). Caller can override for wider/clamped content.
@@ -128,19 +144,19 @@ M3 split button — a pill segmented into a left "action/active display" half an
 *   **Morph:** Chevron rotates 180° on expand (`MatusMotion.durationDefaultSpatial`); the right half's inner corners morph from `radiusTrack` to full pill (`MatusMotion.durationShort3`, `MatusMotion.curveStandardDecel`) for the connected Caelestia detail.
 
 ### 2.7 `MatusFabMenu`
-Circular FAB that expands a vertical stack of pill action items above it (M3 speed dial). The component's footprint stays **fab-sized** — the menu floats as an overlay pinned to the FAB's right edge (items grow leftward), so consumers embedding it in sized surfaces (e.g. a masked `PanelWindow`) must reserve `menuWidth`/`menuHeight` space themselves. The FAB itself is a `MatusIconButton` (`Engage.Morph`, Circle→Square shape morph, M3 state-layer hover).
+Material 3 Expressive Speed Dial FAB Menu ported from ii-p3drovfx (`FabMenu.qml`). The component's footprint stays **fab-sized** — the menu expands a vertical stack of circular mini-FABs with floating pill labels above it pinned to the FAB's right edge. Consumers embedding it in sized surfaces reserve `menuWidth`/`menuHeight` space.
 *   **Properties:**
     *   `model` (`var`, Default: `[]`): Array of `{ icon, label }` objects.
-    *   `expanded` (`bool`, Default: `false`): Open state (two-way) — the FAB toggles it; hosts write `false` to force-close (e.g. when a panel hides).
-    *   `fabSize` (`int`, Default: `48 * paddingMultiplier`): FAB circle diameter.
-    *   `itemHeight` (`int`, Default: `38 * paddingMultiplier`): Menu pill height.
-    *   `buttonSize` (`enum`, Default: `MatusButton.Size.M`): Item `MatusButton` size preset.
-    *   `restShape` / `morphShape` (`enum`, Default: `Circle` / `Square`): FAB shape at rest and its morph target while engaged/expanded.
+    *   `expanded` (`bool`, Default: `false`): Open state (two-way) — the FAB toggles it; hosts write `false` to force-close.
+    *   `fabSize` (`int`, Default: `52 * paddingMultiplier`): Main FAB diameter.
+    *   `miniFabSize` (`int`, Default: `40 * paddingMultiplier`): Mini-FAB action circle diameter.
+    *   `itemHeight` (`int`, Default: `38 * paddingMultiplier`): Menu row height.
+    *   `restShape` / `morphShape` (`enum`, Default: `Circle` / `Square`): Main FAB shape at rest and its morph target when open.
+    *   `enableScrim` (`bool`, Default: `false`): Enables an outside-click dismiss scrim backdrop.
     *   `menuWidth` / `menuHeight` (`real`, readonly): Menu overlay extents for consumer-side reservation.
 *   **Signals:**
     *   `selected(int index)`: Emitted on item click; `expanded` resets to `false` automatically.
-*   **Items:** Each entry is a `MatusButton` (filled: `primary` / `primaryOn`, content-hugging, right-pinned within the column) with the standard state-layer hover/press and ripple feedback. Staggered fade + slide plays on expand/collapse.
-*   **Menu gating:** The menu column is opacity/translate-gated with `enabled: expanded` for input — never `visible`-gated. Positioners/Layouts drop invisible children, which would collapse the reserved height mid-animation.
+*   **Items:** Each entry consists of a circular mini-FAB (`miniFabSize` with `MatusIcon` and ripple) paired with a floating pill label (`Theming.surfaceContainerHigh`). Staggered scale (`0.3 → 1.0`), translation, and fade play on expand/collapse with inverted order timing.
 
 ### 2.8 `QuickActionButton` (CC-local — `quickshell/Modules/Bar/Popout/ControlCenter/Components/`)
 quick-action button tile for the CC quick-actions grid: a 56px tile whose radius morphs pill → squarish (`16 * radiusMultiplier`) on active → tighter on press (fast-spatial curve), paired with a `MatusIcon` FILL-axis flip — filled glyph on the `primary` tile when active, outlined glyph on the neutral `surfaceContainerHigh` tile when off. Icon is `anchors.centerIn` anchored (no `MatusButton` reuse — that component's icon container hugs the left when text is hidden).
@@ -166,8 +182,8 @@ Shared swatch-palette picker: optional header row (`MatusConnectedRow`) + `Matus
 *   **Signals:** `picked(string value)`.
 
 ### 2.12 `MatusSearchDropdown` (`quickshell/Components/Buttons/`)
-Searchable dropdown picker: pill trigger (`surfaceContainerHighest`, `radius = height/2`, M3 hover/press state-layer scrims, `keyboard_arrow_down` chevron rotating 180° when open) with a floating flyout card (`secondaryContainer`, `radiusLg`, soft `MultiEffect` shadow gated on `shadowsEnabled`) hosting `MatusSearchList`. The card reparents to the window content item and follows the button via `TransformWatcher`, flips above on bottom overflow, and closes on selection or outside click. Fresh content each open (Loader-gated), so the search resets itself.
-*   **Properties:** `entries` (`var` — `[{label, value}]`), `selectedValue` (`var` — drives the button label + list highlight), `promptText` (`string`, Default: `"Select"` — button label when nothing matches), `expanded` (`bool`), `enabled`, `customWidth` (`real` — fill mode; label centers, flyout still clamps to window), `buttonHeight` (`real`, Default: `rowHeightSlim`), `menuWidth` (`real`, Default: `max(implicitWidth, 280 * paddingMultiplier)`), `listHeight`/`maxResults`/`placeholderText` (forwarded to `MatusSearchList`).
+Searchable dropdown picker: pill trigger (`primaryContainer`, `radius = height/2`, tactile hover lift & press sink, squircle corner morphing on press, radial `MatusRipple`, M3 hover/press state-layer scrims, `keyboard_arrow_down` chevron rotating 180° when open) with a floating flyout card (`surfaceContainer`, `radiusLg`, soft `MultiEffect` shadow gated on `shadowsEnabled`) hosting `MatusSearchList`. The card reparents to the window content item and follows the button via `TransformWatcher`, flips above on bottom overflow, and closes on selection or outside click. Fresh content each open (Loader-gated), so the search resets itself.
+*   **Properties:** `entries` (`var` — `[{label, value}]`), `selectedValue` (`var` — drives the button label + list highlight), `promptText` (`string`, Default: `"Select"` — button label when nothing matches), `expanded` (`bool`), `enabled`, `customWidth` (`real` — fill mode; label centers, flyout still clamps to window), `buttonHeight` (`real`, Default: `rowHeightSlim`), `menuWidth` (`real`, Default: `max(scaledButtonWidth, 280 * paddingMultiplier)`), `listHeight`/`maxResults`/`placeholderText` (forwarded to `MatusSearchList`), `nudgeOnHover` (`bool`, Default: `true`), `hoverScale` (`real`, Default: `1.02`), `pressScale` (`real`, Default: `0.97`), `nudgeY` (`real`, Default: `Math.round(-1.5 * paddingMultiplier)`), `iconFill` (`real`, Default: `1.0`).
 *   **Signals:** `entrySelected(var entry)` — the full entry object; selection does NOT update `selectedValue` itself — the consumer owns state (bound `selectedValue` + assign pattern).
 *   **Consumer pattern:** `entries` + bound `selectedValue` + `onEntrySelected` writes the model — see `WorldClockModal.qml` (per-city-slot dropdown fed by `MatusWorldClockService.catalog`).
 
@@ -275,9 +291,9 @@ Value stepper input control: `[−] value [+]` pill.
 
 ### 4.6 `MatusConnectedRect` (`quickshell/Components/Rows/`)
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
-*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives connectedness from `first || last`, so middle rows stay standalone plain cards. The notification stacks (`NotificationPopupCard` toast deck, `NotificationGroupedCard` inner cards + footer segment) use `NotificationConnectedCard` (`quickshell/Modules/Notifications/Components/NotificationConnectedCard.qml`) with continuous swipe-tracked corner interpolation (`topFree`/`bottomFree` per edge) so shared edges morph dynamically while cards slide or fan.
+*   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives connectedness from `first || last`, so middle rows stay standalone plain cards. The notification stacks (`NotificationPopupCard` toast deck, `NotificationGroupedCard` inner cards + footer segment) use `NotificationConnectedCard` (`quickshell/Modules/Notifications/Components/NotificationConnectedCard.qml`) with continuous swipe-tracked corner interpolation (`topFree`/`bottomFree` per edge), animated corner morphing (`animatedCorners`), and `MatusColorAnim` transitions. Inside notifications, `NotificationGroupButton` (`quickshell/Modules/Notifications/Components/NotificationGroupButton.qml`) provides tactile hover nudge, press sink, M3 squircle morphing, and ripple feedback; `NotificationActions` (`quickshell/Modules/Notifications/Components/NotificationActions.qml`) retains clean Android-style text-only action triggers; and `NotificationGroupedCard` incorporates passive hover lift and surface elevation on inner cards and footer segments.
 *   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
-*   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton._disabledFg`).
+*   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton.disabledFgColor`).
 
 ### 4.7 `MatusConnectedRow` (`quickshell/Components/Rows/`)
 Basic connected card row button wrapping `MatusConnectedRect` and `MatusRowLayout`. Base of the interactive row variants (`MatusToggleRow`, `MatusStepperRow`) and `MatusTextInputRow` (non-interactive).
@@ -600,7 +616,27 @@ Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 
     *   `shapeColor` (`color`, Default: `Theming.primary`): Inner morphing shape fill.
 *   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `quickshell/Modules/Hub/Pages/Style/Subpages/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
 
-### 7.5 Shape plugin dependency (`qt6-m3shapes-git`)
+### 7.5 `MaterialShapeIcon`
+Compact, expressive spinning and morphing shape icon ported from ii-p3drovfx (`MaterialShapeWrappedMaterialSymbol` + `SearchBar`). Wraps a GPU `MaterialShape` with a centered `MatusIcon` that **counter-rotates** so the glyph remains perfectly upright while the outer shape spins, leaps, or morphs. **No `Matus` prefix** — part of the `MaterialShape` family.
+*   **Properties:**
+    *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
+    *   `iconSize` (`real`, Default: `20 * fontSizeMultiplier`): Sizing of the inner glyph.
+    *   `iconFill` (`real`, Default: `1.0`): Material Symbols variable axis fill (0 outlined, 1 filled).
+    *   `padding` (`real`, Default: `8 * paddingMultiplier`): Inset margin between icon and shape perimeter.
+    *   `active` (`bool`, Default: `false`): Toggles morphing between `restShape` and `morphShape` + color change.
+    *   `containerColor` / `activeContainerColor` / `inactiveContainerColor` (`color`): Background shape fills (`primaryContainer` / `surfaceContainerHighest`).
+    *   `iconColor` / `activeIconColor` / `inactiveIconColor` (`color`): Glyph colors.
+    *   `restShape` / `morphShape` (`enum`, Default: `Cookie9Sided` / `SoftBurst`): Rest and active M3 shape presets.
+    *   `cycleShapes` (`var`, Default: array of 10 smooth silhouettes): Curated sequence for search/progress cycling.
+    *   `cyclingEnabled` (`bool`, Default: `false`), `currentShapeIndex` (`int`, Default: `0`).
+    *   `spinVelocity` (`real`, Default: `720`): Angular velocity for continuous rotation tracking via `SmoothedAnimation`.
+    *   `leapOnHover` (`bool`, Default: `false`), `leapOnActive` (`bool`, Default: `false`): Triggers underdamped spring leap.
+*   **Methods:**
+    *   `advanceShape()`: Advances to the next silhouette in `cycleShapes` and spins by one division (`360 / cycleShapes.length`).
+    *   `triggerLeap()`: Plays an underdamped spring leap rotation (−35° to 0°).
+*   **Usage:** Used in Hub page headers (`HubPageBase.qml`), search bars, and settings row icons.
+
+### 7.6 Shape plugin dependency (`qt6-m3shapes-git`)
 Shape rendering is provided by the external [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin, installed from the AUR as `qt6-m3shapes-git` (Apache 2.0; listed in `install.sh`). It installs to `/usr/lib/qt6/qml/M3Shapes/` with a real `qmldir` + `m3shapes.qmltypes`, so both the QML engine and qmlls resolve `import M3Shapes` through the default system import path — no scanner involvement (Quickshell's scanner only tracks `qs.*` and quoted imports; bare module imports are left to the engine).
 *   **Import only inside the wrapper:** `MaterialShape.qml` imports it as `import M3Shapes as M3` — the alias avoids colliding with the wrapper's own type name. Consumers must keep importing `qs.Components.Shapes` instead.
 *   **Custom shapes:** the plugin exposes polygon factories directly on the item (`polygon()`, `regularPolygon()`, `star()`, `rectangle()`, `squircle()`, `point()`) for use with the `Custom` enum value and `customShape`/`customFromShape`/`customToShape` properties.

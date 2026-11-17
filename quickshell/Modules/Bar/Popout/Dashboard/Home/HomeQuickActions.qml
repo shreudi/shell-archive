@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -10,7 +11,7 @@ import qs.Components.Visual
 
 // Material 3 Expressive quick action icon buttons for Battery, Notifications, and Notes:
 // each action is a distinct icon-only MaterialShape container with primary container tones,
-// hover morphs, and on-container glyph colors.
+// hover morphs, spring leap rotations with counter-rotating upright glyphs, and tactile nudge/sink.
 ColumnLayout {
     id: root
 
@@ -74,6 +75,13 @@ ColumnLayout {
             text: MatusBatteryService.levelGlyph
             color: batShape.shapeOnTint
             font.pixelSize: Theming.iconSizeXl
+            fill: 1.0
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
 
         PopAnim {
@@ -106,6 +114,13 @@ ColumnLayout {
             text: root.notifIcon
             color: notifShape.shapeOnTint
             font.pixelSize: Theming.iconSizeXl
+            fill: 1.0
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
 
         PopAnim {
@@ -135,6 +150,13 @@ ColumnLayout {
             text: "edit_note"
             color: notesShape.shapeOnTint
             font.pixelSize: Theming.iconSizeXXl
+            fill: 1.0
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
 
         PopAnim {
@@ -150,24 +172,87 @@ ColumnLayout {
         id: card
 
         // --- Public API ---
+        default property alias contentData: glyphHolder.data
         property int restShape: MaterialShape.Shape.Circle
         property int morphShape: MaterialShape.Shape.Circle
         property color shapeTint: Theming.primaryContainer
         property color shapeOnTint: Theming.primaryContainerOn
+        property bool nudgeOnHover: true
+        property real hoverScale: 1.02
+        property real pressScale: 0.97
+        property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
+
+        // Spring leap state
+        property real leapRotation: 0
+        property bool springSettled: true
 
         // --- Local State ---
         readonly property bool isHovered: cardMa.containsMouse
 
+        // Underdamped spring constants
+        readonly property real stiffness: 160
+        readonly property real dampingRatio: 0.99
+        readonly property real visibilityThreshold: 0.005
+        readonly property real leapStartAngle: -20
+        readonly property real springWn: Math.sqrt(stiffness)
+        readonly property real springWd: springWn * Math.sqrt(1 - dampingRatio * dampingRatio)
+        readonly property real springZa: dampingRatio * springWn
+        readonly property real springR: springZa / springWd
+        readonly property real springDuration: Math.log(visibilityThreshold * Math.sqrt(1 - dampingRatio * dampingRatio)) / (-springZa)
+
         signal cardClicked
+
+        function triggerLeap() {
+            if (!card.springSettled)
+                return
+            card.leapRotation = card.leapStartAngle
+            card.springSettled = false
+            springClock.restart()
+        }
 
         implicitWidth: Math.round(58 * Theming.paddingMultiplier)
         implicitHeight: Math.round(54 * Theming.paddingMultiplier)
 
-        MaterialShape {
+        onIsHoveredChanged: {
+            if (card.isHovered)
+                card.triggerLeap()
+        }
+
+        ElapsedTimer {
+            id: springClock
+        }
+
+        FrameAnimation {
+            running: !card.springSettled
+            onTriggered: {
+                const t = springClock.elapsed()
+                if (t >= card.springDuration) {
+                    card.leapRotation = 0
+                    card.springSettled = true
+                    return
+                }
+                const decay = Math.exp(-card.springZa * t)
+                const pos = 1 - decay * (Math.cos(card.springWd * t) + card.springR * Math.sin(card.springWd * t))
+                card.leapRotation = card.leapStartAngle * (1 - pos)
+            }
+        }
+
+        Item {
+            id: cardVisual
+
             anchors.fill: parent
-            shape: card.isHovered ? card.morphShape : card.restShape
-            color: card.shapeTint
-            scale: card.isHovered ? 1.06 : 1.0
+            scale: card.nudgeOnHover ? (cardMa.containsPress ? card.pressScale : (card.isHovered ? card.hoverScale : 1.0)) : 1.0
+            transformOrigin: Item.Center
+
+            transform: Translate {
+                y: card.nudgeOnHover ? (cardMa.containsPress ? Math.round(0.8 * Theming.paddingMultiplier) : (card.isHovered ? card.nudgeY : 0)) : 0
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
 
             Behavior on scale {
                 MatusAnim {
@@ -175,18 +260,44 @@ ColumnLayout {
                 }
             }
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
+            MaterialShape {
+                id: shapeItem
+
+                anchors.fill: parent
+                shape: card.isHovered ? card.morphShape : card.restShape
+                color: card.shapeTint
+                rotation: card.leapRotation
+                transformOrigin: Item.Center
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
                 }
             }
-        }
 
-        MatusRipple {
-            id: cardRipple
+            // Counter-rotating container: keeps child icons perfectly upright
+            // while shapeItem rotates and morphs
+            Item {
+                id: glyphHolder
 
-            anchors.fill: parent
-            cornerRadius: parent.width / 2
+                anchors.fill: parent
+                transformOrigin: Item.Center
+
+                transform: Rotation {
+                    origin.x: glyphHolder.width / 2
+                    origin.y: glyphHolder.height / 2
+                    angle: -shapeItem.rotation
+                }
+            }
+
+            MatusRipple {
+                id: cardRipple
+
+                anchors.fill: parent
+                cornerRadius: parent.width / 2
+                rippleColor: Theming.withAlpha(card.shapeOnTint, 0.2)
+            }
         }
 
         MouseArea {
