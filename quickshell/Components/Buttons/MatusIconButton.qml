@@ -35,6 +35,10 @@ Rectangle {
     property bool spinning: false
     property bool clickable: true
     property bool leapOnActiveHover: false
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.05
+    property real pressScale: 0.94
+    property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
     property alias hovered: ma.containsMouse
 
     // --- Local State ---
@@ -73,6 +77,24 @@ Rectangle {
     implicitHeight: buttonSize
     radius: width / 2
     color: "transparent"
+    scale: (root.nudgeOnHover && root.clickable) ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
+    transformOrigin: Item.Center
+
+    transform: Translate {
+        y: (root.nudgeOnHover && root.clickable) ? (ma.containsPress ? Math.round(1 * Theming.paddingMultiplier) : (ma.containsMouse ? root.nudgeY : 0)) : 0
+
+        Behavior on y {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
 
     MaterialShape {
         id: materialBg

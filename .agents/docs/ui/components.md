@@ -89,6 +89,8 @@ Compact, icon-only circle button. Inherits standard hover overlays and ripple ef
     *   `iconSize` (`int`, Default: `Theming.iconSizeSm`): Size of the inner icon.
     *   `iconColor` (`color`, Default: `root.active && !flat ? Theming.primaryOn : Theming.primary`): Dynamic color for the inner icon when not filled. Flat mode (segmented bar slots) always resolves `primary` so the wrapping group pill carries the active state; can be overridden (e.g., inside `MatusBarIconWidget` to bind to bar config).
     *   `spinning` (`bool`, Default: `false`): Rotates the icon infinitely when active.
+    *   `nudgeOnHover` (`bool`, Default: `true`): Enables tactile hover lift and press sink.
+    *   `hoverScale` (`real`, Default: `1.05`), `pressScale` (`real`, Default: `0.94`), `nudgeY` (`real`, Default: `-1.5 * paddingMultiplier`): Nudge magnitude and scale targets animated with `MatusAnim.FastSpatial`.
 *   **Signals:**
     *   `clicked()`: Click event.
 
