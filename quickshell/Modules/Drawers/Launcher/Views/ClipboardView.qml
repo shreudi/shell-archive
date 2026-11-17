@@ -297,7 +297,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+                        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
                         radius: Theming.radiusSm
                         visible: parent.status === Image.Loading
                     }

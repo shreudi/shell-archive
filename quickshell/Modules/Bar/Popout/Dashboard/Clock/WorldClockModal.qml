@@ -15,8 +15,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    visible: false
-
     // --- Public API ---
     property var bar: null
 
@@ -29,6 +27,8 @@ Item {
             overlay.active = true
         overlay.item.open()
     }
+
+    visible: false
 
     LazyLoader {
         id: overlay
