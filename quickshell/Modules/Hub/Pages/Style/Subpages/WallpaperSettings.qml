@@ -325,6 +325,22 @@ HubPageBase {
         enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled
         active: MatusConfig.wallpaper.enabled
+        checked: MatusConfig.wallpaper.parallaxVertical
+        first: false
+        last: false
+        iconName: "swap_vert"
+        title: "Vertical parallax"
+        subtitle: "Shift vertically instead of horizontally when switching workspaces"
+        onToggled: {
+            MatusConfig.wallpaper.parallaxVertical = !MatusConfig.wallpaper.parallaxVertical
+            MatusLogger.log("Set", "Wallpaper vertical parallax: " + MatusConfig.wallpaper.parallaxVertical)
+        }
+    }
+
+    MatusToggleRow {
+        enabled: MatusConfig.wallpaper.enabled
+        visible: MatusConfig.wallpaper.parallaxEnabled
+        active: MatusConfig.wallpaper.enabled
         checked: MatusConfig.wallpaper.parallaxPanel
         first: false
         last: false

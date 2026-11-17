@@ -43,8 +43,10 @@ WlSessionLockSurface {
             return Math.max(1, MatusLockService.temporaryWorkspaces[root.monName])
         return Math.max(1, Hyprland.monitorFor(root.screen)?.activeWorkspace?.id ?? 1)
     }
-    readonly property real parallaxFractionX: root.parallaxActive ? Math.max(0, Math.min(1, ((root.currentLockWsId - 1) % root.parallaxChunkSize) / (root.parallaxChunkSize - 1))) : 0.5
-    readonly property real parallaxFractionY: 0.5
+    readonly property real lockWsFraction: Math.max(0, Math.min(1, ((root.currentLockWsId - 1) % root.parallaxChunkSize) / (root.parallaxChunkSize - 1)))
+    readonly property bool isVerticalParallax: MatusConfig.wallpaper.parallaxVertical === true
+    readonly property real parallaxFractionX: (root.parallaxActive && !root.isVerticalParallax) ? root.lockWsFraction : 0.5
+    readonly property real parallaxFractionY: (root.parallaxActive && root.isVerticalParallax) ? root.lockWsFraction : 0.5
 
     // --- Functions ---
     function restoreFocus() {

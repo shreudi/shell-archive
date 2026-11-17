@@ -635,6 +635,7 @@ Item {
                 property string previewTransition: "fade"
                 property bool livePreview: true
                 property bool parallaxEnabled: true
+                property bool parallaxVertical: false
                 property real parallaxZoom: 1.07
                 property bool parallaxPanel: true
                 property bool launcherZoom: true

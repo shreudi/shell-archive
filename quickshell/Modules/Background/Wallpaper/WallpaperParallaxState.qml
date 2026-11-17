@@ -16,10 +16,13 @@ Item {
     // --- Local State ---
     readonly property bool active: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
     readonly property real zoom: active ? MatusConfig.wallpaper.parallaxZoom : 1.0
+    readonly property bool vertical: MatusConfig.wallpaper.parallaxVertical === true
     readonly property int chunkSize: 10
     readonly property real openNudge: 1 / (chunkSize - 1) / 2
     readonly property int wsId: Math.max(1, Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? 1)
     readonly property real workspaceFraction: ((wsId - 1) % chunkSize) / (chunkSize - 1)
+    readonly property real baseFractionX: vertical ? 0.5 : workspaceFraction
+    readonly property real baseFractionY: vertical ? workspaceFraction : 0.5
     readonly property bool isBarScreen: MatusOverlays.barContent?.screen === screen
     readonly property bool panelEngaged: MatusConfig.wallpaper.parallaxPanel && isBarScreen && MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true
     readonly property var panelOverlay: panelEngaged ? MatusOverlays.activeOverlay : null
@@ -44,8 +47,8 @@ Item {
         return (isBarBottom ? -openNudge : openNudge) + launcher
     }
     readonly property real launcherZoom: (active && MatusConfig.wallpaper.launcherZoom && launcherActive) ? MatusConfig.wallpaper.launcherZoomAmount : 1.0
-    property real fractionX: clamp01(workspaceFraction + nudgeX)
-    property real fractionY: clamp01(0.5 + nudgeY)
+    property real fractionX: clamp01(baseFractionX + nudgeX)
+    property real fractionY: clamp01(baseFractionY + nudgeY)
     property bool settlingX: false
     property bool settlingY: false
     property real prevNudgeX: 0
@@ -63,18 +66,30 @@ Item {
     onNudgeXChanged: {
         settlingX = Math.abs(nudgeX) < Math.abs(prevNudgeX)
         prevNudgeX = nudgeX
-        fractionX = clamp01(workspaceFraction + nudgeX)
+        fractionX = clamp01(baseFractionX + nudgeX)
     }
 
     onNudgeYChanged: {
         settlingY = Math.abs(nudgeY) < Math.abs(prevNudgeY)
         prevNudgeY = nudgeY
-        fractionY = clamp01(0.5 + nudgeY)
+        fractionY = clamp01(baseFractionY + nudgeY)
     }
 
     onWorkspaceFractionChanged: {
+        if (vertical) {
+            settlingY = false
+            fractionY = clamp01(workspaceFraction + nudgeY)
+        } else {
+            settlingX = false
+            fractionX = clamp01(workspaceFraction + nudgeX)
+        }
+    }
+
+    onVerticalChanged: {
         settlingX = false
-        fractionX = clamp01(workspaceFraction + nudgeX)
+        settlingY = false
+        fractionX = clamp01(baseFractionX + nudgeX)
+        fractionY = clamp01(baseFractionY + nudgeY)
     }
 
     Component.onCompleted: {
