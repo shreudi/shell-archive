@@ -27,8 +27,8 @@ Item {
     readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
     readonly property real effectiveScale: root.widgetScale * root.globalScale
     readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: baseWidth * (root.widgetScale - 1.0) / 2.0
-    readonly property real visualMarginY: baseHeight * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginX: baseWidth * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: baseHeight * (root.effectiveScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -283,7 +283,7 @@ Item {
                     canvasY: root.visualCanvasY
                     screenWidth: root.screenWidth
                     screenHeight: root.screenHeight
-                    visualScale: root.widgetScale
+                    visualScale: root.effectiveScale
                 }
             }
         }

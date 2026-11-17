@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Calendar settings — enable toggle and card size selector.
 HubPageBase {
@@ -136,25 +137,14 @@ HubPageBase {
         ]
     }
 
-    MatusSliderRow {
+    WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.calendar.enabled
         first: false
         last: true
-        iconName: "photo_size_select_large"
-        title: "Widget scale"
-        subtitle: "Scale size on desktop canvas"
-        value: Math.round((MatusConfig.backgroundWidgets.calendar.scale ?? 1.0) * 100)
-        minValue: 50
-        maxValue: 200
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.calendar.scale = newValue / 100
-            MatusLogger.log("Set", "Calendar scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.calendar.scale = 1.0
-            MatusLogger.log("Set", "Calendar scale reset to 100%")
+        scaleValue: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.calendar.scale = newScale
+            MatusLogger.log("Set", "Calendar scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

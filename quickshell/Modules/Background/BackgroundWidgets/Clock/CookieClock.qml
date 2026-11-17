@@ -32,8 +32,8 @@ Item {
     readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
     readonly property real effectiveScale: root.widgetScale * root.globalScale
     readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: implicitSize * (root.widgetScale - 1.0) / 2.0
-    readonly property real visualMarginY: implicitSize * (root.widgetScale - 1.0) / 2.0
+    readonly property real visualMarginX: implicitSize * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: implicitSize * (root.effectiveScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -178,103 +178,113 @@ Item {
         }
     }
 
-    // Outer minute/hour dial markings
-    MinuteMarks {
+    // Clock dial markings, hands and indicators (supersampled for crisp scaling)
+    MatusSupersampled {
         anchors.fill: parent
-        color: root.colOnBackground
-        style: MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle
-    }
+        renderScale: root.renderScale
 
-    // Digital time column in the center — fade with zoom settle (grow away, shrink in)
-    TimeColumn {
-        anchors.centerIn: parent
-        color: Theming.withAlpha(root.colOnBackground, 0.4)
-        hour: root.clockHour
-        minute: root.clockMinute
-        opacity: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators ? 1 : 0
-        visible: opacity > 0
-        scale: 1.4 - 0.4 * opacity
+        Item {
+            anchors.fill: parent
 
-        Behavior on opacity {
-            MatusAnim {
-                type: MatusAnim.DefaultEffects
+            // Outer minute/hour dial markings
+            MinuteMarks {
+                anchors.fill: parent
+                color: root.colOnBackground
+                style: MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle
             }
-        }
 
-        Behavior on scale {
-            MorphAnim {}
-        }
-    }
+            // Digital time column in the center — fade with zoom settle (grow away, shrink in)
+            TimeColumn {
+                anchors.centerIn: parent
+                color: Theming.withAlpha(root.colOnBackground, 0.4)
+                hour: root.clockHour
+                minute: root.clockMinute
+                opacity: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators ? 1 : 0
+                visible: opacity > 0
+                scale: 1.4 - 0.4 * opacity
 
-    // Minute hand
-    FadeGroup {
-        anchors.fill: parent
-        shown: minuteHand.style !== "hide"
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.DefaultEffects
+                    }
+                }
 
-        MinuteHand {
-            id: minuteHand
+                Behavior on scale {
+                    MorphAnim {}
+                }
+            }
 
-            anchors.fill: parent
-            clockMinute: root.clockMinute
-            color: root.colMinuteHand
-            style: MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle
-        }
-    }
+            // Minute hand
+            FadeGroup {
+                anchors.fill: parent
+                shown: minuteHand.style !== "hide"
 
-    // Hour hand
-    FadeGroup {
-        anchors.fill: parent
-        shown: hourHand.style !== "hide"
+                MinuteHand {
+                    id: minuteHand
 
-        HourHand {
-            id: hourHand
+                    anchors.fill: parent
+                    clockMinute: root.clockMinute
+                    color: root.colMinuteHand
+                    style: MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle
+                }
+            }
 
-            anchors.fill: parent
-            clockHour: root.clockHour
-            clockMinute: root.clockMinute
-            color: root.colHourHand
-            style: MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle
-        }
-    }
+            // Hour hand
+            FadeGroup {
+                anchors.fill: parent
+                shown: hourHand.style !== "hide"
 
-    // Second hand
-    FadeGroup {
-        anchors.fill: parent
-        shown: secondHand.style !== "hide"
+                HourHand {
+                    id: hourHand
 
-        SecondHand {
-            id: secondHand
+                    anchors.fill: parent
+                    clockHour: root.clockHour
+                    clockMinute: root.clockMinute
+                    color: root.colHourHand
+                    style: MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle
+                }
+            }
 
-            anchors.fill: parent
-            clockSecond: root.clockSecond
-            color: root.colSecondHand
-            style: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle
-        }
-    }
+            // Second hand
+            FadeGroup {
+                anchors.fill: parent
+                shown: secondHand.style !== "hide"
 
-    // Center pivot dot
-    Rectangle {
-        z: 12
-        anchors.centerIn: parent
-        width: 10
-        height: 10
-        radius: 5
-        color: root.colMinuteHand
-    }
+                SecondHand {
+                    id: secondHand
 
-    // Date indicator
-    FadeGroup {
-        anchors.fill: parent
-        shown: dateIndicator.style !== "hide"
+                    anchors.fill: parent
+                    clockSecond: root.clockSecond
+                    color: root.colSecondHand
+                    style: MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle
+                }
+            }
 
-        DateIndicator {
-            id: dateIndicator
+            // Center pivot dot
+            Rectangle {
+                z: 12
+                anchors.centerIn: parent
+                width: 10
+                height: 10
+                radius: 5
+                color: root.colMinuteHand
+            }
 
-            anchors.fill: parent
-            color: root.colDateContainer
-            date: clock.date
-            onColor: root.colOnDateContainer
-            style: MatusConfig.backgroundWidgets.clock.cookie.dateStyle
+            // Date indicator
+            FadeGroup {
+                anchors.fill: parent
+                shown: dateIndicator.style !== "hide"
+
+                DateIndicator {
+                    id: dateIndicator
+
+                    anchors.fill: parent
+                    color: root.colDateContainer
+                    date: clock.date
+                    onColor: root.colOnDateContainer
+                    style: MatusConfig.backgroundWidgets.clock.cookie.dateStyle
+                }
+            }
         }
     }
 
@@ -460,11 +470,11 @@ Item {
                         height: Math.ceil(parent.height * 1.5)
                         rotation: -cookieContainer.ambientRotation
                         cornerRadius: 0
-                        canvasX: root.visualCanvasX - (width - parent.width) / 2 * root.widgetScale
-                        canvasY: root.visualCanvasY - (height - parent.height) / 2 * root.widgetScale
+                        canvasX: root.visualCanvasX - (width - parent.width) / 2 * root.effectiveScale
+                        canvasY: root.visualCanvasY - (height - parent.height) / 2 * root.effectiveScale
                         screenWidth: root.screenWidth
                         screenHeight: root.screenHeight
-                        visualScale: root.widgetScale
+                        visualScale: root.effectiveScale
                     }
                 }
             }

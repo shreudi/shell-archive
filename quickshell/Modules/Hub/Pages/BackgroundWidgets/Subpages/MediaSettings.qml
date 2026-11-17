@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Media player settings — enable toggle and card size selector.
 HubPageBase {
@@ -186,25 +187,14 @@ HubPageBase {
         ]
     }
 
-    MatusSliderRow {
+    WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
         first: false
         last: true
-        iconName: "photo_size_select_large"
-        title: "Widget scale"
-        subtitle: "Scale size on desktop canvas"
-        value: Math.round((MatusConfig.backgroundWidgets.media.scale ?? 1.0) * 100)
-        minValue: 50
-        maxValue: 200
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.media.scale = newValue / 100
-            MatusLogger.log("Set", "Media scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.media.scale = 1.0
-            MatusLogger.log("Set", "Media scale reset to 100%")
+        scaleValue: MatusConfig.backgroundWidgets.media.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.media.scale = newScale
+            MatusLogger.log("Set", "Media scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

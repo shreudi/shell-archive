@@ -25,15 +25,6 @@ Item {
     property real swapShift: Math.round(6 * Theming.paddingMultiplier)
     property bool animated: true
 
-    // True while this text or any ancestor is scaled or rotated
-    readonly property bool transformed: {
-        for (var p = root; p; p = p.parent) {
-            if (Math.abs(p.scale - 1.0) > 0.001 || p.rotation % 360 !== 0)
-                return true
-        }
-        return false
-    }
-
     // --- Local State ---
     property string shownText: ""
 
@@ -74,7 +65,7 @@ Item {
         elide: root.elide
         horizontalAlignment: root.horizontalAlignment
         verticalAlignment: root.verticalAlignment
-        renderType: root.renderType >= 0 ? root.renderType : (root.transformed ? Text.QtRendering : Text.NativeRendering)
+        renderType: root.renderType >= 0 ? root.renderType : (label.transformed ? Text.QtRendering : Text.NativeRendering)
         transform: Translate {
             id: swapSlide
         }

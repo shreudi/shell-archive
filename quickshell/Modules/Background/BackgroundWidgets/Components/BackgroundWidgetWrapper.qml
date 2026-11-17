@@ -294,9 +294,8 @@ Item {
         color: Theming.primary
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationShort2
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
+            MatusAnim {
+                type: MatusAnim.FastEffects
             }
         }
 
@@ -332,9 +331,8 @@ Item {
         height: handleRow.implicitHeight
 
         Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationShort4
-                easing.bezierCurve: MatusMotion.curveDefaultEffects
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
             }
         }
 

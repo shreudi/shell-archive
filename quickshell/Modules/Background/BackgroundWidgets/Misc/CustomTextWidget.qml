@@ -47,6 +47,7 @@ Item {
         // Optical centering: variable-font line boxes carry excess space
         // below the baseline (same reason StackedClock pulls lines up)
         anchors.verticalCenterOffset: Math.round(-root.cfg.fontSize * 0.1)
+        renderType: Text.NativeRendering
         text: root.cfg.content !== "" ? root.cfg.content : "Your text"
         color: root.textColor
         opacity: root.cfg.content !== "" ? 1.0 : 0.5

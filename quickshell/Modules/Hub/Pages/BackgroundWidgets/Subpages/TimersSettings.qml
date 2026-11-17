@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Timers settings — enable toggle, style preset, and vertical layout switch.
 HubPageBase {
@@ -101,25 +102,14 @@ HubPageBase {
         }
     }
 
-    MatusSliderRow {
+    WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.timers.enabled
         first: false
         last: true
-        iconName: "photo_size_select_large"
-        title: "Widget scale"
-        subtitle: "Scale size on desktop canvas"
-        value: Math.round((MatusConfig.backgroundWidgets.timers.scale ?? 1.0) * 100)
-        minValue: 50
-        maxValue: 200
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.timers.scale = newValue / 100
-            MatusLogger.log("Set", "Timers scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.timers.scale = 1.0
-            MatusLogger.log("Set", "Timers scale reset to 100%")
+        scaleValue: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.timers.scale = newScale
+            MatusLogger.log("Set", "Timers scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

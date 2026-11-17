@@ -28,8 +28,11 @@ Item {
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
-    readonly property real visualMarginX: width * (root.widgetScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.widgetScale - 1.0) / 2.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
+    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
     readonly property real canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -528,11 +531,11 @@ Item {
                 MatusDitherBlur {
                     anchors.fill: parent
                     cornerRadius: card.cornerRadius
-                    canvasX: root.visualCanvasX + card.x * root.widgetScale
-                    canvasY: root.visualCanvasY + card.y * root.widgetScale
+                    canvasX: root.visualCanvasX + card.x * root.effectiveScale
+                    canvasY: root.visualCanvasY + card.y * root.effectiveScale
                     screenWidth: root.screenWidth
                     screenHeight: root.screenHeight
-                    visualScale: root.widgetScale
+                    visualScale: root.effectiveScale
                 }
             }
         }

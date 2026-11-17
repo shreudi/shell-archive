@@ -32,6 +32,9 @@ Item {
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     property real widgetScale: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
@@ -48,8 +51,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
-    readonly property real visualMarginX: (root.width * root.widgetScale - root.width) / 2
-    readonly property real visualMarginY: (root.height * root.widgetScale - root.height) / 2
+    readonly property real visualMarginX: (root.width * root.effectiveScale - root.width) / 2
+    readonly property real visualMarginY: (root.height * root.effectiveScale - root.height) / 2
     readonly property real visualCanvasX: root.canvasX - root.visualMarginX
     readonly property real visualCanvasY: root.canvasY - root.visualMarginY
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
@@ -155,7 +158,7 @@ Item {
     // --- Layout & Geometry ---
 
     implicitWidth: 276
-    implicitHeight: 252
+    implicitHeight: 200
     width: implicitWidth
     height: implicitHeight
 
@@ -327,7 +330,7 @@ Item {
                 canvasY: root.visualCanvasY
                 screenWidth: root.screenWidth
                 screenHeight: root.screenHeight
-                visualScale: root.widgetScale
+                visualScale: root.effectiveScale
             }
 
             ConverterCardContent {}

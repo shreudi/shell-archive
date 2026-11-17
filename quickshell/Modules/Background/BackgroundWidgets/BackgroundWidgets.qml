@@ -770,6 +770,7 @@ Variants {
                     MiscWidgets.CustomImageWidget {
                         id: imageComp
 
+                        widgetScale: imageWrapper.widgetScale
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         shapeName: modelData.shape || "Rounded"
@@ -815,6 +816,7 @@ Variants {
                     MiscWidgets.StickerWidget {
                         id: stickerComp
 
+                        widgetScale: stickerWrapper.widgetScale
                         imagePath: modelData.path || ""
                         widgetSize: modelData.size || 200
                         outlineWidth: modelData.outlineWidth !== undefined ? modelData.outlineWidth : 8

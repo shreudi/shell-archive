@@ -7,6 +7,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Sliders
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -290,25 +291,14 @@ HubPageBase {
         }
     }
 
-    MatusSliderRow {
+    WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
         first: false
         last: true
-        iconName: "photo_size_select_large"
-        title: "Widget scale"
-        subtitle: "Scale size on desktop canvas"
-        value: Math.round((MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0) * 100)
-        minValue: 50
-        maxValue: 200
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.clock.stacked.scale = newValue / 100
-            MatusLogger.log("Set", "Stacked clock scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.clock.stacked.scale = 1.0
-            MatusLogger.log("Set", "Stacked clock scale reset to 100%")
+        scaleValue: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.clock.stacked.scale = newScale
+            MatusLogger.log("Set", "Stacked clock scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

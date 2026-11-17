@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Todo settings — enable toggle, preset style, and card size selector.
 HubPageBase {
@@ -136,25 +137,14 @@ HubPageBase {
         ]
     }
 
-    MatusSliderRow {
+    WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.todo.enabled
         first: false
         last: true
-        iconName: "photo_size_select_large"
-        title: "Widget scale"
-        subtitle: "Scale size on desktop canvas"
-        value: Math.round((MatusConfig.backgroundWidgets.todo.scale ?? 1.0) * 100)
-        minValue: 50
-        maxValue: 200
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.todo.scale = newValue / 100
-            MatusLogger.log("Set", "Todo scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.todo.scale = 1.0
-            MatusLogger.log("Set", "Todo scale reset to 100%")
+        scaleValue: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.todo.scale = newScale
+            MatusLogger.log("Set", "Todo scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

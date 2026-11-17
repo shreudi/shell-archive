@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 // Custom free-text settings — enable toggle, content row, size and alignment.
 HubPageBase {
@@ -119,25 +120,14 @@ HubPageBase {
         ]
     }
 
-    MatusSliderRow {
+    WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
         first: false
         last: true
-        iconName: "photo_size_select_large"
-        title: "Widget scale"
-        subtitle: "Scale size on desktop canvas"
-        value: Math.round((MatusConfig.backgroundWidgets.customText.scale ?? 1.0) * 100)
-        minValue: 50
-        maxValue: 200
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.customText.scale = newValue / 100
-            MatusLogger.log("Set", "Custom text scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.customText.scale = 1.0
-            MatusLogger.log("Set", "Custom text scale reset to 100%")
+        scaleValue: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.customText.scale = newScale
+            MatusLogger.log("Set", "Custom text scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

@@ -6,6 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import "../Components"
 
 HubPageBase {
     id: root
@@ -111,25 +112,14 @@ HubPageBase {
         }
     }
 
-    MatusSliderRow {
+    WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.weather.pill.enabled
         first: false
         last: true
-        iconName: "photo_size_select_large"
-        title: "Widget scale"
-        subtitle: "Scale size on desktop canvas"
-        value: Math.round((MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0) * 100)
-        minValue: 50
-        maxValue: 200
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.weather.pill.scale = newValue / 100
-            MatusLogger.log("Set", "Weather pill scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.weather.pill.scale = 1.0
-            MatusLogger.log("Set", "Weather pill scale reset to 100%")
+        scaleValue: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
+        onScaleCommitted: function (newScale) {
+            MatusConfig.backgroundWidgets.weather.pill.scale = newScale
+            MatusLogger.log("Set", "Weather pill scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }
