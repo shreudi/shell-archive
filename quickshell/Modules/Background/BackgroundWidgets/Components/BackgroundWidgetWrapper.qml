@@ -288,7 +288,7 @@ Item {
 
         implicitWidth: readoutText.implicitWidth + 20
         implicitHeight: readoutText.implicitHeight + 8
-        radius: Theming.radiusFull
+        radius: Theming.radiusPill
         color: Theming.primary
 
         Behavior on opacity {
@@ -303,8 +303,8 @@ Item {
 
             anchors.centerIn: parent
             text: Math.round(root.livePreviewScale * 100) + "%"
-            font.pixelSize: Theming.fontSizeSm
-            font.weight: Font.Medium
+            size: Theming.fontSizeSmaller
+            weight: MatusText.Weight.Medium
             color: Theming.primaryOn
         }
     }
