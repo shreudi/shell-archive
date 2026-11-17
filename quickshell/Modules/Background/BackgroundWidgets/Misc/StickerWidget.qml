@@ -46,28 +46,35 @@ Item {
         width: implicitWidth
         height: implicitHeight
 
-        Image {
-            id: stickerImage
-
+        MatusSupersampled {
             anchors.fill: parent
-            source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
-            fillMode: Image.PreserveAspectFit
-            cache: false
-            sourceSize: Qt.size(parent.width * 2, parent.height * 2)
-            visible: root.imagePath !== ""
+            renderScale: root.renderScale
 
-            layer.enabled: root.outlineWidth > 0
-            layer.smooth: true
-            layer.textureSize: Qt.size(Math.round(parent.width * root.renderScale), Math.round(parent.height * root.renderScale))
+            Image {
+                id: stickerImage
 
-            layer.effect: MultiEffect {
-                shadowEnabled: root.outlineWidth > 0
-                shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
-                blurMax: 32
-                shadowColor: root.glowColor === "black" ? "#000000" : root.glowColor === "primary" ? Theming.primary : "#ffffff"
-                shadowOpacity: 1.0
-                shadowHorizontalOffset: 0
-                shadowVerticalOffset: 0
+                anchors.fill: parent
+                source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
+                fillMode: Image.PreserveAspectFit
+                cache: false
+                smooth: true
+                mipmap: true
+                sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                visible: root.imagePath !== ""
+
+                layer.enabled: root.outlineWidth > 0
+                layer.smooth: true
+                layer.textureSize: Qt.size(Math.round(parent.width), Math.round(parent.height))
+
+                layer.effect: MultiEffect {
+                    shadowEnabled: root.outlineWidth > 0
+                    shadowBlur: Math.min(1.0, root.outlineWidth / 24.0)
+                    blurMax: Math.round(32 * root.renderScale)
+                    shadowColor: root.glowColor === "black" ? "#000000" : root.glowColor === "primary" ? Theming.primary : "#ffffff"
+                    shadowOpacity: 1.0
+                    shadowHorizontalOffset: 0
+                    shadowVerticalOffset: 0
+                }
             }
         }
 

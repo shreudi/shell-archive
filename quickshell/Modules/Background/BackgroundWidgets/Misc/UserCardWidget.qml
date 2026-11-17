@@ -35,6 +35,9 @@ Item {
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     property real widgetScale: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
+    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
+    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     readonly property real canvasX: {
@@ -51,8 +54,8 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
-    readonly property real visualMarginX: (root.width * root.widgetScale - root.width) / 2
-    readonly property real visualMarginY: (root.height * root.widgetScale - root.height) / 2
+    readonly property real visualMarginX: (root.width * root.effectiveScale - root.width) / 2
+    readonly property real visualMarginY: (root.height * root.effectiveScale - root.height) / 2
     readonly property real visualCanvasX: root.canvasX - root.visualMarginX
     readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
@@ -304,10 +307,12 @@ Item {
 
                 anchors.fill: parent
                 source: root.wallpaperSource
-                sourceSize: Qt.size(480, 240)
+                sourceSize: Qt.size(Math.round(480 * root.renderScale), Math.round(240 * root.renderScale))
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: true
+                smooth: true
+                mipmap: true
                 visible: false
             }
 
@@ -381,7 +386,7 @@ Item {
                 canvasY: root.visualCanvasY
                 screenWidth: root.screenWidth
                 screenHeight: root.screenHeight
-                visualScale: root.widgetScale
+                visualScale: root.effectiveScale
             }
 
             Rectangle {
@@ -403,15 +408,20 @@ Item {
         Item {
             anchors.fill: parent
 
-            MatusMaskedImage {
+            MatusSupersampled {
                 anchors.fill: parent
-                radius: root.cornerRadius
-                color: Theming.surfaceContainerHigh
-                source: root.avatarSource
-                sourceSize: Qt.size(264, 264)
-                fallbackIcon: "person"
-                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.40)
-                fallbackIconSize: Math.round(root.cardHeight * 0.40)
+                renderScale: root.renderScale
+
+                MatusMaskedImage {
+                    anchors.fill: parent
+                    radius: Math.round(root.cornerRadius * root.renderScale)
+                    color: Theming.surfaceContainerHigh
+                    source: root.avatarSource
+                    sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                    fallbackIcon: "person"
+                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.40)
+                    fallbackIconSize: Math.round(root.cardHeight * 0.40 * root.renderScale)
+                }
             }
 
             MouseArea {
@@ -436,17 +446,22 @@ Item {
             spacing: 12
 
             // Avatar Squircle Thumbnail
-            MatusMaskedImage {
+            MatusSupersampled {
                 Layout.preferredWidth: 88
                 Layout.preferredHeight: 88
                 Layout.alignment: Qt.AlignVCenter
-                radius: 18
-                color: Theming.surfaceContainerHigh
-                source: root.avatarSource
-                sourceSize: Qt.size(200, 200)
-                fallbackIcon: "person"
-                fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.40)
-                fallbackIconSize: 34
+                renderScale: root.renderScale
+
+                MatusMaskedImage {
+                    anchors.fill: parent
+                    radius: Math.round(18 * root.renderScale)
+                    color: Theming.surfaceContainerHigh
+                    source: root.avatarSource
+                    sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                    fallbackIcon: "person"
+                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.40)
+                    fallbackIconSize: Math.round(34 * root.renderScale)
+                }
             }
 
             // Greeting & Metadata Column
@@ -572,44 +587,56 @@ Item {
                 Layout.preferredHeight: 92
 
                 // Clipped Wallpaper Banner Image
-                ClippingRectangle {
+                MatusSupersampled {
                     anchors.fill: parent
-                    radius: 16
-                    color: Theming.surfaceContainerHigh
+                    renderScale: root.renderScale
 
-                    Image {
+                    ClippingRectangle {
                         anchors.fill: parent
-                        source: root.wallpaperSource
-                        sourceSize: Qt.size(512, 256)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        visible: root.wallpaperSource !== ""
+                        radius: Math.round(16 * root.renderScale)
+                        color: Theming.surfaceContainerHigh
+
+                        Image {
+                            anchors.fill: parent
+                            source: root.wallpaperSource
+                            sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: true
+                            smooth: true
+                            mipmap: true
+                            visible: root.wallpaperSource !== ""
+                        }
                     }
                 }
 
                 // Floating circular avatar
-                MatusMaskedImage {
+                MatusSupersampled {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: 10
                     anchors.bottomMargin: -14
                     width: 64
                     height: width
-                    radius: width / 2
-                    color: Theming.surfaceContainer
-                    source: root.avatarSource
-                    sourceSize: Qt.size(160, 160)
-                    fallbackIcon: "person"
-                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                    fallbackIconSize: 28
+                    renderScale: root.renderScale
 
-                    Rectangle {
+                    MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: "transparent"
-                        border.width: 2
-                        border.color: Theming.surfaceContainer
+                        color: Theming.surfaceContainer
+                        source: root.avatarSource
+                        sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                        fallbackIcon: "person"
+                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconSize: Math.round(28 * root.renderScale)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: Math.round(2 * root.renderScale)
+                            border.color: Theming.surfaceContainer
+                        }
                     }
                 }
             }
@@ -760,62 +787,74 @@ Item {
                 Layout.preferredHeight: 112
 
                 // Clipped Wallpaper Banner Image
-                ClippingRectangle {
+                MatusSupersampled {
                     anchors.fill: parent
-                    radius: 18
-                    color: Theming.surfaceContainerHigh
+                    renderScale: root.renderScale
 
-                    Image {
+                    ClippingRectangle {
                         anchors.fill: parent
-                        source: root.wallpaperSource
-                        sourceSize: Qt.size(800, 320)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: true
-                        visible: root.wallpaperSource !== ""
-                    }
+                        radius: Math.round(18 * root.renderScale)
+                        color: Theming.surfaceContainerHigh
 
-                    // Top-right Settings Button
-                    MatusIconButton {
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.margins: 8
-                        iconName: "settings"
-                        buttonSize: 30
-                        iconSize: 16
-                        engage: MatusIconButton.Engage.Leap
-                        morphShape: MaterialShape.Shape.Cookie9Sided
-                        bgColor: Theming.withAlpha(Theming.surface, 0.65)
-                        hoverColor: Theming.primary
-                        iconColor: Theming.surfaceOn
-                        hoverIconColor: Theming.primaryOn
-                        rippleColor: Theming.primary
-                        onClicked: MatusOverlays.toggleHub()
+                        Image {
+                            anchors.fill: parent
+                            source: root.wallpaperSource
+                            sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: true
+                            smooth: true
+                            mipmap: true
+                            visible: root.wallpaperSource !== ""
+                        }
                     }
                 }
 
+                // Top-right Settings Button
+                MatusIconButton {
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: 8
+                    iconName: "settings"
+                    buttonSize: 30
+                    iconSize: 16
+                    engage: MatusIconButton.Engage.Leap
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    bgColor: Theming.withAlpha(Theming.surface, 0.65)
+                    hoverColor: Theming.primary
+                    iconColor: Theming.surfaceOn
+                    hoverIconColor: Theming.primaryOn
+                    rippleColor: Theming.primary
+                    onClicked: MatusOverlays.toggleHub()
+                }
+
                 // Floating circular avatar overlapping hero banner
-                MatusMaskedImage {
+                MatusSupersampled {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: 14
                     anchors.bottomMargin: -16
                     width: 72
                     height: width
-                    radius: width / 2
-                    color: Theming.surfaceContainer
-                    source: root.avatarSource
-                    sourceSize: Qt.size(180, 180)
-                    fallbackIcon: "person"
-                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
-                    fallbackIconSize: 32
+                    renderScale: root.renderScale
 
-                    Rectangle {
+                    MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: "transparent"
-                        border.width: 2
-                        border.color: Theming.surfaceContainer
+                        color: Theming.surfaceContainer
+                        source: root.avatarSource
+                        sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                        fallbackIcon: "person"
+                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconSize: Math.round(32 * root.renderScale)
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: Math.round(2 * root.renderScale)
+                            border.color: Theming.surfaceContainer
+                        }
                     }
                 }
             }

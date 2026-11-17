@@ -47,62 +47,75 @@ Item {
         width: implicitWidth
         height: implicitHeight
 
-        // Natural shape with soft corners
-        ClippingRectangle {
+        MatusSupersampled {
             anchors.fill: parent
-            radius: root.cornerRadius
-            color: root.imagePath === "" ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : "transparent"
-            border.color: root.imagePath === "" ? Theming.withAlpha(Theming.primary, 0.45) : "transparent"
-            border.width: root.imagePath === "" ? 2 : 0
-            visible: root.isRounded
+            renderScale: root.renderScale
 
-            Image {
+            Item {
                 anchors.fill: parent
-                source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
-                fillMode: Image.PreserveAspectCrop
-                cache: false
-                sourceSize: Qt.size(parent.width, parent.height)
-                visible: root.imagePath !== ""
-            }
-        }
 
-        MaterialShape {
-            id: shapeMask
+                // Natural shape with soft corners
+                ClippingRectangle {
+                    anchors.fill: parent
+                    radius: Math.round(root.cornerRadius * root.renderScale)
+                    color: root.imagePath === "" ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : "transparent"
+                    border.color: root.imagePath === "" ? Theming.withAlpha(Theming.primary, 0.45) : "transparent"
+                    border.width: root.imagePath === "" ? Math.round(2 * root.renderScale) : 0
+                    visible: root.isRounded
 
-            width: imageShape.width
-            height: imageShape.height
-            shapeString: root.shapeName
-            visible: false
-            layer.enabled: !root.isRounded
-            layer.smooth: true
-            layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
-        }
+                    Image {
+                        anchors.fill: parent
+                        source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
+                        fillMode: Image.PreserveAspectCrop
+                        cache: false
+                        smooth: true
+                        mipmap: true
+                        sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                        visible: root.imagePath !== ""
+                    }
+                }
 
-        MaterialShape {
-            id: imageShape
+                MaterialShape {
+                    id: shapeMask
 
-            anchors.fill: parent
-            color: root.imagePath === "" ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : Theming.primaryContainer
-            shapeString: root.shapeName
-            visible: !root.isRounded
+                    width: imageShape.width
+                    height: imageShape.height
+                    shapeString: root.shapeName
+                    visible: false
+                    layer.enabled: !root.isRounded
+                    layer.smooth: true
+                    layer.textureSize: Qt.size(Math.round(width), Math.round(height))
+                }
 
-            layer.enabled: !root.isRounded
-            layer.smooth: true
-            layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: shapeMask
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-            }
+                MaterialShape {
+                    id: imageShape
 
-            Image {
-                anchors.fill: parent
-                source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
-                fillMode: Image.PreserveAspectCrop
-                cache: false
-                sourceSize: Qt.size(parent.width, parent.height)
-                visible: root.imagePath !== ""
+                    anchors.fill: parent
+                    color: root.imagePath === "" ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : Theming.primaryContainer
+                    shapeString: root.shapeName
+                    visible: !root.isRounded
+
+                    layer.enabled: !root.isRounded
+                    layer.smooth: true
+                    layer.textureSize: Qt.size(Math.round(width), Math.round(height))
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: shapeMask
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
+
+                    Image {
+                        anchors.fill: parent
+                        source: root.imagePath !== "" ? (root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath) : ""
+                        fillMode: Image.PreserveAspectCrop
+                        cache: false
+                        smooth: true
+                        mipmap: true
+                        sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
+                        visible: root.imagePath !== ""
+                    }
+                }
             }
         }
 
