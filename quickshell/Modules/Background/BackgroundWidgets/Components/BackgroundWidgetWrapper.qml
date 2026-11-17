@@ -33,6 +33,7 @@ Item {
     // --- Local State ---
     property bool pulsing: false
     property bool lockPulseArmed: false
+    property real pulseScale: root.pulsing ? 1.04 : 1.0
     property bool isResizing: false
     property real livePreviewScale: root.widgetScale
     property real resizeStartDist: 1.0
@@ -156,7 +157,7 @@ Item {
     implicitHeight: contentSlot.children.length > 0 ? contentSlot.children[0].implicitHeight : 0
     width: implicitWidth
     height: implicitHeight
-    scale: root.pulsing ? root.effectiveScale * 1.04 : root.effectiveScale
+    scale: root.effectiveScale * root.pulseScale
 
     Component.onCompleted: {
         root.canvas = root.findCanvas(root)
@@ -194,6 +195,20 @@ Item {
         if (root.canvas)
             root.canvas.setCenterActive(false, false)
         root.positionCommitted(root.x, root.y)
+    }
+
+    // Play pulse anim on lock toggle
+    Timer {
+        id: pulseTimer
+
+        interval: MatusMotion.durationShort2
+        onTriggered: root.pulsing = false
+    }
+
+    Behavior on pulseScale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
     }
 
     // Re-apply the config position when the canvas resizes
@@ -421,22 +436,6 @@ Item {
                     }
                 }
             }
-        }
-    }
-
-    // Play pulse anim on lock toggle
-    Timer {
-        id: pulseTimer
-
-        interval: MatusMotion.durationShort2
-        onTriggered: root.pulsing = false
-    }
-
-    Behavior on scale {
-        enabled: !root.isResizing
-
-        MatusAnim {
-            type: MatusAnim.FastSpatial
         }
     }
 }
