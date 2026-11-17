@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
+import "../Components"
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
-import "../Components"
 
 // Resources settings — enable toggle, layout orientation, fill style, and per-card toggles.
 HubPageBase {

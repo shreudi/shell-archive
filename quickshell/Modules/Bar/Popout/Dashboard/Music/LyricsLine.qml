@@ -64,16 +64,6 @@ Item {
     property real blurAmount: targetBlur
     property var layouts: []
 
-    Behavior on blurAmount {
-        enabled: root.animationsEnabled && !root.holding
-
-        NumberAnimation {
-            duration: root.moveDuration
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: LyricsModel.metrics.trackCurve
-        }
-    }
-
     signal activated
 
     function relayout() {
@@ -98,14 +88,19 @@ Item {
     }
 
     implicitHeight: isPlain ? plainLoader.height + Theming.spacingSm * 2 : LyricsModel.rowHeight(item, layouts, breakSize, Theming.spacingSm, Theming.spacingXs)
+
     height: implicitHeight
     Accessible.role: Accessible.StaticText
     Accessible.name: isBreak ? "Track has no lyrics because it is instrumental" : isPlain ? item.text : item.group.x
 
     onWidthChanged: relayout()
+
     onItemChanged: relayout()
+
     onLeadMetricsChanged: relayout()
+
     onBackgroundMetricsChanged: relayout()
+
     onPromotedChanged: {
         lingerTimer.stop()
         fadeTimer.stop()
@@ -117,15 +112,27 @@ Item {
             lingerTimer.start()
         }
     }
+
     Component.onCompleted: relayout()
 
     ListView.onPooled: settle()
+
     ListView.onReused: {
         settle()
         lingerTimer.stop()
         fadeTimer.stop()
         lingering = false
         holding = false
+    }
+
+    Behavior on blurAmount {
+        enabled: root.animationsEnabled && !root.holding
+
+        NumberAnimation {
+            duration: root.moveDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: LyricsModel.metrics.trackCurve
+        }
     }
 
     Timer {

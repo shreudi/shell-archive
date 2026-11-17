@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
-import "../Components"
 
 // Custom free-text settings — enable toggle, content row, size and alignment.
 HubPageBase {
