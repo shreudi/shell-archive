@@ -1,9 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
+// MatusConnectedButton — Material 3 Expressive Segmented Button
 Item {
     id: root
 
@@ -13,26 +16,27 @@ Item {
         IconOnly
     }
 
+    // --- Public API ---
     property var model: []
     property int currentIndex: 0
     property int mode: MatusConnectedButton.Mode.TextAndIcon
     property real buttonHeight: Theming.rowHeightSlim
     property real fontSize: Theming.fontSizeNormal
     property real iconSize: Theming.iconSizeSm
+    property bool bounce: true
+    property real paddingH: Math.round(14 * Theming.paddingMultiplier)
+    property real bounceExpand: Math.round(12 * Theming.paddingMultiplier)
+    property real bounceCompress: Math.round(6 * Theming.paddingMultiplier)
 
     signal selected(int index)
-
-    function _mix(c1, c2, ratio) {
-        var a = Qt.color(c1)
-        var b = Qt.color(c2)
-        return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a)
-    }
 
     implicitHeight: root.buttonHeight
     implicitWidth: row.implicitWidth
 
     Row {
         id: row
+
+        property int pressedIndex: -1
 
         anchors.fill: parent
         spacing: 2
@@ -45,38 +49,58 @@ Item {
 
                 required property var modelData
                 required property int index
+
                 readonly property bool isSelected: index === root.currentIndex
+                readonly property bool isPressed: row.pressedIndex === index
+                readonly property bool isNeighborPressed: root.bounce && row.pressedIndex >= 0 && Math.abs(index - row.pressedIndex) === 1
                 readonly property bool isFirst: index === 0
                 readonly property bool isLast: index === root.model.length - 1
-                readonly property string _labelText: typeof modelData === "string" ? modelData : modelData.text
-                readonly property string _iconName: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
-                readonly property bool _hasIcon: _iconName !== ""
-                readonly property bool _showIcon: (root.mode === MatusConnectedButton.Mode.TextAndIcon || root.mode === MatusConnectedButton.Mode.IconOnly) && _hasIcon
-                readonly property bool _showText: (root.mode === MatusConnectedButton.Mode.TextAndIcon || root.mode === MatusConnectedButton.Mode.TextOnly) && _labelText !== ""
 
-                width: contentRow.implicitWidth + Theming.spacingMd * 2
+                readonly property string labelText: typeof modelData === "string" ? modelData : (modelData.text ?? "")
+                readonly property string iconName: typeof modelData === "object" && modelData.icon ? modelData.icon : ""
+                readonly property bool hasIcon: iconName !== ""
+                readonly property bool showIcon: (root.mode === MatusConnectedButton.Mode.TextAndIcon || root.mode === MatusConnectedButton.Mode.IconOnly) && hasIcon
+                readonly property bool showText: (root.mode === MatusConnectedButton.Mode.TextAndIcon || root.mode === MatusConnectedButton.Mode.TextOnly) && labelText !== ""
+
+                readonly property real baseWidth: contentRow.implicitWidth + root.paddingH * 2
+                readonly property real targetWidth: {
+                    if (!root.bounce)
+                        return baseWidth
+                    if (isPressed)
+                        return baseWidth + (isFirst || isLast ? root.bounceExpand * 0.75 : root.bounceExpand)
+                    if (isNeighborPressed)
+                        return Math.max(16 * Theming.paddingMultiplier, baseWidth - root.bounceCompress)
+                    return baseWidth
+                }
+
+                readonly property real pillRadius: height / 2
+                readonly property real pressedRadius: Math.max(4, Math.round(6 * Theming.radiusMultiplier))
+                readonly property real leftEndRadius: isFirst || isSelected ? pillRadius : Theming.radiusTrack
+                readonly property real rightEndRadius: isLast || isSelected ? pillRadius : Theming.radiusTrack
+
+                width: targetWidth
                 height: root.height - row.spacing
                 y: row.spacing / 2
-                topLeftRadius: isFirst || isSelected ? height / 2 : Theming.radiusTrack
-                topRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
-                bottomLeftRadius: isFirst || isSelected ? height / 2 : Theming.radiusTrack
-                bottomRightRadius: isLast || isSelected ? height / 2 : Theming.radiusTrack
+
+                topLeftRadius: isPressed ? pressedRadius : leftEndRadius
+                bottomLeftRadius: isPressed ? pressedRadius : leftEndRadius
+                topRightRadius: isPressed ? pressedRadius : rightEndRadius
+                bottomRightRadius: isPressed ? pressedRadius : rightEndRadius
+
+                scale: isPressed ? 0.96 : (segmentMouse.containsMouse ? 1.01 : 1.0)
+
                 color: {
                     if (isSelected) {
                         if (segmentMouse.containsPress)
-                            return root._mix(Theming.primary, Theming.primaryOn, 0.7)
-
+                            return Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityPress)
                         if (segmentMouse.containsMouse)
-                            return root._mix(Theming.primary, Theming.primaryOn, 0.87)
-
+                            return Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover)
                         return Theming.primary
                     } else {
                         if (segmentMouse.containsPress)
-                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.54)
-
+                            return Theming.mix(Theming.secondaryContainerOn, Theming.secondaryContainer, Theming.opacityPress)
                         if (segmentMouse.containsMouse)
-                            return root._mix(Theming.secondaryContainer, Theming.secondaryContainerOn, 0.9)
-
+                            return Theming.mix(Theming.secondaryContainerOn, Theming.secondaryContainer, Theming.opacityHover)
                         return Theming.secondaryContainer
                     }
                 }
@@ -88,8 +112,9 @@ Item {
                     spacing: Theming.spacingSm
 
                     MatusIcon {
-                        visible: segment._showIcon
-                        text: segment._iconName
+                        visible: segment.showIcon
+                        text: segment.iconName
+                        fill: segment.isSelected ? 1 : 0
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         font.pixelSize: root.iconSize
                         Layout.alignment: Qt.AlignVCenter
@@ -99,13 +124,20 @@ Item {
                                 type: MatusAnim.FastEffects
                             }
                         }
+
+                        Behavior on fill {
+                            NumberAnimation {
+                                duration: MatusMotion.durationFastSpatial
+                                easing.type: Easing.OutCubic
+                            }
+                        }
                     }
 
                     MatusText {
                         id: label
 
-                        visible: segment._showText
-                        text: segment._labelText
+                        visible: segment.showText
+                        text: segment.labelText
                         color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
                         size: root.fontSize
                         weight: MatusText.Weight.DemiBold
@@ -125,7 +157,7 @@ Item {
 
                     anchors.fill: parent
                     rippleColor: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
-                    cornerRadius: segment.height / 2
+                    cornerRadius: segment.pillRadius
                 }
 
                 MouseArea {
@@ -135,9 +167,30 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onPressed: function (mouse) {
+                        row.pressedIndex = segment.index
                         ripple.triggerRipple(mouse.x, mouse.y)
                     }
+                    onReleased: {
+                        if (row.pressedIndex === segment.index)
+                            row.pressedIndex = -1
+                    }
+                    onCanceled: {
+                        if (row.pressedIndex === segment.index)
+                            row.pressedIndex = -1
+                    }
                     onClicked: root.selected(index)
+                }
+
+                Behavior on width {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
                 }
 
                 Behavior on color {
