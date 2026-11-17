@@ -91,7 +91,7 @@ Rectangle {
     implicitWidth: pillPadding * 2 + itemSize
     implicitHeight: pillPadding * 2 + navItems.length * itemSize + (navItems.length - 1) * itemSpacing
     radius: Theming.radiusPill
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
     onActivePosChanged: {
         if (root.isNavActive) {

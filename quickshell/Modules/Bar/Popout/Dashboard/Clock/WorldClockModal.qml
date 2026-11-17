@@ -28,6 +28,8 @@ Item {
         overlay.item.open()
     }
 
+    visible: false
+
     LazyLoader {
         id: overlay
 

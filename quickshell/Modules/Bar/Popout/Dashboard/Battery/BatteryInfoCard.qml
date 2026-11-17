@@ -25,7 +25,7 @@ Rectangle {
     readonly property string deviceName: (MatusSystemService.hostname !== "" && MatusSystemService.hostname !== "Linux Device") ? MatusSystemService.hostname : MatusBatteryService.modelName
 
     radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
     ColumnLayout {
         anchors.fill: parent

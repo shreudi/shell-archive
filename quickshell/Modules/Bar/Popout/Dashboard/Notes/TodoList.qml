@@ -77,7 +77,7 @@ Rectangle {
     }
 
     radius: Theming.radiusLg
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
     Timer {
         id: confirmEmptyTrashTimer

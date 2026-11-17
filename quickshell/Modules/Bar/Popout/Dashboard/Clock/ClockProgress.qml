@@ -96,7 +96,7 @@ ColumnLayout {
     RowLayout {
         Layout.preferredWidth: root.columnWidth
         Layout.preferredHeight: Math.round(185 * Theming.paddingMultiplier)
-        spacing: Theming.spacingSm
+        spacing: Theming.spacingMd
 
         // Left capsule: time stack centered, meridian spaced below
         Rectangle {
@@ -111,7 +111,11 @@ ColumnLayout {
                 id: pillReadout
 
                 anchors.fill: parent
-                anchors.margins: Theming.panelPadding
+                anchors.topMargin: Theming.panelPadding
+                anchors.bottomMargin: Theming.panelPadding
+                // move slightly left
+                anchors.leftMargin: Theming.panelPadding - 2
+                anchors.rightMargin: Theming.panelPadding + 2
                 spacing: 0
 
                 RevealAnim {
@@ -140,6 +144,9 @@ ColumnLayout {
                                 "ROND": 100,
                                 "opsz": 144
                             })
+                        font.features: ({
+                                "tnum": 1
+                            })
                     }
 
                     MatusText {
@@ -152,6 +159,9 @@ ColumnLayout {
                                 "wdth": 100,
                                 "ROND": 100,
                                 "opsz": 144
+                            })
+                        font.features: ({
+                                "tnum": 1
                             })
                     }
                 }
@@ -172,6 +182,9 @@ ColumnLayout {
                             "wdth": 100,
                             "ROND": 100
                         })
+                    font.features: ({
+                            "tnum": 1
+                        })
                 }
 
                 Item {
@@ -187,7 +200,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
             ColumnLayout {
                 anchors.fill: parent
@@ -323,13 +336,11 @@ ColumnLayout {
     Rectangle {
         id: worldClockCard
 
-        // Content-driven height — grows/shrinks with the editable city count
-        // (gotcha §21: layouts derive implicit size from children preferred sizes)
         Layout.preferredWidth: root.columnWidth
         Layout.preferredHeight: cardContent.implicitHeight + Theming.panelPadding * 2
         Layout.fillHeight: true
         radius: Theming.radiusLg
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
         ColumnLayout {
             id: cardContent
@@ -440,12 +451,13 @@ ColumnLayout {
                 Layout.fillHeight: true
             }
         }
-    }
 
-    // World clock editor modal — destroy-on-close via its internal loader
-    WorldClockModal {
-        id: worldClockEditor
+        // World clock editor modal
+        WorldClockModal {
+            id: worldClockEditor
 
-        bar: root.bar
+            visible: false
+            bar: root.bar
+        }
     }
 }

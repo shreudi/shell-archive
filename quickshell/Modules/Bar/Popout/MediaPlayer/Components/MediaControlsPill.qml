@@ -5,17 +5,11 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Shapes
 
 // M3 Expressive media control pill shared by the Media popout and the
 // Dashboard music deck: shuffle / previous / play-pause / next / repeat
-// shape-morph buttons bound to an MPRIS player. Play/pause morphs
-// Square (paused) ↔ SoftBurst (playing) with a Cookie-style spring rotation
-// leap on toggle. Skip buttons (Circle) morph Square on press; shuffle/repeat
-// (Square) morph Circle on press. Morphs use the M3Shapes plugin's built-in
-// M3 morph (skips at the 350ms default; shuffle/repeat pinned to
-// durationShort4). Sizing and pill chrome are overridable per surface.
+// shape-morph buttons bound to an MPRIS player.
 Rectangle {
     id: root
 
@@ -24,7 +18,6 @@ Rectangle {
     property bool revealActive: false
     property real buttonSize: 60 * Theming.paddingMultiplier
     property real buttonSpacing: Math.round(-10 * Theming.spacingMultiplier)
-    // PlayPauseButton sizing passthrough (base values are padding-scaled internally)
     property real pausedBaseSize: 65
     property real playingBaseSize: 100
     property real playPauseIconSize: Theming.iconSizeLg
@@ -36,7 +29,7 @@ Rectangle {
     radius: height / 2
     implicitWidth: controlsRow.implicitWidth
     implicitHeight: root.buttonSize
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
     onPlayerChanged: {
         optimisticTimer.stop()
         optimisticActive = false
