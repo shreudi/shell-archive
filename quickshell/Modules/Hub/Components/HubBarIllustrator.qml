@@ -3,14 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// HubBarIllustrator — Screen frame illustration depicting a desktop with a vertical status bar.
+// HubBarIllustrator — Screen illustration depicting a desktop with a vertical status bar (zero borders).
 Item {
     id: root
 
     // --- Public API ---
-    property color frameColor: Theming.withAlpha(Theming.surfaceContainerLowest, 0.7)
-    property color borderColor: Theming.withAlpha(Theming.surfaceVariantOn, 0.3)
-    property color barColor: Theming.withAlpha(Theming.secondary, 0.35)
+    property color frameColor: Theming.surfaceContainerLowest
+    property color barColor: Theming.withAlpha(Theming.secondary, 0.28)
     property color pillColor: Theming.secondary
 
     // --- Bindings ---
@@ -18,13 +17,11 @@ Item {
     implicitHeight: Math.round(88 * Theming.spacingMultiplier)
 
     // --- Child Objects ---
-    // Outer display frame
+    // Outer display frame (tonal contrast, no border)
     Rectangle {
         anchors.fill: parent
-        radius: Math.round(12 * Theming.radiusMultiplier)
+        radius: Math.round(14 * Theming.radiusMultiplier)
         color: root.frameColor
-        border.width: 1.5
-        border.color: root.borderColor
         clip: true
 
         // Vertical status bar on the left edge
@@ -35,8 +32,8 @@ Item {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.margins: Math.round(5 * Theming.paddingMultiplier)
-            width: Math.round(16 * Theming.spacingMultiplier)
-            radius: Math.round(6 * Theming.radiusMultiplier)
+            width: Math.round(18 * Theming.spacingMultiplier)
+            radius: Math.round(8 * Theming.radiusMultiplier)
             color: root.barColor
 
             Column {
@@ -63,10 +60,8 @@ Item {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-            radius: Math.round(6 * Theming.radiusMultiplier)
-            color: Theming.withAlpha(root.borderColor, 0.12)
-            border.width: 1
-            border.color: Theming.withAlpha(root.borderColor, 0.25)
+            radius: Math.round(8 * Theming.radiusMultiplier)
+            color: Theming.withAlpha(Theming.surfaceOn, 0.07)
 
             // Mock window titlebar dots
             Row {
@@ -82,7 +77,7 @@ Item {
                         width: Math.round(5 * Theming.spacingMultiplier)
                         height: width
                         radius: width / 2
-                        color: Theming.withAlpha(root.pillColor, 0.5)
+                        color: Theming.withAlpha(root.pillColor, 0.45)
                     }
                 }
             }

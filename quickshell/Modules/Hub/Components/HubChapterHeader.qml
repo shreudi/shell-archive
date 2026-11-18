@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
@@ -76,7 +77,7 @@ RowLayout {
             bgColor: Theming.surfaceContainerHigh
             hoverColor: Theming.surfaceContainerHighest
             iconColor: Theming.surfaceOn
-            restShape: MaterialShape.Shape.SquareRounded
+            restShape: MaterialShape.Shape.Square
             onClicked: root.hubState.openSearch()
         }
 
@@ -91,7 +92,7 @@ RowLayout {
             bgColor: Theming.surfaceContainerHigh
             hoverColor: Theming.surfaceContainerHighest
             iconColor: Theming.surfaceOn
-            restShape: MaterialShape.Shape.SquareRounded
+            restShape: MaterialShape.Shape.Square
             onClicked: root.hubState.openHome()
         }
     }

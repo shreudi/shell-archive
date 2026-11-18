@@ -1,120 +1,252 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
-import qs.Components.Visual
 
-// HubClockVisual — Miniature CookieClock visualizer for the Background Widgets card.
-// Renders live M3 cookie dial with reactive hour/minute hands using MatusTime.
+// HubClockVisual — Miniature exact recreation of CookieClock.qml on its classic setting.
+// Features Cookie9Sided shape, full minute/hour dial ticks, central display time numerals,
+// classic framed hour hand, classic minute hand with tail, line second hand, and pentagon date bubble.
 Item {
     id: root
 
     // --- Public API ---
-    property color dialColor: Theming.withAlpha(Theming.tertiaryContainer, 0.8)
-    property color handColor: Theming.tertiary
-    property color onHandColor: Theming.tertiaryContainerOn
+    property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
+    property color colOnBackground: Theming.primaryContainerOn
+    property color colHourHand: Theming.primary
+    property color colMinuteHand: Theming.tertiary
+    property color colSecondHand: Theming.secondary
+    property color colDateContainer: Theming.secondaryContainer
+    property color colOnDateContainer: Theming.secondaryContainerOn
 
     // --- Local State ---
-    readonly property int hourVal: MatusTime.hours % 12
-    readonly property int minuteVal: MatusTime.minutes
-    readonly property real hourAngle: -90 + (360 / 12) * (root.hourVal + root.minuteVal / 60)
-    readonly property real minuteAngle: -90 + (360 / 60) * root.minuteVal
+    readonly property real baseSize: 230
+    readonly property int clockHour: clock.date.getHours() % 12
+    readonly property int clockMinute: clock.date.getMinutes()
+    readonly property int clockSecond: clock.date.getSeconds()
 
     // --- Bindings ---
-    implicitWidth: Math.round(110 * Theming.spacingMultiplier)
-    implicitHeight: Math.round(110 * Theming.spacingMultiplier)
+    implicitWidth: Math.round(140 * Theming.spacingMultiplier)
+    implicitHeight: Math.round(140 * Theming.spacingMultiplier)
 
     // --- Child Objects ---
-    // Outer cookie background shape
-    MaterialShape {
-        id: cookieDial
+    SystemClock {
+        id: clock
 
-        anchors.fill: parent
-        anchors.margins: Math.round(4 * Theming.paddingMultiplier)
-        shape: MaterialShape.Shape.Cookie12Sided
-        color: root.dialColor
+        precision: SystemClock.Seconds
     }
 
-    // Dial face indicators (12, 3, 6, 9 o'clock dots)
     Item {
-        anchors.fill: cookieDial
+        anchors.centerIn: parent
+        width: root.baseSize
+        height: root.baseSize
+        scale: Math.min(root.width, root.height) / root.baseSize
+        transformOrigin: Item.Center
 
+        // Drop shadow behind cookie shape
+        MultiEffect {
+            anchors.fill: parent
+            source: cookieShape
+            shadowEnabled: true
+            shadowColor: Theming.withAlpha(Theming.shadow, 0.3)
+            shadowBlur: 0.6
+        }
+
+        // Cookie shape background
+        MaterialShape {
+            id: cookieShape
+
+            anchors.fill: parent
+            shapeString: MatusConfig.backgroundWidgets.clock.cookie.shape || "Cookie9Sided"
+            color: root.colBackground
+        }
+
+        // 12-hour tick lines
         Repeater {
-            model: [0, 90, 180, 270]
+            model: 12
 
-            delegate: Item {
-                required property int modelData
+            Item {
+                required property int index
 
                 anchors.fill: parent
-                rotation: modelData
+                rotation: (360 / 12) * index
 
                 Rectangle {
-                    x: Math.round(parent.width / 2 - width / 2)
-                    y: Math.round(12 * Theming.paddingMultiplier)
-                    width: Math.round(4 * Theming.spacingMultiplier)
-                    height: width
-                    radius: width / 2
-                    color: Theming.withAlpha(root.onHandColor, 0.4)
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 12
+                    height: 3
+                    radius: 1.5
+                    color: Theming.withAlpha(root.colOnBackground, 0.6)
                 }
             }
         }
-    }
 
-    // Hour Hand
-    Item {
-        anchors.fill: parent
-        rotation: root.hourAngle
+        // 60-minute tick lines
+        Repeater {
+            model: 60
 
-        Behavior on rotation {
-            RotationAnimation {
-                direction: RotationAnimation.Clockwise
-                duration: MatusMotion.durationMedium2
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveEmphasized
+            Item {
+                required property int index
+
+                visible: index % 5 !== 0
+                anchors.fill: parent
+                rotation: (360 / 60) * index
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 5
+                    height: 1.5
+                    radius: 0.75
+                    color: Theming.withAlpha(root.colOnBackground, 0.3)
+                }
             }
         }
 
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            x: Math.round(parent.width / 2)
-            width: Math.round(28 * Theming.spacingMultiplier)
-            height: Math.round(6 * Theming.spacingMultiplier)
-            radius: height / 2
-            color: root.handColor
-        }
-    }
+        // Digital time column in the center
+        Column {
+            anchors.centerIn: parent
+            spacing: -15
 
-    // Minute Hand
-    Item {
-        anchors.fill: parent
-        rotation: root.minuteAngle
+            // matus-text-keep: Titan One display numerals from CookieClock.qml
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: ("0" + (root.clockHour === 0 ? 12 : root.clockHour)).slice(-2)
+                color: Theming.withAlpha(root.colOnBackground, 0.35)
+                font.family: Theming.fontFamilyDisplay
+                font.pixelSize: 70
+                font.weight: Font.Medium
+                font.letterSpacing: 4
+                renderType: Text.QtRendering
+            }
 
-        Behavior on rotation {
-            RotationAnimation {
-                direction: RotationAnimation.Clockwise
-                duration: MatusMotion.durationMedium2
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveEmphasized
+            // matus-text-keep: Titan One display numerals from CookieClock.qml
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: ("0" + root.clockMinute).slice(-2)
+                color: Theming.withAlpha(root.colOnBackground, 0.35)
+                font.family: Theming.fontFamilyDisplay
+                font.pixelSize: 70
+                font.weight: Font.Medium
+                font.letterSpacing: 4
+                renderType: Text.QtRendering
             }
         }
 
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            x: Math.round(parent.width / 2)
-            width: Math.round(38 * Theming.spacingMultiplier)
-            height: Math.round(4 * Theming.spacingMultiplier)
-            radius: height / 2
-            color: root.onHandColor
-        }
-    }
+        // Date indicator bubble (Pentagon at top-left)
+        Item {
+            z: 10
+            width: 52
+            height: 52
+            x: 4
+            y: 4
 
-    // Center pivot dot
-    Rectangle {
-        anchors.centerIn: parent
-        width: Math.round(8 * Theming.spacingMultiplier)
-        height: width
-        radius: width / 2
-        color: root.handColor
+            MaterialShape {
+                anchors.fill: parent
+                shape: MaterialShape.Shape.Pentagon
+                color: root.colDateContainer
+            }
+
+            // matus-text-keep: Titan One numeral from CookieClock.qml
+            Text {
+                anchors.centerIn: parent
+                text: Qt.formatDate(clock.date, "d")
+                color: root.colOnDateContainer
+                font.family: Theming.fontFamilyDisplay
+                font.pixelSize: 22
+                font.bold: true
+                renderType: Text.QtRendering
+            }
+        }
+
+        // Hour Hand (classic style: framed rounded rectangle)
+        Item {
+            anchors.fill: parent
+            rotation: -90 + (360 / 12) * (root.clockHour + root.clockMinute / 60)
+
+            Behavior on rotation {
+                RotationAnimation {
+                    direction: RotationAnimation.Clockwise
+                    duration: MatusMotion.durationMedium2
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveEmphasized
+                }
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                x: Math.round(parent.width / 2 - 5)
+                width: 74
+                height: 10
+                radius: 5
+                color: root.colHourHand
+                border.color: Theming.withAlpha(root.colBackground, 0.8)
+                border.width: 2
+            }
+        }
+
+        // Minute Hand (classic style: flat bar with 15px tail past the pivot)
+        Item {
+            anchors.fill: parent
+            rotation: -90 + (360 / 60) * root.clockMinute
+
+            Behavior on rotation {
+                RotationAnimation {
+                    direction: RotationAnimation.Clockwise
+                    duration: MatusMotion.durationMedium2
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveEmphasized
+                }
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                x: Math.round(parent.width / 2 - 2.5) - 15
+                width: 95
+                height: 5
+                radius: 2.5
+                color: root.colMinuteHand
+            }
+        }
+
+        // Second Hand (line style)
+        Item {
+            anchors.fill: parent
+            rotation: -90 + (360 / 60) * root.clockSecond
+
+            Behavior on rotation {
+                RotationAnimation {
+                    direction: RotationAnimation.Clockwise
+                    duration: MatusMotion.durationMedium1
+                    easing.type: Easing.OutQuad
+                }
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                x: Math.round(parent.width / 2 - 1)
+                width: 95
+                height: 2
+                radius: 1
+                color: root.colSecondHand
+            }
+        }
+
+        // Center pivot dot
+        Rectangle {
+            z: 12
+            anchors.centerIn: parent
+            width: 10
+            height: 10
+            radius: 5
+            color: root.colMinuteHand
+        }
     }
 }

@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import qs.Core
 
-// HubSearchRegistry — Declarative in-memory search index of all settings across Matushell's 12 Garden Chapters.
+// HubSearchRegistry — Declarative in-memory search index of all settings across Matushell's 9 Garden Chapters.
 // Provides sub-8ms keyword filtering and live control manipulation of MatusConfig settings.
 Singleton {
     id: root
@@ -526,53 +526,9 @@ Singleton {
             step: 5
         },
 
-        // 06 Display
+        // 06 Services
         {
             chapterIdx: 5,
-            subPageIdx: 0,
-            section: "DISPLAY",
-            title: "Display & monitors",
-            subtitle: "Monitors, resolution, refresh rates, and scaling (WIP)",
-            keywords: "display monitor screen resolution refresh hz scaling mirror arrange",
-            controlType: "nav"
-        },
-
-        // 07 Network
-        {
-            chapterIdx: 6,
-            subPageIdx: 0,
-            section: "CONNECTIVITY",
-            title: "Network & Wi-Fi",
-            subtitle: "Wi-Fi, ethernet, and VPN connections (WIP)",
-            keywords: "network wifi ethernet vpn internet connection wireless",
-            controlType: "nav"
-        },
-
-        // 08 Connected Devices
-        {
-            chapterIdx: 7,
-            subPageIdx: 0,
-            section: "CONNECTIVITY",
-            title: "Connected devices & Bluetooth",
-            subtitle: "Bluetooth devices and pairing (WIP)",
-            keywords: "bluetooth devices pairing wireless headphones mouse keyboard",
-            controlType: "nav"
-        },
-
-        // 09 Audio
-        {
-            chapterIdx: 8,
-            subPageIdx: 0,
-            section: "AUDIO",
-            title: "Audio & volume settings",
-            subtitle: "App volume mixer and sound devices (WIP)",
-            keywords: "audio volume sound mixer sink microphone speaker output input",
-            controlType: "nav"
-        },
-
-        // 10 Services
-        {
-            chapterIdx: 9,
             subPageIdx: 0,
             section: "NIGHT LIGHT",
             title: "Night light",
@@ -582,7 +538,7 @@ Singleton {
             configKey: "services.nightLight.enabled"
         },
         {
-            chapterIdx: 9,
+            chapterIdx: 5,
             subPageIdx: 0,
             section: "NIGHT LIGHT",
             title: "Color temperature (K)",
@@ -595,7 +551,7 @@ Singleton {
             step: 250
         },
         {
-            chapterIdx: 9,
+            chapterIdx: 5,
             subPageIdx: 1,
             section: "IDLE & POWER",
             title: "Idle screen lock",
@@ -605,7 +561,7 @@ Singleton {
             configKey: "services.idle.lockEnabled"
         },
         {
-            chapterIdx: 9,
+            chapterIdx: 5,
             subPageIdx: 1,
             section: "IDLE & POWER",
             title: "Lock timeout (seconds)",
@@ -618,7 +574,7 @@ Singleton {
             step: 60
         },
         {
-            chapterIdx: 9,
+            chapterIdx: 5,
             subPageIdx: 2,
             section: "GAMEMODE",
             title: "Game mode",
@@ -628,7 +584,7 @@ Singleton {
             configKey: "services.gamemode.enabled"
         },
         {
-            chapterIdx: 9,
+            chapterIdx: 5,
             subPageIdx: 3,
             section: "RECORDINGS",
             title: "Screen recording settings",
@@ -637,9 +593,47 @@ Singleton {
             controlType: "nav"
         },
 
-        // 11 Plugins
+        // 07 System & Devices
         {
-            chapterIdx: 10,
+            chapterIdx: 6,
+            subPageIdx: 0,
+            section: "DISPLAY",
+            title: "Display & monitors",
+            subtitle: "Monitors, resolution, refresh rates, and scaling (WIP)",
+            keywords: "display monitor screen resolution refresh hz scaling mirror arrange",
+            controlType: "nav"
+        },
+        {
+            chapterIdx: 6,
+            subPageIdx: 1,
+            section: "CONNECTIVITY",
+            title: "Network & Wi-Fi",
+            subtitle: "Wi-Fi, ethernet, and VPN connections (WIP)",
+            keywords: "network wifi ethernet vpn internet connection wireless",
+            controlType: "nav"
+        },
+        {
+            chapterIdx: 6,
+            subPageIdx: 2,
+            section: "CONNECTIVITY",
+            title: "Connected devices & Bluetooth",
+            subtitle: "Bluetooth devices and pairing (WIP)",
+            keywords: "bluetooth devices pairing wireless headphones mouse keyboard",
+            controlType: "nav"
+        },
+        {
+            chapterIdx: 6,
+            subPageIdx: 3,
+            section: "AUDIO",
+            title: "Audio & volume settings",
+            subtitle: "App volume mixer and sound devices (WIP)",
+            keywords: "audio volume sound mixer sink microphone speaker output input",
+            controlType: "nav"
+        },
+
+        // 08 Plugins
+        {
+            chapterIdx: 7,
             subPageIdx: 0,
             section: "EXTENSIONS",
             title: "Plugins",
@@ -648,9 +642,9 @@ Singleton {
             controlType: "nav"
         },
 
-        // 12 Updates
+        // 09 About & Updates
         {
-            chapterIdx: 11,
+            chapterIdx: 8,
             subPageIdx: 0,
             section: "SYSTEM",
             title: "System updates",
