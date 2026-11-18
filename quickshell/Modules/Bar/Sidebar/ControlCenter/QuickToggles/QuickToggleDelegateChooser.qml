@@ -116,6 +116,9 @@ Item {
     readonly property real baseHeight: root.isSliderType && root.effectiveSizeH === 1 ? root.compactRowHeight : root.baseCellHeight * root.effectiveSizeH + root.cellSpacing * Math.max(0, root.effectiveSizeH - 1)
     readonly property real allocatedWidth: (root.buttonData && root.buttonData.pixelWidth !== undefined && !root.isSquare) ? Number(root.buttonData.pixelWidth) : root.baseWidth
 
+    // --- Interaction State ---
+    readonly property bool isSliderInteracting: sliderLoader.item ? (sliderLoader.item.isPressed || sliderLoader.item.isIndicatorVisible) : false
+
     // --- Entrance (staggered per tile, replayed when the panel opens) ---
     property real entranceProgress: 1
     readonly property bool entranceRunning: entranceAnim.running || entranceDelay.running
@@ -190,7 +193,7 @@ Item {
     width: root.allocatedWidth
     height: root.baseHeight
 
-    z: root.isDragging || editOverlay.resizing ? 100 : 0
+    z: root.isDragging || editOverlay.resizing || root.isSliderInteracting ? 100 : 0
 
     Binding on x {
         when: root.hasExplicitGeometry
@@ -318,6 +321,8 @@ Item {
 
         // Slider widget content
         Loader {
+            id: sliderLoader
+
             anchors.fill: parent
             active: root.isSliderType
 
@@ -326,6 +331,7 @@ Item {
                 editMode: root.editMode
                 effectiveSizeW: root.effectiveSizeW
                 effectiveSizeH: root.effectiveSizeH
+                isTopRow: (root.buttonData && root.buttonData.layoutY !== undefined) ? (Number(root.buttonData.layoutY) <= Math.max(0, root.baseCellHeight - root.compactRowHeight)) : false
 
                 trackIcon: root.sliderDescriptor.icon
                 value: root.sliderDescriptor.value
