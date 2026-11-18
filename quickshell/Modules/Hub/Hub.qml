@@ -103,7 +103,7 @@ MatusFloatingWindow {
         anchors.topMargin: Math.round(34 * Theming.spacingMultiplier)
         anchors.bottomMargin: Math.round(34 * Theming.spacingMultiplier)
 
-        // 1. Home View: Header + Bento Grid + Recent Footer
+        // 1. Home View: Header + Bento Grid
         Item {
             id: homeView
 
@@ -131,11 +131,6 @@ MatusFloatingWindow {
                 HubBentoGrid {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    hubState: root.hubState
-                }
-
-                HubRecentFooter {
-                    Layout.fillWidth: true
                     hubState: root.hubState
                 }
             }

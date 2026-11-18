@@ -36,6 +36,13 @@ ColumnLayout {
         color: root.tone.cont
         clip: true
 
+        // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+        }
+
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: Math.round(36 * Theming.spacingMultiplier)

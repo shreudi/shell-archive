@@ -8,7 +8,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubBentoTile — Interactive bento tile in the 4x3 home grid.
+// HubBentoTile — Interactive garden chapter tile in the 3-column home grid.
 // Displays chapter icon/shape badge, number, title, live status, and corner morph on hover.
 Rectangle {
     id: root
@@ -143,12 +143,21 @@ Rectangle {
         }
     }
 
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        cornerRadius: root.radius
+        rippleColor: root.tone.acc
+    }
+
     MouseArea {
         id: tileArea
 
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
+        onPressed: mouse => ripple.triggerRipple(mouse.x, mouse.y)
         onClicked: root.hubState.openChapter(root.chapterIdx)
     }
 }

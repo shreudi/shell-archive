@@ -25,34 +25,22 @@ RowLayout {
 
     // --- Child Objects ---
     // Left: Circular Back Button
-    Rectangle {
+    MatusIconButton {
         id: backBtn
 
         Layout.alignment: Qt.AlignVCenter
-        implicitWidth: Math.round(56 * Theming.paddingMultiplier)
-        implicitHeight: implicitWidth
-        radius: implicitWidth / 2
-        color: backArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh
-
-        MatusIcon {
-            anchors.centerIn: parent
-            text: "arrow_back"
-            font.pixelSize: Math.round(24 * Theming.fontMultiplier)
-            color: Theming.surfaceOn
-        }
-
-        MouseArea {
-            id: backArea
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (root.hubState.currentSubPageIdx !== -1 || root.hubState.subPageIdxStack.length > 0)
-                    root.hubState.openChapter(root.hubState.currentChapterIdx, -1)
-                else
-                    root.hubState.openHome()
-            }
+        iconName: "arrow_back"
+        buttonSize: Math.round(56 * Theming.paddingMultiplier)
+        iconSize: Math.round(24 * Theming.fontMultiplier)
+        bgColor: Theming.surfaceContainerHigh
+        hoverColor: Theming.surfaceContainerHighest
+        iconColor: Theming.surfaceOn
+        restShape: MaterialShape.Shape.Circle
+        onClicked: {
+            if (root.hubState.currentSubPageIdx !== -1 || root.hubState.subPageIdxStack.length > 0)
+                root.hubState.openChapter(root.hubState.currentChapterIdx, -1)
+            else
+                root.hubState.openHome()
         }
     }
 
@@ -78,55 +66,33 @@ RowLayout {
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
         // Search button
-        Rectangle {
+        MatusIconButton {
             id: searchBtn
 
-            implicitWidth: Math.round(56 * Theming.paddingMultiplier)
-            implicitHeight: implicitWidth
-            radius: Math.round(18 * Theming.radiusMultiplier)
-            color: searchArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh
-
-            MatusIcon {
-                anchors.centerIn: parent
-                text: "search"
-                font.pixelSize: Math.round(24 * Theming.fontMultiplier)
-                color: Theming.surfaceOn
-            }
-
-            MouseArea {
-                id: searchArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.hubState.openSearch()
-            }
+            Layout.alignment: Qt.AlignVCenter
+            iconName: "search"
+            buttonSize: Math.round(56 * Theming.paddingMultiplier)
+            iconSize: Math.round(24 * Theming.fontMultiplier)
+            bgColor: Theming.surfaceContainerHigh
+            hoverColor: Theming.surfaceContainerHighest
+            iconColor: Theming.surfaceOn
+            restShape: MaterialShape.Shape.SquareRounded
+            onClicked: root.hubState.openSearch()
         }
 
         // Grid view / Home button
-        Rectangle {
+        MatusIconButton {
             id: gridBtn
 
-            implicitWidth: Math.round(56 * Theming.paddingMultiplier)
-            implicitHeight: implicitWidth
-            radius: Math.round(18 * Theming.radiusMultiplier)
-            color: gridArea.containsMouse ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh
-
-            MatusIcon {
-                anchors.centerIn: parent
-                text: "grid_view"
-                font.pixelSize: Math.round(24 * Theming.fontMultiplier)
-                color: Theming.surfaceOn
-            }
-
-            MouseArea {
-                id: gridArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.hubState.openHome()
-            }
+            Layout.alignment: Qt.AlignVCenter
+            iconName: "grid_view"
+            buttonSize: Math.round(56 * Theming.paddingMultiplier)
+            iconSize: Math.round(24 * Theming.fontMultiplier)
+            bgColor: Theming.surfaceContainerHigh
+            hoverColor: Theming.surfaceContainerHighest
+            iconColor: Theming.surfaceOn
+            restShape: MaterialShape.Shape.SquareRounded
+            onClicked: root.hubState.openHome()
         }
     }
 }

@@ -21,6 +21,7 @@ Item {
     // --- Local State ---
     readonly property var allResults: HubSearchRegistry.search(root.hubState.searchQuery)
 
+    // --- Functions ---
     // Helper functions for dynamic dot-path config access
     function getConfigValue(path: string): var {
         if (!path)
@@ -35,7 +36,7 @@ Item {
         return curr
     }
 
-    function setConfigValue(path: string, value: var, label: string): void {
+    function setConfigValue(path: string, value: var): void {
         if (!path)
             return
         const parts = path.split(".")
@@ -47,9 +48,7 @@ Item {
         }
         if (curr && parts.length > 0) {
             const lastKey = parts[parts.length - 1]
-            const prev = curr[lastKey]
             curr[lastKey] = value
-            root.hubState.recordChange(path, label, prev)
         }
     }
 
@@ -71,6 +70,13 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
+        // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+        }
+
         ScrollBar.vertical: MatusScrollBar {
             flickable: resultsFlickable
         }
@@ -81,9 +87,9 @@ Item {
             width: parent.width
             spacing: Math.round(16 * Theming.spacingMultiplier)
 
-            // Chapter Group Cards (0 through 5)
+            // Chapter Group Cards
             Repeater {
-                model: 6
+                model: HubChapters.chapters.length
 
                 delegate: Rectangle {
                     id: chapterCard
@@ -204,7 +210,7 @@ Item {
                                     subtitle: rowWrapper.modelData.subtitle ?? ""
                                     color: chapterCard.cardTone.row
                                     checked: root.getConfigValue(rowWrapper.modelData.configKey) ?? false
-                                    onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked, rowWrapper.modelData.title)
+                                    onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked)
                                 }
 
                                 MatusStepperRow {
@@ -219,7 +225,7 @@ Item {
                                     from: rowWrapper.modelData.from ?? 0
                                     to: rowWrapper.modelData.to ?? 100
                                     stepSize: rowWrapper.modelData.step ?? 1
-                                    onValueModified: v => root.setConfigValue(rowWrapper.modelData.configKey, v, rowWrapper.modelData.title)
+                                    onValueModified: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
                                 }
 
                                 MatusSliderRow {
@@ -233,7 +239,7 @@ Item {
                                     value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
                                     minValue: rowWrapper.modelData.from ?? 0
                                     maxValue: rowWrapper.modelData.to ?? 100
-                                    onSliderValueChanged: v => root.setConfigValue(rowWrapper.modelData.configKey, v, rowWrapper.modelData.title)
+                                    onSliderValueChanged: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
                                 }
 
                                 HubNavRow {

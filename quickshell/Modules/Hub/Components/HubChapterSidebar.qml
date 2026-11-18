@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -97,40 +98,17 @@ ColumnLayout {
     }
 
     // Primary Action Button
-    Rectangle {
+    MatusButton {
         id: actionBtn
 
         Layout.fillWidth: true
-        implicitHeight: Math.round(52 * Theming.paddingMultiplier)
-        radius: Math.round(18 * Theming.radiusMultiplier)
-        color: actionArea.containsMouse ? Theming.withAlpha(root.tone.acc, 0.85) : root.tone.acc
-
-        RowLayout {
-            anchors.centerIn: parent
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            MatusIcon {
-                text: root.ch.action?.icon ?? "settings"
-                font.pixelSize: Math.round(20 * Theming.fontMultiplier)
-                color: root.tone.accOn
-            }
-
-            MatusText {
-                text: root.ch.action?.text ?? ""
-                color: root.tone.accOn
-                size: Math.round(15 * Theming.fontMultiplier)
-                weight: MatusText.Weight.Bold
-            }
-        }
-
-        MouseArea {
-            id: actionArea
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.runAction()
-        }
+        size: MatusButton.Size.XL
+        iconName: root.ch.action?.icon ?? "settings"
+        text: root.ch.action?.text ?? ""
+        customColor: root.tone.acc
+        customTextColor: root.tone.accOn
+        active: true
+        onClicked: root.runAction()
     }
 
     // Flexible Spacer: pushes navigation pills to bottom

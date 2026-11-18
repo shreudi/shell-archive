@@ -4,7 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Modules.Hub
 
-// HubState — Navigation state machine, chapter tracking, search query owner, and change history.
+// HubState — Navigation state machine, chapter tracking, and search query owner.
 // Replaces the legacy 12-tab single index with a 3-mode state machine (Home, Chapter, Search)
 // while preserving subPageIdxStack replay for deep links and legacy subpage compatibility.
 QtObject {
@@ -22,7 +22,6 @@ QtObject {
     property int currentChapterIdx: 0
     property int currentSubPageIdx: -1 // -1 is Overview
     property string searchQuery: ""
-    property var recentChanges: []
 
     // Legacy / stack navigation compatibility properties
     property int currentPageIdx: 0
@@ -55,13 +54,15 @@ QtObject {
                 const targetPage = sub.topPageIdx
                 if (currentPageIdx !== targetPage) {
                     currentPageIdx = targetPage
-                }
-                if (sub.pageCompId > 0) {
+                    if (sub.pageCompId > 0) {
+                        queueSubPage(sub.pageCompId)
+                    }
+                } else if (sub.pageCompId > 0) {
                     openSubPage(sub.pageCompId)
                 }
             } else {
-                // Overview default topPageIdx: 0: Style, 1: Widgets, 2: Bar, 3: Dock, 4: Lockscreen, 5: Services
-                const defaultPages = [0, 1, 2, 3, 4, 8]
+                // Overview default topPageIdx: 0: Style, 1: Widgets, 2: Bar, 3: Dock, 4: Lockscreen, 5: Services, 6: System & Devices, 7: Plugins, 8: About & Updates
+                const defaultPages = [0, 1, 2, 3, 4, 8, 12, 9, 10]
                 const targetPage = defaultPages[chapterIdx] ?? 0
                 if (currentPageIdx !== targetPage) {
                     currentPageIdx = targetPage
@@ -77,51 +78,10 @@ QtObject {
 
     function openUserAccount(): void {
         viewMode = HubState.ViewMode.Chapter
-        currentChapterIdx = 5
+        currentChapterIdx = 8
         currentSubPageIdx = -1
         resetSubPages()
         currentPageIdx = PageRegistry.userPageIdx
-    }
-
-    function recordChange(key: string, label: string, previousValue: var): void {
-        const changeId = Date.now() + Math.floor(Math.random() * 1000)
-        const next = recentChanges.slice()
-        next.push({
-            id: changeId,
-            key: key,
-            label: label,
-            previousValue: previousValue
-        })
-        if (next.length > 10)
-            next.shift()
-        recentChanges = next
-    }
-
-    function undoChange(changeId: var): void {
-        const next = []
-        let found = null
-        for (let i = 0; i < recentChanges.length; i++) {
-            if (recentChanges[i].id === changeId) {
-                found = recentChanges[i]
-            } else {
-                next.push(recentChanges[i])
-            }
-        }
-        if (found) {
-            recentChanges = next
-            if (found.key && typeof found.previousValue !== "undefined") {
-                const parts = found.key.split(".")
-                let curr = MatusConfig
-                for (let j = 0; j < parts.length - 1; j++) {
-                    if (!curr)
-                        break
-                    curr = curr[parts[j]]
-                }
-                if (curr && parts.length > 0) {
-                    curr[parts[parts.length - 1]] = found.previousValue
-                }
-            }
-        }
     }
 
     // Legacy Stack Navigation API

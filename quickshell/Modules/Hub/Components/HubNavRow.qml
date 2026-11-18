@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 import qs.Components.Rows
@@ -12,7 +14,7 @@ MatusConnectedRow {
         MatusIcon {
             text: "chevron_right"
             color: Theming.primary
-            font.pixelSize: Theming.iconSize
+            font.pixelSize: Math.round(Theming.iconSize * Theming.fontMultiplier)
         }
     ]
 }

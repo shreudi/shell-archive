@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import qs.Core
 
-// HubSearchRegistry — Declarative in-memory search index of all settings across Matushell's 6 Garden Chapters.
+// HubSearchRegistry — Declarative in-memory search index of all settings across Matushell's 12 Garden Chapters.
 // Provides sub-8ms keyword filtering and live control manipulation of MatusConfig settings.
 Singleton {
     id: root
@@ -172,20 +172,20 @@ Singleton {
             subtitle: "Scroll wallpaper vertically on workspace switch",
             keywords: "parallax wallpaper vertical scroll movement",
             controlType: "toggle",
-            configKey: "wallpaper.parallax.vertical"
+            configKey: "wallpaper.parallaxVertical"
         },
         {
             chapterIdx: 0,
             subPageIdx: 3,
             section: "PARALLAX",
-            title: "Preferred wallpaper zoom (%)",
-            subtitle: "Zoom factor for parallax effect",
+            title: "Preferred wallpaper zoom",
+            subtitle: "Scale factor for parallax effect (1.00 - 2.00)",
             keywords: "parallax zoom scale factor wallpaper",
-            controlType: "stepper",
-            configKey: "wallpaper.parallax.zoom",
-            from: 100,
-            to: 200,
-            step: 5
+            controlType: "slider",
+            configKey: "wallpaper.parallaxZoom",
+            from: 1.0,
+            to: 2.0,
+            step: 0.05
         },
 
         // 02 Background Widgets
@@ -391,11 +391,11 @@ Singleton {
             chapterIdx: 2,
             subPageIdx: 0,
             section: "BAR GEOMETRY",
-            title: "Bar margin",
+            title: "Bar float edge margin",
             subtitle: "Outer spacing around floating status bar in pixels",
             keywords: "bar margin gap floating spacing edge",
             controlType: "stepper",
-            configKey: "bar.margin",
+            configKey: "bar.floatEdgeMargin",
             from: 0,
             to: 32,
             step: 2
@@ -434,21 +434,19 @@ Singleton {
             chapterIdx: 2,
             subPageIdx: 3,
             section: "WORKSPACES",
-            title: "Show workspace icons",
-            subtitle: "Display application icons on active workspace pills",
+            title: "Workspaces widget",
+            subtitle: "Configure workspace pills layout and styles",
             keywords: "workspaces icons apps pills hyprland virtual",
-            controlType: "toggle",
-            configKey: "bar.widgets.workspaces.showIcons"
+            controlType: "nav"
         },
         {
             chapterIdx: 2,
             subPageIdx: 5,
             section: "CLOCK",
-            title: "Show seconds on bar clock",
-            subtitle: "Display continuous seconds in the bar clock widget",
-            keywords: "clock seconds time bar digital",
-            controlType: "toggle",
-            configKey: "bar.widgets.clock.seconds"
+            title: "Bar clock widget",
+            subtitle: "Configure bar clock widget layout and date format",
+            keywords: "clock seconds time bar digital date",
+            controlType: "nav"
         },
         {
             chapterIdx: 2,
@@ -484,11 +482,11 @@ Singleton {
             chapterIdx: 3,
             subPageIdx: 0,
             section: "DOCK",
-            title: "Dock auto-hide",
-            subtitle: "Reveal dock only on cursor hover",
-            keywords: "dock autohide hide hover edge",
+            title: "Pin dock",
+            subtitle: "Keep the dock visible instead of auto-hiding",
+            keywords: "dock pinned pin autohide hide hover edge",
             controlType: "toggle",
-            configKey: "dock.autoHide"
+            configKey: "dock.pinned"
         },
         {
             chapterIdx: 3,
@@ -509,26 +507,72 @@ Singleton {
             chapterIdx: 4,
             subPageIdx: 0,
             section: "LOCKSCREEN",
-            title: "Lockscreen enabled",
-            subtitle: "Enable Matushell WlSessionLock screen locker",
+            title: "Lockscreen settings",
+            subtitle: "Configure lockscreen widgets, clock styles, and PAM auth",
             keywords: "lockscreen lock pam auth security session",
-            controlType: "toggle",
-            configKey: "lockscreen.enabled"
+            controlType: "nav"
         },
         {
             chapterIdx: 4,
             subPageIdx: 0,
             section: "LOCKSCREEN",
-            title: "Lockscreen blur",
-            subtitle: "Blur background wallpaper on lockscreen",
-            keywords: "lockscreen blur security privacy effect wallpaper",
-            controlType: "toggle",
-            configKey: "lockscreen.blur"
+            title: "Lockscreen blur strength",
+            subtitle: "Blur strength over background wallpaper",
+            keywords: "lockscreen blur strength security privacy effect wallpaper",
+            controlType: "slider",
+            configKey: "lockscreen.blurStrength",
+            from: 0,
+            to: 100,
+            step: 5
         },
 
-        // 06 Services
+        // 06 Display
         {
             chapterIdx: 5,
+            subPageIdx: 0,
+            section: "DISPLAY",
+            title: "Display & monitors",
+            subtitle: "Monitors, resolution, refresh rates, and scaling (WIP)",
+            keywords: "display monitor screen resolution refresh hz scaling mirror arrange",
+            controlType: "nav"
+        },
+
+        // 07 Network
+        {
+            chapterIdx: 6,
+            subPageIdx: 0,
+            section: "CONNECTIVITY",
+            title: "Network & Wi-Fi",
+            subtitle: "Wi-Fi, ethernet, and VPN connections (WIP)",
+            keywords: "network wifi ethernet vpn internet connection wireless",
+            controlType: "nav"
+        },
+
+        // 08 Connected Devices
+        {
+            chapterIdx: 7,
+            subPageIdx: 0,
+            section: "CONNECTIVITY",
+            title: "Connected devices & Bluetooth",
+            subtitle: "Bluetooth devices and pairing (WIP)",
+            keywords: "bluetooth devices pairing wireless headphones mouse keyboard",
+            controlType: "nav"
+        },
+
+        // 09 Audio
+        {
+            chapterIdx: 8,
+            subPageIdx: 0,
+            section: "AUDIO",
+            title: "Audio & volume settings",
+            subtitle: "App volume mixer and sound devices (WIP)",
+            keywords: "audio volume sound mixer sink microphone speaker output input",
+            controlType: "nav"
+        },
+
+        // 10 Services
+        {
+            chapterIdx: 9,
             subPageIdx: 0,
             section: "NIGHT LIGHT",
             title: "Night light",
@@ -538,30 +582,30 @@ Singleton {
             configKey: "services.nightLight.enabled"
         },
         {
-            chapterIdx: 5,
+            chapterIdx: 9,
             subPageIdx: 0,
             section: "NIGHT LIGHT",
             title: "Color temperature (K)",
             subtitle: "Target color warmth in Kelvin",
             keywords: "temperature warmth kelvin blue light night",
             controlType: "slider",
-            configKey: "services.nightLight.temperature",
+            configKey: "services.nightLight.nightTemp",
             from: 1000,
-            to: 6500,
-            step: 100
+            to: 8000,
+            step: 250
         },
         {
-            chapterIdx: 5,
+            chapterIdx: 9,
             subPageIdx: 1,
             section: "IDLE & POWER",
-            title: "Idle monitor",
-            subtitle: "Lock screen and turn off display when idle",
+            title: "Idle screen lock",
+            subtitle: "Lock screen automatically when idle",
             keywords: "idle timeout sleep suspend lock power",
             controlType: "toggle",
-            configKey: "services.idle.enabled"
+            configKey: "services.idle.lockEnabled"
         },
         {
-            chapterIdx: 5,
+            chapterIdx: 9,
             subPageIdx: 1,
             section: "IDLE & POWER",
             title: "Lock timeout (seconds)",
@@ -574,7 +618,7 @@ Singleton {
             step: 60
         },
         {
-            chapterIdx: 5,
+            chapterIdx: 9,
             subPageIdx: 2,
             section: "GAMEMODE",
             title: "Game mode",
@@ -584,24 +628,35 @@ Singleton {
             configKey: "services.gamemode.enabled"
         },
         {
-            chapterIdx: 5,
+            chapterIdx: 9,
             subPageIdx: 3,
             section: "RECORDINGS",
-            title: "Screen recording audio",
-            subtitle: "Include desktop audio in screen recordings",
-            keywords: "recording video audio sound screencast",
-            controlType: "toggle",
-            configKey: "services.recording.includeAudio"
+            title: "Screen recording settings",
+            subtitle: "Configure FPS, quality, and audio for recordings",
+            keywords: "recording video audio sound screencast fps quality",
+            controlType: "nav"
         },
+
+        // 11 Plugins
         {
-            chapterIdx: 5,
-            subPageIdx: -1,
-            section: "TIME & FORMAT",
-            title: "24-hour time format",
-            subtitle: "Use 24-hour notation across shell clocks instead of 12-hour AM/PM",
-            keywords: "clock time format 24h 12h military am pm",
-            controlType: "toggle",
-            configKey: "services.clock.format24h"
+            chapterIdx: 10,
+            subPageIdx: 0,
+            section: "EXTENSIONS",
+            title: "Plugins",
+            subtitle: "Manage shell plugins and extensions (WIP)",
+            keywords: "plugins extensions addons manage install",
+            controlType: "nav"
+        },
+
+        // 12 Updates
+        {
+            chapterIdx: 11,
+            subPageIdx: 0,
+            section: "SYSTEM",
+            title: "System updates",
+            subtitle: "Check for system and shell updates (WIP)",
+            keywords: "update upgrade packages system software",
+            controlType: "nav"
         }
     ]
 

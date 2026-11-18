@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
@@ -19,7 +20,7 @@ RowLayout {
 
     // --- Local State ---
     readonly property string greeting: {
-        const hour = new Date().getHours()
+        const hour = MatusTime.hours
         if (hour >= 5 && hour <= 11)
             return "Good morning"
         if (hour >= 12 && hour <= 17)
@@ -78,14 +79,18 @@ RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                TextInput {
+                TextField {
                     id: searchInput
 
                     anchors.fill: parent
                     verticalAlignment: TextInput.AlignVCenter
+                    background: null
                     font.family: Theming.fontFamily
                     font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+                    font.variableAxes: Theming.fontAxesRegular
                     color: Theming.surfaceOn
+                    placeholderText: "Search " + HubSearchRegistry.totalSettingsCount + " settings"
+                    placeholderTextColor: Theming.surfaceVariantOn
                     clip: true
                     text: root.hubState.searchQuery
 
@@ -104,14 +109,6 @@ RowLayout {
                         text = ""
                         root.hubState.openHome()
                     }
-                }
-
-                MatusText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: searchInput.text.length === 0
-                    text: "Search " + HubSearchRegistry.totalSettingsCount + " settings"
-                    color: Theming.surfaceVariantOn
-                    size: Math.round(16 * Theming.fontMultiplier)
                 }
             }
 

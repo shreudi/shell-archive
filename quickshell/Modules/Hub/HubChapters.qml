@@ -7,7 +7,7 @@ import qs.Core
 import qs.Components.Shapes
 
 // HubChapters — Garden Chapters metadata, tonal palette computation, and live status strings.
-// Maps Matushell's real configuration domains into 6 consolidated Garden Chapters.
+// Maps Matushell's real configuration domains into 9 Garden Chapters.
 Singleton {
     id: root
 
@@ -310,7 +310,14 @@ Singleton {
                 text: "Toggle auto-hide",
                 target: "dock_autohide"
             },
-            subpages: []
+            subpages: [
+                {
+                    title: "Dock & launcher",
+                    iconName: "bottom_drawer",
+                    pageCompId: 0,
+                    topPageIdx: 3
+                }
+            ]
         },
         {
             number: "05",
@@ -324,12 +331,19 @@ Singleton {
                 text: "Lock screen",
                 target: "lockscreen"
             },
-            subpages: []
+            subpages: [
+                {
+                    title: "Lockscreen",
+                    iconName: "lock",
+                    pageCompId: 0,
+                    topPageIdx: 4
+                }
+            ]
         },
         {
             number: "06",
             name: "Services",
-            desc: "System services: night light, idle keep-awake, game mode, recordings, notifications, and OSD.",
+            desc: "System services: night light, idle keep-awake, game mode, and screen recordings.",
             iconName: "settings",
             shape: MaterialShape.Shape.Sunny,
             hueType: "neutral",
@@ -362,6 +376,93 @@ Singleton {
                     iconName: "videocam",
                     pageCompId: 4,
                     topPageIdx: 8
+                }
+            ]
+        },
+        {
+            number: "07",
+            name: "System & Devices",
+            desc: "Display, network connectivity, bluetooth devices, and audio volume.",
+            iconName: "devices_other",
+            shape: MaterialShape.Shape.Clover8Leaf,
+            hueType: "secondary",
+            action: {
+                icon: "devices_other",
+                text: "Devices",
+                target: "system_devices"
+            },
+            subpages: [
+                {
+                    title: "Display & monitors",
+                    iconName: "desktop_windows",
+                    pageCompId: 0,
+                    topPageIdx: 11
+                },
+                {
+                    title: "Network & Wi-Fi",
+                    iconName: "wifi",
+                    pageCompId: 0,
+                    topPageIdx: 5
+                },
+                {
+                    title: "Connected devices",
+                    iconName: "devices",
+                    pageCompId: 0,
+                    topPageIdx: 6
+                },
+                {
+                    title: "Audio & sound",
+                    iconName: "volume_up",
+                    pageCompId: 0,
+                    topPageIdx: 7
+                }
+            ]
+        },
+        {
+            number: "08",
+            name: "Plugins",
+            desc: "Shell extensions, custom modules, community plugins, and addon management.",
+            iconName: "extension",
+            shape: MaterialShape.Shape.Cookie4Sided,
+            hueType: "fixedGreen",
+            action: {
+                icon: "extension",
+                text: "Plugins",
+                target: "plugins"
+            },
+            subpages: [
+                {
+                    title: "Plugins",
+                    iconName: "extension",
+                    pageCompId: 0,
+                    topPageIdx: 9
+                }
+            ]
+        },
+        {
+            number: "09",
+            name: "About & Updates",
+            desc: "System updates, package manager status, shell versions, and user account.",
+            iconName: "update",
+            shape: MaterialShape.Shape.VerySunny,
+            hueType: "primary",
+            action: {
+                icon: "update",
+                text: "Check updates",
+                target: "updates"
+            },
+            subpages: [
+                {
+                    title: "System updates",
+                    iconName: "update",
+                    pageCompId: 0,
+                    topPageIdx: 10
+                },
+                {
+                    title: "User account",
+                    iconName: "person",
+                    pageCompId: 0,
+                    topPageIdx: 13
                 }
             ]
         }
@@ -398,30 +499,22 @@ Singleton {
                 well: Theming.withAlpha(Theming.tertiaryContainer, 0.25)
             }
         } else if (hueType === "fixedBlue") {
-            const isDark = Theming.isDark
-            const cont = isDark ? Qt.rgba(0.20, 0.17, 0.35, 1.0) : Qt.rgba(0.90, 0.87, 1.0, 1.0)
-            const on = isDark ? Qt.rgba(0.90, 0.87, 1.0, 1.0) : Qt.rgba(0.12, 0.08, 0.28, 1.0)
-            const acc = isDark ? Qt.rgba(0.79, 0.74, 1.0, 1.0) : Qt.rgba(0.38, 0.32, 0.65, 1.0)
-            const accOn = isDark ? Qt.rgba(0.18, 0.13, 0.36, 1.0) : Qt.rgba(1.0, 1.0, 1.0, 1.0)
+            const cont = Theming.withAlpha(Theming.secondaryContainer, 0.7)
             return {
                 cont: cont,
-                on: on,
-                acc: acc,
-                accOn: accOn,
+                on: Theming.secondaryContainerOn,
+                acc: Theming.secondary,
+                accOn: Theming.secondaryOn,
                 row: Theming.withAlpha(cont, 0.45),
                 well: Theming.withAlpha(cont, 0.25)
             }
         } else if (hueType === "fixedGreen") {
-            const isDark = Theming.isDark
-            const cont = isDark ? Qt.rgba(0.11, 0.27, 0.18, 1.0) : Qt.rgba(0.85, 0.98, 0.88, 1.0)
-            const on = isDark ? Qt.rgba(0.85, 0.98, 0.88, 1.0) : Qt.rgba(0.05, 0.18, 0.09, 1.0)
-            const acc = isDark ? Qt.rgba(0.58, 0.89, 0.66, 1.0) : Qt.rgba(0.18, 0.45, 0.26, 1.0)
-            const accOn = isDark ? Qt.rgba(0.08, 0.22, 0.13, 1.0) : Qt.rgba(1.0, 1.0, 1.0, 1.0)
+            const cont = Theming.withAlpha(Theming.tertiaryContainer, 0.7)
             return {
                 cont: cont,
-                on: on,
-                acc: acc,
-                accOn: accOn,
+                on: Theming.tertiaryContainerOn,
+                acc: Theming.tertiary,
+                accOn: Theming.tertiaryOn,
                 row: Theming.withAlpha(cont, 0.45),
                 well: Theming.withAlpha(cont, 0.25)
             }
@@ -449,8 +542,16 @@ Singleton {
             return "App dock · Launcher · Pinned apps"
         } else if (chapterIdx === 4) {
             return "WlSessionLock · Clock · Security"
+        } else if (chapterIdx === 5) {
+            return "Night light · Idle · Game mode · Recordings"
+        } else if (chapterIdx === 6) {
+            return "Monitors · Network · Bluetooth · Audio (WIP)"
+        } else if (chapterIdx === 7) {
+            return "Shell extensions · Addons (WIP)"
+        } else if (chapterIdx === 8) {
+            return "System & shell updates · User account"
         } else {
-            return "Night light · Idle · Game mode · OSD"
+            return ""
         }
     }
 }

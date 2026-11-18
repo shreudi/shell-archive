@@ -79,6 +79,18 @@ Singleton {
             wip: true
         },
         {
+            icon: "desktop_windows",
+            title: "Display",
+            subtitle: "Monitors, resolution, scaling",
+            wip: true
+        },
+        {
+            icon: "devices_other",
+            title: "System & Devices",
+            subtitle: "Display, network, bluetooth, audio",
+            wip: true
+        },
+        {
             icon: "person",
             title: "User Account",
             subtitle: "Profile picture, session info",
