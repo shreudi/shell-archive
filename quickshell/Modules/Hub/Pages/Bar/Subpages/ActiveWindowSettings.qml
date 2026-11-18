@@ -33,7 +33,7 @@ HubPageBase {
 
     MatusConnectedRow {
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "format_align_left"
         title: "Text alignment"
@@ -49,6 +49,36 @@ HubPageBase {
                     const alignment = ["left", "center", "right"][index]
                     MatusConfig.bar.widgets.activeWindow.alignment = alignment
                     MatusLogger.log("Set", "Active window text alignment: " + alignment)
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        first: false
+        last: true
+        interactive: false
+        iconName: "palette"
+        title: "Icon style"
+        active: true
+        subtitle: {
+            if (MatusConfig.bar.widgets.activeWindow.iconStyle === 0)
+                return "Show the app icon with its original colors"
+
+            if (MatusConfig.bar.widgets.activeWindow.iconStyle === 1)
+                return "Tint the app icon with the primary theme color"
+
+            return "Render the app icon in high-contrast monochrome tint"
+        }
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Normal", "Tint", "Mono"]
+                currentIndex: MatusConfig.bar.widgets.activeWindow.iconStyle
+                onSelected: function (index) {
+                    MatusConfig.bar.widgets.activeWindow.iconStyle = index
+                    MatusLogger.log("Set", "Active window icon style: " + index)
                 }
             }
         ]

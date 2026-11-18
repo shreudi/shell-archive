@@ -335,6 +335,7 @@ Item {
                     property JsonObject activeWindow: JsonObject {
                         property string showMode: "both"
                         property string alignment: "left"
+                        property int iconStyle: 0
                     }
 
                     property JsonObject powerProfile: JsonObject {
