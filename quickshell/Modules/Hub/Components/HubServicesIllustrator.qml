@@ -1,132 +1,128 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
+import qs.Services
+import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Hub
 
-// HubServicesIllustrator — Clean Android-style Quick Settings tile rect for desktop services.
-// Displays a 3x2 grid of rounded squircle quick-setting icon tiles (zero borders).
+// HubServicesIllustrator
 Item {
     id: root
 
     // --- Public API ---
-    property color frameColor: Theming.surfaceContainerLowest
-    property color containerColor: Theming.surfaceContainerHigh
-    property color activeColor: Theming.secondary
-    property color activeColorOn: Theming.secondaryOn
+    property var tone: null
+    property color activeColor: effTone.acc
+    property color activeColorOn: effTone.accOn
+
+    // --- Local State ---
+    readonly property var effTone: root.tone ?? HubChapters.toneFor("neutral")
+    readonly property real availH: Math.min(root.height, Math.round(116 * Theming.spacingMultiplier))
+    readonly property real largeSize: Math.min(availH, Math.round(102 * Theming.spacingMultiplier))
+    readonly property real rowSpacing: Math.round(6 * Theming.spacingMultiplier)
+    readonly property real colSpacing: Math.round(8 * Theming.spacingMultiplier)
+
+    // Expressive fun-scaled shapes
+    readonly property real notifSize: Math.round(availH * 0.52)
+    readonly property real coffeeSize: Math.round(availH * 0.44)
+
+    readonly property bool isDnd: MatusNotificationService.popupsPaused
 
     // --- Bindings ---
-    implicitWidth: Math.round(155 * Theming.spacingMultiplier)
-    implicitHeight: Math.round(88 * Theming.spacingMultiplier)
+    implicitWidth: Math.round(175 * Theming.spacingMultiplier)
+    implicitHeight: Math.round(116 * Theming.spacingMultiplier)
 
-    // --- Child Objects ---
-    // Outer display frame (tonal contrast, zero borders)
-    Rectangle {
-        anchors.fill: parent
-        radius: Math.round(16 * Theming.radiusMultiplier)
-        color: root.frameColor
-        clip: true
+    // Cluster of tilted, expressive M3 shapes
+    Row {
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: root.colSpacing
 
-        GridLayout {
-            anchors.fill: parent
-            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-            columns: 3
-            rows: 2
-            columnSpacing: Math.round(6 * Theming.spacingMultiplier)
-            rowSpacing: Math.round(6 * Theming.spacingMultiplier)
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: root.rowSpacing
 
-            // Tile 1: Night Light (Active Warm Tile)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(11 * Theming.radiusMultiplier)
-                color: Theming.withAlpha("#ffa726", 0.22)
+            // Notifications
+            MaterialShape {
+                id: notifShape
+
+                width: root.notifSize
+                height: root.notifSize
+                shape: MaterialShape.Shape.Clover4Leaf
+                rotation: -14
+                color: root.effTone.acc
+                opacity: root.isDnd ? 0.75 : 1.0
+
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: MatusMotion.durationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    }
+                }
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: "nightlight"
-                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                    color: "#ffa726"
+                    text: root.isDnd ? "notifications_paused" : "notifications"
+                    font.pixelSize: Math.round(root.notifSize * 0.50)
+                    color: root.effTone.accOn
                 }
             }
 
-            // Tile 2: Game Mode (Active Accent Tile)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(11 * Theming.radiusMultiplier)
-                color: root.activeColor
+            // Keep Awake
+            MaterialShape {
+                id: coffeeShape
 
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "sports_esports"
-                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                    color: root.activeColorOn
+                anchors.horizontalCenter: notifShape.horizontalCenter
+                width: root.coffeeSize
+                height: root.coffeeSize
+                shape: MaterialShape.Shape.Cookie9Sided
+                rotation: 10
+                color: root.effTone.acc
+                opacity: MatusIdleService.idleInhibited ? 1.0 : 0.85
+
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: MatusMotion.durationFastSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    }
                 }
-            }
-
-            // Tile 3: Keep Awake (Standby Tile)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(11 * Theming.radiusMultiplier)
-                color: root.containerColor
 
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "coffee"
-                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                    color: Theming.surfaceOn
-                    opacity: 0.85
+                    font.pixelSize: Math.round(root.coffeeSize * 0.52)
+                    color: root.effTone.accOn
+                }
+            }
+        }
+
+        // Game Mode hero shape
+        MaterialShape {
+            id: gameModeShape
+
+            width: root.largeSize
+            height: root.largeSize
+            shape: MaterialShape.Shape.Sunny
+            rotation: 16
+            color: root.effTone.acc
+            opacity: MatusGamemodeService.active ? 1.0 : 0.85
+
+            Behavior on rotation {
+                NumberAnimation {
+                    duration: MatusMotion.durationFastEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastEffects
                 }
             }
 
-            // Tile 4: Do Not Disturb / Notifications (Standby Tile)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(11 * Theming.radiusMultiplier)
-                color: root.containerColor
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "notifications_paused"
-                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                    color: Theming.surfaceOn
-                    opacity: 0.85
-                }
-            }
-
-            // Tile 5: Screen Record (Active Recording Tile)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(11 * Theming.radiusMultiplier)
-                color: Theming.withAlpha("#ef5350", 0.22)
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "videocam"
-                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                    color: "#ef5350"
-                }
-            }
-
-            // Tile 6: Power / Boost (Standby Tile)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: Math.round(11 * Theming.radiusMultiplier)
-                color: root.containerColor
-
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: "bolt"
-                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                    color: Theming.surfaceOn
-                    opacity: 0.85
-                }
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "sports_esports"
+                font.pixelSize: Math.round(root.largeSize * 0.44)
+                color: root.effTone.accOn
             }
         }
     }

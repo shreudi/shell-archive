@@ -458,13 +458,12 @@ Item {
                             }
                         }
 
-                        // Services Illustrator (Android quick settings icon tile rect)
+                        // Services Illustrator (Android quick settings M3 shape cluster)
                         HubServicesIllustrator {
                             Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: Math.min(170, Math.max(130, Math.round(cardServices.width * 0.38)))
-                            implicitHeight: Math.round(cardServices.height * 0.75)
-                            activeColor: cardServices.tone.acc
-                            activeColorOn: cardServices.tone.accOn
+                            implicitWidth: Math.min(185, Math.max(130, Math.round(cardServices.width * 0.40)))
+                            implicitHeight: Math.round(cardServices.height * 0.82)
+                            tone: cardServices.tone
                         }
                     }
                 }
@@ -522,13 +521,12 @@ Item {
                             }
                         }
 
-                        // Devices Hub Illustrator (Android quick settings icon tile rect)
+                        // Devices Hub Illustrator (Android quick settings M3 shape cluster)
                         HubDevicesIllustrator {
                             Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: Math.min(170, Math.max(130, Math.round(cardDevices.width * 0.38)))
-                            implicitHeight: Math.round(cardDevices.height * 0.75)
-                            activeColor: cardDevices.tone.acc
-                            activeColorOn: cardDevices.tone.accOn
+                            implicitWidth: Math.min(185, Math.max(130, Math.round(cardDevices.width * 0.40)))
+                            implicitHeight: Math.round(cardDevices.height * 0.82)
+                            tone: cardDevices.tone
                         }
                     }
                 }
