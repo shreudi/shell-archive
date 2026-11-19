@@ -121,7 +121,7 @@ MatusFloatingWindow {
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: Math.round(24 * Theming.spacingMultiplier)
+                spacing: Math.round(18 * Theming.spacingMultiplier)
 
                 HubHeader {
                     Layout.fillWidth: true
@@ -132,6 +132,10 @@ MatusFloatingWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     hubState: root.hubState
+                }
+
+                HubFooter {
+                    Layout.fillWidth: true
                 }
             }
         }

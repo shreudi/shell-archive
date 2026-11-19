@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -25,26 +24,26 @@ Item {
 
     // --- Local State ---
     readonly property real gridGap: Math.round(12 * Theming.spacingMultiplier)
-    // Adaptive vertical distribution matching Figma proportions
     readonly property real availableH: Math.max(460, height - 3 * root.gridGap)
-    readonly property real row1Height: Math.max(160, Math.round(root.availableH * 0.32))
-    readonly property real row2Height: Math.max(120, Math.round(root.availableH * 0.25))
-    readonly property real row3Height: Math.max(120, Math.round(root.availableH * 0.25))
-    readonly property real row4Height: Math.max(65, Math.round(root.availableH * 0.18))
+    readonly property real row1Height: Math.max(320, Math.round(root.availableH * 0.35))
+    readonly property real row2Height: Math.max(220, Math.round(root.availableH * 0.24))
+    readonly property real row3Height: Math.max(120, Math.round(root.availableH * 0.24))
+    readonly property real row4Height: Math.max(65, Math.round(root.availableH * 0.17))
 
     // Adaptive horizontal distribution
     readonly property real halfWidth: Math.max(180, Math.floor((width - root.gridGap) / 2))
+    readonly property real styleWidth: Math.max(340, Math.round((width - root.gridGap) * 0.72))
+    readonly property real widgetsWidth: Math.max(160, width - root.gridGap - root.styleWidth)
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((width - root.lockWidth - 2 * root.gridGap) / 2))
 
     // --- Child Objects ---
-    Flickable {
+    MatusFadeFlickable {
         id: gridFlickable
 
         anchors.fill: parent
         contentWidth: width
         contentHeight: contentCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
-        clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)
@@ -76,16 +75,17 @@ Item {
                 HubCardSurface {
                     id: cardStyle
 
-                    width: root.halfWidth
+                    width: root.styleWidth
                     height: root.row1Height
                     chapterIdx: 0
                     hubState: root.hubState
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: Math.round(18 * Theming.paddingMultiplier)
-                        spacing: Math.round(14 * Theming.spacingMultiplier)
+                        anchors.margins: Math.round(20 * Theming.paddingMultiplier)
+                        spacing: Math.round(18 * Theming.spacingMultiplier)
 
+                        // Left column: Chapter icon, title, description
                         ColumnLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -120,92 +120,106 @@ Item {
                                 size: Math.round(13 * Theming.fontMultiplier)
                                 opacity: 0.7
                                 color: cardStyle.tone.on
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 2
                                 elide: Text.ElideRight
-                                maximumLineCount: 1
                             }
                         }
 
-                        // Wallpaper Visual Preview with native hardware rounded corners (zero borders)
+                        // Wallpaper Visual Preview
                         ClippingRectangle {
                             Layout.alignment: Qt.AlignVCenter
-                            width: Math.min(240, Math.max(150, Math.round(cardStyle.width * 0.42)))
-                            height: Math.round(cardStyle.height * 0.78)
-                            radius: Math.round(20 * Theming.radiusMultiplier)
+                            Layout.fillHeight: true
+                            Layout.preferredWidth: Math.round((cardStyle.width - Math.round(40 * Theming.paddingMultiplier) - Math.round(18 * Theming.spacingMultiplier)) * 0.58)
+                            radius: Math.round(22 * Theming.radiusMultiplier)
                             color: Theming.surfaceContainerHighest
 
                             MatusWallVisual {
                                 anchors.fill: parent
                                 poster: true
-                                decodeSize: Qt.size(480, 300)
+                                decodeSize: Qt.size(640, 400)
                                 path: MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()
                             }
                         }
                     }
                 }
 
-                // 02 Background Widgets
+                // 02 Background Widgets (vertically-oriented portrait card filling row height)
                 HubCardSurface {
                     id: cardWidgets
 
-                    width: root.halfWidth
+                    // Prominent clock filling ~88% of the card height, positioned in the bottom-right corner (~7/10 visible)
+                    readonly property real clockSize: Math.round(cardWidgets.height * 0.88)
+
+                    width: root.widgetsWidth
                     height: root.row1Height
                     chapterIdx: 1
                     hubState: root.hubState
 
-                    RowLayout {
+                    // 1. Clock Visualiser — clipped to card's rounded corner, positioned at bottom-right (7/10 visible)
+                    ClippingRectangle {
                         anchors.fill: parent
-                        anchors.margins: Math.round(18 * Theming.paddingMultiplier)
-                        spacing: Math.round(14 * Theming.spacingMultiplier)
+                        radius: cardWidgets.radius
+                        color: "transparent"
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                            MaterialShapeIcon {
-                                shape: cardWidgets.ch.shape ?? MaterialShape.Shape.Cookie12Sided
-                                restShape: cardWidgets.ch.shape ?? MaterialShape.Shape.Cookie12Sided
-                                iconName: cardWidgets.ch.iconName ?? "widgets"
-                                iconSize: Math.round(24 * Theming.fontMultiplier)
-                                padding: Math.round(14 * Theming.paddingMultiplier)
-                                containerColor: cardWidgets.tone.acc
-                                iconColor: cardWidgets.tone.accOn
-                            }
-
-                            Item {
-                                Layout.fillHeight: true
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardWidgets.ch.name ?? ""
-                                size: Math.round(22 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
-                                color: cardWidgets.tone.on
-                                elide: Text.ElideRight
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardWidgets.ch.desc ?? ""
-                                size: Math.round(13 * Theming.fontMultiplier)
-                                opacity: 0.7
-                                color: cardWidgets.tone.on
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
-                        }
-
-                        // Clock Visualiser — exact miniature of CookieClock.qml on classic setting
                         HubClockVisual {
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: Math.min(160, Math.round(cardWidgets.height * 0.85))
-                            implicitHeight: implicitWidth
+                            width: cardWidgets.clockSize
+                            height: cardWidgets.clockSize
+                            x: cardWidgets.width - Math.round(cardWidgets.clockSize * 0.68)
+                            y: cardWidgets.height - Math.round(cardWidgets.clockSize * 0.64)
+                            showDate: false
                             colBackground: Theming.withAlpha(cardWidgets.tone.acc, 0.22)
                             colOnBackground: cardWidgets.tone.on
                             colHourHand: cardWidgets.tone.acc
                             colMinuteHand: cardWidgets.tone.on
                             colSecondHand: Theming.secondary
+                        }
+                    }
+
+                    // 2. Info content on top-left (description adapts down smoothly across multiple lines)
+                    Column {
+                        id: infoCol
+
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: Math.round(20 * Theming.paddingMultiplier)
+                        width: Math.min(parent.width - Math.round(40 * Theming.paddingMultiplier), Math.max(120, Math.round(cardWidgets.width * 0.48)))
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                        MaterialShapeIcon {
+                            shape: cardWidgets.ch.shape ?? MaterialShape.Shape.Cookie12Sided
+                            restShape: cardWidgets.ch.shape ?? MaterialShape.Shape.Cookie12Sided
+                            iconName: cardWidgets.ch.iconName ?? "widgets"
+                            iconSize: Math.round(24 * Theming.fontMultiplier)
+                            padding: Math.round(14 * Theming.paddingMultiplier)
+                            containerColor: cardWidgets.tone.acc
+                            iconColor: cardWidgets.tone.accOn
+                        }
+
+                        Item {
+                            width: 1
+                            height: Math.round(4 * Theming.spacingMultiplier)
+                        }
+
+                        MatusText {
+                            width: parent.width
+                            text: cardWidgets.ch.name ?? ""
+                            size: Math.round(19 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.DemiBold
+                            color: cardWidgets.tone.on
+                            wrapMode: Text.WordWrap
+                            lineHeight: 1.05
+                        }
+
+                        MatusText {
+                            width: parent.width
+                            text: cardWidgets.width < 250 ? "Desktop canvas & widgets" : (cardWidgets.ch.desc ?? "")
+                            size: Math.round(11 * Theming.fontMultiplier)
+                            opacity: 0.7
+                            color: cardWidgets.tone.on
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            lineHeight: 1.15
                         }
                     }
                 }

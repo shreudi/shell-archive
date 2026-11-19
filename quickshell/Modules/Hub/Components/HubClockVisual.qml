@@ -22,6 +22,7 @@ Item {
     property color colSecondHand: Theming.secondary
     property color colDateContainer: Theming.secondaryContainer
     property color colOnDateContainer: Theming.secondaryContainerOn
+    property bool showDate: false
 
     // --- Local State ---
     readonly property real baseSize: 230
@@ -142,6 +143,7 @@ Item {
 
         // Date indicator bubble (Pentagon at top-left)
         Item {
+            visible: root.showDate
             z: 10
             width: 52
             height: 52
