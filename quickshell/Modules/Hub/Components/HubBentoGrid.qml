@@ -503,58 +503,58 @@ Item {
                     chapterIdx: 3
                     hubState: root.hubState
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: Math.round(16 * Theming.paddingMultiplier)
-                        spacing: Math.round(14 * Theming.spacingMultiplier)
+                    // Top-Left: Large Chapter Shape Badge
+                    MaterialShapeIcon {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.topMargin: Math.round(20 * Theming.paddingMultiplier)
+                        anchors.leftMargin: Math.round(22 * Theming.paddingMultiplier)
+                        shape: cardDock.ch.shape ?? MaterialShape.Shape.Cookie9Sided
+                        restShape: cardDock.ch.shape ?? MaterialShape.Shape.Cookie9Sided
+                        iconName: cardDock.ch.iconName ?? "bottom_drawer"
+                        iconSize: Math.round(30 * Theming.fontMultiplier)
+                        padding: Math.round(16 * Theming.paddingMultiplier)
+                        containerColor: cardDock.tone.acc
+                        iconColor: cardDock.tone.accOn
+                    }
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            spacing: Math.round(6 * Theming.spacingMultiplier)
+                    // Top-Right / Upper-Right: Title and Description (right-aligned)
+                    ColumnLayout {
+                        anchors.top: parent.top
+                        anchors.topMargin: Math.round(48 * Theming.paddingMultiplier)
+                        anchors.right: parent.right
+                        anchors.rightMargin: Math.round(22 * Theming.paddingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
 
-                            MaterialShapeIcon {
-                                shape: cardDock.ch.shape ?? MaterialShape.Shape.Cookie9Sided
-                                restShape: cardDock.ch.shape ?? MaterialShape.Shape.Cookie9Sided
-                                iconName: cardDock.ch.iconName ?? "bottom_drawer"
-                                iconSize: Math.round(28 * Theming.fontMultiplier)
-                                padding: Math.round(16 * Theming.paddingMultiplier)
-                                containerColor: cardDock.tone.acc
-                                iconColor: cardDock.tone.accOn
-                            }
-
-                            Item {
-                                Layout.fillHeight: true
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardDock.ch.name ?? ""
-                                size: Math.round(24 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
-                                color: cardDock.tone.on
-                                elide: Text.ElideRight
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardDock.ch.desc ?? ""
-                                size: Math.round(14 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Medium
-                                opacity: 0.7
-                                color: cardDock.tone.on
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
+                        MatusText {
+                            Layout.alignment: Qt.AlignRight
+                            text: cardDock.ch.name ?? ""
+                            size: Math.round(24 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Bold
+                            color: cardDock.tone.on
+                            horizontalAlignment: Text.AlignRight
                         }
 
-                        // Screen Illustrator with Dock (zero borders)
-                        HubDockIllustrator {
-                            Layout.alignment: Qt.AlignBottom
-                            implicitWidth: Math.min(170, Math.max(130, Math.round(cardDock.width * 0.38)))
-                            implicitHeight: Math.round(cardDock.height * 0.70)
-                            tone: cardDock.tone
+                        MatusText {
+                            Layout.alignment: Qt.AlignRight
+                            Layout.maximumWidth: Math.round(cardDock.width * 0.64)
+                            text: cardDock.ch.desc ?? ""
+                            size: Math.round(14 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Medium
+                            opacity: 0.75
+                            color: cardDock.tone.on
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
                         }
+                    }
+
+                    // Bottom Dock Illustrator (integrated into bottom edge of card)
+                    HubDockIllustrator {
+                        anchors.bottom: parent.bottom
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        cardWidth: cardDock.width
+                        tone: cardDock.tone
                     }
                 }
             }
