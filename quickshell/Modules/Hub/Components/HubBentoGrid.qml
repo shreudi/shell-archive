@@ -45,7 +45,7 @@ Item {
 
     // Adaptive horizontal distribution
     readonly property real halfWidth: Math.max(180, Math.floor((width - root.gridGap) / 2))
-    readonly property real styleWidth: Math.max(340, Math.round((width - root.gridGap) * 0.72))
+    readonly property real styleWidth: Math.max(240, Math.round((width - root.gridGap) * 0.58))
     readonly property real widgetsWidth: Math.max(160, width - root.gridGap - root.styleWidth)
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((width - root.lockWidth - 2 * root.gridGap) / 2))
@@ -239,7 +239,7 @@ Item {
                             width: parent.width
                             text: cardStyle.ch.name ?? ""
                             size: Math.round(24 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: cardStyle.tone.on
                             elide: Text.ElideRight
                         }
@@ -401,7 +401,7 @@ Item {
                             width: parent.width
                             text: cardWidgets.ch.name ?? ""
                             size: Math.round(24 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: cardWidgets.tone.on
                             wrapMode: Text.WordWrap
                             lineHeight: 1.05
@@ -481,7 +481,7 @@ Item {
                             Layout.alignment: Qt.AlignRight
                             text: cardBar.ch.name ?? ""
                             size: Math.round(24 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: cardBar.tone.on
                             horizontalAlignment: Text.AlignRight
                         }
@@ -537,7 +537,7 @@ Item {
                             Layout.alignment: Qt.AlignRight
                             text: cardDock.ch.name ?? ""
                             size: Math.round(24 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: cardDock.tone.on
                             horizontalAlignment: Text.AlignRight
                         }
@@ -606,7 +606,7 @@ Item {
                             Layout.fillWidth: true
                             text: cardLock.ch.name ?? ""
                             size: Math.round(22 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.Bold
+                            weight: MatusText.Weight.DemiBold
                             color: cardLock.tone.on
                             elide: Text.ElideRight
                         }
@@ -661,7 +661,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardServices.ch.name ?? ""
                                 size: Math.round(22 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
+                                weight: MatusText.Weight.DemiBold
                                 color: cardServices.tone.on
                                 elide: Text.ElideRight
                             }
@@ -725,7 +725,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardDevices.ch.name ?? ""
                                 size: Math.round(22 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
+                                weight: MatusText.Weight.DemiBold
                                 color: cardDevices.tone.on
                                 elide: Text.ElideRight
                             }
@@ -796,7 +796,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardPlugins.ch.name ?? ""
                                 size: Math.round(20 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
+                                weight: MatusText.Weight.DemiBold
                                 color: cardPlugins.tone.on
                                 elide: Text.ElideRight
                             }
@@ -850,7 +850,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardAbout.ch.name ?? ""
                                 size: Math.round(20 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
+                                weight: MatusText.Weight.DemiBold
                                 color: cardAbout.tone.on
                                 // elide: Text.ElideRight
                             }
