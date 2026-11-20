@@ -129,6 +129,7 @@ MatusFloatingWindow {
                 }
 
                 HubBentoGrid {
+                    id: bentoGrid
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     hubState: root.hubState

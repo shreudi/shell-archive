@@ -13,6 +13,7 @@ Rectangle {
     // --- Public API ---
     required property int chapterIdx
     required property HubState hubState
+    property bool showChapterNumber: true
     default property alias content: contentContainer.data
 
     // --- Local State ---
@@ -45,6 +46,22 @@ Rectangle {
         id: contentContainer
 
         anchors.fill: parent
+    }
+
+    MatusText {
+        id: chapterNum
+
+        visible: root.showChapterNumber && (root.ch.number ?? "") !== ""
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: Math.round(18 * Theming.paddingMultiplier)
+        anchors.rightMargin: Math.round(20 * Theming.paddingMultiplier)
+        text: root.ch.number ?? ""
+        size: Math.round(16 * Theming.fontMultiplier)
+        weight: MatusText.Weight.DemiBold
+        color: root.tone.on
+        opacity: 0.75
+        z: 4
     }
 
     MouseArea {
