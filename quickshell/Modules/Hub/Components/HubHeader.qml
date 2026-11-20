@@ -142,28 +142,53 @@ RowLayout {
         id: avatarContainer
 
         Layout.alignment: Qt.AlignVCenter
-        implicitWidth: Math.round(56 * Theming.paddingMultiplier)
+        implicitWidth: Math.round(52 * Theming.paddingMultiplier)
         implicitHeight: implicitWidth
 
-        MaterialShape {
-            anchors.fill: parent
-            shape: MaterialShape.Shape.Cookie9Sided
-            color: Theming.surfaceContainerHigh
-        }
+        ClippingMaterialShape {
+            id: avatarShape
 
-        MatusMaskedImage {
             anchors.centerIn: parent
-            width: Math.round(44 * Theming.paddingMultiplier)
-            height: width
-            radius: width / 2
-            color: Theming.surfaceContainerHighest
-            source: MatusFaceService.faceUrl
-            fallbackIcon: "person"
-            fallbackIconColor: Theming.surfaceOn
-            fallbackIconSize: Math.round(22 * Theming.fontMultiplier)
+            implicitSize: avatarContainer.implicitWidth
+            shape: avatarArea.containsMouse ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Cookie12Sided
+            color: Theming.surfaceContainerHigh
+            scale: avatarArea.containsMouse ? 1.05 : 1.0
+
+            Behavior on scale {
+                NumberAnimation {
+                    duration: MatusMotion.durationFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                }
+            }
+
+            Image {
+                id: faceImage
+
+                anchors.fill: parent
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                smooth: true
+                mipmap: true
+                sourceSize.width: Math.round(avatarContainer.implicitWidth * 2)
+                sourceSize.height: Math.round(avatarContainer.implicitWidth * 2)
+                source: MatusFaceService.faceUrl
+                cache: false
+                visible: status === Image.Ready
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "person"
+                font.pixelSize: Math.round(avatarShape.width * 0.42)
+                color: Theming.surfaceOn
+                visible: faceImage.status !== Image.Ready
+            }
         }
 
         MouseArea {
+            id: avatarArea
+
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
