@@ -123,7 +123,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardStyle.ch.name ?? ""
                                 size: Math.round(26 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
+                                weight: MatusText.Weight.Bold
                                 color: cardStyle.tone.on
                                 elide: Text.ElideRight
                             }
@@ -132,6 +132,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardStyle.ch.desc ?? ""
                                 size: Math.round(14 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.Medium
                                 opacity: 0.7
                                 color: cardStyle.tone.on
                                 wrapMode: Text.WordWrap
@@ -219,7 +220,7 @@ Item {
                             width: parent.width
                             text: cardWidgets.ch.name ?? ""
                             size: Math.round(24 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.DemiBold
+                            weight: MatusText.Weight.Bold
                             color: cardWidgets.tone.on
                             wrapMode: Text.WordWrap
                             lineHeight: 1.05
@@ -229,6 +230,7 @@ Item {
                             width: parent.width
                             text: cardWidgets.width < 250 ? "Desktop canvas & widgets" : (cardWidgets.ch.desc ?? "")
                             size: Math.round(13 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Medium
                             opacity: 0.7
                             color: cardWidgets.tone.on
                             wrapMode: Text.WordWrap
@@ -284,7 +286,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardBar.ch.name ?? ""
                                 size: Math.round(24 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
+                                weight: MatusText.Weight.Bold
                                 color: cardBar.tone.on
                                 elide: Text.ElideRight
                             }
@@ -293,6 +295,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardBar.ch.desc ?? ""
                                 size: Math.round(14 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.Medium
                                 opacity: 0.7
                                 color: cardBar.tone.on
                                 elide: Text.ElideRight
@@ -347,7 +350,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardDock.ch.name ?? ""
                                 size: Math.round(24 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
+                                weight: MatusText.Weight.Bold
                                 color: cardDock.tone.on
                                 elide: Text.ElideRight
                             }
@@ -356,6 +359,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardDock.ch.desc ?? ""
                                 size: Math.round(14 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.Medium
                                 opacity: 0.7
                                 color: cardDock.tone.on
                                 elide: Text.ElideRight
@@ -414,7 +418,7 @@ Item {
                             Layout.fillWidth: true
                             text: cardLock.ch.name ?? ""
                             size: Math.round(22 * Theming.fontMultiplier)
-                            weight: MatusText.Weight.DemiBold
+                            weight: MatusText.Weight.Bold
                             color: cardLock.tone.on
                             elide: Text.ElideRight
                         }
@@ -423,6 +427,7 @@ Item {
                             Layout.fillWidth: true
                             text: "Lock & security"
                             size: Math.round(13 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Medium
                             opacity: 0.7
                             color: cardLock.tone.on
                             elide: Text.ElideRight
@@ -468,7 +473,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardServices.ch.name ?? ""
                                 size: Math.round(22 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
+                                weight: MatusText.Weight.Bold
                                 color: cardServices.tone.on
                                 elide: Text.ElideRight
                             }
@@ -477,6 +482,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: "Night light, idle, game mode"
                                 size: Math.round(13 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.Medium
                                 opacity: 0.7
                                 color: cardServices.tone.on
                                 elide: Text.ElideRight
@@ -531,7 +537,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardDevices.ch.name ?? ""
                                 size: Math.round(22 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
+                                weight: MatusText.Weight.Bold
                                 color: cardDevices.tone.on
                                 elide: Text.ElideRight
                             }
@@ -540,6 +546,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: "Display, network, audio, bluetooth"
                                 size: Math.round(13 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.Medium
                                 opacity: 0.7
                                 color: cardDevices.tone.on
                                 elide: Text.ElideRight
@@ -601,7 +608,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardPlugins.ch.name ?? ""
                                 size: Math.round(20 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
+                                weight: MatusText.Weight.Bold
                                 color: cardPlugins.tone.on
                                 elide: Text.ElideRight
                             }
@@ -610,6 +617,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardPlugins.ch.desc ?? ""
                                 size: Math.round(13 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.Medium
                                 opacity: 0.7
                                 color: cardPlugins.tone.on
                                 elide: Text.ElideRight
@@ -654,7 +662,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardAbout.ch.name ?? ""
                                 size: Math.round(20 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
+                                weight: MatusText.Weight.Bold
                                 color: cardAbout.tone.on
                                 elide: Text.ElideRight
                             }
@@ -663,6 +671,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: cardAbout.ch.desc ?? ""
                                 size: Math.round(13 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.Medium
                                 opacity: 0.7
                                 color: cardAbout.tone.on
                                 elide: Text.ElideRight
