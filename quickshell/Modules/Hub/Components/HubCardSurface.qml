@@ -14,6 +14,7 @@ Rectangle {
     required property int chapterIdx
     required property HubState hubState
     property bool showChapterNumber: true
+    readonly property bool hovered: cardArea.containsMouse
     default property alias content: contentContainer.data
 
     // --- Local State ---
@@ -54,13 +55,13 @@ Rectangle {
         visible: root.showChapterNumber && (root.ch.number ?? "") !== ""
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: Math.round(18 * Theming.paddingMultiplier)
-        anchors.rightMargin: Math.round(20 * Theming.paddingMultiplier)
+        anchors.topMargin: root.chapterIdx === 0 ? Math.round(24 * Theming.paddingMultiplier) : Math.round(18 * Theming.paddingMultiplier)
+        anchors.rightMargin: root.chapterIdx === 0 ? Math.round(24 * Theming.paddingMultiplier) : Math.round(20 * Theming.paddingMultiplier)
         text: root.ch.number ?? ""
         size: Math.round(16 * Theming.fontMultiplier)
         weight: MatusText.Weight.DemiBold
-        color: root.tone.on
-        opacity: 0.75
+        color: root.chapterIdx === 0 ? "white" : root.tone.on
+        opacity: root.chapterIdx === 0 ? 0.95 : 0.75
         z: 4
     }
 

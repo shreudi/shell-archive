@@ -71,7 +71,10 @@ MatusFloatingWindow {
     }
 
     onCloseFinished: {
-        chapterView.currentItem?.currentItem?.resetDropdowns?.()
+        try {
+            if (chapterView && chapterView.currentItem && chapterView.currentItem.currentItem && typeof chapterView.currentItem.currentItem.resetDropdowns === "function")
+                chapterView.currentItem.currentItem.resetDropdowns()
+        } catch (e) {}
         root.hubState.openHome()
     }
 

@@ -18,6 +18,8 @@ Canvas {
     antialiasing: true
 
     onColorsChanged: root.requestPaint()
+    onWidthChanged: root.requestPaint()
+    onHeightChanged: root.requestPaint()
 
     onPaint: {
         var ctx = getContext("2d")

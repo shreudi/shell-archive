@@ -8,6 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Components.Animations
 import qs.Modules.Hub
 
 // HubBentoGrid — Fully adaptive custom Bento Grid matching the Matushell Figma layout.
@@ -89,78 +90,258 @@ Item {
                 HubCardSurface {
                     id: cardStyle
 
+                    function fade(c, a) {
+                        return Qt.rgba(c.r, c.g, c.b, a)
+                    }
+
                     width: root.styleWidth
                     height: root.row1Height
                     chapterIdx: 0
                     hubState: root.hubState
 
-                    RowLayout {
+                    // --- Background Wallpaper Masked to Card Silhouette ---
+                    ClippingRectangle {
+                        id: cardBgMask
+
                         anchors.fill: parent
-                        anchors.margins: Math.round(20 * Theming.paddingMultiplier)
-                        spacing: Math.round(18 * Theming.spacingMultiplier)
+                        radius: cardStyle.radius
+                        color: cardStyle.tone.bg
 
-                        // Left column: Chapter icon, title, description
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            spacing: Math.round(6 * Theming.spacingMultiplier)
+                        MatusWallVisual {
+                            id: wallVisual
 
-                            MaterialShapeIcon {
-                                shape: cardStyle.ch.shape ?? MaterialShape.Shape.Flower
-                                restShape: cardStyle.ch.shape ?? MaterialShape.Shape.Flower
-                                iconName: cardStyle.ch.iconName ?? "palette"
-                                iconSize: Math.round(32 * Theming.fontMultiplier)
-                                padding: Math.round(20 * Theming.paddingMultiplier)
-                                containerColor: cardStyle.tone.acc
-                                iconColor: cardStyle.tone.accOn
-                            }
+                            anchors.fill: parent
+                            poster: true
+                            decodeSize: Qt.size(1040, 584)
+                            path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
+                            scale: cardStyle.hovered ? 1.03 : 1.0
 
-                            Item {
-                                Layout.fillHeight: true
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardStyle.ch.name ?? ""
-                                size: Math.round(26 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
-                                color: cardStyle.tone.on
-                                elide: Text.ElideRight
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardStyle.ch.desc ?? ""
-                                size: Math.round(14 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Medium
-                                opacity: 0.7
-                                color: cardStyle.tone.on
-                                wrapMode: Text.WordWrap
-                                maximumLineCount: 2
-                                lineHeight: 1.2
-                                elide: Text.ElideRight
+                            Behavior on scale {
+                                MatusAnim {
+                                    type: MatusAnim.FastSpatial
+                                }
                             }
                         }
 
-                        // Wallpaper Visual Preview
-                        ClippingRectangle {
-                            implicitWidth: Math.min(260, Math.max(160, Math.round(cardStyle.width * 0.38)))
-                            implicitHeight: Math.min(160, Math.max(100, Math.round(cardStyle.height * 0.52)))
-                            Layout.preferredWidth: implicitWidth
-                            Layout.maximumWidth: implicitWidth
-                            Layout.preferredHeight: implicitHeight
-                            Layout.maximumHeight: implicitHeight
-                            Layout.fillWidth: false
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignBottom | Qt.AlignRight
-                            radius: Math.round(20 * Theming.radiusMultiplier)
-                            color: cardStyle.tone.well
+                        // --- Edge Softening / Container Fade Layers ---
+                        // Left-to-right fade for icon, title & description contrast
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: Math.round(parent.width * 0.65)
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop {
+                                    position: 0.0
+                                    color: cardStyle.fade(cardStyle.tone.bg, 0.95)
+                                }
+                                GradientStop {
+                                    position: 0.40
+                                    color: cardStyle.fade(cardStyle.tone.bg, 0.78)
+                                }
+                                GradientStop {
+                                    position: 0.75
+                                    color: cardStyle.fade(cardStyle.tone.bg, 0.25)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: "transparent"
+                                }
+                            }
+                        }
 
-                            MatusWallVisual {
-                                anchors.fill: parent
-                                poster: true
-                                decodeSize: Qt.size(640, 400)
-                                path: MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()
+                        // Bottom-to-top subtle fade
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: Math.round(parent.height * 0.45)
+                            gradient: Gradient {
+                                GradientStop {
+                                    position: 0.0
+                                    color: "transparent"
+                                }
+                                GradientStop {
+                                    position: 0.50
+                                    color: cardStyle.fade(cardStyle.tone.bg, 0.35)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: cardStyle.fade(cardStyle.tone.bg, 0.85)
+                                }
+                            }
+                        }
+
+                        // Top edge subtle vignette for chapter number
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            height: Math.round(parent.height * 0.35)
+                            gradient: Gradient {
+                                GradientStop {
+                                    position: 0.0
+                                    color: cardStyle.fade(cardStyle.tone.bg, 0.65)
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: "transparent"
+                                }
+                            }
+                        }
+
+                        // Right edge subtle fade
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: Math.round(parent.width * 0.16)
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop {
+                                    position: 0.0
+                                    color: "transparent"
+                                }
+                                GradientStop {
+                                    position: 1.0
+                                    color: cardStyle.fade(cardStyle.tone.bg, 0.65)
+                                }
+                            }
+                        }
+                    }
+
+                    // --- Foreground Content ---
+                    // Top-Left: Chapter Icon
+                    MaterialShapeIcon {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: Math.round(20 * Theming.paddingMultiplier)
+                        shape: cardStyle.ch.shape ?? MaterialShape.Shape.Flower
+                        restShape: cardStyle.ch.shape ?? MaterialShape.Shape.Flower
+                        iconName: cardStyle.ch.iconName ?? "palette"
+                        iconSize: Math.round(30 * Theming.fontMultiplier)
+                        padding: Math.round(18 * Theming.paddingMultiplier)
+                        containerColor: cardStyle.tone.acc
+                        iconColor: cardStyle.tone.accOn
+                    }
+
+                    // Bottom-Left: Title & Description
+                    Column {
+                        anchors.left: parent.left
+                        anchors.bottom: parent.bottom
+                        anchors.margins: Math.round(22 * Theming.paddingMultiplier)
+                        anchors.right: swatchesPill.left
+                        anchors.rightMargin: Math.round(16 * Theming.spacingMultiplier)
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                        MatusText {
+                            width: parent.width
+                            text: cardStyle.ch.name ?? ""
+                            size: Math.round(24 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Bold
+                            color: cardStyle.tone.on
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            width: parent.width
+                            text: cardStyle.ch.desc ?? ""
+                            size: Math.round(13 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Medium
+                            opacity: 0.8
+                            color: cardStyle.tone.on
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            lineHeight: 1.2
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    // Bottom-Right: Color Swatches Glass Pill
+                    Rectangle {
+                        id: swatchesPill
+
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.margins: Math.round(20 * Theming.paddingMultiplier)
+                        height: Math.round(42 * Theming.paddingMultiplier)
+                        width: swatchRow.implicitWidth + Math.round(20 * Theming.paddingMultiplier)
+                        radius: height / 2
+                        color: Qt.rgba(0, 0, 0, 0.40)
+
+                        Row {
+                            id: swatchRow
+
+                            anchors.centerIn: parent
+                            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                            Repeater {
+                                model: 4
+
+                                Item {
+                                    id: swatchSlot
+
+                                    required property int index
+                                    readonly property bool hasRealSource: MatusMatugenService.sourceColors.length > swatchSlot.index
+                                    readonly property bool active: hasRealSource && ((MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index)
+                                    readonly property var colors: {
+                                        if (hasRealSource) {
+                                            var s = MatusMatugenService.sourceSwatchFor(swatchSlot.index)
+                                            if (s && s.length > 0)
+                                                return s
+                                        }
+                                        if (swatchSlot.index === 0)
+                                            return [Theming.primary, Theming.secondary, Theming.tertiary]
+                                        if (swatchSlot.index === 1)
+                                            return [Theming.secondary, Theming.primary, Theming.tertiary]
+                                        if (swatchSlot.index === 2)
+                                            return [Theming.tertiary, Theming.primary, Theming.secondary]
+                                        return [cardStyle.tone.acc, cardStyle.tone.bg, cardStyle.tone.on]
+                                    }
+
+                                    width: Math.round(24 * Theming.paddingMultiplier)
+                                    height: width
+
+                                    // Active ring indicator
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: -Math.round(3 * Theming.paddingMultiplier)
+                                        radius: width / 2
+                                        color: "transparent"
+                                        border.width: 2
+                                        border.color: cardStyle.tone.acc
+                                        visible: swatchSlot.active
+                                    }
+
+                                    MatusColorSwatch {
+                                        anchors.fill: parent
+                                        colors: swatchSlot.colors
+                                        opacity: swatchSlot.active ? 1.0 : 0.85
+                                        scale: swatchSlot.active ? 1.08 : (swatchHover.hovered ? 1.06 : 1.0)
+
+                                        Behavior on scale {
+                                            MatusAnim {
+                                                type: MatusAnim.FastEffects
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: swatchHover
+
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: mouse => {
+                                            mouse.accepted = true
+                                            if (swatchSlot.hasRealSource)
+                                                MatusMatugenService.setSourceIndex(swatchSlot.index)
+                                            else
+                                                cardStyle.hubState.openChapter(0)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -664,7 +845,7 @@ Item {
                                 size: Math.round(20 * Theming.fontMultiplier)
                                 weight: MatusText.Weight.Bold
                                 color: cardAbout.tone.on
-                                elide: Text.ElideRight
+                                // elide: Text.ElideRight
                             }
 
                             MatusText {
