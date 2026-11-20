@@ -8,9 +8,13 @@ Item {
     id: root
 
     // --- Public API ---
-    property color frameColor: Theming.surfaceContainerLowest
-    property color dockColor: Theming.withAlpha(Theming.secondary, 0.28)
-    property color pillColor: Theming.secondary
+    property var tone: null
+    property color frameColor: effTone ? effTone.frame : Theming.surfaceContainerLowest
+    property color dockColor: effTone ? Theming.withAlpha(effTone.acc, 0.32) : Theming.withAlpha(Theming.secondary, 0.28)
+    property color pillColor: effTone ? effTone.acc : Theming.secondary
+
+    // --- Local State ---
+    readonly property var effTone: root.tone
 
     // --- Bindings ---
     implicitWidth: Math.round(150 * Theming.spacingMultiplier)
@@ -33,7 +37,7 @@ Item {
             anchors.margins: Math.round(8 * Theming.paddingMultiplier)
             anchors.bottomMargin: Math.round(6 * Theming.paddingMultiplier)
             radius: Math.round(8 * Theming.radiusMultiplier)
-            color: Theming.withAlpha(Theming.surfaceOn, 0.07)
+            color: root.effTone ? root.effTone.surfaceCont : Theming.withAlpha(Theming.surfaceOn, 0.07)
 
             // Mock window titlebar dots
             Row {
@@ -49,7 +53,7 @@ Item {
                         width: Math.round(5 * Theming.spacingMultiplier)
                         height: width
                         radius: width / 2
-                        color: Theming.withAlpha(root.pillColor, 0.45)
+                        color: root.effTone ? Theming.withAlpha(root.effTone.acc, 0.50) : Theming.withAlpha(root.pillColor, 0.45)
                     }
                 }
             }

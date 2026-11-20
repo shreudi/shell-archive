@@ -20,6 +20,7 @@ Singleton {
             iconName: "palette",
             shape: MaterialShape.Shape.Flower,
             hueType: "primary",
+            variant: 0,
             action: {
                 icon: "wallpaper",
                 text: "Change wallpaper",
@@ -59,6 +60,7 @@ Singleton {
             iconName: "widgets",
             shape: MaterialShape.Shape.Cookie12Sided,
             hueType: "tertiary",
+            variant: 0,
             action: {
                 icon: "widgets",
                 text: "Toggle widgets",
@@ -188,6 +190,7 @@ Singleton {
             iconName: "crop_16_9",
             shape: MaterialShape.Shape.Clover4Leaf,
             hueType: "secondary",
+            variant: 0,
             action: {
                 icon: "tune",
                 text: "Bar look",
@@ -304,7 +307,8 @@ Singleton {
             desc: "Application dock, app pins, auto-hide, launcher search, and view modes.",
             iconName: "bottom_drawer",
             shape: MaterialShape.Shape.Cookie9Sided,
-            hueType: "fixedBlue",
+            hueType: "tertiary",
+            variant: 1,
             action: {
                 icon: "visibility",
                 text: "Toggle auto-hide",
@@ -325,7 +329,8 @@ Singleton {
             desc: "Lock screen widgets, clock styles, background blur, and PAM authentication.",
             iconName: "lock",
             shape: MaterialShape.Shape.Cookie6Sided,
-            hueType: "fixedGreen",
+            hueType: "primary",
+            variant: 1,
             action: {
                 icon: "lock",
                 text: "Lock screen",
@@ -346,7 +351,8 @@ Singleton {
             desc: "System services: night light, idle keep-awake, game mode, and screen recordings.",
             iconName: "settings",
             shape: MaterialShape.Shape.Sunny,
-            hueType: "neutral",
+            hueType: "secondary",
+            variant: 1,
             action: {
                 icon: "nightlight",
                 text: "Toggle night light",
@@ -385,7 +391,8 @@ Singleton {
             desc: "Display, network connectivity, bluetooth devices, and audio volume.",
             iconName: "devices_other",
             shape: MaterialShape.Shape.Clover8Leaf,
-            hueType: "secondary",
+            hueType: "tertiary",
+            variant: 2,
             action: {
                 icon: "devices_other",
                 text: "Devices",
@@ -424,7 +431,8 @@ Singleton {
             desc: "Shell extensions, custom modules, community plugins, and addon management.",
             iconName: "extension",
             shape: MaterialShape.Shape.Cookie4Sided,
-            hueType: "fixedGreen",
+            hueType: "secondary",
+            variant: 2,
             action: {
                 icon: "extension",
                 text: "Plugins",
@@ -446,6 +454,7 @@ Singleton {
             iconName: "update",
             shape: MaterialShape.Shape.VerySunny,
             hueType: "primary",
+            variant: 2,
             action: {
                 icon: "update",
                 text: "Check updates",
@@ -469,65 +478,138 @@ Singleton {
     ]
 
     // --- Functions ---
-    // Derives tonal color palette role tokens { cont, on, acc, accOn, row, well } from hueType
-    function toneFor(hueType) {
-        if (hueType === "primary") {
-            return {
-                cont: Theming.primaryContainer,
-                on: Theming.primaryContainerOn,
-                acc: Theming.primary,
-                accOn: Theming.primaryOn,
-                row: Theming.withAlpha(Theming.primaryContainer, 0.45),
-                well: Theming.withAlpha(Theming.primaryContainer, 0.25)
-            }
-        } else if (hueType === "secondary") {
-            return {
-                cont: Theming.secondaryContainer,
-                on: Theming.secondaryContainerOn,
-                acc: Theming.secondary,
-                accOn: Theming.secondaryOn,
-                row: Theming.withAlpha(Theming.secondaryContainer, 0.45),
-                well: Theming.withAlpha(Theming.secondaryContainer, 0.25)
-            }
-        } else if (hueType === "tertiary") {
-            return {
-                cont: Theming.tertiaryContainer,
-                on: Theming.tertiaryContainerOn,
-                acc: Theming.tertiary,
-                accOn: Theming.tertiaryOn,
-                row: Theming.withAlpha(Theming.tertiaryContainer, 0.45),
-                well: Theming.withAlpha(Theming.tertiaryContainer, 0.25)
-            }
-        } else if (hueType === "fixedBlue") {
-            const cont = Theming.withAlpha(Theming.secondaryContainer, 0.7)
-            return {
-                cont: cont,
-                on: Theming.secondaryContainerOn,
-                acc: Theming.secondary,
-                accOn: Theming.secondaryOn,
-                row: Theming.withAlpha(cont, 0.45),
-                well: Theming.withAlpha(cont, 0.25)
-            }
-        } else if (hueType === "fixedGreen") {
-            const cont = Theming.withAlpha(Theming.tertiaryContainer, 0.7)
-            return {
-                cont: cont,
-                on: Theming.tertiaryContainerOn,
-                acc: Theming.tertiary,
-                accOn: Theming.tertiaryOn,
-                row: Theming.withAlpha(cont, 0.45),
-                well: Theming.withAlpha(cont, 0.25)
-            }
-        } else {
-            return {
-                cont: Theming.surfaceContainerHigh,
-                on: Theming.surfaceOn,
-                acc: Theming.secondary,
-                accOn: Theming.secondaryOn,
-                row: Theming.surfaceContainer,
-                well: Theming.surfaceContainerLowest
-            }
+    // Helper for precise HSL color adjustment, preserving alpha and avoiding NaN
+    function adjustHsl(col, deltaH, multS, multL) {
+        var c = Qt.color(col)
+        var h = c.hslHue
+        var s = c.hslSaturation
+        var l = c.hslLightness
+
+        if (isNaN(h) || h < 0) {
+            h = 0
+        } else if (deltaH !== 0) {
+            h = (h + deltaH + 1.0) % 1.0
         }
+
+        if (isNaN(s))
+            s = 0
+        if (isNaN(l))
+            l = 0
+
+        if (multS !== 1.0)
+            s = Math.max(0.0, Math.min(1.0, s * multS))
+        if (multL !== 1.0)
+            l = Math.max(0.0, Math.min(1.0, l * multL))
+
+        return Qt.hsla(h, s, l, isNaN(c.a) ? 1.0 : c.a)
+    }
+
+    // Helper to tint an M3 surface tier with a thematic tint color
+    function tintSurface(surfaceCol, tintCol, tintAmount) {
+        var s = Qt.color(surfaceCol)
+        var t = Qt.color(tintCol)
+        var ratio = Math.max(0.0, Math.min(1.0, 1.0 - tintAmount))
+        return Qt.rgba(
+            ratio * s.r + (1.0 - ratio) * t.r,
+            ratio * s.g + (1.0 - ratio) * t.g,
+            ratio * s.b + (1.0 - ratio) * t.b,
+            isNaN(s.a) ? 1.0 : s.a
+        )
+    }
+
+    // Derives per-card tonal tokens { bg, cont, on, acc, accOn, row, well, hueType, variant }
+    // from a hueType ("primary", "secondary", "tertiary") and variant index (0, 1, 2)
+    function deriveTone(hueType, variant) {
+        var baseCont, baseOn, baseAcc, baseAccOn
+        if (hueType === "secondary") {
+            baseCont = Theming.secondaryContainer
+            baseOn = Theming.secondaryContainerOn
+            baseAcc = Theming.secondary
+            baseAccOn = Theming.secondaryOn
+        } else if (hueType === "tertiary") {
+            baseCont = Theming.tertiaryContainer
+            baseOn = Theming.tertiaryContainerOn
+            baseAcc = Theming.tertiary
+            baseAccOn = Theming.tertiaryOn
+        } else { // "primary"
+            baseCont = Theming.primaryContainer
+            baseOn = Theming.primaryContainerOn
+            baseAcc = Theming.primary
+            baseAccOn = Theming.primaryOn
+        }
+
+        var isDark = Theming.isDark
+        var bg, on, acc, accOn
+
+        if (variant === 1) {
+            // Variant 1: Vibrant & warm-shifted (higher saturation, subtle warm hue nudge)
+            var deltaH = 0.018
+            var multS = 1.25
+            var multL = isDark ? 1.08 : 0.94
+            bg = adjustHsl(baseCont, deltaH, multS, multL)
+            on = adjustHsl(baseOn, deltaH, 1.0, 1.0)
+            acc = adjustHsl(baseAcc, deltaH, 1.15, isDark ? 1.04 : 0.96)
+            accOn = adjustHsl(baseAccOn, deltaH, 1.0, 1.0)
+        } else if (variant === 2) {
+            // Variant 2: Deep & cool-shifted (rich tone, subtle cool hue nudge)
+            var deltaH = -0.018
+            var multS = isDark ? 0.95 : 1.12
+            var multL = isDark ? 0.90 : 0.92
+            bg = adjustHsl(baseCont, deltaH, multS, multL)
+            on = adjustHsl(baseOn, deltaH, 1.0, 1.0)
+            acc = adjustHsl(baseAcc, deltaH, 1.08, isDark ? 0.96 : 1.04)
+            accOn = adjustHsl(baseAccOn, deltaH, 1.0, 1.0)
+        } else {
+            // Variant 0: Canonical M3 role derivation
+            bg = baseCont
+            on = baseOn
+            acc = baseAcc
+            accOn = baseAccOn
+        }
+
+        // Tinted surface containers for rows, cards, frames, and wells
+        var surfaceCont = tintSurface(Theming.surfaceContainer, bg, 0.22)
+        var surfaceContLow = tintSurface(Theming.surfaceContainerLow, bg, 0.28)
+        var surfaceContHigh = tintSurface(Theming.surfaceContainerHigh, bg, 0.22)
+        var surfaceContHighest = tintSurface(Theming.surfaceContainerHighest, bg, 0.22)
+        var surfaceContLowest = tintSurface(Theming.surfaceContainerLowest, acc, isDark ? 0.16 : 0.08)
+
+        return {
+            bg: bg,
+            cont: bg, // alias for backwards compatibility
+            on: on,
+            acc: acc,
+            accOn: accOn,
+            surfaceCont: surfaceCont,
+            surfaceContLow: surfaceContLow,
+            surfaceContHigh: surfaceContHigh,
+            surfaceContHighest: surfaceContHighest,
+            surfaceContLowest: surfaceContLowest,
+            row: surfaceContLow,
+            well: surfaceContLowest,
+            frame: surfaceContLowest,
+            hueType: hueType,
+            variant: variant
+        }
+    }
+
+    // Resolves card tone by chapter index (0..8), chapter object, or hueType string
+    function toneFor(target) {
+        if (typeof target === "number") {
+            const ch = root.chapters[target]
+            if (ch) {
+                return deriveTone(ch.hueType ?? "primary", ch.variant ?? 0)
+            }
+        } else if (typeof target === "object" && target !== null) {
+            return deriveTone(target.hueType ?? "primary", target.variant ?? 0)
+        } else if (typeof target === "string") {
+            return deriveTone(target, 0)
+        }
+        return deriveTone("primary", 0)
+    }
+
+    function cardTone(idx) {
+        return toneFor(idx)
     }
 
     // Dynamic live subtitle status for home bento tiles

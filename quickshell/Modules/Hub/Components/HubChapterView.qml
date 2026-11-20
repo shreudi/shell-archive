@@ -16,7 +16,7 @@ ColumnLayout {
 
     // --- Local State ---
     readonly property var ch: HubChapters.chapters[root.hubState.currentChapterIdx] ?? ({})
-    readonly property var tone: HubChapters.toneFor(ch.hueType ?? "neutral")
+    readonly property var tone: HubChapters.toneFor(root.hubState.currentChapterIdx)
 
     // --- Bindings ---
     spacing: Math.round(16 * Theming.spacingMultiplier)
@@ -33,7 +33,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         radius: Math.round(36 * Theming.radiusMultiplier)
-        color: root.tone.cont
+        color: root.tone.bg
         clip: true
 
         // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)

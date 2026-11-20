@@ -15,14 +15,18 @@ Item {
     id: root
 
     // --- Public API ---
-    property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
-    property color colOnBackground: Theming.primaryContainerOn
-    property color colHourHand: Theming.primary
-    property color colMinuteHand: Theming.tertiary
-    property color colSecondHand: Theming.secondary
-    property color colDateContainer: Theming.secondaryContainer
-    property color colOnDateContainer: Theming.secondaryContainerOn
+    property var tone: null
+    property color colBackground: effTone ? Theming.withAlpha(effTone.acc, 0.22) : Theming.withAlpha(Theming.primaryContainer, 0.95)
+    property color colOnBackground: effTone ? effTone.on : Theming.primaryContainerOn
+    property color colHourHand: effTone ? effTone.acc : Theming.primary
+    property color colMinuteHand: effTone ? effTone.on : Theming.tertiary
+    property color colSecondHand: effTone ? effTone.acc : Theming.secondary
+    property color colDateContainer: effTone ? effTone.well : Theming.secondaryContainer
+    property color colOnDateContainer: effTone ? effTone.on : Theming.secondaryContainerOn
     property bool showDate: false
+
+    // --- Local State ---
+    readonly property var effTone: root.tone
 
     // --- Local State ---
     readonly property real baseSize: 230
@@ -53,7 +57,7 @@ Item {
             anchors.fill: parent
             source: cookieShape
             shadowEnabled: true
-            shadowColor: Theming.withAlpha(Theming.shadow, 0.3)
+            shadowColor: Theming.withAlpha(root.effTone ? root.effTone.bg : Theming.shadow, 0.3)
             shadowBlur: 0.6
         }
 

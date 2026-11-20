@@ -98,7 +98,7 @@ Item {
 
                     readonly property int chapterIdx: index
                     readonly property var ch: HubChapters.chapters[chapterIdx] ?? ({})
-                    readonly property var cardTone: HubChapters.toneFor(ch.hueType ?? "neutral")
+                    readonly property var cardTone: HubChapters.toneFor(chapterIdx)
                     readonly property var chapterMatches: root.resultsForChapter(chapterIdx)
                     readonly property int matchCount: chapterMatches.length
 
@@ -106,7 +106,7 @@ Item {
                     width: resultsCol.width
                     implicitHeight: cardContent.implicitHeight + Math.round(36 * Theming.paddingMultiplier)
                     radius: Math.round(32 * Theming.radiusMultiplier)
-                    color: cardTone.cont
+                    color: cardTone.bg
 
                     Column {
                         id: cardContent

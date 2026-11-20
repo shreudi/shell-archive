@@ -132,7 +132,7 @@ Item {
                             Layout.fillHeight: true
                             Layout.preferredWidth: Math.round((cardStyle.width - Math.round(40 * Theming.paddingMultiplier) - Math.round(18 * Theming.spacingMultiplier)) * 0.58)
                             radius: Math.round(22 * Theming.radiusMultiplier)
-                            color: Theming.surfaceContainerHighest
+                            color: cardStyle.tone.well
 
                             MatusWallVisual {
                                 anchors.fill: parent
@@ -168,11 +168,7 @@ Item {
                             x: cardWidgets.width - Math.round(cardWidgets.clockSize * 0.68)
                             y: cardWidgets.height - Math.round(cardWidgets.clockSize * 0.64)
                             showDate: false
-                            colBackground: Theming.withAlpha(cardWidgets.tone.acc, 0.22)
-                            colOnBackground: cardWidgets.tone.on
-                            colHourHand: cardWidgets.tone.acc
-                            colMinuteHand: cardWidgets.tone.on
-                            colSecondHand: Theming.secondary
+                            tone: cardWidgets.tone
                         }
                     }
 
@@ -291,8 +287,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             implicitWidth: Math.min(170, Math.max(130, Math.round(cardBar.width * 0.38)))
                             implicitHeight: Math.round(cardBar.height * 0.75)
-                            pillColor: cardBar.tone.acc
-                            barColor: Theming.withAlpha(cardBar.tone.acc, 0.32)
+                            tone: cardBar.tone
                         }
                     }
                 }
@@ -355,8 +350,7 @@ Item {
                             Layout.alignment: Qt.AlignVCenter
                             implicitWidth: Math.min(170, Math.max(130, Math.round(cardDock.width * 0.38)))
                             implicitHeight: Math.round(cardDock.height * 0.75)
-                            pillColor: cardDock.tone.acc
-                            dockColor: Theming.withAlpha(cardDock.tone.acc, 0.32)
+                            tone: cardDock.tone
                         }
                     }
                 }

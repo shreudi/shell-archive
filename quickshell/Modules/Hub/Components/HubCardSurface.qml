@@ -17,10 +17,10 @@ Rectangle {
 
     // --- Local State ---
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
-    readonly property var tone: HubChapters.toneFor(ch.hueType ?? "neutral")
+    readonly property var tone: HubChapters.toneFor(root.chapterIdx)
 
     // --- Bindings ---
-    color: root.tone.cont
+    color: root.tone.bg
     radius: cardArea.containsMouse ? Math.round(44 * Theming.radiusMultiplier) : Math.round(28 * Theming.radiusMultiplier)
     clip: true
 

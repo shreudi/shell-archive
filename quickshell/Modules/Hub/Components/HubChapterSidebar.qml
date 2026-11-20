@@ -21,7 +21,7 @@ ColumnLayout {
 
     // --- Local State ---
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
-    readonly property var tone: HubChapters.toneFor(ch.hueType ?? "neutral")
+    readonly property var tone: HubChapters.toneFor(root.chapterIdx)
 
     // --- Functions ---
     function runAction(): void {
