@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 
@@ -14,6 +15,7 @@ Rectangle {
     property real standaloneRadius: Theming.radius
 
     // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
     readonly property real effectiveRadius: root.first && root.last ? root.height / 2 : Theming.radiusLg
 
     // --- Bindings ---
@@ -25,7 +27,7 @@ Rectangle {
     topRightRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
     bottomLeftRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
     bottomRightRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
-    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+    color: _hubTone ? _hubTone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
 
     Behavior on topLeftRadius {
         MatusAnim {

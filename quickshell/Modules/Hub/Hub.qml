@@ -19,6 +19,7 @@ MatusFloatingWindow {
 
     // --- Local State ---
     readonly property HubState hubState: HubState {}
+    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : null
 
     // Hyprland window address — captured from openwindow event on first open.
     // Used to match changefloatingmode events so external keybinds update the icon.
@@ -133,6 +134,7 @@ MatusFloatingWindow {
 
                 HubBentoGrid {
                     id: bentoGrid
+
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     hubState: root.hubState

@@ -17,7 +17,7 @@ Singleton {
         // 01 Style & Theming
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Background blur",
             subtitle: "Blur shell surfaces (may reduce performance)",
@@ -27,7 +27,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Shadows",
             subtitle: "Drop shadow behind shell surfaces",
@@ -37,7 +37,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Bezel mode",
             subtitle: "Connected frame ring, bar, and dock render as pure black bezel",
@@ -47,7 +47,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Base transparency",
             subtitle: "Opacity of shell root surfaces",
@@ -60,7 +60,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Layer transparency",
             subtitle: "Opacity of container cards and floating panels",
@@ -73,7 +73,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Corner roundness",
             subtitle: "Scale border radius (0 = sharp)",
@@ -86,7 +86,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Padding scale",
             subtitle: "Scale component sizes and heights",
@@ -99,7 +99,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Font size scale",
             subtitle: "Scale all text sizes",
@@ -112,7 +112,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Spacing scale",
             subtitle: "Scale gaps and margins",
@@ -125,7 +125,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 2,
+            subPageIdx: 3,
             section: "APPEARANCE",
             title: "Animation duration scale",
             subtitle: "Lower is faster animation, higher is slower animation",
@@ -147,16 +147,16 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 1,
+            subPageIdx: 2,
             section: "THEME",
-            title: "Colors & theme",
+            title: "Colors and Theme",
             subtitle: "Configure dark/light theme, color schemes, and custom generator",
             keywords: "theme dark light mode scheme colors matugen palette",
             controlType: "nav"
         },
         {
             chapterIdx: 0,
-            subPageIdx: 3,
+            subPageIdx: 1,
             section: "WALLPAPER",
             title: "Wallpaper manager enabled",
             subtitle: "Control wallpaper rendering and parallax through Matushell",
@@ -166,7 +166,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 3,
+            subPageIdx: 1,
             section: "PARALLAX",
             title: "Vertical parallax",
             subtitle: "Scroll wallpaper vertically on workspace switch",
@@ -176,7 +176,7 @@ Singleton {
         },
         {
             chapterIdx: 0,
-            subPageIdx: 3,
+            subPageIdx: 1,
             section: "PARALLAX",
             title: "Preferred wallpaper zoom",
             subtitle: "Scale factor for parallax effect (1.00 - 2.00)",

@@ -32,6 +32,7 @@ MatusConnectedRect {
         id: rowLayout
 
         anchors.fill: parent
+        z: 1
     }
 
     // Hover background overlay
@@ -68,6 +69,7 @@ MatusConnectedRect {
         id: ma
 
         anchors.fill: parent
+        visible: root.interactive
         hoverEnabled: root.interactive
         cursorShape: (root.interactive && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
         enabled: root.interactive && root.enabled

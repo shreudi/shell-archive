@@ -322,8 +322,8 @@ HubPageBase {
                         MatusButton {
                             iconName: "create_new_folder"
                             text: "Add"
-                            customColor: Theming.secondaryContainer
-                            customTextColor: Theming.secondaryContainerOn
+                            customColor: root.tone ? root.tone.acc : Theming.primary
+                            customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
                             onClicked: {
                                 MatusLogger.log("Wp", "Opening folder picker")
                                 MatusYadService.pick({
@@ -339,8 +339,8 @@ HubPageBase {
                         MatusButton {
                             iconName: "folder_delete"
                             text: "Remove"
-                            customColor: Theming.secondaryContainer
-                            customTextColor: Theming.secondaryContainerOn
+                            customColor: root.tone ? root.tone.surfaceContHigh : Theming.secondaryContainer
+                            customTextColor: root.tone ? root.tone.on : Theming.secondaryContainerOn
                             enabled: MatusWallpaperService.directoryModel.length > 0
                             onClicked: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
                         }
@@ -430,7 +430,7 @@ HubPageBase {
 
                                     anchors.fill: parent
                                     radius: Theming.radiusMd
-                                    color: Theming.surfaceContainerHigh
+                                    color: root.tone ? root.tone.surfaceContHigh : Theming.surfaceContainerHigh
                                     opacity: wpDelegate.isBlockedByParallax ? Theming.opacityDisabled : 1.0
                                     scale: thumbHover.hovered && !wpDelegate.isBlockedByParallax ? 1.02 : 1.0
                                     z: thumbHover.hovered ? 1 : 0
@@ -501,13 +501,13 @@ HubPageBase {
                                         width: Math.round(Theming.iconCircleSize * 0.75)
                                         height: width
                                         radius: width / 2
-                                        color: Theming.primaryContainer
+                                        color: root.tone ? root.tone.acc : Theming.primaryContainer
                                         visible: MatusWallpaperService.isCurrentWallpaper(wpDelegate.fileUrl)
 
                                         MatusIcon {
                                             anchors.centerIn: parent
                                             text: "check"
-                                            color: Theming.primaryContainerOn
+                                            color: root.tone ? root.tone.accOn : Theming.primaryContainerOn
                                             font.pixelSize: Theming.iconSizeSm
                                         }
                                     }
@@ -883,8 +883,8 @@ HubPageBase {
                             MatusButton {
                                 iconName: "refresh"
                                 text: "Refresh"
-                                customColor: Theming.secondaryContainer
-                                customTextColor: Theming.secondaryContainerOn
+                                customColor: root.tone ? root.tone.surfaceContHigh : Theming.secondaryContainer
+                                customTextColor: root.tone ? root.tone.on : Theming.secondaryContainerOn
                                 onClicked: {
                                     MatusLogger.log("Wp", "Refreshing Wallpaper Engine items")
                                     MatusWallpaperService.refreshWallpaperEngine()
@@ -954,11 +954,11 @@ HubPageBase {
 
                                         anchors.fill: parent
                                         radius: Theming.radiusMd
-                                        color: Theming.surfaceContainerHigh
+                                        color: root.tone ? root.tone.surfaceContHigh : Theming.surfaceContainerHigh
                                         scale: weThumbHover.hovered ? 1.02 : 1.0
                                         z: weThumbHover.hovered ? 1 : 0
                                         border.width: (root.currentSelectedWeItem && root.currentSelectedWeItem.id === weDelegate.itemId) ? 2 : 0
-                                        border.color: Theming.primary
+                                        border.color: root.tone ? root.tone.acc : Theming.primary
 
                                         Behavior on scale {
                                             MatusAnim {
@@ -1037,13 +1037,13 @@ HubPageBase {
                                             width: Math.round(Theming.iconCircleSize * 0.75)
                                             height: width
                                             radius: width / 2
-                                            color: Theming.primaryContainer
+                                            color: root.tone ? root.tone.acc : Theming.primaryContainer
                                             visible: weDelegate.isCurrent
 
                                             MatusIcon {
                                                 anchors.centerIn: parent
                                                 text: "check"
-                                                color: Theming.primaryContainerOn
+                                                color: root.tone ? root.tone.accOn : Theming.primaryContainerOn
                                                 font.pixelSize: Theming.iconSizeSm
                                             }
                                         }
@@ -1341,8 +1341,8 @@ HubPageBase {
                                 MatusButton {
                                     iconName: "refresh"
                                     text: "Refresh"
-                                    customColor: Theming.secondaryContainer
-                                    customTextColor: Theming.secondaryContainerOn
+                                    customColor: root.tone ? root.tone.surfaceContHigh : Theming.secondaryContainer
+                                    customTextColor: root.tone ? root.tone.on : Theming.secondaryContainerOn
                                     onClicked: {
                                         MatusWallpaperService.refreshStatus()
                                         MatusWallpaperService.refreshWorkshopInventory()
@@ -1357,7 +1357,7 @@ HubPageBase {
                                 implicitHeight: statusStripRow.implicitHeight + 2 * Theming.spacingSm
                                 radius: height / 2
                                 visible: MatusWallpaperService.weDownloadActiveCount > 0 || MatusWallpaperService.weDownloadErrorCount > 0
-                                color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainer : Theming.secondaryContainer
+                                color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainer : (root.tone ? root.tone.surfaceContHigh : Theming.secondaryContainer)
 
                                 RowLayout {
                                     id: statusStripRow
@@ -1369,7 +1369,7 @@ HubPageBase {
                                         running: MatusWallpaperService.weDownloadActiveCount > 0
                                         visible: running
                                         font.pixelSize: Theming.iconSize
-                                        color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : Theming.secondaryContainerOn
+                                        color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : (root.tone ? root.tone.on : Theming.secondaryContainerOn)
                                     }
 
                                     MatusText {
@@ -1383,7 +1383,7 @@ HubPageBase {
                                                 parts.push(errs === 1 ? "1 failed" : errs + " failed")
                                             return parts.join(" \u00b7 ")
                                         }
-                                        color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : Theming.secondaryContainerOn
+                                        color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : (root.tone ? root.tone.on : Theming.secondaryContainerOn)
                                         size: Theming.fontSizeSmall
                                     }
                                 }
@@ -1595,7 +1595,7 @@ HubPageBase {
 
             anchors.fill: parent
             radius: Theming.radiusMd
-            color: Theming.surfaceContainerHigh
+            color: root.tone ? root.tone.surfaceContHigh : Theming.surfaceContainerHigh
             opacity: wsCard.isFailed ? Theming.opacityDisabled : 1.0
             scale: wsThumbHover.hovered ? 1.02 : 1.0
             z: wsThumbHover.hovered ? 1 : 0
@@ -1743,14 +1743,14 @@ HubPageBase {
                 width: Math.round(Theming.iconCircleSize * 0.6)
                 height: width
                 radius: width / 2
-                color: Theming.withAlpha(Theming.secondaryContainer, 0.9)
+                color: Theming.withAlpha(root.tone ? root.tone.acc : Theming.secondaryContainer, 0.9)
                 visible: wsCard.isSubscribed && !wsCard.isInstalled
                 z: 2
 
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "cloud_done"
-                    color: Theming.secondaryContainerOn
+                    color: root.tone ? root.tone.accOn : Theming.secondaryContainerOn
                     font.pixelSize: Theming.iconSizeSm
                 }
             }
@@ -1839,8 +1839,8 @@ HubPageBase {
                             return "Unsubscribe"
                         return "Subscribe"
                     }
-                    customColor: wsCard.isSubscribed ? Theming.surfaceContainerHighest : Theming.primary
-                    customTextColor: wsCard.isSubscribed ? Theming.surfaceOn : Theming.primaryOn
+                    customColor: wsCard.isSubscribed ? (root.tone ? root.tone.surfaceContHighest : Theming.surfaceContainerHighest) : (root.tone ? root.tone.acc : Theming.primary)
+                    customTextColor: wsCard.isSubscribed ? (root.tone ? root.tone.on : Theming.surfaceOn) : (root.tone ? root.tone.accOn : Theming.primaryOn)
                     onClicked: {
                         if (wsCard.isSubscribed) {
                             MatusLogger.log("Wp", "Unsubscribe clicked for workshop item " + wsCard.itemId)

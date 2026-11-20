@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Visual
 
@@ -14,6 +15,9 @@ MatusText {
     // --- Public API ---
     property bool first: false
 
+    // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+
     // --- Layout & Geometry ---
     // Width binding covers positioner parents; Layout parents override it
     // via fillWidth below.
@@ -24,7 +28,7 @@ MatusText {
     Layout.fillWidth: true
 
     // --- Bindings ---
-    color: Theming.primary
+    color: _hubTone ? _hubTone.acc : Theming.primary
     size: Theming.fontSizeNormal
     weight: MatusText.Weight.DemiBold
 }

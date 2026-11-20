@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Shapes
@@ -8,6 +9,7 @@ import qs.Components.Visual
 RowLayout {
     id: root
 
+    // --- Public API ---
     property string title: ""
     property string subtitle: ""
     property string iconName: ""
@@ -17,13 +19,16 @@ RowLayout {
     property bool showIconCircle: true
     property bool iconClickable: false
     property int iconShape: MaterialShape.Shape.Cookie4Sided
-    property color activeIconBgColor: Theming.primary
-    property color activeIconTextColor: Theming.primaryOn
-    property color inactiveIconBgColor: Theming.surfaceContainerHighest
-    property color inactiveIconTextColor: Theming.surfaceVariantOn
+    property color activeIconBgColor: _hubTone ? _hubTone.acc : Theming.primary
+    property color activeIconTextColor: _hubTone ? _hubTone.accOn : Theming.primaryOn
+    property color inactiveIconBgColor: _hubTone ? _hubTone.surfaceContHighest : Theming.surfaceContainerHighest
+    property color inactiveIconTextColor: _hubTone ? Theming.withAlpha(_hubTone.on, 0.7) : Theming.surfaceVariantOn
     // Slots
     default property alias middleChildren: middleSlot.data
     property alias rightChildren: rightSlot.data
+
+    // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
 
     signal iconClicked
 
@@ -51,7 +56,7 @@ RowLayout {
     MatusIcon {
         visible: root.showIcon && !root.showIconCircle
         text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
-        color: root.active ? Theming.primary : root.inactiveIconTextColor
+        color: root.active ? (root._hubTone ? root._hubTone.acc : Theming.primary) : root.inactiveIconTextColor
         font.pixelSize: Theming.iconSizeSm
         Layout.alignment: Qt.AlignVCenter
     }
@@ -70,6 +75,7 @@ RowLayout {
 
             visible: root.title !== ""
             text: root.title
+            color: root._hubTone ? root._hubTone.on : Theming.surfaceOn
             size: Theming.fontSizeNormal
             weight: MatusText.Weight.DemiBold
             Layout.fillWidth: true
@@ -81,7 +87,7 @@ RowLayout {
 
             visible: root.subtitle !== ""
             text: root.subtitle
-            color: Theming.surfaceVariantOn
+            color: root._hubTone ? Theming.withAlpha(root._hubTone.on, 0.75) : Theming.surfaceVariantOn
             size: Theming.fontSizeSmall
             Layout.fillWidth: true
             elide: Text.ElideRight

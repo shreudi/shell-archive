@@ -34,6 +34,7 @@ ColumnLayout {
     // required properties on StackView-pushed components fail to apply.
     readonly property HubState hubState: hubWindow?.hubState ?? null
     readonly property bool inChapterMode: root.hubState?.viewMode === HubState.ViewMode.Chapter
+    readonly property var tone: HubChapters.cardTone(root.inChapterMode ? (root.hubState?.currentChapterIdx ?? 0) : 0)
     readonly property bool revealActive: completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
 
     // --- Local State ---
@@ -115,7 +116,7 @@ ColumnLayout {
 
                 MatusText {
                     text: root.title
-                    color: root.inChapterMode ? Theming.surfaceOn : Theming.primary
+                    color: root.inChapterMode ? root.tone.on : Theming.primary
                     size: root.inChapterMode ? Math.round(28 * Theming.fontMultiplier) : Theming.fontSizeHuge
                     weight: MatusText.Weight.DemiBold
                     Layout.fillWidth: true

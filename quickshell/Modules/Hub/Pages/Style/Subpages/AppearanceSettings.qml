@@ -8,7 +8,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    title: "Appearance Settings"
+    title: "Appearance"
     isSubPage: true
 
     // General Appearance Section

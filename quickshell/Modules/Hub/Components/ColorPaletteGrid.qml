@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Rows
 import qs.Components.Visual
@@ -19,6 +20,9 @@ Column {
     property string iconName: ""
     property string title: ""
     property string subtitle: ""
+
+    // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
 
     // Header only exists when titled; it then owns the group's first edge.
     readonly property bool hasHeader: title !== ""
@@ -84,7 +88,7 @@ Column {
                         MatusText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: swatchTile.modelData.text
-                            color: swatchTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                            color: swatchTile.active ? (root._hubTone ? root._hubTone.accOn : Theming.secondaryContainerOn) : (root._hubTone ? root._hubTone.on : Theming.surfaceOn)
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
                         }

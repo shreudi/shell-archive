@@ -28,27 +28,27 @@ Singleton {
             },
             subpages: [
                 {
-                    title: "Wallpaper picker",
+                    title: "Wallpaper Picker",
                     iconName: "wallpaper_slideshow",
                     pageCompId: 1,
                     topPageIdx: 0
                 },
                 {
-                    title: "Colors & theme",
+                    title: "Wallpaper Settings",
+                    iconName: "image",
+                    pageCompId: 4,
+                    topPageIdx: 0
+                },
+                {
+                    title: "Colors and Theme",
                     iconName: "palette",
                     pageCompId: 2,
                     topPageIdx: 0
                 },
                 {
-                    title: "Appearance & fonts",
+                    title: "Appearance",
                     iconName: "text_format",
                     pageCompId: 3,
-                    topPageIdx: 0
-                },
-                {
-                    title: "Wallpaper settings",
-                    iconName: "image",
-                    pageCompId: 4,
                     topPageIdx: 0
                 }
             ]
@@ -509,12 +509,7 @@ Singleton {
         var s = Qt.color(surfaceCol)
         var t = Qt.color(tintCol)
         var ratio = Math.max(0.0, Math.min(1.0, 1.0 - tintAmount))
-        return Qt.rgba(
-            ratio * s.r + (1.0 - ratio) * t.r,
-            ratio * s.g + (1.0 - ratio) * t.g,
-            ratio * s.b + (1.0 - ratio) * t.b,
-            isNaN(s.a) ? 1.0 : s.a
-        )
+        return Qt.rgba(ratio * s.r + (1.0 - ratio) * t.r, ratio * s.g + (1.0 - ratio) * t.g, ratio * s.b + (1.0 - ratio) * t.b, isNaN(s.a) ? 1.0 : s.a)
     }
 
     // Derives per-card tonal tokens { bg, cont, on, acc, accOn, row, well, hueType, variant }
@@ -576,7 +571,8 @@ Singleton {
 
         return {
             bg: bg,
-            cont: bg, // alias for backwards compatibility
+            cont: bg // alias for backwards compatibility
+            ,
             on: on,
             acc: acc,
             accOn: accOn,
