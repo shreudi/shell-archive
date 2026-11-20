@@ -3,95 +3,103 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// HubBarIllustrator — Screen illustration depicting a desktop with a vertical status bar (simplified, no window).
+// HubBarIllustrator — Left-side vertical floating status bar illustration.
+// Balanced 3-section layout (Top, Middle, Bottom) composed of clean geometric pills.
+// Sized and vertically centered to match the Matushell status bar without crowding card edges.
 Item {
     id: root
 
     // --- Public API ---
     property var tone: null
-    property color frameColor: effTone ? effTone.frame : Theming.surfaceContainerLowest
-    property color barColor: effTone ? Theming.withAlpha(effTone.acc, 0.30) : Theming.withAlpha(Theming.secondary, 0.28)
-    property color pillColor: effTone ? effTone.acc : Theming.secondary
+    property real cardHeight: 0
+    property real barWidth: Math.round(36 * Theming.paddingMultiplier)
+
+    // Responsive height: proportional to card height (~68%), keeping generous clearance from corners
+    readonly property real autoBarHeight: {
+        if (cardHeight <= 0)
+            return Math.round(150 * Theming.paddingMultiplier)
+        return Math.min(Math.round(180 * Theming.paddingMultiplier), Math.max(Math.round(138 * Theming.paddingMultiplier), Math.round(cardHeight * 0.80)))
+    }
+
+    property real barHeight: autoBarHeight
 
     // --- Local State ---
     readonly property var effTone: root.tone
+    readonly property color barBgColor: effTone ? effTone.well : Theming.surfaceContainerLowest
+    readonly property color accColor: effTone ? effTone.acc : Theming.secondary
+    readonly property color pillMuted: Theming.withAlpha(root.accColor, 0.28)
 
     // --- Bindings ---
-    implicitWidth: Math.round(150 * Theming.spacingMultiplier)
-    implicitHeight: Math.round(88 * Theming.spacingMultiplier)
+    implicitWidth: root.barWidth
+    implicitHeight: root.barHeight
+    width: root.barWidth
+    height: root.barHeight
 
     // --- Child Objects ---
-    // Outer display frame (tonal contrast, no border, clean screen)
+    // Floating Bar Capsule
     Rectangle {
+        id: barCapsule
+
         anchors.fill: parent
-        radius: Math.round(14 * Theming.radiusMultiplier)
-        color: root.frameColor
-        border.width: Math.round(2 * Theming.paddingMultiplier)
-        border.color: root.pillColor
-        clip: true
+        radius: width / 2
+        color: root.barBgColor
 
-        // Vertical status bar on the left edge
-        Rectangle {
-            id: barStrip
+        Column {
+            anchors.centerIn: parent
+            spacing: Math.round(8 * Theming.spacingMultiplier)
 
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.margins: Math.round(7 * Theming.paddingMultiplier)
-            width: Math.round(20 * Theming.spacingMultiplier)
-            radius: Math.round(10 * Theming.radiusMultiplier)
-            color: root.barColor
-
-            // Top: Quick status dot / OS symbol
-            Rectangle {
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.topMargin: Math.round(6 * Theming.paddingMultiplier)
-                width: Math.round(8 * Theming.spacingMultiplier)
-                height: width
-                radius: width / 2
-                color: root.pillColor
-            }
-
-            // Center: Workspace indicator pills (active is taller)
+            // 1. Top Section (Notification dot + Workspaces capsule)
             Column {
-                anchors.centerIn: parent
+                anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Math.round(4 * Theming.spacingMultiplier)
 
                 Rectangle {
+                    width: Math.round(14 * Theming.paddingMultiplier)
+                    height: width
+                    radius: width / 2
+                    color: root.accColor
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.round(8 * Theming.spacingMultiplier)
-                    height: Math.round(14 * Theming.spacingMultiplier)
-                    radius: Math.round(4 * Theming.radiusMultiplier)
-                    color: root.pillColor
                 }
 
                 Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.round(8 * Theming.spacingMultiplier)
-                    height: Math.round(8 * Theming.spacingMultiplier)
+                    width: Math.round(22 * Theming.paddingMultiplier)
+                    height: Math.round(26 * Theming.paddingMultiplier)
                     radius: width / 2
-                    color: Theming.withAlpha(root.pillColor, 0.45)
-                }
-
-                Rectangle {
+                    color: root.pillMuted
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.round(8 * Theming.spacingMultiplier)
-                    height: Math.round(8 * Theming.spacingMultiplier)
-                    radius: width / 2
-                    color: Theming.withAlpha(root.pillColor, 0.45)
                 }
             }
 
-            // Bottom: Clock / tray status pill
+            // 2. Middle Section (Active focal clock/workspace capsule)
             Rectangle {
-                anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottomMargin: Math.round(6 * Theming.paddingMultiplier)
-                width: Math.round(10 * Theming.spacingMultiplier)
-                height: Math.round(6 * Theming.spacingMultiplier)
-                radius: Math.round(3 * Theming.radiusMultiplier)
-                color: Theming.withAlpha(root.pillColor, 0.65)
+                width: Math.round(22 * Theming.paddingMultiplier)
+                height: Math.round(36 * Theming.paddingMultiplier)
+                radius: width / 2
+                color: root.accColor
+                opacity: 0.95
+            }
+
+            // 3. Bottom Section (Quick Settings capsule + Power dot)
+            Column {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                Rectangle {
+                    width: Math.round(22 * Theming.paddingMultiplier)
+                    height: Math.round(26 * Theming.paddingMultiplier)
+                    radius: width / 2
+                    color: root.pillMuted
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+
+                Rectangle {
+                    width: Math.round(14 * Theming.paddingMultiplier)
+                    height: width
+                    radius: width / 2
+                    color: root.accColor
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
             }
         }
     }

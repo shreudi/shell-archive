@@ -439,57 +439,64 @@ Item {
                     chapterIdx: 2
                     hubState: root.hubState
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: Math.round(16 * Theming.paddingMultiplier)
-                        spacing: Math.round(14 * Theming.spacingMultiplier)
+                    // Left-Side: Vertical Floating Status Bar Illustrator
+                    HubBarIllustrator {
+                        id: barIllustrator
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            spacing: Math.round(6 * Theming.spacingMultiplier)
+                        anchors.left: parent.left
+                        anchors.leftMargin: Math.round(20 * Theming.paddingMultiplier)
+                        anchors.verticalCenter: parent.verticalCenter
+                        cardHeight: cardBar.height
+                        tone: cardBar.tone
+                    }
 
-                            MaterialShapeIcon {
-                                shape: cardBar.ch.shape ?? MaterialShape.Shape.Clover4Leaf
-                                restShape: cardBar.ch.shape ?? MaterialShape.Shape.Clover4Leaf
-                                iconName: cardBar.ch.iconName ?? "crop_16_9"
-                                iconSize: Math.round(28 * Theming.fontMultiplier)
-                                padding: Math.round(16 * Theming.paddingMultiplier)
-                                containerColor: cardBar.tone.acc
-                                iconColor: cardBar.tone.accOn
-                            }
+                    // Right-Side Content: Badge top-right, Title & Description right-aligned
+                    ColumnLayout {
+                        anchors.left: barIllustrator.right
+                        anchors.leftMargin: Math.round(24 * Theming.spacingMultiplier)
+                        anchors.right: parent.right
+                        anchors.rightMargin: Math.round(22 * Theming.paddingMultiplier)
+                        anchors.top: parent.top
+                        anchors.topMargin: Math.round(44 * Theming.paddingMultiplier)
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Math.round(22 * Theming.paddingMultiplier)
+                        spacing: Math.round(6 * Theming.spacingMultiplier)
 
-                            Item {
-                                Layout.fillHeight: true
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardBar.ch.name ?? ""
-                                size: Math.round(24 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Bold
-                                color: cardBar.tone.on
-                                elide: Text.ElideRight
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardBar.ch.desc ?? ""
-                                size: Math.round(14 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Medium
-                                opacity: 0.7
-                                color: cardBar.tone.on
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
+                        MaterialShapeIcon {
+                            Layout.alignment: Qt.AlignRight
+                            shape: cardBar.ch.shape ?? MaterialShape.Shape.Clover4Leaf
+                            restShape: cardBar.ch.shape ?? MaterialShape.Shape.Clover4Leaf
+                            iconName: cardBar.ch.iconName ?? "crop_16_9"
+                            iconSize: Math.round(30 * Theming.fontMultiplier)
+                            padding: Math.round(16 * Theming.paddingMultiplier)
+                            containerColor: cardBar.tone.acc
+                            iconColor: cardBar.tone.accOn
                         }
 
-                        // Screen Illustrator with Status Bar (zero borders)
-                        HubBarIllustrator {
-                            Layout.alignment: Qt.AlignBottom
-                            implicitWidth: Math.min(170, Math.max(130, Math.round(cardBar.width * 0.38)))
-                            implicitHeight: Math.round(cardBar.height * 0.70)
-                            tone: cardBar.tone
+                        Item {
+                            Layout.fillHeight: true
+                        }
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignRight
+                            text: cardBar.ch.name ?? ""
+                            size: Math.round(24 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Bold
+                            color: cardBar.tone.on
+                            horizontalAlignment: Text.AlignRight
+                        }
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignRight
+                            Layout.maximumWidth: Math.round(cardBar.width * 0.65)
+                            text: cardBar.ch.desc ?? ""
+                            size: Math.round(14 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Medium
+                            opacity: 0.75
+                            color: cardBar.tone.on
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
                         }
                     }
                 }
