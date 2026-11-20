@@ -6,9 +6,9 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
-import qs.Components.Animations
 import qs.Modules.Hub
 
 // HubBentoGrid — Fully adaptive custom Bento Grid matching the Matushell Figma layout.
@@ -22,18 +22,6 @@ Item {
 
     // --- Public API ---
     required property HubState hubState
-
-    function resetScroll(): void {
-        gridFlickable.contentY = 0
-    }
-
-    Connections {
-        target: root.hubState
-        function onViewModeChanged() {
-            if (root.hubState.viewMode === HubState.ViewMode.Home)
-                root.resetScroll()
-        }
-    }
 
     // --- Local State ---
     readonly property real gridGap: Math.round(12 * Theming.spacingMultiplier)
@@ -50,7 +38,21 @@ Item {
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((width - root.lockWidth - 2 * root.gridGap) / 2))
 
+    // --- Functions ---
+    function resetScroll(): void {
+        gridFlickable.contentY = 0
+    }
+
     // --- Child Objects ---
+    Connections {
+        function onViewModeChanged() {
+            if (root.hubState.viewMode === HubState.ViewMode.Home)
+                root.resetScroll()
+        }
+
+        target: root.hubState
+    }
+
     MatusFadeFlickable {
         id: gridFlickable
 
@@ -132,6 +134,7 @@ Item {
                             width: Math.round(parent.width * 0.65)
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
+
                                 GradientStop {
                                     position: 0.0
                                     color: cardStyle.fade(cardStyle.tone.bg, 0.95)
@@ -199,6 +202,7 @@ Item {
                             width: Math.round(parent.width * 0.16)
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
+
                                 GradientStop {
                                     position: 0.0
                                     color: "transparent"

@@ -59,7 +59,7 @@ Singleton {
             desc: "Desktop canvas, interactive widgets, and 19 styleable widgets.",
             iconName: "widgets",
             shape: MaterialShape.Shape.Cookie12Sided,
-            hueType: "tertiary",
+            hueType: "secondary",
             variant: 0,
             action: {
                 icon: "widgets",
@@ -190,7 +190,7 @@ Singleton {
             iconName: "crop_16_9",
             shape: MaterialShape.Shape.Clover4Leaf,
             hueType: "secondary",
-            variant: 0,
+            variant: 1,
             action: {
                 icon: "tune",
                 text: "Bar look",
@@ -307,7 +307,7 @@ Singleton {
             desc: "Application dock, app pins, auto-hide, launcher search, and view modes.",
             iconName: "bottom_drawer",
             shape: MaterialShape.Shape.Cookie9Sided,
-            hueType: "tertiary",
+            hueType: "primary",
             variant: 1,
             action: {
                 icon: "visibility",
@@ -351,8 +351,8 @@ Singleton {
             desc: "System services: night light, idle keep-awake, game mode, and screen recordings.",
             iconName: "settings",
             shape: MaterialShape.Shape.Sunny,
-            hueType: "secondary",
-            variant: 1,
+            hueType: "primary",
+            variant: 2,
             action: {
                 icon: "nightlight",
                 text: "Toggle night light",
@@ -391,7 +391,7 @@ Singleton {
             desc: "Display, network connectivity, bluetooth devices, and audio volume.",
             iconName: "devices_other",
             shape: MaterialShape.Shape.Clover8Leaf,
-            hueType: "tertiary",
+            hueType: "secondary",
             variant: 2,
             action: {
                 icon: "devices_other",
@@ -431,8 +431,8 @@ Singleton {
             desc: "Shell extensions, custom modules, community plugins, and addon management.",
             iconName: "extension",
             shape: MaterialShape.Shape.Cookie4Sided,
-            hueType: "secondary",
-            variant: 2,
+            hueType: "tertiary",
+            variant: 1,
             action: {
                 icon: "extension",
                 text: "Plugins",
@@ -453,7 +453,7 @@ Singleton {
             desc: "System updates, package manager status, shell versions, and user account.",
             iconName: "update",
             shape: MaterialShape.Shape.VerySunny,
-            hueType: "primary",
+            hueType: "tertiary",
             variant: 2,
             action: {
                 icon: "update",
