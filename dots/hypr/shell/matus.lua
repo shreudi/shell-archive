@@ -13,11 +13,19 @@ hl.layer_rule({ match = { namespace = "^skwd-paper.*" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^skwd-wall.*" }, no_anim = true })
 hl.layer_rule({ name = "matushell-blur", match = { namespace = "^matushell:.*" }, blur = false, ignore_alpha = 0.0 })
 hl.layer_rule({
-    match = { namespace = "^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow)$" },
+    match = { namespace = "^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow|overview)$" },
     blur = false,
+})
+hl.layer_rule({
+    name = "matushell-overview",
+    match = { namespace = "^matushell:overview$" },
+    blur = false,
+    no_anim = true,
+    ignore_alpha = 0.0,
 })
 
 ---- Panels ----
+fn.create_bind(vars.kbOverview, hl.dsp.global("matushell:overview"))
 fn.create_bind(vars.kbHub, hl.dsp.global("matushell:hub"))
 fn.create_bind(vars.kbNotifications, hl.dsp.global("matushell:notificationPanel"))
 fn.create_bind(vars.kbControlCenter, hl.dsp.global("matushell:controlCenter"))
