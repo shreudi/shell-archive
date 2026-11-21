@@ -49,6 +49,8 @@ ColumnLayout {
     // --- Child Objects ---
     // Top Hero: Giant Number + Shape Icon Badge
     RowLayout {
+        id: heroRow
+
         Layout.fillWidth: true
         spacing: Math.round(12 * Theming.spacingMultiplier)
 
@@ -77,6 +79,8 @@ ColumnLayout {
 
     // Chapter Title
     MatusText {
+        id: titleText
+
         Layout.fillWidth: true
         text: root.ch.name ?? ""
         color: root.tone.on
@@ -87,6 +91,8 @@ ColumnLayout {
 
     // Chapter Description
     MatusText {
+        id: descText
+
         Layout.fillWidth: true
         text: root.ch.desc ?? ""
         color: root.tone.on
@@ -111,15 +117,10 @@ ColumnLayout {
         onClicked: root.runAction()
     }
 
-    // Spacer: fills space when subpages are few, shrinks when list is long
-    Item {
-        Layout.fillHeight: subpagesCol.implicitHeight < 200
-        Layout.preferredHeight: Math.round(8 * Theming.spacingMultiplier)
-        Layout.minimumHeight: Math.round(4 * Theming.spacingMultiplier)
-    }
-
     // "In this chapter" section label
     MatusText {
+        id: sectionLabel
+
         text: "In this chapter"
         color: root.tone.on
         opacity: 0.75
@@ -131,9 +132,13 @@ ColumnLayout {
     Flickable {
         id: subpagesFlickable
 
+        readonly property real topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + actionBtn.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 5)
+        readonly property real availableHeight: root.height > 0 ? Math.max(0, root.height - topItemsHeight - root.spacing) : subpagesCol.implicitHeight
+
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        Layout.maximumHeight: subpagesCol.implicitHeight
+        Layout.fillHeight: false
+        Layout.preferredHeight: Math.min(subpagesCol.implicitHeight, availableHeight)
+        Layout.maximumHeight: availableHeight
         contentHeight: subpagesCol.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -149,6 +154,7 @@ ColumnLayout {
 
             width: parent.width
             spacing: Math.round(6 * Theming.spacingMultiplier)
+            bottomPadding: Math.round(8 * Theming.spacingMultiplier)
 
             // Overview pill
             Rectangle {
@@ -243,5 +249,11 @@ ColumnLayout {
                 }
             }
         }
+    }
+
+    // Bottom Spacer: absorbs remaining vertical space when subpages are few, keeping navigation top-aligned
+    Item {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
     }
 }
