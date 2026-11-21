@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 Item {
@@ -35,9 +36,15 @@ Item {
     property string specialWorkspaceName: ""
     property string activatedAddress: ""
     property int windowRounding: 20
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.025
+    property real pressScale: 0.98
+    property real nudgeY: Math.round(-3 * Theming.paddingMultiplier)
 
     readonly property bool _isSelected: activatedAddress.length > 0 && win && win.address === activatedAddress
     readonly property bool _isAnySelected: activatedAddress.length > 0
+    readonly property bool _isHovered: nudgeOnHover && cardMouseArea.containsMouse && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
+    readonly property bool _isPressed: nudgeOnHover && cardMouseArea.containsPress && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
     readonly property int _effectiveTargetWs: targetWorkspaceId > 0 ? targetWorkspaceId : activeWorkspaceId
     readonly property int _myWsId: (clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined) ? clientInfo.workspace.id : (win && win.workspace ? win.workspace.id : -1)
     readonly property bool _isOnTargetWorkspace: {
@@ -109,7 +116,7 @@ Item {
     width: _hasWorkspaceRect ? _mix(_wsW, thumbW, progress) : thumbW
     height: _hasWorkspaceRect ? _mix(_wsH, thumbH, progress) : thumbH
     opacity: (_isOnTargetWorkspace || _isSelected) ? 1.0 : _mix(0.0, 1.0, progress)
-    z: _isSelected ? 10 : 1
+    z: _isSelected ? 10 : (_isHovered ? 5 : 1)
     visible: (!!wHandle || !!win) && opacity > 0.001
 
     // Reusable App Icon with Material Symbols fallback
@@ -135,144 +142,187 @@ Item {
         }
     }
 
-    // Card drop shadow
-    RectangularShadow {
-        anchors.fill: cardContainer
-        radius: Math.round(root._cardRadius)
-        color: Qt.rgba(0, 0, 0, 0.45 * root.progress)
-        blur: Math.round(18 * root.progress)
-        spread: 0
-        visible: root.isActive && root.progress > 0.1 && !root._isAnySelected
-    }
-
-    // Card frame
-    ClippingRectangle {
-        id: cardContainer
+    // Interactive card wrapper with MatusButton-style hover and press mechanics
+    Item {
+        id: cardWrapper
 
         anchors.fill: parent
-        radius: Math.round(root._cardRadius)
-        color: Theming.surfaceContainer
-        border.width: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : (cardMouseArea.containsMouse ? 2 : (root.progress > 0.08 ? 1 : 0))
-        border.color: (root._isSelected || root._isAnySelected || root._isReturningHome) ? "transparent" : (cardMouseArea.containsMouse ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4 * root.progress))
+        scale: root._isPressed ? root.pressScale : (root._isHovered ? root.hoverScale : 1.0)
+        transformOrigin: Item.Center
 
-        // Window Screencopy: live on initial capture, resting state, or hover; frozen during flight
-        ScreencopyView {
-            id: screencopy
+        transform: Translate {
+            y: root._isPressed ? Math.round(1 * Theming.paddingMultiplier) : (root._isHovered ? root.nudgeY : 0)
 
-            anchors.fill: parent
-            anchors.topMargin: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : Math.round(headerBar.height * root.progress)
-            anchors.margins: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : (root.progress > 0.08 ? 1 : 0)
-            captureSource: root._canCapture ? root.wHandle : null
-            live: root._canCapture && (!root.isClosing || !screencopy.hasContent)
-            paintCursor: false
-        }
-
-        // Fallback display when screencopy is unmapped (e.g. background special workspace)
-        Item {
-            anchors.fill: parent
-            anchors.topMargin: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : Math.round(headerBar.height * root.progress)
-            visible: !root._canCapture || !screencopy.hasContent
-
-            Column {
-                anchors.centerIn: parent
-                spacing: Theming.spacingSm
-
-                AppIconBadge {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    iconSize: Math.round(48 * Theming.fontMultiplier)
-                }
-
-                MatusText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: root._clientClass.length > 0 ? root._clientClass : root._windowTitle
-                    size: Theming.fontSizeSmall
-                    color: Theming.surfaceVariantOn
+            Behavior on y {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
         }
 
-        // Header Bar with icon, title, and close button
-        Rectangle {
-            id: headerBar
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
 
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: Math.round(30 * Theming.paddingMultiplier)
-            color: cardMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.95) : Theming.withAlpha(Theming.surfaceContainer, 0.9)
-            opacity: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0.0 : Math.max(0.0, (root.progress - 0.2) / 0.8)
-            visible: opacity > 0.001
+        // Card drop shadow
+        RectangularShadow {
+            anchors.fill: cardContainer
+            radius: Math.round(root._cardRadius)
+            color: Qt.rgba(0, 0, 0, (root._isHovered ? 0.6 : 0.45) * root.progress)
+            blur: Math.round((root._isHovered ? 24 : 18) * root.progress)
+            spread: 0
+            visible: root.isActive && root.progress > 0.1 && !root._isAnySelected
 
-            Row {
-                anchors.left: parent.left
-                anchors.leftMargin: Theming.spacingSm
-                anchors.right: closeBtnArea.left
-                anchors.rightMargin: Theming.spacingSm
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacingSm
-
-                // App icon
-                AppIconBadge {
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconSize: Theming.iconSizeSm
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
+            }
+        }
 
-                // Window Title
-                MatusText {
-                    width: parent.width - Theming.iconSizeSm - Theming.spacingSm
-                    text: root._windowTitle
-                    elide: Text.ElideRight
-                    size: Theming.fontSizeSmall
-                    color: Theming.surfaceOn
-                    anchors.verticalCenter: parent.verticalCenter
+        // Card frame
+        ClippingRectangle {
+            id: cardContainer
+
+            anchors.fill: parent
+            radius: Math.round(root._cardRadius)
+            color: Theming.surfaceContainer
+            border.width: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : (root._isHovered ? 2 : (root.progress > 0.08 ? 1 : 0))
+            border.color: (root._isSelected || root._isAnySelected || root._isReturningHome) ? "transparent" : (root._isHovered ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4 * root.progress))
+
+            Behavior on border.color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 
-            // Close button
-            MouseArea {
-                id: closeBtnArea
+            // Window Screencopy: live on initial capture, resting state, or hover; frozen during flight
+            ScreencopyView {
+                id: screencopy
 
-                anchors.right: parent.right
-                anchors.rightMargin: Theming.spacingXs
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(22 * Theming.paddingMultiplier)
-                height: Math.round(22 * Theming.paddingMultiplier)
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                enabled: root.progress > 0.5 && root.activatedAddress.length === 0
+                anchors.fill: parent
+                anchors.topMargin: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : Math.round(headerBar.height * root.progress)
+                anchors.margins: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : (root.progress > 0.08 ? 1 : 0)
+                captureSource: root._canCapture ? root.wHandle : null
+                live: root._canCapture && (!root.isClosing || !screencopy.hasContent)
+                paintCursor: false
+            }
 
-                onClicked: {
-                    if (root.win)
-                        Hyprland.dispatch("hl.dsp.window.close({ window = \"address:0x" + root.win.address + "\" })")
-                }
+            // Fallback display when screencopy is unmapped (e.g. background special workspace)
+            Item {
+                anchors.fill: parent
+                anchors.topMargin: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : Math.round(headerBar.height * root.progress)
+                visible: !root._canCapture || !screencopy.hasContent
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Theming.radiusSm
-                    color: closeBtnArea.containsMouse ? Theming.withAlpha(Theming.error, 0.2) : "transparent"
+                Column {
+                    anchors.centerIn: parent
+                    spacing: Theming.spacingSm
 
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: "close"
-                        font.pixelSize: Theming.iconSizeSm
-                        color: closeBtnArea.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                    AppIconBadge {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        iconSize: Math.round(48 * Theming.fontMultiplier)
+                    }
+
+                    MatusText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: root._clientClass.length > 0 ? root._clientClass : root._windowTitle
+                        size: Theming.fontSizeSmall
+                        color: Theming.surfaceVariantOn
                     }
                 }
             }
-        }
 
-        // Full-card click to activate
-        MouseArea {
-            id: cardMouseArea
+            // Header Bar with icon, title, and close button
+            Rectangle {
+                id: headerBar
 
-            anchors.fill: parent
-            anchors.topMargin: Math.round(headerBar.height * root.progress)
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            acceptedButtons: Qt.LeftButton
-            enabled: root.progress > 0.05 && root.activatedAddress.length === 0
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: Math.round(30 * Theming.paddingMultiplier)
+                color: root._isHovered ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.95) : Theming.withAlpha(Theming.surfaceContainer, 0.9)
+                opacity: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0.0 : Math.max(0.0, (root.progress - 0.2) / 0.8)
+                visible: opacity > 0.001
 
-            onClicked: root.activateWindow()
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theming.spacingSm
+                    anchors.right: closeBtnArea.left
+                    anchors.rightMargin: Theming.spacingSm
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theming.spacingSm
+
+                    // App icon
+                    AppIconBadge {
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconSize: Theming.iconSizeSm
+                    }
+
+                    // Window Title
+                    MatusText {
+                        width: parent.width - Theming.iconSizeSm - Theming.spacingSm
+                        text: root._windowTitle
+                        elide: Text.ElideRight
+                        size: Theming.fontSizeSmall
+                        color: Theming.surfaceOn
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+
+                // Close button
+                MouseArea {
+                    id: closeBtnArea
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theming.spacingXs
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.round(22 * Theming.paddingMultiplier)
+                    height: Math.round(22 * Theming.paddingMultiplier)
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    enabled: root.progress > 0.5 && root.activatedAddress.length === 0
+
+                    onClicked: {
+                        if (root.win)
+                            Hyprland.dispatch("hl.dsp.window.close({ window = \"address:0x" + root.win.address + "\" })")
+                    }
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Theming.radiusSm
+                        color: closeBtnArea.containsMouse ? Theming.withAlpha(Theming.error, 0.2) : "transparent"
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            text: "close"
+                            font.pixelSize: Theming.iconSizeSm
+                            color: closeBtnArea.containsMouse ? Theming.error : Theming.surfaceVariantOn
+                        }
+                    }
+                }
+            }
+
+            // Full-card click to activate
+            MouseArea {
+                id: cardMouseArea
+
+                anchors.fill: parent
+                anchors.topMargin: Math.round(headerBar.height * root.progress)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton
+                enabled: root.progress > 0.05 && root.activatedAddress.length === 0
+
+                onClicked: root.activateWindow()
+            }
         }
     }
 }
