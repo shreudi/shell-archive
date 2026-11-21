@@ -12,8 +12,11 @@ Item {
 
     property real progress: 0
     property real surfaceOpacity: 1.0
-    property int hyprRounding: 20
+    property bool isClosing: false
+    property int hyprRounding: Theming.radiusLg
     readonly property bool isActive: progress > 0 || _gestureActive
+    readonly property bool isFading: fadeAnim.running
+    property bool _windowsLoaded: false
     property bool _windowsActive: false
     property bool _gestureActive: false
     property bool _gesturePrimed: false
@@ -27,6 +30,8 @@ Item {
     }
 
     function open() {
+        root.isClosing = false
+        root._windowsLoaded = true
         settleTimer.stop()
         fadeAnim.stop()
         root.surfaceOpacity = 1.0
@@ -36,16 +41,20 @@ Item {
     }
 
     function close() {
+        root.isClosing = true
         root.setProgress(0.0, MatusMotion.durationNormal, true)
     }
 
     function setProgress(value, duration, isClosing) {
         const target = Math.max(0.0, Math.min(1.0, value))
         if (target > 0) {
+            root.isClosing = false
             settleTimer.stop()
             fadeAnim.stop()
             root.surfaceOpacity = 1.0
             root._windowsActive = true
+        } else if (isClosing) {
+            root.isClosing = true
         }
 
         if (duration > 0) {
@@ -83,7 +92,9 @@ Item {
         // Gesture active: follow finger displacement
         if (!root._gestureActive) {
             root._gestureActive = true
+            root._windowsLoaded = true
             root._windowsActive = true
+            root.isClosing = false
             settleTimer.stop()
             fadeAnim.stop()
             root.surfaceOpacity = 1.0
@@ -103,6 +114,7 @@ Item {
         const projected = root.progress + velocity * 0.18
         const target = projected >= 0.5 ? 1.0 : 0.0
         const isClosing = target <= 0.0
+        root.isClosing = isClosing
         const speed = Math.abs(velocity)
         const distance = Math.abs(target - root.progress)
         const animDuration = Math.max(140, Math.min(360, speed > 0 ? (distance / speed * 1000) : (isClosing ? MatusMotion.durationNormal : 250)))
@@ -158,6 +170,7 @@ Item {
         onFinished: {
             if (root.progress <= 0.001 && !root._gestureActive) {
                 root._windowsActive = false
+                root.isClosing = false
                 Qt.callLater(() => {
                     if (!root._windowsActive)
                         root.surfaceOpacity = 1.0
@@ -232,7 +245,7 @@ Item {
     LazyLoader {
         id: overviewLoader
 
-        active: root._windowsActive
+        active: root._windowsLoaded
 
         Item {
             Variants {
@@ -244,6 +257,8 @@ Item {
                     overviewScreen: modelData
                     progress: root.progress
                     surfaceOpacity: root.surfaceOpacity
+                    isFading: root.isFading
+                    isClosing: root.isClosing
                     gestureActive: root._gestureActive
                     isActive: root._windowsActive
                     windowRounding: root.hyprRounding

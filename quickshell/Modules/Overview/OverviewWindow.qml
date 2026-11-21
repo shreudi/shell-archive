@@ -16,9 +16,12 @@ PanelWindow {
     required property ShellScreen overviewScreen
     property real progress: 0
     property real surfaceOpacity: 1.0
+    property bool isFading: false
+    property bool isClosing: false
     property bool gestureActive: false
     property bool isActive: false
     property string activatedAddress: ""
+    property int targetWorkspaceId: -1
     property int windowRounding: 20
     property bool _specialActive: false
     property string _specialWsName: ""
@@ -63,6 +66,8 @@ PanelWindow {
     onIsActiveChanged: {
         if (root.isActive) {
             root.activatedAddress = ""
+            root.targetWorkspaceId = -1
+            windowLayoutModel._frozenValues = []
             root.updateSpecialState()
             windowLayoutModel.requestRefresh()
         }
@@ -81,6 +86,7 @@ PanelWindow {
         anchors.fill: parent
         opacity: root.surfaceOpacity
         visible: opacity > 0.001
+        layer.enabled: root.isFading
 
         // Fullscreen wallpaper backing: holds empty workspace background until overview fully unmaps
         Image {
@@ -163,6 +169,8 @@ PanelWindow {
         ScriptModel {
             id: windowLayoutModel
 
+            objectProp: "address"
+
             readonly property int canvasMargin: Math.round(96 * Theming.paddingMultiplier)
             readonly property int canvasPadding: Math.round(32 * Theming.paddingMultiplier)
             readonly property int gridOffsetX: canvasMargin + canvasPadding
@@ -170,6 +178,7 @@ PanelWindow {
             readonly property int gridAreaW: Math.max(100, root.width - (gridOffsetX * 2))
             readonly property int gridAreaH: Math.max(100, root.height - (gridOffsetY * 2))
             property int topRev: 0
+            property var _frozenValues: []
 
             function requestRefresh() {
                 topRev += 1
@@ -179,6 +188,10 @@ PanelWindow {
                 topRev
                 if (!root.isActive || gridAreaW <= 0 || gridAreaH <= 0)
                     return []
+
+                // Freeze layout model only while closing so Hyprland focus/workspace events don't churn delegates
+                if (root.isClosing && _frozenValues.length > 0)
+                    return _frozenValues
 
                 const toplevels = Hyprland.toplevels
                 if (!toplevels)
@@ -238,7 +251,9 @@ PanelWindow {
                 })
 
                 const gap = Math.round(24 * Theming.spacingMultiplier)
-                return OverviewLayouts.doLayout(windowList, gridAreaW, gridAreaH, gap, gridOffsetX, gridOffsetY)
+                const result = OverviewLayouts.doLayout(windowList, gridAreaW, gridAreaH, gap, gridOffsetX, gridOffsetY)
+                windowLayoutModel._frozenValues = result
+                return result
             }
         }
 
@@ -282,12 +297,14 @@ PanelWindow {
                 targetY: modelData.y
                 progress: root.progress
                 isActive: root.isActive
+                isClosing: root.isClosing
                 originX: root._originX
                 originY: root._originY
                 isOnScreen: modelData.isOnScreen
                 isSpecial: modelData.isSpecial
                 workspaceName: modelData.workspaceName
                 activeWorkspaceId: root._activeWorkspaceId
+                targetWorkspaceId: root.targetWorkspaceId
                 screenWidth: overviewScreen ? overviewScreen.width : root.width
                 screenHeight: overviewScreen ? overviewScreen.height : root.height
                 specialActive: root._specialActive
@@ -295,8 +312,10 @@ PanelWindow {
                 activatedAddress: root.activatedAddress
                 windowRounding: root.windowRounding
 
-                onActivated: function (address) {
+                onActivated: function (address, targetWs) {
                     root.activatedAddress = address
+                    if (targetWs !== undefined && targetWs !== -1)
+                        root.targetWorkspaceId = targetWs
                     root.windowActivated()
                 }
                 onCloseRequested: root.closeRequested()
