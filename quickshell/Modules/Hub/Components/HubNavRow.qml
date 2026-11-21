@@ -10,16 +10,16 @@ MatusConnectedRow {
     id: root
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: root.effTone
 
     // --- Bindings ---
-    color: _hubTone ? _hubTone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+    color: root.effTone.row
     active: true
 
     rightChildren: [
         MatusIcon {
             text: "chevron_right"
-            color: root._hubTone ? root._hubTone.acc : Theming.primary
+            color: root.effTone.acc
             font.pixelSize: Math.round(Theming.iconSize * Theming.fontMultiplier)
         }
     ]

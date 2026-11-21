@@ -17,11 +17,13 @@ Rectangle {
     property bool clickEnabled: true
     property var customColor: undefined
     property var customActiveColor: undefined
+    property var tone: null
 
     default property alias content: contentHost.data
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property var effTone: tile.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
     readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
 
     readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
@@ -29,7 +31,7 @@ Rectangle {
     signal clicked
 
     radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : (_hubTone ? _hubTone.acc : Theming.secondaryContainer)) : (customColor !== undefined ? customColor : (_hubTone ? _hubTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)))
+    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : tile.effTone.acc) : (customColor !== undefined ? customColor : tile.effTone.well)
     scale: enabled && ma.containsMouse ? 1.02 : 1.0
     z: enabled && ma.containsMouse ? 1 : 0
 
@@ -37,7 +39,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: tile.radius
-        color: Theming.withAlpha(tile.active ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : (_hubTone ? _hubTone.acc : Theming.primary), tile.stateOpacity)
+        color: Theming.withAlpha(tile.active ? tile.effTone.accOn : tile.effTone.acc, tile.stateOpacity)
 
         Behavior on color {
             MatusColorAnim {
@@ -51,7 +53,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: tile.radius
-        rippleColor: tile.active ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : (_hubTone ? _hubTone.acc : Theming.primary)
+        rippleColor: tile.active ? tile.effTone.accOn : tile.effTone.acc
     }
 
     // Consumer content, laid out by the consumer itself — above the scrim,

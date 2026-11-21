@@ -14,9 +14,11 @@ MatusText {
 
     // --- Public API ---
     property bool first: false
+    property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
 
     // --- Layout & Geometry ---
     // Width binding covers positioner parents; Layout parents override it
@@ -28,7 +30,7 @@ MatusText {
     Layout.fillWidth: true
 
     // --- Bindings ---
-    color: _hubTone ? _hubTone.acc : Theming.primary
+    color: root.effTone.acc
     size: Theming.fontSizeNormal
     weight: MatusText.Weight.DemiBold
 }

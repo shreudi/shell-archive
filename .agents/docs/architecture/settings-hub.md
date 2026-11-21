@@ -108,3 +108,50 @@ Hub pages compose reusable connected settings rows from `quickshell/Components/R
 | `MatusStepperRow` | Stepper buttons (`-` / `+`) with label | Discrete integer counts (e.g. CAVA bars, icon sizes) |
 | `MatusTextInputRow`| Text input field with reset-to-default | String config (e.g. custom date formats, command lines) |
 | `MatusConnectedRow`| Connected button group styling | Grouped segmented option cards |
+
+---
+
+## 5. Tonal Theming & Chapter Tone Architecture (`MatusTone`)
+
+The Hub employs an expressive, per-chapter tonal identity derived by `HubChapters.cardTone(idx)`. Controls dynamically tint their accents, containers, and indicators to match the active chapter.
+
+### 5.1 Two-Tier Hybrid Architecture
+
+To decouple shared reusable controls in `quickshell/Components/` from the Hub window while supporting multi-chapter views (such as search results), Matushell uses `qs.Core.MatusTone`:
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ MatusTone (qs.Core Singleton)                                          │
+│ • activeTone: Ambient tone published by Hub.qml (null when closed)     │
+│ • defaultTone: Canonical Theming roles (primary, surfaceCont, etc.)    │
+│ • resolve(explicitTone): override ?? activeTone ?? defaultTone         │
+└──────────────────────────────────┬─────────────────────────────────────┘
+                                   │
+         ┌─────────────────────────┴─────────────────────────┐
+         ▼                                                   ▼
+┌──────────────────────────────────┐        ┌──────────────────────────────────┐
+│ Single-Chapter Views             │        │ Multi-Tone Views (Search / Bento)│
+│ • Caller passes tone: null       │        │ • Caller passes tone: cardTone   │
+│ • effTone inherits activeTone    │        │ • effTone uses explicit override │
+│ • 0 extra lines in chapter pages │        │ • Inner controls cascade tone    │
+└──────────────────────────────────┘        └──────────────────────────────────┘
+```
+
+### 5.2 Component Integration Contract
+
+Any control or row component that needs tone awareness declares:
+
+```qml
+// --- Public API ---
+property var tone: null
+
+// --- Local State ---
+readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+readonly property var _hubTone: effTone // Backwards-compatibility alias
+readonly property bool hasTone: root.tone !== null || MatusTone.activeTone !== null
+```
+
+Rules:
+1. **Never read `QsWindow.window?.currentTone` directly**: Window properties break in detached dialogs, tooltips, or multi-tone views like `HubSearchResultsView`.
+2. **Compound rows cascade `tone: root.effTone`**: Connected rows (`MatusToggleRow`, `MatusSliderRow`, `MatusStepperRow`, `MatusTextInputRow`) automatically pass `tone: root.effTone` to their embedded controls.
+3. **Canonical fallbacks**: Because `defaultTone` mirrors standard `Theming.*` tokens 1:1, `root.effTone.acc`, `root.effTone.on`, `root.effTone.row`, etc. are always non-null, eliminating nested ternary conditionals.

@@ -15,9 +15,11 @@ ColumnLayout {
     property string subtitle: ""
     property bool isAdded: false
     property int subPageIdx: -1
+    property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
 
     // --- Signals ---
     signal toggleAdded
@@ -40,7 +42,7 @@ ColumnLayout {
         bottomLeftRadius: root.subPageIdx >= 0 ? Theming.radiusTrack : Theming.radiusLg
         bottomRightRadius: root.subPageIdx >= 0 ? Theming.radiusTrack : Theming.radiusLg
 
-        color: root.isAdded ? (root._hubTone ? root._hubTone.acc : Theming.secondaryContainer) : (root._hubTone ? root._hubTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency))
+        color: root.isAdded ? root.effTone.acc : root.effTone.row
 
         Behavior on color {
             MatusColorAnim {
@@ -55,7 +57,7 @@ ColumnLayout {
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
             bottomRightRadius: parent.bottomRightRadius
-            color: Theming.withAlpha(root.isAdded ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : (root._hubTone ? root._hubTone.acc : Theming.primary), tileMa.containsMouse ? Theming.opacityHover : 0)
+            color: Theming.withAlpha(root.isAdded ? root.effTone.accOn : root.effTone.acc, tileMa.containsMouse ? Theming.opacityHover : 0)
 
             Behavior on color {
                 MatusColorAnim {
@@ -73,7 +75,7 @@ ColumnLayout {
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
             bottomRightRadius: parent.bottomRightRadius
-            rippleColor: root.isAdded ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : (root._hubTone ? root._hubTone.acc : Theming.primary)
+            rippleColor: root.isAdded ? root.effTone.accOn : root.effTone.acc
         }
 
         // Centered widget name + optional subtitle
@@ -88,7 +90,7 @@ ColumnLayout {
                 text: root.name
                 size: Theming.fontSizeLarge
                 weight: MatusText.Weight.DemiBold
-                color: root.isAdded ? (root._hubTone ? root._hubTone.accOn : Theming.secondaryContainerOn) : (root._hubTone ? root._hubTone.on : Theming.surfaceOn)
+                color: root.isAdded ? root.effTone.accOn : root.effTone.on
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 maximumLineCount: 2
@@ -100,7 +102,7 @@ ColumnLayout {
                 width: parent.width
                 text: root.subtitle
                 size: Theming.fontSizeSmall
-                color: root.isAdded ? (root._hubTone ? Theming.withAlpha(root._hubTone.accOn, 0.8) : Theming.secondaryContainerOn) : (root._hubTone ? Theming.withAlpha(root._hubTone.on, 0.7) : Theming.surfaceVariantOn)
+                color: root.isAdded ? Theming.withAlpha(root.effTone.accOn, 0.8) : Theming.withAlpha(root.effTone.on, 0.7)
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
             }
@@ -114,13 +116,13 @@ ColumnLayout {
             width: Math.round(Theming.iconCircleSize * 0.75)
             height: width
             radius: width / 2
-            color: root._hubTone ? root._hubTone.accOn : Theming.primary
+            color: root.effTone.accOn
             visible: root.isAdded
 
             MatusIcon {
                 anchors.centerIn: parent
                 text: "check"
-                color: root._hubTone ? root._hubTone.acc : Theming.primaryOn
+                color: root.effTone.acc
                 font.pixelSize: Theming.iconSizeSm
             }
         }
@@ -151,7 +153,7 @@ ColumnLayout {
         bottomLeftRadius: Theming.radiusLg
         bottomRightRadius: Theming.radiusLg
 
-        color: root._hubTone ? root._hubTone.surfaceContHighest : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+        color: root.effTone.surfaceContHighest
 
         // Hover scrim
         Rectangle {
@@ -160,7 +162,7 @@ ColumnLayout {
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
             bottomRightRadius: parent.bottomRightRadius
-            color: Theming.withAlpha(root._hubTone ? root._hubTone.acc : Theming.primary, settingsMa.containsMouse ? Theming.opacityHover : 0)
+            color: Theming.withAlpha(root.effTone.acc, settingsMa.containsMouse ? Theming.opacityHover : 0)
 
             Behavior on color {
                 MatusColorAnim {
@@ -178,7 +180,7 @@ ColumnLayout {
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
             bottomRightRadius: parent.bottomRightRadius
-            rippleColor: root._hubTone ? root._hubTone.acc : Theming.primary
+            rippleColor: root.effTone.acc
         }
 
         RowLayout {
@@ -187,7 +189,7 @@ ColumnLayout {
 
             MatusIcon {
                 text: "settings"
-                color: root._hubTone ? Theming.withAlpha(root._hubTone.on, 0.75) : Theming.surfaceVariantOn
+                color: Theming.withAlpha(root.effTone.on, 0.75)
                 font.pixelSize: Theming.iconSizeSm
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -196,7 +198,7 @@ ColumnLayout {
                 text: "Settings"
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
-                color: root._hubTone ? Theming.withAlpha(root._hubTone.on, 0.75) : Theming.surfaceVariantOn
+                color: Theming.withAlpha(root.effTone.on, 0.75)
                 Layout.alignment: Qt.AlignVCenter
             }
         }

@@ -206,9 +206,9 @@ Item {
                                     width: parent.width
                                     first: rowWrapper.isGroupFirst
                                     last: rowWrapper.isGroupLast
+                                    tone: chapterCard.cardTone
                                     title: rowWrapper.modelData.title ?? ""
                                     subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    color: chapterCard.cardTone.row
                                     checked: root.getConfigValue(rowWrapper.modelData.configKey) ?? false
                                     onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked)
                                 }
@@ -218,9 +218,9 @@ Item {
                                     width: parent.width
                                     first: rowWrapper.isGroupFirst
                                     last: rowWrapper.isGroupLast
+                                    tone: chapterCard.cardTone
                                     title: rowWrapper.modelData.title ?? ""
                                     subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    color: chapterCard.cardTone.row
                                     value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
                                     from: rowWrapper.modelData.from ?? 0
                                     to: rowWrapper.modelData.to ?? 100
@@ -233,9 +233,9 @@ Item {
                                     width: parent.width
                                     first: rowWrapper.isGroupFirst
                                     last: rowWrapper.isGroupLast
+                                    tone: chapterCard.cardTone
                                     title: rowWrapper.modelData.title ?? ""
                                     subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    color: chapterCard.cardTone.row
                                     value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
                                     minValue: rowWrapper.modelData.from ?? 0
                                     maxValue: rowWrapper.modelData.to ?? 100
@@ -247,9 +247,9 @@ Item {
                                     width: parent.width
                                     first: rowWrapper.isGroupFirst
                                     last: rowWrapper.isGroupLast
+                                    tone: chapterCard.cardTone
                                     title: rowWrapper.modelData.title ?? ""
                                     subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    color: chapterCard.cardTone.row
                                     onClicked: root.hubState.openChapter(rowWrapper.modelData.chapterIdx, rowWrapper.modelData.subPageIdx)
                                 }
                             }

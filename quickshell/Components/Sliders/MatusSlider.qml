@@ -44,7 +44,9 @@ T.Slider {
 
     property bool iconClickable: false
 
-    property color inactiveColor: root._hubTone ? root._hubTone.surfaceContHighest : Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
+    property var tone: null
+
+    property color inactiveColor: root.hasTone ? root.effTone.surfaceContHighest : Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
     readonly property real _trackHeight: {
         if (root.isVertical)
@@ -141,9 +143,11 @@ T.Slider {
 
     readonly property real _handlePos: _handleGap + (animPosition * _mainAvailable)
 
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
+    readonly property bool hasTone: root.tone !== null || MatusTone.activeTone !== null
 
-    readonly property color _activeColor: root.active ? (root._hubTone ? root._hubTone.acc : Theming.primary) : Theming.outlineVariant
+    readonly property color _activeColor: root.active ? root.effTone.acc : Theming.outlineVariant
 
     readonly property color _inactiveColor: root.inactiveColor
 
@@ -186,7 +190,7 @@ T.Slider {
                 MatusIcon {
                     rotation: root.isVertical ? 90 : 0
                     text: root.icon
-                    color: root.active && root.visualPosition > 0 ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : Theming.surfaceVariantOn
+                    color: root.active && root.visualPosition > 0 ? root.effTone.accOn : Theming.surfaceVariantOn
                     font.pixelSize: root._iconSize
 
                     anchors.centerIn: parent

@@ -23,6 +23,7 @@ MatusConnectedRow {
         MatusToggleSwitch {
             id: toggleSwitch
 
+            tone: root.effTone
             checked: root.checked
             onToggled: root.toggle()
         }

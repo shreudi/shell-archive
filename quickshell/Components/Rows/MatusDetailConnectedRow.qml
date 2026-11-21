@@ -56,7 +56,7 @@ MatusConnectedRect {
                 topRightRadius: root.topRightRadius
                 bottomLeftRadius: root.expanded ? 0 : root.bottomLeftRadius
                 bottomRightRadius: root.expanded ? 0 : root.bottomRightRadius
-                color: headerMa.containsMouse ? Theming.withAlpha(root._hubTone ? root._hubTone.acc : Theming.primary, Theming.opacityHover) : "transparent"
+                color: headerMa.containsMouse ? Theming.withAlpha(root.effTone.acc, Theming.opacityHover) : "transparent"
 
                 Behavior on color {
                     MatusColorAnim {
@@ -75,7 +75,7 @@ MatusConnectedRect {
                 bottomLeftRadius: root.expanded ? 0 : root.bottomLeftRadius
                 bottomRightRadius: root.expanded ? 0 : root.bottomRightRadius
                 clip: true
-                rippleColor: root._hubTone ? root._hubTone.acc : Theming.primary
+                rippleColor: root.effTone.acc
             }
 
             RowLayout {
@@ -87,14 +87,14 @@ MatusConnectedRect {
                 MatusIcon {
                     visible: root.iconName !== ""
                     text: root.iconName
-                    color: root._hubTone ? root._hubTone.acc : Theming.primary
+                    color: root.effTone.acc
                     font.pixelSize: Theming.iconSizeSm
                     Layout.alignment: Qt.AlignVCenter
                 }
 
                 MatusText {
                     text: root.title
-                    color: root._hubTone ? root._hubTone.on : Theming.surfaceOn
+                    color: root.effTone.on
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     Layout.fillWidth: true
@@ -103,7 +103,7 @@ MatusConnectedRect {
 
                 MatusIcon {
                     text: "expand_more"
-                    color: root._hubTone ? Theming.withAlpha(root._hubTone.on, 0.7) : Theming.surfaceVariantOn
+                    color: root.hasTone ? Theming.withAlpha(root.effTone.on, 0.7) : Theming.surfaceVariantOn
                     font.pixelSize: Theming.iconSizeSm
                     rotation: root.expanded ? 180 : 0
                     Layout.alignment: Qt.AlignVCenter

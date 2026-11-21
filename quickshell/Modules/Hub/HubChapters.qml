@@ -574,6 +574,7 @@ Singleton {
             cont: bg // alias for backwards compatibility
             ,
             on: on,
+            onVariant: Theming.surfaceVariantOn,
             acc: acc,
             accOn: accOn,
             surfaceCont: surfaceCont,
@@ -584,6 +585,9 @@ Singleton {
             row: surfaceContLow,
             well: surfaceContLowest,
             frame: surfaceContLowest,
+            pill: surfaceContHighest,
+            pillOn: on,
+            border: Theming.withAlpha(Theming.outlineVariant, 0.5),
             hueType: hueType,
             variant: variant
         }

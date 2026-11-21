@@ -28,13 +28,15 @@ Item {
     property real paddingH: Math.round(14 * Theming.paddingMultiplier)
     property real bounceExpand: Math.round(12 * Theming.paddingMultiplier)
     property real bounceCompress: Math.round(6 * Theming.paddingMultiplier)
+    property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
-    readonly property color _activeColor: _hubTone ? _hubTone.acc : Theming.primary
-    readonly property color _activeColorOn: _hubTone ? _hubTone.accOn : Theming.primaryOn
-    readonly property color _inactiveColor: _hubTone ? _hubTone.surfaceContHighest : Theming.secondaryContainer
-    readonly property color _inactiveColorOn: _hubTone ? _hubTone.on : Theming.secondaryContainerOn
+    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
+    readonly property color _activeColor: root.effTone.acc
+    readonly property color _activeColorOn: root.effTone.accOn
+    readonly property color _inactiveColor: root.effTone.surfaceContHighest
+    readonly property color _inactiveColorOn: root.effTone.on
 
     // --- Signals ---
     signal selected(int index)

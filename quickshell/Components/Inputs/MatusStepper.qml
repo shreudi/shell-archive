@@ -24,13 +24,15 @@ Item {
     property real innerRadius: Theming.radiusTrack
     property real pressedRadius: Theming.radiusSm
     property real buttonSpacing: Math.round(2 * Theming.spacingMultiplier)
+    property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
-    readonly property color _activeColor: _hubTone ? _hubTone.acc : Theming.primary
-    readonly property color _activeColorOn: _hubTone ? _hubTone.accOn : Theming.primaryOn
-    readonly property color _inactiveColor: _hubTone ? _hubTone.surfaceContHighest : Theming.secondaryContainer
-    readonly property color _inactiveColorOn: _hubTone ? _hubTone.on : Theming.secondaryContainerOn
+    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
+    readonly property color _activeColor: root.effTone.acc
+    readonly property color _activeColorOn: root.effTone.accOn
+    readonly property color _inactiveColor: root.effTone.surfaceContHighest
+    readonly property color _inactiveColorOn: root.effTone.on
     property bool isEditing: false
 
     readonly property bool canDecrement: root.enabled && root.value > root.from

@@ -11,9 +11,11 @@ Rectangle {
 
     // --- Public API ---
     property string title: ""
+    property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
 
     color: "transparent"
     Layout.fillWidth: true
@@ -26,14 +28,14 @@ Rectangle {
 
         MatusIcon {
             text: "construction"
-            color: root._hubTone ? root._hubTone.acc : Theming.primary
+            color: root.effTone.acc
             font.pixelSize: Theming.iconSizeXXl * 2
             Layout.alignment: Qt.AlignHCenter
         }
 
         MatusText {
             text: root.title
-            color: root._hubTone ? root._hubTone.on : Theming.surfaceOn
+            color: root.effTone.on
             size: Theming.fontSizeHuge
             weight: MatusText.Weight.DemiBold
             Layout.alignment: Qt.AlignHCenter

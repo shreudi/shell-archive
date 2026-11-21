@@ -14,9 +14,11 @@ Rectangle {
 
     // --- Public API ---
     property var availableWidgets: []
+    property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var _hubTone: effTone
     readonly property int innerPad: Theming.spacing
     readonly property int pillHPad: Theming.spacingMd
     readonly property int pillVPad: Theming.spacing
@@ -28,7 +30,7 @@ Rectangle {
     // --- Bindings ---
     implicitHeight: availFlow.implicitHeight + innerPad * 2
     radius: Theming.radius
-    color: root._hubTone ? root._hubTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: root.effTone.row
 
     // Available widgets (wraps to new rows)
     Flow {
@@ -52,7 +54,7 @@ Rectangle {
                 implicitWidth: addRow.implicitWidth + root.pillHPad * 2
                 implicitHeight: addRow.implicitHeight + root.pillVPad * 2
                 radius: Theming.radiusPill
-                color: addMa.containsPress ? (root._hubTone ? root._hubTone.acc : Theming.surfaceContainerHighest) : addMa.containsMouse ? (root._hubTone ? Theming.mix(root._hubTone.on, root._hubTone.surfaceContHighest, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)) : (root._hubTone ? root._hubTone.surfaceContHighest : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+                color: addMa.containsPress ? root.effTone.acc : addMa.containsMouse ? Theming.mix(root.effTone.on, root.effTone.surfaceContHighest, Theming.opacityHover) : root.effTone.surfaceContHighest
 
                 Row {
                     id: addRow
@@ -63,14 +65,14 @@ Rectangle {
                     MatusIcon {
                         visible: pill.addIcon !== ""
                         text: pill.addIcon
-                        color: addMa.containsPress ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : (root._hubTone ? root._hubTone.acc : Theming.primary)
+                        color: addMa.containsPress ? root.effTone.accOn : root.effTone.acc
                         font.pixelSize: Theming.iconSizeSm
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
                     MatusText {
                         text: pill.addName
-                        color: addMa.containsPress ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : (root._hubTone ? root._hubTone.on : Theming.surfaceOn)
+                        color: addMa.containsPress ? root.effTone.accOn : root.effTone.on
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
                         elide: Text.ElideRight

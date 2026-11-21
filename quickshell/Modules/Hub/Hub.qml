@@ -81,6 +81,12 @@ MatusFloatingWindow {
     }
 
     // --- Child Objects ---
+    Binding {
+        target: MatusTone
+        property: "activeTone"
+        value: root.visible && root.hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(root.hubState.currentChapterIdx) : null
+    }
+
     // Listen for Hyprland window events to track float state from external keybinds
     Connections {
         function onRawEvent(event) {
