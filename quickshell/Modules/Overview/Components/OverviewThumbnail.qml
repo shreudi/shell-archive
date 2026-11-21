@@ -54,8 +54,8 @@ Item {
         root.activated()
         if (win.activate)
             win.activate()
-        Hyprland.dispatch("focuswindow address:0x" + win.address)
-        Hyprland.dispatch("alterzorder top")
+        Hyprland.dispatch("hl.dsp.focus({ window = \"address:0x" + win.address + "\" })")
+        Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = 'top' })")
     }
 
     x: _mix(_wsX, targetX, progress)
