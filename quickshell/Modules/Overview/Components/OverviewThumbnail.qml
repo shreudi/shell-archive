@@ -35,7 +35,7 @@ Item {
     readonly property bool _isFullscreen: !!(clientInfo && (clientInfo.fullscreen || clientInfo.fullscreenMode === 1))
     readonly property real _effectiveRealRounding: _isFullscreen ? 0 : windowRounding
     readonly property real _cardRadius: _isSelected ? _mix(Theming.radiusMd, _effectiveRealRounding, 1.0 - progress) : _mix(_effectiveRealRounding, Theming.radiusMd, progress)
-    readonly property bool _canCapture: root.isActive && !!root.wHandle && (!root.isSpecial || root.isOnScreen)
+    readonly property bool _canCapture: root.isActive && !!root.wHandle
     readonly property bool _hasWorkspaceRect: ((isOnScreen && !_isAnySelected) || _isSelected) && clientInfo && clientInfo.at && clientInfo.size && clientInfo.at[0] > -900
     readonly property real _wsX: _hasWorkspaceRect ? (clientInfo.at[0] - originX) : targetX
     readonly property real _wsY: _hasWorkspaceRect ? (clientInfo.at[1] - originY) : targetY
@@ -84,7 +84,7 @@ Item {
     height: _hasWorkspaceRect ? _mix(_wsH, thumbH, progress) : thumbH
     opacity: _isSelected ? 1.0 : (_hasWorkspaceRect ? 1.0 : _mix(0.0, 1.0, progress))
     z: _isSelected ? 10 : 1
-    visible: (!!wHandle || !root.isSpecial) && opacity > 0.001
+    visible: (!!wHandle || !!win) && opacity > 0.001
 
     // Card drop shadow
     RectangularShadow {
