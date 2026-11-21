@@ -88,6 +88,7 @@ Singleton {
                 const currentY = Math.round(cellY + (maxCellH - rItem.height) / 2)
 
                 result.push({
+                    address: (rItem.originalItem.win && rItem.originalItem.win.address) ? rItem.originalItem.win.address : ("idx_" + rItem.index),
                     win: rItem.originalItem.win,
                     x: offX + currentX,
                     y: offY + currentY,

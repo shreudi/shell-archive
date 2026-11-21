@@ -26,10 +26,12 @@ Item {
     property bool isOnScreen: false
     property bool isSpecial: false
     property string workspaceName: ""
+    property int activeWorkspaceId: -1
     property bool specialActive: false
     property string specialWorkspaceName: ""
     property string activatedAddress: ""
     property int windowRounding: 20
+
     readonly property bool _isSelected: activatedAddress.length > 0 && win && win.address === activatedAddress
     readonly property bool _isAnySelected: activatedAddress.length > 0
     readonly property bool _isFullscreen: !!(clientInfo && (clientInfo.fullscreen || clientInfo.fullscreenMode === 1))
@@ -68,9 +70,17 @@ Item {
             if (!root.specialActive || root.specialWorkspaceName !== root.workspaceName) {
                 Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + cleanName + "\")")
             }
-        } else if (root.specialActive && root.specialWorkspaceName) {
-            const activeCleanName = root.specialWorkspaceName.replace(/^special:/, "")
-            Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + activeCleanName + "\")")
+        } else {
+            if (root.specialActive && root.specialWorkspaceName) {
+                const activeCleanName = root.specialWorkspaceName.replace(/^special:/, "")
+                Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + activeCleanName + "\")")
+            }
+            const targetWs = (clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined)
+                ? clientInfo.workspace.id
+                : (win.workspace ? win.workspace.id : -1)
+            if (targetWs > 0 && targetWs !== root.activeWorkspaceId) {
+                Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + targetWs + "\" })")
+            }
         }
         if (win.activate)
             win.activate()
@@ -85,6 +95,29 @@ Item {
     opacity: _isSelected ? 1.0 : (_hasWorkspaceRect ? 1.0 : _mix(0.0, 1.0, progress))
     z: _isSelected ? 10 : 1
     visible: (!!wHandle || !!win) && opacity > 0.001
+
+    // Reusable App Icon with Material Symbols fallback
+    component AppIconBadge: Item {
+        property real iconSize: Theming.iconSizeSm
+
+        width: iconSize
+        height: iconSize
+
+        Image {
+            anchors.fill: parent
+            source: root._appIconUrl
+            sourceSize: Qt.size(parent.width, parent.height)
+            visible: status === Image.Ready
+        }
+
+        MatusIcon {
+            anchors.centerIn: parent
+            text: "web_asset"
+            font.pixelSize: parent.iconSize
+            color: Theming.surfaceVariantOn
+            visible: !root._appIconUrl || root._appIconUrl === ""
+        }
+    }
 
     // Card drop shadow
     RectangularShadow {
@@ -106,7 +139,7 @@ Item {
         border.width: (root._isSelected || root._isAnySelected) ? 0 : (cardMouseArea.containsMouse ? 2 : (root.progress > 0.08 ? 1 : 0))
         border.color: (root._isSelected || root._isAnySelected) ? "transparent" : (cardMouseArea.containsMouse ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4 * root.progress))
 
-        // Window Screencopy
+        // Window Screencopy: live on initial capture, resting state, or hover; frozen during flight
         ScreencopyView {
             id: screencopy
 
@@ -114,7 +147,7 @@ Item {
             anchors.topMargin: (root._isSelected || root._isAnySelected) ? 0 : Math.round(headerBar.height * root.progress)
             anchors.margins: (root._isSelected || root._isAnySelected) ? 0 : (root.progress > 0.08 ? 1 : 0)
             captureSource: root._canCapture ? root.wHandle : null
-            live: root._canCapture
+            live: root._canCapture && (!screencopy.hasContent || cardMouseArea.containsMouse || root.progress >= 0.99)
             paintCursor: false
         }
 
@@ -128,21 +161,9 @@ Item {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm
 
-                Image {
+                AppIconBadge {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.round(48 * Theming.fontMultiplier)
-                    height: Math.round(48 * Theming.fontMultiplier)
-                    source: root._appIconUrl
-                    sourceSize: Qt.size(width, height)
-                    visible: status === Image.Ready
-                }
-
-                MatusIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "web_asset"
-                    font.pixelSize: Math.round(48 * Theming.fontMultiplier)
-                    color: Theming.surfaceVariantOn
-                    visible: !root._appIconUrl || root._appIconUrl === ""
+                    iconSize: Math.round(48 * Theming.paddingMultiplier)
                 }
 
                 MatusText {
@@ -175,21 +196,9 @@ Item {
                 spacing: Theming.spacingSm
 
                 // App icon
-                Image {
-                    width: Theming.iconSizeSm
-                    height: Theming.iconSizeSm
-                    source: root._appIconUrl
-                    sourceSize: Qt.size(width, height)
-                    visible: status === Image.Ready
+                AppIconBadge {
                     anchors.verticalCenter: parent.verticalCenter
-                }
-
-                MatusIcon {
-                    text: "web_asset"
-                    font.pixelSize: Theming.iconSizeSm
-                    color: Theming.surfaceVariantOn
-                    visible: !root._appIconUrl || root._appIconUrl === ""
-                    anchors.verticalCenter: parent.verticalCenter
+                    iconSize: Theming.iconSizeSm
                 }
 
                 // Window Title

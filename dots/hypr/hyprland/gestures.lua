@@ -27,7 +27,8 @@ local function publish_overview(active, value)
         if not overviewFile then return end
     end
     overviewFile:seek("set", 0)
-    overviewFile:write(string.format("%d %.4f\n", active and 1 or 0, value))
+    local payload = string.format("%d %.4f", active and 1 or 0, value)
+    overviewFile:write(string.format("%-31s\n", payload))
     overviewFile:flush()
 end
 

@@ -81,7 +81,8 @@ PanelWindow {
 
         MouseArea {
             anchors.fill: parent
-            hoverEnabled: false
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton
             onClicked: root.closeRequested()
         }
     }
@@ -124,7 +125,7 @@ PanelWindow {
             // Dim when special workspace is active to match on-screen backdrop
             Rectangle {
                 anchors.fill: parent
-                color: "black"
+                color: Theming.scrim
                 opacity: root._specialActive ? (0.35 * (1.0 - root.progress)) : 0.0
                 visible: opacity > 0.001
             }
@@ -132,7 +133,8 @@ PanelWindow {
             // Click canvas background to close
             MouseArea {
                 anchors.fill: parent
-                hoverEnabled: false
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton
                 onClicked: root.closeRequested()
             }
         }
@@ -203,7 +205,7 @@ PanelWindow {
                         "win": w,
                         "width": ipc.size[0],
                         "height": ipc.size[1],
-                        "workspaceId": isSpecial ? 10000 : wsId,
+                        "workspaceId": wsId,
                         "workspaceName": wsName,
                         "isSpecial": isSpecial,
                         "isOnScreen": onScreen,
@@ -211,10 +213,12 @@ PanelWindow {
                     })
                 }
 
-                // Sort: currently visible windows first, then by workspace ID
+                // Sort: currently visible windows first, non-special before special, then by workspace ID
                 windowList.sort(function (a, b) {
                     if (a.isOnScreen !== b.isOnScreen)
                         return a.isOnScreen ? -1 : 1
+                    if (a.isSpecial !== b.isSpecial)
+                        return a.isSpecial ? 1 : -1
                     if (a.workspaceId !== b.workspaceId)
                         return a.workspaceId - b.workspaceId
                     return 0
@@ -270,6 +274,7 @@ PanelWindow {
                 isOnScreen: modelData.isOnScreen
                 isSpecial: modelData.isSpecial
                 workspaceName: modelData.workspaceName
+                activeWorkspaceId: root._activeWorkspaceId
                 specialActive: root._specialActive
                 specialWorkspaceName: root._specialWsName
                 activatedAddress: root.activatedAddress

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
 import qs.Components.Animations
@@ -11,11 +12,11 @@ Item {
 
     property real progress: 0
     property int hyprRounding: 20
+    readonly property bool isActive: progress > 0 || _gestureActive
     property bool _windowsActive: false
     property bool _gestureActive: false
     property bool _gesturePrimed: false
     property real _gestureBase: 0
-    readonly property bool isActive: progress > 0 || _gestureActive
 
     function toggle() {
         if (root.progress > 0.5)
@@ -26,7 +27,6 @@ Item {
 
     function open() {
         MatusOverlays.flushOverlays()
-        roundingProc.running = true
         root._windowsActive = true
         root.setProgress(1.0, MatusMotion.durationDefaultSpatial)
     }
@@ -112,15 +112,14 @@ Item {
         }
     }
 
-    // Gesture bridge: read streaming gesture events from POSIX shm
+    // Gesture bridge: read streaming gesture events from POSIX shm non-blockingly
     FileView {
         id: gestureFile
 
         path: "/dev/shm/matus-overview"
-        blockLoading: true
+        blockLoading: false
         watchChanges: true
 
-        onFileChanged: reload()
         onTextChanged: {
             if (!root._gesturePrimed) {
                 root._gesturePrimed = true
@@ -130,7 +129,7 @@ Item {
         }
     }
 
-    // Query Hyprland window rounding
+    // Query Hyprland window rounding (cached at boot and on config reload)
     Process {
         id: roundingProc
 
@@ -146,6 +145,16 @@ Item {
                 } catch (e) {}
             }
         }
+    }
+
+    // Refresh rounding when Hyprland config reloads
+    Connections {
+        function onRawEvent(event) {
+            if (event.name === "configreloaded")
+                roundingProc.running = true
+        }
+
+        target: Hyprland
     }
 
     // Listen to global toggle requests
