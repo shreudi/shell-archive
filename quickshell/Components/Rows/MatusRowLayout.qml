@@ -48,6 +48,7 @@ RowLayout {
         morphShape: root.iconShape
         iconName: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
         active: root.active
+        bgColor: root.active ? root.activeIconBgColor : root.inactiveIconBgColor
         iconColor: root.active ? root.activeIconTextColor : root.inactiveIconTextColor
         clickable: root.iconClickable
         onClicked: root.iconClicked()

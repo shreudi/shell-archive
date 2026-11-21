@@ -135,7 +135,7 @@ HubPageBase {
         Layout.fillWidth: true
         implicitHeight: Math.round(140 * Theming.paddingMultiplier)
         radius: Theming.radiusLg
-        color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+        color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
 
         Column {
             anchors.centerIn: parent
@@ -145,7 +145,7 @@ HubPageBase {
                 anchors.horizontalCenter: parent.horizontalCenter
                 font.pixelSize: Math.round(40 * Theming.fontMultiplier)
                 text: "collections"
-                color: Theming.primary
+                color: root.tone ? root.tone.acc : Theming.primary
             }
 
             MatusText {
@@ -183,7 +183,7 @@ HubPageBase {
             Layout.topMargin: Theming.spacingMd
             implicitHeight: cardCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
             radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
 
             ColumnLayout {
                 id: cardCol
@@ -219,7 +219,7 @@ HubPageBase {
                             anchors.centerIn: parent
                             visible: !entryCard.modelData.path || entryCard.modelData.path === ""
                             text: "add_photo_alternate"
-                            color: Theming.primary
+                            color: root.tone ? root.tone.acc : Theming.primary
                             font.pixelSize: Math.round(24 * Theming.fontMultiplier)
                         }
                     }

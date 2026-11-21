@@ -28,7 +28,7 @@ Rectangle {
     property var bgColor: null
     property var hoverColor: null
     property bool flat: false
-    property color iconColor: root.active && !root.flat ? Theming.primaryOn : Theming.primary
+    property color iconColor: root.active && !root.flat ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : (_hubTone ? _hubTone.acc : Theming.primary)
     property var hoverIconColor: null
     property var rippleColor: null
     property alias iconRotation: iconText.rotation
@@ -42,6 +42,7 @@ Rectangle {
     property alias hovered: ma.containsMouse
 
     // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
 
     signal clicked
@@ -119,9 +120,9 @@ Rectangle {
         shape: root.showCookie ? root.morphShape : root.restShape
         color: {
             if (root.active)
-                return root.bgColor !== null ? root.bgColor : Theming.primary
+                return root.bgColor !== null ? root.bgColor : (_hubTone ? _hubTone.acc : Theming.primary)
             if (root.showCookie)
-                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : Theming.primaryContainer)
+                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : (_hubTone ? _hubTone.surfaceContHighest : Theming.primaryContainer))
             return root.bgColor !== null ? root.bgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
         }
         transformOrigin: Item.Center
@@ -164,7 +165,7 @@ Rectangle {
         topRightRadius: root.topRightRadius > 0 ? root.topRightRadius : root.radius
         bottomLeftRadius: root.bottomLeftRadius > 0 ? root.bottomLeftRadius : root.radius
         bottomRightRadius: root.bottomRightRadius > 0 ? root.bottomRightRadius : root.radius
-        rippleColor: root.rippleColor !== null ? root.rippleColor : (root.active ? Theming.primaryOn : Theming.primary)
+        rippleColor: root.rippleColor !== null ? root.rippleColor : (root.active ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : (_hubTone ? _hubTone.acc : Theming.primary))
         z: 1
     }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
@@ -31,6 +32,7 @@ Item {
     property alias textInput: inputField
 
     // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
     readonly property bool hasIcon: iconName.length > 0
     readonly property bool fieldFocused: inputField.activeFocus
     readonly property bool labelFloated: fieldFocused || inputField.text.length > 0 || inputField.inputMethodComposing
@@ -82,7 +84,7 @@ Item {
             property real gapScale: root.labelFloated ? 1 : 0
 
             strokeWidth: root.fieldFocused ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : (root.showUnfocusedBorder ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0)
-            strokeColor: root.fieldFocused ? Theming.primary : (root.showUnfocusedBorder ? (hoverHandler.hovered ? Theming.outline : Theming.withAlpha(Theming.outlineVariant, 0.4)) : "transparent")
+            strokeColor: root.fieldFocused ? (_hubTone ? _hubTone.acc : Theming.primary) : (root.showUnfocusedBorder ? (hoverHandler.hovered ? (_hubTone ? _hubTone.acc : Theming.outline) : (_hubTone ? Theming.withAlpha(_hubTone.acc, 0.3) : Theming.withAlpha(Theming.outlineVariant, 0.4))) : "transparent")
             startX: root.gapX + root.gapWidth * gapScale
             startY: inset
             fillColor: "transparent"
@@ -217,11 +219,11 @@ Item {
             onCursorRectangleChanged: inputScroll.ensureCursorVisible()
             echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode
             validator: root.validator
-            selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+            selectionColor: Theming.withAlpha(_hubTone ? _hubTone.acc : Theming.primary, 0.4)
             selectedTextColor: Theming.surfaceOn
             cursorDelegate: Rectangle {
                 visible: inputField.cursorVisible
-                color: Theming.primary
+                color: _hubTone ? _hubTone.acc : Theming.primary
                 radius: Theming.radiusTrack
                 width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
             }
@@ -264,7 +266,7 @@ Item {
         z: 1
         text: root.placeholderText
         visible: root.placeholderText.length > 0
-        color: root.fieldFocused ? Theming.primary : (root.labelFloated ? Theming.outline : Theming.surfaceVariantOn)
+        color: root.fieldFocused ? (_hubTone ? _hubTone.acc : Theming.primary) : (root.labelFloated ? (_hubTone ? _hubTone.on : Theming.outline) : (_hubTone ? Theming.withAlpha(_hubTone.on, 0.7) : Theming.surfaceVariantOn))
         axes: root.fontAxes
         size: Theming.fontSizeNormal
         renderType: Text.QtRendering

@@ -80,7 +80,7 @@ ColumnLayout {
         Layout.fillWidth: true
         text: root.ch.name ?? ""
         color: root.tone.on
-        size: Math.round(34 * Theming.fontMultiplier)
+        size: Math.round(26 * Theming.fontMultiplier)
         weight: MatusText.Weight.Bold
         elide: Text.ElideRight
     }
@@ -111,10 +111,11 @@ ColumnLayout {
         onClicked: root.runAction()
     }
 
-    // Flexible Spacer: pushes navigation pills to bottom
+    // Spacer: fills space when subpages are few, shrinks when list is long
     Item {
-        Layout.fillHeight: true
-        Layout.minimumHeight: Math.round(8 * Theming.spacingMultiplier)
+        Layout.fillHeight: subpagesCol.implicitHeight < 200
+        Layout.preferredHeight: Math.round(8 * Theming.spacingMultiplier)
+        Layout.minimumHeight: Math.round(4 * Theming.spacingMultiplier)
     }
 
     // "In this chapter" section label
@@ -131,10 +132,17 @@ ColumnLayout {
         id: subpagesFlickable
 
         Layout.fillWidth: true
-        implicitHeight: Math.min(subpagesCol.implicitHeight, Math.round(240 * Theming.spacingMultiplier))
+        Layout.fillHeight: true
+        Layout.maximumHeight: subpagesCol.implicitHeight
         contentHeight: subpagesCol.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+
+        WheelHandler {
+            target: subpagesFlickable
+            property: "contentY"
+            rotationScale: 40
+        }
 
         Column {
             id: subpagesCol

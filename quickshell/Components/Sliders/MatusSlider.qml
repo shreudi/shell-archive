@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Templates as T
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -43,7 +44,7 @@ T.Slider {
 
     property bool iconClickable: false
 
-    property color inactiveColor: Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
+    property color inactiveColor: root._hubTone ? root._hubTone.surfaceContHighest : Theming.withAlpha(Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
     readonly property real _trackHeight: {
         if (root.isVertical)
@@ -140,7 +141,9 @@ T.Slider {
 
     readonly property real _handlePos: _handleGap + (animPosition * _mainAvailable)
 
-    readonly property color _activeColor: root.active ? Theming.primary : Theming.outlineVariant
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+
+    readonly property color _activeColor: root.active ? (root._hubTone ? root._hubTone.acc : Theming.primary) : Theming.outlineVariant
 
     readonly property color _inactiveColor: root.inactiveColor
 
@@ -183,7 +186,7 @@ T.Slider {
                 MatusIcon {
                     rotation: root.isVertical ? 90 : 0
                     text: root.icon
-                    color: root.active && root.visualPosition > 0 ? Theming.primaryOn : Theming.surfaceVariantOn
+                    color: root.active && root.visualPosition > 0 ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : Theming.surfaceVariantOn
                     font.pixelSize: root._iconSize
 
                     anchors.centerIn: parent

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -24,6 +25,7 @@ Item {
     property real buttonSpacing: Math.round(4 * Theming.spacingMultiplier)
 
     // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
     property bool isEditing: false
 
     readonly property bool canDecrement: root.enabled && root.value > root.from
@@ -230,7 +232,7 @@ Item {
                 return Theming.surfaceContainerHigh
             }
             border.width: textInput.activeFocus ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0
-            border.color: Theming.primary
+            border.color: _hubTone ? _hubTone.acc : Theming.primary
 
             Behavior on color {
                 MatusColorAnim {
@@ -274,12 +276,12 @@ Item {
                 font.pixelSize: Theming.fontSizeNormal
                 font.weight: Font.DemiBold
                 color: Theming.surfaceOn
-                selectionColor: Theming.withAlpha(Theming.primary, 0.4)
+                selectionColor: Theming.withAlpha(_hubTone ? _hubTone.acc : Theming.primary, 0.4)
                 selectedTextColor: Theming.surfaceOn
                 selectByMouse: true
                 cursorDelegate: Rectangle {
                     visible: textInput.cursorVisible
-                    color: Theming.primary
+                    color: _hubTone ? _hubTone.acc : Theming.primary
                     radius: Theming.radiusTrack
                     width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
                 }

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -9,6 +10,9 @@ Rectangle {
     // --- Public API ---
     property bool checked: false
     property real _progress: checked ? 1 : 0
+
+    // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
 
     // --- Layout & Geometry ---
     readonly property real _leftMargin: Math.round(8 * Theming.paddingMultiplier)
@@ -22,7 +26,7 @@ Rectangle {
     height: Theming.toggleHeight
     radius: height / 2
     clip: true
-    color: root.checked ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.5)
+    color: root.checked ? (root._hubTone ? root._hubTone.acc : Theming.primary) : Theming.withAlpha(Theming.outlineVariant, 0.5)
     border.width: root.checked ? 0 : Theming.toggleOutlineWidth
     border.color: Theming.withAlpha(Theming.outline, 0.5)
 
@@ -48,13 +52,13 @@ Rectangle {
         radius: height / 2
         anchors.verticalCenter: parent.verticalCenter
         x: root._minX + (root._maxX - root._minX) * root._progress
-        color: root.checked ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, 0.5)
+        color: root.checked ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : Theming.withAlpha(Theming.surfaceOn, 0.5)
 
         MatusIcon {
             anchors.centerIn: parent
             text: parent._icon
             font.pixelSize: Math.round(parent.currentSize * 0.65)
-            color: Theming.primary
+            color: root._hubTone ? root._hubTone.acc : Theming.primary
             opacity: parent._iconOpacity
         }
 

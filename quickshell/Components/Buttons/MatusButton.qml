@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -84,6 +85,7 @@ Rectangle {
             }
         })
     readonly property var currentMetrics: sizeMetrics[root.size] ?? sizeMetrics[MatusButton.Size.M]
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
 
     readonly property real sizeHeight: currentMetrics.height
     readonly property real sizeIconSize: currentMetrics.icon
@@ -114,7 +116,7 @@ Rectangle {
     topRightRadius: root.targetRadius
     bottomLeftRadius: root.targetRadius
     bottomRightRadius: root.targetRadius
-    color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+    color: root.customColor !== null ? root.customColor : (root.active ? (_hubTone ? _hubTone.acc : Theming.primary) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
     scale: (root.nudgeOnHover && root.enabled) ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
@@ -147,7 +149,7 @@ Rectangle {
         anchors.fill: parent
         radius: root.topLeftRadius
         color: {
-            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
+            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : Theming.surfaceOn)
             return Theming.withAlpha(baseColor, root.stateOpacity)
         }
 
@@ -163,7 +165,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.topLeftRadius
-        rippleColor: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
+        rippleColor: root.customTextColor !== null ? root.customTextColor : (root.active ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : Theming.surfaceOn)
     }
 
     RowLayout {
@@ -195,7 +197,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.iconName
                 fill: root.iconFill
-                color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceVariantOn)
+                color: root.customTextColor !== null ? root.customTextColor : (root.active ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : Theming.surfaceVariantOn)
                 font.pixelSize: root.iconSize
 
                 Behavior on color {
@@ -217,7 +219,7 @@ Rectangle {
 
             visible: root.showText && root.text !== ""
             text: root.text
-            color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
+            color: root.customTextColor !== null ? root.customTextColor : (root.active ? (_hubTone ? _hubTone.accOn : Theming.primaryOn) : Theming.surfaceOn)
             size: root.sizeFontSize
             weight: MatusText.Weight.DemiBold
             Layout.fillHeight: true
