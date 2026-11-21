@@ -35,7 +35,7 @@ Rectangle {
     topRightRadius: root.targetRadius
     bottomLeftRadius: root.targetRadius
     bottomRightRadius: root.targetRadius
-    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     opacity: root.enabled ? 1 : Theming.opacityDisabled
 
     // Hover/press state overlay

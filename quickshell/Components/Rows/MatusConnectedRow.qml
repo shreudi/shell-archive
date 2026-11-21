@@ -31,7 +31,9 @@ MatusConnectedRect {
     MatusRowLayout {
         id: rowLayout
 
+        tone: root.effTone
         anchors.fill: parent
+        z: 1
     }
 
     // Hover background overlay
@@ -41,7 +43,7 @@ MatusConnectedRect {
         topRightRadius: root.topRightRadius
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
-        color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+        color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, Theming.opacityHover)
         visible: root.interactive && ma.containsMouse
 
         Behavior on color {
@@ -62,12 +64,14 @@ MatusConnectedRect {
         bottomRightRadius: root.bottomRightRadius
         clip: true
         enabled: root.interactive
+        rippleColor: root.effTone ? root.effTone.acc : Theming.primary
     }
 
     MouseArea {
         id: ma
 
         anchors.fill: parent
+        visible: root.interactive
         hoverEnabled: root.interactive
         cursorShape: (root.interactive && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
         enabled: root.interactive && root.enabled

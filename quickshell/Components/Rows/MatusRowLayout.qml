@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Shapes
@@ -8,6 +9,7 @@ import qs.Components.Visual
 RowLayout {
     id: root
 
+    // --- Public API ---
     property string title: ""
     property string subtitle: ""
     property string iconName: ""
@@ -17,13 +19,17 @@ RowLayout {
     property bool showIconCircle: true
     property bool iconClickable: false
     property int iconShape: MaterialShape.Shape.Cookie4Sided
-    property color activeIconBgColor: Theming.primary
-    property color activeIconTextColor: Theming.primaryOn
+    property var tone: null
+    property color activeIconBgColor: root.tone ? root.tone.acc : Theming.primary
+    property color activeIconTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
     property color inactiveIconBgColor: Theming.surfaceContainerHighest
     property color inactiveIconTextColor: Theming.surfaceVariantOn
     // Slots
     default property alias middleChildren: middleSlot.data
     property alias rightChildren: rightSlot.data
+
+    // --- Local State ---
+    readonly property var _hubTone: root.tone
 
     signal iconClicked
 
@@ -40,9 +46,11 @@ RowLayout {
         Layout.preferredWidth: Theming.iconCircleSize
         Layout.preferredHeight: Theming.iconCircleSize
 
+        tone: root.tone
         morphShape: root.iconShape
         iconName: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
         active: root.active
+        bgColor: root.active ? root.activeIconBgColor : root.inactiveIconBgColor
         iconColor: root.active ? root.activeIconTextColor : root.inactiveIconTextColor
         clickable: root.iconClickable
         onClicked: root.iconClicked()
@@ -51,7 +59,7 @@ RowLayout {
     MatusIcon {
         visible: root.showIcon && !root.showIconCircle
         text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
-        color: root.active ? Theming.primary : root.inactiveIconTextColor
+        color: root.active ? (root.tone ? root.tone.acc : Theming.primary) : root.inactiveIconTextColor
         font.pixelSize: Theming.iconSizeSm
         Layout.alignment: Qt.AlignVCenter
     }
@@ -70,6 +78,7 @@ RowLayout {
 
             visible: root.title !== ""
             text: root.title
+            color: root.tone ? root.tone.on : Theming.surfaceOn
             size: Theming.fontSizeNormal
             weight: MatusText.Weight.DemiBold
             Layout.fillWidth: true
@@ -81,7 +90,7 @@ RowLayout {
 
             visible: root.subtitle !== ""
             text: root.subtitle
-            color: Theming.surfaceVariantOn
+            color: root.tone ? Theming.withAlpha(root.tone.on, 0.75) : Theming.surfaceVariantOn
             size: Theming.fontSizeSmall
             Layout.fillWidth: true
             elide: Text.ElideRight

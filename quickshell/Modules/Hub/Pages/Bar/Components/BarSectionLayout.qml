@@ -24,8 +24,11 @@ MatusConnectedRect {
     property var onUpdate: function (list) {}
     property string expandedSection: ""
     property HubState hubState: null
+    property var tone: null
 
     // --- Local State ---
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     property bool isRemoving: false
     readonly property bool dropdownOpen: root.expandedSection === root.sectionTitle
     readonly property int widgetCount: root.layout ? root.layout.length : 0
@@ -257,13 +260,13 @@ MatusConnectedRect {
                             width: Theming.iconCircleSize
                             height: width
                             radius: width / 2
-                            color: Theming.withAlpha(Theming.primary, 0.12)
+                            color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, 0.12)
                             Layout.alignment: Qt.AlignVCenter
 
                             MatusIcon {
                                 anchors.centerIn: parent
                                 text: rowCard.icon
-                                color: Theming.primary
+                                color: root.effTone ? root.effTone.acc : Theming.primary
                                 font.pixelSize: Theming.iconSizeMd
                             }
                         }

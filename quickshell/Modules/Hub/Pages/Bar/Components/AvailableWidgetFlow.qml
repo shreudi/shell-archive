@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -13,8 +14,11 @@ Rectangle {
 
     // --- Public API ---
     property var availableWidgets: []
+    property var tone: null
 
     // --- Local State ---
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     readonly property int innerPad: Theming.spacing
     readonly property int pillHPad: Theming.spacingMd
     readonly property int pillVPad: Theming.spacing
@@ -26,7 +30,7 @@ Rectangle {
     // --- Bindings ---
     implicitHeight: availFlow.implicitHeight + innerPad * 2
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     // Available widgets (wraps to new rows)
     Flow {
@@ -50,7 +54,7 @@ Rectangle {
                 implicitWidth: addRow.implicitWidth + root.pillHPad * 2
                 implicitHeight: addRow.implicitHeight + root.pillVPad * 2
                 radius: Theming.radiusPill
-                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: addMa.containsPress ? (root.effTone ? root.effTone.acc : Theming.surfaceContainerHighest) : addMa.containsMouse ? (root.effTone ? Theming.mix(root.effTone.on, root.effTone.surfaceContHighest, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)) : (root.effTone ? root.effTone.surfaceContHigh : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
 
                 Row {
                     id: addRow
@@ -61,13 +65,14 @@ Rectangle {
                     MatusIcon {
                         visible: pill.addIcon !== ""
                         text: pill.addIcon
-                        color: Theming.primary
+                        color: addMa.containsPress ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary)
                         font.pixelSize: Theming.iconSizeSm
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
                     MatusText {
                         text: pill.addName
+                        color: addMa.containsPress ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn)
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
                         elide: Text.ElideRight

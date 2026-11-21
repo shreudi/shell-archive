@@ -498,8 +498,8 @@ HubPageBase {
                 iconName: "folder_open"
                 text: "Browse"
                 size: MatusButton.Size.S
-                customColor: Theming.primary
-                customTextColor: Theming.primaryOn
+                customColor: root.tone ? root.tone.acc : Theming.primary
+                customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
                 onClicked: root.pickWorkshopDir()
             }
         ]

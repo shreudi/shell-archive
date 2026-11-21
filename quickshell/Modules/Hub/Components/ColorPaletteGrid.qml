@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Rows
 import qs.Components.Visual
@@ -19,6 +20,11 @@ Column {
     property string iconName: ""
     property string title: ""
     property string subtitle: ""
+    property var tone: null
+
+    // --- Local State ---
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
 
     // Header only exists when titled; it then owns the group's first edge.
     readonly property bool hasHeader: title !== ""
@@ -34,6 +40,7 @@ Column {
     spacing: Math.round(2 * Theming.spacingMultiplier)
 
     MatusConnectedRow {
+        tone: root.effTone
         visible: root.hasHeader
         first: root.first
         last: false
@@ -45,6 +52,7 @@ Column {
     }
 
     MatusConnectedRect {
+        tone: root.effTone
         implicitWidth: parent.width
         implicitHeight: Math.round((root.rowCount === 1 ? 110 : 125 * root.rowCount) * Theming.paddingMultiplier)
         first: root.first && !root.hasHeader
@@ -67,6 +75,7 @@ Column {
 
                     required property var modelData
 
+                    tone: root.effTone
                     width: (swatchGrid.width - (root.effectiveColumns - 1) * swatchGrid.columnSpacing) / root.effectiveColumns
                     height: (swatchGrid.height - (Math.max(1, root.rowCount) - 1) * swatchGrid.rowSpacing) / Math.max(1, root.rowCount)
                     active: modelData.value === root.currentKey
@@ -84,7 +93,7 @@ Column {
                         MatusText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: swatchTile.modelData.text
-                            color: swatchTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                            color: swatchTile.active ? (root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn)
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
                         }

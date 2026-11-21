@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -27,7 +28,16 @@ Item {
     property real paddingH: Math.round(14 * Theming.paddingMultiplier)
     property real bounceExpand: Math.round(12 * Theming.paddingMultiplier)
     property real bounceCompress: Math.round(6 * Theming.paddingMultiplier)
+    property var tone: null
 
+    // --- Local State ---
+    readonly property var _hubTone: root.tone
+    readonly property color _activeColor: root.tone ? root.tone.acc : Theming.primary
+    readonly property color _activeColorOn: root.tone ? root.tone.accOn : Theming.primaryOn
+    readonly property color _inactiveColor: Theming.secondaryContainer
+    readonly property color _inactiveColorOn: Theming.secondaryContainerOn
+
+    // --- Signals ---
     signal selected(int index)
 
     implicitHeight: root.buttonHeight
@@ -92,16 +102,16 @@ Item {
                 color: {
                     if (isSelected) {
                         if (segmentMouse.containsPress)
-                            return Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityPress)
+                            return Theming.mix(root._activeColorOn, root._activeColor, Theming.opacityPress)
                         if (segmentMouse.containsMouse)
-                            return Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover)
-                        return Theming.primary
+                            return Theming.mix(root._activeColorOn, root._activeColor, Theming.opacityHover)
+                        return root._activeColor
                     } else {
                         if (segmentMouse.containsPress)
-                            return Theming.mix(Theming.secondaryContainerOn, Theming.secondaryContainer, Theming.opacityPress)
+                            return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityPress)
                         if (segmentMouse.containsMouse)
-                            return Theming.mix(Theming.secondaryContainerOn, Theming.secondaryContainer, Theming.opacityHover)
-                        return Theming.secondaryContainer
+                            return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
+                        return root._inactiveColor
                     }
                 }
 
@@ -115,7 +125,7 @@ Item {
                         visible: segment.showIcon
                         text: segment.iconName
                         fill: (segment.isSelected || segment.isPressed) ? 1 : 0
-                        color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: segment.isSelected ? root._activeColorOn : root._inactiveColorOn
                         font.pixelSize: root.iconSize
                         Layout.alignment: Qt.AlignVCenter
 
@@ -137,7 +147,7 @@ Item {
 
                         visible: segment.showText
                         text: segment.labelText
-                        color: segment.isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                        color: segment.isSelected ? root._activeColorOn : root._inactiveColorOn
                         size: root.fontSize
                         weight: MatusText.Weight.DemiBold
                         horizontalAlignment: Text.AlignHCenter
@@ -155,7 +165,7 @@ Item {
                     id: ripple
 
                     anchors.fill: parent
-                    rippleColor: isSelected ? Theming.primaryOn : Theming.secondaryContainerOn
+                    rippleColor: isSelected ? root._activeColorOn : root._inactiveColorOn
                     cornerRadius: segment.pillRadius
                 }
 

@@ -284,10 +284,10 @@ Searchable option list combining an M3 search-bar pill (via `StyledTextInput` le
 *   **Consumer pattern:** usually hosted by `MatusSearchDropdown` (§2.12), which owns the split-button trigger + flyout chrome. Direct hosting = wrapper `Item` with `visible`/`RevealAnim`, a `surfaceContainerHighest` `Rectangle` (shadow via `MultiEffect`, layer gated on `shadowsEnabled`), and `MatusSearchList { anchors.fill: parent; anchors.margins: Theming.spacingMd }`.
 
 ### 4.5 `MatusStepper` (`quickshell/Components/Inputs/`)
-Value stepper input control: `[−] value [+]` pill.
-*   **Properties:** `value`/`from`/`to`/`stepSize` (`real`), `suffix` (`string`), `enabled` (`bool`).
+Material 3 Expressive 3-segment stepper input control: `[−] [ value ] [+]`.
+*   **Properties:** `value`/`from`/`to`/`stepSize` (`real`), `suffix` (`string`), `enabled` (`bool`), `editable` (`bool`, Default: `true`), `wheelEnabled` (`bool`, Default: `true`), `baseHeight` (`real`), `radius` / `outerRadius` / `innerRadius` (`real`), `buttonSpacing` (`real`).
 *   **Signals:** `valueModified(real newValue)`.
-*   **Visual:** RowLayout in a `secondaryContainer` pill. Decrement and increment are `MatusIconButton`s, value is elidable text. Disabled automatically at bounds (`from`/`to`).
+*   **Visual & Interaction:** Segmented M3 Expressive layout inspired by `ii-p3drovfx`'s `StyledSpinBox`. Square decrement and increment buttons have asymmetrical corner rounding (outer capsule radius, inner small radius), hover and press state transitions, and spring click-bounce scaling. The center container supports both display mode (formatted number with optional suffix) and inline editable keyboard entry (with input clamping and commit on Enter or blur). Features auto-repeat on button hold and mouse/touchpad wheel increment/decrement. Disabled automatically at bounds (`from`/`to`).
 
 ### 4.6 `MatusConnectedRect` (`quickshell/Components/Rows/`)
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.

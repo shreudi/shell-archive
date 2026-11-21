@@ -334,7 +334,19 @@ Singleton {
                 title: "Updates"
             }
         },
-        // 11 — User Account (sidebar user button only, not in the tab list)
+        // 11 — Display (WIP)
+        Component {
+            WipPage {
+                title: "Display & Monitors"
+            }
+        },
+        // 12 — System & Devices (WIP)
+        Component {
+            WipPage {
+                title: "System & Devices"
+            }
+        },
+        // 13 — User Account (sidebar user button only, not in the tab list)
         Component {
             UserAccountView {}
         }

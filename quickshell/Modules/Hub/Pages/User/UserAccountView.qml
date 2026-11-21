@@ -28,7 +28,7 @@ HubPageBase {
 
         ColumnLayout {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(parent.width, 360 * Theming.spacingMultiplier)
+            width: Math.min(parent.width, 360 * Theming.paddingMultiplier)
             spacing: Theming.spacingLg
 
             // Large PFP with hover-darken + edit affordance.
@@ -87,7 +87,7 @@ HubPageBase {
                     anchors.fill: parent
                     radius: width / 2
                     color: "transparent"
-                    border.color: Theming.primary
+                    border.color: root.tone ? root.tone.acc : Theming.primary
                     border.width: 2
                 }
 

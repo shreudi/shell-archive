@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -14,10 +15,15 @@ Rectangle {
     // --- Public API ---
     property bool active: false
     property bool clickEnabled: true
+    property var customColor: undefined
+    property var customActiveColor: undefined
+    property var tone: null
 
     default property alias content: contentHost.data
 
     // --- Local State ---
+    readonly property var effTone: tile.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
 
     readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
@@ -25,7 +31,7 @@ Rectangle {
     signal clicked
 
     radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-    color: tile.active ? Theming.secondaryContainer : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : (tile.effTone ? tile.effTone.acc : Theming.secondaryContainer)) : (customColor !== undefined ? customColor : (tile.effTone ? tile.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
     scale: enabled && ma.containsMouse ? 1.02 : 1.0
     z: enabled && ma.containsMouse ? 1 : 0
 
@@ -33,7 +39,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: tile.radius
-        color: Theming.withAlpha(tile.active ? Theming.primaryOn : Theming.primary, tile.stateOpacity)
+        color: Theming.withAlpha(tile.active ? (tile.effTone ? tile.effTone.accOn : Theming.primaryOn) : (tile.effTone ? tile.effTone.acc : Theming.primary), tile.stateOpacity)
 
         Behavior on color {
             MatusColorAnim {
@@ -47,7 +53,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: tile.radius
-        rippleColor: tile.active ? Theming.primaryOn : Theming.primary
+        rippleColor: tile.active ? (tile.effTone ? tile.effTone.accOn : Theming.primaryOn) : (tile.effTone ? tile.effTone.acc : Theming.primary)
     }
 
     // Consumer content, laid out by the consumer itself — above the scrim,
