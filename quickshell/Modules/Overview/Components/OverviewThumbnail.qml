@@ -130,8 +130,8 @@ Item {
 
                 Image {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.round(48 * Theming.iconScale)
-                    height: Math.round(48 * Theming.iconScale)
+                    width: Math.round(48 * Theming.fontMultiplier)
+                    height: Math.round(48 * Theming.fontMultiplier)
                     source: root._appIconUrl
                     sourceSize: Qt.size(width, height)
                     visible: status === Image.Ready
@@ -140,7 +140,7 @@ Item {
                 MatusIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "web_asset"
-                    font.pixelSize: Math.round(48 * Theming.iconScale)
+                    font.pixelSize: Math.round(48 * Theming.fontMultiplier)
                     color: Theming.surfaceVariantOn
                     visible: !root._appIconUrl || root._appIconUrl === ""
                 }
