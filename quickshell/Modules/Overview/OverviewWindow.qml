@@ -142,14 +142,6 @@ PanelWindow {
                 color: Theming.withAlpha(Theming.surfaceDim, 0.25 * root.progress)
             }
 
-            // Dim when special workspace is active to match on-screen backdrop
-            Rectangle {
-                anchors.fill: parent
-                color: Theming.scrim
-                opacity: root._specialActive ? (0.35 * (1.0 - root.progress)) : 0.0
-                visible: opacity > 0.001
-            }
-
             // Click canvas background to close
             MouseArea {
                 anchors.fill: parent
