@@ -92,6 +92,14 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
+        name: "overview"
+        description: "Toggle workspace overview"
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleOverview()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
         name: "colorPicker"
         description: "Pick a screen color"
         onPressed: MatusOverlays.pickColor()

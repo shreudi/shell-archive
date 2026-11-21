@@ -180,6 +180,7 @@ Commands:
   kill         Stop daemon and Quickshell instances
   logs         View or follow daemon logs
   shell        Invoke Quickshell IPC handlers directly
+  overview     Toggle or control the workspace overview
   wallpaper    Set, preview, or toggle the wallpaper
   theme        Theme mode, Matugen schemes, recolor
   dnd          Do Not Disturb
@@ -331,6 +332,8 @@ func main() {
 		clipboard.HandleClipNotify()
 	case "shell", "ipc":
 		handleShell(os.Args[2:])
+	case "overview":
+		handleOverview(os.Args[2:])
 	case "wallpaper", "wp":
 		handleWallpaper(os.Args[2:])
 	case "theme":
@@ -827,6 +830,34 @@ func handleShell(args []string) {
 	extraArgs := args[2:]
 
 	if err := execIpcCall(target, method, extraArgs...); err != nil {
+		os.Exit(1)
+	}
+}
+
+func handleOverview(args []string) {
+	if len(args) == 0 {
+		if err := execIpcCall("overview", "toggle"); err != nil {
+			os.Exit(1)
+		}
+		return
+	}
+	switch args[0] {
+	case "toggle":
+		if err := execIpcCall("overview", "toggle"); err != nil {
+			os.Exit(1)
+		}
+	case "open":
+		if err := execIpcCall("overview", "open"); err != nil {
+			os.Exit(1)
+		}
+	case "close":
+		if err := execIpcCall("overview", "close"); err != nil {
+			os.Exit(1)
+		}
+	case "help", "-h", "--help":
+		fmt.Println("Usage: matus overview [toggle|open|close]")
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown overview action: %s\nRun 'matus overview --help' for usage.\n", args[0])
 		os.Exit(1)
 	}
 }

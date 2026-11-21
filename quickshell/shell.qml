@@ -11,6 +11,7 @@ import qs.Services
 import qs.Modules.Ipc
 import qs.Modules.Lockscreen
 import qs.Modules.Osd
+import qs.Modules.Overview
 import qs.Modules.Polkit
 import qs.Modules.ScreenCorners
 import qs.Modules.UnifiedShell
@@ -47,6 +48,8 @@ ShellRoot {
     ScreenRecorder {}
 
     Lockscreen {}
+
+    WorkspaceOverview {}
 
     Osd {
         id: osdModule
