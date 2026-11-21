@@ -16,6 +16,9 @@ PanelWindow {
     required property ShellScreen overviewScreen
     property real progress: 0
     property bool isActive: false
+    property string activatedAddress: ""
+    property bool _specialActive: false
+    property string _specialWsName: ""
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(overviewScreen)
     readonly property int _originX: (monitor && monitor.lastIpcObject && monitor.lastIpcObject.x !== undefined) ? monitor.lastIpcObject.x : (overviewScreen ? overviewScreen.x : 0)
     readonly property int _originY: (monitor && monitor.lastIpcObject && monitor.lastIpcObject.y !== undefined) ? monitor.lastIpcObject.y : (overviewScreen ? overviewScreen.y : 0)
@@ -24,9 +27,21 @@ PanelWindow {
     signal closeRequested
     signal windowActivated
 
+    function updateSpecialState() {
+        if (monitor && monitor.lastIpcObject && monitor.lastIpcObject.specialWorkspace) {
+            const name = monitor.lastIpcObject.specialWorkspace.name || ""
+            root._specialActive = name.length > 0
+            root._specialWsName = name
+        } else {
+            root._specialActive = false
+            root._specialWsName = ""
+        }
+    }
+
     screen: overviewScreen
     WlrLayershell.namespace: "matushell:overview"
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: root.isActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
@@ -41,6 +56,14 @@ PanelWindow {
 
     implicitWidth: overviewScreen ? overviewScreen.width : 0
     implicitHeight: overviewScreen ? overviewScreen.height : 0
+
+    onIsActiveChanged: {
+        if (root.isActive) {
+            root.activatedAddress = ""
+            root.updateSpecialState()
+            windowLayoutModel.requestRefresh()
+        }
+    }
 
     // Escape key closes overview
     Item {
@@ -72,7 +95,7 @@ PanelWindow {
         // Drop shadow for floating canvas
         RectangularShadow {
             anchors.fill: parent
-            radius: Math.round(40 * Theming.radiusMultiplier)
+            radius: Math.round(40 * Theming.radiusMultiplier * root.progress)
             color: Qt.rgba(0, 0, 0, 0.45 * root.progress)
             blur: Math.round(30 * root.progress)
             spread: Math.round(10 * root.progress)
@@ -82,7 +105,7 @@ PanelWindow {
         // Rounded wallpaper clipping
         ClippingRectangle {
             anchors.fill: parent
-            radius: Math.round((8 + 32 * root.progress) * Theming.radiusMultiplier)
+            radius: Math.round(36 * Theming.radiusMultiplier * root.progress)
             color: Theming.surfaceContainer
 
             Image {
@@ -96,6 +119,14 @@ PanelWindow {
                 color: Theming.withAlpha(Theming.surfaceDim, 0.25 * root.progress)
             }
 
+            // Dim when special workspace is active to match on-screen backdrop
+            Rectangle {
+                anchors.fill: parent
+                color: "black"
+                opacity: root._specialActive ? (0.35 * (1.0 - root.progress)) : 0.0
+                visible: opacity > 0.001
+            }
+
             // Click canvas background to close
             MouseArea {
                 anchors.fill: parent
@@ -103,113 +134,149 @@ PanelWindow {
                 onClicked: root.closeRequested()
             }
         }
+    }
 
-        // Windows layout container
-        Item {
-            id: layoutArea
+    // Window layer: fills screen directly so workspace coordinates match screen to the exact pixel
+    Item {
+        id: windowLayer
 
-            anchors.fill: parent
-            anchors.margins: Math.round(32 * Theming.paddingMultiplier)
+        anchors.fill: parent
+        z: 2
 
-            ScriptModel {
-                id: windowLayoutModel
+        ScriptModel {
+            id: windowLayoutModel
 
-                property int areaW: layoutArea.width
-                property int areaH: layoutArea.height
-                property int topRev: 0
+            readonly property int canvasMargin: Math.round(96 * Theming.paddingMultiplier)
+            readonly property int canvasPadding: Math.round(32 * Theming.paddingMultiplier)
+            readonly property int gridOffsetX: canvasMargin + canvasPadding
+            readonly property int gridOffsetY: canvasMargin + canvasPadding
+            readonly property int gridAreaW: Math.max(100, root.width - (gridOffsetX * 2))
+            readonly property int gridAreaH: Math.max(100, root.height - (gridOffsetY * 2))
+            property int topRev: 0
 
-                function requestRefresh() {
-                    topRev += 1
+            function requestRefresh() {
+                topRev += 1
+            }
+
+            values: {
+                topRev
+                if (!root.isActive || gridAreaW <= 0 || gridAreaH <= 0)
+                    return []
+
+                const toplevels = Hyprland.toplevels
+                if (!toplevels)
+                    return []
+
+                const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values ? Array.from(toplevels.values) : [])
+                const mon = root.monitor
+                const monName = mon ? mon.name : ""
+                const windowList = []
+
+                for (let i = 0; i < all.length; i++) {
+                    const w = all[i]
+                    if (!w || !w.lastIpcObject)
+                        continue
+                    const ipc = w.lastIpcObject
+                    if (ipc.mapped === false || ipc.hidden === true)
+                        continue
+                    if (!ipc.at || !ipc.size)
+                        continue
+
+                    // Check monitor match
+                    if (w.monitor && w.monitor.name && monName && w.monitor.name !== monName)
+                        continue
+                    if (ipc.monitor !== undefined && mon && ipc.monitor !== mon.id)
+                        continue
+                    const wsName = w.workspace ? (w.workspace.name || "") : (ipc.workspace ? (ipc.workspace.name || "") : "")
+                    const wsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1)
+                    const isSpecial = wsName.startsWith("special:") || wsName === "special"
+
+                    if (!isSpecial && (wsId === undefined || wsId === null || wsId === -1))
+                        continue
+                    const isSpecialOnScreen = isSpecial && root._specialActive && (wsName === root._specialWsName)
+                    const isRegularOnScreen = !isSpecial && !root._specialActive && (wsId === root._activeWorkspaceId)
+                    const onScreen = isSpecialOnScreen || isRegularOnScreen
+
+                    windowList.push({
+                        "win": w,
+                        "width": ipc.size[0],
+                        "height": ipc.size[1],
+                        "workspaceId": isSpecial ? 10000 : wsId,
+                        "workspaceName": wsName,
+                        "isSpecial": isSpecial,
+                        "isOnScreen": onScreen,
+                        "lastIpcObject": ipc
+                    })
                 }
 
-                values: {
-                    topRev
-                    if (!root.isActive || areaW <= 0 || areaH <= 0)
-                        return []
+                // Sort: currently visible windows first, then by workspace ID
+                windowList.sort(function (a, b) {
+                    if (a.isOnScreen !== b.isOnScreen)
+                        return a.isOnScreen ? -1 : 1
+                    if (a.workspaceId !== b.workspaceId)
+                        return a.workspaceId - b.workspaceId
+                    return 0
+                })
 
-                    const toplevels = Hyprland.toplevels
-                    if (!toplevels)
-                        return []
+                const gap = Math.round(24 * Theming.spacingMultiplier)
+                return OverviewLayouts.doLayout(windowList, gridAreaW, gridAreaH, gap, gridOffsetX, gridOffsetY)
+            }
+        }
 
-                    const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values ? Array.from(toplevels.values) : [])
-                    const mon = root.monitor
-                    const monName = mon ? mon.name : ""
-                    const windowList = []
-
-                    for (let i = 0; i < all.length; i++) {
-                        const w = all[i]
-                        if (!w || !w.lastIpcObject)
-                            continue
-                        const ipc = w.lastIpcObject
-                        if (ipc.mapped === false || ipc.hidden === true)
-                            continue
-                        if (!ipc.at || !ipc.size)
-                            continue
-
-                        // Check monitor match
-                        if (w.monitor && w.monitor.name && monName && w.monitor.name !== monName)
-                            continue
-                        if (ipc.monitor !== undefined && mon && ipc.monitor !== mon.id)
-                            continue
-                        const wsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1)
-                        if (wsId === undefined || wsId === null || wsId === -1)
-                            continue
-                        windowList.push({
-                            "win": w,
-                            "width": ipc.size[0],
-                            "height": ipc.size[1],
-                            "workspaceId": wsId,
-                            "lastIpcObject": ipc
-                        })
-                    }
-
-                    const gap = Math.round(24 * Theming.spacingMultiplier)
-                    return OverviewLayouts.doLayout(windowList, areaW, areaH, gap)
+        Connections {
+            function onRawEvent(ev) {
+                if (ev.name === "activespecial" || ev.name === "activespecialv2") {
+                    root.updateSpecialState()
+                    windowLayoutModel.requestRefresh()
+                    return
+                }
+                if (!root.isActive)
+                    return
+                switch (ev.name) {
+                case "openwindow":
+                case "closewindow":
+                case "changefloatingmode":
+                case "movewindow":
+                    windowLayoutModel.requestRefresh()
+                    break
+                default:
+                    break
                 }
             }
 
-            Connections {
-                function onRawEvent(ev) {
-                    if (!root.isActive)
-                        return
-                    switch (ev.name) {
-                    case "openwindow":
-                    case "closewindow":
-                    case "changefloatingmode":
-                    case "movewindow":
-                        windowLayoutModel.requestRefresh()
-                        break
-                    default:
-                        break
-                    }
+            target: Hyprland
+        }
+
+        Repeater {
+            id: winRepeater
+
+            model: windowLayoutModel
+
+            delegate: OverviewThumbnail {
+                required property var modelData
+
+                win: modelData.win
+                clientInfo: modelData.lastIpcObject
+                thumbW: modelData.width
+                thumbH: modelData.height
+                targetX: modelData.x
+                targetY: modelData.y
+                progress: root.progress
+                isActive: root.isActive
+                originX: root._originX
+                originY: root._originY
+                isOnScreen: modelData.isOnScreen
+                isSpecial: modelData.isSpecial
+                workspaceName: modelData.workspaceName
+                specialActive: root._specialActive
+                specialWorkspaceName: root._specialWsName
+                activatedAddress: root.activatedAddress
+
+                onActivated: function (address) {
+                    root.activatedAddress = address
+                    root.windowActivated()
                 }
-
-                target: Hyprland
-            }
-
-            Repeater {
-                id: winRepeater
-
-                model: windowLayoutModel
-
-                delegate: OverviewThumbnail {
-                    required property var modelData
-
-                    win: modelData.win
-                    clientInfo: modelData.lastIpcObject
-                    thumbW: modelData.width
-                    thumbH: modelData.height
-                    targetX: modelData.x
-                    targetY: modelData.y
-                    progress: root.progress
-                    isActive: root.isActive
-                    originX: root._originX
-                    originY: root._originY
-                    activeWorkspaceId: root._activeWorkspaceId
-
-                    onActivated: root.windowActivated()
-                    onCloseRequested: root.closeRequested()
-                }
+                onCloseRequested: root.closeRequested()
             }
         }
     }

@@ -8,14 +8,16 @@ Singleton {
     id: root
 
     // Computes centered aspect-preserving grid layout for windows
-    function doLayout(windowList, outerWidth, outerHeight, gap) {
+    function doLayout(windowList, outerWidth, outerHeight, gap, offsetX, offsetY) {
         const count = windowList.length
         if (count === 0 || outerWidth <= 0 || outerHeight <= 0)
             return []
 
-        const usableW = outerWidth * 0.92
-        const usableH = outerHeight * 0.88
+        const usableW = outerWidth * 0.94
+        const usableH = outerHeight * 0.90
         const targetAspect = 16.0 / 9.0
+        const offX = offsetX || 0
+        const offY = offsetY || 0
 
         let bestCols = 1
         let bestRows = 1
@@ -87,11 +89,14 @@ Singleton {
 
                 result.push({
                     win: rItem.originalItem.win,
-                    x: currentX,
-                    y: currentY,
+                    x: offX + currentX,
+                    y: offY + currentY,
                     width: rItem.width,
                     height: rItem.height,
                     workspaceId: rItem.originalItem.workspaceId,
+                    workspaceName: rItem.originalItem.workspaceName,
+                    isSpecial: rItem.originalItem.isSpecial,
+                    isOnScreen: rItem.originalItem.isOnScreen,
                     lastIpcObject: rItem.originalItem.lastIpcObject
                 })
                 currentX += rItem.width + gap

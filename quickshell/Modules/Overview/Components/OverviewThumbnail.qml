@@ -23,9 +23,15 @@ Item {
     property bool isActive: false
     property int originX: 0
     property int originY: 0
-    property int activeWorkspaceId: -1
-    readonly property bool _hasWorkspaceRect: clientInfo && clientInfo.at && clientInfo.size && clientInfo.at[0] > -900
-    readonly property bool _isOnActiveWorkspace: win && win.workspace && win.workspace.id === activeWorkspaceId
+    property bool isOnScreen: false
+    property bool isSpecial: false
+    property string workspaceName: ""
+    property bool specialActive: false
+    property string specialWorkspaceName: ""
+    property string activatedAddress: ""
+    readonly property bool _isSelected: activatedAddress.length > 0 && win && win.address === activatedAddress
+    readonly property bool _isAnySelected: activatedAddress.length > 0
+    readonly property bool _hasWorkspaceRect: ((isOnScreen && !_isAnySelected) || _isSelected) && clientInfo && clientInfo.at && clientInfo.size && clientInfo.at[0] > -900
     readonly property real _wsX: _hasWorkspaceRect ? (clientInfo.at[0] - originX) : targetX
     readonly property real _wsY: _hasWorkspaceRect ? (clientInfo.at[1] - originY) : targetY
     readonly property real _wsW: _hasWorkspaceRect ? Math.max(clientInfo.size[0], 50) : thumbW
@@ -41,7 +47,7 @@ Item {
         return Quickshell.iconPath(_clientClass.toLowerCase())
     }
 
-    signal activated
+    signal activated(string address)
     signal closeRequested
 
     function _mix(from, to, t) {
@@ -51,25 +57,35 @@ Item {
     function activateWindow() {
         if (!win)
             return
-        root.activated()
+        root.activated(win.address)
+        if (root.isSpecial) {
+            const cleanName = root.workspaceName.replace(/^special:/, "")
+            if (!root.specialActive || root.specialWorkspaceName !== root.workspaceName) {
+                Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + cleanName + "\")")
+            }
+        } else if (root.specialActive && root.specialWorkspaceName) {
+            const activeCleanName = root.specialWorkspaceName.replace(/^special:/, "")
+            Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + activeCleanName + "\")")
+        }
         if (win.activate)
             win.activate()
         Hyprland.dispatch("hl.dsp.focus({ window = \"address:0x" + win.address + "\" })")
         Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = 'top' })")
     }
 
-    x: _mix(_wsX, targetX, progress)
-    y: _mix(_wsY, targetY, progress)
-    width: _mix(_isOnActiveWorkspace ? _wsW : thumbW, thumbW, progress)
-    height: _mix(_isOnActiveWorkspace ? _wsH : thumbH, thumbH, progress)
-    opacity: _mix(_isOnActiveWorkspace ? 1.0 : 0.0, 1.0, progress)
+    x: _hasWorkspaceRect ? _mix(_wsX, targetX, progress) : targetX
+    y: _hasWorkspaceRect ? _mix(_wsY, targetY, progress) : targetY
+    width: _hasWorkspaceRect ? _mix(_wsW, thumbW, progress) : thumbW
+    height: _hasWorkspaceRect ? _mix(_wsH, thumbH, progress) : thumbH
+    opacity: _isSelected ? 1.0 : (_hasWorkspaceRect ? 1.0 : _mix(0.0, 1.0, progress))
+    z: _isSelected ? 10 : 1
     visible: !!wHandle && opacity > 0.001
 
     // Card drop shadow
     RectangularShadow {
         anchors.fill: cardContainer
-        radius: Theming.radiusMd
-        color: Qt.rgba(0, 0, 0, 0.5 * root.progress)
+        radius: Math.round(Theming.radiusMd * root.progress)
+        color: Qt.rgba(0, 0, 0, 0.45 * root.progress)
         blur: Math.round(18 * root.progress)
         spread: 0
         visible: root.isActive && root.progress > 0.1
@@ -80,18 +96,18 @@ Item {
         id: cardContainer
 
         anchors.fill: parent
-        radius: Theming.radiusMd
+        radius: Math.round(Theming.radiusMd * root.progress)
         color: Theming.surfaceContainer
-        border.width: cardMouseArea.containsMouse ? 2 : 1
-        border.color: cardMouseArea.containsMouse ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4)
+        border.width: cardMouseArea.containsMouse ? 2 : (root.progress > 0.08 ? 1 : 0)
+        border.color: cardMouseArea.containsMouse ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4 * root.progress)
 
         // Window Screencopy
         ScreencopyView {
             id: screencopy
 
             anchors.fill: parent
-            anchors.topMargin: headerBar.height
-            anchors.margins: 1
+            anchors.topMargin: Math.round(headerBar.height * root.progress)
+            anchors.margins: root.progress > 0.08 ? 1 : 0
             captureSource: root.isActive ? root.wHandle : null
             live: root.isActive
             paintCursor: false
@@ -106,6 +122,8 @@ Item {
             anchors.right: parent.right
             height: Math.round(30 * Theming.paddingMultiplier)
             color: cardMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.95) : Theming.withAlpha(Theming.surfaceContainer, 0.9)
+            opacity: Math.max(0.0, (root.progress - 0.2) / 0.8)
+            visible: opacity > 0.001
 
             Row {
                 anchors.left: parent.left
@@ -181,7 +199,7 @@ Item {
             id: cardMouseArea
 
             anchors.fill: parent
-            anchors.topMargin: headerBar.height
+            anchors.topMargin: Math.round(headerBar.height * root.progress)
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton

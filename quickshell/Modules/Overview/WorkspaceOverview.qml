@@ -99,8 +99,10 @@ Item {
         type: MatusAnim.DefaultSpatial
 
         onFinished: {
-            if (root.progress <= 0 && !root._gestureActive)
+            if (root.progress <= 0.001 && !root._gestureActive) {
+                root.progress = 0
                 root._windowsActive = false
+            }
         }
     }
 
