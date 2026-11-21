@@ -27,12 +27,11 @@ Item {
     property var tone: null
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
-    readonly property var _hubTone: effTone
-    readonly property color _activeColor: root.effTone.acc
-    readonly property color _activeColorOn: root.effTone.accOn
-    readonly property color _inactiveColor: root.effTone.surfaceContHighest
-    readonly property color _inactiveColorOn: root.effTone.on
+    readonly property var _hubTone: root.tone
+    readonly property color _activeColor: root.tone ? root.tone.acc : Theming.primary
+    readonly property color _activeColorOn: root.tone ? root.tone.accOn : Theming.primaryOn
+    readonly property color _inactiveColor: Theming.secondaryContainer
+    readonly property color _inactiveColorOn: Theming.secondaryContainerOn
     property bool isEditing: false
 
     readonly property bool canDecrement: root.enabled && root.value > root.from

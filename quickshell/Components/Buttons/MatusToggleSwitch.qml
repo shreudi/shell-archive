@@ -13,8 +13,7 @@ Rectangle {
     property real _progress: checked ? 1 : 0
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
-    readonly property var _hubTone: effTone
+    readonly property var _hubTone: root.tone
 
     // --- Layout & Geometry ---
     readonly property real _leftMargin: Math.round(8 * Theming.paddingMultiplier)
@@ -30,7 +29,7 @@ Rectangle {
     height: Theming.toggleHeight
     radius: height / 2
     clip: true
-    color: root.checked ? root.effTone.acc : Theming.withAlpha(Theming.outlineVariant, 0.5)
+    color: root.checked ? (root.tone ? root.tone.acc : Theming.primary) : Theming.withAlpha(Theming.outlineVariant, 0.5)
     border.width: root.checked ? 0 : Theming.toggleOutlineWidth
     border.color: Theming.withAlpha(Theming.outline, 0.5)
 
@@ -56,13 +55,13 @@ Rectangle {
         radius: height / 2
         anchors.verticalCenter: parent.verticalCenter
         x: root._minX + (root._maxX - root._minX) * root._progress
-        color: root.checked ? root.effTone.accOn : Theming.withAlpha(Theming.surfaceOn, 0.5)
+        color: root.checked ? (root.tone ? root.tone.accOn : Theming.primaryOn) : Theming.withAlpha(Theming.surfaceOn, 0.5)
 
         MatusIcon {
             anchors.centerIn: parent
             text: parent._icon
             font.pixelSize: Math.round(parent.currentSize * 0.65)
-            color: root.effTone.acc
+            color: root.tone ? root.tone.acc : Theming.primary
             opacity: parent._iconOpacity
         }
 

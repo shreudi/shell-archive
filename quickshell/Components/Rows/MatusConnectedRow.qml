@@ -43,7 +43,7 @@ MatusConnectedRect {
         topRightRadius: root.topRightRadius
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
-        color: Theming.withAlpha(root.effTone.acc, Theming.opacityHover)
+        color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, Theming.opacityHover)
         visible: root.interactive && ma.containsMouse
 
         Behavior on color {
@@ -64,7 +64,7 @@ MatusConnectedRect {
         bottomRightRadius: root.bottomRightRadius
         clip: true
         enabled: root.interactive
-        rippleColor: root.effTone.acc
+        rippleColor: root.effTone ? root.effTone.acc : Theming.primary
     }
 
     MouseArea {

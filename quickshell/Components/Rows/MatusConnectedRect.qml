@@ -16,9 +16,8 @@ Rectangle {
     property var tone: null
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property bool hasTone: root.tone !== null || MatusTone.activeTone !== null
     readonly property real effectiveRadius: root.first && root.last ? root.height / 2 : Theming.radiusLg
 
     // --- Bindings ---
@@ -30,7 +29,7 @@ Rectangle {
     topRightRadius: root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
     bottomLeftRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
     bottomRightRadius: root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius
-    color: root.hasTone ? root.effTone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+    color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
 
     Behavior on topLeftRadius {
         MatusAnim {

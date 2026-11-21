@@ -13,13 +13,13 @@ MatusConnectedRow {
     readonly property var _hubTone: root.effTone
 
     // --- Bindings ---
-    color: root.effTone.row
+    color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
     active: true
 
     rightChildren: [
         MatusIcon {
             text: "chevron_right"
-            color: root.effTone.acc
+            color: root.effTone ? root.effTone.acc : Theming.primary
             font.pixelSize: Math.round(Theming.iconSize * Theming.fontMultiplier)
         }
     ]

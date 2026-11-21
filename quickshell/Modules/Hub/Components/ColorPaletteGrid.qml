@@ -23,7 +23,7 @@ Column {
     property var tone: null
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
 
     // Header only exists when titled; it then owns the group's first edge.
@@ -93,7 +93,7 @@ Column {
                         MatusText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: swatchTile.modelData.text
-                            color: swatchTile.active ? root.effTone.accOn : root.effTone.on
+                            color: swatchTile.active ? (root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn)
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
                         }

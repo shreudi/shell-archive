@@ -17,7 +17,7 @@ MatusText {
     property var tone: null
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
 
     // --- Layout & Geometry ---
@@ -30,7 +30,7 @@ MatusText {
     Layout.fillWidth: true
 
     // --- Bindings ---
-    color: root.effTone.acc
+    color: root.effTone ? root.effTone.acc : Theming.primary
     size: Theming.fontSizeNormal
     weight: MatusText.Weight.DemiBold
 }

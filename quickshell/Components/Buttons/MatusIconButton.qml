@@ -29,7 +29,7 @@ Rectangle {
     property var hoverColor: null
     property bool flat: false
     property var tone: null
-    property color iconColor: root.active && !root.flat ? root.effTone.accOn : root.effTone.acc
+    property color iconColor: root.active && !root.flat ? (root.tone ? root.tone.accOn : Theming.primaryOn) : (root.tone ? root.tone.acc : Theming.primary)
     property var hoverIconColor: null
     property var rippleColor: null
     property alias iconRotation: iconText.rotation
@@ -43,8 +43,7 @@ Rectangle {
     property alias hovered: ma.containsMouse
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? MatusTone.activeTone ?? MatusTone.defaultTone
-    readonly property var _hubTone: effTone
+    readonly property var _hubTone: root.tone
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
 
     signal clicked
@@ -122,9 +121,9 @@ Rectangle {
         shape: root.showCookie ? root.morphShape : root.restShape
         color: {
             if (root.active)
-                return root.bgColor !== null ? root.bgColor : root.effTone.acc
+                return root.bgColor !== null ? root.bgColor : (root.tone ? root.tone.acc : Theming.primary)
             if (root.showCookie)
-                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : root.effTone.surfaceContHighest)
+                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : Theming.primaryContainer)
             return root.bgColor !== null ? root.bgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
         }
         transformOrigin: Item.Center
@@ -167,7 +166,7 @@ Rectangle {
         topRightRadius: root.topRightRadius > 0 ? root.topRightRadius : root.radius
         bottomLeftRadius: root.bottomLeftRadius > 0 ? root.bottomLeftRadius : root.radius
         bottomRightRadius: root.bottomRightRadius > 0 ? root.bottomRightRadius : root.radius
-        rippleColor: root.rippleColor !== null ? root.rippleColor : (root.active ? root.effTone.accOn : root.effTone.acc)
+        rippleColor: root.rippleColor !== null ? root.rippleColor : (root.active ? (root.tone ? root.tone.accOn : Theming.primaryOn) : (root.tone ? root.tone.acc : Theming.primary))
         z: 1
     }
 
