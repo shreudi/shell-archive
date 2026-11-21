@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -15,6 +16,7 @@ Rectangle {
     property var availableWidgets: []
 
     // --- Local State ---
+    readonly property var _hubTone: QsWindow.window?.currentTone ?? null
     readonly property int innerPad: Theming.spacing
     readonly property int pillHPad: Theming.spacingMd
     readonly property int pillVPad: Theming.spacing
@@ -26,7 +28,7 @@ Rectangle {
     // --- Bindings ---
     implicitHeight: availFlow.implicitHeight + innerPad * 2
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: root._hubTone ? root._hubTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     // Available widgets (wraps to new rows)
     Flow {
@@ -50,7 +52,7 @@ Rectangle {
                 implicitWidth: addRow.implicitWidth + root.pillHPad * 2
                 implicitHeight: addRow.implicitHeight + root.pillVPad * 2
                 radius: Theming.radiusPill
-                color: addMa.containsPress ? Theming.surfaceContainerHighest : addMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: addMa.containsPress ? (root._hubTone ? root._hubTone.acc : Theming.surfaceContainerHighest) : addMa.containsMouse ? (root._hubTone ? Theming.mix(root._hubTone.on, root._hubTone.surfaceContHighest, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)) : (root._hubTone ? root._hubTone.surfaceContHighest : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
 
                 Row {
                     id: addRow
@@ -61,13 +63,14 @@ Rectangle {
                     MatusIcon {
                         visible: pill.addIcon !== ""
                         text: pill.addIcon
-                        color: Theming.primary
+                        color: addMa.containsPress ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : (root._hubTone ? root._hubTone.acc : Theming.primary)
                         font.pixelSize: Theming.iconSizeSm
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
                     MatusText {
                         text: pill.addName
+                        color: addMa.containsPress ? (root._hubTone ? root._hubTone.accOn : Theming.primaryOn) : (root._hubTone ? root._hubTone.on : Theming.surfaceOn)
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Medium
                         elide: Text.ElideRight

@@ -710,12 +710,12 @@ HubPageBase {
                                 width: Math.round(56 * Theming.paddingMultiplier)
                                 height: width
                                 radius: width / 2
-                                color: Theming.withAlpha(Theming.primary, 0.12)
+                                color: Theming.withAlpha(root.tone ? root.tone.acc : Theming.primary, 0.12)
 
                                 MatusIcon {
                                     anchors.centerIn: parent
                                     text: "layers_clear"
-                                    color: Theming.primary
+                                    color: root.tone ? root.tone.acc : Theming.primary
                                     font.pixelSize: Theming.iconSizeXXl
                                 }
                             }
@@ -742,8 +742,8 @@ HubPageBase {
                                 Layout.alignment: Qt.AlignHCenter
                                 iconName: "check"
                                 text: "Disable Parallax"
-                                customColor: Theming.primary
-                                customTextColor: Theming.primaryOn
+                                customColor: root.tone ? root.tone.acc : Theming.primary
+                                customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
                                 onClicked: {
                                     MatusConfig.wallpaper.parallaxEnabled = false
                                     MatusLogger.log("Wp", "Disabled parallax to enable Wallpaper Engine")
@@ -1537,7 +1537,7 @@ HubPageBase {
 
             MatusIcon {
                 text: "construction"
-                color: Theming.primary
+                color: root.tone ? root.tone.acc : Theming.primary
                 font.pixelSize: Theming.iconSizeXXl * 2
                 Layout.alignment: Qt.AlignHCenter
             }
@@ -1723,14 +1723,14 @@ HubPageBase {
                 width: Math.round(Theming.iconCircleSize * 0.75)
                 height: width
                 radius: width / 2
-                color: Theming.primaryContainer
+                color: root.tone ? root.tone.acc : Theming.primaryContainer
                 visible: wsCard.isInstalled
                 z: 2
 
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "check"
-                    color: Theming.primaryContainerOn
+                    color: root.tone ? root.tone.accOn : Theming.primaryContainerOn
                     font.pixelSize: Theming.iconSizeSm
                 }
             }
@@ -1775,8 +1775,8 @@ HubPageBase {
                         size: Theming.progressSize
                         thickness: Theming.progressThickness
                         value: wsCard.download ? wsCard.download.progress : 0
-                        indicatorColor: Theming.primary
-                        trackColor: Theming.withAlpha(Theming.primaryContainer, 0.40)
+                        indicatorColor: root.tone ? root.tone.acc : Theming.primary
+                        trackColor: Theming.withAlpha(root.tone ? root.tone.acc : Theming.primaryContainer, 0.40)
                         showStopIndicator: false
                         animated: true
 
@@ -1856,8 +1856,8 @@ HubPageBase {
                     visible: wsCard.isInstalled && !wsCard.isBusy
                     iconName: "wallpaper"
                     text: "Apply"
-                    customColor: Theming.primary
-                    customTextColor: Theming.primaryOn
+                    customColor: root.tone ? root.tone.acc : Theming.primary
+                    customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
                     onClicked: {
                         var installed = MatusWallpaperService.weItemMap[wsCard.itemId]
                         if (installed && installed.path) {
