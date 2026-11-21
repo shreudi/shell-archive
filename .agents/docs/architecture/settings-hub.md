@@ -108,3 +108,48 @@ Hub pages compose reusable connected settings rows from `quickshell/Components/R
 | `MatusStepperRow` | Stepper buttons (`-` / `+`) with label | Discrete integer counts (e.g. CAVA bars, icon sizes) |
 | `MatusTextInputRow`| Text input field with reset-to-default | String config (e.g. custom date formats, command lines) |
 | `MatusConnectedRow`| Connected button group styling | Grouped segmented option cards |
+
+---
+
+## 5. Tonal Theming & Chapter Tone Architecture
+
+The Hub employs an expressive, per-chapter tonal identity derived by `HubChapters.cardTone(idx)` or `HubChapters.deriveTone(palette, isDark)`. Controls dynamically tint their accents, containers, and indicators to match the active chapter.
+
+### 5.1 Decoupled Architecture & Explicit Cascading
+
+To keep reusable primitives pure and decoupled from the Hub window while cleanly supporting both single-chapter views and multi-chapter views (such as search results or bento grids):
+
+1. **Primitive Controls (`quickshell/Components/Buttons`, `Inputs`, `Sliders`)**:
+   - Declare an optional `property var tone: null`.
+   - Never query `QsWindow` or any global ambient singleton.
+   - When `tone` is null, resolve directly to canonical `Theming` tokens (`Theming.primary`, `Theming.primaryOn`, etc.).
+   - **Neutral Resting States**: Resting and inactive states (stepper buttons, inactive slider tracks, unfocused input outlines, unchecked switches) strictly use neutral Material 3 surface tiers (`Theming.surfaceContainerHighest`, `Theming.secondaryContainer`, `Theming.outline`, `Theming.surfaceVariantOn`). Chapter tone is reserved exclusively for active, focused, checked, or hovered states.
+
+2. **Row & Container Primitives (`quickshell/Components/Rows/`)**:
+   - `MatusConnectedRect`, `MatusConnectedRow`, `MatusRowLayout`, and `MatusDetailConnectedRow` resolve tone via:
+     ```qml
+     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+     readonly property var _hubTone: root.effTone // Backwards-compatibility alias
+     ```
+   - Compound rows automatically cascade `tone: root.effTone` down to their embedded controls (`MatusToggleSwitch`, `MatusSlider`, `MatusStepper`, `StyledTextInput`).
+
+3. **Multi-Chapter Views**:
+   - Views showing multiple chapters simultaneously (such as `HubSearchResultsView`) pass explicit `tone: HubChapters.cardTone(result.chapter)` to their row or card delegates, cleanly overriding the window's ambient `currentTone`.
+
+### 5.2 Hub Surface Elevation Hierarchy
+
+The Hub strictly adheres to a 4-tier positive surface elevation model:
+- **`surface` (Tone 6)**: The window background canvas (`Hub.qml` / `MatusFloatingWindow`), scaled by `MatusConfig.appearance.baseTransparency`.
+- **`surfaceContainerLow` (Tone 10)**: Lowest containers resting directly on the window (`HubSidebar.qml`, `HubPageBase.qml` Header & Body cards).
+- **`surfaceContainer` (Tone 12)**: Normal containers & settings rows (`MatusConnectedRect`, `MatusConnectedRow`, `HubNavRow`, `HubTabButton`, `StyleHome` container cards), mapping to `effTone.row`.
+- **`surfaceContainerHigh` (Tone 17)**: Elements nested inside normal containers (`GridTile` swatches, search fields, button backgrounds, illustrators), mapping to `effTone.well`.
+- **`surfaceContainerHighest` (Tone 22)**: Elevated chips, draggable items, and floating badges, mapping to `effTone.pill`.
+- **`surfaceContainerLowest` (Tone 4)**: **NOT USED**. Eliminated to prevent inverted dark cut-out holes.
+
+### 5.3 Layer Transparency & Tinting Contract
+
+All tinted surface tokens in `HubChapters.deriveTone()` (`row`, `well`, `frame`) wrap their derived background colors in:
+```qml
+Theming.withAlpha(surfaceContColor, MatusConfig.appearance.layerTransparency)
+```
+This ensures user-configured transparency settings apply uniformly across tinted cards and rows without producing opaque tint blowouts.

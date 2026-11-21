@@ -88,7 +88,7 @@ HubPageBase {
         return value
     }
 
-    title: "Theming Settings"
+    title: "Colors and Theme"
     isSubPage: true
 
     MatusConnectedRow {
@@ -134,7 +134,7 @@ HubPageBase {
                         text: "dark_mode"
                         fill: darkTile.active ? 1 : 0
                         renderType: Text.QtRendering
-                        color: darkTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                        color: darkTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
@@ -147,7 +147,7 @@ HubPageBase {
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Dark"
-                        color: darkTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                        color: darkTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
                         renderType: Text.QtRendering
                         size: Theming.fontSizeHuge
                         weight: MatusText.Weight.DemiBold
@@ -178,7 +178,7 @@ HubPageBase {
                         text: "light_mode"
                         fill: lightTile.active ? 1 : 0
                         renderType: Text.QtRendering
-                        color: lightTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                        color: lightTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
@@ -191,7 +191,7 @@ HubPageBase {
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Light"
-                        color: lightTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                        color: lightTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
                         renderType: Text.QtRendering
                         size: Theming.fontSizeHuge
                         weight: MatusText.Weight.DemiBold
@@ -222,7 +222,7 @@ HubPageBase {
                         text: "brightness_medium"
                         fill: smartTile.active ? 1 : 0
                         renderType: Text.QtRendering
-                        color: smartTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                        color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
                         font.pixelSize: Theming.iconSizeXXl
 
                         Behavior on color {
@@ -235,7 +235,7 @@ HubPageBase {
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Smart"
-                        color: smartTile.active ? Theming.secondaryContainerOn : Theming.surfaceOn
+                        color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
                         renderType: Text.QtRendering
                         size: Theming.fontSizeHuge
                         weight: MatusText.Weight.DemiBold

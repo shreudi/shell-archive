@@ -5,10 +5,13 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
+// Hub — Desktop Settings Hub window backed by MatusFloatingWindow.
+// Hosts KiiteShell's Garden Chapters: Home Bento Grid, Two-Column Chapter View, and Interactive Search.
 MatusFloatingWindow {
     id: root
 
@@ -17,64 +20,50 @@ MatusFloatingWindow {
 
     // --- Local State ---
     readonly property HubState hubState: HubState {}
+    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : null
 
-    // Hyprland window address — captured from the openwindow event on first open.
+    // Hyprland window address — captured from openwindow event on first open.
     // Used to match changefloatingmode events so external keybinds update the icon.
     property string windowAddress: ""
 
     // --- Functions ---
-    function toggleWallpaperPicker() {
-        const stack = hubState.subPageIdxStack
-        const onWallpaperPicker = hubState.currentPageIdx === 0 && stack.length > 0 && stack[stack.length - 1] === 1
-        if (isOpen && onWallpaperPicker) {
-            close()
-        } else if (hubState.currentPageIdx === 0) {
-            // Deep link starts from the Style home view so Back from the
-            // picker returns home instead of whatever sub-page was open.
-            // Cross-tab, the swap guard keeps the outgoing page from
-            // reacting to the openSubPage broadcast during the fade-out.
-            hubState.resetSubPages()
-            hubState.openSubPage(1)
+    function toggleWallpaperPicker(): void {
+        const onWallpaperPicker = root.hubState.viewMode === HubState.ViewMode.Chapter && root.hubState.currentChapterIdx === 0 && root.hubState.currentSubPageIdx === 0
+        if (root.isOpen && onWallpaperPicker) {
+            root.close()
         } else {
-            // Tab swap: queue for the incoming page's onCompleted replay —
-            // broadcasting would hit the outgoing page (see queueSubPage).
-            hubState.currentPageIdx = 0
-            hubState.queueSubPage(1)
+            root.hubState.openChapter(0, 0)
+            if (!root.isOpen)
+                root.open()
         }
-        if (!isOpen)
-            open()
     }
 
-    // Deep link from the background-widget settings handle: Background Widgets tab
-    // (index 1), optionally straight into a widget's sub-page. Closes if already
-    // there (toggle semantics, mirroring toggleWallpaperPicker).
-    function toggleWidgetSettings(subPageIdx) {
-        const idx = subPageIdx >= 0 ? subPageIdx : -1
-        const stack = hubState.subPageIdxStack
-        const onTarget = hubState.currentPageIdx === 1 && stack.length === (idx >= 0 ? 1 : 0) && (idx < 0 || stack[stack.length - 1] === idx)
-        if (isOpen && onTarget) {
-            close()
-        } else if (hubState.currentPageIdx === 1) {
-            // Live tab: reset, then broadcast so the visible page animates in.
-            hubState.resetSubPages()
-            if (idx >= 0)
-                hubState.openSubPage(idx)
+    function toggleWidgetSettings(subPageIdx: var): void {
+        const onTarget = root.hubState.viewMode === HubState.ViewMode.Chapter && root.hubState.currentChapterIdx === 1
+        if (root.isOpen && onTarget && (typeof subPageIdx === "undefined" || subPageIdx < 0)) {
+            root.close()
         } else {
-            // Tab swap: queue for the incoming page's onCompleted replay —
-            // broadcasting would hit the outgoing page (see queueSubPage).
-            hubState.currentPageIdx = 1
-            if (idx >= 0)
-                hubState.queueSubPage(idx)
+            let targetSub = -1
+            if (typeof subPageIdx === "number" && subPageIdx >= 0) {
+                const subs = HubChapters.chapters[1]?.subpages ?? []
+                for (let i = 0; i < subs.length; i++) {
+                    if (subs[i].pageCompId === subPageIdx) {
+                        targetSub = i
+                        break
+                    }
+                }
+            }
+            root.hubState.openChapter(1, targetSub)
+            if (!root.isOpen)
+                root.open()
         }
-        if (!isOpen)
-            open()
     }
 
     // --- Bindings ---
     title: "matushell:hub"
     visible: false
-    implicitWidth: 1190
-    implicitHeight: 740
+    implicitWidth: 1240
+    implicitHeight: 800
     enableShadow: false
     minimumSize: Qt.size(960, 640)
 
@@ -84,13 +73,15 @@ MatusFloatingWindow {
     }
 
     onCloseFinished: {
-        // Drill through the HubStackPage (StackView) to reach the active sub-page,
-        // then call resetDropdowns() if available (only BarHome exposes this).
-        pagesHost.currentItem?.currentItem?.resetDropdowns?.()
+        try {
+            if (chapterView && chapterView.currentItem && chapterView.currentItem.currentItem && typeof chapterView.currentItem.currentItem.resetDropdowns === "function")
+                chapterView.currentItem.currentItem.resetDropdowns()
+        } catch (e) {}
+        root.hubState.openHome()
     }
 
     // --- Child Objects ---
-    // Listen for Hyprland window events to track float state from external keybinds.
+    // Listen for Hyprland window events to track float state from external keybinds
     Connections {
         function onRawEvent(event) {
             if (event.name === "openwindow") {
@@ -109,31 +100,102 @@ MatusFloatingWindow {
         target: Hyprland
     }
 
-    // Root layout: sidebar + content area
-    RowLayout {
+    // Main window viewport
+    Item {
         anchors.fill: parent
-        anchors.margins: Theming.spacingLg
-        spacing: Theming.spacingLg
+        anchors.leftMargin: Math.round(40 * Theming.paddingMultiplier)
+        anchors.rightMargin: Math.round(40 * Theming.paddingMultiplier)
+        anchors.topMargin: Math.round(34 * Theming.paddingMultiplier)
+        anchors.bottomMargin: Math.round(34 * Theming.paddingMultiplier)
 
-        // Left sidebar
-        Rectangle {
-            Layout.preferredWidth: 260
-            Layout.fillHeight: true
-            color: "transparent"
+        // 1. Home View: Header + Bento Grid
+        Item {
+            id: homeView
 
-            HubSidebar {
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: root.hubState.viewMode === HubState.ViewMode.Home ? 1.0 : 0.0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            ColumnLayout {
                 anchors.fill: parent
-                hubState: root.hubState
+                spacing: Math.round(18 * Theming.spacingMultiplier)
+
+                HubHeader {
+                    Layout.fillWidth: true
+                    hubState: root.hubState
+                }
+
+                HubBentoGrid {
+                    id: bentoGrid
+
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    hubState: root.hubState
+                }
+
+                HubFooter {
+                    Layout.fillWidth: true
+                }
             }
         }
 
-        // Right content: incubated page host (incl. user account page)
-        HubPages {
-            id: pagesHost
+        // 2. Search Results View: Header + Grouped Cards
+        Item {
+            id: searchView
 
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            hubState: root.hubState
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: root.hubState.viewMode === HubState.ViewMode.Search ? 1.0 : 0.0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: Math.round(24 * Theming.spacingMultiplier)
+
+                HubHeader {
+                    Layout.fillWidth: true
+                    hubState: root.hubState
+                }
+
+                HubSearchResultsView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    hubState: root.hubState
+                }
+            }
+        }
+
+        // 3. Chapter View: Navigation Header + 2-Column Hero & Content
+        Item {
+            id: chapterViewContainer
+
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: root.hubState.viewMode === HubState.ViewMode.Chapter ? 1.0 : 0.0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            HubChapterView {
+                id: chapterView
+
+                anchors.fill: parent
+                hubState: root.hubState
+            }
         }
     }
 }

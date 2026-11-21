@@ -123,6 +123,7 @@ Item {
     property JsonObject visualiser: adapter.visualiser
     property JsonObject backgroundWidgets: adapter.backgroundWidgets
     property JsonObject services: adapter.services
+    property int configRevision: 0
 
     signal configReloadedExternally
 
@@ -198,6 +199,7 @@ Item {
         repeat: false
         onTriggered: {
             configFile.reload()
+            root.configRevision++
             root.configReloadedExternally()
         }
     }
@@ -236,6 +238,7 @@ Item {
         }
         onAdapterUpdated: {
             if (_fileLoaded) {
+                root.configRevision++
                 blockReloadTimer.restart()
                 writeDebounceTimer.restart()
             }

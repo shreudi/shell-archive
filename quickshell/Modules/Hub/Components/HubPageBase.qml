@@ -33,7 +33,9 @@ ColumnLayout {
     // Resolved from the window scope instead of push initial properties —
     // required properties on StackView-pushed components fail to apply.
     readonly property HubState hubState: hubWindow?.hubState ?? null
-    readonly property bool revealActive: completed && root.visible && (hubWindow ? hubWindow.isOpen : false)
+    readonly property bool inChapterMode: root.hubState?.viewMode === HubState.ViewMode.Chapter
+    readonly property var tone: HubChapters.cardTone(root.inChapterMode ? (root.hubState?.currentChapterIdx ?? 0) : 0)
+    readonly property bool revealActive: completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
 
     // --- Local State ---
     property bool completed: false
@@ -42,9 +44,11 @@ ColumnLayout {
     signal backClicked
 
     // --- Bindings ---
+    width: parent ? parent.width : 0
+    height: parent ? parent.height : 0
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: Theming.spacingLg
+    spacing: inChapterMode ? Math.round(8 * Theming.spacingMultiplier) : Theming.spacingLg
 
     Component.onCompleted: {
         Qt.callLater(() => {
@@ -56,10 +60,11 @@ ColumnLayout {
     Rectangle {
         id: headerBg
 
+        visible: !root.inChapterMode || root.isSubPage
         Layout.fillWidth: true
-        implicitHeight: headerRow.implicitHeight + Theming.spacingMd * 2
+        implicitHeight: headerRow.implicitHeight + (root.inChapterMode ? 0 : Theming.spacingMd * 2)
         radius: Theming.radius
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        color: root.inChapterMode ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
         // Title-bar drag: any drag on the header card moves the window.
         // DragHandler (not MouseArea) so the header buttons keep their clicks
@@ -77,15 +82,15 @@ ColumnLayout {
             id: headerRow
 
             anchors.fill: parent
-            anchors.margins: Theming.spacingMd
+            anchors.margins: root.inChapterMode ? 0 : Theming.spacingMd
             spacing: Theming.spacingSm
 
             RowLayout {
                 spacing: Theming.spacingMd
 
-                // Back button (sub-pages only)
+                // Back button (sub-pages only, hidden in chapter mode since chapter header has back)
                 MatusIconButton {
-                    visible: root.isSubPage
+                    visible: root.isSubPage && !root.inChapterMode
                     iconName: "arrow_back"
                     Layout.alignment: Qt.AlignVCenter
                     onClicked: {
@@ -96,7 +101,7 @@ ColumnLayout {
 
                 // Icon + title with spinning morphing M3 shape
                 MaterialShapeIcon {
-                    visible: !root.isSubPage && root.titleIconName !== ""
+                    visible: !root.isSubPage && root.titleIconName !== "" && !root.inChapterMode
                     iconName: root.titleIconName
                     iconSize: Theming.iconSizeMd
                     padding: Math.round(8 * Theming.paddingMultiplier)
@@ -111,17 +116,17 @@ ColumnLayout {
 
                 MatusText {
                     text: root.title
-                    color: Theming.primary
-                    size: Theming.fontSizeHuge
+                    color: root.inChapterMode ? root.tone.on : Theming.primary
+                    size: root.inChapterMode ? Math.round(28 * Theming.fontMultiplier) : Theming.fontSizeHuge
                     weight: MatusText.Weight.DemiBold
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
 
-            // Window controls (floating window only)
+            // Window controls (floating window only, hidden in chapter mode since chapter header manages surface)
             MatusIconButton {
-                visible: root.hubWindow !== null
+                visible: root.hubWindow !== null && !root.inChapterMode
                 iconName: root.hubWindow?.isFloating ? "fullscreen" : "close_fullscreen"
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
@@ -131,7 +136,7 @@ ColumnLayout {
             }
 
             MatusIconButton {
-                visible: root.hubWindow !== null
+                visible: root.hubWindow !== null && !root.inChapterMode
                 iconName: "close"
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: {
@@ -148,8 +153,8 @@ ColumnLayout {
 
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Theming.radius
-        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        radius: root.inChapterMode ? 0 : Theming.radius
+        color: root.inChapterMode ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
         clip: true
 
         Item {

@@ -31,13 +31,13 @@ HubPageBase {
         Rectangle {
             id: previewContainer
 
-            Layout.preferredWidth: 520 * Theming.spacingMultiplier
-            Layout.maximumWidth: 520 * Theming.spacingMultiplier
+            Layout.preferredWidth: 520 * Theming.paddingMultiplier
+            Layout.maximumWidth: 520 * Theming.paddingMultiplier
             Layout.fillWidth: true // Allows shrinking on smaller screens
-            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+            Layout.preferredHeight: 292 * Theming.paddingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
             clip: true
 
             Item {
@@ -135,6 +135,8 @@ HubPageBase {
                     text: "Change wallpaper"
                     iconName: "wallpaper"
                     active: true
+                    customColor: root.tone ? root.tone.acc : Theming.primary
+                    customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
                     enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
                     opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
                     visible: opacity > 0.01
@@ -169,13 +171,13 @@ HubPageBase {
             // Matches the ThemeSettings gating — custom generators bypass matugen.
             readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
 
-            Layout.preferredWidth: 250 * Theming.spacingMultiplier
-            Layout.maximumWidth: 250 * Theming.spacingMultiplier
+            Layout.preferredWidth: 250 * Theming.paddingMultiplier
+            Layout.maximumWidth: 250 * Theming.paddingMultiplier
             Layout.fillWidth: true // Allows shrinking on smaller screens
-            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+            Layout.preferredHeight: 292 * Theming.paddingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
             clip: true
             opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
 
@@ -193,13 +195,13 @@ HubPageBase {
 
                     MatusIcon {
                         text: "palette"
-                        color: Theming.surfaceVariantOn
+                        color: root.tone ? root.tone.acc : Theming.surfaceVariantOn
                         font.pixelSize: Theming.fontSizeNormal
                     }
 
                     MatusText {
                         text: "Source Color"
-                        color: Theming.surfaceVariantOn
+                        color: root.tone ? root.tone.on : Theming.surfaceVariantOn
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.DemiBold
                     }
@@ -226,6 +228,8 @@ HubPageBase {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             active: MatusMatugenService.sourceIndex === index
+                            customColor: root.tone ? root.tone.well : undefined
+                            customActiveColor: root.tone ? root.tone.acc : undefined
                             // No swatch yet (loading/failed run) → not clickable.
                             clickEnabled: swatch.length > 0
                             onClicked: MatusMatugenService.setSourceIndex(index)

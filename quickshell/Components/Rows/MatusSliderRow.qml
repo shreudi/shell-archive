@@ -60,6 +60,7 @@ MatusConnectedRect {
             height: root.mode === MatusSliderRow.Mode.TitleSubtitle ? Theming.rowHeightSliderXtall : Theming.rowHeightSliderTall
 
             MatusRowLayout {
+                tone: root.effTone
                 title: root.hasTitle ? root.title : ""
                 subtitle: root.hasSubtitle ? root.subtitle : ""
                 iconName: root.iconName
@@ -108,6 +109,7 @@ MatusConnectedRect {
                 MatusSlider {
                     id: slider
 
+                    tone: root.effTone
                     Layout.fillWidth: true
                     variant: root.sliderVariant
                     revealActive: root.revealActive

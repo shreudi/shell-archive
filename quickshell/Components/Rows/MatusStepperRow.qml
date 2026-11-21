@@ -20,6 +20,7 @@ MatusConnectedRow {
         MatusStepper {
             id: stepper
 
+            tone: root.effTone
             enabled: root.enabled
             from: root.from
             to: root.to
