@@ -20,17 +20,19 @@ Item {
     property bool _windowsActive: false
     property bool _gestureActive: false
     property bool _gesturePrimed: false
+    property bool _needsWorkspaceSettle: false
     property real _gestureBase: 0
 
     function toggle() {
         if (root.progress > 0.5)
-            root.close()
+            root.close(false)
         else
             root.open()
     }
 
     function open() {
         root.isClosing = false
+        root._needsWorkspaceSettle = false
         root._windowsLoaded = true
         settleTimer.stop()
         fadeAnim.stop()
@@ -40,7 +42,8 @@ Item {
         root.setProgress(1.0, MatusMotion.durationDefaultSpatial, false)
     }
 
-    function close() {
+    function close(needsSettle) {
+        root._needsWorkspaceSettle = !!needsSettle
         root.isClosing = true
         root.setProgress(0.0, MatusMotion.durationNormal, true)
     }
@@ -138,7 +141,13 @@ Item {
         onFinished: {
             if (root.progress <= 0.001 && !root._gestureActive) {
                 root.progress = 0
-                settleTimer.restart()
+                if (root._needsWorkspaceSettle) {
+                    settleTimer.restart()
+                } else {
+                    root._windowsActive = false
+                    root.isClosing = false
+                    root._needsWorkspaceSettle = false
+                }
             }
         }
     }
@@ -171,6 +180,7 @@ Item {
             if (root.progress <= 0.001 && !root._gestureActive) {
                 root._windowsActive = false
                 root.isClosing = false
+                root._needsWorkspaceSettle = false
                 Qt.callLater(() => {
                     if (!root._windowsActive)
                         root.surfaceOpacity = 1.0
@@ -263,8 +273,10 @@ Item {
                     isActive: root._windowsActive
                     windowRounding: root.hyprRounding
 
-                    onCloseRequested: root.close()
-                    onWindowActivated: root.close()
+                    onCloseRequested: root.close(false)
+                    onWindowActivated: function (switchedWorkspace) {
+                        root.close(switchedWorkspace)
+                    }
                 }
             }
         }

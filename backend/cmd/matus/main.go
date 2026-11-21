@@ -835,29 +835,20 @@ func handleShell(args []string) {
 }
 
 func handleOverview(args []string) {
-	if len(args) == 0 {
-		if err := execIpcCall("overview", "toggle"); err != nil {
-			os.Exit(1)
-		}
-		return
+	action := "toggle"
+	if len(args) > 0 {
+		action = args[0]
 	}
-	switch args[0] {
-	case "toggle":
-		if err := execIpcCall("overview", "toggle"); err != nil {
-			os.Exit(1)
-		}
-	case "open":
-		if err := execIpcCall("overview", "open"); err != nil {
-			os.Exit(1)
-		}
-	case "close":
-		if err := execIpcCall("overview", "close"); err != nil {
+
+	switch action {
+	case "toggle", "open", "close":
+		if err := execIpcCall("overview", action); err != nil {
 			os.Exit(1)
 		}
 	case "help", "-h", "--help":
 		fmt.Println("Usage: matus overview [toggle|open|close]")
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown overview action: %s\nRun 'matus overview --help' for usage.\n", args[0])
+		fmt.Fprintf(os.Stderr, "Unknown overview action: %s\nRun 'matus overview --help' for usage.\n", action)
 		os.Exit(1)
 	}
 }

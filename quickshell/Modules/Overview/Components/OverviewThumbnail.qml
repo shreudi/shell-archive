@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Visual
 
 Item {
@@ -15,7 +16,6 @@ Item {
 
     property var win: null
     property var clientInfo: ({})
-    property var wHandle: win ? win.wayland : null
     property real thumbW: 100
     property real thumbH: 100
     property real targetX: 0
@@ -39,15 +39,17 @@ Item {
     property string specialWorkspaceName: ""
     property string activatedAddress: ""
     property int windowRounding: 20
-    property bool nudgeOnHover: true
-    property real hoverScale: 1.025
-    property real pressScale: 0.98
-    property real nudgeY: Math.round(-3 * Theming.paddingMultiplier)
+
+    readonly property var _wHandle: win ? win.wayland : null
+    readonly property bool _nudgeOnHover: true
+    readonly property real _hoverScale: 1.025
+    readonly property real _pressScale: 0.98
+    readonly property real _nudgeY: Math.round(-3 * Theming.paddingMultiplier)
 
     readonly property bool _isSelected: activatedAddress.length > 0 && win && win.address === activatedAddress
     readonly property bool _isAnySelected: activatedAddress.length > 0
-    readonly property bool _isHovered: nudgeOnHover && cardMouseArea.containsMouse && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
-    readonly property bool _isPressed: nudgeOnHover && cardMouseArea.containsPress && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
+    readonly property bool _isHovered: _nudgeOnHover && cardHoverHandler.hovered && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
+    readonly property bool _isPressed: _nudgeOnHover && cardMouseArea.containsPress && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
     readonly property int _effectiveTargetWs: targetWorkspaceId > 0 ? targetWorkspaceId : activeWorkspaceId
     readonly property int _myWsId: workspaceId > 0 ? workspaceId : ((clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined) ? clientInfo.workspace.id : (win && win.workspace ? win.workspace.id : -1))
     readonly property bool _isOnTargetWorkspace: {
@@ -63,11 +65,23 @@ Item {
     readonly property bool _isFullscreen: !!(clientInfo && (clientInfo.fullscreen || clientInfo.fullscreenMode === 1))
     readonly property real _effectiveRealRounding: _isFullscreen ? 0 : windowRounding
     readonly property real _cardRadius: (_isSelected || _isOnTargetWorkspace) ? _mix(Theming.radiusMd, _effectiveRealRounding, 1.0 - progress) : _mix(_effectiveRealRounding, Theming.radiusMd, progress)
-    readonly property bool _canCapture: root.isActive && !!root.wHandle
+    readonly property bool _canCapture: root.isActive && !!root._wHandle
     readonly property real _rawWsX: (clientInfo && clientInfo.at) ? (clientInfo.at[0] - originX) : targetX
     readonly property real _rawWsY: (clientInfo && clientInfo.at) ? (clientInfo.at[1] - originY) : targetY
-    readonly property real _normWsX: (screenWidth > 0 && Math.abs(_rawWsX) >= screenWidth) ? (((_rawWsX % screenWidth) + screenWidth) % screenWidth) : _rawWsX
-    readonly property real _normWsY: (screenHeight > 0 && Math.abs(_rawWsY) >= screenHeight) ? (((_rawWsY % screenHeight) + screenHeight) % screenHeight) : _rawWsY
+    readonly property real _normWsX: {
+        if (_rawWsX >= 0 && _rawWsX < screenWidth)
+            return _rawWsX
+        if (screenWidth > 0)
+            return Math.max(0, Math.min(screenWidth - (clientInfo.size ? clientInfo.size[0] : thumbW), ((_rawWsX % screenWidth) + screenWidth) % screenWidth))
+        return targetX
+    }
+    readonly property real _normWsY: {
+        if (_rawWsY >= 0 && _rawWsY < screenHeight)
+            return _rawWsY
+        if (screenHeight > 0)
+            return Math.max(0, Math.min(screenHeight - (clientInfo.size ? clientInfo.size[1] : thumbH), ((_rawWsY % screenHeight) + screenHeight) % screenHeight))
+        return targetY
+    }
     readonly property bool _hasWorkspaceRect: (_isOnTargetWorkspace || _isSelected) && clientInfo && clientInfo.size && clientInfo.size[0] > 0
     readonly property bool _isReturningHome: root.isClosing && (_isOnTargetWorkspace || _isSelected)
     readonly property real _wsX: _hasWorkspaceRect ? (_normWsX >= 0 ? _normWsX : Math.max(0, (screenWidth - (clientInfo.size ? clientInfo.size[0] : thumbW)) / 2)) : targetX
@@ -95,9 +109,7 @@ Item {
     function activateWindow() {
         if (!win)
             return
-        const targetWs = root._myWsId > 0 ? root._myWsId : ((clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined)
-            ? clientInfo.workspace.id
-            : (win.workspace ? win.workspace.id : -1))
+        const targetWs = root._myWsId > 0 ? root._myWsId : ((clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined) ? clientInfo.workspace.id : (win.workspace ? win.workspace.id : -1))
         root.activated(win.address, targetWs, root.isSpecial, root.workspaceName)
         if (root.isSpecial) {
             const cleanName = root.workspaceName.replace(/^special:/, "")
@@ -125,41 +137,23 @@ Item {
     height: _hasWorkspaceRect ? _mix(_wsH, thumbH, progress) : thumbH
     opacity: (_isOnTargetWorkspace || _isSelected) ? 1.0 : _mix(0.0, 1.0, progress)
     z: _isSelected ? 10 : (_isHovered ? 5 : 1)
-    visible: (!!wHandle || !!win) && opacity > 0.001
-
-    // Reusable App Icon with Material Symbols fallback
-    component AppIconBadge: Item {
-        property real iconSize: Theming.iconSizeSm
-
-        width: iconSize
-        height: iconSize
-
-        Image {
-            anchors.fill: parent
-            source: root._appIconUrl
-            sourceSize: Qt.size(parent.width, parent.height)
-            visible: status === Image.Ready
-        }
-
-        MatusIcon {
-            anchors.centerIn: parent
-            text: "web_asset"
-            font.pixelSize: parent.iconSize
-            color: Theming.surfaceVariantOn
-            visible: !root._appIconUrl || root._appIconUrl === ""
-        }
-    }
+    visible: (!!_wHandle || !!win) && opacity > 0.001
 
     // Interactive card wrapper with MatusButton-style hover and press mechanics
     Item {
         id: cardWrapper
 
         anchors.fill: parent
-        scale: root._isPressed ? root.pressScale : (root._isHovered ? root.hoverScale : 1.0)
+        scale: root._isPressed ? root._pressScale : (root._isHovered ? root._hoverScale : 1.0)
         transformOrigin: Item.Center
 
+        HoverHandler {
+            id: cardHoverHandler
+            enabled: root.progress > 0.9 && !root._isAnySelected && !root.isClosing
+        }
+
         transform: Translate {
-            y: root._isPressed ? Math.round(1 * Theming.paddingMultiplier) : (root._isHovered ? root.nudgeY : 0)
+            y: root._isPressed ? Math.round(1 * Theming.paddingMultiplier) : (root._isHovered ? root._nudgeY : 0)
 
             Behavior on y {
                 MatusAnim {
@@ -178,7 +172,7 @@ Item {
         RectangularShadow {
             anchors.fill: cardContainer
             radius: Math.round(root._cardRadius)
-            color: Qt.rgba(0, 0, 0, (root._isHovered ? 0.6 : 0.45) * root.progress)
+            color: Theming.withAlpha(Theming.shadow, (root._isHovered ? 0.6 : 0.45) * root.progress)
             blur: Math.round((root._isHovered ? 24 : 18) * root.progress)
             spread: 0
             visible: root.isActive && root.progress > 0.1 && !root._isAnySelected
@@ -213,7 +207,7 @@ Item {
                 anchors.fill: parent
                 anchors.topMargin: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : Math.round(headerBar.height * root.progress)
                 anchors.margins: (root._isSelected || root._isAnySelected || root._isReturningHome) ? 0 : (root.progress > 0.08 ? 1 : 0)
-                captureSource: root._canCapture ? root.wHandle : null
+                captureSource: root._canCapture ? root._wHandle : null
                 live: root._canCapture && (!root.isClosing || !screencopy.hasContent)
                 paintCursor: false
             }
@@ -263,7 +257,7 @@ Item {
                 Row {
                     anchors.left: parent.left
                     anchors.leftMargin: Theming.spacingSm
-                    anchors.right: closeBtnArea.left
+                    anchors.right: closeBtn.left
                     anchors.rightMargin: Theming.spacingSm
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theming.spacingSm
@@ -286,34 +280,24 @@ Item {
                 }
 
                 // Close button
-                MouseArea {
-                    id: closeBtnArea
+                MatusIconButton {
+                    id: closeBtn
 
                     anchors.right: parent.right
                     anchors.rightMargin: Theming.spacingXs
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.round(22 * Theming.paddingMultiplier)
-                    height: Math.round(22 * Theming.paddingMultiplier)
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
+                    buttonSize: Math.round(22 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    iconName: "close"
+                    flat: true
+                    hoverColor: Theming.withAlpha(Theming.error, 0.2)
+                    iconColor: Theming.surfaceVariantOn
+                    hoverIconColor: Theming.error
                     enabled: root.progress > 0.5 && root.activatedAddress.length === 0
 
                     onClicked: {
                         if (root.win)
                             Hyprland.dispatch("hl.dsp.window.close({ window = \"address:0x" + root.win.address + "\" })")
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theming.radiusSm
-                        color: closeBtnArea.containsMouse ? Theming.withAlpha(Theming.error, 0.2) : "transparent"
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: "close"
-                            font.pixelSize: Theming.iconSizeSm
-                            color: closeBtnArea.containsMouse ? Theming.error : Theming.surfaceVariantOn
-                        }
                     }
                 }
             }
@@ -331,6 +315,30 @@ Item {
 
                 onClicked: root.activateWindow()
             }
+        }
+    }
+
+    // Reusable App Icon with Material Symbols fallback
+    component AppIconBadge: Item {
+        property real iconSize: Theming.iconSizeSm
+
+        width: iconSize
+        height: iconSize
+
+        Image {
+            id: appIconImg
+            anchors.fill: parent
+            source: root._appIconUrl
+            sourceSize: Qt.size(parent.width, parent.height)
+            visible: status === Image.Ready
+        }
+
+        MatusIcon {
+            anchors.centerIn: parent
+            text: "web_asset"
+            font.pixelSize: parent.iconSize
+            color: Theming.surfaceVariantOn
+            visible: appIconImg.status !== Image.Ready
         }
     }
 }

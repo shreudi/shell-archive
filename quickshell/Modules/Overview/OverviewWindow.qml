@@ -20,24 +20,24 @@ PanelWindow {
     property bool isClosing: false
     property bool gestureActive: false
     property bool isActive: false
-    property string activatedAddress: ""
-    property int targetWorkspaceId: -1
-    property bool targetIsSpecial: false
-    property string targetSpecialWsName: ""
     property int windowRounding: 20
+    property string _activatedAddress: ""
+    property int _targetWorkspaceId: -1
+    property bool _targetIsSpecial: false
+    property string _targetSpecialWsName: ""
     property bool _specialActive: false
     property string _specialWsName: ""
-    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(overviewScreen)
-    readonly property int _originX: (monitor && monitor.lastIpcObject && monitor.lastIpcObject.x !== undefined) ? monitor.lastIpcObject.x : (overviewScreen ? overviewScreen.x : 0)
-    readonly property int _originY: (monitor && monitor.lastIpcObject && monitor.lastIpcObject.y !== undefined) ? monitor.lastIpcObject.y : (overviewScreen ? overviewScreen.y : 0)
-    readonly property int _activeWorkspaceId: (monitor && monitor.activeWorkspace) ? monitor.activeWorkspace.id : (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1)
+    readonly property HyprlandMonitor _monitor: Hyprland.monitorFor(overviewScreen)
+    readonly property int _originX: (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.x !== undefined) ? _monitor.lastIpcObject.x : (overviewScreen ? overviewScreen.x : 0)
+    readonly property int _originY: (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.y !== undefined) ? _monitor.lastIpcObject.y : (overviewScreen ? overviewScreen.y : 0)
+    readonly property int _activeWorkspaceId: (_monitor && _monitor.activeWorkspace) ? _monitor.activeWorkspace.id : (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1)
 
     signal closeRequested
-    signal windowActivated
+    signal windowActivated(bool switchedWorkspace)
 
     function updateSpecialState() {
-        if (monitor && monitor.lastIpcObject && monitor.lastIpcObject.specialWorkspace) {
-            const name = monitor.lastIpcObject.specialWorkspace.name || ""
+        if (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.specialWorkspace) {
+            const name = _monitor.lastIpcObject.specialWorkspace.name || ""
             root._specialActive = name.length > 0
             root._specialWsName = name
         } else {
@@ -67,10 +67,10 @@ PanelWindow {
 
     onIsActiveChanged: {
         if (root.isActive) {
-            root.activatedAddress = ""
-            root.targetWorkspaceId = -1
-            root.targetIsSpecial = false
-            root.targetSpecialWsName = ""
+            root._activatedAddress = ""
+            root._targetWorkspaceId = -1
+            root._targetIsSpecial = false
+            root._targetSpecialWsName = ""
             windowLayoutModel._frozenValues = []
             root.updateSpecialState()
             windowLayoutModel.requestRefresh()
@@ -117,219 +117,227 @@ PanelWindow {
             }
         }
 
-    // Floating zoomed wallpaper canvas
-    Item {
-        id: bgCanvas
+        // Floating zoomed wallpaper canvas
+        Item {
+            id: bgCanvas
 
-        anchors.fill: parent
-        anchors.margins: Math.round(96 * Theming.paddingMultiplier * root.progress)
-        z: 2
-
-        // Drop shadow for floating canvas
-        RectangularShadow {
             anchors.fill: parent
-            radius: Math.round(40 * Theming.radiusMultiplier * root.progress)
-            color: Qt.rgba(0, 0, 0, 0.45 * root.progress)
-            blur: Math.round(30 * root.progress)
-            spread: Math.round(10 * root.progress)
-            visible: root.progress > 0.05
+            anchors.margins: Math.round(96 * Theming.paddingMultiplier * root.progress)
+            z: 2
+
+            // Drop shadow for floating canvas
+            RectangularShadow {
+                anchors.fill: parent
+                radius: Math.round(40 * Theming.radiusMultiplier * root.progress)
+                color: Theming.withAlpha(Theming.shadow, 0.45 * root.progress)
+                blur: Math.round(30 * root.progress)
+                spread: Math.round(10 * root.progress)
+                visible: root.progress > 0.05
+            }
+
+            // Rounded wallpaper clipping
+            ClippingRectangle {
+                anchors.fill: parent
+                radius: Math.round(36 * Theming.radiusMultiplier * root.progress)
+                color: Theming.surfaceContainer
+
+                Image {
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    source: MatusWallpaperService.stillImageUrl.length > 0 ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theming.withAlpha(Theming.surfaceDim, 0.25 * root.progress)
+                }
+
+                // Click canvas background to close
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton
+                    enabled: root.progress > 0.05
+                    onClicked: root.closeRequested()
+                }
+            }
         }
 
-        // Rounded wallpaper clipping
-        ClippingRectangle {
+        // Window layer: fills screen directly so workspace coordinates match screen to the exact pixel
+        Item {
+            id: windowLayer
+
             anchors.fill: parent
-            radius: Math.round(36 * Theming.radiusMultiplier * root.progress)
-            color: Theming.surfaceContainer
+            z: 3
 
-            Image {
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                source: MatusWallpaperService.stillImageUrl.length > 0 ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-            }
+            ScriptModel {
+                id: windowLayoutModel
 
-            Rectangle {
-                anchors.fill: parent
-                color: Theming.withAlpha(Theming.surfaceDim, 0.25 * root.progress)
-            }
+                objectProp: "address"
 
-            // Click canvas background to close
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                acceptedButtons: Qt.LeftButton
-                enabled: root.progress > 0.05
-                onClicked: root.closeRequested()
-            }
-        }
-    }
+                readonly property int canvasMargin: Math.round(96 * Theming.paddingMultiplier)
 
-    // Window layer: fills screen directly so workspace coordinates match screen to the exact pixel
-    Item {
-        id: windowLayer
+                readonly property int canvasPadding: Math.round(32 * Theming.paddingMultiplier)
 
-        anchors.fill: parent
-        z: 3
+                readonly property int gridOffsetX: canvasMargin + canvasPadding
 
-        ScriptModel {
-            id: windowLayoutModel
+                readonly property int gridOffsetY: canvasMargin + canvasPadding
 
-            objectProp: "address"
+                readonly property int gridAreaW: Math.max(100, root.width - (gridOffsetX * 2))
 
-            readonly property int canvasMargin: Math.round(96 * Theming.paddingMultiplier)
-            readonly property int canvasPadding: Math.round(32 * Theming.paddingMultiplier)
-            readonly property int gridOffsetX: canvasMargin + canvasPadding
-            readonly property int gridOffsetY: canvasMargin + canvasPadding
-            readonly property int gridAreaW: Math.max(100, root.width - (gridOffsetX * 2))
-            readonly property int gridAreaH: Math.max(100, root.height - (gridOffsetY * 2))
-            property int topRev: 0
-            property var _frozenValues: []
+                readonly property int gridAreaH: Math.max(100, root.height - (gridOffsetY * 2))
 
-            function requestRefresh() {
-                topRev += 1
-            }
+                property int topRev: 0
 
-            values: {
-                topRev
-                if (!root.isActive || gridAreaW <= 0 || gridAreaH <= 0)
-                    return []
+                property var _frozenValues: []
 
-                // Freeze layout model only while closing so Hyprland focus/workspace events don't churn delegates
-                if (root.isClosing && _frozenValues.length > 0)
-                    return _frozenValues
+                function requestRefresh() {
+                    topRev += 1
+                }
 
-                const toplevels = Hyprland.toplevels
-                if (!toplevels)
-                    return []
+                values: {
+                    topRev
+                    if (!root.isActive || gridAreaW <= 0 || gridAreaH <= 0)
+                        return []
 
-                const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values ? Array.from(toplevels.values) : [])
-                const mon = root.monitor
-                const monName = mon ? mon.name : ""
-                const windowList = []
+                    // Freeze layout model only while closing so Hyprland focus/workspace events don't churn delegates
+                    if (root.isClosing && _frozenValues.length > 0)
+                        return _frozenValues
 
-                for (let i = 0; i < all.length; i++) {
-                    const w = all[i]
-                    if (!w || !w.lastIpcObject)
-                        continue
-                    const ipc = w.lastIpcObject
-                    if (ipc.mapped === false || ipc.hidden === true)
-                        continue
-                    if (!ipc.at || !ipc.size)
-                        continue
+                    const toplevels = Hyprland.toplevels
+                    if (!toplevels)
+                        return []
 
-                    // Check monitor match
-                    if (w.monitor && w.monitor.name && monName && w.monitor.name !== monName)
-                        continue
-                    if (ipc.monitor !== undefined && mon && ipc.monitor !== mon.id)
-                        continue
-                    const wsName = w.workspace ? (w.workspace.name || "") : (ipc.workspace ? (ipc.workspace.name || "") : "")
-                    const wsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1)
-                    const isSpecial = wsName.startsWith("special:") || wsName === "special"
+                    const all = (typeof toplevels.values === "function") ? Array.from(toplevels.values()) : (toplevels.values ? Array.from(toplevels.values) : [])
+                    const mon = root._monitor
+                    const monName = mon ? mon.name : ""
+                    const windowList = []
 
-                    if (!isSpecial && (wsId === undefined || wsId === null || wsId === -1))
-                        continue
-                    const isSpecialOnScreen = isSpecial && root._specialActive && (wsName === root._specialWsName)
-                    const isRegularOnScreen = !isSpecial && !root._specialActive && (wsId === root._activeWorkspaceId)
-                    const onScreen = isSpecialOnScreen || isRegularOnScreen
+                    for (let i = 0; i < all.length; i++) {
+                        const w = all[i]
+                        if (!w || !w.lastIpcObject)
+                            continue
+                        const ipc = w.lastIpcObject
+                        if (ipc.mapped === false || ipc.hidden === true)
+                            continue
+                        if (!ipc.at || !ipc.size)
+                            continue
 
-                    windowList.push({
-                        "win": w,
-                        "width": ipc.size[0],
-                        "height": ipc.size[1],
-                        "workspaceId": wsId,
-                        "workspaceName": wsName,
-                        "isSpecial": isSpecial,
-                        "isOnScreen": onScreen,
-                        "lastIpcObject": ipc
+                        // Check monitor match
+                        if (w.monitor && w.monitor.name && monName && w.monitor.name !== monName)
+                            continue
+                        if (ipc.monitor !== undefined && mon && ipc.monitor !== mon.id)
+                            continue
+                        const wsName = w.workspace ? (w.workspace.name || "") : (ipc.workspace ? (ipc.workspace.name || "") : "")
+                        const wsId = w.workspace ? w.workspace.id : (ipc.workspace ? ipc.workspace.id : -1)
+                        const isSpecial = wsName.startsWith("special:") || wsName === "special"
+
+                        if (!isSpecial && (wsId === undefined || wsId === null || wsId === -1))
+                            continue
+                        const isSpecialOnScreen = isSpecial && root._specialActive && (wsName === root._specialWsName)
+                        const isRegularOnScreen = !isSpecial && !root._specialActive && (wsId === root._activeWorkspaceId)
+                        const onScreen = isSpecialOnScreen || isRegularOnScreen
+
+                        windowList.push({
+                            "win": w,
+                            "width": ipc.size[0],
+                            "height": ipc.size[1],
+                            "workspaceId": wsId,
+                            "workspaceName": wsName,
+                            "isSpecial": isSpecial,
+                            "isOnScreen": onScreen,
+                            "lastIpcObject": ipc
+                        })
+                    }
+
+                    // Sort: currently visible windows first, non-special before special, then by workspace ID
+                    windowList.sort(function (a, b) {
+                        if (a.isOnScreen !== b.isOnScreen)
+                            return a.isOnScreen ? -1 : 1
+                        if (a.isSpecial !== b.isSpecial)
+                            return a.isSpecial ? 1 : -1
+                        if (a.workspaceId !== b.workspaceId)
+                            return a.workspaceId - b.workspaceId
+                        return 0
                     })
-                }
 
-                // Sort: currently visible windows first, non-special before special, then by workspace ID
-                windowList.sort(function (a, b) {
-                    if (a.isOnScreen !== b.isOnScreen)
-                        return a.isOnScreen ? -1 : 1
-                    if (a.isSpecial !== b.isSpecial)
-                        return a.isSpecial ? 1 : -1
-                    if (a.workspaceId !== b.workspaceId)
-                        return a.workspaceId - b.workspaceId
-                    return 0
-                })
-
-                const gap = Math.round(24 * Theming.spacingMultiplier)
-                const result = OverviewLayouts.doLayout(windowList, gridAreaW, gridAreaH, gap, gridOffsetX, gridOffsetY)
-                windowLayoutModel._frozenValues = result
-                return result
-            }
-        }
-
-        Connections {
-            function onRawEvent(ev) {
-                if (ev.name === "activespecial" || ev.name === "activespecialv2") {
-                    root.updateSpecialState()
-                    windowLayoutModel.requestRefresh()
-                    return
-                }
-                if (!root.isActive)
-                    return
-                switch (ev.name) {
-                case "openwindow":
-                case "closewindow":
-                case "changefloatingmode":
-                case "movewindow":
-                    windowLayoutModel.requestRefresh()
-                    break
-                default:
-                    break
+                    const gap = Math.round(24 * Theming.spacingMultiplier)
+                    const result = OverviewLayouts.doLayout(windowList, gridAreaW, gridAreaH, gap, gridOffsetX, gridOffsetY)
+                    windowLayoutModel._frozenValues = result
+                    return result
                 }
             }
 
-            target: Hyprland
-        }
-
-        Repeater {
-            id: winRepeater
-
-            model: windowLayoutModel
-
-            delegate: OverviewThumbnail {
-                required property var modelData
-
-                win: modelData.win
-                clientInfo: modelData.lastIpcObject
-                thumbW: modelData.width
-                thumbH: modelData.height
-                targetX: modelData.x
-                targetY: modelData.y
-                progress: root.progress
-                isActive: root.isActive
-                isClosing: root.isClosing
-                originX: root._originX
-                originY: root._originY
-                isOnScreen: modelData.isOnScreen
-                isSpecial: modelData.isSpecial
-                workspaceName: modelData.workspaceName
-                workspaceId: modelData.workspaceId !== undefined ? modelData.workspaceId : -1
-                activeWorkspaceId: root._activeWorkspaceId
-                targetWorkspaceId: root.targetWorkspaceId
-                targetIsSpecial: root.targetIsSpecial
-                targetSpecialWsName: root.targetSpecialWsName
-                screenWidth: overviewScreen ? overviewScreen.width : root.width
-                screenHeight: overviewScreen ? overviewScreen.height : root.height
-                specialActive: root._specialActive
-                specialWorkspaceName: root._specialWsName
-                activatedAddress: root.activatedAddress
-                windowRounding: root.windowRounding
-
-                onActivated: function (address, targetWs, isSpecial, specialWsName) {
-                    root.activatedAddress = address
-                    root.targetIsSpecial = isSpecial
-                    root.targetSpecialWsName = isSpecial ? specialWsName : ""
-                    if (targetWs !== undefined && targetWs !== -1)
-                        root.targetWorkspaceId = targetWs
-                    root.windowActivated()
+            Connections {
+                function onRawEvent(ev) {
+                    if (ev.name === "activespecial" || ev.name === "activespecialv2") {
+                        root.updateSpecialState()
+                        windowLayoutModel.requestRefresh()
+                        return
+                    }
+                    if (!root.isActive)
+                        return
+                    switch (ev.name) {
+                    case "openwindow":
+                    case "closewindow":
+                    case "changefloatingmode":
+                    case "movewindow":
+                        windowLayoutModel.requestRefresh()
+                        break
+                    default:
+                        break
+                    }
                 }
-                onCloseRequested: root.closeRequested()
+
+                target: Hyprland
+            }
+
+            Repeater {
+                id: winRepeater
+
+                model: windowLayoutModel
+
+                delegate: OverviewThumbnail {
+                    required property var modelData
+
+                    win: modelData.win
+                    clientInfo: modelData.lastIpcObject
+                    thumbW: modelData.width
+                    thumbH: modelData.height
+                    targetX: modelData.x
+                    targetY: modelData.y
+                    progress: root.progress
+                    isActive: root.isActive
+                    isClosing: root.isClosing
+                    originX: root._originX
+                    originY: root._originY
+                    isOnScreen: modelData.isOnScreen
+                    isSpecial: modelData.isSpecial
+                    workspaceName: modelData.workspaceName
+                    workspaceId: modelData.workspaceId !== undefined ? modelData.workspaceId : -1
+                    activeWorkspaceId: root._activeWorkspaceId
+                    targetWorkspaceId: root._targetWorkspaceId
+                    targetIsSpecial: root._targetIsSpecial
+                    targetSpecialWsName: root._targetSpecialWsName
+                    screenWidth: overviewScreen ? overviewScreen.width : root.width
+                    screenHeight: overviewScreen ? overviewScreen.height : root.height
+                    specialActive: root._specialActive
+                    specialWorkspaceName: root._specialWsName
+                    activatedAddress: root._activatedAddress
+                    windowRounding: root.windowRounding
+
+                    onActivated: function (address, targetWs, isSpecial, specialWsName) {
+                        root._activatedAddress = address
+                        root._targetIsSpecial = isSpecial
+                        root._targetSpecialWsName = isSpecial ? specialWsName : ""
+                        if (targetWs !== undefined && targetWs !== -1)
+                            root._targetWorkspaceId = targetWs
+                        const switchedWorkspace = isSpecial !== root._specialActive || (targetWs > 0 && targetWs !== root._activeWorkspaceId)
+                        root.windowActivated(switchedWorkspace)
+                    }
+                    onCloseRequested: root.closeRequested()
+                }
             }
         }
-    }
     }
 }
