@@ -51,6 +51,9 @@ Singleton {
     signal recordFullscreenNow
     signal showTextOsd(string icon, string text)
     signal flushOverlays
+    signal toggleOverview
+    signal openOverview
+    signal closeOverview
 
     // --- Helpers ---
     function registerOverlay(key, loader, warm, interval) {

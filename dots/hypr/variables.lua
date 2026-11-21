@@ -234,6 +234,7 @@ return {
     ----------------------------
 
     -- Panels
+    kbOverview = "SUPER + Tab",
     kbHub = "SUPER + H",
     kbNotifications = "SUPER + N",
     kbLock = "SUPER + L",

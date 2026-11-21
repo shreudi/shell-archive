@@ -12,6 +12,7 @@ Item {
     GamemodeIpc {}
     KeepAwakeIpc {}
     LockIpc {}
+    OverviewIpc {}
     ThemeIpc {}
     WallpaperIpc {}
 }
