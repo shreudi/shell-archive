@@ -10,10 +10,11 @@ Item {
     id: root
 
     property real progress: 0
-    readonly property bool isActive: progress > 0 || _gestureActive
+    property bool _windowsActive: false
     property bool _gestureActive: false
     property bool _gesturePrimed: false
     property real _gestureBase: 0
+    readonly property bool isActive: progress > 0 || _gestureActive
 
     function toggle() {
         if (root.progress > 0.5)
@@ -24,6 +25,7 @@ Item {
 
     function open() {
         MatusOverlays.flushOverlays()
+        root._windowsActive = true
         root.setProgress(1.0, MatusMotion.durationDefaultSpatial)
     }
 
@@ -33,6 +35,9 @@ Item {
 
     function setProgress(value, duration) {
         const target = Math.max(0.0, Math.min(1.0, value))
+        if (target > 0)
+            root._windowsActive = true
+
         if (duration > 0) {
             progressAnim.stop()
             progressAnim.duration = duration
@@ -41,6 +46,8 @@ Item {
         } else {
             progressAnim.stop()
             root.progress = target
+            if (target <= 0 && !root._gestureActive)
+                root._windowsActive = false
         }
     }
 
@@ -61,6 +68,7 @@ Item {
         // Gesture active: follow finger displacement
         if (!root._gestureActive) {
             root._gestureActive = true
+            root._windowsActive = true
             root._gestureBase = root.progress
             MatusOverlays.flushOverlays()
             if (root.progress <= 0)
@@ -89,6 +97,11 @@ Item {
         target: root
         property: "progress"
         type: MatusAnim.DefaultSpatial
+
+        onFinished: {
+            if (root.progress <= 0 && !root._gestureActive)
+                root._windowsActive = false
+        }
     }
 
     // Gesture bridge: read streaming gesture events from POSIX shm
@@ -126,19 +139,27 @@ Item {
         target: MatusOverlays
     }
 
-    // Multi-monitor instances
-    Variants {
-        model: Quickshell.screens
+    // Multi-monitor instances gated by LazyLoader
+    LazyLoader {
+        id: overviewLoader
 
-        OverviewWindow {
-            required property ShellScreen modelData
+        active: root._windowsActive
 
-            overviewScreen: modelData
-            progress: root.progress
-            isActive: root.isActive
+        Item {
+            Variants {
+                model: Quickshell.screens
 
-            onCloseRequested: root.close()
-            onWindowActivated: root.close()
+                OverviewWindow {
+                    required property ShellScreen modelData
+
+                    overviewScreen: modelData
+                    progress: root.progress
+                    isActive: root._windowsActive
+
+                    onCloseRequested: root.close()
+                    onWindowActivated: root.close()
+                }
+            }
         }
     }
 }
