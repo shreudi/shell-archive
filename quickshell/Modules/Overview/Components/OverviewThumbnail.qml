@@ -29,8 +29,13 @@ Item {
     property bool specialActive: false
     property string specialWorkspaceName: ""
     property string activatedAddress: ""
+    property int windowRounding: 20
     readonly property bool _isSelected: activatedAddress.length > 0 && win && win.address === activatedAddress
     readonly property bool _isAnySelected: activatedAddress.length > 0
+    readonly property bool _isFullscreen: !!(clientInfo && (clientInfo.fullscreen || clientInfo.fullscreenMode === 1))
+    readonly property real _effectiveRealRounding: _isFullscreen ? 0 : windowRounding
+    readonly property real _cardRadius: _isSelected ? _mix(Theming.radiusMd, _effectiveRealRounding, 1.0 - progress) : _mix(_effectiveRealRounding, Theming.radiusMd, progress)
+    readonly property bool _canCapture: root.isActive && !!root.wHandle && (!root.isSpecial || root.isOnScreen)
     readonly property bool _hasWorkspaceRect: ((isOnScreen && !_isAnySelected) || _isSelected) && clientInfo && clientInfo.at && clientInfo.size && clientInfo.at[0] > -900
     readonly property real _wsX: _hasWorkspaceRect ? (clientInfo.at[0] - originX) : targetX
     readonly property real _wsY: _hasWorkspaceRect ? (clientInfo.at[1] - originY) : targetY
@@ -79,16 +84,16 @@ Item {
     height: _hasWorkspaceRect ? _mix(_wsH, thumbH, progress) : thumbH
     opacity: _isSelected ? 1.0 : (_hasWorkspaceRect ? 1.0 : _mix(0.0, 1.0, progress))
     z: _isSelected ? 10 : 1
-    visible: !!wHandle && opacity > 0.001
+    visible: (!!wHandle || !root.isSpecial) && opacity > 0.001
 
     // Card drop shadow
     RectangularShadow {
         anchors.fill: cardContainer
-        radius: Math.round(Theming.radiusMd * root.progress)
+        radius: Math.round(root._cardRadius)
         color: Qt.rgba(0, 0, 0, 0.45 * root.progress)
         blur: Math.round(18 * root.progress)
         spread: 0
-        visible: root.isActive && root.progress > 0.1
+        visible: root.isActive && root.progress > 0.1 && !root._isAnySelected
     }
 
     // Card frame
@@ -96,21 +101,57 @@ Item {
         id: cardContainer
 
         anchors.fill: parent
-        radius: Math.round(Theming.radiusMd * root.progress)
+        radius: Math.round(root._cardRadius)
         color: Theming.surfaceContainer
-        border.width: cardMouseArea.containsMouse ? 2 : (root.progress > 0.08 ? 1 : 0)
-        border.color: cardMouseArea.containsMouse ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4 * root.progress)
+        border.width: (root._isSelected || root._isAnySelected) ? 0 : (cardMouseArea.containsMouse ? 2 : (root.progress > 0.08 ? 1 : 0))
+        border.color: (root._isSelected || root._isAnySelected) ? "transparent" : (cardMouseArea.containsMouse ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.4 * root.progress))
 
         // Window Screencopy
         ScreencopyView {
             id: screencopy
 
             anchors.fill: parent
-            anchors.topMargin: Math.round(headerBar.height * root.progress)
-            anchors.margins: root.progress > 0.08 ? 1 : 0
-            captureSource: root.isActive ? root.wHandle : null
-            live: root.isActive
+            anchors.topMargin: (root._isSelected || root._isAnySelected) ? 0 : Math.round(headerBar.height * root.progress)
+            anchors.margins: (root._isSelected || root._isAnySelected) ? 0 : (root.progress > 0.08 ? 1 : 0)
+            captureSource: root._canCapture ? root.wHandle : null
+            live: root._canCapture
             paintCursor: false
+        }
+
+        // Fallback display when screencopy is unmapped (e.g. background special workspace)
+        Item {
+            anchors.fill: parent
+            anchors.topMargin: (root._isSelected || root._isAnySelected) ? 0 : Math.round(headerBar.height * root.progress)
+            visible: !root._canCapture || !screencopy.hasContent
+
+            Column {
+                anchors.centerIn: parent
+                spacing: Theming.spacingSm
+
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.round(48 * Theming.iconScale)
+                    height: Math.round(48 * Theming.iconScale)
+                    source: root._appIconUrl
+                    sourceSize: Qt.size(width, height)
+                    visible: status === Image.Ready
+                }
+
+                MatusIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "web_asset"
+                    font.pixelSize: Math.round(48 * Theming.iconScale)
+                    color: Theming.surfaceVariantOn
+                    visible: !root._appIconUrl || root._appIconUrl === ""
+                }
+
+                MatusText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: root._clientClass.length > 0 ? root._clientClass : root._windowTitle
+                    size: Theming.fontSizeSmall
+                    color: Theming.surfaceVariantOn
+                }
+            }
         }
 
         // Header Bar with icon, title, and close button
@@ -122,7 +163,7 @@ Item {
             anchors.right: parent.right
             height: Math.round(30 * Theming.paddingMultiplier)
             color: cardMouseArea.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.95) : Theming.withAlpha(Theming.surfaceContainer, 0.9)
-            opacity: Math.max(0.0, (root.progress - 0.2) / 0.8)
+            opacity: (root._isSelected || root._isAnySelected) ? 0.0 : Math.max(0.0, (root.progress - 0.2) / 0.8)
             visible: opacity > 0.001
 
             Row {
@@ -176,7 +217,7 @@ Item {
 
                 onClicked: {
                     if (root.win)
-                        root.win.close()
+                        Hyprland.dispatch("hl.dsp.window.close({ window = \"address:0x" + root.win.address + "\" })")
                 }
 
                 Rectangle {

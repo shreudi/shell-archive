@@ -17,6 +17,7 @@ PanelWindow {
     property real progress: 0
     property bool isActive: false
     property string activatedAddress: ""
+    property int windowRounding: 20
     property bool _specialActive: false
     property string _specialWsName: ""
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(overviewScreen)
@@ -40,7 +41,7 @@ PanelWindow {
 
     screen: overviewScreen
     WlrLayershell.namespace: "matushell:overview"
-    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.layer: WlrLayer.Top
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: root.isActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -74,7 +75,8 @@ PanelWindow {
     // Outer dark backdrop
     Rectangle {
         anchors.fill: parent
-        color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.85 * root.progress)
+        color: Theming.surfaceContainerLowest
+        opacity: root.progress
         z: 0
 
         MouseArea {
@@ -271,6 +273,7 @@ PanelWindow {
                 specialActive: root._specialActive
                 specialWorkspaceName: root._specialWsName
                 activatedAddress: root.activatedAddress
+                windowRounding: root.windowRounding
 
                 onActivated: function (address) {
                     root.activatedAddress = address

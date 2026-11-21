@@ -10,6 +10,7 @@ Item {
     id: root
 
     property real progress: 0
+    property int hyprRounding: 20
     property bool _windowsActive: false
     property bool _gestureActive: false
     property bool _gesturePrimed: false
@@ -25,6 +26,7 @@ Item {
 
     function open() {
         MatusOverlays.flushOverlays()
+        roundingProc.running = true
         root._windowsActive = true
         root.setProgress(1.0, MatusMotion.durationDefaultSpatial)
     }
@@ -90,6 +92,10 @@ Item {
         root.setProgress(target, animDuration)
     }
 
+    Component.onCompleted: {
+        roundingProc.running = true
+    }
+
     // Progress animation
     MatusAnim {
         id: progressAnim
@@ -121,6 +127,24 @@ Item {
                 return
             }
             root.applyGestureSample(gestureFile.text())
+        }
+    }
+
+    // Query Hyprland window rounding
+    Process {
+        id: roundingProc
+
+        command: ["hyprctl", "getoption", "decoration:rounding", "-j"]
+        running: false
+
+        stdout: SplitParser {
+            onRead: function (data) {
+                try {
+                    const parsed = JSON.parse(data)
+                    if (parsed && typeof parsed.int === "number")
+                        root.hyprRounding = parsed.int
+                } catch (e) {}
+            }
         }
     }
 
@@ -157,6 +181,7 @@ Item {
                     overviewScreen: modelData
                     progress: root.progress
                     isActive: root._windowsActive
+                    windowRounding: root.hyprRounding
 
                     onCloseRequested: root.close()
                     onWindowActivated: root.close()
