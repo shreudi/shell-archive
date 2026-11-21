@@ -23,7 +23,7 @@ Item {
     property real outerRadius: root.radius
     property real innerRadius: Theming.radiusTrack
     property real pressedRadius: Theming.radiusSm
-    property real buttonSpacing: 2
+    property real buttonSpacing: Math.round(2 * Theming.spacingMultiplier)
 
     // --- Local State ---
     readonly property var _hubTone: QsWindow.window?.currentTone ?? null
@@ -255,10 +255,6 @@ Item {
                 onReleased: root.stopAutoRepeat()
                 onCanceled: root.stopAutoRepeat()
             }
-
-            HoverHandler {
-                cursorShape: root.canDecrement ? Qt.PointingHandCursor : Qt.ArrowCursor
-            }
         }
 
         // Center value container
@@ -457,10 +453,6 @@ Item {
                 }
                 onReleased: root.stopAutoRepeat()
                 onCanceled: root.stopAutoRepeat()
-            }
-
-            HoverHandler {
-                cursorShape: root.canIncrement ? Qt.PointingHandCursor : Qt.ArrowCursor
             }
         }
     }

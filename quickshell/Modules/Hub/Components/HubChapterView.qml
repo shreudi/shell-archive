@@ -45,16 +45,16 @@ ColumnLayout {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Math.round(36 * Theming.spacingMultiplier)
-            anchors.rightMargin: Math.round(24 * Theming.spacingMultiplier)
-            anchors.topMargin: Math.round(32 * Theming.spacingMultiplier)
-            anchors.bottomMargin: Math.round(24 * Theming.spacingMultiplier)
+            anchors.leftMargin: Math.round(36 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(24 * Theming.paddingMultiplier)
+            anchors.topMargin: Math.round(32 * Theming.paddingMultiplier)
+            anchors.bottomMargin: Math.round(24 * Theming.paddingMultiplier)
             spacing: Math.round(28 * Theming.spacingMultiplier)
 
             HubChapterSidebar {
-                Layout.preferredWidth: Math.round(280 * Theming.spacingMultiplier)
-                Layout.maximumWidth: Math.round(280 * Theming.spacingMultiplier)
-                Layout.minimumWidth: Math.round(280 * Theming.spacingMultiplier)
+                Layout.preferredWidth: Math.round(280 * Theming.paddingMultiplier)
+                Layout.maximumWidth: Math.round(280 * Theming.paddingMultiplier)
+                Layout.minimumWidth: Math.round(280 * Theming.paddingMultiplier)
                 Layout.fillWidth: false
                 Layout.fillHeight: true
                 chapterIdx: root.hubState.currentChapterIdx

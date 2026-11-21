@@ -191,8 +191,8 @@ Item {
                                 MatusText {
                                     visible: rowWrapper.modelData.section !== "" && rowWrapper.isGroupFirst
                                     width: parent.width
-                                    topPadding: rowWrapper.index === 0 ? 0 : Math.round(12 * Theming.spacingMultiplier)
-                                    bottomPadding: Math.round(6 * Theming.spacingMultiplier)
+                                    topPadding: rowWrapper.index === 0 ? 0 : Math.round(12 * Theming.paddingMultiplier)
+                                    bottomPadding: Math.round(6 * Theming.paddingMultiplier)
                                     leftPadding: Math.round(8 * Theming.paddingMultiplier)
                                     text: rowWrapper.modelData.section ?? ""
                                     color: chapterCard.cardTone.acc
@@ -262,7 +262,7 @@ Item {
             Item {
                 visible: root.allResults.length === 0
                 width: resultsCol.width
-                implicitHeight: Math.round(200 * Theming.spacingMultiplier)
+                implicitHeight: Math.round(200 * Theming.paddingMultiplier)
 
                 ColumnLayout {
                     anchors.centerIn: parent

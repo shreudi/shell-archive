@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Hub
 
@@ -27,10 +28,8 @@ Rectangle {
     clip: true
 
     Behavior on radius {
-        NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveFastSpatial
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
@@ -60,7 +59,7 @@ Rectangle {
         text: root.ch.number ?? ""
         size: Math.round(16 * Theming.fontMultiplier)
         weight: MatusText.Weight.DemiBold
-        color: root.chapterIdx === 0 ? "white" : root.tone.on
+        color: root.chapterIdx === 0 ? Theming.surfaceOn : root.tone.on
         opacity: root.chapterIdx === 0 ? 0.95 : 0.75
         z: 4
     }

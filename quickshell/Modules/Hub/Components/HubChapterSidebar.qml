@@ -154,98 +154,28 @@ ColumnLayout {
 
             width: parent.width
             spacing: Math.round(6 * Theming.spacingMultiplier)
-            bottomPadding: Math.round(8 * Theming.spacingMultiplier)
+            bottomPadding: Math.round(8 * Theming.paddingMultiplier)
 
             // Overview pill
-            Rectangle {
-                id: overviewPill
-
-                readonly property bool active: root.hubState.currentSubPageIdx === -1
-
-                width: parent.width
-                height: Math.round(40 * Theming.paddingMultiplier)
-                radius: height / 2
-                color: active ? root.tone.acc : (overviewArea.containsMouse ? Theming.withAlpha(root.tone.row, 0.8) : root.tone.row)
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
-                    anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
-                    spacing: Math.round(10 * Theming.spacingMultiplier)
-
-                    MatusIcon {
-                        text: root.ch.iconName ?? "dashboard"
-                        font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                        color: overviewPill.active ? root.tone.accOn : root.tone.on
-                    }
-
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: "Overview"
-                        color: overviewPill.active ? root.tone.accOn : root.tone.on
-                        size: Math.round(14 * Theming.fontMultiplier)
-                        weight: overviewPill.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                        elide: Text.ElideRight
-                    }
-                }
-
-                MouseArea {
-                    id: overviewArea
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.hubState.openChapter(root.chapterIdx, -1)
-                }
+            ChapterNavPill {
+                iconName: root.ch.iconName ?? "dashboard"
+                title: "Overview"
+                active: root.hubState.currentSubPageIdx === -1
+                onClicked: root.hubState.openChapter(root.chapterIdx, -1)
             }
 
             // Subpages list
             Repeater {
                 model: root.ch.subpages ?? []
 
-                delegate: Rectangle {
-                    id: subPill
-
+                delegate: ChapterNavPill {
                     required property var modelData
                     required property int index
 
-                    readonly property bool active: root.hubState.currentSubPageIdx === index
-
-                    width: subpagesCol.width
-                    height: Math.round(40 * Theming.paddingMultiplier)
-                    radius: height / 2
-                    color: active ? root.tone.acc : (subArea.containsMouse ? Theming.withAlpha(root.tone.row, 0.8) : root.tone.row)
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
-                        anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
-                        spacing: Math.round(10 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: subPill.modelData.iconName ?? "folder"
-                            font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                            color: subPill.active ? root.tone.accOn : root.tone.on
-                        }
-
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: subPill.modelData.title ?? ""
-                            color: subPill.active ? root.tone.accOn : root.tone.on
-                            size: Math.round(14 * Theming.fontMultiplier)
-                            weight: subPill.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                            elide: Text.ElideRight
-                        }
-                    }
-
-                    MouseArea {
-                        id: subArea
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.hubState.openChapter(root.chapterIdx, subPill.index)
-                    }
+                    iconName: modelData.iconName ?? "folder"
+                    title: modelData.title ?? ""
+                    active: root.hubState.currentSubPageIdx === index
+                    onClicked: root.hubState.openChapter(root.chapterIdx, index)
                 }
             }
         }
@@ -255,5 +185,52 @@ ColumnLayout {
     Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
+    }
+
+    // --- Inline Components ---
+    component ChapterNavPill: Rectangle {
+        id: pillRoot
+
+        required property string iconName
+        required property string title
+        required property bool active
+
+        signal clicked
+
+        width: subpagesCol.width
+        height: Math.round(40 * Theming.paddingMultiplier)
+        radius: height / 2
+        color: active ? root.tone.acc : (pillMouse.containsMouse ? Theming.withAlpha(root.tone.row, 0.8) : root.tone.row)
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
+            spacing: Math.round(10 * Theming.spacingMultiplier)
+
+            MatusIcon {
+                text: pillRoot.iconName
+                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                color: pillRoot.active ? root.tone.accOn : root.tone.on
+            }
+
+            MatusText {
+                Layout.fillWidth: true
+                text: pillRoot.title
+                color: pillRoot.active ? root.tone.accOn : root.tone.on
+                size: Math.round(14 * Theming.fontMultiplier)
+                weight: pillRoot.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
+                elide: Text.ElideRight
+            }
+        }
+
+        MouseArea {
+            id: pillMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: pillRoot.clicked()
+        }
     }
 }

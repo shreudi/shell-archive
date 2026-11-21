@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -13,13 +14,13 @@ Item {
 
     // --- Public API ---
     property var tone: null
-    property color activeColor: effTone.acc
-    property color activeColorOn: effTone.accOn
 
     // --- Local State ---
     readonly property var effTone: root.tone ?? HubChapters.toneFor("neutral")
-    readonly property real availH: Math.min(root.height, Math.round(116 * Theming.spacingMultiplier))
-    readonly property real largeSize: Math.min(availH, Math.round(102 * Theming.spacingMultiplier))
+    readonly property color activeColor: effTone.acc
+    readonly property color activeColorOn: effTone.accOn
+    readonly property real availH: Math.min(root.height, Math.round(116 * Theming.paddingMultiplier))
+    readonly property real largeSize: Math.min(availH, Math.round(102 * Theming.paddingMultiplier))
     readonly property real rowSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property real colSpacing: Math.round(8 * Theming.spacingMultiplier)
 
@@ -30,8 +31,8 @@ Item {
     readonly property bool isDnd: MatusNotificationService.popupsPaused
 
     // --- Bindings ---
-    implicitWidth: Math.round(175 * Theming.spacingMultiplier)
-    implicitHeight: Math.round(116 * Theming.spacingMultiplier)
+    implicitWidth: Math.round(175 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(116 * Theming.paddingMultiplier)
 
     // Cluster of tilted, expressive M3 shapes
     Row {
@@ -55,10 +56,8 @@ Item {
                 opacity: root.isDnd ? 0.75 : 1.0
 
                 Behavior on rotation {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
                     }
                 }
 
@@ -83,10 +82,8 @@ Item {
                 opacity: MatusIdleService.idleInhibited ? 1.0 : 0.85
 
                 Behavior on rotation {
-                    NumberAnimation {
-                        duration: MatusMotion.durationFastSpatial
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MatusMotion.curveFastSpatial
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
                     }
                 }
 
@@ -111,10 +108,8 @@ Item {
             opacity: MatusGamemodeService.active ? 1.0 : 0.85
 
             Behavior on rotation {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 

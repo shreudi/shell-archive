@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
@@ -102,10 +103,10 @@ MatusFloatingWindow {
     // Main window viewport
     Item {
         anchors.fill: parent
-        anchors.leftMargin: Math.round(40 * Theming.spacingMultiplier)
-        anchors.rightMargin: Math.round(40 * Theming.spacingMultiplier)
-        anchors.topMargin: Math.round(34 * Theming.spacingMultiplier)
-        anchors.bottomMargin: Math.round(34 * Theming.spacingMultiplier)
+        anchors.leftMargin: Math.round(40 * Theming.paddingMultiplier)
+        anchors.rightMargin: Math.round(40 * Theming.paddingMultiplier)
+        anchors.topMargin: Math.round(34 * Theming.paddingMultiplier)
+        anchors.bottomMargin: Math.round(34 * Theming.paddingMultiplier)
 
         // 1. Home View: Header + Bento Grid
         Item {
@@ -116,10 +117,8 @@ MatusFloatingWindow {
             opacity: root.hubState.viewMode === HubState.ViewMode.Home ? 1.0 : 0.0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 
@@ -155,10 +154,8 @@ MatusFloatingWindow {
             opacity: root.hubState.viewMode === HubState.ViewMode.Search ? 1.0 : 0.0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 
@@ -188,10 +185,8 @@ MatusFloatingWindow {
             opacity: root.hubState.viewMode === HubState.ViewMode.Chapter ? 1.0 : 0.0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 

@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -29,13 +30,13 @@ RowLayout {
     }
 
     // --- Bindings ---
-    implicitHeight: Math.round(80 * Theming.spacingMultiplier)
+    implicitHeight: Math.round(80 * Theming.paddingMultiplier)
     spacing: Math.round(24 * Theming.spacingMultiplier)
 
     // --- Child Objects ---
     // Left: Greeting and Display Title
     ColumnLayout {
-        Layout.preferredWidth: Math.round(260 * Theming.spacingMultiplier)
+        Layout.preferredWidth: Math.round(260 * Theming.paddingMultiplier)
         spacing: Math.round(2 * Theming.spacingMultiplier)
 
         MatusText {
@@ -155,10 +156,8 @@ RowLayout {
             scale: avatarArea.containsMouse ? 1.05 : 1.0
 
             Behavior on scale {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastSpatial
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
                 }
             }
 

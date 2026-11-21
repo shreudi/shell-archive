@@ -28,7 +28,7 @@ HubPageBase {
 
         ColumnLayout {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(parent.width, 360 * Theming.spacingMultiplier)
+            width: Math.min(parent.width, 360 * Theming.paddingMultiplier)
             spacing: Theming.spacingLg
 
             // Large PFP with hover-darken + edit affordance.

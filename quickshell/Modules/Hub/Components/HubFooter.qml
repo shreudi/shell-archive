@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // HubFooter — Minimal pinned footer for the Settings Hub home view.
@@ -53,7 +54,7 @@ Item {
     }
 
     // --- Bindings ---
-    implicitHeight: Math.round(24 * Theming.spacingMultiplier)
+    implicitHeight: Math.round(24 * Theming.paddingMultiplier)
 
     Component.onCompleted: {
         if (quotesFile.loaded) {
@@ -113,10 +114,8 @@ Item {
             maximumLineCount: 1
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
         }

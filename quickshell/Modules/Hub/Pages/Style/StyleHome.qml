@@ -31,10 +31,10 @@ HubPageBase {
         Rectangle {
             id: previewContainer
 
-            Layout.preferredWidth: 520 * Theming.spacingMultiplier
-            Layout.maximumWidth: 520 * Theming.spacingMultiplier
+            Layout.preferredWidth: 520 * Theming.paddingMultiplier
+            Layout.maximumWidth: 520 * Theming.paddingMultiplier
             Layout.fillWidth: true // Allows shrinking on smaller screens
-            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+            Layout.preferredHeight: 292 * Theming.paddingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
             color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
@@ -171,10 +171,10 @@ HubPageBase {
             // Matches the ThemeSettings gating — custom generators bypass matugen.
             readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
 
-            Layout.preferredWidth: 250 * Theming.spacingMultiplier
-            Layout.maximumWidth: 250 * Theming.spacingMultiplier
+            Layout.preferredWidth: 250 * Theming.paddingMultiplier
+            Layout.maximumWidth: 250 * Theming.paddingMultiplier
             Layout.fillWidth: true // Allows shrinking on smaller screens
-            Layout.preferredHeight: 292 * Theming.spacingMultiplier
+            Layout.preferredHeight: 292 * Theming.paddingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
             color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)

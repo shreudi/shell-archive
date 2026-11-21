@@ -92,10 +92,6 @@ Item {
                 HubCardSurface {
                     id: cardStyle
 
-                    function fade(c, a) {
-                        return Qt.rgba(c.r, c.g, c.b, a)
-                    }
-
                     width: root.styleWidth
                     height: root.row1Height
                     chapterIdx: 0
@@ -137,15 +133,15 @@ Item {
 
                                 GradientStop {
                                     position: 0.0
-                                    color: cardStyle.fade(cardStyle.tone.bg, 0.95)
+                                    color: Theming.withAlpha(cardStyle.tone.bg, 0.95)
                                 }
                                 GradientStop {
                                     position: 0.40
-                                    color: cardStyle.fade(cardStyle.tone.bg, 0.78)
+                                    color: Theming.withAlpha(cardStyle.tone.bg, 0.78)
                                 }
                                 GradientStop {
                                     position: 0.75
-                                    color: cardStyle.fade(cardStyle.tone.bg, 0.25)
+                                    color: Theming.withAlpha(cardStyle.tone.bg, 0.25)
                                 }
                                 GradientStop {
                                     position: 1.0
@@ -167,11 +163,11 @@ Item {
                                 }
                                 GradientStop {
                                     position: 0.50
-                                    color: cardStyle.fade(cardStyle.tone.bg, 0.35)
+                                    color: Theming.withAlpha(cardStyle.tone.bg, 0.35)
                                 }
                                 GradientStop {
                                     position: 1.0
-                                    color: cardStyle.fade(cardStyle.tone.bg, 0.85)
+                                    color: Theming.withAlpha(cardStyle.tone.bg, 0.85)
                                 }
                             }
                         }
@@ -185,7 +181,7 @@ Item {
                             gradient: Gradient {
                                 GradientStop {
                                     position: 0.0
-                                    color: cardStyle.fade(cardStyle.tone.bg, 0.65)
+                                    color: Theming.withAlpha(cardStyle.tone.bg, 0.65)
                                 }
                                 GradientStop {
                                     position: 1.0
@@ -209,7 +205,7 @@ Item {
                                 }
                                 GradientStop {
                                     position: 1.0
-                                    color: cardStyle.fade(cardStyle.tone.bg, 0.65)
+                                    color: Theming.withAlpha(cardStyle.tone.bg, 0.65)
                                 }
                             }
                         }
@@ -236,7 +232,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.margins: Math.round(22 * Theming.paddingMultiplier)
                         anchors.right: swatchesPill.left
-                        anchors.rightMargin: Math.round(16 * Theming.spacingMultiplier)
+                        anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
                         spacing: Math.round(4 * Theming.spacingMultiplier)
 
                         MatusText {
@@ -272,7 +268,7 @@ Item {
                         height: Math.round(42 * Theming.paddingMultiplier)
                         width: swatchRow.implicitWidth + Math.round(20 * Theming.paddingMultiplier)
                         radius: height / 2
-                        color: Qt.rgba(0, 0, 0, 0.40)
+                        color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim)
 
                         Row {
                             id: swatchRow
@@ -313,7 +309,7 @@ Item {
                                         anchors.margins: -Math.round(3 * Theming.paddingMultiplier)
                                         radius: width / 2
                                         color: "transparent"
-                                        border.width: 2
+                                        border.width: Math.round(2 * Theming.paddingMultiplier)
                                         border.color: cardStyle.tone.acc
                                         visible: swatchSlot.active
                                     }
@@ -457,7 +453,7 @@ Item {
                     // Right-Side Content: Badge top-right, Title & Description right-aligned
                     ColumnLayout {
                         anchors.left: barIllustrator.right
-                        anchors.leftMargin: Math.round(24 * Theming.spacingMultiplier)
+                        anchors.leftMargin: Math.round(24 * Theming.paddingMultiplier)
                         anchors.right: parent.right
                         anchors.rightMargin: Math.round(22 * Theming.paddingMultiplier)
                         anchors.top: parent.top
@@ -766,111 +762,70 @@ Item {
                 spacing: root.gridGap
 
                 // 08 Plugins (Strip Card)
-                HubCardSurface {
+                StripCard {
                     id: cardPlugins
 
-                    width: root.halfWidth
-                    height: root.row4Height
                     chapterIdx: 7
-                    hubState: root.hubState
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Math.round(20 * Theming.paddingMultiplier)
-                        anchors.rightMargin: Math.round(52 * Theming.paddingMultiplier)
-                        spacing: Math.round(14 * Theming.spacingMultiplier)
-
-                        MaterialShapeIcon {
-                            Layout.alignment: Qt.AlignVCenter
-                            shape: cardPlugins.ch.shape ?? MaterialShape.Shape.Cookie4Sided
-                            restShape: cardPlugins.ch.shape ?? MaterialShape.Shape.Cookie4Sided
-                            iconName: cardPlugins.ch.iconName ?? "extension"
-                            iconSize: Math.round(24 * Theming.fontMultiplier)
-                            padding: Math.round(13 * Theming.paddingMultiplier)
-                            containerColor: cardPlugins.tone.acc
-                            iconColor: cardPlugins.tone.accOn
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardPlugins.ch.name ?? ""
-                                size: Math.round(20 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
-                                color: cardPlugins.tone.on
-                                elide: Text.ElideRight
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardPlugins.ch.desc ?? ""
-                                size: Math.round(13 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Medium
-                                opacity: 0.7
-                                color: cardPlugins.tone.on
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
-                        }
-                    }
                 }
 
                 // 09 About & Updates (Strip Card)
-                HubCardSurface {
+                StripCard {
                     id: cardAbout
 
-                    width: root.halfWidth
-                    height: root.row4Height
                     chapterIdx: 8
-                    hubState: root.hubState
+                }
+            }
+        }
+    }
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Math.round(20 * Theming.paddingMultiplier)
-                        anchors.rightMargin: Math.round(52 * Theming.paddingMultiplier)
-                        spacing: Math.round(14 * Theming.spacingMultiplier)
+    // --- Inline Components ---
+    component StripCard: HubCardSurface {
+        id: stripRoot
 
-                        MaterialShapeIcon {
-                            Layout.alignment: Qt.AlignVCenter
-                            shape: cardAbout.ch.shape ?? MaterialShape.Shape.VerySunny
-                            restShape: cardAbout.ch.shape ?? MaterialShape.Shape.VerySunny
-                            iconName: cardAbout.ch.iconName ?? "update"
-                            iconSize: Math.round(24 * Theming.fontMultiplier)
-                            padding: Math.round(13 * Theming.paddingMultiplier)
-                            containerColor: cardAbout.tone.acc
-                            iconColor: cardAbout.tone.accOn
-                        }
+        width: root.halfWidth
+        height: root.row4Height
+        hubState: root.hubState
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: Math.round(2 * Theming.spacingMultiplier)
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Math.round(20 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(52 * Theming.paddingMultiplier)
+            spacing: Math.round(14 * Theming.spacingMultiplier)
 
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardAbout.ch.name ?? ""
-                                size: Math.round(20 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.DemiBold
-                                color: cardAbout.tone.on
-                                // elide: Text.ElideRight
-                            }
+            MaterialShapeIcon {
+                Layout.alignment: Qt.AlignVCenter
+                shape: stripRoot.ch.shape ?? MaterialShape.Shape.Cookie4Sided
+                restShape: stripRoot.ch.shape ?? MaterialShape.Shape.Cookie4Sided
+                iconName: stripRoot.ch.iconName ?? "extension"
+                iconSize: Math.round(24 * Theming.fontMultiplier)
+                padding: Math.round(13 * Theming.paddingMultiplier)
+                containerColor: stripRoot.tone.acc
+                iconColor: stripRoot.tone.accOn
+            }
 
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: cardAbout.ch.desc ?? ""
-                                size: Math.round(13 * Theming.fontMultiplier)
-                                weight: MatusText.Weight.Medium
-                                opacity: 0.7
-                                color: cardAbout.tone.on
-                                elide: Text.ElideRight
-                                maximumLineCount: 1
-                            }
-                        }
-                    }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                spacing: Math.round(2 * Theming.spacingMultiplier)
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: stripRoot.ch.name ?? ""
+                    size: Math.round(20 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.DemiBold
+                    color: stripRoot.tone.on
+                    elide: Text.ElideRight
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: stripRoot.ch.desc ?? ""
+                    size: Math.round(13 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Medium
+                    opacity: 0.7
+                    color: stripRoot.tone.on
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
                 }
             }
         }

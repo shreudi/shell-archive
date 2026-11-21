@@ -22,9 +22,9 @@ MatusText {
     // Width binding covers positioner parents; Layout parents override it
     // via fillWidth below.
     width: parent ? parent.width : implicitWidth
-    topPadding: first ? 0 : Math.round(16 * Theming.spacingMultiplier) - (parent && parent.spacing !== undefined ? parent.spacing : 0)
-    bottomPadding: Math.round(4 * Theming.spacingMultiplier)
-    leftPadding: Math.round(4 * Theming.spacingMultiplier)
+    topPadding: first ? 0 : Math.round(16 * Theming.paddingMultiplier) - (parent && parent.spacing !== undefined ? parent.spacing : 0)
+    bottomPadding: Math.round(4 * Theming.paddingMultiplier)
+    leftPadding: Math.round(4 * Theming.paddingMultiplier)
     Layout.fillWidth: true
 
     // --- Bindings ---

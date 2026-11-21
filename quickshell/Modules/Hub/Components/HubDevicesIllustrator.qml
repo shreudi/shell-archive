@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -13,21 +14,21 @@ Item {
 
     // --- Public API ---
     property var tone: null
-    property color activeColor: effTone.acc
-    property color activeColorOn: effTone.accOn
 
     // --- Local State ---
     readonly property var effTone: root.tone ?? HubChapters.toneFor("secondary")
+    readonly property color activeColor: effTone.acc
+    readonly property color activeColorOn: effTone.accOn
 
     // Heights and sizes
-    readonly property real clusterHeight: Math.min(root.height, Math.round(140 * Theming.spacingMultiplier))
+    readonly property real clusterHeight: Math.min(root.height, Math.round(140 * Theming.paddingMultiplier))
     readonly property real shapeSize: Math.round(clusterHeight * 0.55)
     readonly property real duoX: Math.round(shapeSize * 0.65)
     readonly property real clusterWidth: duoX + shapeSize
 
     // --- Bindings ---
-    implicitWidth: Math.round(180 * Theming.spacingMultiplier)
-    implicitHeight: Math.round(116 * Theming.spacingMultiplier)
+    implicitWidth: Math.round(180 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(116 * Theming.paddingMultiplier)
 
     // Connected overlapping cluster:
     // 1. Sound (left, vertically centered, rendered underneath)
@@ -54,10 +55,8 @@ Item {
             opacity: MatusAudioService.outputMuted ? 0.65 : 1.0
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 
@@ -78,16 +77,14 @@ Item {
             width: root.shapeSize
             height: root.shapeSize
             shape: MaterialShape.Shape.Cookie6Sided
-            strokeWidth: 2.5
+            strokeWidth: Math.round(2.5 * Theming.paddingMultiplier)
             strokeColor: root.effTone.cont
             color: root.effTone.acc
             opacity: MatusNetworkService.wifiConnected ? 1.0 : 0.65
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 
@@ -108,16 +105,14 @@ Item {
             width: root.shapeSize
             height: root.shapeSize
             shape: MaterialShape.Shape.Cookie6Sided
-            strokeWidth: 2.5
+            strokeWidth: Math.round(2.5 * Theming.paddingMultiplier)
             strokeColor: root.effTone.cont
             color: root.effTone.acc
             opacity: MatusBluetoothService.connected ? 1.0 : 0.65
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastEffects
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastEffects
+                MatusAnim {
+                    type: MatusAnim.FastEffects
                 }
             }
 

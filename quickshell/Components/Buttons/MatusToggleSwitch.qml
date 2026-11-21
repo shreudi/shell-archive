@@ -20,8 +20,10 @@ Rectangle {
     readonly property real _minX: _leftMargin
     readonly property real _maxX: root.width - thumb.checkedSize - _rightMargin
 
+    // --- Signals ---
     signal toggled
 
+    // --- Bindings ---
     width: Theming.toggleWidth
     height: Theming.toggleHeight
     radius: height / 2
