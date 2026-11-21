@@ -128,7 +128,7 @@ Item {
                 MatusIcon {
                     text: "web_asset"
                     font.pixelSize: Theming.iconSizeSm
-                    color: Theming.textSecondary
+                    color: Theming.surfaceVariantOn
                     visible: !root._appIconUrl || root._appIconUrl === ""
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -139,7 +139,7 @@ Item {
                     text: root._windowTitle
                     elide: Text.ElideRight
                     size: Theming.fontSizeSmall
-                    color: Theming.textPrimary
+                    color: Theming.surfaceOn
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -169,8 +169,8 @@ Item {
                     MatusIcon {
                         anchors.centerIn: parent
                         text: "close"
-                        font.pixelSize: Theming.iconSizeXs
-                        color: closeBtnArea.containsMouse ? Theming.error : Theming.textMuted
+                        font.pixelSize: Theming.iconSizeSm
+                        color: closeBtnArea.containsMouse ? Theming.error : Theming.surfaceVariantOn
                     }
                 }
             }
