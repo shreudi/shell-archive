@@ -27,8 +27,11 @@ Item {
     property bool isOnScreen: false
     property bool isSpecial: false
     property string workspaceName: ""
+    property int workspaceId: -1
     property int activeWorkspaceId: -1
     property int targetWorkspaceId: -1
+    property bool targetIsSpecial: false
+    property string targetSpecialWsName: ""
     property bool isClosing: false
     property int screenWidth: 0
     property int screenHeight: 0
@@ -46,11 +49,16 @@ Item {
     readonly property bool _isHovered: nudgeOnHover && cardMouseArea.containsMouse && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
     readonly property bool _isPressed: nudgeOnHover && cardMouseArea.containsPress && root.progress > 0.9 && !root._isAnySelected && !root.isClosing
     readonly property int _effectiveTargetWs: targetWorkspaceId > 0 ? targetWorkspaceId : activeWorkspaceId
-    readonly property int _myWsId: (clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined) ? clientInfo.workspace.id : (win && win.workspace ? win.workspace.id : -1)
+    readonly property int _myWsId: workspaceId > 0 ? workspaceId : ((clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined) ? clientInfo.workspace.id : (win && win.workspace ? win.workspace.id : -1))
     readonly property bool _isOnTargetWorkspace: {
-        if (root.isSpecial)
-            return root.specialActive && (root.specialWorkspaceName === root.workspaceName)
-        return !root.specialActive && _myWsId > 0 && _myWsId === _effectiveTargetWs
+        if (root._isAnySelected) {
+            if (root.targetIsSpecial)
+                return root.isSpecial && (root.workspaceName === root.targetSpecialWsName)
+            return !root.isSpecial && _myWsId > 0 && _myWsId === root._effectiveTargetWs
+        }
+        if (root.specialActive)
+            return root.isSpecial && (root.specialWorkspaceName === root.workspaceName)
+        return !root.specialActive && _myWsId > 0 && _myWsId === root.activeWorkspaceId
     }
     readonly property bool _isFullscreen: !!(clientInfo && (clientInfo.fullscreen || clientInfo.fullscreenMode === 1))
     readonly property real _effectiveRealRounding: _isFullscreen ? 0 : windowRounding
@@ -77,7 +85,7 @@ Item {
         return Quickshell.iconPath(_clientClass.toLowerCase())
     }
 
-    signal activated(string address, int targetWs)
+    signal activated(string address, int targetWs, bool isSpecial, string specialWsName)
     signal closeRequested
 
     function _mix(from, to, t) {
@@ -87,10 +95,10 @@ Item {
     function activateWindow() {
         if (!win)
             return
-        const targetWs = (clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined)
+        const targetWs = root._myWsId > 0 ? root._myWsId : ((clientInfo && clientInfo.workspace && clientInfo.workspace.id !== undefined)
             ? clientInfo.workspace.id
-            : (win.workspace ? win.workspace.id : -1)
-        root.activated(win.address, targetWs)
+            : (win.workspace ? win.workspace.id : -1))
+        root.activated(win.address, targetWs, root.isSpecial, root.workspaceName)
         if (root.isSpecial) {
             const cleanName = root.workspaceName.replace(/^special:/, "")
             if (!root.specialActive || root.specialWorkspaceName !== root.workspaceName) {

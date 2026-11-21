@@ -22,6 +22,8 @@ PanelWindow {
     property bool isActive: false
     property string activatedAddress: ""
     property int targetWorkspaceId: -1
+    property bool targetIsSpecial: false
+    property string targetSpecialWsName: ""
     property int windowRounding: 20
     property bool _specialActive: false
     property string _specialWsName: ""
@@ -67,6 +69,8 @@ PanelWindow {
         if (root.isActive) {
             root.activatedAddress = ""
             root.targetWorkspaceId = -1
+            root.targetIsSpecial = false
+            root.targetSpecialWsName = ""
             windowLayoutModel._frozenValues = []
             root.updateSpecialState()
             windowLayoutModel.requestRefresh()
@@ -303,8 +307,11 @@ PanelWindow {
                 isOnScreen: modelData.isOnScreen
                 isSpecial: modelData.isSpecial
                 workspaceName: modelData.workspaceName
+                workspaceId: modelData.workspaceId !== undefined ? modelData.workspaceId : -1
                 activeWorkspaceId: root._activeWorkspaceId
                 targetWorkspaceId: root.targetWorkspaceId
+                targetIsSpecial: root.targetIsSpecial
+                targetSpecialWsName: root.targetSpecialWsName
                 screenWidth: overviewScreen ? overviewScreen.width : root.width
                 screenHeight: overviewScreen ? overviewScreen.height : root.height
                 specialActive: root._specialActive
@@ -312,8 +319,10 @@ PanelWindow {
                 activatedAddress: root.activatedAddress
                 windowRounding: root.windowRounding
 
-                onActivated: function (address, targetWs) {
+                onActivated: function (address, targetWs, isSpecial, specialWsName) {
                     root.activatedAddress = address
+                    root.targetIsSpecial = isSpecial
+                    root.targetSpecialWsName = isSpecial ? specialWsName : ""
                     if (targetWs !== undefined && targetWs !== -1)
                         root.targetWorkspaceId = targetWs
                     root.windowActivated()
