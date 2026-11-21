@@ -21,11 +21,16 @@ Item {
     property real baseHeight: Theming.rowHeightSlim
     property real radius: height / 2
     property real outerRadius: root.radius
-    property real innerRadius: Theming.radiusSm
-    property real buttonSpacing: Math.round(4 * Theming.spacingMultiplier)
+    property real innerRadius: Theming.radiusTrack
+    property real pressedRadius: Theming.radiusSm
+    property real buttonSpacing: 2
 
     // --- Local State ---
     readonly property var _hubTone: QsWindow.window?.currentTone ?? null
+    readonly property color _activeColor: _hubTone ? _hubTone.acc : Theming.primary
+    readonly property color _activeColorOn: _hubTone ? _hubTone.accOn : Theming.primaryOn
+    readonly property color _inactiveColor: _hubTone ? _hubTone.surfaceContHighest : Theming.secondaryContainer
+    readonly property color _inactiveColorOn: _hubTone ? _hubTone.on : Theming.secondaryContainerOn
     property bool isEditing: false
 
     readonly property bool canDecrement: root.enabled && root.value > root.from
@@ -157,19 +162,19 @@ Item {
             Layout.preferredWidth: root.height
             Layout.preferredHeight: root.height
             Layout.fillHeight: true
-            topLeftRadius: root.outerRadius
-            bottomLeftRadius: root.outerRadius
-            topRightRadius: root.innerRadius
-            bottomRightRadius: root.innerRadius
-            scale: decMouse.containsPress && root.canDecrement ? 0.92 : (decMouse.containsMouse && root.canDecrement ? 1.02 : 1.0)
+            topLeftRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.outerRadius
+            bottomLeftRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.outerRadius
+            topRightRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.innerRadius
+            bottomRightRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.innerRadius
+            scale: decMouse.containsPress && root.canDecrement ? 0.96 : (decMouse.containsMouse && root.canDecrement ? 1.01 : 1.0)
             color: {
                 if (!root.canDecrement)
-                    return Theming.withAlpha(Theming.surfaceContainerHigh, Theming.opacityDisabled)
+                    return Theming.withAlpha(root._inactiveColor, Theming.opacityDisabled)
                 if (decMouse.containsPress)
-                    return Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHighest, Theming.opacityPress)
+                    return root._activeColor
                 if (decMouse.containsMouse)
-                    return Theming.surfaceContainerHighest
-                return Theming.surfaceContainerHigh
+                    return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
+                return root._inactiveColor
             }
 
             Behavior on scale {
@@ -184,11 +189,49 @@ Item {
                 }
             }
 
+            Behavior on topLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            Behavior on bottomLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            Behavior on topRightRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            Behavior on bottomRightRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            MatusRipple {
+                id: decRipple
+
+                anchors.fill: parent
+                cornerRadius: root.outerRadius
+                rippleColor: root._activeColorOn
+            }
+
             MatusIcon {
                 anchors.centerIn: parent
                 text: "remove"
                 font.pixelSize: Theming.iconSizeSm
-                color: root.canDecrement ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
+                color: {
+                    if (!root.canDecrement)
+                        return Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
+                    if (decMouse.containsPress)
+                        return root._activeColorOn
+                    return root._inactiveColorOn
+                }
 
                 Behavior on color {
                     MatusColorAnim {
@@ -203,9 +246,11 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: root.canDecrement ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onPressed: {
-                    if (root.canDecrement)
+                onPressed: function (mouse) {
+                    if (root.canDecrement) {
+                        decRipple.triggerRipple(mouse.x, mouse.y)
                         root.startAutoRepeat(root.decrement)
+                    }
                 }
                 onReleased: root.stopAutoRepeat()
                 onCanceled: root.stopAutoRepeat()
@@ -226,13 +271,13 @@ Item {
             radius: root.innerRadius
             color: {
                 if (textInput.activeFocus)
-                    return Theming.surfaceContainerHighest
+                    return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
                 if (centerMouse.containsMouse && root.editable && root.enabled)
-                    return Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHigh, Theming.opacityHover)
-                return Theming.surfaceContainerHigh
+                    return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
+                return root._inactiveColor
             }
             border.width: textInput.activeFocus ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0
-            border.color: _hubTone ? _hubTone.acc : Theming.primary
+            border.color: root._activeColor
 
             Behavior on color {
                 MatusColorAnim {
@@ -256,7 +301,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: root.formattedText
-                color: root.enabled ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
+                color: root.enabled ? root._inactiveColorOn : Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold
                 elide: Text.ElideRight
@@ -275,13 +320,13 @@ Item {
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
                 font.weight: Font.DemiBold
-                color: Theming.surfaceOn
-                selectionColor: Theming.withAlpha(_hubTone ? _hubTone.acc : Theming.primary, 0.4)
-                selectedTextColor: Theming.surfaceOn
+                color: root._inactiveColorOn
+                selectionColor: Theming.withAlpha(root._activeColor, 0.4)
+                selectedTextColor: root._inactiveColorOn
                 selectByMouse: true
                 cursorDelegate: Rectangle {
                     visible: textInput.cursorVisible
-                    color: _hubTone ? _hubTone.acc : Theming.primary
+                    color: root._activeColor
                     radius: Theming.radiusTrack
                     width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
                 }
@@ -320,19 +365,19 @@ Item {
             Layout.preferredWidth: root.height
             Layout.preferredHeight: root.height
             Layout.fillHeight: true
-            topRightRadius: root.outerRadius
-            bottomRightRadius: root.outerRadius
-            topLeftRadius: root.innerRadius
-            bottomLeftRadius: root.innerRadius
-            scale: incMouse.containsPress && root.canIncrement ? 0.92 : (incMouse.containsMouse && root.canIncrement ? 1.02 : 1.0)
+            topRightRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.outerRadius
+            bottomRightRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.outerRadius
+            topLeftRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.innerRadius
+            bottomLeftRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.innerRadius
+            scale: incMouse.containsPress && root.canIncrement ? 0.96 : (incMouse.containsMouse && root.canIncrement ? 1.01 : 1.0)
             color: {
                 if (!root.canIncrement)
-                    return Theming.withAlpha(Theming.surfaceContainerHigh, Theming.opacityDisabled)
+                    return Theming.withAlpha(root._inactiveColor, Theming.opacityDisabled)
                 if (incMouse.containsPress)
-                    return Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHighest, Theming.opacityPress)
+                    return root._activeColor
                 if (incMouse.containsMouse)
-                    return Theming.surfaceContainerHighest
-                return Theming.surfaceContainerHigh
+                    return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
+                return root._inactiveColor
             }
 
             Behavior on scale {
@@ -347,11 +392,49 @@ Item {
                 }
             }
 
+            Behavior on topLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            Behavior on bottomLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            Behavior on topRightRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            Behavior on bottomRightRadius {
+                MatusAnim {
+                    type: MatusAnim.EmphasizedSmall
+                }
+            }
+
+            MatusRipple {
+                id: incRipple
+
+                anchors.fill: parent
+                cornerRadius: root.outerRadius
+                rippleColor: root._activeColorOn
+            }
+
             MatusIcon {
                 anchors.centerIn: parent
                 text: "add"
                 font.pixelSize: Theming.iconSizeSm
-                color: root.canIncrement ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
+                color: {
+                    if (!root.canIncrement)
+                        return Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
+                    if (incMouse.containsPress)
+                        return root._activeColorOn
+                    return root._inactiveColorOn
+                }
 
                 Behavior on color {
                     MatusColorAnim {
@@ -366,9 +449,11 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: root.canIncrement ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onPressed: {
-                    if (root.canIncrement)
+                onPressed: function (mouse) {
+                    if (root.canIncrement) {
+                        incRipple.triggerRipple(mouse.x, mouse.y)
                         root.startAutoRepeat(root.increment)
+                    }
                 }
                 onReleased: root.stopAutoRepeat()
                 onCanceled: root.stopAutoRepeat()
