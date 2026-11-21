@@ -562,12 +562,11 @@ Singleton {
             accOn = baseAccOn
         }
 
-        // Tinted surface containers for rows, cards, frames, and wells
+        // Tinted surface containers for lowest container, rows (normal container), and items on top
         var surfaceCont = tintSurface(Theming.surfaceContainer, bg, 0.22)
         var surfaceContLow = tintSurface(Theming.surfaceContainerLow, bg, 0.28)
         var surfaceContHigh = tintSurface(Theming.surfaceContainerHigh, bg, 0.22)
         var surfaceContHighest = tintSurface(Theming.surfaceContainerHighest, bg, 0.22)
-        var surfaceContLowest = tintSurface(Theming.surfaceContainerLowest, acc, isDark ? 0.16 : 0.08)
 
         return {
             bg: bg,
@@ -581,10 +580,9 @@ Singleton {
             surfaceContLow: surfaceContLow,
             surfaceContHigh: surfaceContHigh,
             surfaceContHighest: surfaceContHighest,
-            surfaceContLowest: surfaceContLowest,
-            row: Theming.withAlpha(surfaceContLow, MatusConfig.appearance.layerTransparency),
-            well: Theming.withAlpha(surfaceContLowest, MatusConfig.appearance.layerTransparency),
-            frame: Theming.withAlpha(surfaceContLowest, MatusConfig.appearance.layerTransparency),
+            row: Theming.withAlpha(surfaceCont, MatusConfig.appearance.layerTransparency),
+            well: Theming.withAlpha(surfaceContHigh, MatusConfig.appearance.layerTransparency),
+            frame: Theming.withAlpha(surfaceContLow, MatusConfig.appearance.layerTransparency),
             pill: surfaceContHighest,
             pillOn: on,
             border: Theming.withAlpha(Theming.outlineVariant, 0.5),

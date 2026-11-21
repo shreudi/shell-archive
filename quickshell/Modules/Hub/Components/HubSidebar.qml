@@ -20,7 +20,7 @@ Rectangle {
     implicitWidth: 260
     Layout.fillHeight: true
     radius: Theming.radius
-    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
     // Window drag handle (entire sidebar body). A Flickable accepts all
     // left-button presses, so a MouseArea below it never fires — DragHandler

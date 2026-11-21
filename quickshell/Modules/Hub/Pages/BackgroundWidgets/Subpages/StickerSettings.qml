@@ -134,7 +134,7 @@ HubPageBase {
         Layout.fillWidth: true
         implicitHeight: Math.round(140 * Theming.paddingMultiplier)
         radius: Theming.radiusLg
-        color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+        color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         Column {
             anchors.centerIn: parent
@@ -182,7 +182,7 @@ HubPageBase {
             Layout.topMargin: Theming.spacingMd
             implicitHeight: cardCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
             radius: Theming.radiusLg
-            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
             ColumnLayout {
                 id: cardCol

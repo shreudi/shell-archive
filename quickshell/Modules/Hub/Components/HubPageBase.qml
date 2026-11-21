@@ -64,7 +64,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: headerRow.implicitHeight + (root.inChapterMode ? 0 : Theming.spacingMd * 2)
         radius: Theming.radius
-        color: root.inChapterMode ? "transparent" : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        color: root.inChapterMode ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
         // Title-bar drag: any drag on the header card moves the window.
         // DragHandler (not MouseArea) so the header buttons keep their clicks
@@ -154,7 +154,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         radius: root.inChapterMode ? 0 : Theming.radius
-        color: root.inChapterMode ? "transparent" : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        color: root.inChapterMode ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
         clip: true
 
         Item {

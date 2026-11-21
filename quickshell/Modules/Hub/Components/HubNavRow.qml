@@ -13,7 +13,7 @@ MatusConnectedRow {
     readonly property var _hubTone: root.effTone
 
     // --- Bindings ---
-    color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+    color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     active: true
 
     rightChildren: [

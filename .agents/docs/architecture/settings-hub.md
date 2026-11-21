@@ -136,7 +136,17 @@ To keep reusable primitives pure and decoupled from the Hub window while cleanly
 3. **Multi-Chapter Views**:
    - Views showing multiple chapters simultaneously (such as `HubSearchResultsView`) pass explicit `tone: HubChapters.cardTone(result.chapter)` to their row or card delegates, cleanly overriding the window's ambient `currentTone`.
 
-### 5.2 Layer Transparency & Tinting Contract
+### 5.2 Hub Surface Elevation Hierarchy
+
+The Hub strictly adheres to a 4-tier positive surface elevation model:
+- **`surface` (Tone 6)**: The window background canvas (`Hub.qml` / `MatusFloatingWindow`), scaled by `MatusConfig.appearance.baseTransparency`.
+- **`surfaceContainerLow` (Tone 10)**: Lowest containers resting directly on the window (`HubSidebar.qml`, `HubPageBase.qml` Header & Body cards).
+- **`surfaceContainer` (Tone 12)**: Normal containers & settings rows (`MatusConnectedRect`, `MatusConnectedRow`, `HubNavRow`, `HubTabButton`, `StyleHome` container cards), mapping to `effTone.row`.
+- **`surfaceContainerHigh` (Tone 17)**: Elements nested inside normal containers (`GridTile` swatches, search fields, button backgrounds, illustrators), mapping to `effTone.well`.
+- **`surfaceContainerHighest` (Tone 22)**: Elevated chips, draggable items, and floating badges, mapping to `effTone.pill`.
+- **`surfaceContainerLowest` (Tone 4)**: **NOT USED**. Eliminated to prevent inverted dark cut-out holes.
+
+### 5.3 Layer Transparency & Tinting Contract
 
 All tinted surface tokens in `HubChapters.deriveTone()` (`row`, `well`, `frame`) wrap their derived background colors in:
 ```qml

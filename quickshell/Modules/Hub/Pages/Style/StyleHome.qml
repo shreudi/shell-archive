@@ -37,7 +37,7 @@ HubPageBase {
             Layout.preferredHeight: 292 * Theming.paddingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
             clip: true
 
             Item {
@@ -177,7 +177,7 @@ HubPageBase {
             Layout.preferredHeight: 292 * Theming.paddingMultiplier
 
             radius: 24 * Theming.radiusMultiplier
-            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
             clip: true
             opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
 

@@ -153,7 +153,7 @@ ColumnLayout {
         bottomLeftRadius: Theming.radiusLg
         bottomRightRadius: Theming.radiusLg
 
-        color: root.effTone ? root.effTone.surfaceContHighest : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+        color: root.effTone ? root.effTone.surfaceContHigh : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
         // Hover scrim
         Rectangle {

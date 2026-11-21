@@ -54,7 +54,7 @@ Rectangle {
                 implicitWidth: addRow.implicitWidth + root.pillHPad * 2
                 implicitHeight: addRow.implicitHeight + root.pillVPad * 2
                 radius: Theming.radiusPill
-                color: addMa.containsPress ? (root.effTone ? root.effTone.acc : Theming.surfaceContainerHighest) : addMa.containsMouse ? (root.effTone ? Theming.mix(root.effTone.on, root.effTone.surfaceContHighest, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)) : (root.effTone ? root.effTone.surfaceContHighest : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+                color: addMa.containsPress ? (root.effTone ? root.effTone.acc : Theming.surfaceContainerHighest) : addMa.containsMouse ? (root.effTone ? Theming.mix(root.effTone.on, root.effTone.surfaceContHighest, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)) : (root.effTone ? root.effTone.surfaceContHigh : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
 
                 Row {
                     id: addRow

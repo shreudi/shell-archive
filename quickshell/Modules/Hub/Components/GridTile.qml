@@ -31,7 +31,7 @@ Rectangle {
     signal clicked
 
     radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : (tile.effTone ? tile.effTone.acc : Theming.secondaryContainer)) : (customColor !== undefined ? customColor : (tile.effTone ? tile.effTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)))
+    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : (tile.effTone ? tile.effTone.acc : Theming.secondaryContainer)) : (customColor !== undefined ? customColor : (tile.effTone ? tile.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
     scale: enabled && ma.containsMouse ? 1.02 : 1.0
     z: enabled && ma.containsMouse ? 1 : 0
 

@@ -40,7 +40,7 @@ Item {
 
     // --- Local State ---
     readonly property var effTone: root.tone
-    readonly property color dockBgColor: effTone ? effTone.well : Theming.surfaceContainerLowest
+    readonly property color dockBgColor: effTone ? effTone.well : Theming.surfaceContainerHigh
     readonly property color activeColor: effTone ? effTone.acc : Theming.secondary
     readonly property color edgeShapeColor: Theming.withAlpha(effTone ? effTone.acc : Theming.secondary, 0.70)
     readonly property color tileColor: effTone ? effTone.on : Theming.surfaceOn

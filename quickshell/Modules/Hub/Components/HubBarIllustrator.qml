@@ -25,7 +25,7 @@ Item {
 
     // --- Local State ---
     readonly property var effTone: root.tone
-    readonly property color barBgColor: effTone ? effTone.well : Theming.surfaceContainerLowest
+    readonly property color barBgColor: effTone ? effTone.well : Theming.surfaceContainerHigh
     readonly property color accColor: effTone ? effTone.acc : Theming.secondary
     readonly property color pillMuted: Theming.withAlpha(root.accColor, 0.28)
 
