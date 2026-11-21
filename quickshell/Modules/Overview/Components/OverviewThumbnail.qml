@@ -27,6 +27,8 @@ Item {
     property bool isSpecial: false
     property string workspaceName: ""
     property int activeWorkspaceId: -1
+    property int screenWidth: 0
+    property int screenHeight: 0
     property bool specialActive: false
     property string specialWorkspaceName: ""
     property string activatedAddress: ""
@@ -38,9 +40,13 @@ Item {
     readonly property real _effectiveRealRounding: _isFullscreen ? 0 : windowRounding
     readonly property real _cardRadius: _isSelected ? _mix(Theming.radiusMd, _effectiveRealRounding, 1.0 - progress) : _mix(_effectiveRealRounding, Theming.radiusMd, progress)
     readonly property bool _canCapture: root.isActive && !!root.wHandle
-    readonly property bool _hasWorkspaceRect: ((isOnScreen && !_isAnySelected) || _isSelected) && clientInfo && clientInfo.at && clientInfo.size && clientInfo.at[0] > -900
-    readonly property real _wsX: _hasWorkspaceRect ? (clientInfo.at[0] - originX) : targetX
-    readonly property real _wsY: _hasWorkspaceRect ? (clientInfo.at[1] - originY) : targetY
+    readonly property real _rawWsX: (clientInfo && clientInfo.at) ? (clientInfo.at[0] - originX) : targetX
+    readonly property real _rawWsY: (clientInfo && clientInfo.at) ? (clientInfo.at[1] - originY) : targetY
+    readonly property real _normWsX: (screenWidth > 0 && Math.abs(_rawWsX) >= screenWidth) ? (((_rawWsX % screenWidth) + screenWidth) % screenWidth) : _rawWsX
+    readonly property real _normWsY: (screenHeight > 0 && Math.abs(_rawWsY) >= screenHeight) ? (((_rawWsY % screenHeight) + screenHeight) % screenHeight) : _rawWsY
+    readonly property bool _hasWorkspaceRect: ((isOnScreen && !_isAnySelected) || _isSelected) && clientInfo && clientInfo.size && clientInfo.size[0] > 0
+    readonly property real _wsX: _hasWorkspaceRect ? (_normWsX >= 0 ? _normWsX : Math.max(0, (screenWidth - (clientInfo.size ? clientInfo.size[0] : thumbW)) / 2)) : targetX
+    readonly property real _wsY: _hasWorkspaceRect ? (_normWsY >= 0 ? _normWsY : Math.max(0, (screenHeight - (clientInfo.size ? clientInfo.size[1] : thumbH)) / 2)) : targetY
     readonly property real _wsW: _hasWorkspaceRect ? Math.max(clientInfo.size[0], 50) : thumbW
     readonly property real _wsH: _hasWorkspaceRect ? Math.max(clientInfo.size[1], 50) : thumbH
     readonly property string _clientClass: clientInfo && clientInfo.class ? clientInfo.class : (win && win.class ? win.class : "")
@@ -223,6 +229,7 @@ Item {
                 height: Math.round(22 * Theming.paddingMultiplier)
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                enabled: root.progress > 0.5 && root.activatedAddress.length === 0
 
                 onClicked: {
                     if (root.win)
@@ -253,6 +260,7 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton
+            enabled: root.progress > 0.05 && root.activatedAddress.length === 0
 
             onClicked: root.activateWindow()
         }

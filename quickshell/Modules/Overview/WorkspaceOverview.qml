@@ -11,6 +11,7 @@ Item {
     id: root
 
     property real progress: 0
+    property real surfaceOpacity: 1.0
     property int hyprRounding: 20
     readonly property bool isActive: progress > 0 || _gestureActive
     property bool _windowsActive: false
@@ -26,30 +27,42 @@ Item {
     }
 
     function open() {
+        settleTimer.stop()
+        fadeAnim.stop()
+        root.surfaceOpacity = 1.0
         MatusOverlays.flushOverlays()
         root._windowsActive = true
-        root.setProgress(1.0, MatusMotion.durationDefaultSpatial)
+        root.setProgress(1.0, MatusMotion.durationDefaultSpatial, false)
     }
 
     function close() {
-        root.setProgress(0.0, MatusMotion.durationDefaultSpatial)
+        root.setProgress(0.0, MatusMotion.durationNormal, true)
     }
 
-    function setProgress(value, duration) {
+    function setProgress(value, duration, isClosing) {
         const target = Math.max(0.0, Math.min(1.0, value))
-        if (target > 0)
+        if (target > 0) {
+            settleTimer.stop()
+            fadeAnim.stop()
+            root.surfaceOpacity = 1.0
             root._windowsActive = true
+        }
 
         if (duration > 0) {
+            settleTimer.stop()
+            fadeAnim.stop()
+            if (target > 0)
+                root.surfaceOpacity = 1.0
             progressAnim.stop()
             progressAnim.duration = duration
             progressAnim.to = target
+            progressAnim.easing.bezierCurve = isClosing ? MatusMotion.curveStandardDecel : MatusMotion.curveDefaultSpatial
             progressAnim.start()
         } else {
             progressAnim.stop()
             root.progress = target
             if (target <= 0 && !root._gestureActive)
-                root._windowsActive = false
+                settleTimer.restart()
         }
     }
 
@@ -71,12 +84,15 @@ Item {
         if (!root._gestureActive) {
             root._gestureActive = true
             root._windowsActive = true
+            settleTimer.stop()
+            fadeAnim.stop()
+            root.surfaceOpacity = 1.0
             root._gestureBase = root.progress
             MatusOverlays.flushOverlays()
             if (root.progress <= 0)
                 root.progress = 0.0001
         }
-        root.setProgress(root._gestureBase + value, 0)
+        root.setProgress(root._gestureBase + value, 0, false)
     }
 
     function finishGesture(velocity) {
@@ -86,10 +102,11 @@ Item {
 
         const projected = root.progress + velocity * 0.18
         const target = projected >= 0.5 ? 1.0 : 0.0
+        const isClosing = target <= 0.0
         const speed = Math.abs(velocity)
         const distance = Math.abs(target - root.progress)
-        const animDuration = Math.max(140, Math.min(360, speed > 0 ? (distance / speed * 1000) : 250))
-        root.setProgress(target, animDuration)
+        const animDuration = Math.max(140, Math.min(360, speed > 0 ? (distance / speed * 1000) : (isClosing ? MatusMotion.durationNormal : 250)))
+        root.setProgress(target, animDuration, isClosing)
     }
 
     Component.onCompleted: {
@@ -97,17 +114,54 @@ Item {
     }
 
     // Progress animation
-    MatusAnim {
+    NumberAnimation {
         id: progressAnim
 
         target: root
         property: "progress"
-        type: MatusAnim.DefaultSpatial
+        duration: MatusMotion.durationDefaultSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultSpatial
 
         onFinished: {
             if (root.progress <= 0.001 && !root._gestureActive) {
                 root.progress = 0
+                settleTimer.restart()
+            }
+        }
+    }
+
+    // Settle timer: holds the fully-settled window and wallpaper surface before unmapping,
+    // guaranteeing compositor workspace-switching animations are 100% complete underneath.
+    Timer {
+        id: settleTimer
+
+        interval: MatusMotion.durationMedium1
+        repeat: false
+        onTriggered: {
+            if (root.progress <= 0.001 && !root._gestureActive)
+                fadeAnim.start()
+        }
+    }
+
+    // Fade animation: dissolves the overview screencopy and wallpaper backing to reveal the live desktop
+    NumberAnimation {
+        id: fadeAnim
+
+        target: root
+        property: "surfaceOpacity"
+        to: 0.0
+        duration: MatusMotion.durationDefaultEffects
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultEffects
+
+        onFinished: {
+            if (root.progress <= 0.001 && !root._gestureActive) {
                 root._windowsActive = false
+                Qt.callLater(() => {
+                    if (!root._windowsActive)
+                        root.surfaceOpacity = 1.0
+                })
             }
         }
     }
@@ -189,6 +243,8 @@ Item {
 
                     overviewScreen: modelData
                     progress: root.progress
+                    surfaceOpacity: root.surfaceOpacity
+                    gestureActive: root._gestureActive
                     isActive: root._windowsActive
                     windowRounding: root.hyprRounding
 

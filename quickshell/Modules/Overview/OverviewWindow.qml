@@ -15,6 +15,8 @@ PanelWindow {
 
     required property ShellScreen overviewScreen
     property real progress: 0
+    property real surfaceOpacity: 1.0
+    property bool gestureActive: false
     property bool isActive: false
     property string activatedAddress: ""
     property int windowRounding: 20
@@ -44,7 +46,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.exclusiveZone: -1
-    WlrLayershell.keyboardFocus: root.isActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (root.isActive && (root.progress > 0.001 || root.gestureActive)) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
     visible: root.isActive
 
@@ -72,20 +74,38 @@ PanelWindow {
         Keys.onEscapePressed: root.closeRequested()
     }
 
-    // Outer dark backdrop
-    Rectangle {
-        anchors.fill: parent
-        color: Theming.surfaceContainerLowest
-        opacity: root.progress
-        z: 0
+    // Visual content surface: fades out smoothly to reveal live desktop after settle
+    Item {
+        id: surfaceContainer
 
-        MouseArea {
+        anchors.fill: parent
+        opacity: root.surfaceOpacity
+        visible: opacity > 0.001
+
+        // Fullscreen wallpaper backing: holds empty workspace background until overview fully unmaps
+        Image {
             anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.LeftButton
-            onClicked: root.closeRequested()
+            fillMode: Image.PreserveAspectCrop
+            source: MatusWallpaperService.stillImageUrl.length > 0 ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
+            sourceSize: overviewScreen ? Qt.size(overviewScreen.width, overviewScreen.height) : undefined
+            z: 0
         }
-    }
+
+        // Outer dark backdrop: dims margins during overview, fades smoothly on exit
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.surfaceContainerLowest
+            opacity: 0.85 * root.progress
+            z: 1
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton
+                enabled: root.progress > 0.05
+                onClicked: root.closeRequested()
+            }
+        }
 
     // Floating zoomed wallpaper canvas
     Item {
@@ -93,7 +113,7 @@ PanelWindow {
 
         anchors.fill: parent
         anchors.margins: Math.round(96 * Theming.paddingMultiplier * root.progress)
-        z: 1
+        z: 2
 
         // Drop shadow for floating canvas
         RectangularShadow {
@@ -135,6 +155,7 @@ PanelWindow {
                 anchors.fill: parent
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton
+                enabled: root.progress > 0.05
                 onClicked: root.closeRequested()
             }
         }
@@ -145,7 +166,7 @@ PanelWindow {
         id: windowLayer
 
         anchors.fill: parent
-        z: 2
+        z: 3
 
         ScriptModel {
             id: windowLayoutModel
@@ -275,6 +296,8 @@ PanelWindow {
                 isSpecial: modelData.isSpecial
                 workspaceName: modelData.workspaceName
                 activeWorkspaceId: root._activeWorkspaceId
+                screenWidth: overviewScreen ? overviewScreen.width : root.width
+                screenHeight: overviewScreen ? overviewScreen.height : root.height
                 specialActive: root._specialActive
                 specialWorkspaceName: root._specialWsName
                 activatedAddress: root.activatedAddress
@@ -287,5 +310,6 @@ PanelWindow {
                 onCloseRequested: root.closeRequested()
             }
         }
+    }
     }
 }
