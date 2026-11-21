@@ -4,7 +4,7 @@ Agent Navigation Card:
 - Primary Code Locations: quickshell/Modules/Bar/BarContent.qml, quickshell/Modules/Bar/BarBackground.qml, quickshell/Modules/Bar/Popout/BarPopout.qml, quickshell/Modules/Bar/Popout/BarPopoutBackground.qml, quickshell/Modules/UnifiedShell/ShellBackgrounds.qml, quickshell/Modules/Bar/Components/, quickshell/Modules/Bar/Widgets/
 - Key Symbols: MatusConfig.bar.position, BarGeometry (new), orientation/edge enums (new), along/across properties (new), BarState (new), BarPopout.PositionMode.SideOpen (new), MatusOverlays.activePopups/pendingBarReveals
 - Related Docs: ../architecture/bar-panels.md, ../architecture/bar-popouts.md, ../architecture/unified-shell.md, ../architecture/island-and-dashboard.md, ../constraints/performance.md, ../constraints/gotchas.md, ../ui/design-tokens.md, ../ui/motion-and-shapes.md, plans/vertical-bar.md (implementation record for PR #262)
-- Relevant Skills: code-structure, frontend-design, refactor-readability, code-review
+- Relevant Skills: code-structure, frontend-design, code-convention, code-review
 -->
 
 # Vertical-Bar Refactor — Property-Hell Remediation Plan
@@ -29,7 +29,7 @@ Every phase starts with this pre-flight, in this order:
    - If any assumption in the phase does not match what you just read, **stop, revise the phase, and update this plan** before writing code. Do not guess around the mismatch.
 3. **Load the relevant skills by reading their `SKILL.md`:**
    - `.agents/skills/code-structure/SKILL.md` (where each piece belongs — geometry/state live in `Modules/Bar`, not `Core/`, because only Bar uses them).
-   - `.agents/skills/refactor-readability/SKILL.md` (authoritative style rules: no `_` prefixes, property grouping, section ordering, separation of concerns).
+   - `.agents/skills/code-convention/SKILL.md` (authoritative style rules: `_` prefix for internal state, building-block comments, section ordering, separation of concerns).
    - `.agents/skills/frontend-design/SKILL.md` (tokens, multipliers, component reuse) when touching widgets/chrome.
 4. **Read the mandatory constraint docs in full before touching layout code:**
    - `.agents/docs/constraints/performance.md` (8ms budget, `layer.enabled` gating, `ClippingRectangle` vs `MultiEffect`, FBO discipline).
@@ -126,7 +126,7 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 - Finite-state owner for visibility: `Visibility { Hidden, Revealing, Visible, Parked }` per surface (bar, island) — replaces inline `reveal`/`islandReveal` expressions.
 - Owns `revealProgress`/`islandRevealProgress` animation drivers, `pendingBarReveals` parking, and `orientationOffset` animation. `BarContent` keeps only the layout tree.
 - No child items; subscribers read `state.barReveal` / `state.islandReveal` (MatusMotion tokens only, never raw ms).
-- Click-scrim / input-mask gating stays in `ShellMask.qml` — `BarState` publishes, mask subscribes. Do not inline masks into state or vice versa (`refactor-readability` §1).
+- Click-scrim / input-mask gating stays in `ShellMask.qml` — `BarState` publishes, mask subscribes. Do not inline masks into state or vice versa (`code-convention` §1).
 
 ### 3.6 Widget chrome — orientation enum (no `vertical: bool`)
 - `MatusBarSection`/`MatusBarGroup`/`MatusBarPillWidget` expose `orientation: BarGeometry.Orientation` (or a plain `int` mirror with the same values). `Row↔Column`, `padLeft/padRight↔padTop/padBottom`, `ImplicitWidth↔ImplicitHeight` decisions derive in exactly one place per component.
@@ -181,7 +181,7 @@ Re-measure these yourself in pre-flight (§0 step 2); they are a snapshot, not a
 
 **Goal:** `BarBackground.qml` stops branching per-rectangle.
 
-- [x] Create one silhouette file per mode (`FloatPill.qml`, `Waterdrop.qml`, `ConnectedIsolated.qml`, `Hugging.qml` — exact filenames set in pre-flight; keep flat, shallow structure per `refactor-readability` §6).
+- [x] Create one silhouette file per mode (`FloatPill.qml`, `Waterdrop.qml`, `ConnectedIsolated.qml`, `Hugging.qml` — exact filenames set in pre-flight; keep flat, shallow structure per `code-convention` §6).
 - [x] Each file: written once in along/across space, projected via `geometry.project()`; owns its own radii/connection flags from `(orientation, edge)`.
 - [x] `BarBackground.qml` becomes a dispatcher: `Loader` on `mode`/`floatStyle`/`connectedShape`, binding only `geometry` + window size.
 - [x] Preserve: single-fade rule (§7), bezel gating (`mode === "connected"`), melt-hide width animation, island `width>0` fallback (do not regress — see `vertical-bar.md` §13).

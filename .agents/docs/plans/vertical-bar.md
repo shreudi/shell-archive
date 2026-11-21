@@ -4,7 +4,7 @@ Agent Navigation Card:
 - Primary Code Locations: quickshell/Modules/Bar/BarContent.qml, quickshell/Modules/Bar/BarBackground.qml, quickshell/Modules/Bar/Components/, quickshell/Modules/Bar/Widgets/, quickshell/Modules/Bar/Popout/BarPopout.qml, quickshell/Modules/Bar/Popout/BarPopoutBackground.qml, quickshell/Modules/Bar/Popout/Dashboard/, quickshell/Modules/Bar/Island/, quickshell/Modules/UnifiedShell/
 - Key Symbols: MatusConfig.bar.position, BarContent.isVertical/isLeftBar/isRightBar, BarPopout.PositionMode.EdgeAnchoredTop, MatusOverlays.toggleDashboard, DynamicIsland
 - Related Docs: ../architecture/bar-panels.md, ../architecture/bar-popouts.md, ../architecture/unified-shell.md, ../constraints/performance.md, ../constraints/gotchas.md, ../ui/design-tokens.md, ../ui/motion-and-shapes.md
-- Relevant Skills: code-structure, frontend-design, refactor-readability
+- Relevant Skills: code-structure, frontend-design, code-convention
 -->
 
 # Vertical Bar — Phase-by-Phase Implementation Plan
@@ -24,7 +24,7 @@ Per `AGENTS.md` "Start here", every phase starts with:
 1. Load the relevant skills by reading their `SKILL.md`:
    - `.agents/skills/code-structure/SKILL.md` (where each piece belongs: Core vs Services vs Components vs Modules vs Backend).
    - `.agents/skills/frontend-design/SKILL.md` (M3 Expressive, tokens, component catalog, bar-widget chrome ownership).
-   - `.agents/skills/refactor-readability/SKILL.md` for any QML refactor (authoritative style rules).
+   - `.agents/skills/code-convention/SKILL.md` for any QML refactor (authoritative style rules).
 2. Read the mandatory constraint docs **in full** before touching layout code:
    - `.agents/docs/constraints/performance.md` (8 ms frame budget, `layer.enabled`, `ClippingRectangle`, `Process` costs).
    - `.agents/docs/constraints/gotchas.md` (§7 double-blend fade rule, §10 hover-zone adjacency, §14 hover-sink poison, §27 opposing-anchor stretch).

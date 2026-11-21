@@ -25,7 +25,7 @@ Agent Navigation Card:
   - .agents/docs/constraints/performance.md
   - .agents/docs/constraints/gotchas.md
   - .agents/docs/ui/design-tokens.md
-- Relevant Skills: code-structure, frontend-design, refactor-readability, code-review
+- Relevant Skills: code-structure, frontend-design, code-convention, code-review
 -->
 
 # Desktop Background Widgets: Uniform Scaling & Layout Modes Decoupling Plan

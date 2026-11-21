@@ -4,7 +4,7 @@ Agent Navigation Card:
 - Primary Code Locations: quickshell/Modules/Bar/Components/MatusBarSection.qml, MatusBarGroup.qml, MatusBarPillWidget.qml, MatusBarIconWidget.qml, MatusCavaBars.qml, quickshell/Modules/Bar/Widgets/, quickshell/Modules/Bar/BarContent.qml (dual span/edge/size aliases), quickshell/Modules/Bar/Bar*.qml (silhouette dual consumers)
 - Key Symbols: MatusBarSection.orientation (sole feed since A3), BarGeometry orientation/edge, along/across sizes (barAlongLength/barAcrossThickness, left/middle/rightSectionAlongSize), BarState alongOffset/acrossOffset/offsetDelta, BarPopout.PositionMode.SideOpen / isSideOpen canonical projection
 - Related Docs: [./vertical-bar-refactor.md](./vertical-bar-refactor.md) (Phase 7a close-out §14), ../architecture/bar-panels.md, ../architecture/bar-popouts.md, ../architecture/unified-shell.md, ../constraints/performance.md, ../constraints/gotchas.md (§10 hover adjacency, §14 hover-sink poison)
-- Relevant Skills: code-structure, frontend-design, refactor-readability, code-review
+- Relevant Skills: code-structure, frontend-design, code-convention, code-review
 -->
 
 # Vertical-Bar Widget Orientation + Silhouette Polish — Deferred Follow-Up Plan
@@ -15,7 +15,7 @@ Agent Navigation Card:
 
 ## 0. Pre-flight (every phase)
 
-Same discipline as the parent plan §0: verify branch/clean tree, re-measure (`grep -R -c '"vertical" in item' quickshell --include="*.qml"`, `grep -c "property bool vertical" quickshell/Modules/Bar/Widgets/*.qml`), re-read `BarContent.qml`, `MatusBarSection.qml`, `MatusBarGroup.qml`, `MatusBarPillWidget.qml`, one widget per phase, load `code-structure` + `refactor-readability` + `frontend-design` skills, read `performance.md` + `gotchas.md` §10/§14, end each phase with `make qml-lint` green + the phase's left/right visual check. **Never delete `Section.vertical` and the injection lines in a commit that doesn't also migrate every consumer of them.**
+Same discipline as the parent plan §0: verify branch/clean tree, re-measure (`grep -R -c '"vertical" in item' quickshell --include="*.qml"`, `grep -c "property bool vertical" quickshell/Modules/Bar/Widgets/*.qml`), re-read `BarContent.qml`, `MatusBarSection.qml`, `MatusBarGroup.qml`, `MatusBarPillWidget.qml`, one widget per phase, load `code-structure` + `code-convention` + `frontend-design` skills, read `performance.md` + `gotchas.md` §10/§14, end each phase with `make qml-lint` green + the phase's left/right visual check. **Never delete `Section.vertical` and the injection lines in a commit that doesn't also migrate every consumer of them.**
 
 ## 1. What Phase 7a guarantees (this plan's starting truth)
 

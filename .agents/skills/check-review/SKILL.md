@@ -15,7 +15,7 @@ This skill guides reviewing code changes, pull requests, or newly written module
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ Code Review Checklist                                                       │
 │                                                                             │
-│ 1. Readability & Conventions  → Section ordering, no '_' prefixes, comments│
+│ 1. Readability & Conventions  → Section ordering, '_' internal state, comments│
 │ 2. Design Tokens & Scaling    → Hardcoded base × Theming.*Multiplier        │
 │ 3. Component Catalog Reuse    → quickshell/Components/ primitives, no reinvention      │
 │ 4. Performance Constraints    → 8ms budget, layer.enabled gating, FBO bounds│
@@ -26,13 +26,15 @@ This skill guides reviewing code changes, pull requests, or newly written module
 
 ---
 
-## 2. QML Readability & Style Conventions (`refactor-readability`)
+## 2. QML Readability & Style Conventions (`code-convention`)
 
-- [ ] **No Underscore Prefixes:** Verify properties and functions have NO `_` prefix, public or private. Distinguish private state with `// --- Local State ---`.
+- [ ] **Internal State Naming:** Verify private/internal properties, helpers, and throwaway bindings use the `_` prefix (e.g. `_updatingFromUser`, `readonly property var _: { ... }`) instead of artificial comment banners.
+- [ ] **No File-Header Essays:** Confirm the file does NOT start with a verbose multi-line summary or AI architecture essay. Reusable components have at most a 1-line description; single-use files have none.
+- [ ] **No Decorative Section Banners:** Ensure files do NOT contain `// --- Public API ---`, `// --- Local State ---`, or similar decorative header comments.
+- [ ] **Greppable Building-Block Comments:** Verify major UI layouts or key controls use short, plain labels (e.g. `// Left column for clock visualiser`, `// Clear button`) for skimming and search, without redundant comments on obvious properties.
 - [ ] **Qt Section Ordering:** Confirm the exact section order:
-      `id` → `property` declarations (API → internal → animations) → `signal` declarations → JavaScript `functions` → object properties (bindings) → child objects → inline `component` declarations.
+      `id` → `property` declarations (public → internal `_` → animations) → `signal` declarations → JavaScript `functions` → object properties (bindings) → child objects → inline `component` declarations.
 - [ ] **Connections Signal Handlers:** Inside `Connections` blocks, place signal handler functions BEFORE properties like `target` or `enabled`.
-- [ ] **Concise Comments:** Ensure comments explain _why_, not _what_. Verify each major layout/container has exactly ONE concise comment on the line above it.
 - [ ] **Separation of Concerns:** Confirm layout files do not inline heavy popup instantiations, complex input masks, or global shortcut bindings.
 
 ---

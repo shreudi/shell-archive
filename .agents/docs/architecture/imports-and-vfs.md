@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Rule: Absolute dotted `qs.*` imports only (no `qmldir` files)
 - Key Tools: `make qml-fmt`, `make qml-lint`, `qml-lint-conventions.py`
 - Related Docs: .agents/docs/constraints/gotchas.md, .agents/docs/constraints/performance.md
-- Relevant Skills: code-structure, refactor-readability
+- Relevant Skills: code-structure, code-convention
 -->
 
 ## 1. How Quickshell's Scanner Works

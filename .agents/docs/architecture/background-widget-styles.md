@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/Misc/TodoWidget.qml` (reference implementation)
 - Key Symbols: `TodoWidget` style flags (`isGlass`/`isMaterial`/`isBlur`), style token block (`onSurface`, `cardBorderWidth`, `cardFill*`, `wash*`), backdrop components (`glassBackdrop`/`materialBackdrop`/`blurBackdrop`)
 - Related Docs: .agents/docs/architecture/background-widgets.md, .agents/docs/ui/design-tokens.md, .agents/docs/ui/colours-hierarchy.md, .agents/docs/constraints/performance.md
-- Relevant Skills: frontend-design, refactor-readability, code-review
+- Relevant Skills: frontend-design, code-convention, code-review
 -->
 
 ## 1. The Pattern
@@ -147,7 +147,7 @@ Ordering inside the widget file (top → bottom):
 Part conventions:
 
 - Parts are file-local inline `component`s prefixed with the widget name (`TodoFilterChip`, `TodoCategoryItem`) — no per-style prefixes (`GlassChip`/`MaterialChip`/`BlurChip` are the anti-pattern).
-- Reusable parts get a `// --- Public API ---` header over props/signals.
+- Reusable parts declare their public properties first, followed by internal `_` properties (no decorative banners).
 - Extract anything a view uses twice: `TodoTaskList` (empty state + ListView + scroll reset) is shared by 2x2 and 2x3; `TodoProgressBar` is shared by 1x1/1x2/2x3; `TodoAddButton` is one component parameterized by `buttonDiameter`.
 - The quick-add input binds `textColor: root.onSurface` instead of forking per style (`StyledTextInput` defaults to `Theming.surfaceOn`).
 - `TodoHeaderBadge`/`TodoCountBadge`-style accents that genuinely differ per style keep a **single** ternary reading the flags — acceptable only because the component exists once. Anything instantiated in a view reads tokens instead.

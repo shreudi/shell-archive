@@ -4,7 +4,7 @@ Agent Navigation Card:
 - Primary Code Locations: quickshell/Modules/Bar/Sidebar/, quickshell/Modules/UnifiedShell/, quickshell/Core/MatusConfig.qml, quickshell/Core/MatusOverlays.qml, quickshell/Modules/Bar/Popout/ControlCenter/
 - Key Symbols: Sidebar, SidebarBackground, AndroidQuickPanel, QuickToggleEditController, QuickToggleCatalog, QuickToggleLayout, QuickToggleResize, EditableQuickToggleItem, QuickToggleResizeHandle, MatusOverlays.activeOverlay, MatusOverlays.activePopups
 - Related Docs: ../architecture/bar-panels.md, ../architecture/bar-popouts.md, ../architecture/unified-shell.md, ../constraints/performance.md, ../constraints/gotchas.md, ../ui/design-tokens.md, ../ui/motion-and-shapes.md
-- Relevant Skills: code-structure, frontend-design, refactor-readability, code-review
+- Relevant Skills: code-structure, frontend-design, code-convention, code-review
 -->
 
 # Control Center Revamp: Sidebar Surface & Android-Style Dashboard Plan
@@ -24,7 +24,7 @@ Agent Navigation Card:
 2. **Mandatory Skills to Load:**
    - `.agents/skills/code-structure/SKILL.md`: Sits under `quickshell/Modules/Bar/Sidebar/`. Enforce domain boundaries.
    - `.agents/skills/frontend-design/SKILL.md`: Enforce M3 Expressive tokens, surface color tiers, variable font weights, and multipliers (`Theming.paddingMultiplier`, `Theming.radiusMultiplier`, etc.).
-   - `.agents/skills/refactor-readability/SKILL.md`: **Authoritative** style rules: NO `_` prefixes anywhere, explicit section headers (`// --- Public API ---`, `// --- Child Objects ---`), separation of concerns, no duplicated layout dimensions.
+   - `.agents/skills/code-convention/SKILL.md`: **Authoritative** style rules: `_` prefix for internal state, clean building-block comments, separation of concerns, no duplicated layout dimensions.
    - `.agents/skills/code-review/SKILL.md`: Verify 8ms budget, Wayland input grabbing, and FBO shadow trapping.
 3. **Mandatory Constraint Docs:**
    - `.agents/docs/constraints/performance.md`: 8ms single-thread QML frame budget; never use `layer.enabled: true` on resizing items; use `ClippingRectangle` or `MatusConcavedRect` instead of `MultiEffect` mask pairs; keep static datasets in JS `.pragma library`.
@@ -77,7 +77,7 @@ Agent Navigation Card:
   - Every label uses `MatusText` — never bare `Text`.
   - Every icon uses `MatusIcon` — never bare font icons.
   - Variable-axis weights, token multipliers (`Theming.paddingMultiplier`, `Theming.radiusMultiplier`), and semantic motion tokens (`MatusMotion`).
-  - No `_` prefixes on any properties or functions.
+  - `_` prefixes for private/internal properties and helper functions.
 
 ---
 
