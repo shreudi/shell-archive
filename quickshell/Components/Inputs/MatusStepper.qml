@@ -348,11 +348,6 @@ Item {
                         root.startEditing()
                 }
             }
-
-            HoverHandler {
-                enabled: !root.isEditing
-                cursorShape: (root.editable && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
-            }
         }
 
         // Increment button

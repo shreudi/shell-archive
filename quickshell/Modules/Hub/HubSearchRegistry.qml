@@ -655,6 +655,15 @@ Singleton {
     ]
 
     // --- Functions ---
+    function itemMatches(item, terms) {
+        const haystack = ((item.title || "") + " " + (item.subtitle || "") + " " + (item.keywords || "") + " " + (item.section || "") + " " + (item.configKey || "")).toLowerCase()
+        for (let t = 0; t < terms.length; t++) {
+            if (haystack.indexOf(terms[t]) === -1)
+                return false
+        }
+        return true
+    }
+
     function search(query) {
         if (!query || query.trim() === "")
             return []
@@ -665,17 +674,7 @@ Singleton {
 
         for (let i = 0; i < catalog.length; i++) {
             const item = catalog[i]
-            const haystack = ((item.title || "") + " " + (item.subtitle || "") + " " + (item.keywords || "") + " " + (item.section || "") + " " + (item.configKey || "")).toLowerCase()
-
-            let matches = true
-            for (let t = 0; t < terms.length; t++) {
-                if (haystack.indexOf(terms[t]) === -1) {
-                    matches = false
-                    break
-                }
-            }
-
-            if (matches) {
+            if (itemMatches(item, terms)) {
                 results.push(item)
                 if (results.length >= 80)
                     break
@@ -694,19 +693,7 @@ Singleton {
 
         for (let i = 0; i < catalog.length; i++) {
             const item = catalog[i]
-            if (item.chapterIdx !== chapterIdx)
-                continue
-            const haystack = ((item.title || "") + " " + (item.subtitle || "") + " " + (item.keywords || "") + " " + (item.section || "") + " " + (item.configKey || "")).toLowerCase()
-
-            let matches = true
-            for (let t = 0; t < terms.length; t++) {
-                if (haystack.indexOf(terms[t]) === -1) {
-                    matches = false
-                    break
-                }
-            }
-
-            if (matches)
+            if (item.chapterIdx === chapterIdx && itemMatches(item, terms))
                 count++
         }
         return count

@@ -80,6 +80,24 @@ RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
+                Timer {
+                    id: searchDebounceTimer
+
+                    interval: 60
+                    repeat: false
+                    onTriggered: {
+                        var q = searchInput.text.trim()
+                        root.hubState.searchQuery = searchInput.text
+                        if (q.length > 0) {
+                            if (root.hubState.viewMode !== HubState.ViewMode.Search)
+                                root.hubState.openSearch(searchInput.text)
+                        } else {
+                            if (root.hubState.viewMode === HubState.ViewMode.Search)
+                                root.hubState.openHome()
+                        }
+                    }
+                }
+
                 TextField {
                     id: searchInput
 
@@ -96,17 +114,18 @@ RowLayout {
                     text: root.hubState.searchQuery
 
                     onTextEdited: {
-                        root.hubState.searchQuery = text
-                        if (text.trim().length > 0) {
-                            if (root.hubState.viewMode !== HubState.ViewMode.Search)
-                                root.hubState.openSearch(text)
-                        } else {
+                        if (text.trim().length === 0) {
+                            searchDebounceTimer.stop()
+                            root.hubState.searchQuery = ""
                             if (root.hubState.viewMode === HubState.ViewMode.Search)
                                 root.hubState.openHome()
+                        } else {
+                            searchDebounceTimer.restart()
                         }
                     }
 
                     Keys.onEscapePressed: {
+                        searchDebounceTimer.stop()
                         text = ""
                         root.hubState.openHome()
                     }
@@ -120,6 +139,7 @@ RowLayout {
                 iconSize: Math.round(18 * Theming.fontMultiplier)
                 flat: true
                 onClicked: {
+                    searchDebounceTimer.stop()
                     searchInput.text = ""
                     root.hubState.openHome()
                 }

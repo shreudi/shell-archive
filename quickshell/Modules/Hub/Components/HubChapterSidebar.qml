@@ -23,24 +23,6 @@ ColumnLayout {
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
     readonly property var tone: HubChapters.toneFor(root.chapterIdx)
 
-    // --- Functions ---
-    function runAction(): void {
-        const target = root.ch.action?.target
-        if (target === "wallpaper") {
-            root.hubState.openChapter(0, 0)
-        } else if (target === "widgets_toggle") {
-            MatusConfig.backgroundWidgets.enabled = !MatusConfig.backgroundWidgets.enabled
-        } else if (target === "bar_look") {
-            root.hubState.openChapter(2, 0)
-        } else if (target === "dock_autohide") {
-            MatusConfig.dock.pinned = !MatusConfig.dock.pinned
-        } else if (target === "lockscreen") {
-            MatusOverlays.requestOverlay("lockscreen")
-        } else if (target === "nightlight_toggle") {
-            MatusConfig.services.nightLight.enabled = !MatusConfig.services.nightLight.enabled
-        }
-    }
-
     // --- Bindings ---
     Layout.fillHeight: true
     Layout.fillWidth: false
@@ -103,20 +85,6 @@ ColumnLayout {
         elide: Text.ElideRight
     }
 
-    // Primary Action Button
-    MatusButton {
-        id: actionBtn
-
-        Layout.fillWidth: true
-        size: MatusButton.Size.XL
-        iconName: root.ch.action?.icon ?? "settings"
-        text: root.ch.action?.text ?? ""
-        customColor: root.tone.acc
-        customTextColor: root.tone.accOn
-        active: true
-        onClicked: root.runAction()
-    }
-
     // "In this chapter" section label
     MatusText {
         id: sectionLabel
@@ -132,7 +100,7 @@ ColumnLayout {
     Flickable {
         id: subpagesFlickable
 
-        readonly property real topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + actionBtn.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 5)
+        readonly property real topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 4)
         readonly property real availableHeight: root.height > 0 ? Math.max(0, root.height - topItemsHeight - root.spacing) : subpagesCol.implicitHeight
 
         Layout.fillWidth: true

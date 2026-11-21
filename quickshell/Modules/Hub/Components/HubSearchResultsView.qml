@@ -24,6 +24,8 @@ Item {
     // --- Functions ---
     // Helper functions for dynamic dot-path config access
     function getConfigValue(path: string): var {
+        // Read configRevision so QML bindings reactively update on any internal or external config change
+        const rev = MatusConfig.configRevision
         if (!path)
             return undefined
         const parts = path.split(".")
@@ -201,56 +203,84 @@ Item {
                                     opacity: 0.9
                                 }
 
-                                MatusToggleRow {
-                                    visible: rowWrapper.modelData.controlType === "toggle"
+                                Loader {
                                     width: parent.width
-                                    first: rowWrapper.isGroupFirst
-                                    last: rowWrapper.isGroupLast
-                                    tone: chapterCard.cardTone
-                                    title: rowWrapper.modelData.title ?? ""
-                                    subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    checked: root.getConfigValue(rowWrapper.modelData.configKey) ?? false
-                                    onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked)
+                                    sourceComponent: {
+                                        const type = rowWrapper.modelData.controlType
+                                        if (type === "toggle")
+                                            return toggleComp
+                                        if (type === "stepper")
+                                            return stepperComp
+                                        if (type === "slider")
+                                            return sliderComp
+                                        if (type === "nav")
+                                            return navComp
+                                        return null
+                                    }
                                 }
 
-                                MatusStepperRow {
-                                    visible: rowWrapper.modelData.controlType === "stepper"
-                                    width: parent.width
-                                    first: rowWrapper.isGroupFirst
-                                    last: rowWrapper.isGroupLast
-                                    tone: chapterCard.cardTone
-                                    title: rowWrapper.modelData.title ?? ""
-                                    subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
-                                    from: rowWrapper.modelData.from ?? 0
-                                    to: rowWrapper.modelData.to ?? 100
-                                    stepSize: rowWrapper.modelData.step ?? 1
-                                    onValueModified: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                Component {
+                                    id: toggleComp
+
+                                    MatusToggleRow {
+                                        width: rowWrapper.width
+                                        first: rowWrapper.isGroupFirst
+                                        last: rowWrapper.isGroupLast
+                                        tone: chapterCard.cardTone
+                                        title: rowWrapper.modelData.title ?? ""
+                                        subtitle: rowWrapper.modelData.subtitle ?? ""
+                                        checked: root.getConfigValue(rowWrapper.modelData.configKey) ?? false
+                                        onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked)
+                                    }
                                 }
 
-                                MatusSliderRow {
-                                    visible: rowWrapper.modelData.controlType === "slider"
-                                    width: parent.width
-                                    first: rowWrapper.isGroupFirst
-                                    last: rowWrapper.isGroupLast
-                                    tone: chapterCard.cardTone
-                                    title: rowWrapper.modelData.title ?? ""
-                                    subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
-                                    minValue: rowWrapper.modelData.from ?? 0
-                                    maxValue: rowWrapper.modelData.to ?? 100
-                                    onSliderValueChanged: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                Component {
+                                    id: stepperComp
+
+                                    MatusStepperRow {
+                                        width: rowWrapper.width
+                                        first: rowWrapper.isGroupFirst
+                                        last: rowWrapper.isGroupLast
+                                        tone: chapterCard.cardTone
+                                        title: rowWrapper.modelData.title ?? ""
+                                        subtitle: rowWrapper.modelData.subtitle ?? ""
+                                        value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
+                                        from: rowWrapper.modelData.from ?? 0
+                                        to: rowWrapper.modelData.to ?? 100
+                                        stepSize: rowWrapper.modelData.step ?? 1
+                                        onValueModified: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                    }
                                 }
 
-                                HubNavRow {
-                                    visible: rowWrapper.modelData.controlType === "nav"
-                                    width: parent.width
-                                    first: rowWrapper.isGroupFirst
-                                    last: rowWrapper.isGroupLast
-                                    tone: chapterCard.cardTone
-                                    title: rowWrapper.modelData.title ?? ""
-                                    subtitle: rowWrapper.modelData.subtitle ?? ""
-                                    onClicked: root.hubState.openChapter(rowWrapper.modelData.chapterIdx, rowWrapper.modelData.subPageIdx)
+                                Component {
+                                    id: sliderComp
+
+                                    MatusSliderRow {
+                                        width: rowWrapper.width
+                                        first: rowWrapper.isGroupFirst
+                                        last: rowWrapper.isGroupLast
+                                        tone: chapterCard.cardTone
+                                        title: rowWrapper.modelData.title ?? ""
+                                        subtitle: rowWrapper.modelData.subtitle ?? ""
+                                        value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
+                                        minValue: rowWrapper.modelData.from ?? 0
+                                        maxValue: rowWrapper.modelData.to ?? 100
+                                        onSliderValueChanged: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                    }
+                                }
+
+                                Component {
+                                    id: navComp
+
+                                    HubNavRow {
+                                        width: rowWrapper.width
+                                        first: rowWrapper.isGroupFirst
+                                        last: rowWrapper.isGroupLast
+                                        tone: chapterCard.cardTone
+                                        title: rowWrapper.modelData.title ?? ""
+                                        subtitle: rowWrapper.modelData.subtitle ?? ""
+                                        onClicked: root.hubState.openChapter(rowWrapper.modelData.chapterIdx, rowWrapper.modelData.subPageIdx)
+                                    }
                                 }
                             }
                         }

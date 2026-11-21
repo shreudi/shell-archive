@@ -82,11 +82,11 @@ Item {
 
                 Rectangle {
                     anchors.left: parent.left
-                    anchors.leftMargin: 12
+                    anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 12
-                    height: 3
-                    radius: 1.5
+                    width: Math.round(12 * Theming.paddingMultiplier)
+                    height: Math.round(3 * Theming.paddingMultiplier)
+                    radius: Math.round(1.5 * Theming.radiusMultiplier)
                     color: Theming.withAlpha(root.colOnBackground, 0.6)
                 }
             }
@@ -105,11 +105,11 @@ Item {
 
                 Rectangle {
                     anchors.left: parent.left
-                    anchors.leftMargin: 12
+                    anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 5
-                    height: 1.5
-                    radius: 0.75
+                    width: Math.round(5 * Theming.paddingMultiplier)
+                    height: Math.round(1.5 * Theming.paddingMultiplier)
+                    radius: Math.round(0.75 * Theming.radiusMultiplier)
                     color: Theming.withAlpha(root.colOnBackground, 0.3)
                 }
             }
@@ -118,7 +118,7 @@ Item {
         // Digital time column in the center
         Column {
             anchors.centerIn: parent
-            spacing: -15
+            spacing: Math.round(-15 * Theming.spacingMultiplier)
 
             // matus-text-keep: Titan One display numerals from CookieClock.qml
             Text {
@@ -126,7 +126,7 @@ Item {
                 text: ("0" + (root.clockHour === 0 ? 12 : root.clockHour)).slice(-2)
                 color: Theming.withAlpha(root.colOnBackground, 0.35)
                 font.family: Theming.fontFamilyDisplay
-                font.pixelSize: 70
+                font.pixelSize: Math.round(70 * Theming.fontMultiplier)
                 font.weight: Font.Medium
                 font.letterSpacing: 4
                 renderType: Text.QtRendering
@@ -138,7 +138,7 @@ Item {
                 text: ("0" + root.clockMinute).slice(-2)
                 color: Theming.withAlpha(root.colOnBackground, 0.35)
                 font.family: Theming.fontFamilyDisplay
-                font.pixelSize: 70
+                font.pixelSize: Math.round(70 * Theming.fontMultiplier)
                 font.weight: Font.Medium
                 font.letterSpacing: 4
                 renderType: Text.QtRendering
@@ -149,10 +149,10 @@ Item {
         Item {
             visible: root.showDate
             z: 10
-            width: 52
-            height: 52
-            x: 4
-            y: 4
+            width: Math.round(52 * Theming.paddingMultiplier)
+            height: Math.round(52 * Theming.paddingMultiplier)
+            x: Math.round(4 * Theming.paddingMultiplier)
+            y: Math.round(4 * Theming.paddingMultiplier)
 
             MaterialShape {
                 anchors.fill: parent
@@ -166,7 +166,7 @@ Item {
                 text: Qt.formatDate(clock.date, "d")
                 color: root.colOnDateContainer
                 font.family: Theming.fontFamilyDisplay
-                font.pixelSize: 22
+                font.pixelSize: Math.round(22 * Theming.fontMultiplier)
                 font.bold: true
                 renderType: Text.QtRendering
             }
@@ -188,10 +188,10 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.round(parent.width / 2 - 5)
-                width: 74
-                height: 10
-                radius: 5
+                x: Math.round(parent.width / 2 - 5 * Theming.paddingMultiplier)
+                width: Math.round(74 * Theming.paddingMultiplier)
+                height: Math.round(10 * Theming.paddingMultiplier)
+                radius: Math.round(5 * Theming.radiusMultiplier)
                 color: root.colHourHand
                 border.color: Theming.withAlpha(root.colBackground, 0.8)
                 border.width: 2
@@ -214,10 +214,10 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.round(parent.width / 2 - 2.5) - 15
-                width: 95
-                height: 5
-                radius: 2.5
+                x: Math.round(parent.width / 2 - 2.5 * Theming.paddingMultiplier) - Math.round(15 * Theming.paddingMultiplier)
+                width: Math.round(95 * Theming.paddingMultiplier)
+                height: Math.round(5 * Theming.paddingMultiplier)
+                radius: Math.round(2.5 * Theming.radiusMultiplier)
                 color: root.colMinuteHand
             }
         }
@@ -237,10 +237,10 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.round(parent.width / 2 - 1)
-                width: 95
-                height: 2
-                radius: 1
+                x: Math.round(parent.width / 2 - 1 * Theming.paddingMultiplier)
+                width: Math.round(95 * Theming.paddingMultiplier)
+                height: Math.round(2 * Theming.paddingMultiplier)
+                radius: Math.round(1 * Theming.radiusMultiplier)
                 color: root.colSecondHand
             }
         }
@@ -249,9 +249,9 @@ Item {
         Rectangle {
             z: 12
             anchors.centerIn: parent
-            width: 10
-            height: 10
-            radius: 5
+            width: Math.round(10 * Theming.paddingMultiplier)
+            height: Math.round(10 * Theming.paddingMultiplier)
+            radius: Math.round(5 * Theming.radiusMultiplier)
             color: root.colMinuteHand
         }
     }
