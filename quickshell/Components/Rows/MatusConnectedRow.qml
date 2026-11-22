@@ -55,7 +55,7 @@ MatusConnectedRect {
         topRightRadius: root.topRightRadius
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
-        color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, Theming.opacityHover)
+        color: Theming.withAlpha(root.effTone ? root.effTone.on : Theming.surfaceOn, Theming.opacityHover)
         visible: root.interactive && ma.containsMouse
 
         Behavior on color {
