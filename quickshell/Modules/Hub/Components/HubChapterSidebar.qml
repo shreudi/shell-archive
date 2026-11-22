@@ -2,10 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -16,20 +14,16 @@ import qs.Modules.Hub
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     required property int chapterIdx
     required property HubState hubState
 
-    // --- Local State ---
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
     readonly property var tone: HubChapters.toneFor(root.chapterIdx)
 
-    // --- Bindings ---
     Layout.fillHeight: true
     Layout.fillWidth: false
     spacing: Math.round(14 * Theming.spacingMultiplier)
 
-    // --- Child Objects ---
     // Top Hero: Giant Number + Shape Icon Badge
     RowLayout {
         id: heroRow
@@ -193,7 +187,6 @@ ColumnLayout {
         Layout.fillHeight: true
     }
 
-    // --- Inline Components ---
     component ChapterNavPill: Item {
         id: pillRoot
 
@@ -283,9 +276,9 @@ ColumnLayout {
             }
         }
 
-        // Neutral surfaceOn hover & press state layer
+        // Neutral surfaceOn hover overlay
         Rectangle {
-            id: stateLayer
+            id: hoverOverlay
 
             anchors.fill: parent
             antialiasing: true
@@ -295,61 +288,41 @@ ColumnLayout {
             bottomLeftRadius: pillBg.bottomLeftRadius
             bottomRightRadius: pillBg.bottomRightRadius
 
-            color: {
-                if (pillRoot.isActive) {
-                    return Theming.withAlpha(root.tone.accOn, pillMouse.pressed ? Theming.opacityPress : (pillMouse.containsMouse ? Theming.opacityHover : 0.0))
-                } else {
-                    return Theming.withAlpha(root.tone ? root.tone.on : Theming.surfaceOn, pillMouse.pressed ? Theming.opacityPress : (pillMouse.containsMouse ? Theming.opacityHover : 0.0))
-                }
-            }
+            color: Theming.withAlpha(pillRoot.isActive ? root.tone.accOn : (root.tone ? root.tone.on : Theming.surfaceOn), Theming.opacityHover)
+            visible: pillMouse.containsMouse
 
             Behavior on color {
                 MatusColorAnim {
                     type: MatusAnim.FastEffects
                 }
             }
+        }
 
-            Behavior on topLeftRadius {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
+        // Click ripple
+        MatusRipple {
+            id: ripple
 
-            Behavior on topRightRadius {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-
-            Behavior on bottomLeftRadius {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-
-            Behavior on bottomRightRadius {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
+            anchors.fill: parent
+            topLeftRadius: pillBg.topLeftRadius
+            topRightRadius: pillBg.topRightRadius
+            bottomLeftRadius: pillBg.bottomLeftRadius
+            bottomRightRadius: pillBg.bottomRightRadius
+            clip: true
+            rippleColor: pillRoot.isActive ? root.tone.accOn : (root.tone ? root.tone.acc : Theming.primary)
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
+            anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
             spacing: Math.round(12 * Theming.spacingMultiplier)
 
-            // 36px Circular icon badge
-            Rectangle {
-                id: iconBadge
-
-                implicitWidth: Math.round(36 * Theming.paddingMultiplier)
-                implicitHeight: implicitWidth
-                radius: width / 2
+            MatusIcon {
+                text: pillRoot.iconName
+                fill: pillRoot.isActive ? 1.0 : 0.0
+                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                color: pillRoot.isActive ? root.tone.accOn : root.tone.on
                 Layout.alignment: Qt.AlignVCenter
-
-                color: pillRoot.isActive ? Theming.withAlpha(root.tone.accOn, 0.18) : Theming.withAlpha(root.tone.on, 0.10)
 
                 Behavior on color {
                     MatusColorAnim {
@@ -357,23 +330,9 @@ ColumnLayout {
                     }
                 }
 
-                MatusIcon {
-                    anchors.centerIn: parent
-                    text: pillRoot.iconName
-                    fill: pillRoot.isActive ? 1.0 : 0.0
-                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                    color: pillRoot.isActive ? root.tone.accOn : root.tone.on
-
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-
-                    Behavior on fill {
-                        MatusAnim {
-                            type: MatusAnim.FastEffects
-                        }
+                Behavior on fill {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
             }
@@ -400,6 +359,9 @@ ColumnLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
+            onPressed: function (mouse) {
+                ripple.triggerRipple(mouse.x, mouse.y)
+            }
             onClicked: pillRoot.clicked()
         }
     }
