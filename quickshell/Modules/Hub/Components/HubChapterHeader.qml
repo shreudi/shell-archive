@@ -37,6 +37,8 @@ RowLayout {
         hoverColor: Theming.surfaceContainerHighest
         iconColor: Theming.surfaceOn
         restShape: MaterialShape.Shape.Circle
+        morphShape: MaterialShape.Shape.Circle
+        engage: MatusIconButton.Engage.Morph
         onClicked: {
             if (root.hubState.currentSubPageIdx !== -1 || root.hubState.subPageIdxStack.length > 0)
                 root.hubState.openChapter(root.hubState.currentChapterIdx, -1)
@@ -77,7 +79,9 @@ RowLayout {
             bgColor: Theming.surfaceContainerHigh
             hoverColor: Theming.surfaceContainerHighest
             iconColor: Theming.surfaceOn
-            restShape: MaterialShape.Shape.Square
+            restShape: MaterialShape.Shape.Circle
+            morphShape: MaterialShape.Shape.Circle
+            engage: MatusIconButton.Engage.Morph
             onClicked: root.hubState.openSearch()
         }
 
@@ -92,7 +96,9 @@ RowLayout {
             bgColor: Theming.surfaceContainerHigh
             hoverColor: Theming.surfaceContainerHighest
             iconColor: Theming.surfaceOn
-            restShape: MaterialShape.Shape.Square
+            restShape: MaterialShape.Shape.Circle
+            morphShape: MaterialShape.Shape.Circle
+            engage: MatusIconButton.Engage.Morph
             onClicked: root.hubState.openHome()
         }
     }

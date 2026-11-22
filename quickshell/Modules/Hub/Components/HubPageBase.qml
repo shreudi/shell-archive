@@ -93,6 +93,9 @@ ColumnLayout {
                     visible: root.isSubPage && !root.inChapterMode
                     iconName: "arrow_back"
                     Layout.alignment: Qt.AlignVCenter
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Circle
+                    engage: MatusIconButton.Engage.Morph
                     onClicked: {
                         root.backClicked()
                         root.hubState.closeSubPage()
