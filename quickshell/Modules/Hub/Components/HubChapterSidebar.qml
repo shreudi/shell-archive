@@ -101,39 +101,30 @@ ColumnLayout {
     MatusFadeFlickable {
         id: subpagesFlickable
 
-        readonly property real hoverOverflow: Math.round(10 * Theming.paddingMultiplier)
-        readonly property real topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 4)
-        readonly property real availableHeight: root.height > 0 ? Math.max(0, root.height - topItemsHeight - root.spacing) : subpagesCol.implicitHeight
+        readonly property real _topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 4)
+        readonly property real _availableHeight: root.height > 0 ? Math.max(0, root.height - _topItemsHeight - root.spacing) : subpagesCol.implicitHeight
 
         Layout.fillWidth: true
         Layout.fillHeight: false
-        Layout.leftMargin: -hoverOverflow
-        Layout.rightMargin: -hoverOverflow
-        Layout.preferredHeight: Math.min(subpagesCol.implicitHeight, availableHeight)
-        Layout.maximumHeight: availableHeight
+        Layout.preferredHeight: Math.min(subpagesCol.implicitHeight, _availableHeight)
+        Layout.maximumHeight: _availableHeight
         contentWidth: width
         contentHeight: subpagesCol.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
-        WheelHandler {
-            target: subpagesFlickable
-            property: "contentY"
-            rotationScale: 40
-        }
-
         Column {
             id: subpagesCol
-
-            x: subpagesFlickable.hoverOverflow
-            width: subpagesFlickable.width - (subpagesFlickable.hoverOverflow * 2)
-            spacing: Math.round(4 * Theming.spacingMultiplier)
-            topPadding: Math.round(4 * Theming.paddingMultiplier)
-            bottomPadding: Math.round(8 * Theming.paddingMultiplier)
 
             property int pressedVisualIndex: -1
             readonly property int totalCount: 1 + (root.ch.subpages ? root.ch.subpages.length : 0)
             readonly property int activeVisualIndex: root.hubState.currentSubPageIdx + 1
+
+            x: Math.round(6 * Theming.paddingMultiplier)
+            width: subpagesFlickable.width - (x * 2)
+            spacing: Math.round(4 * Theming.spacingMultiplier)
+            topPadding: Math.round(4 * Theming.paddingMultiplier)
+            bottomPadding: Math.round(8 * Theming.paddingMultiplier)
 
             // Overview pill
             ChapterNavPill {
@@ -162,6 +153,7 @@ ColumnLayout {
             // Subpages list
             Repeater {
                 id: subpageRepeater
+
                 model: root.ch.subpages ?? []
 
                 delegate: ChapterNavPill {
@@ -217,6 +209,19 @@ ColumnLayout {
         required property string title
 
         readonly property bool isPressed: pillMouse.pressed
+
+        readonly property real _rFull: Math.round(pillRoot.height / 2)
+        readonly property real _rLarge: Theming.radiusLg
+        readonly property real _rSmall: Math.round(4 * Theming.radiusMultiplier)
+
+        readonly property bool _roundTop: pillRoot.isActive || pillRoot.isPressed || pillRoot.prevIsActive || pillRoot.prevIsPressed
+        readonly property bool _roundBottom: pillRoot.isActive || pillRoot.isPressed || pillRoot.nextIsActive || pillRoot.nextIsPressed
+
+        readonly property real _topLeftRadius: _roundTop ? _rFull : (pillRoot.isFirst ? _rLarge : _rSmall)
+        readonly property real _topRightRadius: _roundTop ? _rFull : (pillRoot.isFirst ? _rLarge : _rSmall)
+        readonly property real _bottomLeftRadius: _roundBottom ? _rFull : (pillRoot.isLast ? _rLarge : _rSmall)
+        readonly property real _bottomRightRadius: _roundBottom ? _rFull : (pillRoot.isLast ? _rLarge : _rSmall)
+
         signal clicked
 
         width: subpagesCol.width
@@ -229,24 +234,10 @@ ColumnLayout {
         transformOrigin: Item.Center
 
         Behavior on scale {
-            NumberAnimation {
-                duration: 150
-                easing.type: Easing.OutQuad
+            MatusAnim {
+                type: MatusAnim.FastSpatial
             }
         }
-
-        // --- Smart Radius Helpers ---
-        readonly property real _rFull: Math.round(pillRoot.height / 2)
-        readonly property real _rLarge: Theming.radiusLg
-        readonly property real _rSmall: Math.round(4 * Theming.radiusMultiplier)
-
-        readonly property bool _isTopPill: pillRoot.isActive || pillRoot.isPressed || pillRoot.prevIsActive || pillRoot.prevIsPressed
-        readonly property bool _isBottomPill: pillRoot.isActive || pillRoot.isPressed || pillRoot.nextIsActive || pillRoot.nextIsPressed
-
-        readonly property real _topLeftRadius: _isTopPill ? _rFull : (pillRoot.isFirst ? _rLarge : _rSmall)
-        readonly property real _topRightRadius: _isTopPill ? _rFull : (pillRoot.isFirst ? _rLarge : _rSmall)
-        readonly property real _bottomLeftRadius: _isBottomPill ? _rFull : (pillRoot.isLast ? _rLarge : _rSmall)
-        readonly property real _bottomRightRadius: _isBottomPill ? _rFull : (pillRoot.isLast ? _rLarge : _rSmall)
 
         Rectangle {
             id: pillBg
@@ -259,9 +250,7 @@ ColumnLayout {
             bottomLeftRadius: pillRoot._bottomLeftRadius
             bottomRightRadius: pillRoot._bottomRightRadius
 
-            color: pillRoot.isActive
-                ? (pillMouse.pressed ? Theming.withAlpha(root.tone.acc, 0.9) : (pillMouse.containsMouse ? Theming.withAlpha(root.tone.acc, 0.95) : root.tone.acc))
-                : (pillMouse.pressed ? Theming.withAlpha(root.tone.acc, Theming.opacityPress) : (pillMouse.containsMouse ? Theming.withAlpha(root.tone.acc, Theming.opacityHover) : root.tone.row))
+            color: pillRoot.isActive ? root.tone.acc : root.tone.row
 
             Behavior on color {
                 MatusColorAnim {
@@ -292,78 +281,126 @@ ColumnLayout {
                     type: MatusAnim.FastSpatial
                 }
             }
+        }
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
-                anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
-                spacing: Math.round(12 * Theming.spacingMultiplier)
+        // Neutral surfaceOn hover & press state layer
+        Rectangle {
+            id: stateLayer
 
-                // 36px Circular icon badge
-                Rectangle {
-                    id: iconBadge
+            anchors.fill: parent
+            antialiasing: true
 
-                    implicitWidth: Math.round(36 * Theming.paddingMultiplier)
-                    implicitHeight: implicitWidth
-                    radius: width / 2
-                    Layout.alignment: Qt.AlignVCenter
+            topLeftRadius: pillBg.topLeftRadius
+            topRightRadius: pillBg.topRightRadius
+            bottomLeftRadius: pillBg.bottomLeftRadius
+            bottomRightRadius: pillBg.bottomRightRadius
 
-                    color: pillRoot.isActive
-                        ? Theming.withAlpha(root.tone.accOn, 0.18)
-                        : Theming.withAlpha(root.tone.on, 0.10)
+            color: {
+                if (pillRoot.isActive) {
+                    return Theming.withAlpha(root.tone.accOn, pillMouse.pressed ? Theming.opacityPress : (pillMouse.containsMouse ? Theming.opacityHover : 0.0))
+                } else {
+                    return Theming.withAlpha(root.tone ? root.tone.on : Theming.surfaceOn, pillMouse.pressed ? Theming.opacityPress : (pillMouse.containsMouse ? Theming.opacityHover : 0.0))
+                }
+            }
 
-                    Behavior on color {
-                        MatusColorAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
 
-                    MatusIcon {
-                        anchors.centerIn: parent
-                        text: pillRoot.iconName
-                        fill: pillRoot.isActive ? 1.0 : 0.0
-                        font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                        color: pillRoot.isActive ? root.tone.accOn : root.tone.on
+            Behavior on topLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
 
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
+            Behavior on topRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
 
-                        Behavior on fill {
-                            NumberAnimation {
-                                duration: 150
-                                easing.type: Easing.OutQuad
-                            }
-                        }
+            Behavior on bottomLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on bottomRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
+            spacing: Math.round(12 * Theming.spacingMultiplier)
+
+            // 36px Circular icon badge
+            Rectangle {
+                id: iconBadge
+
+                implicitWidth: Math.round(36 * Theming.paddingMultiplier)
+                implicitHeight: implicitWidth
+                radius: width / 2
+                Layout.alignment: Qt.AlignVCenter
+
+                color: pillRoot.isActive ? Theming.withAlpha(root.tone.accOn, 0.18) : Theming.withAlpha(root.tone.on, 0.10)
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
                     }
                 }
 
-                MatusText {
-                    Layout.fillWidth: true
-                    text: pillRoot.title
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: pillRoot.iconName
+                    fill: pillRoot.isActive ? 1.0 : 0.0
+                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
                     color: pillRoot.isActive ? root.tone.accOn : root.tone.on
-                    size: Math.round(14 * Theming.fontMultiplier)
-                    weight: pillRoot.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                    elide: Text.ElideRight
 
                     Behavior on color {
                         MatusColorAnim {
                             type: MatusAnim.FastEffects
                         }
                     }
+
+                    Behavior on fill {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
                 }
             }
 
-            MouseArea {
-                id: pillMouse
+            MatusText {
+                Layout.fillWidth: true
+                text: pillRoot.title
+                color: pillRoot.isActive ? root.tone.accOn : root.tone.on
+                size: Math.round(14 * Theming.fontMultiplier)
+                weight: pillRoot.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
+                elide: Text.ElideRight
 
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: pillRoot.clicked()
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
             }
+        }
+
+        MouseArea {
+            id: pillMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: pillRoot.clicked()
         }
     }
 }

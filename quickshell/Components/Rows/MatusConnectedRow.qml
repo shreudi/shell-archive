@@ -7,7 +7,6 @@ import qs.Components.Visual
 MatusConnectedRect {
     id: root
 
-    // --- Public API ---
     property alias title: rowLayout.title
     property alias subtitle: rowLayout.subtitle
     property alias iconName: rowLayout.iconName
@@ -21,7 +20,6 @@ MatusConnectedRect {
 
     signal clicked
 
-    // --- Layout & Geometry ---
     // Implicit mirrors keep ColumnLayout-managed instances sized from live
     // bindings (fallback-hint capture collapses after StackView hide/show).
     width: parent ? parent.width : 200
@@ -34,9 +32,8 @@ MatusConnectedRect {
     transformOrigin: Item.Center
 
     Behavior on scale {
-        NumberAnimation {
-            duration: 150
-            easing.type: Easing.OutQuad
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 

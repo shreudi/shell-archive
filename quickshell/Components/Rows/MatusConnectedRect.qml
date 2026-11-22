@@ -6,7 +6,6 @@ import qs.Components.Animations
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool first: false
     property bool last: false
     // Standalone (non-group) rows keep the plain card radius instead of
@@ -16,13 +15,11 @@ Rectangle {
     property var tone: null
     property bool isPressed: false
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
     readonly property real effectiveRadius: root.first && root.last ? root.height / 2 : Theming.radiusLg
     readonly property real pressRadius: root.height / 2
 
-    // --- Bindings ---
     // Standardized disabled affordance for the whole row family — rows dim
     // as one unit; embedded controls must not add their own opacity dimming
     // or it compounds.

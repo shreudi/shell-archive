@@ -9,7 +9,6 @@ import qs.Components.Visual
 RowLayout {
     id: root
 
-    // --- Public API ---
     property string title: ""
     property string subtitle: ""
     property string iconName: ""
@@ -28,7 +27,6 @@ RowLayout {
     default property alias middleChildren: middleSlot.data
     property alias rightChildren: rightSlot.data
 
-    // --- Local State ---
     readonly property var _hubTone: root.tone
 
     signal iconClicked

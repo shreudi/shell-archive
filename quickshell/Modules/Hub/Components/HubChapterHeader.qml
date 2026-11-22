@@ -14,17 +14,14 @@ import qs.Modules.Hub
 RowLayout {
     id: root
 
-    // --- Public API ---
     required property HubState hubState
 
     // Reach the enclosing Hub window for system window move dragging
     readonly property var hubWindow: QsWindow.window
 
-    // --- Bindings ---
     implicitHeight: Math.round(56 * Theming.paddingMultiplier)
     spacing: Math.round(12 * Theming.spacingMultiplier)
 
-    // --- Child Objects ---
     // Left: Circular Back Button
     MatusIconButton {
         id: backBtn
