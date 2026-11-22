@@ -37,6 +37,7 @@ QtObject {
         viewMode = HubState.ViewMode.Home
         searchQuery = ""
         currentSubPageIdx = -1
+        resetSubPages()
     }
 
     function openChapter(chapterIdx: int, subPageIdx): void {
@@ -46,26 +47,37 @@ QtObject {
         viewMode = HubState.ViewMode.Chapter
         searchQuery = ""
 
-        resetSubPages()
         if (chapterIdx >= 0 && chapterIdx < HubChapters.chapters.length) {
             const ch = HubChapters.chapters[chapterIdx]
             if (targetSubPageIdx >= 0 && targetSubPageIdx < ch.subpages.length) {
                 const sub = ch.subpages[targetSubPageIdx]
                 const targetPage = sub.topPageIdx
                 if (currentPageIdx !== targetPage) {
-                    currentPageIdx = targetPage
+                    subPageIdxStack.length = 0
                     if (sub.pageCompId > 0) {
-                        queueSubPage(sub.pageCompId)
+                        subPageIdxStack.push(sub.pageCompId)
                     }
+                    currentPageIdx = targetPage
                 } else if (sub.pageCompId > 0) {
-                    openSubPage(sub.pageCompId)
+                    if (subPageIdxStack.length === 1 && subPageIdxStack[0] === sub.pageCompId) {
+                        return
+                    }
+                    subPageIdxStack.length = 0
+                    subPageIdxStack.push(sub.pageCompId)
+                    subPageOpened(sub.pageCompId)
                 }
             } else {
                 // Overview default topPageIdx: 0: Style, 1: Widgets, 2: Bar, 3: Dock, 4: Lockscreen, 5: Services, 6: System & Devices, 7: Plugins, 8: About & Updates
                 const defaultPages = [0, 1, 2, 3, 4, 8, 12, 9, 10]
                 const targetPage = defaultPages[chapterIdx] ?? 0
                 if (currentPageIdx !== targetPage) {
+                    subPageIdxStack.length = 0
                     currentPageIdx = targetPage
+                } else {
+                    if (subPageIdxStack.length > 0) {
+                        subPageIdxStack.length = 0
+                        subPagesReset()
+                    }
                 }
             }
         }
@@ -128,9 +140,7 @@ QtObject {
 
     function resetSubPages(): void {
         subPageIdxStack.length = 0
+        currentSubPageIdx = -1
         subPagesReset()
     }
-
-    // --- Bindings ---
-    onCurrentPageIdxChanged: subPageIdxStack.length = 0
 }

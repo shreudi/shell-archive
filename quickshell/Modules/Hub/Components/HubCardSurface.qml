@@ -25,9 +25,17 @@ Rectangle {
     // --- Bindings ---
     color: root.tone.bg
     radius: cardArea.containsMouse ? Math.round(44 * Theming.radiusMultiplier) : Math.round(28 * Theming.radiusMultiplier)
+    scale: cardArea.pressed ? 0.98 : (cardArea.containsMouse ? 1.008 : 1.0)
+    transformOrigin: Item.Center
     clip: true
 
     Behavior on radius {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Behavior on scale {
         MatusAnim {
             type: MatusAnim.FastSpatial
         }

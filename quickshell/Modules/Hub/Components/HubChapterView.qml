@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Hub
 
 // HubChapterView — Complete Two-Column Chapter surface.
@@ -35,6 +36,12 @@ ColumnLayout {
         radius: Math.round(36 * Theming.radiusMultiplier)
         color: root.tone.bg
         clip: true
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
 
         // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)
         MouseArea {
