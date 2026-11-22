@@ -216,7 +216,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.smooth.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 19
+                    settingsSubPage: 4
                     widgetScale: MatusConfig.backgroundWidgets.clock.smooth.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.clock.smooth.x >= 0 ? MatusConfig.backgroundWidgets.clock.smooth.x : Math.round((canvasWindow.width - 400) / 2)
                     initialY: MatusConfig.backgroundWidgets.clock.smooth.y >= 0 ? MatusConfig.backgroundWidgets.clock.smooth.y : Math.round((canvasWindow.height - 150) / 2)
@@ -243,7 +243,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.atAGlance.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 6
+                    settingsSubPage: 7
                     widgetScale: MatusConfig.backgroundWidgets.atAGlance.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.atAGlance.x >= 0 ? MatusConfig.backgroundWidgets.atAGlance.x : 144
                     initialY: MatusConfig.backgroundWidgets.atAGlance.y >= 0 ? MatusConfig.backgroundWidgets.atAGlance.y : 168
@@ -270,7 +270,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 5
+                    settingsSubPage: 6
                     widgetScale: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
                     availableModes: ["1x1", "1x2", "1x3", "2x3"]
                     currentMode: MatusConfig.backgroundWidgets.weather.card.sizeMode || "1x3"
@@ -304,7 +304,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.pill.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 4
+                    settingsSubPage: 5
                     widgetScale: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.weather.pill.x >= 0 ? MatusConfig.backgroundWidgets.weather.pill.x : Math.round((canvasWindow.width - 240) / 2)
                     initialY: MatusConfig.backgroundWidgets.weather.pill.y >= 0 ? MatusConfig.backgroundWidgets.weather.pill.y : 144
@@ -331,7 +331,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.customText.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 15
+                    settingsSubPage: 16
                     widgetScale: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.customText.x >= 0 ? MatusConfig.backgroundWidgets.customText.x : 64
                     initialY: MatusConfig.backgroundWidgets.customText.y >= 0 ? MatusConfig.backgroundWidgets.customText.y : 200
@@ -358,7 +358,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 7
+                    settingsSubPage: 8
                     widgetScale: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
                     availableModes: ["1x1", "1x2", "2x2", "2x3"]
                     currentMode: MatusConfig.backgroundWidgets.calendar.sizeMode || "2x2"
@@ -394,7 +394,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 8
+                    settingsSubPage: 9
                     widgetScale: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
                     availableModes: ["1x1", "1x2", "2x2", "2x3"]
                     currentMode: MatusConfig.backgroundWidgets.todo.sizeMode || "2x2"
@@ -431,7 +431,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 9
+                    settingsSubPage: 10
                     widgetScale: MatusConfig.backgroundWidgets.notes.scale ?? 1.0
                     availableModes: ["1x1", "1x2", "2x2"]
                     currentMode: MatusConfig.backgroundWidgets.notes.sizeMode || "2x2"
@@ -467,7 +467,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.timers.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 10
+                    settingsSubPage: 11
                     widgetScale: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.timers.x >= 0 ? MatusConfig.backgroundWidgets.timers.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.timers.y >= 0 ? MatusConfig.backgroundWidgets.timers.y : 560
@@ -496,7 +496,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 11
+                    settingsSubPage: 12
                     widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700
@@ -525,7 +525,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showCpu
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 11
+                    settingsSubPage: 12
                     widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.cpuX >= 0 ? MatusConfig.backgroundWidgets.resources.cpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2))
                     initialY: MatusConfig.backgroundWidgets.resources.cpuY >= 0 ? MatusConfig.backgroundWidgets.resources.cpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
@@ -554,7 +554,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showRam
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 11
+                    settingsSubPage: 12
                     widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.ramX >= 0 ? MatusConfig.backgroundWidgets.resources.ramX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 144
                     initialY: MatusConfig.backgroundWidgets.resources.ramY >= 0 ? MatusConfig.backgroundWidgets.resources.ramY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
@@ -583,7 +583,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showGpu
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 11
+                    settingsSubPage: 12
                     widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.gpuX >= 0 ? MatusConfig.backgroundWidgets.resources.gpuX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 288
                     initialY: MatusConfig.backgroundWidgets.resources.gpuY >= 0 ? MatusConfig.backgroundWidgets.resources.gpuY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
@@ -612,7 +612,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showDisk
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 11
+                    settingsSubPage: 12
                     widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.diskX >= 0 ? MatusConfig.backgroundWidgets.resources.diskX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 432
                     initialY: MatusConfig.backgroundWidgets.resources.diskY >= 0 ? MatusConfig.backgroundWidgets.resources.diskY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
@@ -641,7 +641,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showBattery
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 11
+                    settingsSubPage: 12
                     widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.resources.batteryX >= 0 ? MatusConfig.backgroundWidgets.resources.batteryX : (MatusConfig.backgroundWidgets.resources.x >= 0 ? MatusConfig.backgroundWidgets.resources.x : Math.round((canvasWindow.width - 420) / 2)) + 576
                     initialY: MatusConfig.backgroundWidgets.resources.batteryY >= 0 ? MatusConfig.backgroundWidgets.resources.batteryY : (MatusConfig.backgroundWidgets.resources.y >= 0 ? MatusConfig.backgroundWidgets.resources.y : 700)
@@ -670,7 +670,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 16
+                    settingsSubPage: 17
                     widgetScale: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
                     availableModes: ["1x1", "1x2", "2x2", "2x3"]
                     currentMode: MatusConfig.backgroundWidgets.usercard.sizeMode || "2x2"
@@ -707,7 +707,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.media.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 12
+                    settingsSubPage: 13
                     widgetScale: MatusConfig.backgroundWidgets.media.scale ?? 1.0
                     availableModes: ["1x1", "1x2", "2x2", "1x3", "2x3"]
                     currentMode: MatusConfig.backgroundWidgets.media.sizeMode || "1x3"
@@ -747,7 +747,7 @@ Variants {
 
                     required property var modelData
 
-                    settingsSubPage: 14
+                    settingsSubPage: 15
                     widgetScale: (modelData.scale !== undefined && modelData.scale > 0) ? modelData.scale : 1.0
                     initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
                     initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 200
@@ -793,7 +793,7 @@ Variants {
 
                     required property var modelData
 
-                    settingsSubPage: 17
+                    settingsSubPage: 18
                     widgetScale: (modelData.scale !== undefined && modelData.scale > 0) ? modelData.scale : 1.0
                     initialX: (modelData.x !== undefined && modelData.x >= 0) ? modelData.x : Math.round((gridCanvas.width - 200) / 2)
                     initialY: (modelData.y !== undefined && modelData.y >= 0) ? modelData.y : 300
@@ -837,7 +837,7 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.imageConverter.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
-                    settingsSubPage: 18
+                    settingsSubPage: 19
                     widgetScale: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
                     initialX: MatusConfig.backgroundWidgets.imageConverter.x >= 0 ? MatusConfig.backgroundWidgets.imageConverter.x : Math.round((canvasWindow.width - 276) / 2)
                     initialY: MatusConfig.backgroundWidgets.imageConverter.y >= 0 ? MatusConfig.backgroundWidgets.imageConverter.y : 300

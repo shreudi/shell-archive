@@ -41,7 +41,7 @@ HubPageBase {
         iconName: "crop_16_9"
         title: "Bar Look"
         subtitle: "Bar shape, position, and Dynamic Island settings"
-        onClicked: root.hubState.openSubPage(14)
+        onClicked: root.hubState.openSubPage(1)
     }
 
     HubNavRow {
@@ -52,7 +52,7 @@ HubPageBase {
         iconName: "dashboard_customize"
         title: "Widget Grouping & Styling"
         subtitle: "Widget popout mode, section grouping, group colors, pill sizing, and spacing"
-        onClicked: root.hubState.openSubPage(15)
+        onClicked: root.hubState.openSubPage(2)
     }
 
     BarSectionLayout {

@@ -357,7 +357,7 @@ HubPageBase {
         iconName: "settings"
         title: "Dynamic Island Settings"
         subtitle: "Configure dynamic island widget addons, media, workspaces, power, and lockscreen integration"
-        onClicked: root.hubState.openSubPage(13)
+        onClicked: root.hubState.openSubPage(3)
     }
 
     HubNavRow {

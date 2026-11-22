@@ -225,7 +225,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Smooth Clock"
                     isAdded: MatusConfig.backgroundWidgets.clock.smooth.enabled
-                    subPageIdx: 19
+                    subPageIdx: 4
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.clock.smooth.enabled = !MatusConfig.backgroundWidgets.clock.smooth.enabled
                         MatusLogger.log("Set", "Smooth clock enabled: " + MatusConfig.backgroundWidgets.clock.smooth.enabled)
@@ -261,7 +261,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Weather Pill"
                     isAdded: MatusConfig.backgroundWidgets.weather.pill.enabled
-                    subPageIdx: 4
+                    subPageIdx: 5
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.weather.pill.enabled = !MatusConfig.backgroundWidgets.weather.pill.enabled
                         MatusLogger.log("Set", "Weather pill enabled: " + MatusConfig.backgroundWidgets.weather.pill.enabled)
@@ -272,7 +272,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Weather Card"
                     isAdded: MatusConfig.backgroundWidgets.weather.card.enabled
-                    subPageIdx: 5
+                    subPageIdx: 6
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.weather.card.enabled = !MatusConfig.backgroundWidgets.weather.card.enabled
                         MatusLogger.log("Set", "Weather card enabled: " + MatusConfig.backgroundWidgets.weather.card.enabled)
@@ -312,7 +312,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Calendar"
                     isAdded: MatusConfig.backgroundWidgets.calendar.enabled
-                    subPageIdx: 7
+                    subPageIdx: 8
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled
                         MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled)
@@ -323,7 +323,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Todo Checklist"
                     isAdded: MatusConfig.backgroundWidgets.todo.enabled
-                    subPageIdx: 8
+                    subPageIdx: 9
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled
                         MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled)
@@ -334,7 +334,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Sticky Notes"
                     isAdded: MatusConfig.backgroundWidgets.notes.enabled
-                    subPageIdx: 9
+                    subPageIdx: 10
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled
                         MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled)
@@ -345,7 +345,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Timers"
                     isAdded: MatusConfig.backgroundWidgets.timers.enabled
-                    subPageIdx: 10
+                    subPageIdx: 11
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled
                         MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled)
@@ -389,7 +389,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "System Resources"
                     isAdded: MatusConfig.backgroundWidgets.resources.enabled
-                    subPageIdx: 11
+                    subPageIdx: 12
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.resources.enabled = !MatusConfig.backgroundWidgets.resources.enabled
                         MatusLogger.log("Set", "Resources enabled: " + MatusConfig.backgroundWidgets.resources.enabled)
@@ -400,7 +400,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Media Player"
                     isAdded: MatusConfig.backgroundWidgets.media.enabled
-                    subPageIdx: 12
+                    subPageIdx: 13
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled
                         MatusLogger.log("Set", "Media enabled: " + MatusConfig.backgroundWidgets.media.enabled)
@@ -411,7 +411,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Audio Visualiser"
                     isAdded: MatusConfig.visualiser.enabled
-                    subPageIdx: 13
+                    subPageIdx: 14
                     onToggleAdded: {
                         MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled
                         MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled)
@@ -422,7 +422,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Image Converter"
                     isAdded: MatusConfig.backgroundWidgets.imageConverter.enabled
-                    subPageIdx: 18
+                    subPageIdx: 19
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled
                         MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled)
@@ -466,7 +466,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "At a Glance"
                     isAdded: MatusConfig.backgroundWidgets.atAGlance.enabled
-                    subPageIdx: 6
+                    subPageIdx: 7
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.atAGlance.enabled = !MatusConfig.backgroundWidgets.atAGlance.enabled
                         MatusLogger.log("Set", "At a Glance enabled: " + MatusConfig.backgroundWidgets.atAGlance.enabled)
@@ -477,7 +477,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Custom Text"
                     isAdded: MatusConfig.backgroundWidgets.customText.enabled
-                    subPageIdx: 15
+                    subPageIdx: 16
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.customText.enabled = !MatusConfig.backgroundWidgets.customText.enabled
                         MatusLogger.log("Set", "Custom text enabled: " + MatusConfig.backgroundWidgets.customText.enabled)
@@ -488,7 +488,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "User Card"
                     isAdded: MatusConfig.backgroundWidgets.usercard.enabled
-                    subPageIdx: 16
+                    subPageIdx: 17
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled
                         MatusLogger.log("Set", "User card enabled: " + MatusConfig.backgroundWidgets.usercard.enabled)
@@ -500,7 +500,7 @@ HubPageBase {
                     name: "Custom Images"
                     subtitle: (MatusConfig.backgroundWidgets.customImage.images || []).length > 0 ? ((MatusConfig.backgroundWidgets.customImage.images || []).length + " pinned") : ""
                     isAdded: MatusConfig.backgroundWidgets.customImage.enabled && (MatusConfig.backgroundWidgets.customImage.images || []).length > 0
-                    subPageIdx: 14
+                    subPageIdx: 15
                     onToggleAdded: {
                         if ((MatusConfig.backgroundWidgets.customImage.images || []).length === 0) {
                             var arr = []
@@ -528,7 +528,7 @@ HubPageBase {
                     name: "Stickers"
                     subtitle: (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : ""
                     isAdded: MatusConfig.backgroundWidgets.sticker.enabled && (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0
-                    subPageIdx: 17
+                    subPageIdx: 18
                     onToggleAdded: {
                         if ((MatusConfig.backgroundWidgets.sticker.stickers || []).length === 0) {
                             var arr = []
