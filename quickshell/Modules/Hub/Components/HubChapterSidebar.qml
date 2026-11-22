@@ -101,13 +101,17 @@ ColumnLayout {
     MatusFadeFlickable {
         id: subpagesFlickable
 
+        readonly property real hoverOverflow: Math.round(10 * Theming.paddingMultiplier)
         readonly property real topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 4)
         readonly property real availableHeight: root.height > 0 ? Math.max(0, root.height - topItemsHeight - root.spacing) : subpagesCol.implicitHeight
 
         Layout.fillWidth: true
         Layout.fillHeight: false
+        Layout.leftMargin: -hoverOverflow
+        Layout.rightMargin: -hoverOverflow
         Layout.preferredHeight: Math.min(subpagesCol.implicitHeight, availableHeight)
         Layout.maximumHeight: availableHeight
+        contentWidth: width
         contentHeight: subpagesCol.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -121,8 +125,10 @@ ColumnLayout {
         Column {
             id: subpagesCol
 
-            width: parent.width
+            x: subpagesFlickable.hoverOverflow
+            width: subpagesFlickable.width - (subpagesFlickable.hoverOverflow * 2)
             spacing: Math.round(4 * Theming.spacingMultiplier)
+            topPadding: Math.round(4 * Theming.paddingMultiplier)
             bottomPadding: Math.round(8 * Theming.paddingMultiplier)
 
             property int pressedVisualIndex: -1
