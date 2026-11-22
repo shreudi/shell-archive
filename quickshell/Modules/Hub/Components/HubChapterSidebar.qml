@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -97,52 +98,89 @@ ColumnLayout {
     }
 
     // Subpage Navigation Pills
-    Flickable {
+    MatusFadeFlickable {
         id: subpagesFlickable
 
-        readonly property real topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 4)
-        readonly property real availableHeight: root.height > 0 ? Math.max(0, root.height - topItemsHeight - root.spacing) : subpagesCol.implicitHeight
+        readonly property real _topItemsHeight: heroRow.implicitHeight + titleText.implicitHeight + descText.implicitHeight + sectionLabel.implicitHeight + (root.spacing * 4)
+        readonly property real _availableHeight: root.height > 0 ? Math.max(0, root.height - _topItemsHeight - root.spacing) : subpagesCol.implicitHeight
 
         Layout.fillWidth: true
         Layout.fillHeight: false
-        Layout.preferredHeight: Math.min(subpagesCol.implicitHeight, availableHeight)
-        Layout.maximumHeight: availableHeight
+        Layout.preferredHeight: Math.min(subpagesCol.implicitHeight, _availableHeight)
+        Layout.maximumHeight: _availableHeight
+        contentWidth: width
         contentHeight: subpagesCol.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
-        WheelHandler {
-            target: subpagesFlickable
-            property: "contentY"
-            rotationScale: 40
-        }
-
         Column {
             id: subpagesCol
 
-            width: parent.width
-            spacing: Math.round(6 * Theming.spacingMultiplier)
+            property int pressedVisualIndex: -1
+            readonly property int totalCount: 1 + (root.ch.subpages ? root.ch.subpages.length : 0)
+            readonly property int activeVisualIndex: root.hubState.currentSubPageIdx + 1
+
+            x: Math.round(6 * Theming.paddingMultiplier)
+            width: subpagesFlickable.width - (x * 2)
+            spacing: Math.round(4 * Theming.spacingMultiplier)
+            topPadding: Math.round(4 * Theming.paddingMultiplier)
             bottomPadding: Math.round(8 * Theming.paddingMultiplier)
 
             // Overview pill
             ChapterNavPill {
+                visualIndex: 0
+                isFirst: true
+                isLast: subpagesCol.totalCount === 1
+                isActive: subpagesCol.activeVisualIndex === 0
+                prevIsActive: false
+                nextIsActive: subpagesCol.activeVisualIndex === 1
+                prevIsPressed: false
+                nextIsPressed: subpagesCol.pressedVisualIndex === 1
+
                 iconName: root.ch.iconName ?? "dashboard"
                 title: "Overview"
-                active: root.hubState.currentSubPageIdx === -1
+
+                onIsPressedChanged: {
+                    if (isPressed) {
+                        subpagesCol.pressedVisualIndex = 0
+                    } else if (subpagesCol.pressedVisualIndex === 0) {
+                        subpagesCol.pressedVisualIndex = -1
+                    }
+                }
                 onClicked: root.hubState.openChapter(root.chapterIdx, -1)
             }
 
             // Subpages list
             Repeater {
+                id: subpageRepeater
+
                 model: root.ch.subpages ?? []
 
                 delegate: ChapterNavPill {
                     required property var modelData
                     required property int index
 
+                    readonly property int vIdx: index + 1
+
+                    visualIndex: vIdx
+                    isFirst: false
+                    isLast: index === (subpageRepeater.count - 1)
+                    isActive: subpagesCol.activeVisualIndex === vIdx
+                    prevIsActive: subpagesCol.activeVisualIndex === (vIdx - 1)
+                    nextIsActive: subpagesCol.activeVisualIndex === (vIdx + 1)
+                    prevIsPressed: subpagesCol.pressedVisualIndex === (vIdx - 1)
+                    nextIsPressed: subpagesCol.pressedVisualIndex === (vIdx + 1)
+
                     iconName: modelData.iconName ?? "folder"
                     title: modelData.title ?? ""
-                    active: root.hubState.currentSubPageIdx === index
+
+                    onIsPressedChanged: {
+                        if (isPressed) {
+                            subpagesCol.pressedVisualIndex = vIdx
+                        } else if (subpagesCol.pressedVisualIndex === vIdx) {
+                            subpagesCol.pressedVisualIndex = -1
+                        }
+                    }
                     onClicked: root.hubState.openChapter(root.chapterIdx, index)
                 }
             }
@@ -156,39 +194,203 @@ ColumnLayout {
     }
 
     // --- Inline Components ---
-    component ChapterNavPill: Rectangle {
+    component ChapterNavPill: Item {
         id: pillRoot
 
+        required property int visualIndex
+        required property bool isFirst
+        required property bool isLast
+        required property bool isActive
+        required property bool prevIsActive
+        required property bool nextIsActive
+        required property bool prevIsPressed
+        required property bool nextIsPressed
         required property string iconName
         required property string title
-        required property bool active
+
+        readonly property bool isPressed: pillMouse.pressed
+
+        readonly property real _rFull: Math.round(pillRoot.height / 2)
+        readonly property real _rLarge: Theming.radiusLg
+        readonly property real _rSmall: Math.round(4 * Theming.radiusMultiplier)
+
+        readonly property bool _roundTop: pillRoot.isActive || pillRoot.isPressed || pillRoot.prevIsActive || pillRoot.prevIsPressed
+        readonly property bool _roundBottom: pillRoot.isActive || pillRoot.isPressed || pillRoot.nextIsActive || pillRoot.nextIsPressed
+
+        readonly property real _topLeftRadius: _roundTop ? _rFull : (pillRoot.isFirst ? _rLarge : _rSmall)
+        readonly property real _topRightRadius: _roundTop ? _rFull : (pillRoot.isFirst ? _rLarge : _rSmall)
+        readonly property real _bottomLeftRadius: _roundBottom ? _rFull : (pillRoot.isLast ? _rLarge : _rSmall)
+        readonly property real _bottomRightRadius: _roundBottom ? _rFull : (pillRoot.isLast ? _rLarge : _rSmall)
 
         signal clicked
 
         width: subpagesCol.width
-        height: Math.round(40 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: active ? root.tone.acc : (pillMouse.containsMouse ? Theming.withAlpha(root.tone.row, 0.8) : root.tone.row)
+        height: Theming.rowHeight
+        implicitWidth: subpagesCol.width
+        implicitHeight: Theming.rowHeight
+
+        scale: pillRoot.isPressed ? 0.95 : (pillMouse.containsMouse ? 1.03 : 1.0)
+        z: (pillMouse.containsMouse || pillRoot.isPressed) ? 1 : 0
+        transformOrigin: Item.Center
+
+        Behavior on scale {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+
+        Rectangle {
+            id: pillBg
+
+            anchors.fill: parent
+            antialiasing: true
+
+            topLeftRadius: pillRoot._topLeftRadius
+            topRightRadius: pillRoot._topRightRadius
+            bottomLeftRadius: pillRoot._bottomLeftRadius
+            bottomRightRadius: pillRoot._bottomRightRadius
+
+            color: pillRoot.isActive ? root.tone.acc : root.tone.row
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on topLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on topRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on bottomLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on bottomRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
+
+        // Neutral surfaceOn hover & press state layer
+        Rectangle {
+            id: stateLayer
+
+            anchors.fill: parent
+            antialiasing: true
+
+            topLeftRadius: pillBg.topLeftRadius
+            topRightRadius: pillBg.topRightRadius
+            bottomLeftRadius: pillBg.bottomLeftRadius
+            bottomRightRadius: pillBg.bottomRightRadius
+
+            color: {
+                if (pillRoot.isActive) {
+                    return Theming.withAlpha(root.tone.accOn, pillMouse.pressed ? Theming.opacityPress : (pillMouse.containsMouse ? Theming.opacityHover : 0.0))
+                } else {
+                    return Theming.withAlpha(root.tone ? root.tone.on : Theming.surfaceOn, pillMouse.pressed ? Theming.opacityPress : (pillMouse.containsMouse ? Theming.opacityHover : 0.0))
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on topLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on topRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on bottomLeftRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on bottomRightRadius {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+        }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
-            anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
-            spacing: Math.round(10 * Theming.spacingMultiplier)
+            anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
+            spacing: Math.round(12 * Theming.spacingMultiplier)
 
-            MatusIcon {
-                text: pillRoot.iconName
-                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                color: pillRoot.active ? root.tone.accOn : root.tone.on
+            // 36px Circular icon badge
+            Rectangle {
+                id: iconBadge
+
+                implicitWidth: Math.round(36 * Theming.paddingMultiplier)
+                implicitHeight: implicitWidth
+                radius: width / 2
+                Layout.alignment: Qt.AlignVCenter
+
+                color: pillRoot.isActive ? Theming.withAlpha(root.tone.accOn, 0.18) : Theming.withAlpha(root.tone.on, 0.10)
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: pillRoot.iconName
+                    fill: pillRoot.isActive ? 1.0 : 0.0
+                    font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                    color: pillRoot.isActive ? root.tone.accOn : root.tone.on
+
+                    Behavior on color {
+                        MatusColorAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+
+                    Behavior on fill {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
             }
 
             MatusText {
                 Layout.fillWidth: true
                 text: pillRoot.title
-                color: pillRoot.active ? root.tone.accOn : root.tone.on
+                color: pillRoot.isActive ? root.tone.accOn : root.tone.on
                 size: Math.round(14 * Theming.fontMultiplier)
-                weight: pillRoot.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
+                weight: pillRoot.isActive ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
                 elide: Text.ElideRight
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
             }
         }
 

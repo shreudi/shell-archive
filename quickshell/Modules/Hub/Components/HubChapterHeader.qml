@@ -14,17 +14,14 @@ import qs.Modules.Hub
 RowLayout {
     id: root
 
-    // --- Public API ---
     required property HubState hubState
 
     // Reach the enclosing Hub window for system window move dragging
     readonly property var hubWindow: QsWindow.window
 
-    // --- Bindings ---
     implicitHeight: Math.round(56 * Theming.paddingMultiplier)
     spacing: Math.round(12 * Theming.spacingMultiplier)
 
-    // --- Child Objects ---
     // Left: Circular Back Button
     MatusIconButton {
         id: backBtn
@@ -37,6 +34,8 @@ RowLayout {
         hoverColor: Theming.surfaceContainerHighest
         iconColor: Theming.surfaceOn
         restShape: MaterialShape.Shape.Circle
+        morphShape: MaterialShape.Shape.Circle
+        engage: MatusIconButton.Engage.Morph
         onClicked: {
             if (root.hubState.currentSubPageIdx !== -1 || root.hubState.subPageIdxStack.length > 0)
                 root.hubState.openChapter(root.hubState.currentChapterIdx, -1)
@@ -77,7 +76,9 @@ RowLayout {
             bgColor: Theming.surfaceContainerHigh
             hoverColor: Theming.surfaceContainerHighest
             iconColor: Theming.surfaceOn
-            restShape: MaterialShape.Shape.Square
+            restShape: MaterialShape.Shape.Circle
+            morphShape: MaterialShape.Shape.Circle
+            engage: MatusIconButton.Engage.Morph
             onClicked: root.hubState.openSearch()
         }
 
@@ -92,7 +93,9 @@ RowLayout {
             bgColor: Theming.surfaceContainerHigh
             hoverColor: Theming.surfaceContainerHighest
             iconColor: Theming.surfaceOn
-            restShape: MaterialShape.Shape.Square
+            restShape: MaterialShape.Shape.Circle
+            morphShape: MaterialShape.Shape.Circle
+            engage: MatusIconButton.Engage.Morph
             onClicked: root.hubState.openHome()
         }
     }
