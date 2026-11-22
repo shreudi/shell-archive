@@ -8,7 +8,6 @@ import qs.Components.Visual
 MatusConnectedRect {
     id: root
 
-    // --- Public API ---
     property string title: ""
     property string iconName: ""
     property bool expanded: false
@@ -16,17 +15,20 @@ MatusConnectedRect {
     property alias source: detailHost.source
     property alias sourceComponent: detailHost.sourceComponent
 
-    // --- Local State ---
     readonly property real outerRadius: Theming.radiusLg
     readonly property real innerRadius: Theming.radiusTrack
 
-    // --- Bindings ---
     standaloneRadius: Theming.radiusLg
 
-    topLeftRadius: !root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius)
-    topRightRadius: !root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius)
-    bottomLeftRadius: !root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius)
-    bottomRightRadius: !root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius)
+    isPressed: root.enabled && !root.expanded && headerMa.containsPress
+    scale: (root.enabled && !root.expanded) ? (headerMa.containsPress ? 0.96 : (headerMa.containsMouse ? 1.01 : 1.0)) : 1.0
+    z: (root.enabled && !root.expanded && (headerMa.containsMouse || headerMa.containsPress)) ? 1 : 0
+    transformOrigin: Item.Center
+
+    topLeftRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
+    topRightRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
+    bottomLeftRadius: root.expanded ? 0 : (root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius)))
+    bottomRightRadius: root.expanded ? 0 : (root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius)))
 
     width: parent ? parent.width : 200
     height: implicitHeight
@@ -35,6 +37,12 @@ MatusConnectedRect {
     clip: true
 
     Layout.fillWidth: true
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
 
     Column {
         id: layoutCol
@@ -56,7 +64,7 @@ MatusConnectedRect {
                 topRightRadius: root.topRightRadius
                 bottomLeftRadius: root.expanded ? 0 : root.bottomLeftRadius
                 bottomRightRadius: root.expanded ? 0 : root.bottomRightRadius
-                color: headerMa.containsMouse ? Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, Theming.opacityHover) : "transparent"
+                color: headerMa.containsMouse ? Theming.withAlpha(root.effTone ? root.effTone.on : Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                 Behavior on color {
                     MatusColorAnim {
