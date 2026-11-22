@@ -28,6 +28,18 @@ MatusConnectedRect {
     implicitWidth: parent ? parent.width : 200
     implicitHeight: subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
 
+    isPressed: root.interactive && root.enabled && ma.containsPress
+    scale: (root.interactive && root.enabled) ? (ma.containsPress ? 0.96 : (ma.containsMouse ? 1.01 : 1.0)) : 1.0
+    z: (root.interactive && root.enabled && (ma.containsMouse || ma.containsPress)) ? 1 : 0
+    transformOrigin: Item.Center
+
+    Behavior on scale {
+        NumberAnimation {
+            duration: 150
+            easing.type: Easing.OutQuad
+        }
+    }
+
     MatusRowLayout {
         id: rowLayout
 

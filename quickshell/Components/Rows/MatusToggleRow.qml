@@ -6,6 +6,7 @@ MatusConnectedRow {
 
     // --- Public API ---
     property bool checked: false
+    active: root.checked
 
     signal toggled
 
