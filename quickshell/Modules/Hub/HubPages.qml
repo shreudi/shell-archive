@@ -29,7 +29,7 @@ Item {
         return idx === PageRegistry.userPageIdx ? -1 : idx
     }
 
-    function loadPage(idx: int): void {
+    function loadPage(idx: int, onReady: var): void {
         root.loadGeneration++
 
         if (root.currentPage) {
@@ -40,6 +40,8 @@ Item {
         const comp = PageCompRegistry.pageComps[idx] ?? null
         if (!comp) {
             MatusLogger.warn("Hub", "HubPages: no component for index " + idx)
+            if (typeof onReady === "function")
+                onReady()
             return
         }
 
@@ -54,6 +56,8 @@ Item {
             }
             incubator.object.anchors.fill = container
             root.currentPage = incubator.object
+            if (typeof onReady === "function")
+                onReady()
         }
 
         if (incubator.status === Component.Ready) {
@@ -64,13 +68,15 @@ Item {
                     attach()
                 } else if (status === Component.Error) {
                     MatusLogger.error("Hub", "HubPages: failed to incubate page " + idx + " — " + incubator.errorString())
+                    if (typeof onReady === "function")
+                        onReady()
                 }
             }
         }
     }
 
     // --- Child Objects ---
-    Component.onCompleted: root.loadPage(root.hubState.currentPageIdx)
+    Component.onCompleted: root.loadPage(root.hubState.currentPageIdx, null)
 
     // Container that fades during page transitions. The Translate transform
     // carries the directional slide offset without touching layout position.
@@ -78,10 +84,27 @@ Item {
         id: container
 
         anchors.fill: parent
-        layer.enabled: opacity < 1
 
         transform: Translate {
             id: slide
+        }
+    }
+
+    ParallelAnimation {
+        id: enterAnim
+
+        MatusAnim {
+            target: container
+            property: "opacity"
+            to: 1
+            type: MatusAnim.Emphasized
+        }
+
+        MatusAnim {
+            target: slide
+            property: "y"
+            to: 0
+            type: MatusAnim.Emphasized
         }
     }
 
@@ -107,27 +130,10 @@ Item {
                 const nextIdx = root.hubState.currentPageIdx
                 slide.y = (root.navOrder(nextIdx) > root.navOrder(root.lastPageIdx) ? 1 : -1) * Theming.spacingXl * 2
                 root.lastPageIdx = nextIdx
-                root.loadPage(nextIdx)
-                // Release the guard once the outgoing page is destroyed — the
-                // incoming page must handle navigation during its fade-in, or
-                // clicks only mutate the state stack and desync from the view.
-                root.hubState.pageTransitioning = false
-            }
-        }
-
-        ParallelAnimation {
-            MatusAnim {
-                target: container
-                property: "opacity"
-                to: 1
-                type: MatusAnim.Emphasized
-            }
-
-            MatusAnim {
-                target: slide
-                property: "y"
-                to: 0
-                type: MatusAnim.Emphasized
+                root.loadPage(nextIdx, () => {
+                    root.hubState.pageTransitioning = false
+                    enterAnim.restart()
+                })
             }
         }
     }

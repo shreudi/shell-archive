@@ -39,17 +39,17 @@ Singleton {
 
                 // id: 2
                 Component {
-                    ThemeSettings {}
+                    WallpaperSettings {}
                 }
 
                 // id: 3
                 Component {
-                    AppearanceSettings {}
+                    ThemeSettings {}
                 }
 
                 // id: 4
                 Component {
-                    WallpaperSettings {}
+                    AppearanceSettings {}
                 }
             }
         },
@@ -79,82 +79,82 @@ Singleton {
 
                 // id: 4
                 Component {
-                    WeatherPillSettings {}
+                    SmoothClockSettings {}
                 }
 
                 // id: 5
                 Component {
-                    WeatherCardSettings {}
+                    WeatherPillSettings {}
                 }
 
                 // id: 6
                 Component {
-                    AtAGlanceSettings {}
+                    WeatherCardSettings {}
                 }
 
                 // id: 7
                 Component {
-                    CalendarSettings {}
+                    AtAGlanceSettings {}
                 }
 
                 // id: 8
                 Component {
-                    TodoSettings {}
+                    CalendarSettings {}
                 }
 
                 // id: 9
                 Component {
-                    NotesSettings {}
+                    TodoSettings {}
                 }
 
                 // id: 10
                 Component {
-                    TimersSettings {}
+                    NotesSettings {}
                 }
 
                 // id: 11
                 Component {
-                    ResourcesSettings {}
+                    TimersSettings {}
                 }
 
                 // id: 12
                 Component {
-                    MediaSettings {}
+                    ResourcesSettings {}
                 }
 
                 // id: 13
                 Component {
-                    VisualiserSettings {}
+                    MediaSettings {}
                 }
 
                 // id: 14
                 Component {
-                    ImagesSettings {}
+                    VisualiserSettings {}
                 }
 
                 // id: 15
                 Component {
-                    CustomTextSettings {}
+                    ImagesSettings {}
                 }
 
                 // id: 16
                 Component {
-                    UserCardSettings {}
+                    CustomTextSettings {}
                 }
 
                 // id: 17
                 Component {
-                    StickerSettings {}
+                    UserCardSettings {}
                 }
 
                 // id: 18
                 Component {
-                    ImageConverterSettings {}
+                    StickerSettings {}
                 }
 
                 // id: 19
                 Component {
-                    SmoothClockSettings {}
+                    ImageConverterSettings {}
                 }
 
                 // id: 20
@@ -174,77 +174,77 @@ Singleton {
 
                 // id: 1
                 Component {
-                    ClockSettings {}
+                    BarLookSettings {}
                 }
 
                 // id: 2
                 Component {
-                    BarWeatherSettings {}
+                    WidgetStylingSettings {}
                 }
 
                 // id: 3
                 Component {
-                    WorkspaceSettings {}
+                    IslandSettings {}
                 }
 
                 // id: 4
                 Component {
-                    SystemMonitorSettings {}
+                    WorkspaceSettings {}
                 }
 
                 // id: 5
                 Component {
-                    ActiveWindowSettings {}
+                    TraySettings {}
                 }
 
                 // id: 6
                 Component {
-                    AudioVisualiserSettings {}
+                    ClockSettings {}
                 }
 
                 // id: 7
                 Component {
-                    MediaPlayerSettings {}
+                    BarWeatherSettings {}
                 }
 
                 // id: 8
                 Component {
-                    PowerProfileSettings {}
+                    SystemMonitorSettings {}
                 }
 
                 // id: 9
                 Component {
-                    PowerMenuSettings {}
+                    ActiveWindowSettings {}
                 }
 
                 // id: 10
                 Component {
-                    ControlCenterSettings {}
+                    AudioVisualiserSettings {}
                 }
 
                 // id: 11
                 Component {
-                    OsIconSettings {}
+                    MediaPlayerSettings {}
                 }
 
                 // id: 12
                 Component {
-                    TraySettings {}
+                    PowerProfileSettings {}
                 }
 
                 // id: 13
                 Component {
-                    IslandSettings {}
+                    PowerMenuSettings {}
                 }
 
                 // id: 14
                 Component {
-                    BarLookSettings {}
+                    ControlCenterSettings {}
                 }
 
                 // id: 15
                 Component {
-                    WidgetStylingSettings {}
+                    OsIconSettings {}
                 }
 
                 // id: 16

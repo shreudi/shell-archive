@@ -16,7 +16,7 @@ Singleton {
             id: "osIcon",
             name: "OS Icon",
             icon: "dvr",
-            subPageIdx: 11,
+            subPageIdx: 15,
             styleOptions: [
                 {
                     text: "Simple",
@@ -32,14 +32,14 @@ Singleton {
             id: "activeWindow",
             name: "Active Window",
             icon: "desktop_windows",
-            subPageIdx: 5,
+            subPageIdx: 9,
             styleOptions: []
         },
         {
             id: "mediaPlayer",
             name: "Media Player",
             icon: "music_note",
-            subPageIdx: 7,
+            subPageIdx: 11,
             styleOptions: [
                 {
                     text: "Filled",
@@ -107,7 +107,7 @@ Singleton {
             id: "powerMenuToggle",
             name: "Power Menu",
             icon: "power_settings_new",
-            subPageIdx: 9,
+            subPageIdx: 13,
             styleOptions: [
                 {
                     text: "Simple",
@@ -123,7 +123,7 @@ Singleton {
             id: "clock",
             name: "Clock",
             icon: "schedule",
-            subPageIdx: 1,
+            subPageIdx: 6,
             styleOptions: [
                 {
                     text: "Simple",
@@ -150,7 +150,7 @@ Singleton {
             id: "weather",
             name: "Weather",
             icon: "cloudy",
-            subPageIdx: 2,
+            subPageIdx: 7,
             styleOptions: [
                 {
                     text: "Material",
@@ -166,7 +166,7 @@ Singleton {
             id: "workspaces",
             name: "Workspaces",
             icon: "apps",
-            subPageIdx: 3,
+            subPageIdx: 4,
             styleOptions: [
                 {
                     text: "Material",
@@ -190,7 +190,7 @@ Singleton {
             id: "systemTray",
             name: "System Tray",
             icon: "grid_view",
-            subPageIdx: 12,
+            subPageIdx: 5,
             styleOptions: []
         },
         {
@@ -213,7 +213,7 @@ Singleton {
             id: "systemMonitor",
             name: "System Monitor",
             icon: "memory",
-            subPageIdx: 4,
+            subPageIdx: 8,
             styleOptions: [
                 {
                     text: "Filled",
@@ -233,7 +233,7 @@ Singleton {
             id: "controlCenterToggle",
             name: "Control Center",
             icon: "tune",
-            subPageIdx: 10,
+            subPageIdx: 14,
             styleOptions: [
                 {
                     text: "Simple",
@@ -249,7 +249,7 @@ Singleton {
             id: "powerProfileToggle",
             name: "Power Profile",
             icon: "battery_charging_full",
-            subPageIdx: 8,
+            subPageIdx: 12,
             styleOptions: [
                 {
                     text: "Material",
@@ -313,7 +313,7 @@ Singleton {
             id: "audioVisualiser",
             name: "Audio Visualiser",
             icon: "graphic_eq",
-            subPageIdx: 6,
+            subPageIdx: 10,
             repeatable: true,
             styleOptions: []
         },

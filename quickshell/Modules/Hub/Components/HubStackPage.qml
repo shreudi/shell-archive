@@ -27,6 +27,8 @@ StackView {
 
     // --- Local State ---
     readonly property HubState hubState: QsWindow.window?.hubState ?? null
+    property int currentSubIdx: 0
+    property int navDirection: 1
 
     // --- Functions ---
     function openSubPage(idx: int, immediate: bool): void {
@@ -38,20 +40,49 @@ StackView {
             root.hubState?.closeSubPage()
             return
         }
-        push(page, immediate ? StackView.Immediate : StackView.PushTransition)
+
+        root.navDirection = idx >= root.currentSubIdx ? 1 : -1
+        root.currentSubIdx = idx
+
+        const stackDepth = root.hubState?.subPageIdxStack?.length ?? 1
+
+        if (root.depth > 1 && stackDepth <= 1) {
+            // Sibling subpage switch: replace the current subpage directly without flashing home
+            replace(page, immediate ? StackView.Immediate : StackView.ReplaceTransition)
+        } else {
+            // New subpage push from Overview or deeper nested drilldown
+            push(page, immediate ? StackView.Immediate : StackView.PushTransition)
+        }
+    }
+
+    function popToHome(immediate: bool): void {
+        if (root.depth > 1) {
+            root.currentSubIdx = 0
+            root.pop(null, immediate ? StackView.Immediate : StackView.PopTransition)
+        }
     }
 
     function replayFromState(): void {
-        if (root.depth > 1 || !root.hubState)
+        if (root.depth > 0 || !root.hubState)
             return
         if (root.pageIdx >= 0 && root.hubState.currentPageIdx !== root.pageIdx)
             return
 
-        // Push index 0 (the home view) immediately, then replay any sub-pages
-        // from the state stack — restoring depth after a tab switch recreation.
-        root.openSubPage(0, true)
-        for (const idx of root.hubState.subPageIdxStack) {
-            root.openSubPage(idx, true)
+        // Push index 0 (the home view) and target subpage atomically if one is queued
+        const stackItems = [root.pages[0]]
+        const stackIndices = root.hubState.subPageIdxStack ?? []
+        for (let i = 0; i < stackIndices.length; i++) {
+            const idx = stackIndices[i]
+            if (root.pages[idx]) {
+                stackItems.push(root.pages[idx])
+                root.currentSubIdx = idx
+            }
+        }
+
+        if (stackItems.length === 1) {
+            push(stackItems[0], StackView.Immediate)
+        } else {
+            push(stackItems, StackView.Immediate)
         }
     }
 
@@ -59,7 +90,7 @@ StackView {
     clip: busy
 
     // Forward/backward navigation: horizontal slide + fade on the Emphasized
-    // spline — it is non-overshooting, so a sliding page never overshoots
+    // spline with Material 3 shared-axis offset
     pushEnter: Transition {
         ParallelAnimation {
             MatusAnim {
@@ -71,7 +102,7 @@ StackView {
 
             MatusAnim {
                 property: "x"
-                from: Theming.spacingXl * 2
+                from: Math.round(32 * Theming.paddingMultiplier)
                 to: 0
                 type: MatusAnim.Emphasized
             }
@@ -79,11 +110,20 @@ StackView {
     }
 
     pushExit: Transition {
-        MatusAnim {
-            property: "opacity"
-            from: 1
-            to: 0
-            type: MatusAnim.Emphasized
+        ParallelAnimation {
+            MatusAnim {
+                property: "opacity"
+                from: 1
+                to: 0
+                type: MatusAnim.FastEffects
+            }
+
+            MatusAnim {
+                property: "x"
+                from: 0
+                to: -Math.round(24 * Theming.paddingMultiplier)
+                type: MatusAnim.FastSpatial
+            }
         }
     }
 
@@ -98,7 +138,7 @@ StackView {
 
             MatusAnim {
                 property: "x"
-                from: -(Theming.spacingXl * 2)
+                from: -Math.round(24 * Theming.paddingMultiplier)
                 to: 0
                 type: MatusAnim.Emphasized
             }
@@ -106,11 +146,56 @@ StackView {
     }
 
     popExit: Transition {
-        MatusAnim {
-            property: "opacity"
-            from: 1
-            to: 0
-            type: MatusAnim.Emphasized
+        ParallelAnimation {
+            MatusAnim {
+                property: "opacity"
+                from: 1
+                to: 0
+                type: MatusAnim.FastEffects
+            }
+
+            MatusAnim {
+                property: "x"
+                from: 0
+                to: Math.round(32 * Theming.paddingMultiplier)
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
+
+    replaceEnter: Transition {
+        ParallelAnimation {
+            MatusAnim {
+                property: "opacity"
+                from: 0
+                to: 1
+                type: MatusAnim.Emphasized
+            }
+
+            MatusAnim {
+                property: "y"
+                from: root.navDirection >= 0 ? Math.round(24 * Theming.paddingMultiplier) : -Math.round(24 * Theming.paddingMultiplier)
+                to: 0
+                type: MatusAnim.Emphasized
+            }
+        }
+    }
+
+    replaceExit: Transition {
+        ParallelAnimation {
+            MatusAnim {
+                property: "opacity"
+                from: 1
+                to: 0
+                type: MatusAnim.FastEffects
+            }
+
+            MatusAnim {
+                property: "y"
+                from: 0
+                to: root.navDirection >= 0 ? -Math.round(18 * Theming.paddingMultiplier) : Math.round(18 * Theming.paddingMultiplier)
+                type: MatusAnim.FastSpatial
+            }
         }
     }
 
@@ -131,8 +216,7 @@ StackView {
         }
 
         function onSubPagesReset() {
-            if (root.depth > 1)
-                root.pop(null, StackView.Immediate)
+            root.popToHome(false)
         }
 
         // Ignore navigation while a top-level page swap is in flight — the

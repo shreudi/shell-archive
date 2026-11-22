@@ -107,18 +107,34 @@ MatusFloatingWindow {
         anchors.rightMargin: Math.round(40 * Theming.paddingMultiplier)
         anchors.topMargin: Math.round(34 * Theming.paddingMultiplier)
         anchors.bottomMargin: Math.round(34 * Theming.paddingMultiplier)
+        clip: true
 
         // 1. Home View: Header + Bento Grid
         Item {
             id: homeView
 
+            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Home
+
             anchors.fill: parent
-            visible: opacity > 0
-            opacity: root.hubState.viewMode === HubState.ViewMode.Home ? 1.0 : 0.0
+            visible: opacity > 0.001
+            enabled: active
+            opacity: active ? 1.0 : 0.0
+
+            transform: Translate {
+                id: homeSlide
+
+                x: root.hubState.viewMode === HubState.ViewMode.Chapter ? -Math.round(40 * Theming.paddingMultiplier) : 0
+
+                Behavior on x {
+                    MatusAnim {
+                        type: homeView.active ? MatusAnim.Standard : MatusAnim.StandardSmall
+                    }
+                }
+            }
 
             Behavior on opacity {
                 MatusAnim {
-                    type: MatusAnim.FastEffects
+                    type: homeView.active ? MatusAnim.DefaultEffects : MatusAnim.FastEffects
                 }
             }
 
@@ -149,13 +165,28 @@ MatusFloatingWindow {
         Item {
             id: searchView
 
+            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Search
+
             anchors.fill: parent
-            visible: opacity > 0
-            opacity: root.hubState.viewMode === HubState.ViewMode.Search ? 1.0 : 0.0
+            visible: opacity > 0.001
+            enabled: active
+            opacity: active ? 1.0 : 0.0
+
+            transform: Translate {
+                id: searchSlide
+
+                y: searchView.active ? 0 : Math.round(16 * Theming.paddingMultiplier)
+
+                Behavior on y {
+                    MatusAnim {
+                        type: searchView.active ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+                    }
+                }
+            }
 
             Behavior on opacity {
                 MatusAnim {
-                    type: MatusAnim.FastEffects
+                    type: searchView.active ? MatusAnim.DefaultEffects : MatusAnim.FastEffects
                 }
             }
 
@@ -180,13 +211,28 @@ MatusFloatingWindow {
         Item {
             id: chapterViewContainer
 
+            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Chapter
+
             anchors.fill: parent
-            visible: opacity > 0
-            opacity: root.hubState.viewMode === HubState.ViewMode.Chapter ? 1.0 : 0.0
+            visible: opacity > 0.001
+            enabled: active
+            opacity: active ? 1.0 : 0.0
+
+            transform: Translate {
+                id: chapterSlide
+
+                x: chapterViewContainer.active ? 0 : Math.round(48 * Theming.paddingMultiplier)
+
+                Behavior on x {
+                    MatusAnim {
+                        type: chapterViewContainer.active ? MatusAnim.Standard : MatusAnim.StandardSmall
+                    }
+                }
+            }
 
             Behavior on opacity {
                 MatusAnim {
-                    type: MatusAnim.FastEffects
+                    type: chapterViewContainer.active ? MatusAnim.DefaultEffects : MatusAnim.FastEffects
                 }
             }
 

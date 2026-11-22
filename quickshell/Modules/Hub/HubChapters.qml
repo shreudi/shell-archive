@@ -36,19 +36,19 @@ Singleton {
                 {
                     title: "Wallpaper Settings",
                     iconName: "image",
-                    pageCompId: 4,
+                    pageCompId: 2,
                     topPageIdx: 0
                 },
                 {
                     title: "Colors and Theme",
                     iconName: "palette",
-                    pageCompId: 2,
+                    pageCompId: 3,
                     topPageIdx: 0
                 },
                 {
                     title: "Appearance",
                     iconName: "text_format",
-                    pageCompId: 3,
+                    pageCompId: 4,
                     topPageIdx: 0
                 }
             ]
@@ -88,97 +88,97 @@ Singleton {
                 {
                     title: "Smooth clock",
                     iconName: "access_time",
-                    pageCompId: 19,
+                    pageCompId: 4,
                     topPageIdx: 1
                 },
                 {
                     title: "Weather pill",
                     iconName: "cloud",
-                    pageCompId: 4,
+                    pageCompId: 5,
                     topPageIdx: 1
                 },
                 {
                     title: "Weather card",
                     iconName: "partly_cloudy_day",
-                    pageCompId: 5,
+                    pageCompId: 6,
                     topPageIdx: 1
                 },
                 {
                     title: "At a glance",
                     iconName: "dashboard",
-                    pageCompId: 6,
+                    pageCompId: 7,
                     topPageIdx: 1
                 },
                 {
                     title: "Calendar & events",
                     iconName: "calendar_today",
-                    pageCompId: 7,
+                    pageCompId: 8,
                     topPageIdx: 1
                 },
                 {
                     title: "Todo & tasks",
                     iconName: "checklist",
-                    pageCompId: 8,
+                    pageCompId: 9,
                     topPageIdx: 1
                 },
                 {
                     title: "Notes & scratchpad",
                     iconName: "description",
-                    pageCompId: 9,
+                    pageCompId: 10,
                     topPageIdx: 1
                 },
                 {
                     title: "Timers & stopwatch",
                     iconName: "hourglass_bottom",
-                    pageCompId: 10,
+                    pageCompId: 11,
                     topPageIdx: 1
                 },
                 {
                     title: "System resources",
                     iconName: "memory",
-                    pageCompId: 11,
+                    pageCompId: 12,
                     topPageIdx: 1
                 },
                 {
                     title: "Media player",
                     iconName: "music_note",
-                    pageCompId: 12,
+                    pageCompId: 13,
                     topPageIdx: 1
                 },
                 {
                     title: "Audio visualiser",
                     iconName: "graphic_eq",
-                    pageCompId: 13,
+                    pageCompId: 14,
                     topPageIdx: 1
                 },
                 {
                     title: "Custom image",
                     iconName: "image",
-                    pageCompId: 14,
+                    pageCompId: 15,
                     topPageIdx: 1
                 },
                 {
                     title: "Custom text",
                     iconName: "title",
-                    pageCompId: 15,
+                    pageCompId: 16,
                     topPageIdx: 1
                 },
                 {
                     title: "User profile card",
                     iconName: "person",
-                    pageCompId: 16,
+                    pageCompId: 17,
                     topPageIdx: 1
                 },
                 {
                     title: "Stickers",
                     iconName: "note",
-                    pageCompId: 17,
+                    pageCompId: 18,
                     topPageIdx: 1
                 },
                 {
                     title: "Image converter",
                     iconName: "transform",
-                    pageCompId: 18,
+                    pageCompId: 19,
                     topPageIdx: 1
                 }
             ]
@@ -200,91 +200,91 @@ Singleton {
                 {
                     title: "Bar look & style",
                     iconName: "design_services",
-                    pageCompId: 14,
+                    pageCompId: 1,
                     topPageIdx: 2
                 },
                 {
                     title: "Widget grouping & styling",
                     iconName: "dashboard_customize",
-                    pageCompId: 15,
+                    pageCompId: 2,
                     topPageIdx: 2
                 },
                 {
                     title: "Dynamic island",
                     iconName: "crop_16_9",
-                    pageCompId: 13,
+                    pageCompId: 3,
                     topPageIdx: 2
                 },
                 {
                     title: "Workspaces",
                     iconName: "workspaces",
-                    pageCompId: 3,
+                    pageCompId: 4,
                     topPageIdx: 2
                 },
                 {
                     title: "System tray",
                     iconName: "shelf_auto_hide",
-                    pageCompId: 12,
+                    pageCompId: 5,
                     topPageIdx: 2
                 },
                 {
                     title: "Clock & date",
                     iconName: "schedule",
-                    pageCompId: 1,
+                    pageCompId: 6,
                     topPageIdx: 2
                 },
                 {
                     title: "Weather",
                     iconName: "partly_cloudy_day",
-                    pageCompId: 2,
+                    pageCompId: 7,
                     topPageIdx: 2
                 },
                 {
                     title: "System monitor",
                     iconName: "speed",
-                    pageCompId: 4,
+                    pageCompId: 8,
                     topPageIdx: 2
                 },
                 {
                     title: "Active window",
                     iconName: "desktop_windows",
-                    pageCompId: 5,
+                    pageCompId: 9,
                     topPageIdx: 2
                 },
                 {
                     title: "Audio visualiser",
                     iconName: "graphic_eq",
-                    pageCompId: 6,
+                    pageCompId: 10,
                     topPageIdx: 2
                 },
                 {
                     title: "Media player",
                     iconName: "music_note",
-                    pageCompId: 7,
+                    pageCompId: 11,
                     topPageIdx: 2
                 },
                 {
                     title: "Power profile",
                     iconName: "battery_charging_full",
-                    pageCompId: 8,
+                    pageCompId: 12,
                     topPageIdx: 2
                 },
                 {
                     title: "Power menu",
                     iconName: "power_settings_new",
-                    pageCompId: 9,
+                    pageCompId: 13,
                     topPageIdx: 2
                 },
                 {
                     title: "Control center",
                     iconName: "tune",
-                    pageCompId: 10,
+                    pageCompId: 14,
                     topPageIdx: 2
                 },
                 {
                     title: "OS icon",
                     iconName: "dvr",
-                    pageCompId: 11,
+                    pageCompId: 15,
                     topPageIdx: 2
                 },
                 {
