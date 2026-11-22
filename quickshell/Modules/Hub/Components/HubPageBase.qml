@@ -18,7 +18,6 @@ import qs.Modules.Hub
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     required property string title
     property string titleIconName: ""
     property bool isSubPage: false
@@ -37,13 +36,10 @@ ColumnLayout {
     readonly property var tone: HubChapters.cardTone(root.inChapterMode ? (root.hubState?.currentChapterIdx ?? 0) : 0)
     readonly property bool revealActive: completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
 
-    // --- Local State ---
     property bool completed: false
 
-    // --- Signals ---
     signal backClicked
 
-    // --- Bindings ---
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
     Layout.fillWidth: true
@@ -173,10 +169,13 @@ ColumnLayout {
                 anchors.fill: parent
                 visible: root.useScrollView
                 contentWidth: width
-                contentHeight: contentCol.implicitHeight
+                contentHeight: contentCol.implicitHeight + contentCol._topPad + contentCol._bottomPad
+                boundsBehavior: Flickable.StopAtBounds
 
                 // Focus-stealer: click on empty body area blurs active text inputs
                 MouseArea {
+                    x: contentCol.x
+                    y: contentCol.y
                     width: contentCol.width
                     height: contentCol.implicitHeight
                     onClicked: bodyFlickable.forceActiveFocus()
@@ -185,7 +184,13 @@ ColumnLayout {
                 ColumnLayout {
                     id: contentCol
 
-                    width: parent.width
+                    readonly property real _hPad: Math.round(6 * Theming.paddingMultiplier)
+                    readonly property real _topPad: Math.round(4 * Theming.paddingMultiplier)
+                    readonly property real _bottomPad: Math.round(8 * Theming.paddingMultiplier)
+
+                    x: _hPad
+                    y: _topPad
+                    width: Math.max(0, bodyFlickable.width - (_hPad * 2))
                     spacing: Math.round(2 * Theming.spacingMultiplier)
                 }
 
