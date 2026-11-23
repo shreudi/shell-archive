@@ -19,7 +19,6 @@ MatusConnectedRect {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property color wellColor: effTone ? effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property color accColor: effTone ? effTone.acc : Theming.primary
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
@@ -139,8 +138,6 @@ MatusConnectedRect {
 
     implicitWidth: parent ? parent.width : 0
     implicitHeight: mainCol.implicitHeight + Math.round(36 * Theming.paddingMultiplier)
-    radius: Math.round(18 * Theming.radiusMultiplier)
-    color: root.wellColor
     Layout.fillWidth: true
 
     ColumnLayout {

@@ -71,7 +71,7 @@ HubPageBase {
         }
     ]
 
-    // ColorPaletteGrid model, live dry-run trio once the matugen shcme batch
+    // ColorPaletteGrid model, live dry-run trio once the matugen scheme batch
     readonly property var schemeModel: schemeTypes.map(function (t) {
         var s = MatusMatugenService.schemeSwatchFor(t.value)
         return {
@@ -138,91 +138,11 @@ HubPageBase {
                     anchors.margins: Math.round(10 * Theming.paddingMultiplier)
                     spacing: Math.round(8 * Theming.spacingMultiplier)
 
-                    // Miniature Dark Theme Preview
-                    Rectangle {
+                    ThemePreviewCard {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: Math.round(12 * Theming.radiusMultiplier)
-                        color: Theming.darkColors.surface || Theming.surface
-                        clip: true
-
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                            spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                            // Top Row: Theme Icon Container + Action Pill
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                                Rectangle {
-                                    width: Math.round(28 * Theming.paddingMultiplier)
-                                    height: width
-                                    radius: Math.round(8 * Theming.radiusMultiplier)
-                                    color: Theming.darkColors.primary_container || Theming.primaryContainer
-
-                                    MatusIcon {
-                                        anchors.centerIn: parent
-                                        text: "dark_mode"
-                                        font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
-                                        color: Theming.darkColors.on_primary_container || Theming.primaryContainerOn
-                                    }
-                                }
-
-                                Item {
-                                    Layout.fillWidth: true
-                                }
-
-                                Rectangle {
-                                    height: Math.round(22 * Theming.paddingMultiplier)
-                                    width: Math.round(48 * Theming.paddingMultiplier)
-                                    radius: height / 2
-                                    color: Theming.darkColors.primary || Theming.primary
-
-                                    MatusText {
-                                        anchors.centerIn: parent
-                                        text: "Aa"
-                                        size: Theming.fontSizeSmallest
-                                        weight: MatusText.Weight.DemiBold
-                                        color: Theming.darkColors.on_primary || Theming.primaryOn
-                                    }
-                                }
-                            }
-
-                            // Bottom: M3 Surface Container card with secondary accent bar & tertiary dot
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                radius: Math.round(8 * Theming.radiusMultiplier)
-                                color: Theming.darkColors.surface_container_high || Theming.surfaceContainerHigh
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-                                    anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
-                                    spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                                    Rectangle {
-                                        width: Math.round(44 * Theming.paddingMultiplier)
-                                        height: Math.round(6 * Theming.paddingMultiplier)
-                                        radius: height / 2
-                                        color: Theming.darkColors.secondary || Theming.secondary
-                                    }
-
-                                    Item {
-                                        Layout.fillWidth: true
-                                    }
-
-                                    Rectangle {
-                                        width: Math.round(8 * Theming.paddingMultiplier)
-                                        height: width
-                                        radius: width / 2
-                                        color: Theming.darkColors.tertiary || Theming.tertiary
-                                    }
-                                }
-                            }
-                        }
+                        colors: Theming.darkColors
+                        iconName: "dark_mode"
                     }
 
                     // Mode Label
@@ -280,91 +200,15 @@ HubPageBase {
                     anchors.margins: Math.round(10 * Theming.paddingMultiplier)
                     spacing: Math.round(8 * Theming.spacingMultiplier)
 
-                    // Miniature Light Theme Preview
-                    Rectangle {
+                    ThemePreviewCard {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: Math.round(12 * Theming.radiusMultiplier)
-                        color: Theming.lightColors.surface || Theming.inverseSurface
-                        clip: true
-
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                            spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                            // Top Row: Theme Icon Container + Action Pill
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                                Rectangle {
-                                    width: Math.round(28 * Theming.paddingMultiplier)
-                                    height: width
-                                    radius: Math.round(8 * Theming.radiusMultiplier)
-                                    color: Theming.lightColors.primary_container || Theming.primaryContainer
-
-                                    MatusIcon {
-                                        anchors.centerIn: parent
-                                        text: "light_mode"
-                                        font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
-                                        color: Theming.lightColors.on_primary_container || Theming.primaryContainerOn
-                                    }
-                                }
-
-                                Item {
-                                    Layout.fillWidth: true
-                                }
-
-                                Rectangle {
-                                    height: Math.round(22 * Theming.paddingMultiplier)
-                                    width: Math.round(48 * Theming.paddingMultiplier)
-                                    radius: height / 2
-                                    color: Theming.lightColors.primary || Theming.inversePrimary
-
-                                    MatusText {
-                                        anchors.centerIn: parent
-                                        text: "Aa"
-                                        size: Theming.fontSizeSmallest
-                                        weight: MatusText.Weight.DemiBold
-                                        color: Theming.lightColors.on_primary || Theming.surface
-                                    }
-                                }
-                            }
-
-                            // Bottom: M3 Surface Container card with secondary accent bar & tertiary dot
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                radius: Math.round(8 * Theming.radiusMultiplier)
-                                color: Theming.lightColors.surface_container_high || Theming.surface
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
-                                    anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
-                                    spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                                    Rectangle {
-                                        width: Math.round(44 * Theming.paddingMultiplier)
-                                        height: Math.round(6 * Theming.paddingMultiplier)
-                                        radius: height / 2
-                                        color: Theming.lightColors.secondary || Theming.secondary
-                                    }
-
-                                    Item {
-                                        Layout.fillWidth: true
-                                    }
-
-                                    Rectangle {
-                                        width: Math.round(8 * Theming.paddingMultiplier)
-                                        height: width
-                                        radius: width / 2
-                                        color: Theming.lightColors.tertiary || Theming.tertiary
-                                    }
-                                }
-                            }
-                        }
+                        colors: Theming.lightColors
+                        iconName: "light_mode"
+                        fallbackSurface: Theming.inverseSurface
+                        fallbackPrimary: Theming.inversePrimary
+                        fallbackOnPrimary: Theming.surface
+                        fallbackSurfaceContainerHigh: Theming.surface
                     }
 
                     // Mode Label
@@ -435,61 +279,13 @@ HubPageBase {
                             spacing: 0
 
                             // Left half: Dark Preview
-                            Item {
+                            ThemePreviewCard {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                                    spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-
-                                        Rectangle {
-                                            width: Math.round(28 * Theming.paddingMultiplier)
-                                            height: width
-                                            radius: Math.round(8 * Theming.radiusMultiplier)
-                                            color: Theming.darkColors.primary_container || Theming.primaryContainer
-
-                                            MatusIcon {
-                                                anchors.centerIn: parent
-                                                text: "dark_mode"
-                                                font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
-                                                color: Theming.darkColors.on_primary_container || Theming.primaryContainerOn
-                                            }
-                                        }
-
-                                        Item {
-                                            Layout.fillWidth: true
-                                        }
-                                    }
-
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        radius: Math.round(8 * Theming.radiusMultiplier)
-                                        color: Theming.darkColors.surface_container_high || Theming.surfaceContainerHigh
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
-                                            anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-
-                                            Rectangle {
-                                                width: Math.round(28 * Theming.paddingMultiplier)
-                                                height: Math.round(6 * Theming.paddingMultiplier)
-                                                radius: height / 2
-                                                color: Theming.darkColors.primary || Theming.primary
-                                            }
-
-                                            Item {
-                                                Layout.fillWidth: true
-                                            }
-                                        }
-                                    }
-                                }
+                                radius: 0
+                                compact: true
+                                colors: Theming.darkColors
+                                iconName: "dark_mode"
                             }
 
                             // Center hairline divider with floating "auto_mode" pill / badge
@@ -516,62 +312,17 @@ HubPageBase {
                             }
 
                             // Right half: Light Preview
-                            Rectangle {
+                            ThemePreviewCard {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                color: Theming.lightColors.surface || Theming.inverseSurface
-
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
-                                    spacing: Math.round(8 * Theming.spacingMultiplier)
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-
-                                        Item {
-                                            Layout.fillWidth: true
-                                        }
-
-                                        Rectangle {
-                                            width: Math.round(28 * Theming.paddingMultiplier)
-                                            height: width
-                                            radius: Math.round(8 * Theming.radiusMultiplier)
-                                            color: Theming.lightColors.primary_container || Theming.primaryContainer
-
-                                            MatusIcon {
-                                                anchors.centerIn: parent
-                                                text: "light_mode"
-                                                font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
-                                                color: Theming.lightColors.on_primary_container || Theming.primaryContainerOn
-                                            }
-                                        }
-                                    }
-
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        radius: Math.round(8 * Theming.radiusMultiplier)
-                                        color: Theming.lightColors.surface_container_high || Theming.surface
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
-                                            anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-
-                                            Item {
-                                                Layout.fillWidth: true
-                                            }
-
-                                            Rectangle {
-                                                width: Math.round(28 * Theming.paddingMultiplier)
-                                                height: Math.round(6 * Theming.paddingMultiplier)
-                                                radius: height / 2
-                                                color: Theming.lightColors.primary || Theming.inversePrimary
-                                            }
-                                        }
-                                    }
-                                }
+                                radius: 0
+                                compact: true
+                                colors: Theming.lightColors
+                                iconName: "light_mode"
+                                fallbackSurface: Theming.inverseSurface
+                                fallbackPrimary: Theming.inversePrimary
+                                fallbackOnPrimary: Theming.surface
+                                fallbackSurfaceContainerHigh: Theming.surface
                             }
                         }
                     }
@@ -599,7 +350,7 @@ HubPageBase {
                             }
 
                             MatusText {
-                                text: "Auto based of wallpaper lightness"
+                                text: "Auto based on wallpaper lightness"
                                 color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceVariantOn)
                                 size: Theming.fontSizeSmallest
                                 weight: MatusText.Weight.Regular
@@ -655,8 +406,8 @@ HubPageBase {
                     required property int index
 
                     readonly property var swatch: {
-                        var _dep = Theming.currentTheme + MatusConfig.wallpaper.matugenType + JSON.stringify(MatusMatugenService.sourceTrios)
-                        return MatusMatugenService.sourceSwatchFor(index)
+                        var _dep = Theming.currentTheme + MatusConfig.wallpaper.matugenType + MatusMatugenService.sourceTriosType + (MatusMatugenService.sourceTrios ? "" : "")
+                        return MatusMatugenService.sourceSwatchFor(srcTile.index)
                     }
 
                     tone: root.tone
@@ -743,6 +494,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        tone: root.tone
         enabled: MatusConfig.wallpaper.enabled
         first: false
         last: false
@@ -759,6 +511,7 @@ HubPageBase {
     }
 
     MatusTextInputRow {
+        tone: root.tone
         enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.useCustomGenerator
         first: false
         last: true
@@ -777,6 +530,107 @@ HubPageBase {
         onResetClicked: {
             MatusConfig.wallpaper.generator = ""
             MatusLogger.log("Set", "Color generator reverted to default (matugen)")
+        }
+    }
+
+    // Inline reusable theme mode preview card
+    component ThemePreviewCard: Rectangle {
+        id: cardRoot
+
+        property var colors: null
+        property string iconName: "dark_mode"
+        property color fallbackSurface: Theming.surface
+        property color fallbackPrimaryContainer: Theming.primaryContainer
+        property color fallbackOnPrimaryContainer: Theming.primaryContainerOn
+        property color fallbackPrimary: Theming.primary
+        property color fallbackOnPrimary: Theming.primaryOn
+        property color fallbackSurfaceContainerHigh: Theming.surfaceContainerHigh
+        property color fallbackSecondary: Theming.secondary
+        property color fallbackTertiary: Theming.tertiary
+        property bool compact: false
+
+        radius: Math.round(12 * Theming.radiusMultiplier)
+        color: (cardRoot.colors && cardRoot.colors.surface) || cardRoot.fallbackSurface
+        clip: true
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            // Top Row: Theme Icon Container + Action Pill
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                Rectangle {
+                    width: Math.round(28 * Theming.paddingMultiplier)
+                    height: width
+                    radius: Math.round(8 * Theming.radiusMultiplier)
+                    color: (cardRoot.colors && cardRoot.colors.primary_container) || cardRoot.fallbackPrimaryContainer
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: cardRoot.iconName
+                        font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
+                        color: (cardRoot.colors && cardRoot.colors.on_primary_container) || cardRoot.fallbackOnPrimaryContainer
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Rectangle {
+                    visible: !cardRoot.compact
+                    height: Math.round(22 * Theming.paddingMultiplier)
+                    width: Math.round(48 * Theming.paddingMultiplier)
+                    radius: height / 2
+                    color: (cardRoot.colors && cardRoot.colors.primary) || cardRoot.fallbackPrimary
+
+                    MatusText {
+                        anchors.centerIn: parent
+                        text: "Aa"
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.DemiBold
+                        color: (cardRoot.colors && cardRoot.colors.on_primary) || cardRoot.fallbackOnPrimary
+                    }
+                }
+            }
+
+            // Bottom: M3 Surface Container card with secondary accent bar & tertiary dot
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: Math.round(8 * Theming.radiusMultiplier)
+                color: (cardRoot.colors && cardRoot.colors.surface_container_high) || cardRoot.fallbackSurfaceContainerHigh
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Math.round((cardRoot.compact ? 8 : 10) * Theming.paddingMultiplier)
+                    anchors.rightMargin: Math.round((cardRoot.compact ? 8 : 10) * Theming.paddingMultiplier)
+                    spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                    Rectangle {
+                        width: Math.round((cardRoot.compact ? 28 : 44) * Theming.paddingMultiplier)
+                        height: Math.round(6 * Theming.paddingMultiplier)
+                        radius: height / 2
+                        color: (cardRoot.colors && cardRoot.colors.secondary) || cardRoot.fallbackSecondary
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Rectangle {
+                        visible: !cardRoot.compact
+                        width: Math.round(8 * Theming.paddingMultiplier)
+                        height: width
+                        radius: width / 2
+                        color: (cardRoot.colors && cardRoot.colors.tertiary) || cardRoot.fallbackTertiary
+                    }
+                }
+            }
         }
     }
 }

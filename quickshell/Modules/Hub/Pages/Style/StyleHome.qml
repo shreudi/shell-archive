@@ -52,7 +52,7 @@ HubPageBase {
             Layout.maximumHeight: root._max16x9Height
 
             radius: Math.round(20 * Theming.radiusMultiplier)
-            color: root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
             MatusWallVisual {
                 id: wallVisual
@@ -107,7 +107,7 @@ HubPageBase {
             // Hover dimming overlay
             Rectangle {
                 anchors.fill: parent
-                color: "black"
+                color: Theming.scrim
                 opacity: (previewHover.hovered && MatusConfig.wallpaper.enabled) ? 0.35 : 0.0
                 radius: wallVisualCard.radius
 
@@ -197,7 +197,7 @@ HubPageBase {
                         readonly property color checkColor: {
                             const c = Qt.color(srcCard.sourceColor)
                             const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
-                            return lum > 0.55 ? "#121212" : "#ffffff"
+                            return lum > 0.55 ? Theming.surface : Theming.primaryOn
                         }
 
                         width: active ? sourceColorHost._activeW : sourceColorHost._inactiveW
@@ -226,7 +226,7 @@ HubPageBase {
                         // Subtle hover overlay when inactive
                         Rectangle {
                             anchors.fill: parent
-                            color: "black"
+                            color: Theming.scrim
                             radius: srcCard.radius
                             opacity: (cardHover.hovered && !srcCard.active) ? 0.12 : 0.0
 
@@ -302,6 +302,7 @@ HubPageBase {
     HubNavRow {
         first: true
         last: false
+        tone: root.tone
         iconName: "wallpaper"
         title: "Wallpaper Settings"
         subtitle: "Manage wallpapers, parallax and transitions"
@@ -313,6 +314,7 @@ HubPageBase {
 
         first: false
         last: true
+        tone: root.tone
         iconName: "palette"
         title: "Theme Settings"
         subtitle: "Configure theme mode, color scheme and color generator"
@@ -329,6 +331,7 @@ HubPageBase {
     HubNavRow {
         first: true
         last: true
+        tone: root.tone
         iconName: "palette"
         title: "Appearance Settings"
         subtitle: "Customise appearance, scaling and animations"

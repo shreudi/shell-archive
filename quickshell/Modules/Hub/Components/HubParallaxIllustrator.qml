@@ -24,7 +24,6 @@ MatusConnectedRect {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property color wellColor: effTone ? effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property color accColor: effTone ? effTone.acc : Theming.primary
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
@@ -33,8 +32,6 @@ MatusConnectedRect {
 
     implicitWidth: parent ? parent.width : 0
     implicitHeight: Math.round(200 * Theming.paddingMultiplier)
-    radius: Math.round(18 * Theming.radiusMultiplier)
-    color: root.wellColor
     Layout.fillWidth: true
 
     // Auto-cycles workspace preview on repeat when parallax is enabled and page is shown (matching WallpaperParallaxState)
@@ -157,7 +154,7 @@ MatusConnectedRect {
                     // Scrim for UI contrast
                     Rectangle {
                         anchors.fill: parent
-                        color: "black"
+                        color: Theming.scrim
                         opacity: 0.22
                     }
                 }
@@ -188,7 +185,7 @@ MatusConnectedRect {
                             text: Math.round((MatusConfig.wallpaper.parallaxZoom - 1.0) * 100) + "% depth"
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            color: root.effTone ? root.effTone.pillOn : Theming.surfaceOn
                         }
                     }
                 }
@@ -219,7 +216,7 @@ MatusConnectedRect {
                             text: root.isVertical ? "Vertical" : "Horizontal"
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            color: root.effTone ? root.effTone.pillOn : Theming.surfaceOn
                         }
                     }
                 }
@@ -254,7 +251,7 @@ MatusConnectedRect {
                                 width: active ? Math.round(24 * Theming.paddingMultiplier) : Math.round(16 * Theming.paddingMultiplier)
                                 height: Math.round(16 * Theming.paddingMultiplier)
                                 radius: height / 2
-                                color: active ? root.accColor : Theming.withAlpha(Theming.surfaceVariantOn, 0.25)
+                                color: active ? root.accColor : Theming.withAlpha(root.effTone ? root.effTone.on : Theming.surfaceVariantOn, 0.25)
 
                                 Behavior on width {
                                     MatusAnim {
@@ -273,7 +270,7 @@ MatusConnectedRect {
                                     text: wsPill.wsNum.toString()
                                     size: Theming.fontSizeSmallest
                                     weight: wsPill.active ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
-                                    color: wsPill.active ? root.accOnColor : Theming.surfaceOn
+                                    color: wsPill.active ? root.accOnColor : (root.effTone ? root.effTone.pillOn : Theming.surfaceOn)
                                 }
 
                                 MouseArea {

@@ -92,7 +92,7 @@ Rectangle {
             return root.customTextColor
         if (root.active)
             return root.tone ? root.tone.accOn : Theming.primaryOn
-        return Theming.surfaceOn
+        return root.tone ? root.tone.on : Theming.surfaceOn
     }
     readonly property color _effIconColor: {
         if (root.customIconColor !== null)

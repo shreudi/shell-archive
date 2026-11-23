@@ -28,7 +28,6 @@ MatusConnectedRect {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property color wellColor: effTone ? effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property color accColor: effTone ? effTone.acc : Theming.primary
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
@@ -56,8 +55,6 @@ MatusConnectedRect {
 
     implicitWidth: parent ? parent.width : 0
     implicitHeight: Math.round(236 * Theming.paddingMultiplier)
-    radius: Math.round(18 * Theming.radiusMultiplier)
-    color: root.wellColor
     Layout.fillWidth: true
 
     // Continuous animation cycle throttled to visible open page
@@ -111,7 +108,7 @@ MatusConnectedRect {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Math.round(14 * Theming.radiusMultiplier)
-            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.60)
+            color: root.effTone ? Theming.withAlpha(root.effTone.frame, 0.60) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.60)
 
             // Clipped stage container
             ClippingRectangle {

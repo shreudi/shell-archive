@@ -30,7 +30,7 @@ Rectangle {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property color wellColor: effTone ? effTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    readonly property color rowColor: effTone ? effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     readonly property color accColor: effTone ? effTone.acc : Theming.primary
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
@@ -43,7 +43,7 @@ Rectangle {
 
     implicitHeight: col.implicitHeight + Math.round(32 * Theming.paddingMultiplier)
     radius: ma.containsPress ? root._pressedRadius : root._normalRadius
-    color: root.checked ? Theming.withAlpha(root.accColor, 0.14) : root.wellColor
+    color: root.checked ? Theming.withAlpha(root.accColor, 0.14) : root.rowColor
     scale: (root.nudgeOnHover && root.interactive) ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
     z: root.interactive && ma.containsMouse ? 1 : 0
@@ -125,7 +125,7 @@ Rectangle {
                 morphShape: root.morphShape
                 activeContainerColor: root.accColor
                 activeIconColor: root.accOnColor
-                inactiveContainerColor: Theming.surfaceContainerHighest
+                inactiveContainerColor: root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest
                 inactiveIconColor: root.textVariantColor
             }
 

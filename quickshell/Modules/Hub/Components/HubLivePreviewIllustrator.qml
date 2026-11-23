@@ -25,7 +25,6 @@ MatusConnectedRect {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property color wellColor: effTone ? effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property color accColor: effTone ? effTone.acc : Theming.primary
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
@@ -108,8 +107,6 @@ MatusConnectedRect {
 
     implicitWidth: parent ? parent.width : 0
     implicitHeight: mainCol.implicitHeight + Math.round(36 * Theming.paddingMultiplier)
-    radius: Math.round(18 * Theming.radiusMultiplier)
-    color: root.wellColor
     Layout.fillWidth: true
 
     // Incoming transition animation
@@ -277,7 +274,7 @@ MatusConnectedRect {
                     // Darkening Scrim
                     Rectangle {
                         anchors.fill: parent
-                        color: "black"
+                        color: Theming.scrim
                         opacity: 0.30
                     }
                 }
@@ -318,7 +315,7 @@ MatusConnectedRect {
                                 width: isCenter ? Math.round(92 * Theming.paddingMultiplier) : (isMid ? Math.round(52 * Theming.paddingMultiplier) : Math.round(28 * Theming.paddingMultiplier))
                                 height: Math.round(52 * Theming.paddingMultiplier)
                                 radius: Math.round((isCenter ? 12 : (isMid ? 8 : 6)) * Theming.radiusMultiplier)
-                                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                                color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
                                 // StandardLarge width animation matching WallpaperView.qml line 463
                                 Behavior on width {
@@ -371,7 +368,7 @@ MatusConnectedRect {
                                         }
                                         size: Theming.fontSizeSmallest
                                         weight: MatusText.Weight.Medium
-                                        color: Theming.surfaceOn
+                                        color: root.effTone ? root.effTone.on : Theming.surfaceOn
                                     }
                                 }
 

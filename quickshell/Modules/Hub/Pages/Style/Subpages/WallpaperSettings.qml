@@ -145,7 +145,7 @@ HubPageBase {
         topRightRadius: Math.round(12 * Theming.radiusMultiplier)
         bottomLeftRadius: 0
         bottomRightRadius: 0
-        color: root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+        color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         // Wallpaper visual
         MatusWallVisual {
@@ -165,7 +165,7 @@ HubPageBase {
         // Darkening scrim
         Rectangle {
             anchors.fill: parent
-            color: "black"
+            color: Theming.scrim
             opacity: MatusConfig.wallpaper.enabled ? 0.32 : 0.0
 
             Behavior on opacity {
@@ -301,7 +301,7 @@ HubPageBase {
                         }
                         size: Theming.fontSizeSmallest
                         weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
+                        color: root.tone ? root.tone.on : Theming.surfaceOn
                     }
 
                     // Format Badge

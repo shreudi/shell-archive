@@ -17,7 +17,6 @@ MatusConnectedRect {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property color wellColor: effTone ? effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     readonly property color accColor: effTone ? effTone.acc : Theming.primary
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
@@ -35,8 +34,6 @@ MatusConnectedRect {
 
     implicitWidth: parent ? parent.width : 0
     implicitHeight: Math.round(180 * Theming.paddingMultiplier)
-    radius: Math.round(18 * Theming.radiusMultiplier)
-    color: root.wellColor
     Layout.fillWidth: true
 
     ColumnLayout {
@@ -53,7 +50,7 @@ MatusConnectedRect {
             radius: Math.round(12 * Theming.radiusMultiplier)
             color: root.bezelColor
             border.width: 1
-            border.color: Theming.withAlpha(Theming.outlineVariant, 0.25)
+            border.color: root.effTone ? root.effTone.border : Theming.withAlpha(Theming.outlineVariant, 0.25)
             clip: true
 
             // Screen Display Area with MatusWallVisual background
@@ -79,10 +76,26 @@ MatusConnectedRect {
                 // 4 Bezel Simulation Corner Overlays
                 Repeater {
                     model: [
-                        { corner: RoundCorner.CornerEnum.TopLeft, top: true, left: true },
-                        { corner: RoundCorner.CornerEnum.TopRight, top: true, left: false },
-                        { corner: RoundCorner.CornerEnum.BottomLeft, top: false, left: true },
-                        { corner: RoundCorner.CornerEnum.BottomRight, top: false, left: false }
+                        {
+                            corner: RoundCorner.CornerEnum.TopLeft,
+                            top: true,
+                            left: true
+                        },
+                        {
+                            corner: RoundCorner.CornerEnum.TopRight,
+                            top: true,
+                            left: false
+                        },
+                        {
+                            corner: RoundCorner.CornerEnum.BottomLeft,
+                            top: false,
+                            left: true
+                        },
+                        {
+                            corner: RoundCorner.CornerEnum.BottomRight,
+                            top: false,
+                            left: false
+                        }
                     ]
 
                     RoundCorner {
