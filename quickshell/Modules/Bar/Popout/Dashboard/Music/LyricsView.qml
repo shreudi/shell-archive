@@ -13,7 +13,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Local State ---
     readonly property bool synced: MatusLyricsService.synced
     readonly property bool following: MatusLyricsService.following
     readonly property bool hasContent: MatusLyricsService.lines.length > 0

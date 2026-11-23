@@ -14,7 +14,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     required property var item
     required property int index
     required property var controller
@@ -32,7 +31,6 @@ Item {
     property real breakSize: Theming.iconSize
     property string textAlignment: "center"
 
-    // --- Local State ---
     property real shift: 0
     // A line that playback moves on from keeps its highlight a moment before it dims.
     property bool lingering: false
@@ -51,13 +49,13 @@ Item {
     readonly property real fontPixelSize: Math.round(leadFontSize)
     readonly property int distance: synced && following && centreItem >= 0 ? Math.abs(index - centreItem) : 0
     readonly property real targetBlur: {
-        if (distance <= 0)
+        if (distance <= 1)
             return 0.0
         switch (distance) {
-        case 1:
-            return 0.05
         case 2:
-            return 0.55
+            return 0.08
+        case 3:
+            return 0.65
         default:
             return 0.9
         }
