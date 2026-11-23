@@ -26,6 +26,8 @@ ColumnLayout {
     property bool nudgeOnHover: true
     property real hoverScale: 1.02
     property real pressScale: 0.97
+    property int headerRestShape: MaterialShape.Shape.Cookie9Sided
+    property int headerMorphShape: MaterialShape.Shape.SoftBurst
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
@@ -43,11 +45,18 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Math.round(8 * Theming.spacingMultiplier)
 
-        MatusIcon {
+        MaterialShapeIcon {
             visible: root.iconName !== ""
-            text: root.iconName
-            font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
-            color: root.accColor
+            iconName: root.iconName
+            iconSize: Math.round(16 * Theming.paddingMultiplier)
+            padding: Math.round(7 * Theming.paddingMultiplier)
+            leapOnHover: true
+            restShape: root.headerRestShape
+            morphShape: root.headerMorphShape
+            active: false
+            inactiveContainerColor: Theming.withAlpha(root.accColor, 0.16)
+            inactiveIconColor: root.accColor
+            Layout.alignment: Qt.AlignVCenter
         }
 
         ColumnLayout {

@@ -399,6 +399,7 @@ HubPageBase {
         last: !MatusConfig.wallpaper.parallaxEnabled
         tone: root.tone
         enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.parallaxEnabled
+        pageShown: root.revealActive
         opacity: enabled ? 1.0 : Theming.opacityDisabled
 
         Behavior on opacity {
@@ -554,6 +555,7 @@ HubPageBase {
         last: true
         tone: root.tone
         enabled: MatusConfig.wallpaper.enabled
+        pageShown: root.revealActive
         opacity: enabled ? 1.0 : Theming.opacityDisabled
 
         Behavior on opacity {

@@ -16,8 +16,11 @@ MatusConnectedRect {
 
     property var tone: null
     property int activeCardIdx: 0
+    property bool pageShown: true
     property bool _userInteracting: false
     property bool _isLayerBActive: false
+
+    readonly property bool _isPageShown: pageShown && root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
@@ -172,12 +175,12 @@ MatusConnectedRect {
         }
     }
 
-    // Auto-plays carousel cycling across wallpapers when live preview is enabled and window is open
+    // Auto-plays carousel cycling across wallpapers when live preview is enabled and page is shown
     Timer {
         id: autoPlayTimer
 
         interval: 2800
-        running: root.liveEnabled && root.visible && Boolean(QsWindow.window?.isOpen ?? false) && !root._userInteracting
+        running: root.liveEnabled && root.enabled && root._isPageShown && !root._userInteracting
         repeat: true
         onTriggered: {
             var oldIdx = root.activeCardIdx

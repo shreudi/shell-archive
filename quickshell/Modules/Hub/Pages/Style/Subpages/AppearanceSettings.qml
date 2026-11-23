@@ -355,6 +355,7 @@ HubPageBase {
         first: true
         last: false
         tone: root.tone
+        pageShown: root.revealActive
     }
 
     MatusToggleRow {
