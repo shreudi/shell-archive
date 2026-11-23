@@ -78,6 +78,21 @@ General-purpose action button that handles and animates its width dynamically.
     *   `clicked()`: Click event.
 *   **Layout Tip:** When distributing width evenly in a `RowLayout`, set `Layout.fillWidth: true` and `Layout.preferredWidth: 1` on each button.
 
+### 2.1a `MatusChip`
+Compact, pill-shaped Material 3 Expressive chip designed for filters, toggles, and status badges. Unlike `MatusButton`, which morphs into a squircle when `active` is toggled on, `MatusChip` **preserves its stadium pill shape** (`height / 2`) in both inactive and active states. It morphs its corner radius to `pressedRadius` strictly on click/press (`ma.containsPress`), while retaining smooth hover/click scaling and spatial nudge.
+*   **Properties:**
+    *   `iconName` (`string`, Default: `""`): Material Symbols icon identifier.
+    *   `text` (`string`, Default: `""`): Label text.
+    *   `active` (`bool`, Default: `false`): Toggles active accent styling without altering the stadium pill geometry.
+    *   `clickable` (`bool`, Default: `true`): Set to `false` for informational/status badge chips (disables pointer cursor, hover nudge, and click ripple).
+    *   `size` (`enum`, Default: `MatusChip.Size.XS`): Preset sizing (`XXS` [24px], `XS` [28px], `S` [32px], `M` [36px], `L` [40px]).
+    *   `tone` (`var`, Default: `null`): Ambient Hub surface tone object for dynamic palette tiering.
+    *   `customColor` / `customTextColor` / `customIconColor` (`var`, Default: `null`): Custom color overrides.
+    *   `nudgeOnHover` (`bool`, Default: `true`), `hoverScale` (`real`, Default: `1.02`), `pressScale` (`real`, Default: `0.97`), `nudgeY` (`real`, Default: `-1.5 * paddingMultiplier`): Hover/press scale and vertical translation.
+*   **Signals:**
+    *   `clicked()`: Click event (left mouse button).
+    *   `rightClicked()`: Contextual right-click event.
+
 ### 2.2 `MatusIconButton`
 Compact, icon-only circle button. Inherits standard hover overlays and ripple effects.
 *   **Properties:**
@@ -292,7 +307,7 @@ Material 3 Expressive 3-segment stepper input control: `[−] [ value ] [+]`.
 ### 4.6 `MatusConnectedRect` (`quickshell/Components/Rows/`)
 Base `Rectangle` for list-card row elements that dynamically adjusts its corner radii based on its position in a list.
 *   **Properties:** `first`/`last` (`bool`), `connected` (`bool`, Default: `true`), `standaloneRadius` (`real`, Default: `Theming.radius`). When `connected` is false the row keeps `standaloneRadius` instead of group rounding — `MatusSliderRow` derives connectedness from `first || last`, so middle rows stay standalone plain cards. The notification stacks (`NotificationPopupCard` toast deck, `NotificationGroupedCard` inner cards + footer segment) use `NotificationConnectedCard` (`quickshell/Modules/Notifications/Components/NotificationConnectedCard.qml`) with continuous swipe-tracked corner interpolation (`topFree`/`bottomFree` per edge), animated corner morphing (`animatedCorners`), and `MatusColorAnim` transitions. Inside notifications, `NotificationGroupButton` (`quickshell/Modules/Notifications/Components/NotificationGroupButton.qml`) provides tactile hover nudge, press sink, M3 squircle morphing, and ripple feedback; `NotificationActions` (`quickshell/Modules/Notifications/Components/NotificationActions.qml`) retains clean Android-style text-only action triggers; and `NotificationGroupedCard` incorporates passive hover lift and surface elevation on inner cards and footer segments.
-*   **Radii:** When both are true (single row), renders as a pill (`radius: height/2`). When `first` is true, top corners get `Theming.radiusLg`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `Theming.radiusLg`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. All corner transitions are animated.
+*   **Radii:** When both are true (single row or card), all four corners receive `effectiveRadius` (`Theming.radiusLg`, or `radius` if set), keeping rectangular proportions with rounded top and bottom rather than distorting into a pill on tall elements. When `first` is true, top corners get `effectiveRadius`, bottom corners get `Theming.radiusTrack`. When `last` is true, bottom corners get `effectiveRadius`, top corners get `Theming.radiusTrack`. Otherwise (middle elements), all corners get `Theming.radiusTrack`. Press morphing (`pressRadius`) is clamped to `Math.min(height / 2, effectiveRadius)` to prevent pill distortion on large components. All corner transitions are animated.
 *   **Disabled standard:** The whole row family dims via `opacity: enabled ? 1 : Theming.opacityDisabled` set here — disabled rows dim as one unit. Embedded controls must not add their own enabled-based opacity dimming (opacities compound: 0.38 × 0.38 ≈ 0.14). Use color-alpha dimming instead when a control needs its own disabled state (see `MatusSplitButton.disabledFgColor`).
 
 ### 4.7 `MatusConnectedRow` (`quickshell/Components/Rows/`)

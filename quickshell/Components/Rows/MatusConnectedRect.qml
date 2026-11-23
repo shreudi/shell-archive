@@ -11,14 +11,14 @@ Rectangle {
     // Standalone (non-group) rows keep the plain card radius instead of
     // group rounding.
     property bool connected: true
-    property real standaloneRadius: Theming.radius
+    property real standaloneRadius: root.radius > 0 ? root.radius : Theming.radius
     property var tone: null
     property bool isPressed: false
+    property real effectiveRadius: root.radius > 0 ? root.radius : Theming.radiusLg
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
-    readonly property real effectiveRadius: root.first && root.last ? root.height / 2 : Theming.radiusLg
-    readonly property real pressRadius: root.height / 2
+    readonly property real pressRadius: Math.min(root.height / 2, root.effectiveRadius)
 
     // Standardized disabled affordance for the whole row family — rows dim
     // as one unit; embedded controls must not add their own opacity dimming

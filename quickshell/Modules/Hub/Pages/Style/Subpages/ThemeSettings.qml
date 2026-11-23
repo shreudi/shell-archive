@@ -599,7 +599,7 @@ HubPageBase {
                             }
 
                             MatusText {
-                                text: "Auto day & night"
+                                text: "Auto based of wallpaper lightness"
                                 color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceVariantOn)
                                 size: Theming.fontSizeSmallest
                                 weight: MatusText.Weight.Regular

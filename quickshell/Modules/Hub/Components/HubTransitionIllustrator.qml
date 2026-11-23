@@ -1,0 +1,209 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Services
+import qs.Components.Buttons
+import qs.Components.Rows
+import qs.Components.Visual
+import qs.Modules.Hub.Components
+
+// Transitions selector Expressive GridTiles.
+MatusConnectedRect {
+    id: root
+
+    property var tone: null
+
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
+    readonly property color wellColor: effTone ? effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+    readonly property color accColor: effTone ? effTone.acc : Theming.primary
+    readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
+    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
+    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property bool parallaxActive: MatusConfig.wallpaper.parallaxEnabled
+
+    // QML transition modes (used when parallax is active)
+    readonly property var qmlModes: [
+        {
+            "label": "None",
+            "value": "none",
+            "desc": "Instant switch",
+            "icon": "block"
+        },
+        {
+            "label": "Fade",
+            "value": "fade",
+            "desc": "Smooth cross-fade",
+            "icon": "opacity"
+        },
+        {
+            "label": "Zoom in",
+            "value": "zoomIn",
+            "desc": "Scale up into view",
+            "icon": "zoom_in"
+        },
+        {
+            "label": "Zoom out",
+            "value": "zoomOut",
+            "desc": "Scale down into view",
+            "icon": "zoom_out"
+        },
+        {
+            "label": "Random",
+            "value": "random",
+            "desc": "Random mixed effects",
+            "icon": "shuffle"
+        }
+    ]
+
+    // skwd transition families (used when parallax is off and skwd handles transitions)
+    readonly property var skwdFamilies: {
+        var cat = MatusWallpaperService.effectiveSkwdTransitions
+        if (!cat || cat.length === 0)
+            return []
+        return cat.map(function (fam) {
+            var iconName = "animation"
+            if (fam.key === "random")
+                iconName = "shuffle"
+            else if (fam.key === "fade")
+                iconName = "opacity"
+            else if (fam.key === "circle")
+                iconName = "blur_circular"
+            else if (fam.key === "wipe")
+                iconName = "swipe"
+            else if (fam.key === "dissolve")
+                iconName = "grain"
+            else if (fam.key === "slide")
+                iconName = "compare_arrows"
+
+            return {
+                "label": fam.label || fam.key,
+                "value": fam.key,
+                "desc": fam.description || (fam.shaders ? (fam.shaders.length + " shaders") : ""),
+                "icon": iconName
+            }
+        })
+    }
+
+    readonly property string currentSkwdShader: MatusConfig.wallpaper.skwdTransition || "random"
+    readonly property string currentSkwdFamily: MatusWallpaperService.skwdFamilyFor(currentSkwdShader)
+    readonly property var currentFamilyShaders: MatusWallpaperService.skwdShadersInFamily(currentSkwdFamily)
+
+    implicitWidth: parent ? parent.width : 0
+    implicitHeight: mainCol.implicitHeight + Math.round(36 * Theming.paddingMultiplier)
+    radius: Math.round(18 * Theming.radiusMultiplier)
+    color: root.wellColor
+    Layout.fillWidth: true
+
+    ColumnLayout {
+        id: mainCol
+
+        anchors.fill: parent
+        anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
+        anchors.rightMargin: Math.round(14 * Theming.paddingMultiplier)
+        anchors.topMargin: Math.round(16 * Theming.paddingMultiplier)
+        anchors.bottomMargin: Math.round(16 * Theming.paddingMultiplier)
+        spacing: Math.round(14 * Theming.spacingMultiplier)
+
+        // Header Status Title
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            MatusIcon {
+                text: root.parallaxActive ? "layers" : "flare"
+                font.pixelSize: Math.round(18 * Theming.paddingMultiplier)
+                color: root.accColor
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+
+                MatusText {
+                    text: root.parallaxActive ? "Quickshell Transitions" : "skwd-walld GPU Transitions"
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    color: root.textColor
+                }
+
+                MatusText {
+                    text: root.parallaxActive ? "QML entrance transitions (handled by Quickshell while Parallax is active)" : "Hardware-accelerated shader transitions (handled by skwd-walld)"
+                    size: Theming.fontSizeSmallest
+                    weight: MatusText.Weight.Regular
+                    color: root.textVariantColor
+                    opacity: 0.80
+                }
+            }
+        }
+
+        // QML Transitions Grid (when Parallax is ON)
+        HubOptionGrid {
+            visible: root.parallaxActive
+            Layout.fillWidth: true
+            tone: root.effTone
+            columns: 5
+            tileHeight: Math.round(92 * Theming.paddingMultiplier)
+            currentValue: MatusConfig.wallpaper.transition
+            model: root.qmlModes
+            onSelected: val => {
+                MatusConfig.wallpaper.transition = val
+                MatusLogger.log("Set", "Wallpaper transition: " + val)
+            }
+        }
+
+        // skwd GPU Transition Families Grid (when Parallax is OFF)
+        HubOptionGrid {
+            visible: !root.parallaxActive
+            Layout.fillWidth: true
+            tone: root.effTone
+            columns: Math.min(4, Math.max(2, Math.floor(parent.width / Math.round(150 * Theming.paddingMultiplier))))
+            tileHeight: Math.round(92 * Theming.paddingMultiplier)
+            currentValue: root.currentSkwdFamily
+            model: root.skwdFamilies
+            onSelected: val => {
+                MatusWallpaperService.setSkwdFamily(val)
+                MatusLogger.log("Set", "skwd transition family: " + val)
+            }
+        }
+
+        // Sub-shader Variant Chips (when an skwd family with multiple shaders is chosen)
+        ColumnLayout {
+            visible: !root.parallaxActive && root.currentSkwdFamily !== "random" && root.currentFamilyShaders && root.currentFamilyShaders.length > 1
+            Layout.fillWidth: true
+            Layout.topMargin: Math.round(6 * Theming.spacingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            MatusText {
+                text: "Shader Preset in " + (MatusWallpaperService.skwdFamilyItem(root.currentSkwdFamily)?.label || root.currentSkwdFamily)
+                size: Theming.fontSizeSmallest
+                weight: MatusText.Weight.Medium
+                color: root.textVariantColor
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                Repeater {
+                    model: root.currentFamilyShaders
+
+                    MatusButton {
+                        required property var modelData
+
+                        text: modelData.text
+                        size: MatusButton.Size.XS
+                        tone: root.effTone
+                        active: root.currentSkwdShader === modelData.value
+                        onClicked: {
+                            MatusConfig.wallpaper.skwdTransition = modelData.value
+                            MatusLogger.log("Set", "skwd wallpaper transition shader: " + modelData.value)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -29,7 +29,7 @@ HubPageBase {
         width: parent ? parent.width : 0
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        // 1. Wallpaper Visual (compact, borderless, widescreen preview)
+        // Wallpaper Visual (compact, borderless, widescreen preview)
         ClippingRectangle {
             id: wallVisualCard
 
@@ -147,12 +147,12 @@ HubPageBase {
             }
         }
 
-        // 2. Horizontally Oriented Source Color Rectangle Picker
+        // Horizontally Oriented Source Color Rectangle Picker
         Item {
             id: sourceColorHost
 
             readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
-            readonly property real _spacing: Math.round(8 * Theming.spacingMultiplier)
+            readonly property real _spacing: Theming.spacingSm
             readonly property int _count: Math.max(1, MatusMatugenService.sourceColors.length)
             readonly property real _totalGaps: Math.max(0, _count - 1) * _spacing
             readonly property real _availW: width - _totalGaps

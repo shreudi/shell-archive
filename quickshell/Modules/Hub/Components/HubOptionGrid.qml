@@ -1,0 +1,159 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.Core
+import qs.Components.Visual
+import qs.Modules.Hub.Components
+
+// GridTile option picker with header & icon badges.
+// Reusable across Hub subpages for mode selectors (transitions, view modes, layouts, presets).
+ColumnLayout {
+    id: root
+
+    property var tone: null
+    property string iconName: ""
+    property string title: ""
+    property string subtitle: ""
+    property string rightText: ""
+    property var model: []
+    property string currentValue: ""
+    property int columns: 5
+    property real tileHeight: Math.round(90 * Theming.paddingMultiplier)
+    property bool interactive: true
+
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
+    readonly property color accColor: effTone ? effTone.acc : Theming.primary
+    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
+    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+
+    signal selected(string value)
+
+    spacing: Math.round(10 * Theming.spacingMultiplier)
+
+    // Header Row (Optional: rendered only if title, icon, or rightText is provided)
+    RowLayout {
+        visible: root.title !== "" || root.iconName !== "" || root.rightText !== ""
+        Layout.fillWidth: true
+        spacing: Math.round(8 * Theming.spacingMultiplier)
+
+        MatusIcon {
+            visible: root.iconName !== ""
+            text: root.iconName
+            font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
+            color: root.accColor
+        }
+
+        ColumnLayout {
+            visible: root.title !== ""
+            Layout.fillWidth: root.rightText === ""
+            spacing: 1
+
+            MatusText {
+                text: root.title
+                size: root.subtitle !== "" ? Theming.fontSizeNormal : Theming.fontSizeSmall
+                weight: MatusText.Weight.DemiBold
+                color: root.textColor
+            }
+
+            MatusText {
+                visible: root.subtitle !== ""
+                text: root.subtitle
+                size: Theming.fontSizeSmallest
+                weight: MatusText.Weight.Regular
+                color: root.textVariantColor
+                opacity: 0.80
+            }
+        }
+
+        Item {
+            visible: root.rightText !== ""
+            Layout.fillWidth: true
+        }
+
+        MatusText {
+            visible: root.rightText !== ""
+            text: root.rightText
+            size: Theming.fontSizeSmallest
+            weight: MatusText.Weight.Regular
+            color: root.textVariantColor
+            opacity: 0.80
+        }
+    }
+
+    // Grid of Tiles with Top and Bottom Padding
+    GridLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: Math.round(6 * Theming.spacingMultiplier)
+        Layout.bottomMargin: Math.round(6 * Theming.spacingMultiplier)
+        columns: root.columns
+        columnSpacing: Math.round(10 * Theming.spacingMultiplier)
+        rowSpacing: Math.round(10 * Theming.spacingMultiplier)
+
+        Repeater {
+            model: root.model
+
+            GridTile {
+                id: tile
+
+                required property var modelData
+
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.tileHeight
+                tone: root.effTone
+                active: root.currentValue === modelData.value
+                customActiveColor: root.accColor
+                clickEnabled: root.interactive
+                onClicked: {
+                    if (root.interactive)
+                        root.selected(modelData.value)
+                }
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                    Rectangle {
+                        width: Math.round(28 * Theming.paddingMultiplier)
+                        height: width
+                        radius: Math.round(8 * Theming.radiusMultiplier)
+                        color: tile.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : Theming.withAlpha(root.accColor, 0.18)
+
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            text: tile.modelData.icon || "animation"
+                            font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
+                            color: tile.active ? root.accColor : (root.effTone ? root.effTone.acc : Theming.primary)
+                        }
+                    }
+
+                    Item {
+                        Layout.fillHeight: true
+                    }
+
+                    MatusText {
+                        text: tile.modelData.label || ""
+                        size: Theming.fontSizeSmall
+                        weight: tile.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
+                        color: tile.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : root.textColor
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+
+                    MatusText {
+                        visible: (tile.modelData.desc || "") !== ""
+                        text: tile.modelData.desc || ""
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.Regular
+                        color: tile.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : root.textVariantColor
+                        opacity: 0.80
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+    }
+}

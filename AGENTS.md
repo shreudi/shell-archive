@@ -123,6 +123,7 @@ Matushell/
 │   │   │   └── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
 │   │   ├── Buttons/              # Clickable primitives
 │   │   │   ├── MatusButton           # Icon + text button with active state
+│   │   │   ├── MatusChip             # Compact pill chip (preserves stadium pill when active, morphs on press)
 │   │   │   ├── MatusIconButton       # Icon-only button
 │   │   │   ├── MatusResetButton      # Reset-to-default button
 │   │   │   ├── MatusConnectedButton  # M3 connected segmented button group
