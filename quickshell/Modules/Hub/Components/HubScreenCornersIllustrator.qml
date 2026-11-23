@@ -6,6 +6,7 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
@@ -49,8 +50,6 @@ MatusConnectedRect {
             Layout.fillHeight: true
             radius: Math.round(12 * Theming.radiusMultiplier)
             color: root.bezelColor
-            border.width: 1
-            border.color: root.effTone.border
             clip: true
 
             // Screen Display Area with contrasting Hub tone background
@@ -66,12 +65,20 @@ MatusConnectedRect {
                 clip: true
 
                 // Display screen icon watermark
-                MatusIcon {
+                MaterialShapeIcon {
                     anchors.centerIn: parent
-                    text: "desktop_windows"
-                    font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
-                    color: root.effTone.on
-                    opacity: 0.30
+                    iconName: "desktop_windows"
+                    iconSize: Math.round(28 * Theming.paddingMultiplier)
+                    padding: Math.round(10 * Theming.paddingMultiplier)
+                    restShape: MaterialShape.Shape.Cookie9Sided
+                    morphShape: MaterialShape.Shape.SoftBurst
+                    leapOnHover: true
+                    leapOnActive: true
+                    active: root.cornerMode !== 0
+                    activeContainerColor: root.effTone.acc
+                    activeIconColor: root.effTone.accOn
+                    inactiveContainerColor: Theming.withAlpha(root.effTone.acc, 0.16)
+                    inactiveIconColor: root.effTone.acc
                 }
 
                 // 4 Bezel Simulation Corner Overlays
