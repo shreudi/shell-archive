@@ -21,6 +21,9 @@ ColumnLayout {
     property int columns: 5
     property real tileHeight: Math.round(90 * Theming.paddingMultiplier)
     property bool interactive: true
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
@@ -60,7 +63,7 @@ ColumnLayout {
             MatusText {
                 visible: root.subtitle !== ""
                 text: root.subtitle
-                size: Theming.fontSizeSmallest
+                size: Theming.fontSizeSmaller
                 weight: MatusText.Weight.Regular
                 color: root.textVariantColor
                 opacity: 0.80
@@ -75,7 +78,7 @@ ColumnLayout {
         MatusText {
             visible: root.rightText !== ""
             text: root.rightText
-            size: Theming.fontSizeSmallest
+            size: Theming.fontSizeSmaller
             weight: MatusText.Weight.Regular
             color: root.textVariantColor
             opacity: 0.80
@@ -105,6 +108,9 @@ ColumnLayout {
                 active: root.currentValue === modelData.value
                 customActiveColor: root.accColor
                 clickEnabled: root.interactive
+                nudgeOnHover: root.nudgeOnHover
+                hoverScale: root.hoverScale
+                pressScale: root.pressScale
                 onClicked: {
                     if (root.interactive)
                         root.selected(modelData.value)
@@ -145,7 +151,7 @@ ColumnLayout {
                     MatusText {
                         visible: (tile.modelData.desc || "") !== ""
                         text: tile.modelData.desc || ""
-                        size: Theming.fontSizeSmallest
+                        size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
                         color: tile.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : root.textVariantColor
                         opacity: 0.80

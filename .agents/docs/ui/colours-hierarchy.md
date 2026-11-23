@@ -99,7 +99,7 @@ Any interactive card, view canvas, navigation rail, or primary container resting
 
 ### Tier 4: Nested Insets & Controls on Container (`Theming.surfaceContainerHigh`)
 Elements nested directly inside a normal container card or row sit at Tone 17 (`surfaceContainerHigh`):
-- **Settings Hub Insets:** Nested option tiles (`GridTile` swatch tiles), preview illustrators (`HubBarIllustrator` / `HubDockIllustrator` capsules), search inputs, and `effTone.well` (`surfaceContHigh`).
+- **Settings Hub Insets:** Nested option tiles (`GridTile` swatch tiles), toggle cards (`HubToggleCard`), preview illustrators (`HubBarIllustrator` / `HubDockIllustrator` capsules, `HubScreenCornersIllustrator`, `HubAnimationIllustrator`), search inputs, and `effTone.well` (`surfaceContHigh`).
 - **Button Bases:** Inactive button backgrounds (`MatusButton`, `MatusIconButton`).
 - **Control Center & Notifications:** CC device list rows, notification connected segments.
 
