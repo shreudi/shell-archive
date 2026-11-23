@@ -15,10 +15,8 @@ import qs.Modules.Hub.Components
 MatusFloatingWindow {
     id: root
 
-    // --- Public API ---
     property bool isFloating: true
 
-    // --- Local State ---
     readonly property HubState hubState: HubState {}
     readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : null
 
@@ -26,7 +24,6 @@ MatusFloatingWindow {
     // Used to match changefloatingmode events so external keybinds update the icon.
     property string windowAddress: ""
 
-    // --- Functions ---
     function toggleWallpaperPicker(): void {
         const onWallpaperPicker = root.hubState.viewMode === HubState.ViewMode.Chapter && root.hubState.currentChapterIdx === 0 && root.hubState.currentSubPageIdx === 0
         if (root.isOpen && onWallpaperPicker) {
@@ -59,7 +56,6 @@ MatusFloatingWindow {
         }
     }
 
-    // --- Bindings ---
     title: "matushell:hub"
     visible: false
     implicitWidth: 1240
@@ -80,7 +76,6 @@ MatusFloatingWindow {
         root.hubState.openHome()
     }
 
-    // --- Child Objects ---
     // Listen for Hyprland window events to track float state from external keybinds
     Connections {
         function onRawEvent(event) {
@@ -109,11 +104,11 @@ MatusFloatingWindow {
         anchors.bottomMargin: Math.round(34 * Theming.paddingMultiplier)
         clip: true
 
-        // 1. Home View: Header + Bento Grid
+        // 1. Home & Search View (shared HubHeader at top)
         Item {
             id: homeView
 
-            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Home
+            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Home || root.hubState.viewMode === HubState.ViewMode.Search
 
             anchors.fill: parent
             visible: opacity > 0.001
@@ -147,67 +142,87 @@ MatusFloatingWindow {
                     hubState: root.hubState
                 }
 
-                HubBentoGrid {
-                    id: bentoGrid
-
+                Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    hubState: root.hubState
+
+                    // Bento Grid (Home mode)
+                    Item {
+                        id: bentoGridContainer
+
+                        readonly property bool isHome: root.hubState.viewMode === HubState.ViewMode.Home
+
+                        anchors.fill: parent
+                        visible: opacity > 0.001
+                        enabled: isHome
+                        opacity: isHome ? 1.0 : 0.0
+
+                        transform: Translate {
+                            y: bentoGridContainer.isHome ? 0 : Math.round(16 * Theming.paddingMultiplier)
+
+                            Behavior on y {
+                                MatusAnim {
+                                    type: MatusAnim.Standard
+                                }
+                            }
+                        }
+
+                        Behavior on opacity {
+                            MatusAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+
+                        HubBentoGrid {
+                            id: bentoGrid
+
+                            anchors.fill: parent
+                            hubState: root.hubState
+                        }
+                    }
+
+                    // Search Results (Search mode)
+                    Item {
+                        id: searchResultsContainer
+
+                        readonly property bool isSearch: root.hubState.viewMode === HubState.ViewMode.Search
+
+                        anchors.fill: parent
+                        visible: opacity > 0.001
+                        enabled: isSearch
+                        opacity: isSearch ? 1.0 : 0.0
+
+                        transform: Translate {
+                            y: searchResultsContainer.isSearch ? 0 : Math.round(16 * Theming.paddingMultiplier)
+
+                            Behavior on y {
+                                MatusAnim {
+                                    type: MatusAnim.Standard
+                                }
+                            }
+                        }
+
+                        Behavior on opacity {
+                            MatusAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+
+                        HubSearchResultsView {
+                            anchors.fill: parent
+                            hubState: root.hubState
+                        }
+                    }
                 }
 
                 HubFooter {
                     Layout.fillWidth: true
+                    visible: root.hubState.viewMode === HubState.ViewMode.Home
                 }
             }
         }
 
-        // 2. Search Results View: Header + Grouped Cards
-        Item {
-            id: searchView
-
-            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Search
-
-            anchors.fill: parent
-            visible: opacity > 0.001
-            enabled: active
-            opacity: active ? 1.0 : 0.0
-
-            transform: Translate {
-                id: searchSlide
-
-                y: searchView.active ? 0 : Math.round(16 * Theming.paddingMultiplier)
-
-                Behavior on y {
-                    MatusAnim {
-                        type: searchView.active ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
-                    }
-                }
-            }
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: searchView.active ? MatusAnim.DefaultEffects : MatusAnim.FastEffects
-                }
-            }
-
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: Math.round(24 * Theming.spacingMultiplier)
-
-                HubHeader {
-                    Layout.fillWidth: true
-                    hubState: root.hubState
-                }
-
-                HubSearchResultsView {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    hubState: root.hubState
-                }
-            }
-        }
-
-        // 3. Chapter View: Navigation Header + 2-Column Hero & Content
+        // 2. Chapter View: Navigation Header + 2-Column Hero & Content
         Item {
             id: chapterViewContainer
 

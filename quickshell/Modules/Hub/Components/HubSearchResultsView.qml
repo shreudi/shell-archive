@@ -7,6 +7,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
+import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Hub
 
@@ -15,13 +16,10 @@ import qs.Modules.Hub
 Item {
     id: root
 
-    // --- Public API ---
     required property HubState hubState
 
-    // --- Local State ---
     readonly property var allResults: HubSearchRegistry.search(root.hubState.searchQuery)
 
-    // --- Functions ---
     // Helper functions for dynamic dot-path config access
     function getConfigValue(path: string): var {
         // Read configRevision so QML bindings reactively update on any internal or external config change
@@ -63,13 +61,143 @@ Item {
         return matches
     }
 
-    // --- Child Objects ---
-    Flickable {
+    function resolveIcon(modelData: var): string {
+        if (!modelData)
+            return ""
+        if (modelData.iconName)
+            return modelData.iconName
+
+        const key = modelData.configKey || ""
+        if (key) {
+            if (key.indexOf("blur") !== -1)
+                return "blur_on"
+            if (key.indexOf("shadow") !== -1)
+                return "shadow"
+            if (key.indexOf("bezel") !== -1)
+                return "fullscreen"
+            if (key.indexOf("baseTransparency") !== -1)
+                return "dashboard"
+            if (key.indexOf("layerTransparency") !== -1)
+                return "layers"
+            if (key.indexOf("radius") !== -1 || key.indexOf("Corner") !== -1)
+                return "rounded_corner"
+            if (key.indexOf("padding") !== -1)
+                return "padding"
+            if (key.indexOf("font") !== -1)
+                return "text_fields"
+            if (key.indexOf("spacing") !== -1)
+                return "aspect_ratio"
+            if (key.indexOf("speed") !== -1 || key.indexOf("duration") !== -1)
+                return "speed"
+            if (key.indexOf("wallpaper.enabled") !== -1)
+                return "wallpaper"
+            if (key.indexOf("parallaxVertical") !== -1)
+                return "swap_vert"
+            if (key.indexOf("parallax") !== -1)
+                return "zoom_in"
+            if (key.indexOf("globalScale") !== -1)
+                return "photo_size_select_small"
+            if (key.indexOf("cookie") !== -1)
+                return "cookie"
+            if (key.indexOf("pixel") !== -1)
+                return "grid_on"
+            if (key.indexOf("stacked") !== -1)
+                return "view_agenda"
+            if (key.indexOf("smooth") !== -1 || key.indexOf("clock") !== -1)
+                return "schedule"
+            if (key.indexOf("weather.pill") !== -1)
+                return "partly_cloudy_day"
+            if (key.indexOf("weather") !== -1)
+                return "thunderstorm"
+            if (key.indexOf("atAGlance") !== -1)
+                return "assistant"
+            if (key.indexOf("calendar") !== -1)
+                return "calendar_month"
+            if (key.indexOf("todo") !== -1)
+                return "check_box"
+            if (key.indexOf("notes") !== -1)
+                return "edit_note"
+            if (key.indexOf("timer") !== -1)
+                return "timer"
+            if (key.indexOf("resources") !== -1)
+                return "memory"
+            if (key.indexOf("lyrics") !== -1)
+                return "lyrics"
+            if (key.indexOf("media") !== -1)
+                return "music_note"
+            if (key.indexOf("visualiser") !== -1)
+                return "equalizer"
+            if (key.indexOf("usercard") !== -1)
+                return "badge"
+            if (key.indexOf("imageConverter") !== -1)
+                return "transform"
+            if (key.indexOf("bar.height") !== -1)
+                return "height"
+            if (key.indexOf("bar.float") !== -1 || key.indexOf("margin") !== -1)
+                return "margin"
+            if (key.indexOf("autoHide") !== -1)
+                return "keyboard_capslock"
+            if (key.indexOf("island.power") !== -1)
+                return "power_settings_new"
+            if (key.indexOf("island") !== -1)
+                return "smart_button"
+            if (key.indexOf("dock.iconSize") !== -1)
+                return "photo_size_select_large"
+            if (key.indexOf("dock.pinned") !== -1)
+                return "push_pin"
+            if (key.indexOf("dock") !== -1)
+                return "dock"
+            if (key.indexOf("nightLight.nightTemp") !== -1)
+                return "device_thermostat"
+            if (key.indexOf("nightLight") !== -1)
+                return "nightlight"
+            if (key.indexOf("lockTimeout") !== -1)
+                return "timer"
+            if (key.indexOf("idle") !== -1 || key.indexOf("lock") !== -1)
+                return "lock"
+            if (key.indexOf("gamemode") !== -1)
+                return "sports_esports"
+        }
+
+        const title = (modelData.title || "").toLowerCase()
+        if (title.indexOf("wallpaper") !== -1)
+            return "image_search"
+        if (title.indexOf("color") !== -1 || title.indexOf("theme") !== -1)
+            return "palette"
+        if (title.indexOf("workspace") !== -1)
+            return "workspaces"
+        if (title.indexOf("control center") !== -1)
+            return "tune"
+        if (title.indexOf("dashboard") !== -1)
+            return "dashboard"
+        if (title.indexOf("clock") !== -1)
+            return "schedule"
+        if (title.indexOf("recording") !== -1)
+            return "videocam"
+        if (title.indexOf("display") !== -1 || title.indexOf("monitor") !== -1)
+            return "desktop_windows"
+        if (title.indexOf("network") !== -1 || title.indexOf("wi-fi") !== -1)
+            return "wifi"
+        if (title.indexOf("bluetooth") !== -1 || title.indexOf("device") !== -1)
+            return "bluetooth"
+        if (title.indexOf("audio") !== -1 || title.indexOf("sound") !== -1)
+            return "volume_up"
+        if (title.indexOf("plugin") !== -1)
+            return "extension"
+        if (title.indexOf("update") !== -1)
+            return "system_update"
+        if (title.indexOf("lock") !== -1)
+            return "lock"
+
+        return "settings"
+    }
+
+    MatusFadeFlickable {
         id: resultsFlickable
 
         anchors.fill: parent
+        contentWidth: width
         contentHeight: resultsCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
-        clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)
@@ -80,6 +208,7 @@ Item {
         }
 
         ScrollBar.vertical: MatusScrollBar {
+            thickness: Theming.spacingMd
             flickable: resultsFlickable
         }
 
@@ -171,109 +300,153 @@ Item {
                             }
                         }
 
-                        // Matching Rows
-                        Repeater {
-                            id: rowsRepeater
+                        // Rows Column matching HubPageBase contentCol
+                        Column {
+                            id: rowsCol
 
-                            model: chapterCard.chapterMatches
+                            width: parent.width
+                            spacing: Math.round(2 * Theming.spacingMultiplier)
 
-                            delegate: Column {
-                                id: rowWrapper
+                            Repeater {
+                                id: rowsRepeater
 
-                                required property var modelData
-                                required property int index
+                                model: chapterCard.chapterMatches
 
-                                readonly property bool isGroupFirst: index === 0 || modelData.section !== (rowsRepeater.model[index - 1]?.section ?? "")
-                                readonly property bool isGroupLast: index === rowsRepeater.count - 1 || modelData.section !== (rowsRepeater.model[index + 1]?.section ?? "")
+                                delegate: Column {
+                                    id: rowWrapper
 
-                                width: cardContent.width
-                                spacing: 0
+                                    required property var modelData
+                                    required property int index
 
-                                // Section Header (shown on group start)
-                                HubSectionHeader {
-                                    visible: rowWrapper.modelData.section !== "" && rowWrapper.isGroupFirst
-                                    first: rowWrapper.index === 0
-                                    text: rowWrapper.modelData.section ?? ""
-                                    tone: chapterCard.cardTone
-                                }
+                                    readonly property bool isGroupFirst: index === 0 || modelData.section !== (rowsRepeater.model[index - 1]?.section ?? "")
+                                    readonly property bool isGroupLast: index === rowsRepeater.count - 1 || modelData.section !== (rowsRepeater.model[index + 1]?.section ?? "")
 
-                                Loader {
-                                    width: parent.width
-                                    sourceComponent: {
-                                        const type = rowWrapper.modelData.controlType
-                                        if (type === "toggle")
-                                            return toggleComp
-                                        if (type === "stepper")
-                                            return stepperComp
-                                        if (type === "slider")
-                                            return sliderComp
-                                        if (type === "nav")
-                                            return navComp
-                                        return null
-                                    }
-                                }
+                                    width: rowsCol.width
+                                    spacing: Math.round(2 * Theming.spacingMultiplier)
 
-                                Component {
-                                    id: toggleComp
-
-                                    MatusToggleRow {
-                                        width: rowWrapper.width
-                                        first: rowWrapper.isGroupFirst
-                                        last: rowWrapper.isGroupLast
+                                    // Section Header (shown on group start)
+                                    HubSectionHeader {
+                                        visible: rowWrapper.modelData.section !== "" && rowWrapper.isGroupFirst
+                                        first: rowWrapper.index === 0
+                                        text: rowWrapper.modelData.section ?? ""
                                         tone: chapterCard.cardTone
-                                        title: rowWrapper.modelData.title ?? ""
-                                        subtitle: rowWrapper.modelData.subtitle ?? ""
-                                        checked: root.getConfigValue(rowWrapper.modelData.configKey) ?? false
-                                        onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked)
                                     }
-                                }
 
-                                Component {
-                                    id: stepperComp
-
-                                    MatusStepperRow {
-                                        width: rowWrapper.width
-                                        first: rowWrapper.isGroupFirst
-                                        last: rowWrapper.isGroupLast
-                                        tone: chapterCard.cardTone
-                                        title: rowWrapper.modelData.title ?? ""
-                                        subtitle: rowWrapper.modelData.subtitle ?? ""
-                                        value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
-                                        from: rowWrapper.modelData.from ?? 0
-                                        to: rowWrapper.modelData.to ?? 100
-                                        stepSize: rowWrapper.modelData.step ?? 1
-                                        onValueModified: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                    Loader {
+                                        width: parent.width
+                                        sourceComponent: {
+                                            const type = rowWrapper.modelData.controlType
+                                            if (type === "toggle")
+                                                return toggleComp
+                                            if (type === "stepper")
+                                                return stepperComp
+                                            if (type === "slider")
+                                                return sliderComp
+                                            if (type === "nav")
+                                                return navComp
+                                            return null
+                                        }
                                     }
-                                }
 
-                                Component {
-                                    id: sliderComp
+                                    Component {
+                                        id: toggleComp
 
-                                    MatusSliderRow {
-                                        width: rowWrapper.width
-                                        first: rowWrapper.isGroupFirst
-                                        last: rowWrapper.isGroupLast
-                                        tone: chapterCard.cardTone
-                                        title: rowWrapper.modelData.title ?? ""
-                                        subtitle: rowWrapper.modelData.subtitle ?? ""
-                                        value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
-                                        minValue: rowWrapper.modelData.from ?? 0
-                                        maxValue: rowWrapper.modelData.to ?? 100
-                                        onSliderValueChanged: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                        MatusToggleRow {
+                                            width: rowWrapper.width
+                                            first: rowWrapper.isGroupFirst
+                                            last: rowWrapper.isGroupLast
+                                            tone: chapterCard.cardTone
+                                            title: rowWrapper.modelData.title ?? ""
+                                            subtitle: rowWrapper.modelData.subtitle ?? ""
+                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
+                                            checked: root.getConfigValue(rowWrapper.modelData.configKey) ?? false
+                                            onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked)
+                                        }
                                     }
-                                }
 
-                                Component {
-                                    id: navComp
+                                    Component {
+                                        id: stepperComp
 
-                                    HubNavRow {
-                                        width: rowWrapper.width
-                                        first: rowWrapper.isGroupFirst
-                                        last: rowWrapper.isGroupLast
-                                        tone: chapterCard.cardTone
-                                        title: rowWrapper.modelData.title ?? ""
-                                        subtitle: rowWrapper.modelData.subtitle ?? ""
-                                        onClicked: root.hubState.openChapter(rowWrapper.modelData.chapterIdx, rowWrapper.modelData.subPageIdx)
+                                        MatusStepperRow {
+                                            width: rowWrapper.width
+                                            first: rowWrapper.isGroupFirst
+                                            last: rowWrapper.isGroupLast
+                                            tone: chapterCard.cardTone
+                                            title: rowWrapper.modelData.title ?? ""
+                                            subtitle: rowWrapper.modelData.subtitle ?? ""
+                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
+                                            value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
+                                            from: rowWrapper.modelData.from ?? 0
+                                            to: rowWrapper.modelData.to ?? 100
+                                            stepSize: rowWrapper.modelData.step ?? 1
+                                            suffix: rowWrapper.modelData.suffix ?? ""
+                                            onValueModified: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                        }
+                                    }
+
+                                    Component {
+                                        id: sliderComp
+
+                                        MatusSliderRow {
+                                            id: sliderRow
+
+                                            readonly property bool isRatio: (rowWrapper.modelData.scale === 100) || (rowWrapper.modelData.unit === "%" && (rowWrapper.modelData.to === undefined || rowWrapper.modelData.to <= 1.0)) || (rowWrapper.modelData.to !== undefined && rowWrapper.modelData.to <= 1.0 && (rowWrapper.modelData.step !== undefined && rowWrapper.modelData.step < 1.0))
+                                            readonly property var rawVal: root.getConfigValue(rowWrapper.modelData.configKey)
+                                            readonly property var rawDef: rowWrapper.modelData.defaultValue
+
+                                            width: rowWrapper.width
+                                            first: rowWrapper.isGroupFirst
+                                            last: rowWrapper.isGroupLast
+                                            connected: true
+                                            tone: chapterCard.cardTone
+                                            title: rowWrapper.modelData.title ?? ""
+                                            subtitle: rowWrapper.modelData.subtitle ?? ""
+                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
+                                            sliderVariant: MatusSlider.Variant.XXS
+                                            mode: rowWrapper.modelData.mode !== undefined ? rowWrapper.modelData.mode : MatusSliderRow.Mode.Title
+                                            revealActive: true
+                                            updateOnRelease: rowWrapper.modelData.updateOnRelease ?? false
+
+                                            minValue: isRatio ? Math.round((rowWrapper.modelData.from ?? 0) * (rowWrapper.modelData.from <= 1.0 ? 100 : 1)) : Math.round(rowWrapper.modelData.from ?? 0)
+                                            maxValue: isRatio ? Math.round((rowWrapper.modelData.to ?? 1) * (rowWrapper.modelData.to <= 1.0 ? 100 : 1)) : Math.round(rowWrapper.modelData.to ?? 100)
+                                            value: isRatio ? Math.round((rawVal ?? (rowWrapper.modelData.from <= 1.0 ? (rowWrapper.modelData.from * 100) : rowWrapper.modelData.from) ?? 0) * (rawVal <= 1.0 ? 100 : 1)) : Math.round(rawVal ?? rowWrapper.modelData.from ?? 0)
+                                            unit: rowWrapper.modelData.unit !== undefined ? rowWrapper.modelData.unit : (isRatio ? "%" : "")
+                                            defaultValue: rawDef !== undefined ? (isRatio ? Math.round(rawDef * (rawDef <= 1.0 ? 100 : 1)) : Math.round(rawDef)) : undefined
+
+                                            onSliderValueChanged: function (newValue) {
+                                                const valToSet = isRatio ? (Math.round(newValue) / 100.0) : newValue
+                                                root.setConfigValue(rowWrapper.modelData.configKey, valToSet)
+                                            }
+                                            onResetClicked: {
+                                                if (rowWrapper.modelData.defaultValue !== undefined) {
+                                                    root.setConfigValue(rowWrapper.modelData.configKey, rowWrapper.modelData.defaultValue)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Component {
+                                        id: navComp
+
+                                        MatusConnectedRow {
+                                            width: rowWrapper.width
+                                            first: rowWrapper.isGroupFirst
+                                            last: rowWrapper.isGroupLast
+                                            tone: chapterCard.cardTone
+                                            title: rowWrapper.modelData.title ?? ""
+                                            subtitle: rowWrapper.modelData.subtitle ?? ""
+                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
+                                            active: true
+                                            onClicked: root.hubState.openChapter(rowWrapper.modelData.chapterIdx, rowWrapper.modelData.subPageIdx)
+
+                                            rightChildren: [
+                                                MatusIcon {
+                                                    text: "chevron_right"
+                                                    color: chapterCard.cardTone ? chapterCard.cardTone.acc : Theming.primary
+                                                    font.pixelSize: Theming.iconSize
+                                                }
+                                            ]
+                                        }
                                     }
                                 }
                             }

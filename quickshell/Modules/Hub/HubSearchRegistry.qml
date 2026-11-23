@@ -23,6 +23,7 @@ Singleton {
             subtitle: "Blur shell surfaces (may reduce performance)",
             keywords: "blur effect transparent appearance visual glass",
             controlType: "toggle",
+            iconName: "blur_on",
             configKey: "appearance.blurEnabled"
         },
         {
@@ -33,6 +34,7 @@ Singleton {
             subtitle: "Drop shadow behind shell surfaces",
             keywords: "shadow drop depth elevation appearance",
             controlType: "toggle",
+            iconName: "shadow",
             configKey: "appearance.shadowsEnabled"
         },
         {
@@ -43,6 +45,7 @@ Singleton {
             subtitle: "Connected frame ring, bar, and dock render as pure black bezel",
             keywords: "bezel frame black edge border",
             controlType: "toggle",
+            iconName: "fullscreen",
             configKey: "appearance.bezelMode"
         },
         {
@@ -53,10 +56,13 @@ Singleton {
             subtitle: "Opacity of shell root surfaces",
             keywords: "transparency opacity alpha glass",
             controlType: "slider",
+            iconName: "dashboard",
             configKey: "appearance.baseTransparency",
-            from: 0.0,
+            from: 0.1,
             to: 1.0,
-            step: 0.05
+            step: 0.05,
+            unit: "%",
+            defaultValue: 1.0
         },
         {
             chapterIdx: 0,
@@ -66,10 +72,13 @@ Singleton {
             subtitle: "Opacity of container cards and floating panels",
             keywords: "transparency opacity layer card panel",
             controlType: "slider",
+            iconName: "layers",
             configKey: "appearance.layerTransparency",
             from: 0.0,
             to: 1.0,
-            step: 0.05
+            step: 0.05,
+            unit: "%",
+            defaultValue: 1.0
         },
         {
             chapterIdx: 0,
@@ -79,10 +88,12 @@ Singleton {
             subtitle: "Scale border radius (0 = sharp)",
             keywords: "corner radius round scale geometry roundness",
             controlType: "stepper",
+            iconName: "rounded_corner",
             configKey: "appearance.radiusScale",
             from: 0,
             to: 10,
-            step: 1
+            step: 1,
+            defaultValue: 0
         },
         {
             chapterIdx: 0,
@@ -92,10 +103,12 @@ Singleton {
             subtitle: "Scale component sizes and heights",
             keywords: "padding gap spacing margins scale size",
             controlType: "stepper",
+            iconName: "padding",
             configKey: "appearance.paddingScale",
             from: 0,
             to: 10,
-            step: 1
+            step: 1,
+            defaultValue: 0
         },
         {
             chapterIdx: 0,
@@ -105,10 +118,12 @@ Singleton {
             subtitle: "Scale all text sizes",
             keywords: "font size text scale typography",
             controlType: "stepper",
+            iconName: "text_fields",
             configKey: "appearance.fontScale",
             from: 0,
             to: 10,
-            step: 1
+            step: 1,
+            defaultValue: 0
         },
         {
             chapterIdx: 0,
@@ -118,10 +133,12 @@ Singleton {
             subtitle: "Scale gaps and margins",
             keywords: "spacing gap margins scale",
             controlType: "stepper",
+            iconName: "aspect_ratio",
             configKey: "appearance.spacingScale",
             from: 0,
             to: 10,
-            step: 1
+            step: 1,
+            defaultValue: 0
         },
         {
             chapterIdx: 0,
@@ -131,10 +148,13 @@ Singleton {
             subtitle: "Lower is faster animation, higher is slower animation",
             keywords: "animation speed duration motion transition fast slow",
             controlType: "slider",
+            iconName: "speed",
             configKey: "animation.speedScale",
             from: 50,
             to: 200,
-            step: 10
+            step: 10,
+            unit: " %",
+            defaultValue: 100
         },
         {
             chapterIdx: 0,
