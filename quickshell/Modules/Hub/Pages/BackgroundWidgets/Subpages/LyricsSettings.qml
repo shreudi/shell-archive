@@ -13,7 +13,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    readonly property var sizeModel: [
+    readonly property var _sizeModel: [
         {
             "text": "Small",
             "value": "small"
@@ -27,7 +27,7 @@ HubPageBase {
             "value": "large"
         }
     ]
-    readonly property var backgroundTypeModel: [
+    readonly property var _backgroundTypeModel: [
         {
             "text": "Album Art",
             "icon": "image",
@@ -39,7 +39,7 @@ HubPageBase {
             "value": "blur"
         }
     ]
-    readonly property var alignmentModel: [
+    readonly property var _alignmentModel: [
         {
             "text": "Left",
             "icon": "format_align_left",
@@ -57,8 +57,8 @@ HubPageBase {
         }
     ]
 
-    function sizeIndex() {
-        var s = (MatusConfig.backgroundWidgets.lyrics.size || MatusConfig.backgroundWidgets.lyrics.maxLines || "medium").toString().toLowerCase()
+    function _sizeIndex() {
+        var s = (MatusConfig.backgroundWidgets.lyrics.size || "medium").toString().toLowerCase()
         if (s === "3")
             s = "small"
         else if (s === "7")
@@ -66,28 +66,28 @@ HubPageBase {
         else if (s === "5")
             s = "medium"
 
-        for (let i = 0; i < root.sizeModel.length; i++) {
-            if (root.sizeModel[i].value === s)
+        for (let i = 0; i < root._sizeModel.length; i++) {
+            if (root._sizeModel[i].value === s)
                 return i
         }
         return 1
     }
 
-    function backgroundTypeIndex() {
+    function _backgroundTypeIndex() {
         var t = MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
-        for (let i = 0; i < root.backgroundTypeModel.length; i++) {
-            if (root.backgroundTypeModel[i].value === t)
+        for (let i = 0; i < root._backgroundTypeModel.length; i++) {
+            if (root._backgroundTypeModel[i].value === t)
                 return i
         }
         return 0
     }
 
-    function alignmentIndex() {
+    function _alignmentIndex() {
         var a = (MatusConfig.backgroundWidgets.lyrics.alignment || "center").toLowerCase()
         if (a === "middle")
             a = "center"
-        for (let i = 0; i < root.alignmentModel.length; i++) {
-            if (root.alignmentModel[i].value === a)
+        for (let i = 0; i < root._alignmentModel.length; i++) {
+            if (root._alignmentModel[i].value === a)
                 return i
         }
         return 1
@@ -127,11 +127,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.sizeModel
-                currentIndex: root.sizeIndex()
+                model: root._sizeModel
+                currentIndex: root._sizeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.lyrics.size = root.sizeModel[index].value
-                    MatusLogger.log("Set", "Lyrics widget size: " + root.sizeModel[index].value)
+                    MatusConfig.backgroundWidgets.lyrics.size = root._sizeModel[index].value
+                    MatusLogger.log("Set", "Lyrics widget size: " + root._sizeModel[index].value)
                 }
             }
         ]
@@ -193,11 +193,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.backgroundTypeModel
-                currentIndex: root.backgroundTypeIndex()
+                model: root._backgroundTypeModel
+                currentIndex: root._backgroundTypeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.lyrics.backgroundType = root.backgroundTypeModel[index].value
-                    MatusLogger.log("Set", "Lyrics background style: " + root.backgroundTypeModel[index].value)
+                    MatusConfig.backgroundWidgets.lyrics.backgroundType = root._backgroundTypeModel[index].value
+                    MatusLogger.log("Set", "Lyrics background style: " + root._backgroundTypeModel[index].value)
                 }
             }
         ]
@@ -215,11 +215,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.alignmentModel
-                currentIndex: root.alignmentIndex()
+                model: root._alignmentModel
+                currentIndex: root._alignmentIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.lyrics.alignment = root.alignmentModel[index].value
-                    MatusLogger.log("Set", "Lyrics alignment: " + root.alignmentModel[index].value)
+                    MatusConfig.backgroundWidgets.lyrics.alignment = root._alignmentModel[index].value
+                    MatusLogger.log("Set", "Lyrics alignment: " + root._alignmentModel[index].value)
                 }
             }
         ]

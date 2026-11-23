@@ -13,19 +13,11 @@ Item {
     id: root
 
     property int fontSize: MatusConfig.backgroundWidgets.lyrics.fontSize || 20
-    property string size: (MatusConfig.backgroundWidgets.lyrics.size || MatusConfig.backgroundWidgets.lyrics.maxLines || "medium").toString()
+    property string size: (MatusConfig.backgroundWidgets.lyrics.size || "medium").toString()
     property bool showBackground: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
     property string backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
     property string alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
-    property bool locked: {
-        let p = root.parent
-        while (p) {
-            if (p.locked !== undefined)
-                return p.locked
-            p = p.parent
-        }
-        return true
-    }
+    property bool locked: true
 
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: root._player && root._player.trackArtUrl ? root._player.trackArtUrl.toString() : ""
@@ -141,8 +133,6 @@ Item {
                 anchors.fill: parent
                 radius: root._cornerRadius
                 color: "transparent"
-                border.width: 1
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.12)
             }
         }
     }
@@ -174,8 +164,6 @@ Item {
                 anchors.fill: parent
                 radius: root._cornerRadius
                 color: "transparent"
-                border.width: 1
-                border.color: Theming.withAlpha(Theming.surfaceOn, 0.12)
             }
         }
     }

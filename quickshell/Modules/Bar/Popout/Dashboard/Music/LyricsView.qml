@@ -23,7 +23,7 @@ Item {
     readonly property real edgeFade: Math.min(transcript.height * LyricsModel.metrics.edgeFadeRatio, Theming.spacingXl * 2)
 
     property string textAlignment: "center"
-    readonly property string normalizedAlignment: {
+    readonly property string _normalizedAlignment: {
         const a = (textAlignment || "").toLowerCase()
         if (a === "left")
             return "left"
@@ -359,9 +359,9 @@ Item {
                 anchors.top: parent.top
                 anchors.topMargin: Theming.spacingMd
                 x: {
-                    if (root.normalizedAlignment === "left")
+                    if (root._normalizedAlignment === "left")
                         return 0
-                    if (root.normalizedAlignment === "right")
+                    if (root._normalizedAlignment === "right")
                         return Math.max(0, parent.width - width)
                     return Math.round((parent.width - width) / 2)
                 }
@@ -412,7 +412,7 @@ Item {
             leadMetrics: boldMetrics
             backgroundMetrics: backgroundMetrics
             breakSize: Theming.iconSize
-            textAlignment: root.normalizedAlignment
+            textAlignment: root._normalizedAlignment
             onActivated: {
                 root.resume()
                 if (line.item.kind === "break")
@@ -434,9 +434,9 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: Theming.spacingMd
         x: {
-            if (root.normalizedAlignment === "left")
+            if (root._normalizedAlignment === "left")
                 return Theming.spacingMd
-            if (root.normalizedAlignment === "right")
+            if (root._normalizedAlignment === "right")
                 return Math.max(0, parent.width - width - Theming.spacingMd)
             return Math.round((parent.width - width) / 2)
         }

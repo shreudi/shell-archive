@@ -749,6 +749,8 @@ Variants {
 
                     settingsSubPage: 20
                     resizable: false
+                    availableModes: ["small", "medium", "large"]
+                    currentMode: MatusConfig.backgroundWidgets.lyrics.size || "medium"
                     initialX: MatusConfig.backgroundWidgets.lyrics.x >= 0 ? MatusConfig.backgroundWidgets.lyrics.x : Math.round((canvasWindow.width - 420) / 2)
                     initialY: MatusConfig.backgroundWidgets.lyrics.y >= 0 ? MatusConfig.backgroundWidgets.lyrics.y : Math.round((canvasWindow.height - 330) / 2)
 
@@ -758,12 +760,12 @@ Variants {
                         MatusLogger.log("BgW", "Lyrics position committed: " + newX + ", " + newY)
                     }
 
+                    onModeChanged: newMode => {
+                        MatusConfig.backgroundWidgets.lyrics.size = newMode
+                        MatusLogger.log("BgW", "Lyrics mode changed: " + newMode)
+                    }
+
                     MiscWidgets.LyricsWidget {
-                        fontSize: MatusConfig.backgroundWidgets.lyrics.fontSize || 20
-                        size: (MatusConfig.backgroundWidgets.lyrics.size || MatusConfig.backgroundWidgets.lyrics.maxLines || "medium").toString()
-                        showBackground: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
-                        backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
-                        alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
                         locked: lyricsWrapper.locked
                     }
                 }
