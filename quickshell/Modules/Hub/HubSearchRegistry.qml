@@ -372,6 +372,16 @@ Singleton {
             controlType: "toggle",
             configKey: "backgroundWidgets.imageConverter.enabled"
         },
+        {
+            chapterIdx: 1,
+            subPageIdx: 19,
+            section: "MEDIA",
+            title: "Lyrics widget",
+            subtitle: "Desktop synced lyrics with playback follow and karaoke sweep",
+            keywords: "lyrics music track song karaoke sweep lrc synced follow",
+            controlType: "toggle",
+            configKey: "backgroundWidgets.lyrics.enabled"
+        },
 
         // 03 Status Bar
         {

@@ -56,7 +56,7 @@ Singleton {
         {
             number: "02",
             name: "Background Widgets",
-            desc: "Desktop canvas, interactive widgets, and 19 styleable widgets.",
+            desc: "Desktop canvas, interactive widgets, and 20 styleable widgets.",
             iconName: "widgets",
             shape: MaterialShape.Shape.Cookie12Sided,
             hueType: "secondary",
@@ -179,6 +179,12 @@ Singleton {
                     title: "Image converter",
                     iconName: "transform",
                     pageCompId: 19,
+                    topPageIdx: 1
+                },
+                {
+                    title: "Lyrics",
+                    iconName: "lyrics",
+                    pageCompId: 20,
                     topPageIdx: 1
                 }
             ]
