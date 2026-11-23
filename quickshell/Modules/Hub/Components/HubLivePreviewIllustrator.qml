@@ -29,7 +29,7 @@ MatusConnectedRect {
     readonly property bool liveEnabled: MatusConfig.wallpaper.livePreview
     readonly property string previewMode: MatusConfig.wallpaper.previewTransition
 
-    // Resolves 5 sample wallpapers from MatusWallpaperService, directories, or fallbacks
+    // Resolves sample wallpapers from current path, WE library, and defaults
     readonly property var sampleWalls: {
         var cur = MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()
         var list = [cur]
@@ -38,16 +38,6 @@ MatusConnectedRect {
                 var p = MatusWallpaperService.weItems[j].path
                 if (p && list.indexOf(p) === -1)
                     list.push(p)
-            }
-        }
-        var dir = MatusWallpaperService.effectiveDirectory
-        if (dir && dir.indexOf("file://") === 0)
-            dir = dir.substring(7)
-        if (dir) {
-            var candidates = [dir + "/sunset.png", dir + "/aurorah.jpg", dir + "/cherry-blossom.png", dir + "/blue-mountainssky.png", dir + "/minimal.png", dir + "/landscape.jpg", dir + "/nature.png"]
-            for (var k = 0; list.length < 5 && k < candidates.length; k++) {
-                if (list.indexOf(candidates[k]) === -1)
-                    list.push(candidates[k])
             }
         }
         var def = MatusWallpaperService.defaultPath()
@@ -182,12 +172,12 @@ MatusConnectedRect {
         }
     }
 
-    // Auto-plays carousel cycling across 5 wallpapers every 2.8s when live preview is enabled
+    // Auto-plays carousel cycling across wallpapers when live preview is enabled and window is open
     Timer {
         id: autoPlayTimer
 
         interval: 2800
-        running: root.liveEnabled && !root._userInteracting
+        running: root.liveEnabled && root.visible && Boolean(QsWindow.window?.isOpen ?? false) && !root._userInteracting
         repeat: true
         onTriggered: {
             var oldIdx = root.activeCardIdx

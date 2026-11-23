@@ -38,7 +38,7 @@ MatusConnectedRect {
         id: parallaxCycleTimer
 
         interval: 2400
-        running: root.enabled && MatusConfig.wallpaper.parallaxEnabled && !root._userInteracting
+        running: root.enabled && root.visible && Boolean(QsWindow.window?.isOpen ?? false) && MatusConfig.wallpaper.parallaxEnabled && !root._userInteracting
         repeat: true
         onTriggered: {
             root.previewWorkspace = (root.previewWorkspace % 4) + 1

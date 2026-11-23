@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
@@ -16,13 +17,13 @@ MatusConnectedRect {
     id: root
 
     property var tone: null
-    property int currentShapeIdx: 0
-    property real shapeScale: 1.0
-    property real shapeRotation: 0.0
-    property real demoSliderValue: 0.65
-    property bool demoToggleState: true
-    property bool demoButtonActive: false
-    property int sliderStepIdx: 0
+    property int _currentShapeIdx: 0
+    property real _shapeScale: 1.0
+    property real _shapeRotation: 0.0
+    property real _demoSliderValue: 0.65
+    property bool _demoToggleState: true
+    property bool _demoButtonActive: false
+    property int _sliderStepIdx: 0
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
@@ -34,15 +35,15 @@ MatusConnectedRect {
     readonly property var previewShapes: [MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Sunny, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Flower, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Arch, MaterialShape.Shape.Circle]
     readonly property var sliderTargetValues: [0.75, 0.30, 0.85, 0.40, 0.65, 0.20]
 
-    readonly property int activeShapeEnum: previewShapes[currentShapeIdx]
+    readonly property int activeShapeEnum: previewShapes[_currentShapeIdx]
     readonly property int effectiveDuration: MatusMotion.durationFastSpatial
     readonly property var effectiveCurve: MatusMotion.curveFastSpatial
 
     function triggerCycle() {
-        root.currentShapeIdx = (root.currentShapeIdx + 1) % root.previewShapes.length
-        root.demoToggleState = !root.demoToggleState
-        root.demoButtonActive = !root.demoButtonActive
-        root.sliderStepIdx = (root.sliderStepIdx + 1) % root.sliderTargetValues.length
+        root._currentShapeIdx = (root._currentShapeIdx + 1) % root.previewShapes.length
+        root._demoToggleState = !root._demoToggleState
+        root._demoButtonActive = !root._demoButtonActive
+        root._sliderStepIdx = (root._sliderStepIdx + 1) % root.sliderTargetValues.length
 
         // Animate shape bounce
         leapAnim.stop()
@@ -60,8 +61,8 @@ MatusConnectedRect {
 
         // Animate slider glide
         sliderAnim.stop()
-        sliderAnim.from = root.demoSliderValue
-        sliderAnim.to = root.sliderTargetValues[root.sliderStepIdx]
+        sliderAnim.from = root._demoSliderValue
+        sliderAnim.to = root.sliderTargetValues[root._sliderStepIdx]
         sliderAnim.duration = root.effectiveDuration
         sliderAnim.easing.bezierCurve = root.effectiveCurve
         sliderAnim.start()
@@ -73,12 +74,12 @@ MatusConnectedRect {
     color: root.wellColor
     Layout.fillWidth: true
 
-    // Continuous fast-interval animation cycle
+    // Continuous animation cycle throttled to visible open window
     Timer {
         id: cycleTimer
 
         interval: 1300
-        running: root.enabled
+        running: root.enabled && root.visible && Boolean(QsWindow.window?.isOpen ?? false)
         repeat: true
         triggeredOnStart: true
         onTriggered: root.triggerCycle()
@@ -92,7 +93,7 @@ MatusConnectedRect {
             id: scaleAnim
 
             target: root
-            property: "shapeScale"
+            property: "_shapeScale"
             easing.type: Easing.BezierSpline
         }
 
@@ -100,7 +101,7 @@ MatusConnectedRect {
             id: rotAnim
 
             target: root
-            property: "shapeRotation"
+            property: "_shapeRotation"
             easing.type: Easing.BezierSpline
         }
     }
@@ -110,7 +111,7 @@ MatusConnectedRect {
         id: sliderAnim
 
         target: root
-        property: "demoSliderValue"
+        property: "_demoSliderValue"
         easing.type: Easing.BezierSpline
     }
 
@@ -126,7 +127,6 @@ MatusConnectedRect {
             Layout.fillHeight: true
             radius: Math.round(14 * Theming.radiusMultiplier)
             color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.60)
-            clip: true
 
             // Clipped stage container
             ClippingRectangle {
@@ -160,8 +160,8 @@ MatusConnectedRect {
                             implicitSize: Math.round(76 * Theming.paddingMultiplier)
                             shape: root.activeShapeEnum
                             color: root.effTone ? root.effTone.acc : Theming.primary
-                            scale: root.shapeScale
-                            rotation: root.shapeRotation
+                            scale: root._shapeScale
+                            rotation: root._shapeRotation
                         }
 
                         MatusText {
@@ -197,7 +197,7 @@ MatusConnectedRect {
                                 text: "Button"
                                 textAlignment: Text.AlignHCenter
                                 size: MatusButton.Size.XS
-                                active: root.demoButtonActive
+                                active: root._demoButtonActive
                                 tone: root.effTone
                                 onClicked: {
                                     cycleTimer.restart()
@@ -209,11 +209,11 @@ MatusConnectedRect {
                                 spacing: Math.round(8 * Theming.spacingMultiplier)
 
                                 MatusToggleSwitch {
-                                    checked: root.demoToggleState
+                                    checked: root._demoToggleState
                                     tone: root.effTone
                                     onToggled: {
                                         cycleTimer.restart()
-                                        root.demoToggleState = !root.demoToggleState
+                                        root._demoToggleState = !root._demoToggleState
                                     }
                                 }
                             }
@@ -229,7 +229,7 @@ MatusConnectedRect {
 
                                 MatusSlider {
                                     Layout.fillWidth: true
-                                    value: root.demoSliderValue
+                                    value: root._demoSliderValue
                                     from: 0.0
                                     to: 1.0
                                     variant: MatusSlider.Variant.M
@@ -237,7 +237,7 @@ MatusConnectedRect {
                                     onMoved: {
                                         cycleTimer.restart()
                                         sliderAnim.stop()
-                                        root.demoSliderValue = value
+                                        root._demoSliderValue = value
                                     }
                                 }
                             }
