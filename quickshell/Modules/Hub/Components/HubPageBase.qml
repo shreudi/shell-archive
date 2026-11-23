@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -22,6 +23,7 @@ ColumnLayout {
     property string titleIconName: ""
     property bool isSubPage: false
     property bool useScrollView: true
+    property Item pinnedHeader: null
     readonly property alias flickable: bodyFlickable
     property alias bodyChildren: bodyArea.data
     default property alias contentData: contentCol.data
@@ -35,7 +37,6 @@ ColumnLayout {
     readonly property bool inChapterMode: root.hubState?.viewMode === HubState.ViewMode.Chapter
     readonly property var tone: HubChapters.cardTone(root.inChapterMode ? (root.hubState?.currentChapterIdx ?? 0) : 0)
     readonly property bool revealActive: completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
-
     property bool completed: false
 
     signal backClicked
@@ -46,7 +47,18 @@ ColumnLayout {
     Layout.fillHeight: true
     spacing: inChapterMode ? Math.round(8 * Theming.spacingMultiplier) : Theming.spacingLg
 
+    onPinnedHeaderChanged: {
+        if (root.pinnedHeader && pinnedSlot) {
+            root.pinnedHeader.parent = pinnedSlot
+            root.pinnedHeader.anchors.fill = pinnedSlot
+        }
+    }
+
     Component.onCompleted: {
+        if (root.pinnedHeader && pinnedSlot) {
+            root.pinnedHeader.parent = pinnedSlot
+            root.pinnedHeader.anchors.fill = pinnedSlot
+        }
         Qt.callLater(() => {
             completed = true
         })
@@ -156,11 +168,74 @@ ColumnLayout {
         color: root.inChapterMode ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
         clip: true
 
+        // Optional pinned container at top of body card
+        Item {
+            id: pinnedContainer
+
+            visible: root.pinnedHeader !== null
+            z: 10
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            implicitHeight: root.pinnedHeader ? (root.pinnedHeader.implicitHeight + Math.round(16 * Theming.paddingMultiplier)) : 0
+            height: implicitHeight
+
+            // Concaved background shape with bottom-left (TopLeft) and bottom-right (TopRight) fillets
+            MatusConcavedRect {
+                id: pinnedBg
+
+                anchors.fill: parent
+                color: root.tone ? root.tone.bg : Theming.primaryContainer
+                connectTop: true
+                connectLeft: true
+                connectRight: true
+                topLeftRadius: root.inChapterMode ? 0 : Theming.radius
+                topRightRadius: root.inChapterMode ? 0 : Theming.radius
+                fillets: [
+                    {
+                        "x": 0,
+                        "y": pinnedContainer.height,
+                        "size": Theming.bulgeSize,
+                        "corner": MatusConcavedRect.CornerEnum.TopLeft
+                    },
+                    {
+                        "x": Math.max(0, pinnedContainer.width - Theming.bulgeSize),
+                        "y": pinnedContainer.height,
+                        "size": Theming.bulgeSize,
+                        "corner": MatusConcavedRect.CornerEnum.TopRight
+                    }
+                ]
+
+                Behavior on color {
+                    MatusColorAnim {
+                        type: MatusAnim.DefaultEffects
+                    }
+                }
+            }
+
+            // Pinned content slot with padding inside the concaved shape
+            Item {
+                id: pinnedSlot
+
+                anchors.fill: parent
+                anchors.topMargin: Math.round(8 * Theming.paddingMultiplier)
+                anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
+                anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
+                anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
+            }
+        }
+
         Item {
             id: bodyArea
 
-            anchors.fill: parent
-            anchors.margins: Theming.spacingMd
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.top: pinnedContainer.visible ? pinnedContainer.bottom : parent.top
+            anchors.topMargin: pinnedContainer.visible ? (Theming.spacingSm + Theming.bulgeSize / 2) : Theming.spacingMd
+            anchors.leftMargin: Theming.spacingMd
+            anchors.rightMargin: Theming.spacingMd
+            anchors.bottomMargin: Theming.spacingMd
 
             // Scrollable content with top/bottom edge fading
             MatusFadeFlickable {

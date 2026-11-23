@@ -91,6 +91,11 @@ HubPageBase {
     title: "Colors and Theme"
     isSubPage: true
 
+    pinnedHeader: HubPaletteBarcode {
+        tone: root.tone
+        transparentBg: false
+    }
+
     MatusConnectedRow {
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator

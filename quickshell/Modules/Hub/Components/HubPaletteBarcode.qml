@@ -14,9 +14,7 @@ Item {
     id: root
 
     property var tone: null
-
-    implicitHeight: Math.round(62 * Theming.paddingMultiplier)
-    implicitWidth: parent ? parent.width : Math.round(400 * Theming.paddingMultiplier)
+    property bool transparentBg: false
 
     // Private hover inspection state
     property string _hoveredName: ""
@@ -27,82 +25,237 @@ Item {
         var _dep = Theming.colors && Theming.currentTheme
         return [
             // Start Guard
-            { name: "Primary", color: Theming.primary, weight: 1 },
-            { name: "Primary", color: Theming.primary, weight: 1 },
+            {
+                name: "Primary",
+                color: Theming.primary,
+                weight: 1
+            },
+            {
+                name: "Primary",
+                color: Theming.primary,
+                weight: 1
+            },
 
             // Primary Family
-            { name: "Primary", color: Theming.primary, weight: 4 },
-            { name: "On Primary", color: Theming.primaryOn, weight: 1 },
-            { name: "Primary Container", color: Theming.primaryContainer, weight: 3 },
-            { name: "On Primary Container", color: Theming.primaryContainerOn, weight: 1 },
-            { name: "Primary Fixed", color: Theming.primaryFixed, weight: 2 },
-            { name: "Primary Fixed Dim", color: Theming.primaryFixedDim, weight: 2 },
+            {
+                name: "Primary",
+                color: Theming.primary,
+                weight: 4
+            },
+            {
+                name: "On Primary",
+                color: Theming.primaryOn,
+                weight: 1
+            },
+            {
+                name: "Primary Container",
+                color: Theming.primaryContainer,
+                weight: 3
+            },
+            {
+                name: "On Primary Container",
+                color: Theming.primaryContainerOn,
+                weight: 1
+            },
+            {
+                name: "Primary Fixed",
+                color: Theming.primaryFixed,
+                weight: 2
+            },
+            {
+                name: "Primary Fixed Dim",
+                color: Theming.primaryFixedDim,
+                weight: 2
+            },
 
             // Divider Guard
-            { name: "Outline", color: Theming.outlineVariant, weight: 1 },
+            {
+                name: "Outline",
+                color: Theming.outlineVariant,
+                weight: 1
+            },
 
             // Secondary Family
-            { name: "Secondary", color: Theming.secondary, weight: 4 },
-            { name: "On Secondary", color: Theming.secondaryOn, weight: 1 },
-            { name: "Secondary Container", color: Theming.secondaryContainer, weight: 3 },
-            { name: "On Secondary Container", color: Theming.secondaryContainerOn, weight: 1 },
-            { name: "Secondary Fixed", color: Theming.secondaryFixed, weight: 2 },
-            { name: "Secondary Fixed Dim", color: Theming.secondaryFixedDim, weight: 1 },
+            {
+                name: "Secondary",
+                color: Theming.secondary,
+                weight: 4
+            },
+            {
+                name: "On Secondary",
+                color: Theming.secondaryOn,
+                weight: 1
+            },
+            {
+                name: "Secondary Container",
+                color: Theming.secondaryContainer,
+                weight: 3
+            },
+            {
+                name: "On Secondary Container",
+                color: Theming.secondaryContainerOn,
+                weight: 1
+            },
+            {
+                name: "Secondary Fixed",
+                color: Theming.secondaryFixed,
+                weight: 2
+            },
+            {
+                name: "Secondary Fixed Dim",
+                color: Theming.secondaryFixedDim,
+                weight: 1
+            },
 
             // Center Guard
-            { name: "Outline", color: Theming.outline, weight: 1 },
-            { name: "Outline", color: Theming.outline, weight: 1 },
+            {
+                name: "Outline",
+                color: Theming.outline,
+                weight: 1
+            },
+            {
+                name: "Outline",
+                color: Theming.outline,
+                weight: 1
+            },
 
             // Tertiary Family
-            { name: "Tertiary", color: Theming.tertiary, weight: 4 },
-            { name: "On Tertiary", color: Theming.tertiaryOn, weight: 1 },
-            { name: "Tertiary Container", color: Theming.tertiaryContainer, weight: 3 },
-            { name: "On Tertiary Container", color: Theming.tertiaryContainerOn, weight: 1 },
-            { name: "Tertiary Fixed", color: Theming.tertiaryFixed, weight: 2 },
+            {
+                name: "Tertiary",
+                color: Theming.tertiary,
+                weight: 4
+            },
+            {
+                name: "On Tertiary",
+                color: Theming.tertiaryOn,
+                weight: 1
+            },
+            {
+                name: "Tertiary Container",
+                color: Theming.tertiaryContainer,
+                weight: 3
+            },
+            {
+                name: "On Tertiary Container",
+                color: Theming.tertiaryContainerOn,
+                weight: 1
+            },
+            {
+                name: "Tertiary Fixed",
+                color: Theming.tertiaryFixed,
+                weight: 2
+            },
 
             // Divider Guard
-            { name: "Outline", color: Theming.outlineVariant, weight: 1 },
+            {
+                name: "Outline",
+                color: Theming.outlineVariant,
+                weight: 1
+            },
 
             // Surface & Containers
-            { name: "Surface Bright", color: Theming.surfaceBright, weight: 2 },
-            { name: "Surface Container Highest", color: Theming.surfaceContainerHighest, weight: 3 },
-            { name: "Surface Container High", color: Theming.surfaceContainerHigh, weight: 3 },
-            { name: "Surface Container", color: Theming.surfaceContainer, weight: 3 },
-            { name: "Surface Container Low", color: Theming.surfaceContainerLow, weight: 2 },
-            { name: "Surface", color: Theming.surface, weight: 2 },
-            { name: "Surface Variant", color: Theming.surfaceVariant, weight: 2 },
-            { name: "On Surface", color: Theming.surfaceOn, weight: 1 },
+            {
+                name: "Surface Bright",
+                color: Theming.surfaceBright,
+                weight: 2
+            },
+            {
+                name: "Surface Container Highest",
+                color: Theming.surfaceContainerHighest,
+                weight: 3
+            },
+            {
+                name: "Surface Container High",
+                color: Theming.surfaceContainerHigh,
+                weight: 3
+            },
+            {
+                name: "Surface Container",
+                color: Theming.surfaceContainer,
+                weight: 3
+            },
+            {
+                name: "Surface Container Low",
+                color: Theming.surfaceContainerLow,
+                weight: 2
+            },
+            {
+                name: "Surface",
+                color: Theming.surface,
+                weight: 2
+            },
+            {
+                name: "Surface Variant",
+                color: Theming.surfaceVariant,
+                weight: 2
+            },
+            {
+                name: "On Surface",
+                color: Theming.surfaceOn,
+                weight: 1
+            },
 
             // Divider Guard
-            { name: "Outline", color: Theming.outline, weight: 1 },
+            {
+                name: "Outline",
+                color: Theming.outline,
+                weight: 1
+            },
 
             // Error & Accent
-            { name: "Error", color: Theming.error, weight: 3 },
-            { name: "Error Container", color: Theming.errorContainer, weight: 2 },
-            { name: "Inverse Primary", color: Theming.inversePrimary, weight: 3 },
-            { name: "Inverse Surface", color: Theming.inverseSurface, weight: 2 },
+            {
+                name: "Error",
+                color: Theming.error,
+                weight: 3
+            },
+            {
+                name: "Error Container",
+                color: Theming.errorContainer,
+                weight: 2
+            },
+            {
+                name: "Inverse Primary",
+                color: Theming.inversePrimary,
+                weight: 3
+            },
+            {
+                name: "Inverse Surface",
+                color: Theming.inverseSurface,
+                weight: 2
+            },
 
             // End Guard
-            { name: "Primary", color: Theming.primary, weight: 1 },
-            { name: "Primary", color: Theming.primary, weight: 1 }
+            {
+                name: "Primary",
+                color: Theming.primary,
+                weight: 1
+            },
+            {
+                name: "Primary",
+                color: Theming.primary,
+                weight: 1
+            }
         ]
     }
+
+    implicitHeight: Math.round(52 * Theming.paddingMultiplier)
+    implicitWidth: parent ? parent.width : Math.round(400 * Theming.paddingMultiplier)
 
     // Barcode Card Container
     ClippingRectangle {
         id: barcodeCard
 
         anchors.fill: parent
-        radius: Math.round(18 * Theming.radiusMultiplier)
-        color: root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+        radius: root.transparentBg ? 0 : Math.round(18 * Theming.radiusMultiplier)
+        color: root.transparentBg ? "transparent" : (root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.topMargin: Math.round(8 * Theming.paddingMultiplier)
-            anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
+            anchors.topMargin: Math.round(6 * Theming.paddingMultiplier)
+            anchors.bottomMargin: Math.round(6 * Theming.paddingMultiplier)
             anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
             anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
-            spacing: Math.round(5 * Theming.spacingMultiplier)
+            spacing: Math.round(4 * Theming.spacingMultiplier)
 
             // Barcode Lines Row
             RowLayout {

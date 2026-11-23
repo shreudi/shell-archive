@@ -14,15 +14,15 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    title: "Style & Theming"
-    titleIconName: "wallpaper"
-
     // Viewport dimensions for responsive hero sizing
     readonly property real _availableH: root.flickable ? root.flickable.height : 540
     readonly property real _availableW: root.flickable ? root.flickable.width : 800
 
+    title: "Style & Theming"
+    titleIconName: "wallpaper"
+
     // Adaptive hero stack:
-    // Wallpaper visual (compact widescreen) + Horizontally oriented source color picker + Palette barcode
+    // Wallpaper visual (compact widescreen) + Horizontally oriented source color picker
     ColumnLayout {
         id: heroCol
 
@@ -35,11 +35,11 @@ HubPageBase {
 
             Layout.fillWidth: true
             Layout.preferredHeight: {
-                var baseH = Math.round(190 * Theming.paddingMultiplier)
-                var scaledH = Math.round(root._availableH * 0.28)
-                return Math.max(baseH, Math.min(scaledH, Math.round(270 * Theming.paddingMultiplier)))
+                var baseH = Math.round(210 * Theming.paddingMultiplier)
+                var scaledH = Math.round(root._availableH * 0.32)
+                return Math.max(baseH, Math.min(scaledH, Math.round(300 * Theming.paddingMultiplier)))
             }
-            Layout.minimumHeight: Math.round(160 * Theming.paddingMultiplier)
+            Layout.minimumHeight: Math.round(170 * Theming.paddingMultiplier)
 
             radius: Math.round(20 * Theming.radiusMultiplier)
             color: root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -263,6 +263,7 @@ HubPageBase {
 
                         HoverHandler {
                             id: cardHover
+
                             cursorShape: Qt.PointingHandCursor
                         }
 
@@ -284,13 +285,6 @@ HubPageBase {
                 anchors.centerIn: parent
                 visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !sourceColorHost.pickerEnabled)
             }
-        }
-
-        // 3. Material 3 Palette Barcode Illustrator
-        HubPaletteBarcode {
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
-            tone: root.tone
         }
     }
 
