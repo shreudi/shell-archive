@@ -168,7 +168,7 @@ HubPageBase {
                         text: MatusConfig.appearance.bezelMode ? "Pure Black Bezel (#000000)" : "Theme Surface Color"
                         size: Theming.fontSizeSmallest
                         weight: MatusText.Weight.Medium
-                        color: MatusConfig.appearance.bezelMode ? "#F4F4F5" : Theming.surfaceOn
+                        color: MatusConfig.appearance.bezelMode ? (Theming.darkColors.on_surface ?? Theming.primaryOn) : Theming.surfaceOn
                     }
                 }
             }

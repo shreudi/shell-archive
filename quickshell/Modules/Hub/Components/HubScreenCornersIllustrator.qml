@@ -21,6 +21,7 @@ MatusConnectedRect {
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
     readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color bezelColor: Theming.surfaceContainerLowest
     readonly property int cornerMode: MatusConfig.appearance.screenCornerMode
     readonly property int cornerRadius: MatusConfig.appearance.screenCornerRadius
     readonly property real previewCornerSize: Math.max(4, Math.round(root.cornerRadius * 0.55 * Theming.radiusMultiplier))
@@ -49,7 +50,7 @@ MatusConnectedRect {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Math.round(12 * Theming.radiusMultiplier)
-            color: "#18181B"
+            color: root.bezelColor
             border.width: 1
             border.color: Theming.withAlpha(Theming.outlineVariant, 0.25)
             clip: true
@@ -75,86 +76,38 @@ MatusConnectedRect {
                 }
 
                 // 4 Bezel Simulation Corner Overlays
-                RoundCorner {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    corner: RoundCorner.CornerEnum.TopLeft
-                    implicitSize: root.previewCornerSize
-                    color: "#18181B"
-                    opacity: root.cornerMode !== 0 ? 1.0 : 0.0
+                Repeater {
+                    model: [
+                        { corner: RoundCorner.CornerEnum.TopLeft, top: true, left: true },
+                        { corner: RoundCorner.CornerEnum.TopRight, top: true, left: false },
+                        { corner: RoundCorner.CornerEnum.BottomLeft, top: false, left: true },
+                        { corner: RoundCorner.CornerEnum.BottomRight, top: false, left: false }
+                    ]
 
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.DefaultEffects
+                    RoundCorner {
+                        id: cornerItem
+
+                        required property var modelData
+
+                        anchors.top: modelData.top ? parent.top : undefined
+                        anchors.bottom: !modelData.top ? parent.bottom : undefined
+                        anchors.left: modelData.left ? parent.left : undefined
+                        anchors.right: !modelData.left ? parent.right : undefined
+                        corner: modelData.corner
+                        implicitSize: root.previewCornerSize
+                        color: root.bezelColor
+                        opacity: root.cornerMode !== 0 ? 1.0 : 0.0
+
+                        Behavior on opacity {
+                            MatusAnim {
+                                type: MatusAnim.DefaultEffects
+                            }
                         }
-                    }
 
-                    Behavior on implicitSize {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-                }
-
-                RoundCorner {
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-                    corner: RoundCorner.CornerEnum.TopRight
-                    implicitSize: root.previewCornerSize
-                    color: "#18181B"
-                    opacity: root.cornerMode !== 0 ? 1.0 : 0.0
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.DefaultEffects
-                        }
-                    }
-
-                    Behavior on implicitSize {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-                }
-
-                RoundCorner {
-                    anchors.bottom: parent.bottom
-                    anchors.left: parent.left
-                    corner: RoundCorner.CornerEnum.BottomLeft
-                    implicitSize: root.previewCornerSize
-                    color: "#18181B"
-                    opacity: root.cornerMode !== 0 ? 1.0 : 0.0
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.DefaultEffects
-                        }
-                    }
-
-                    Behavior on implicitSize {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-                }
-
-                RoundCorner {
-                    anchors.bottom: parent.bottom
-                    anchors.right: parent.right
-                    corner: RoundCorner.CornerEnum.BottomRight
-                    implicitSize: root.previewCornerSize
-                    color: "#18181B"
-                    opacity: root.cornerMode !== 0 ? 1.0 : 0.0
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.DefaultEffects
-                        }
-                    }
-
-                    Behavior on implicitSize {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
+                        Behavior on implicitSize {
+                            MatusAnim {
+                                type: MatusAnim.FastSpatial
+                            }
                         }
                     }
                 }

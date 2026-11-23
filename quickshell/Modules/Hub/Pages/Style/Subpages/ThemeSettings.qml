@@ -123,7 +123,7 @@ HubPageBase {
             columns: 3
             columnSpacing: Math.round(8 * Theming.spacingMultiplier)
 
-            // --- Dark Mode Tile ---
+            // Dark Mode Tile
             GridTile {
                 id: darkTile
 
@@ -265,7 +265,7 @@ HubPageBase {
                 }
             }
 
-            // --- Light Mode Tile ---
+            // Light Mode Tile
             GridTile {
                 id: lightTile
 
@@ -407,7 +407,7 @@ HubPageBase {
                 }
             }
 
-            // --- Smart Mode Tile ---
+            // Smart Mode Tile
             GridTile {
                 id: smartTile
 

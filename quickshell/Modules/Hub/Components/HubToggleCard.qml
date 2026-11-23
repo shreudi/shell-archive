@@ -34,14 +34,14 @@ Rectangle {
     readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
     readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
     readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
-    readonly property real normalRadius: Math.round(26 * Theming.radiusMultiplier)
-    readonly property real pressedRadius: Math.round(18 * Theming.radiusMultiplier)
-    readonly property real stateOpacity: !root.interactive ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
+    readonly property real _normalRadius: Math.round(26 * Theming.radiusMultiplier)
+    readonly property real _pressedRadius: Math.round(18 * Theming.radiusMultiplier)
+    readonly property real _stateOpacity: !root.interactive ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
     signal toggled(bool nextChecked)
 
     implicitHeight: col.implicitHeight + Math.round(32 * Theming.paddingMultiplier)
-    radius: ma.containsPress ? root.pressedRadius : root.normalRadius
+    radius: ma.containsPress ? root._pressedRadius : root._normalRadius
     color: root.checked ? Theming.withAlpha(root.accColor, 0.14) : root.wellColor
     scale: (root.nudgeOnHover && root.interactive) ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
@@ -81,7 +81,7 @@ Rectangle {
         radius: root.radius
         color: {
             var baseColor = root.checked ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary)
-            return Theming.withAlpha(baseColor, root.stateOpacity)
+            return Theming.withAlpha(baseColor, root._stateOpacity)
         }
 
         Behavior on color {

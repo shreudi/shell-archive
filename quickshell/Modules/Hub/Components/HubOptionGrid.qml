@@ -53,7 +53,7 @@ ColumnLayout {
         ColumnLayout {
             visible: root.title !== ""
             Layout.fillWidth: root.rightText === ""
-            spacing: 1
+            spacing: Theming.spacingXs
 
             MatusText {
                 text: root.title
