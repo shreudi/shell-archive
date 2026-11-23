@@ -36,8 +36,8 @@ ColumnLayout {
     readonly property HubState hubState: hubWindow?.hubState ?? null
     readonly property bool inChapterMode: root.hubState?.viewMode === HubState.ViewMode.Chapter
     readonly property var tone: HubChapters.cardTone(root.inChapterMode ? (root.hubState?.currentChapterIdx ?? 0) : 0)
-    readonly property bool revealActive: completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
-    property bool completed: false
+    readonly property bool revealActive: _completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
+    property bool _completed: false
 
     signal backClicked
 
@@ -60,7 +60,7 @@ ColumnLayout {
             root.pinnedHeader.anchors.fill = pinnedSlot
         }
         Qt.callLater(() => {
-            completed = true
+            _completed = true
         })
     }
 
@@ -180,31 +180,14 @@ ColumnLayout {
             implicitHeight: root.pinnedHeader ? (root.pinnedHeader.implicitHeight + Math.round(16 * Theming.paddingMultiplier)) : 0
             height: implicitHeight
 
-            // Concaved background shape with bottom-left (TopLeft) and bottom-right (TopRight) fillets
-            MatusConcavedRect {
+            // Pinned background card
+            Rectangle {
                 id: pinnedBg
 
                 anchors.fill: parent
                 color: root.tone ? root.tone.bg : Theming.primaryContainer
-                connectTop: true
-                connectLeft: true
-                connectRight: true
                 topLeftRadius: root.inChapterMode ? 0 : Theming.radius
                 topRightRadius: root.inChapterMode ? 0 : Theming.radius
-                fillets: [
-                    {
-                        "x": 0,
-                        "y": pinnedContainer.height,
-                        "size": Theming.bulgeSize,
-                        "corner": MatusConcavedRect.CornerEnum.TopLeft
-                    },
-                    {
-                        "x": Math.max(0, pinnedContainer.width - Theming.bulgeSize),
-                        "y": pinnedContainer.height,
-                        "size": Theming.bulgeSize,
-                        "corner": MatusConcavedRect.CornerEnum.TopRight
-                    }
-                ]
 
                 Behavior on color {
                     MatusColorAnim {
@@ -213,7 +196,7 @@ ColumnLayout {
                 }
             }
 
-            // Pinned content slot with padding inside the concaved shape
+            // Pinned content slot with padding
             Item {
                 id: pinnedSlot
 
@@ -232,7 +215,7 @@ ColumnLayout {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.top: pinnedContainer.visible ? pinnedContainer.bottom : parent.top
-            anchors.topMargin: pinnedContainer.visible ? (Theming.spacingSm + Theming.bulgeSize / 2) : Theming.spacingMd
+            anchors.topMargin: pinnedContainer.visible ? Theming.spacingSm : Theming.spacingMd
             anchors.leftMargin: Theming.spacingMd
             anchors.rightMargin: Theming.spacingMd
             anchors.bottomMargin: Theming.spacingMd
