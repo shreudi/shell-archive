@@ -282,7 +282,7 @@ HubPageBase {
                             ThemePreviewCard {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: 0
+                                radius: Math.round(12 * Theming.radiusMultiplier)
                                 compact: true
                                 colors: Theming.darkColors
                                 iconName: "dark_mode"
@@ -315,7 +315,10 @@ HubPageBase {
                             ThemePreviewCard {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: 0
+                                topLeftRadius: 0
+                                bottomLeftRadius: 0
+                                topRightRadius: Math.round(12 * Theming.radiusMultiplier)
+                                bottomRightRadius: Math.round(12 * Theming.radiusMultiplier)
                                 compact: true
                                 colors: Theming.lightColors
                                 iconName: "light_mode"
