@@ -145,15 +145,15 @@ HubPageBase {
                         type: MatusAnim.FastSpatial
                     }
                 }
-            }
 
-            HoverHandler {
-                id: previewHover
-            }
+                HoverHandler {
+                    id: previewHover
+                }
 
-            TapHandler {
-                enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
-                onTapped: root.hubState.openSubPage(1)
+                TapHandler {
+                    enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+                    onTapped: root.hubState.openSubPage(1)
+                }
             }
         }
 
@@ -192,13 +192,16 @@ HubPageBase {
 
                         readonly property bool active: MatusMatugenService.sourceIndex === index
                         readonly property color sourceColor: MatusMatugenService.sourceColors[index] || "transparent"
+                        readonly property color checkColor: {
+                            const c = Qt.color(srcCard.sourceColor)
+                            const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+                            return lum > 0.55 ? "#121212" : "#ffffff"
+                        }
 
                         width: active ? sourceColorHost._activeW : sourceColorHost._inactiveW
                         height: sourceRow.height
                         radius: Math.round((active ? 20 : 14) * Theming.radiusMultiplier)
                         color: srcCard.sourceColor
-                        border.width: active ? 2 : 1
-                        border.color: active ? (root.tone ? root.tone.acc : Theming.primary) : Theming.withAlpha(Theming.outlineVariant, 0.20)
 
                         Behavior on width {
                             MatusAnim {
@@ -218,12 +221,6 @@ HubPageBase {
                             }
                         }
 
-                        Behavior on border.color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-
                         // Subtle hover overlay when inactive
                         Rectangle {
                             anchors.fill: parent
@@ -234,6 +231,29 @@ HubPageBase {
                             Behavior on opacity {
                                 MatusAnim {
                                     type: MatusAnim.FastEffects
+                                }
+                            }
+                        }
+
+                        // Checkmark indicator centered inside the active rectangle
+                        MatusIcon {
+                            anchors.centerIn: parent
+                            text: "check"
+                            visible: srcCard.active
+                            opacity: srcCard.active ? 1.0 : 0.0
+                            scale: srcCard.active ? 1.0 : 0.5
+                            font.pixelSize: Math.round(20 * Theming.paddingMultiplier)
+                            color: srcCard.checkColor
+
+                            Behavior on opacity {
+                                MatusAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+
+                            Behavior on scale {
+                                MatusAnim {
+                                    type: MatusAnim.FastSpatial
                                 }
                             }
                         }
