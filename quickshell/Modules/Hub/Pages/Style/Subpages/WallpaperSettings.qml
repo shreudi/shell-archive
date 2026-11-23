@@ -141,8 +141,8 @@ HubPageBase {
 
         Layout.fillWidth: true
         Layout.preferredHeight: Math.round(180 * Theming.paddingMultiplier)
-        topLeftRadius: Math.round(12 * Theming.paddingMultiplier)
-        topRightRadius: Math.round(12 * Theming.paddingMultiplier)
+        topLeftRadius: Math.round(12 * Theming.radiusMultiplier)
+        topRightRadius: Math.round(12 * Theming.radiusMultiplier)
         bottomLeftRadius: 0
         bottomRightRadius: 0
         color: root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
@@ -396,7 +396,7 @@ HubPageBase {
     // Parallax Interactive Illustrator
     HubParallaxIllustrator {
         first: false
-        last: true ? !MatusConfig.wallpaper.parallaxEnabled : false
+        last: !MatusConfig.wallpaper.parallaxEnabled
         tone: root.tone
         enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.parallaxEnabled
         opacity: enabled ? 1.0 : Theming.opacityDisabled
@@ -412,7 +412,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.wallpaper.parallaxEnabled
         enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.parallaxPanel
         checked: MatusConfig.wallpaper.parallaxPanel
         first: false
         last: false
@@ -429,7 +429,7 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.wallpaper.parallaxEnabled
         enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.launcherZoom
         checked: MatusConfig.wallpaper.launcherZoom
         first: false
         last: false
