@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -256,8 +257,99 @@ HubPageBase {
         }
     }
 
+    // Source Color Selector
+    MatusConnectedRow {
+        tone: root.tone
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        first: false
+        last: false
+        interactive: false
+        iconName: "colorize"
+        title: "Source color"
+        subtitle: "Color " + (MatusMatugenService.sourceIndex + 1)
+    }
+
+    MatusConnectedRect {
+        tone: root.tone
+        implicitWidth: parent.width
+        implicitHeight: Math.round(110 * Theming.paddingMultiplier)
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        first: false
+        last: false
+
+        Component.onCompleted: MatusMatugenService.ensureSourceColors()
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            Repeater {
+                model: MatusMatugenService.sourceColors.length
+
+                GridTile {
+                    id: srcTile
+
+                    required property int index
+
+                    readonly property var swatch: {
+                        var _dep = Theming.currentTheme + MatusConfig.wallpaper.matugenType + JSON.stringify(MatusMatugenService.sourceTrios)
+                        return MatusMatugenService.sourceSwatchFor(index)
+                    }
+
+                    tone: root.tone
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    active: MatusMatugenService.sourceIndex === index
+                    clickEnabled: swatch.length > 0
+                    onClicked: {
+                        MatusMatugenService.setSourceIndex(index)
+                        MatusLogger.log("Set", "Source color: " + index)
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacingSm
+
+                        MatusColorSwatch {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            colors: srcTile.swatch
+                        }
+
+                        MatusText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Color " + (srcTile.index + 1)
+                            color: srcTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
+                            size: Theming.fontSizeSmallest
+                            weight: MatusText.Weight.Medium
+
+                            Behavior on color {
+                                MatusColorAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        MatusSpinner {
+            anchors.centerIn: parent
+            running: !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
+            visible: running
+        }
+
+        MaterialWatermark {
+            anchors.centerIn: parent
+            visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
+        }
+    }
+
     // Scheme Type Preview
     ColorPaletteGrid {
+        tone: root.tone
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         iconName: "invert_colors"
         title: "Scheme type"
