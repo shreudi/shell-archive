@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -17,227 +17,258 @@ HubPageBase {
     title: "Style & Theming"
     titleIconName: "wallpaper"
 
-    // Wallpaper and Colour Layout
-    RowLayout {
+    // Viewport dimensions for responsive hero sizing
+    readonly property real _availableH: root.flickable ? root.flickable.height : 540
+    readonly property real _availableW: root.flickable ? root.flickable.width : 800
+
+    // Adaptive hero stack:
+    // Wallpaper visual (compact widescreen) + Horizontally oriented source color picker + Palette barcode
+    ColumnLayout {
+        id: heroCol
+
         width: parent ? parent.width : 0
-        spacing: 12 * Theming.spacingMultiplier
+        spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        // Left spacer to push content to the center
-        Item {
+        // 1. Wallpaper Visual (compact, borderless, widescreen preview)
+        ClippingRectangle {
+            id: wallVisualCard
+
             Layout.fillWidth: true
-        }
+            Layout.preferredHeight: {
+                var baseH = Math.round(190 * Theming.paddingMultiplier)
+                var scaledH = Math.round(root._availableH * 0.28)
+                return Math.max(baseH, Math.min(scaledH, Math.round(270 * Theming.paddingMultiplier)))
+            }
+            Layout.minimumHeight: Math.round(160 * Theming.paddingMultiplier)
 
-        // Wallpaper preview
-        Rectangle {
-            id: previewContainer
+            radius: Math.round(20 * Theming.radiusMultiplier)
+            color: root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
-            Layout.preferredWidth: 520 * Theming.paddingMultiplier
-            Layout.maximumWidth: 520 * Theming.paddingMultiplier
-            Layout.fillWidth: true // Allows shrinking on smaller screens
-            Layout.preferredHeight: 292 * Theming.paddingMultiplier
-
-            radius: 24 * Theming.radiusMultiplier
-            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-            clip: true
-
-            Item {
-                id: previewFrame
+            MatusWallVisual {
+                id: wallVisual
 
                 anchors.fill: parent
-                anchors.margins: 12 * Theming.paddingMultiplier
+                visible: MatusConfig.wallpaper.enabled
+                opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
+                poster: true
+                decodeSize: Qt.size(1920, 1080)
+                path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
+                scale: previewHover.hovered && visible ? 1.02 : 1.0
 
-                Rectangle {
-                    id: previewMask
-
-                    anchors.fill: parent
-                    radius: Theming.radiusLg
-                    visible: false
-                    layer.enabled: previewContainer.visible && MatusConfig.wallpaper.enabled
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
                 }
 
-                Item {
-                    anchors.fill: parent
-                    layer.enabled: previewContainer.visible && MatusConfig.wallpaper.enabled
-                    layer.effect: MultiEffect {
-                        maskEnabled: true
-                        maskSource: previewMask
-                        maskThresholdMin: 0.5
-                        maskSpreadAtMin: 1.0
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.DefaultEffects
                     }
+                }
+            }
 
-                    MatusWallVisual {
-                        anchors.fill: parent
-                        visible: MatusConfig.wallpaper.enabled
-                        opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
-                        poster: true
-                        decodeSize: Qt.size(1040, 584)
-                        path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
-                        scale: previewHover.hovered && visible ? 1.04 : 1.0
+            // Disabled placeholder centered inside the card
+            Column {
+                anchors.centerIn: parent
+                visible: !MatusConfig.wallpaper.enabled
+                opacity: !MatusConfig.wallpaper.enabled ? 1.0 : 0.0
+                spacing: Theming.spacingMd
 
-                        Behavior on scale {
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.DefaultEffects
+                    }
+                }
+
+                MaterialWatermark {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+
+                MatusText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Wallpaper manager is disabled"
+                    color: root.tone ? root.tone.on : Theming.surfaceVariantOn
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                }
+            }
+
+            // Hover dimming overlay
+            Rectangle {
+                anchors.fill: parent
+                color: "black"
+                opacity: (previewHover.hovered && MatusConfig.wallpaper.enabled) ? 0.35 : 0.0
+                radius: wallVisualCard.radius
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+
+            // Change Wallpaper button on hover
+            MatusButton {
+                id: changeWpFAB
+
+                anchors.centerIn: parent
+                text: "Change wallpaper"
+                iconName: "wallpaper"
+                active: true
+                customColor: root.tone ? root.tone.acc : Theming.primary
+                customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
+                enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+                opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
+                visible: opacity > 0.01
+                scale: visible ? 1.0 : 0.9
+                onClicked: root.hubState.openSubPage(1)
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+
+                Behavior on scale {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            HoverHandler {
+                id: previewHover
+            }
+
+            TapHandler {
+                enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+                onTapped: root.hubState.openSubPage(1)
+            }
+        }
+
+        // 2. Horizontally Oriented Source Color Rectangle Picker
+        Item {
+            id: sourceColorHost
+
+            readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+            readonly property real _spacing: Math.round(8 * Theming.spacingMultiplier)
+            readonly property int _count: Math.max(1, MatusMatugenService.sourceColors.length)
+            readonly property real _totalGaps: Math.max(0, _count - 1) * _spacing
+            readonly property real _availW: width - _totalGaps
+            readonly property real _inactiveW: Math.round(_availW * 0.18)
+            readonly property real _activeW: _count > 1 ? (_availW - (_count - 1) * _inactiveW) : _availW
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(54 * Theming.paddingMultiplier)
+            opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
+
+            Component.onCompleted: MatusMatugenService.ensureSourceColors()
+
+            Row {
+                id: sourceRow
+
+                anchors.fill: parent
+                visible: MatusMatugenService.sourceColors.length > 0
+                spacing: sourceColorHost._spacing
+
+                Repeater {
+                    model: MatusMatugenService.sourceColors.length
+
+                    Rectangle {
+                        id: srcCard
+
+                        required property int index
+
+                        readonly property bool active: MatusMatugenService.sourceIndex === index
+                        readonly property color sourceColor: MatusMatugenService.sourceColors[index] || "transparent"
+
+                        width: active ? sourceColorHost._activeW : sourceColorHost._inactiveW
+                        height: sourceRow.height
+                        radius: Math.round((active ? 20 : 14) * Theming.radiusMultiplier)
+                        color: srcCard.sourceColor
+                        border.width: active ? 2 : 1
+                        border.color: active ? (root.tone ? root.tone.acc : Theming.primary) : Theming.withAlpha(Theming.outlineVariant, 0.20)
+
+                        Behavior on width {
                             MatusAnim {
                                 type: MatusAnim.FastSpatial
                             }
                         }
 
-                        Behavior on opacity {
+                        Behavior on radius {
                             MatusAnim {
-                                type: MatusAnim.DefaultEffects
+                                type: MatusAnim.FastSpatial
                             }
                         }
-                    }
-                }
 
-                // Disabled placeholder centered inside the preview card
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    visible: !MatusConfig.wallpaper.enabled
-                    opacity: !MatusConfig.wallpaper.enabled ? 1.0 : 0.0
-                    spacing: Theming.spacingMd
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.DefaultEffects
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
                         }
-                    }
 
-                    // Default "nothing" watermark cluster — M3 empty-state composition
-                    MaterialWatermark {
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-
-                    MatusText {
-                        text: "Wallpaper manager is disabled"
-                        color: Theming.surfaceVariantOn
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Medium
-                        Layout.alignment: Qt.AlignHCenter
-                    }
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    color: "black"
-                    opacity: (previewHover.hovered && MatusConfig.wallpaper.enabled) ? 0.35 : 0.0
-                    radius: previewMask.radius
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.FastEffects
+                        Behavior on border.color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
                         }
-                    }
-                }
 
-                MatusButton {
-                    id: changeWpFAB
+                        // Subtle hover overlay when inactive
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "black"
+                            radius: srcCard.radius
+                            opacity: (cardHover.hovered && !srcCard.active) ? 0.12 : 0.0
 
-                    anchors.centerIn: parent
-                    text: "Change wallpaper"
-                    iconName: "wallpaper"
-                    active: true
-                    customColor: root.tone ? root.tone.acc : Theming.primary
-                    customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
-                    enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
-                    opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
-                    visible: opacity > 0.01
-                    // Pop-in settle paired with the fade (PopAnim-style fade + scale)
-                    scale: visible ? 1.0 : 0.9
-                    onClicked: root.hubState.openSubPage(1)
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.FastEffects
+                            Behavior on opacity {
+                                MatusAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
                         }
-                    }
 
-                    Behavior on scale {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-                }
-            }
+                        // Active checkmark badge
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: Math.round(32 * Theming.paddingMultiplier)
+                            height: width
+                            radius: width / 2
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.90 * MatusConfig.appearance.layerTransparency)
+                            border.width: 1
+                            border.color: Theming.withAlpha(Theming.outlineVariant, 0.3)
+                            opacity: srcCard.active ? 1.0 : 0.0
+                            scale: srcCard.active ? 1.0 : 0.6
+                            visible: opacity > 0.01
 
-            // Card-level hover tracking
-            HoverHandler {
-                id: previewHover
-            }
-        }
+                            Behavior on opacity {
+                                MatusAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
 
-        // Colour Container — source color index picker for matugen theming
-        Rectangle {
-            id: colourContainer
+                            Behavior on scale {
+                                MatusAnim {
+                                    type: MatusAnim.FastSpatial
+                                }
+                            }
 
-            // Matches the ThemeSettings gating — custom generators bypass matugen.
-            readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
-
-            Layout.preferredWidth: 250 * Theming.paddingMultiplier
-            Layout.maximumWidth: 250 * Theming.paddingMultiplier
-            Layout.fillWidth: true // Allows shrinking on smaller screens
-            Layout.preferredHeight: 292 * Theming.paddingMultiplier
-
-            radius: 24 * Theming.radiusMultiplier
-            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-            clip: true
-            opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
-
-            Component.onCompleted: MatusMatugenService.ensureSourceColors()
-
-            // Source color picker
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 12 * Theming.paddingMultiplier
-                spacing: 8 * Theming.spacingMultiplier
-
-                Row {
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: Theming.spacingSm
-
-                    MatusIcon {
-                        text: "palette"
-                        color: root.tone ? root.tone.acc : Theming.surfaceVariantOn
-                        font.pixelSize: Theming.fontSizeNormal
-                    }
-
-                    MatusText {
-                        text: "Source Color"
-                        color: root.tone ? root.tone.on : Theming.surfaceVariantOn
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                    }
-                }
-
-                GridLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    visible: MatusMatugenService.sourceColors.length > 0
-                    columns: 2
-                    rowSpacing: 8 * Theming.spacingMultiplier
-                    columnSpacing: 8 * Theming.spacingMultiplier
-
-                    Repeater {
-                        model: MatusMatugenService.sourceColors.length
-
-                        GridTile {
-                            id: srcTile
-
-                            required property int index
-
-                            readonly property var swatch: MatusMatugenService.sourceSwatchFor(index)
-
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            active: MatusMatugenService.sourceIndex === index
-                            customColor: root.tone ? root.tone.well : undefined
-                            customActiveColor: root.tone ? root.tone.acc : undefined
-                            // No swatch yet (loading/failed run) → not clickable.
-                            clickEnabled: swatch.length > 0
-                            onClicked: MatusMatugenService.setSourceIndex(index)
-
-                            MatusColorSwatch {
+                            MatusIcon {
                                 anchors.centerIn: parent
-                                colors: srcTile.swatch
+                                text: "check"
+                                font.pixelSize: Math.round(18 * Theming.paddingMultiplier)
+                                color: root.tone ? root.tone.acc : Theming.primary
                             }
+                        }
+
+                        HoverHandler {
+                            id: cardHover
+                            cursorShape: Qt.PointingHandCursor
+                        }
+
+                        TapHandler {
+                            enabled: sourceColorHost.pickerEnabled && MatusMatugenService.sourceColors[srcCard.index] !== undefined
+                            onTapped: MatusMatugenService.setSourceIndex(srcCard.index)
                         }
                     }
                 }
@@ -245,26 +276,27 @@ HubPageBase {
 
             MatusSpinner {
                 anchors.centerIn: parent
-                running: colourContainer.pickerEnabled && !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
+                running: sourceColorHost.pickerEnabled && !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
                 visible: running
             }
 
-            // Empty state
             MaterialWatermark {
                 anchors.centerIn: parent
-                visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !colourContainer.pickerEnabled)
+                visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !sourceColorHost.pickerEnabled)
             }
         }
 
-        // Right spacer to push content to the center
-        Item {
+        // 3. Material 3 Palette Barcode Illustrator
+        HubPaletteBarcode {
             Layout.fillWidth: true
+            Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
+            tone: root.tone
         }
     }
 
-    // Spacer between the wallpaper preview and the section list.
+    // Spacer between hero section and the section list
     Item {
-        implicitHeight: 16 * Theming.spacingMultiplier
+        implicitHeight: Math.round(12 * Theming.spacingMultiplier)
     }
 
     // Wallpaper & Theming Section
@@ -288,7 +320,7 @@ HubPageBase {
 
         first: false
         last: true
-        iconName: "wallpaper"
+        iconName: "palette"
         title: "Theme Settings"
         subtitle: "Configure theme mode, color scheme and color generator"
         onClicked: root.hubState.openSubPage(3)
