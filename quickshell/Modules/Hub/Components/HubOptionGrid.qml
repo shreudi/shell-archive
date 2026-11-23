@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -21,6 +22,7 @@ ColumnLayout {
     property int columns: 5
     property real tileHeight: Math.round(90 * Theming.paddingMultiplier)
     property bool interactive: true
+    property bool useShapeIcon: false
     property bool nudgeOnHover: true
     property real hoverScale: 1.02
     property real pressScale: 0.97
@@ -121,7 +123,24 @@ ColumnLayout {
                     anchors.margins: Math.round(12 * Theming.paddingMultiplier)
                     spacing: Math.round(4 * Theming.spacingMultiplier)
 
+                    MaterialShapeIcon {
+                        visible: root.useShapeIcon
+                        iconName: tile.modelData.icon || "animation"
+                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        padding: Math.round(7 * Theming.paddingMultiplier)
+                        active: tile.active
+                        leapOnActive: true
+                        leapOnHover: true
+                        restShape: tile.modelData.restShape !== undefined ? tile.modelData.restShape : MaterialShape.Shape.Cookie9Sided
+                        morphShape: tile.modelData.morphShape !== undefined ? tile.modelData.morphShape : MaterialShape.Shape.SoftBurst
+                        activeContainerColor: root.effTone ? root.effTone.accOn : Theming.primaryOn
+                        activeIconColor: root.accColor
+                        inactiveContainerColor: Theming.withAlpha(root.accColor, 0.18)
+                        inactiveIconColor: root.effTone ? root.effTone.acc : Theming.primary
+                    }
+
                     Rectangle {
+                        visible: !root.useShapeIcon
                         width: Math.round(28 * Theming.paddingMultiplier)
                         height: width
                         radius: Math.round(8 * Theming.radiusMultiplier)

@@ -17,6 +17,14 @@ HubPageBase {
     // Viewport dimensions for responsive hero sizing
     readonly property real _availableH: root.flickable ? root.flickable.height : 540
     readonly property real _availableW: root.flickable ? root.flickable.width : 800
+    readonly property real _cardWidth: {
+        if (heroCol.width > 0)
+            return heroCol.width
+        if (root.flickable && root.flickable.width > 0)
+            return Math.max(0, root.flickable.width - Math.round(12 * Theming.paddingMultiplier))
+        return root._availableW > 0 ? root._availableW : 800
+    }
+    readonly property real _max16x9Height: Math.round(_cardWidth * 9 / 16)
 
     title: "Style & Theming"
     titleIconName: "wallpaper"
@@ -29,17 +37,19 @@ HubPageBase {
         width: parent ? parent.width : 0
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        // Wallpaper Visual (compact, borderless, widescreen preview)
+        // Wallpaper Visual (adaptive widescreen preview, capped at 16:9)
         ClippingRectangle {
             id: wallVisualCard
 
             Layout.fillWidth: true
             Layout.preferredHeight: {
-                var baseH = Math.round(210 * Theming.paddingMultiplier)
-                var scaledH = Math.round(root._availableH * 0.32)
-                return Math.max(baseH, Math.min(scaledH, Math.round(300 * Theming.paddingMultiplier)))
+                var maxH = root._max16x9Height
+                var baseH = Math.min(Math.round(210 * Theming.paddingMultiplier), maxH)
+                var scaledH = Math.round(root._availableH * 0.48)
+                return Math.max(baseH, Math.min(scaledH, maxH))
             }
-            Layout.minimumHeight: Math.round(170 * Theming.paddingMultiplier)
+            Layout.minimumHeight: Math.min(Math.round(170 * Theming.paddingMultiplier), root._max16x9Height)
+            Layout.maximumHeight: root._max16x9Height
 
             radius: Math.round(20 * Theming.radiusMultiplier)
             color: root.tone ? root.tone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -225,39 +235,6 @@ HubPageBase {
                                 MatusAnim {
                                     type: MatusAnim.FastEffects
                                 }
-                            }
-                        }
-
-                        // Active checkmark badge
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: Math.round(32 * Theming.paddingMultiplier)
-                            height: width
-                            radius: width / 2
-                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.90 * MatusConfig.appearance.layerTransparency)
-                            border.width: 1
-                            border.color: Theming.withAlpha(Theming.outlineVariant, 0.3)
-                            opacity: srcCard.active ? 1.0 : 0.0
-                            scale: srcCard.active ? 1.0 : 0.6
-                            visible: opacity > 0.01
-
-                            Behavior on opacity {
-                                MatusAnim {
-                                    type: MatusAnim.FastEffects
-                                }
-                            }
-
-                            Behavior on scale {
-                                MatusAnim {
-                                    type: MatusAnim.FastSpatial
-                                }
-                            }
-
-                            MatusIcon {
-                                anchors.centerIn: parent
-                                text: "check"
-                                font.pixelSize: Math.round(18 * Theming.paddingMultiplier)
-                                color: root.tone ? root.tone.acc : Theming.primary
                             }
                         }
 

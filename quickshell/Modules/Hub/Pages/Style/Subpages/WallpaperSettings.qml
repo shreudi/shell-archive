@@ -346,14 +346,13 @@ HubPageBase {
             enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
             opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
             visible: opacity > 0
+            onClicked: root.hubState.openSubPage(1)
 
             Behavior on opacity {
                 MatusAnim {
                     type: MatusAnim.DefaultEffects
                 }
             }
-
-            onClicked: root.hubState.openSubPage(1)
         }
     }
 

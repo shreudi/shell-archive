@@ -21,25 +21,33 @@ HubPageBase {
             "label": "Frosted glass",
             "value": "frosted",
             "desc": "50% base • 35% layers",
-            "icon": "water_drop"
+            "icon": "water_drop",
+            "restShape": MaterialShape.Shape.Circle,
+            "morphShape": MaterialShape.Shape.SoftBurst
         },
         {
             "label": "Subtle",
             "value": "subtle",
             "desc": "85% base • 40% layers",
-            "icon": "contrast"
+            "icon": "contrast",
+            "restShape": MaterialShape.Shape.Cookie6Sided,
+            "morphShape": MaterialShape.Shape.Cookie9Sided
         },
         {
             "label": "Opaque",
             "value": "opaque",
             "desc": "100% solid surfaces",
-            "icon": "layers"
+            "icon": "layers",
+            "restShape": MaterialShape.Shape.Cookie4Sided,
+            "morphShape": MaterialShape.Shape.Cookie12Sided
         },
         {
             "label": "Custom",
             "value": "custom",
             "desc": "Manual slider control",
-            "icon": "tune"
+            "icon": "tune",
+            "restShape": MaterialShape.Shape.Cookie9Sided,
+            "morphShape": MaterialShape.Shape.Sunny
         }
     ]
     readonly property string currentTransparencyPreset: {
@@ -147,14 +155,8 @@ HubPageBase {
                 Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
                 radius: height / 2
                 color: MatusConfig.appearance.bezelMode ? "#000000" : Theming.surfaceContainerHigh
-                border.width: 1
-                border.color: MatusConfig.appearance.bezelMode ? "#27272A" : Theming.withAlpha(Theming.outlineVariant, 0.25)
 
                 Behavior on color {
-                    MatusColorAnim {}
-                }
-
-                Behavior on border.color {
                     MatusColorAnim {}
                 }
 
@@ -266,6 +268,7 @@ HubPageBase {
         tileHeight: Math.round(104 * Theming.paddingMultiplier)
         currentValue: root.currentTransparencyPreset
         model: root.transparencyPresets
+        useShapeIcon: true
         onSelected: function (value) {
             root.applyTransparencyPreset(value)
         }

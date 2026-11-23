@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -30,31 +31,41 @@ MatusConnectedRect {
             "label": "None",
             "value": "none",
             "desc": "Instant switch",
-            "icon": "block"
+            "icon": "block",
+            "restShape": MaterialShape.Shape.Cookie4Sided,
+            "morphShape": MaterialShape.Shape.Cookie4Sided
         },
         {
             "label": "Fade",
             "value": "fade",
             "desc": "Smooth cross-fade",
-            "icon": "opacity"
+            "icon": "opacity",
+            "restShape": MaterialShape.Shape.Circle,
+            "morphShape": MaterialShape.Shape.SoftBurst
         },
         {
             "label": "Zoom in",
             "value": "zoomIn",
             "desc": "Scale up into view",
-            "icon": "zoom_in"
+            "icon": "zoom_in",
+            "restShape": MaterialShape.Shape.Cookie9Sided,
+            "morphShape": MaterialShape.Shape.Cookie12Sided
         },
         {
             "label": "Zoom out",
             "value": "zoomOut",
             "desc": "Scale down into view",
-            "icon": "zoom_out"
+            "icon": "zoom_out",
+            "restShape": MaterialShape.Shape.Cookie12Sided,
+            "morphShape": MaterialShape.Shape.Cookie9Sided
         },
         {
             "label": "Random",
             "value": "random",
             "desc": "Random mixed effects",
-            "icon": "shuffle"
+            "icon": "shuffle",
+            "restShape": MaterialShape.Shape.Cookie12Sided,
+            "morphShape": MaterialShape.Shape.Sunny
         }
     ]
 
@@ -65,24 +76,58 @@ MatusConnectedRect {
             return []
         return cat.map(function (fam) {
             var iconName = "animation"
-            if (fam.key === "random")
+            var restShape = MaterialShape.Shape.Cookie9Sided
+            var morphShape = MaterialShape.Shape.SoftBurst
+
+            if (fam.key === "random") {
                 iconName = "shuffle"
-            else if (fam.key === "fade")
+                restShape = MaterialShape.Shape.Cookie12Sided
+                morphShape = MaterialShape.Shape.Sunny
+            } else if (fam.key === "fade") {
                 iconName = "opacity"
-            else if (fam.key === "circle")
+                restShape = MaterialShape.Shape.Circle
+                morphShape = MaterialShape.Shape.SoftBurst
+            } else if (fam.key === "circle") {
                 iconName = "blur_circular"
-            else if (fam.key === "wipe")
+                restShape = MaterialShape.Shape.Circle
+                morphShape = MaterialShape.Shape.Cookie9Sided
+            } else if (fam.key === "wipe") {
                 iconName = "swipe"
-            else if (fam.key === "dissolve")
+                restShape = MaterialShape.Shape.Cookie4Sided
+                morphShape = MaterialShape.Shape.Cookie6Sided
+            } else if (fam.key === "dissolve") {
                 iconName = "grain"
-            else if (fam.key === "slide")
+                restShape = MaterialShape.Shape.Cookie7Sided
+                morphShape = MaterialShape.Shape.Cookie12Sided
+            } else if (fam.key === "slide") {
                 iconName = "compare_arrows"
+                restShape = MaterialShape.Shape.Cookie6Sided
+                morphShape = MaterialShape.Shape.Clover4Leaf
+            } else if (fam.key === "warp") {
+                iconName = "all_inclusive"
+                restShape = MaterialShape.Shape.Cookie9Sided
+                morphShape = MaterialShape.Shape.Bun
+            } else if (fam.key === "break") {
+                iconName = "grid_view"
+                restShape = MaterialShape.Shape.Cookie4Sided
+                morphShape = MaterialShape.Shape.SoftBurst
+            } else if (fam.key === "sand") {
+                iconName = "grain"
+                restShape = MaterialShape.Shape.Cookie7Sided
+                morphShape = MaterialShape.Shape.Clover8Leaf
+            } else if (fam.key === "studio") {
+                iconName = "movie"
+                restShape = MaterialShape.Shape.Cookie6Sided
+                morphShape = MaterialShape.Shape.Sunny
+            }
 
             return {
                 "label": fam.label || fam.key,
                 "value": fam.key,
                 "desc": fam.description || (fam.shaders ? (fam.shaders.length + " shaders") : ""),
-                "icon": iconName
+                "icon": iconName,
+                "restShape": restShape,
+                "morphShape": morphShape
             }
         })
     }
@@ -145,9 +190,10 @@ MatusConnectedRect {
             Layout.fillWidth: true
             tone: root.effTone
             columns: 5
-            tileHeight: Math.round(92 * Theming.paddingMultiplier)
+            tileHeight: Math.round(102 * Theming.paddingMultiplier)
             currentValue: MatusConfig.wallpaper.transition
             model: root.qmlModes
+            useShapeIcon: true
             onSelected: val => {
                 MatusConfig.wallpaper.transition = val
                 MatusLogger.log("Set", "Wallpaper transition: " + val)
@@ -160,9 +206,10 @@ MatusConnectedRect {
             Layout.fillWidth: true
             tone: root.effTone
             columns: Math.min(4, Math.max(2, Math.floor(parent.width / Math.round(150 * Theming.paddingMultiplier))))
-            tileHeight: Math.round(92 * Theming.paddingMultiplier)
+            tileHeight: Math.round(102 * Theming.paddingMultiplier)
             currentValue: root.currentSkwdFamily
             model: root.skwdFamilies
+            useShapeIcon: true
             onSelected: val => {
                 MatusWallpaperService.setSkwdFamily(val)
                 MatusLogger.log("Set", "skwd transition family: " + val)

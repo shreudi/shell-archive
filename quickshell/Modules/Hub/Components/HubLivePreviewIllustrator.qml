@@ -288,68 +288,6 @@ MatusConnectedRect {
                     }
                 }
 
-                // Top Left: Live Preview Status Pill
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                    height: Math.round(22 * Theming.paddingMultiplier)
-                    width: previewChipRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-                    radius: height / 2
-                    color: Theming.withAlpha(root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest, 0.88)
-
-                    RowLayout {
-                        id: previewChipRow
-
-                        anchors.centerIn: parent
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: root.liveEnabled ? "visibility" : "visibility_off"
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            color: root.liveEnabled ? root.accColor : root.textVariantColor
-                        }
-
-                        MatusText {
-                            text: root.liveEnabled ? "Live Desktop Preview" : "Desktop Preview Paused"
-                            size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
-                        }
-                    }
-                }
-
-                // Top Right: Wallpaper Counter Badge
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-                    anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                    height: Math.round(22 * Theming.paddingMultiplier)
-                    width: counterRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
-                    radius: height / 2
-                    color: Theming.withAlpha(root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest, 0.88)
-
-                    RowLayout {
-                        id: counterRow
-
-                        anchors.centerIn: parent
-                        spacing: Math.round(4 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "burst_mode"
-                            font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
-                            color: root.accColor
-                        }
-
-                        MatusText {
-                            text: "Wallpaper " + (root.activeCardIdx + 1) + " / 5"
-                            size: Theming.fontSizeSmallest
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
-                        }
-                    }
-                }
-
                 // Floating WallpaperView.qml Carousel Mockup (5 cards: 16:9 main focus, 1:1 sides, 9:16 flanks)
                 Rectangle {
                     id: miniCarouselContainer
