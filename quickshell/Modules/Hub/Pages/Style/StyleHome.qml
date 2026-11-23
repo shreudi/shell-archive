@@ -194,11 +194,6 @@ HubPageBase {
 
                         readonly property bool active: MatusMatugenService.sourceIndex === index
                         readonly property color sourceColor: MatusMatugenService.sourceColors[index] || "transparent"
-                        readonly property color checkColor: {
-                            const c = Qt.color(srcCard.sourceColor)
-                            const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
-                            return lum > 0.55 ? Theming.surface : Theming.primaryOn
-                        }
 
                         width: active ? sourceColorHost._activeW : sourceColorHost._inactiveW
                         height: sourceRow.height
@@ -237,15 +232,18 @@ HubPageBase {
                             }
                         }
 
-                        // Checkmark indicator centered inside the active rectangle
-                        MatusIcon {
+                        // Checkmark circle badge centered inside the active rectangle
+                        Rectangle {
+                            id: checkCircle
+
                             anchors.centerIn: parent
-                            text: "check"
+                            width: Math.round(28 * Theming.paddingMultiplier)
+                            height: width
+                            radius: width / 2
+                            color: root.tone ? root.tone.bg : Theming.primaryContainer
                             visible: srcCard.active
                             opacity: srcCard.active ? 1.0 : 0.0
                             scale: srcCard.active ? 1.0 : 0.5
-                            font.pixelSize: Math.round(20 * Theming.paddingMultiplier)
-                            color: srcCard.checkColor
 
                             Behavior on opacity {
                                 MatusAnim {
@@ -257,6 +255,13 @@ HubPageBase {
                                 MatusAnim {
                                     type: MatusAnim.FastSpatial
                                 }
+                            }
+
+                            MatusIcon {
+                                anchors.centerIn: parent
+                                text: "check"
+                                font.pixelSize: Math.round(18 * Theming.paddingMultiplier)
+                                color: root.tone ? root.tone.on : Theming.primaryContainerOn
                             }
                         }
 
