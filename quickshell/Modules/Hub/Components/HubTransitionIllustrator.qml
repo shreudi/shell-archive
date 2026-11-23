@@ -157,10 +157,16 @@ MatusConnectedRect {
             Layout.fillWidth: true
             spacing: Math.round(8 * Theming.spacingMultiplier)
 
-            MatusIcon {
-                text: root.parallaxActive ? "layers" : "flare"
-                font.pixelSize: Math.round(18 * Theming.paddingMultiplier)
-                color: root.accColor
+            MaterialShapeIcon {
+                iconName: "animation"
+                iconSize: Math.round(16 * Theming.paddingMultiplier)
+                padding: Math.round(7 * Theming.paddingMultiplier)
+                leapOnHover: true
+                restShape: MaterialShape.Shape.Cookie9Sided
+                active: false
+                inactiveContainerColor: Theming.withAlpha(root.accColor, 0.16)
+                inactiveIconColor: root.accColor
+                Layout.alignment: Qt.AlignVCenter
             }
 
             ColumnLayout {
