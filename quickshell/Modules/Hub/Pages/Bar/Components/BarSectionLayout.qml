@@ -95,7 +95,7 @@ MatusConnectedRect {
             MatusText {
                 text: root.sectionTitle
                 color: Theming.surfaceOn
-                size: Theming.fontSizeNormal
+                size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
             }
 
@@ -274,7 +274,7 @@ MatusConnectedRect {
                         // Widget title
                         MatusText {
                             text: rowCard.name
-                            size: Theming.fontSizeNormal
+                            size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
                             Layout.alignment: Qt.AlignVCenter

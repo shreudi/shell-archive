@@ -79,8 +79,8 @@ RowLayout {
             visible: root.title !== ""
             text: root.title
             color: root.tone ? root.tone.on : Theming.surfaceOn
-            size: Theming.fontSizeNormal
-            weight: MatusText.Weight.DemiBold
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
             Layout.fillWidth: true
             elide: Text.ElideRight
         }
@@ -91,7 +91,7 @@ RowLayout {
             visible: root.subtitle !== ""
             text: root.subtitle
             color: root.tone ? Theming.withAlpha(root.tone.on, 0.6) : Theming.withAlpha(Theming.surfaceVariantOn, 0.6)
-            size: Theming.fontSizeSmall
+            size: Theming.fontSizeSmallie
             Layout.fillWidth: true
             elide: Text.ElideRight
         }

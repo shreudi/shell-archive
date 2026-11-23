@@ -13,25 +13,22 @@ import qs.Modules.Hub
 MatusText {
     id: root
 
-    // --- Public API ---
     property bool first: false
     property var tone: null
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
 
-    // --- Layout & Geometry ---
     // Width binding covers positioner parents; Layout parents override it
     // via fillWidth below.
     width: parent ? parent.width : implicitWidth
-    topPadding: first ? 0 : Math.round(16 * Theming.paddingMultiplier) - (parent && parent.spacing !== undefined ? parent.spacing : 0)
-    bottomPadding: Math.round(4 * Theming.paddingMultiplier)
-    leftPadding: Math.round(4 * Theming.paddingMultiplier)
+    topPadding: first ? 0 : Math.max(0, Math.round(12 * Theming.paddingMultiplier) - (parent && parent.spacing !== undefined ? parent.spacing : 0))
+    bottomPadding: Math.round(6 * Theming.paddingMultiplier)
+    leftPadding: Math.round(8 * Theming.paddingMultiplier)
     Layout.fillWidth: true
-
-    // --- Bindings ---
     color: root.effTone.acc
-    size: Theming.fontSizeNormal
+    size: Math.round(12 * Theming.fontMultiplier)
     weight: MatusText.Weight.DemiBold
+    opacity: 0.9
+    font.capitalization: Font.AllUppercase
 }

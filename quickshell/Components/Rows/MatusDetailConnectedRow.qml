@@ -103,8 +103,8 @@ MatusConnectedRect {
                 MatusText {
                     text: root.title
                     color: root.effTone ? root.effTone.on : Theming.surfaceOn
-                    size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.DemiBold
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }

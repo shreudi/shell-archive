@@ -190,17 +190,11 @@ Item {
                                 spacing: 0
 
                                 // Section Header (shown on group start)
-                                MatusText {
+                                HubSectionHeader {
                                     visible: rowWrapper.modelData.section !== "" && rowWrapper.isGroupFirst
-                                    width: parent.width
-                                    topPadding: rowWrapper.index === 0 ? 0 : Math.round(12 * Theming.paddingMultiplier)
-                                    bottomPadding: Math.round(6 * Theming.paddingMultiplier)
-                                    leftPadding: Math.round(8 * Theming.paddingMultiplier)
+                                    first: rowWrapper.index === 0
                                     text: rowWrapper.modelData.section ?? ""
-                                    color: chapterCard.cardTone.acc
-                                    size: Math.round(12 * Theming.fontMultiplier)
-                                    weight: MatusText.Weight.DemiBold
-                                    opacity: 0.9
+                                    tone: chapterCard.cardTone
                                 }
 
                                 Loader {
