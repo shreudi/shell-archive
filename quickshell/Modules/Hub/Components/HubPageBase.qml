@@ -252,6 +252,7 @@ ColumnLayout {
                 }
 
                 ScrollBar.vertical: MatusScrollBar {
+                    thickness: Theming.spacingMd
                     flickable: bodyFlickable
                 }
             }

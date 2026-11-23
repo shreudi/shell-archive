@@ -663,6 +663,7 @@ HubPageBase {
 
                             // Vertical scrollbar
                             ScrollBar.vertical: MatusScrollBar {
+                                thickness: Theming.spacingMd
                                 flickable: grid
                             }
                         }

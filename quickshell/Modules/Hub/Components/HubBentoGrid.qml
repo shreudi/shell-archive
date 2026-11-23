@@ -70,6 +70,7 @@ Item {
         }
 
         ScrollBar.vertical: MatusScrollBar {
+            thickness: Theming.spacingMd
             flickable: gridFlickable
         }
 
