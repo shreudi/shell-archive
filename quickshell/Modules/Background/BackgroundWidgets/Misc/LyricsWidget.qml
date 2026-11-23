@@ -17,6 +17,15 @@ Item {
     property bool showBackground: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
     property string backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
     property string alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
+    property bool locked: {
+        let p = root.parent
+        while (p) {
+            if (p.locked !== undefined)
+                return p.locked
+            p = p.parent
+        }
+        return true
+    }
 
     readonly property var _player: MatusMprisService.activePlayer
     readonly property string _artUrl: root._player && root._player.trackArtUrl ? root._player.trackArtUrl.toString() : ""
@@ -80,11 +89,13 @@ Item {
         anchors.rightMargin: root.showBackground ? 16 : 4
         anchors.topMargin: root.showBackground ? 12 : 2
         anchors.bottomMargin: root.showBackground ? 12 : 2
+        enabled: root.locked
 
         LyricsView {
             anchors.fill: parent
             leadFontSize: root.fontSize
             textAlignment: root.alignment
+            interactive: root.locked
         }
     }
 

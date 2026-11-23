@@ -745,6 +745,8 @@ Variants {
                 active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.lyrics.enabled
 
                 sourceComponent: BackgroundWidgetWrapper {
+                    id: lyricsWrapper
+
                     settingsSubPage: 20
                     resizable: false
                     initialX: MatusConfig.backgroundWidgets.lyrics.x >= 0 ? MatusConfig.backgroundWidgets.lyrics.x : Math.round((canvasWindow.width - 420) / 2)
@@ -762,6 +764,7 @@ Variants {
                         showBackground: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
                         backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
                         alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
+                        locked: lyricsWrapper.locked
                     }
                 }
             }

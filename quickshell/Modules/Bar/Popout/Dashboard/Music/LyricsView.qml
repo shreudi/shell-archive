@@ -32,6 +32,7 @@ Item {
         return "center"
     }
 
+    property bool interactive: true
     property bool animationsEnabled: true
     property real now: 0
     property int pushedItem: -1
@@ -335,6 +336,7 @@ Item {
 
         anchors.fill: parent
         clip: true
+        interactive: root.interactive
         reuseItems: true
         cacheBuffer: Math.max(0, Math.round(height / 2))
         spacing: Theming.spacingSm
