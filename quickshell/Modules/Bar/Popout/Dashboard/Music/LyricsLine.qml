@@ -14,7 +14,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     required property var item
     required property int index
     required property var controller
@@ -30,8 +29,8 @@ Item {
     property bool animationsEnabled: true
     property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(18 * Theming.fontMultiplier)))
     property real breakSize: Theming.iconSize
+    property string textAlignment: "center"
 
-    // --- Local State ---
     property real shift: 0
     // A line that playback moves on from keeps its highlight a moment before it dims.
     property bool lingering: false
@@ -50,13 +49,13 @@ Item {
     readonly property real fontPixelSize: Math.round(leadFontSize)
     readonly property int distance: synced && following && centreItem >= 0 ? Math.abs(index - centreItem) : 0
     readonly property real targetBlur: {
-        if (distance <= 0)
+        if (distance <= 1)
             return 0.0
         switch (distance) {
-        case 1:
-            return 0.05
         case 2:
-            return 0.55
+            return 0.08
+        case 3:
+            return 0.65
         default:
             return 0.9
         }
@@ -209,11 +208,25 @@ Item {
             height: root.breakSize
             active: root.isBreak
             scale: root.shrunk ? LyricsModel.metrics.lineInactiveScale : 1
+            transformOrigin: {
+                if (root.textAlignment === "left")
+                    return Item.Left
+                if (root.textAlignment === "right")
+                    return Item.Right
+                return Item.Center
+            }
             sourceComponent: Item {
                 anchors.fill: parent
 
                 Row {
-                    anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: {
+                        if (root.textAlignment === "left")
+                            return 0
+                        if (root.textAlignment === "right")
+                            return Math.max(0, parent.width - width)
+                        return Math.round((parent.width - width) / 2)
+                    }
                     spacing: Math.round(10 * Theming.spacingMultiplier)
 
                     Repeater {
@@ -281,7 +294,13 @@ Item {
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 size: Theming.fontSizeLarge
                 weight: MatusText.Weight.Medium
-                horizontalAlignment: Text.AlignHCenter
+                horizontalAlignment: {
+                    if (root.textAlignment === "left")
+                        return Text.AlignLeft
+                    if (root.textAlignment === "right")
+                        return Text.AlignRight
+                    return Text.AlignHCenter
+                }
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 Accessible.ignored: true
             }
@@ -305,7 +324,13 @@ Item {
         readonly property var part: layout.part
         readonly property bool timed: (part.w && part.w.length > 0) || layout.rows.some(r => r.segments && r.segments.length > 0)
         readonly property bool rtl: LyricsModel.isRtl(part.x)
-        readonly property int alignment: part.side === 0 ? Text.AlignHCenter : (part.side < 0) !== rtl ? Text.AlignLeft : Text.AlignRight
+        readonly property int alignment: {
+            if (root.textAlignment === "left")
+                return Text.AlignLeft
+            if (root.textAlignment === "right")
+                return Text.AlignRight
+            return part.side === 0 ? Text.AlignHCenter : (part.side < 0) !== rtl ? Text.AlignLeft : Text.AlignRight
+        }
         readonly property bool sung: root.shownClock >= part.t
         // A background part can still be sung after its line left the centre.
         readonly property bool lit: root.lit || (sung && root.shownClock < part.e)
@@ -327,6 +352,13 @@ Item {
         height: layout.rows.length * layout.rowHeight
         // A background part still being sung keeps its size while the rest of its line shrinks.
         scale: root.shrunk && !(part.background && root.clock >= part.t && root.clock < part.e) ? LyricsModel.metrics.lineInactiveScale : 1
+        transformOrigin: {
+            if (root.textAlignment === "left")
+                return Item.Left
+            if (root.textAlignment === "right")
+                return Item.Right
+            return Item.Center
+        }
         LayoutMirroring.enabled: false
         LayoutMirroring.childrenInherit: true
 
@@ -365,7 +397,13 @@ Item {
                 readonly property real centerX: Math.max(0, (lyricsPart.width - width) / 2)
                 readonly property real shiftAmount: Math.round(centerX * LyricsModel.metrics.vocalShiftShare)
 
-                x: Math.round(lyricsPart.alignment === Text.AlignHCenter ? centerX : lyricsPart.alignment === Text.AlignLeft ? centerX - shiftAmount : centerX + shiftAmount)
+                x: {
+                    if (root.textAlignment === "left")
+                        return 0
+                    if (root.textAlignment === "right")
+                        return Math.max(0, lyricsPart.width - width)
+                    return Math.round(lyricsPart.alignment === Text.AlignHCenter ? centerX : lyricsPart.alignment === Text.AlignLeft ? centerX - shiftAmount : centerX + shiftAmount)
+                }
                 y: index * lyricsPart.layout.rowHeight
                 width: modelData.width
                 height: lyricsPart.layout.rowHeight

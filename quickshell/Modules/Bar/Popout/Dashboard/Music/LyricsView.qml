@@ -13,15 +13,25 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Local State ---
     readonly property bool synced: MatusLyricsService.synced
     readonly property bool following: MatusLyricsService.following
     readonly property bool hasContent: MatusLyricsService.lines.length > 0
-    readonly property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
+    property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
     readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacingSm
     readonly property real endPadding: synced ? Math.max(0, transcript.height / 2 - lineHeight / 2) : Theming.spacingSm
     readonly property real edgeFade: Math.min(transcript.height * LyricsModel.metrics.edgeFadeRatio, Theming.spacingXl * 2)
 
+    property string textAlignment: "center"
+    readonly property string _normalizedAlignment: {
+        const a = (textAlignment || "").toLowerCase()
+        if (a === "left")
+            return "left"
+        if (a === "right")
+            return "right"
+        return "center"
+    }
+
+    property bool interactive: true
     property bool animationsEnabled: true
     property real now: 0
     property int pushedItem: -1
@@ -325,6 +335,7 @@ Item {
 
         anchors.fill: parent
         clip: true
+        interactive: root.interactive
         reuseItems: true
         cacheBuffer: Math.max(0, Math.round(height / 2))
         spacing: Theming.spacingSm
@@ -346,7 +357,13 @@ Item {
 
                 anchors.top: parent.top
                 anchors.topMargin: Theming.spacingMd
-                anchors.horizontalCenter: parent.horizontalCenter
+                x: {
+                    if (root._normalizedAlignment === "left")
+                        return 0
+                    if (root._normalizedAlignment === "right")
+                        return Math.max(0, parent.width - width)
+                    return Math.round((parent.width - width) / 2)
+                }
                 width: Math.min(implicitWidth, parent.width)
                 text: MatusLyricsService.attributionName
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -394,6 +411,7 @@ Item {
             leadMetrics: boldMetrics
             backgroundMetrics: backgroundMetrics
             breakSize: Theming.iconSize
+            textAlignment: root._normalizedAlignment
             onActivated: {
                 root.resume()
                 if (line.item.kind === "break")
@@ -414,7 +432,13 @@ Item {
     MatusText {
         anchors.top: parent.top
         anchors.topMargin: Theming.spacingMd
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: {
+            if (root._normalizedAlignment === "left")
+                return 0
+            if (root._normalizedAlignment === "right")
+                return Math.max(0, parent.width - width)
+            return Math.round((parent.width - width) / 2)
+        }
         text: "Lyrics have no timestamps"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
         size: Theming.fontSizeSmall

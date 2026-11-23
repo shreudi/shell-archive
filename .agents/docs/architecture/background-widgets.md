@@ -78,6 +78,12 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 - Renders live audio frequency waveforms directly on the desktop canvas backed by `MatusCavaService`.
 - Supports wave interpolation, mirror reflection modes, and dynamic Material You theme tints.
 
+### 4.4 Lyrics Widget (`Misc/LyricsWidget.qml`)
+- Renders live synced/unsynced lyrics on the desktop canvas backed by `MatusLyricsService` and `LyricsView.qml`.
+- Supports background toggle (transparent floating or card backdrop), backdrop styles (blurred album artwork or live wallpaper bokeh dither blur), and configurable text alignment (middle/center, left, right).
+- Footprint sizing driven by widget size presets (Small, Medium [default], Large) and native font size (14–32px, default 20px).
+- **Scaling Exception**: LyricsWidget is an explicit exception to GPU `scale` percentage transforms (`resizable: false` in `BackgroundWidgetWrapper`). GPU matrix scaling stretches offscreen `ShaderEffectSource` FBO textures used by the GLSL karaoke sweep, blurring font glyphs. It uses native font size and display size presets instead for 100% razor-sharp vector text rendering.
+
 ---
 
 ## 5. Input Masking Contract
