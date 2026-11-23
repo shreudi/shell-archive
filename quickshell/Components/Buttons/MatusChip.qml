@@ -7,10 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// MatusChip — Material 3 Expressive Compact Pill Chip
 // Compact pill-shaped chip for filters, toggles, and status badges.
-// Preserves its stadium pill shape when active (no squircle morph), morphing
-// its radius only on press while retaining tactile hover/click scaling.
 Rectangle {
     id: root
 
@@ -22,7 +19,6 @@ Rectangle {
         L
     }
 
-    // --- Public API ---
     property string iconName: ""
     property string text: ""
     property bool active: false
@@ -40,11 +36,12 @@ Rectangle {
     property real pressScale: 0.97
     property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
     property var tone: null
+    property real chipHeight: root._sizeHeight
+    property real iconSize: root._sizeIconSize
     readonly property alias hovered: ma.containsMouse
     readonly property alias pressed: ma.containsPress
 
-    // --- Sizing presets lookup table ---
-    readonly property var sizeMetrics: ({
+    readonly property var _sizeMetrics: ({
             [MatusChip.Size.XXS]: {
                 height: Math.round(24 * Theming.paddingMultiplier),
                 icon: Math.round(12 * Theming.fontMultiplier),
@@ -81,36 +78,23 @@ Rectangle {
                 padding: Theming.spacingLg
             }
         })
-    readonly property var currentMetrics: sizeMetrics[root.size] ?? sizeMetrics[MatusChip.Size.XS]
-
-    readonly property real sizeHeight: currentMetrics.height
-    readonly property real sizeIconSize: currentMetrics.icon
-    readonly property real sizeFontSize: currentMetrics.font
-    readonly property real pressedRadius: currentMetrics.pressedRadius
-    readonly property real contentPadding: currentMetrics.padding
-
-    property real chipHeight: root.sizeHeight
-    property real iconSize: root.sizeIconSize
-    property bool ready: false
-    readonly property real contentWidth: contentRow.implicitWidth + (root.contentPadding * 2)
-    readonly property real stateOpacity: (root.clickable && root.enabled) ? (ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0) : 0
-
-    // Stadium pill radius: stays height / 2 when active; morphs only on press
-    readonly property real targetRadius: {
-        if (root.clickable && root.enabled && ma.containsPress)
-            return root.pressedRadius
-        return root.height / 2
-    }
-
-    readonly property color effTextColor: {
+    readonly property var _currentMetrics: _sizeMetrics[root.size] ?? _sizeMetrics[MatusChip.Size.XS]
+    readonly property real _sizeHeight: _currentMetrics.height
+    readonly property real _sizeIconSize: _currentMetrics.icon
+    readonly property real _sizeFontSize: _currentMetrics.font
+    readonly property real _pressedRadius: _currentMetrics.pressedRadius
+    readonly property real _contentPadding: _currentMetrics.padding
+    readonly property real _contentWidth: contentRow.implicitWidth + (root._contentPadding * 2)
+    readonly property real _stateOpacity: (root.clickable && root.enabled) ? (ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0) : 0
+    readonly property real _targetRadius: (root.clickable && root.enabled && ma.containsPress) ? root._pressedRadius : (root.height / 2)
+    readonly property color _effTextColor: {
         if (root.customTextColor !== null)
             return root.customTextColor
         if (root.active)
             return root.tone ? root.tone.accOn : Theming.primaryOn
         return Theming.surfaceOn
     }
-
-    readonly property color effIconColor: {
+    readonly property color _effIconColor: {
         if (root.customIconColor !== null)
             return root.customIconColor
         if (root.customTextColor !== null)
@@ -119,16 +103,14 @@ Rectangle {
             return root.tone ? root.tone.accOn : Theming.primaryOn
         return root.tone ? root.tone.acc : Theming.primary
     }
+    property bool _ready: false
 
     signal clicked
     signal rightClicked
 
     implicitHeight: root.chipHeight
-    implicitWidth: root.contentWidth
-    topLeftRadius: root.targetRadius
-    topRightRadius: root.targetRadius
-    bottomLeftRadius: root.targetRadius
-    bottomRightRadius: root.targetRadius
+    implicitWidth: root._contentWidth
+    radius: root._targetRadius
     color: {
         if (root.customColor !== null)
             return root.customColor
@@ -142,7 +124,7 @@ Rectangle {
     scale: (root.clickable && root.nudgeOnHover && root.enabled) ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
 
-    Component.onCompleted: Qt.callLater(() => root.ready = true)
+    Component.onCompleted: Qt.callLater(() => root._ready = true)
 
     transform: Translate {
         y: (root.clickable && root.nudgeOnHover && root.enabled) ? (ma.containsPress ? Math.round(1 * Theming.paddingMultiplier) : (ma.containsMouse ? root.nudgeY : 0)) : 0
@@ -151,6 +133,12 @@ Rectangle {
             MatusAnim {
                 type: MatusAnim.FastSpatial
             }
+        }
+    }
+
+    Behavior on radius {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
@@ -166,10 +154,19 @@ Rectangle {
         }
     }
 
+    Behavior on implicitWidth {
+        enabled: root._ready
+
+        MatusAnim {
+            type: MatusAnim.StandardSmall
+        }
+    }
+
+    // Hover/press state scrim
     Rectangle {
         anchors.fill: parent
-        radius: root.topLeftRadius
-        color: Theming.withAlpha(root.effTextColor, root.stateOpacity)
+        radius: root.radius
+        color: Theming.withAlpha(root._effTextColor, root._stateOpacity)
 
         Behavior on color {
             MatusColorAnim {
@@ -182,16 +179,16 @@ Rectangle {
         id: ripple
 
         anchors.fill: parent
-        cornerRadius: root.topLeftRadius
-        rippleColor: root.effTextColor
+        cornerRadius: root.radius
+        rippleColor: root._effTextColor
     }
 
     RowLayout {
         id: contentRow
 
         anchors.fill: parent
-        anchors.leftMargin: root.contentPadding
-        anchors.rightMargin: root.contentPadding
+        anchors.leftMargin: root._contentPadding
+        anchors.rightMargin: root._contentPadding
         spacing: Math.round(5 * Theming.spacingMultiplier)
         z: 1
 
@@ -215,7 +212,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.iconName
                 fill: root.iconFill
-                color: root.effIconColor
+                color: root._effIconColor
                 font.pixelSize: root.iconSize
 
                 Behavior on color {
@@ -237,8 +234,8 @@ Rectangle {
 
             visible: root.showText && root.text !== ""
             text: root.text
-            color: root.effTextColor
-            size: root.sizeFontSize
+            color: root._effTextColor
+            size: root._sizeFontSize
             weight: MatusText.Weight.Medium
             Layout.fillHeight: true
             elide: Text.ElideRight
@@ -276,38 +273,6 @@ Rectangle {
             } else {
                 root.clicked()
             }
-        }
-    }
-
-    Behavior on topLeftRadius {
-        MatusAnim {
-            type: MatusAnim.FastSpatial
-        }
-    }
-
-    Behavior on topRightRadius {
-        MatusAnim {
-            type: MatusAnim.FastSpatial
-        }
-    }
-
-    Behavior on bottomLeftRadius {
-        MatusAnim {
-            type: MatusAnim.FastSpatial
-        }
-    }
-
-    Behavior on bottomRightRadius {
-        MatusAnim {
-            type: MatusAnim.FastSpatial
-        }
-    }
-
-    Behavior on implicitWidth {
-        enabled: root.ready
-
-        MatusAnim {
-            type: MatusAnim.StandardSmall
         }
     }
 }
