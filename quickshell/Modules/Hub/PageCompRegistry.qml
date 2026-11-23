@@ -156,6 +156,11 @@ Singleton {
                 Component {
                     SmoothClockSettings {}
                 }
+
+                // id: 20
+                Component {
+                    LyricsSettings {}
+                }
             }
         },
         // 2 — Status Bar

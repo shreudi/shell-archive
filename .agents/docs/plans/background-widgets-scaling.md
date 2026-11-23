@@ -278,6 +278,7 @@ All widgets abandon token multiplier formulas and adhere to the standardized fix
 | **Resources** | `System/ResourcesWidget.qml` | Grouped (H/V) or Free Cards | Card: `132×136` | Wave fills and morphing shape fills; free positioning. |
 | **User Card** | `Misc/UserCardWidget.qml` | `1x1`, `1x2`, `2x2`, `2x3` | Standard grid | Profile avatar, uptime stats, greeting. |
 | **Media** | `Misc/MediaWidget.qml` | `1x1`, `1x2`, `2x2`, `1x3`, `2x3` | Standard grid | Album art, wave seek slider, player controls. |
+| **Lyrics** | `Misc/LyricsWidget.qml` | Small, Medium, Large | Dynamic | **Scaling Exception**: Excluded from GPU transform scaling (`resizable: false`) because GPU matrix scaling blurs offscreen `ShaderEffectSource` text glyphs in the karaoke sweep. Uses native font size (14–32px, default 20px) and display size presets (Small, Medium, Large) instead for 100% razor-sharp vector rendering. |
 | **Image Converter** | `Misc/ImageConverterWidget.qml` | Fixed | `276×200` | Drop zone, format selector chips, progress bar. |
 | **Custom Text** | `Misc/CustomTextWidget.qml` | Fixed | Content-driven | Drop shadow layer, edited via Settings Hub. |
 | **Custom Image** | `Misc/CustomImageWidget.qml` | Fixed | `200×200` base | Clips to 35 Material shapes; scale replaces custom size. |
@@ -401,3 +402,6 @@ All widgets abandon token multiplier formulas and adhere to the standardized fix
 4. **Decoupling Theme Multipliers:**
    - *Risk:* Stripping `Theming.*Multiplier` tokens from widgets means their base size will no longer change when the user adjusts global padding/font multipliers in Settings Hub.
    - *Mitigation:* This is intentional by design — background widgets are fixed desktop canvas components whose size is now explicitly and cleanly governed by the scale percentage slider and corner resize grip.
+5. **Lyrics Widget Scaling Exception (FBO Text Blurring):**
+   - *Issue:* Scaling `LyricsWidget` via `Item.scale` GPU matrix transforms stretches the offscreen `ShaderEffectSource` FBO texture where glyphs are captured for the karaoke fill shader (`lyrics_fill.frag.qsb`). This causes visible fuzziness and loss of font hinting sharpness at non-1.0 scale values.
+   - *Exception Architecture:* `LyricsWidget` is an explicit exception to GPU `scale` transforms. It sets `resizable: false` in `BackgroundWidgetWrapper` and uses native FreeType font sizes (14–32px, default 20px) via `fontSize` and display size presets (Small, Medium, Large) via `size` instead. This ensures glyphs are rasterized directly at 1:1 screen pixel density with 100% crispness.

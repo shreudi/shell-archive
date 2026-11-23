@@ -20,7 +20,7 @@ Variants {
 
     // Skip the per-screen canvas windows entirely until config loads and any
     // widget is enabled.
-    readonly property bool anyWidgetEnabled: MatusConfig.backgroundWidgets.enabled && (MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled || MatusConfig.backgroundWidgets.clock.smooth.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.card.enabled || MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled || MatusConfig.backgroundWidgets.imageConverter.enabled)
+    readonly property bool anyWidgetEnabled: MatusConfig.backgroundWidgets.enabled && (MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled || MatusConfig.backgroundWidgets.clock.smooth.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.card.enabled || MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.lyrics.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled || MatusConfig.backgroundWidgets.imageConverter.enabled)
 
     model: root.anyWidgetEnabled && MatusConfig.configLoaded ? Quickshell.screens : []
 
@@ -734,6 +734,34 @@ Variants {
                     MiscWidgets.MediaWidget {
                         sizeMode: MatusConfig.backgroundWidgets.media.sizeMode
                         backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
+                    }
+                }
+            }
+
+            // Lyrics widget (dragable, native font sizing exception to GPU scaling)
+            Loader {
+                id: lyricsWidget
+
+                active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.lyrics.enabled
+
+                sourceComponent: BackgroundWidgetWrapper {
+                    settingsSubPage: 20
+                    resizable: false
+                    initialX: MatusConfig.backgroundWidgets.lyrics.x >= 0 ? MatusConfig.backgroundWidgets.lyrics.x : Math.round((canvasWindow.width - 420) / 2)
+                    initialY: MatusConfig.backgroundWidgets.lyrics.y >= 0 ? MatusConfig.backgroundWidgets.lyrics.y : Math.round((canvasWindow.height - 330) / 2)
+
+                    onPositionCommitted: (newX, newY) => {
+                        MatusConfig.backgroundWidgets.lyrics.x = newX
+                        MatusConfig.backgroundWidgets.lyrics.y = newY
+                        MatusLogger.log("BgW", "Lyrics position committed: " + newX + ", " + newY)
+                    }
+
+                    MiscWidgets.LyricsWidget {
+                        fontSize: MatusConfig.backgroundWidgets.lyrics.fontSize || 20
+                        size: (MatusConfig.backgroundWidgets.lyrics.size || MatusConfig.backgroundWidgets.lyrics.maxLines || "medium").toString()
+                        showBackground: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
+                        backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
+                        alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
                     }
                 }
             }

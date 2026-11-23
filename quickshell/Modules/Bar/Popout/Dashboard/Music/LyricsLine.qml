@@ -30,6 +30,7 @@ Item {
     property bool animationsEnabled: true
     property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(18 * Theming.fontMultiplier)))
     property real breakSize: Theming.iconSize
+    property string textAlignment: "center"
 
     // --- Local State ---
     property real shift: 0
@@ -213,7 +214,14 @@ Item {
                 anchors.fill: parent
 
                 Row {
-                    anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: {
+                        if (root.textAlignment === "left")
+                            return 0
+                        if (root.textAlignment === "right")
+                            return Math.max(0, parent.width - width)
+                        return Math.round((parent.width - width) / 2)
+                    }
                     spacing: Math.round(10 * Theming.spacingMultiplier)
 
                     Repeater {
@@ -281,7 +289,13 @@ Item {
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 size: Theming.fontSizeLarge
                 weight: MatusText.Weight.Medium
-                horizontalAlignment: Text.AlignHCenter
+                horizontalAlignment: {
+                    if (root.textAlignment === "left")
+                        return Text.AlignLeft
+                    if (root.textAlignment === "right")
+                        return Text.AlignRight
+                    return Text.AlignHCenter
+                }
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 Accessible.ignored: true
             }
@@ -305,7 +319,13 @@ Item {
         readonly property var part: layout.part
         readonly property bool timed: (part.w && part.w.length > 0) || layout.rows.some(r => r.segments && r.segments.length > 0)
         readonly property bool rtl: LyricsModel.isRtl(part.x)
-        readonly property int alignment: part.side === 0 ? Text.AlignHCenter : (part.side < 0) !== rtl ? Text.AlignLeft : Text.AlignRight
+        readonly property int alignment: {
+            if (root.textAlignment === "left")
+                return Text.AlignLeft
+            if (root.textAlignment === "right")
+                return Text.AlignRight
+            return part.side === 0 ? Text.AlignHCenter : (part.side < 0) !== rtl ? Text.AlignLeft : Text.AlignRight
+        }
         readonly property bool sung: root.shownClock >= part.t
         // A background part can still be sung after its line left the centre.
         readonly property bool lit: root.lit || (sung && root.shownClock < part.e)
@@ -365,7 +385,13 @@ Item {
                 readonly property real centerX: Math.max(0, (lyricsPart.width - width) / 2)
                 readonly property real shiftAmount: Math.round(centerX * LyricsModel.metrics.vocalShiftShare)
 
-                x: Math.round(lyricsPart.alignment === Text.AlignHCenter ? centerX : lyricsPart.alignment === Text.AlignLeft ? centerX - shiftAmount : centerX + shiftAmount)
+                x: {
+                    if (root.textAlignment === "left")
+                        return 0
+                    if (root.textAlignment === "right")
+                        return Math.max(0, lyricsPart.width - width)
+                    return Math.round(lyricsPart.alignment === Text.AlignHCenter ? centerX : lyricsPart.alignment === Text.AlignLeft ? centerX - shiftAmount : centerX + shiftAmount)
+                }
                 y: index * lyricsPart.layout.rowHeight
                 width: modelData.width
                 height: lyricsPart.layout.rowHeight

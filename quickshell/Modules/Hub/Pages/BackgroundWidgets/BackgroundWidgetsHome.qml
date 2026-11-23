@@ -95,6 +95,7 @@ HubPageBase {
         MatusConfig.backgroundWidgets.resources.enabled = false
         MatusConfig.backgroundWidgets.usercard.enabled = false
         MatusConfig.backgroundWidgets.media.enabled = false
+        MatusConfig.backgroundWidgets.lyrics.enabled = false
         MatusConfig.backgroundWidgets.customImage.enabled = false
         MatusConfig.backgroundWidgets.sticker.enabled = false
         MatusConfig.backgroundWidgets.customText.enabled = false
@@ -404,6 +405,17 @@ HubPageBase {
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled
                         MatusLogger.log("Set", "Media enabled: " + MatusConfig.backgroundWidgets.media.enabled)
+                    }
+                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
+                }
+
+                BWComponents.BackgroundWidgetTile {
+                    name: "Lyrics"
+                    isAdded: MatusConfig.backgroundWidgets.lyrics.enabled
+                    subPageIdx: 20
+                    onToggleAdded: {
+                        MatusConfig.backgroundWidgets.lyrics.enabled = !MatusConfig.backgroundWidgets.lyrics.enabled
+                        MatusLogger.log("Set", "Lyrics enabled: " + MatusConfig.backgroundWidgets.lyrics.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }
