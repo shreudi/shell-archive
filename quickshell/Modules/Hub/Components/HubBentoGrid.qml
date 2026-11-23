@@ -59,7 +59,6 @@ Item {
         anchors.fill: parent
         contentWidth: width
         contentHeight: contentCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
-        boundsBehavior: Flickable.StopAtBounds
         onVisibleChanged: if (visible)
             contentY = 0
 
