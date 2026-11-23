@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
-import qs.Services
 import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
@@ -54,7 +53,7 @@ MatusConnectedRect {
             border.color: root.effTone.border
             clip: true
 
-            // Screen Display Area with MatusWallVisual background
+            // Screen Display Area with contrasting Hub tone background
             Rectangle {
                 id: displayArea
 
@@ -63,15 +62,16 @@ MatusConnectedRect {
                 anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
                 anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
                 anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-                color: Theming.surfaceContainerLowest
+                color: root.effTone.bg
                 clip: true
 
-                // Desktop wallpaper background visual
-                MatusWallVisual {
-                    anchors.fill: parent
-                    poster: true
-                    decodeSize: Qt.size(960, 540)
-                    path: MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()
+                // Display screen icon watermark
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "desktop_windows"
+                    font.pixelSize: Math.round(36 * Theming.paddingMultiplier)
+                    color: root.effTone.on
+                    opacity: 0.30
                 }
 
                 // 4 Bezel Simulation Corner Overlays
