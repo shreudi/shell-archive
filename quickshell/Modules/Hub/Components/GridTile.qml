@@ -5,6 +5,7 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // Clickable swatch tile chrome shared by Style page pickers & HubOptionGrid.
 Rectangle {
@@ -22,7 +23,7 @@ Rectangle {
     readonly property alias hovered: ma.containsMouse
     default property alias content: contentHost.data
 
-    readonly property var effTone: tile.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: tile.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
     readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
     readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
@@ -30,7 +31,7 @@ Rectangle {
     signal clicked
 
     radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : (tile.effTone ? tile.effTone.acc : Theming.secondaryContainer)) : (customColor !== undefined ? customColor : (tile.effTone ? tile.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
+    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : tile.effTone.acc) : (customColor !== undefined ? customColor : tile.effTone.well)
     scale: (tile.nudgeOnHover && tile.enabled && tile.clickEnabled) ? (ma.containsPress ? tile.pressScale : (ma.containsMouse ? tile.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
     z: (tile.enabled && ma.containsMouse) ? 1 : 0

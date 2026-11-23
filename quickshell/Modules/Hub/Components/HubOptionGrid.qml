@@ -6,6 +6,7 @@ import Quickshell
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 // GridTile option picker with header & icon badges.
@@ -30,11 +31,11 @@ ColumnLayout {
     property int headerRestShape: MaterialShape.Shape.Cookie9Sided
     property int headerMorphShape: MaterialShape.Shape.SoftBurst
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
-    readonly property color accColor: effTone ? effTone.acc : Theming.primary
-    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color accColor: effTone.acc
+    readonly property color textColor: effTone.on
+    readonly property color textVariantColor: effTone.onVariant ?? effTone.on
 
     signal selected(string value)
 

@@ -4,6 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // HubDockIllustrator — Bottom integrated dock illustration with concave fillets and M3 shapes.
 // Simplified 3-segment layout: left edge shape | middle square app shapes | right edge shape.
@@ -39,12 +40,12 @@ Item {
     readonly property int activeSquareIdx: Math.floor(root.numSquares / 2)
 
     // --- Local State ---
-    readonly property var effTone: root.tone
-    readonly property color dockBgColor: effTone ? effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-    readonly property color activeColor: effTone ? effTone.acc : Theming.primary
-    readonly property color edgeShapeColor: Theming.withAlpha(effTone ? effTone.acc : Theming.primary, 0.70)
-    readonly property color tileColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color sepColor: effTone ? effTone.on : Theming.surfaceOn
+    readonly property var effTone: root.tone ?? HubChapters.cardTone(3)
+    readonly property color dockBgColor: effTone.row
+    readonly property color activeColor: effTone.acc
+    readonly property color edgeShapeColor: Theming.withAlpha(effTone.acc, 0.70)
+    readonly property color tileColor: effTone.on
+    readonly property color sepColor: effTone.on
 
     // --- Bindings ---
     implicitWidth: root.dockBodyWidth + 2 * root.filletSize

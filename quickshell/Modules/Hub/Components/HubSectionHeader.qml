@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // Section title above a group of rows. Uses Text padding instead of Layout
 // margins so spacing works inside both positioner (Column) sections and
@@ -17,7 +18,7 @@ MatusText {
     property var tone: null
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
 
     // --- Layout & Geometry ---
@@ -30,7 +31,7 @@ MatusText {
     Layout.fillWidth: true
 
     // --- Bindings ---
-    color: root.effTone ? root.effTone.acc : Theming.primary
+    color: root.effTone.acc
     size: Theming.fontSizeNormal
     weight: MatusText.Weight.DemiBold
 }

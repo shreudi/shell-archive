@@ -9,6 +9,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
+import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 // illustrator for desktop live preview.
@@ -23,12 +24,12 @@ MatusConnectedRect {
 
     readonly property bool _isPageShown: pageShown && root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
-    readonly property color accColor: effTone ? effTone.acc : Theming.primary
-    readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
-    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color accColor: effTone.acc
+    readonly property color accOnColor: effTone.accOn
+    readonly property color textColor: effTone.on
+    readonly property color textVariantColor: effTone.onVariant ?? effTone.on
     readonly property bool liveEnabled: MatusConfig.wallpaper.livePreview
     readonly property string previewMode: MatusConfig.wallpaper.previewTransition
 
@@ -289,7 +290,7 @@ MatusConnectedRect {
                     width: carouselRow.implicitWidth + Math.round(18 * Theming.paddingMultiplier)
                     height: Math.round(68 * Theming.paddingMultiplier)
                     radius: Math.round(16 * Theming.radiusMultiplier)
-                    color: Theming.withAlpha(root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest, 0.92)
+                    color: Theming.withAlpha(root.effTone.pill, 0.92)
 
                     Row {
                         id: carouselRow
@@ -355,7 +356,7 @@ MatusConnectedRect {
                                     height: Math.round(14 * Theming.paddingMultiplier)
                                     width: Math.min(nameText.implicitWidth + Math.round(8 * Theming.paddingMultiplier), parent.width - Math.round(24 * Theming.paddingMultiplier))
                                     radius: height / 2
-                                    color: Theming.withAlpha(root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest, 0.85)
+                                    color: Theming.withAlpha(root.effTone.pill, 0.85)
 
                                     MatusText {
                                         id: nameText

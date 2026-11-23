@@ -8,6 +8,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // Illustrator for display screen corners and bezel simulation
 MatusConnectedRect {
@@ -15,12 +16,12 @@ MatusConnectedRect {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
-    readonly property color accColor: effTone ? effTone.acc : Theming.primary
-    readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
-    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color accColor: effTone.acc
+    readonly property color accOnColor: effTone.accOn
+    readonly property color textColor: effTone.on
+    readonly property color textVariantColor: effTone.onVariant ?? effTone.on
     readonly property color bezelColor: Theming.surfaceContainerLowest
     readonly property int cornerMode: MatusConfig.appearance.screenCornerMode
     readonly property int cornerRadius: MatusConfig.appearance.screenCornerRadius
@@ -50,7 +51,7 @@ MatusConnectedRect {
             radius: Math.round(12 * Theming.radiusMultiplier)
             color: root.bezelColor
             border.width: 1
-            border.color: root.effTone ? root.effTone.border : Theming.withAlpha(Theming.outlineVariant, 0.25)
+            border.color: root.effTone.border
             clip: true
 
             // Screen Display Area with MatusWallVisual background

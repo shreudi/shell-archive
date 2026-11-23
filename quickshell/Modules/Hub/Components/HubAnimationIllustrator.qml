@@ -11,6 +11,7 @@ import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // Illustrator for M3 expressive motion tokens featuring shapes, sliders, switches, buttons, and progress indicators
 MatusConnectedRect {
@@ -26,12 +27,12 @@ MatusConnectedRect {
 
     readonly property bool _isPageShown: pageShown && root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
-    readonly property color accColor: effTone ? effTone.acc : Theming.primary
-    readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
-    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color accColor: effTone.acc
+    readonly property color accOnColor: effTone.accOn
+    readonly property color textColor: effTone.on
+    readonly property color textVariantColor: effTone.onVariant ?? effTone.on
     readonly property var sliderTargetValues: [0.75, 0.30, 0.85, 0.40, 0.65, 0.20]
 
     readonly property int effectiveDuration: MatusMotion.durationFastSpatial
@@ -108,7 +109,7 @@ MatusConnectedRect {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Math.round(14 * Theming.radiusMultiplier)
-            color: root.effTone ? Theming.withAlpha(root.effTone.frame, 0.60) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.60)
+            color: Theming.withAlpha(root.effTone.frame, 0.60)
 
             // Clipped stage container
             ClippingRectangle {

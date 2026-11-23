@@ -10,6 +10,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // illustrator for wallpaper parallax motion
 MatusConnectedRect {
@@ -22,12 +23,12 @@ MatusConnectedRect {
 
     readonly property bool _isPageShown: pageShown && root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
-    readonly property color accColor: effTone ? effTone.acc : Theming.primary
-    readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
-    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color accColor: effTone.acc
+    readonly property color accOnColor: effTone.accOn
+    readonly property color textColor: effTone.on
+    readonly property color textVariantColor: effTone.onVariant ?? effTone.on
     readonly property bool isVertical: MatusConfig.wallpaper.parallaxVertical
 
     implicitWidth: parent ? parent.width : 0
@@ -167,7 +168,7 @@ MatusConnectedRect {
                     height: Math.round(20 * Theming.paddingMultiplier)
                     width: depthRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.withAlpha(root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest, 0.88)
+                    color: Theming.withAlpha(root.effTone.pill, 0.88)
 
                     RowLayout {
                         id: depthRow
@@ -185,7 +186,7 @@ MatusConnectedRect {
                             text: Math.round((MatusConfig.wallpaper.parallaxZoom - 1.0) * 100) + "% depth"
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
-                            color: root.effTone ? root.effTone.pillOn : Theming.surfaceOn
+                            color: root.effTone.pillOn
                         }
                     }
                 }
@@ -198,7 +199,7 @@ MatusConnectedRect {
                     height: Math.round(20 * Theming.paddingMultiplier)
                     width: axisRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.withAlpha(root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest, 0.88)
+                    color: Theming.withAlpha(root.effTone.pill, 0.88)
 
                     RowLayout {
                         id: axisRow
@@ -216,7 +217,7 @@ MatusConnectedRect {
                             text: root.isVertical ? "Vertical" : "Horizontal"
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
-                            color: root.effTone ? root.effTone.pillOn : Theming.surfaceOn
+                            color: root.effTone.pillOn
                         }
                     }
                 }
@@ -229,7 +230,7 @@ MatusConnectedRect {
                     height: Math.round(26 * Theming.paddingMultiplier)
                     width: wsRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.withAlpha(root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest, 0.88)
+                    color: Theming.withAlpha(root.effTone.pill, 0.88)
 
                     Row {
                         id: wsRow
@@ -251,7 +252,7 @@ MatusConnectedRect {
                                 width: active ? Math.round(24 * Theming.paddingMultiplier) : Math.round(16 * Theming.paddingMultiplier)
                                 height: Math.round(16 * Theming.paddingMultiplier)
                                 radius: height / 2
-                                color: active ? root.accColor : Theming.withAlpha(root.effTone ? root.effTone.on : Theming.surfaceVariantOn, 0.25)
+                                color: active ? root.accColor : Theming.withAlpha(root.effTone.on, 0.25)
 
                                 Behavior on width {
                                     MatusAnim {
@@ -270,7 +271,7 @@ MatusConnectedRect {
                                     text: wsPill.wsNum.toString()
                                     size: Theming.fontSizeSmallest
                                     weight: wsPill.active ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
-                                    color: wsPill.active ? root.accOnColor : (root.effTone ? root.effTone.pillOn : Theming.surfaceOn)
+                                    color: wsPill.active ? root.accOnColor : root.effTone.pillOn
                                 }
 
                                 MouseArea {

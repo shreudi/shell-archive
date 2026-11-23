@@ -8,6 +8,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // Reusable Material 3 feature toggle card with morphing shape icon and switch
 Rectangle {
@@ -28,13 +29,13 @@ Rectangle {
     readonly property alias hovered: ma.containsMouse
     default property alias content: customSlot.data
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
-    readonly property color rowColor: effTone ? effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-    readonly property color accColor: effTone ? effTone.acc : Theming.primary
-    readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
-    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color rowColor: effTone.row
+    readonly property color accColor: effTone.acc
+    readonly property color accOnColor: effTone.accOn
+    readonly property color textColor: effTone.on
+    readonly property color textVariantColor: effTone.onVariant ?? effTone.on
     readonly property real _normalRadius: Math.round(26 * Theming.radiusMultiplier)
     readonly property real _pressedRadius: Math.round(18 * Theming.radiusMultiplier)
     readonly property real _stateOpacity: !root.interactive ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0

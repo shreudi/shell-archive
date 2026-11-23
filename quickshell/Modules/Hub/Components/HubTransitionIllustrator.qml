@@ -9,6 +9,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 // Transitions selector Expressive GridTiles.
@@ -17,12 +18,12 @@ MatusConnectedRect {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
-    readonly property color accColor: effTone ? effTone.acc : Theming.primary
-    readonly property color accOnColor: effTone ? effTone.accOn : Theming.primaryOn
-    readonly property color textColor: effTone ? effTone.on : Theming.surfaceOn
-    readonly property color textVariantColor: effTone ? (effTone.onVariant ?? effTone.on) : Theming.surfaceVariantOn
+    readonly property color accColor: effTone.acc
+    readonly property color accOnColor: effTone.accOn
+    readonly property color textColor: effTone.on
+    readonly property color textVariantColor: effTone.onVariant ?? effTone.on
     readonly property bool parallaxActive: MatusConfig.wallpaper.parallaxEnabled
 
     // QML transition modes (used when parallax is active)

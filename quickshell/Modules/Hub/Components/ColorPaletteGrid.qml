@@ -6,6 +6,7 @@ import Quickshell
 import qs.Core
 import qs.Components.Rows
 import qs.Components.Visual
+import qs.Modules.Hub
 
 // Shared swatch-palette picker
 Column {
@@ -23,7 +24,7 @@ Column {
     property var tone: null
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
 
     // Header only exists when titled; it then owns the group's first edge.

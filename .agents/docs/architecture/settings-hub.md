@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Surface: Regular xdg toplevel window via `MatusFloatingWindow` (Title: `matushell:hub`)
 - Primary Code Locations: `quickshell/Modules/Hub/`, `quickshell/Modules/Hub/Pages/`, `quickshell/Modules/Hub/Components/`
 - Key Singletons & Types: `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, `HubSidebar`
-- Related Docs: .agents/docs/architecture/unified-shell.md, .agents/docs/ui/components.md, .agents/docs/ui/design-tokens.md
+- Related Docs: .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/hub-tones.md, .agents/docs/ui/components.md, .agents/docs/ui/design-tokens.md
 - Relevant Skills: code-structure, frontend-design
 -->
 
