@@ -233,8 +233,8 @@ HubPageBase {
     }
 
     BarSectionLayout {
-        first: false
-        last: false
+        first: true
+        last: true
         sectionTitle: "Idle Row"
         sectionIcon: "dynamic_feed"
         layout: MatusConfig.bar.island.layout
