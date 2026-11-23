@@ -1,79 +1,83 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Sliders
+import qs.Components.Visual
 import qs.Modules.Hub.Components
 
 HubPageBase {
     id: root
 
-    // --- Local State ---
     property string validationError: ""
+
     readonly property var qmlApplyTransitionModes: [
         {
-            text: "None",
-            value: "none",
-            desc: "Instant switch without animation"
+            "text": "None",
+            "value": "none",
+            "desc": "Instant switch without animation"
         },
         {
-            text: "Fade",
-            value: "fade",
-            desc: "Smooth cross-fade"
+            "text": "Fade",
+            "value": "fade",
+            "desc": "Smooth cross-fade"
         },
         {
-            text: "Zoom in",
-            value: "zoomIn",
-            desc: "Scale up into view"
+            "text": "Zoom in",
+            "value": "zoomIn",
+            "desc": "Scale up into view"
         },
         {
-            text: "Zoom out",
-            value: "zoomOut",
-            desc: "Scale down into view"
+            "text": "Zoom out",
+            "value": "zoomOut",
+            "desc": "Scale down into view"
         },
         {
-            text: "Random",
-            value: "random",
-            desc: "Random mix of all transition effects"
+            "text": "Random",
+            "value": "random",
+            "desc": "Random mix of all transition effects"
         }
     ]
     readonly property var qmlPreviewTransitionModes: [
         {
-            text: "None",
-            value: "none",
-            desc: "Instant switch without animation"
+            "text": "None",
+            "value": "none",
+            "desc": "Instant switch without animation"
         },
         {
-            text: "Fade",
-            value: "fade",
-            desc: "Smooth cross-fade"
+            "text": "Fade",
+            "value": "fade",
+            "desc": "Smooth cross-fade"
         },
         {
-            text: "Zoom in",
-            value: "zoomIn",
-            desc: "Scale up into view"
+            "text": "Zoom in",
+            "value": "zoomIn",
+            "desc": "Scale up into view"
         },
         {
-            text: "Zoom out",
-            value: "zoomOut",
-            desc: "Scale down into view"
+            "text": "Zoom out",
+            "value": "zoomOut",
+            "desc": "Scale down into view"
         },
         {
-            text: "Slide",
-            value: "slide",
-            desc: "Slide matching carousel scroll direction"
+            "text": "Slide",
+            "value": "slide",
+            "desc": "Slide matching carousel scroll direction"
         },
         {
-            text: "Random",
-            value: "random",
-            desc: "Random mix of all transition effects"
+            "text": "Random",
+            "value": "random",
+            "desc": "Random mix of all transition effects"
         }
     ]
 
-    // --- Helpers ---
     function validateAndResolveWorkshopPath(rawPath) {
         if (!rawPath || rawPath.trim().length === 0)
             return ""
@@ -131,18 +135,234 @@ HubPageBase {
     title: "Wallpaper Settings"
     isSubPage: true
 
-    // Wallpaper Section
-    HubSectionHeader {
-        first: true
-        text: "Wallpaper"
+    // Top Hero Card: Widescreen Wallpaper Banner with Quick Chips & Format Badge
+    ClippingRectangle {
+        id: heroBanner
+
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.round(180 * Theming.paddingMultiplier)
+        topLeftRadius: Math.round(12 * Theming.radiusMultiplier)
+        topRightRadius: Math.round(12 * Theming.radiusMultiplier)
+        bottomLeftRadius: 0
+        bottomRightRadius: 0
+        color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+        // Wallpaper visual
+        MatusWallVisual {
+            anchors.fill: parent
+            poster: true
+            decodeSize: Qt.size(1920, 1080)
+            path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
+            opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+        }
+
+        // Darkening scrim
+        Rectangle {
+            anchors.fill: parent
+            color: Theming.scrim
+            opacity: MatusConfig.wallpaper.enabled ? 0.32 : 0.0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+        }
+
+        // Disabled placeholder watermark when wallpaper manager is disabled
+        ColumnLayout {
+            anchors.centerIn: parent
+            visible: !MatusConfig.wallpaper.enabled
+            opacity: !MatusConfig.wallpaper.enabled ? 1.0 : 0.0
+            spacing: Theming.spacingSm
+            z: 2
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+
+            MaterialWatermark {
+                Layout.alignment: Qt.AlignHCenter
+                color: Theming.withAlpha(root.tone ? root.tone.on : Theming.surfaceVariantOn, 0.16)
+            }
+
+            MatusText {
+                text: "Wallpaper manager is disabled"
+                size: Theming.fontSizeSmall
+                weight: MatusText.Weight.Medium
+                color: root.tone ? root.tone.on : Theming.surfaceVariantOn
+                Layout.alignment: Qt.AlignHCenter
+            }
+        }
+
+        // Top Row: Interactive Quick-Chips
+        Flow {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+            opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
+            visible: opacity > 0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+
+            // Parallax Toggle Chip
+            MatusChip {
+                tone: root.tone
+                iconName: "transition_slide"
+                text: active ? "Parallax On" : "Parallax Off"
+                active: MatusConfig.wallpaper.parallaxEnabled
+                onClicked: {
+                    MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled
+                    MatusLogger.log("Set", "Wallpaper parallax toggle: " + MatusConfig.wallpaper.parallaxEnabled)
+                }
+            }
+
+            // Wallpaper Manager Engine Chip
+            MatusChip {
+                tone: root.tone
+                iconName: "wallpaper"
+                text: "Wallpaper manager: " + (MatusConfig.wallpaper.parallaxEnabled ? "Quickshell" : "skwd")
+                clickable: false
+            }
+
+            // Live Preview Toggle Chip
+            MatusChip {
+                tone: root.tone
+                iconName: active ? "visibility" : "visibility_off"
+                text: active ? "Live Preview" : "Live Preview Off"
+                active: MatusConfig.wallpaper.livePreview
+                onClicked: {
+                    MatusConfig.wallpaper.livePreview = !MatusConfig.wallpaper.livePreview
+                    MatusLogger.log("Set", "Wallpaper live preview toggle: " + MatusConfig.wallpaper.livePreview)
+                }
+            }
+
+            // Transition Mode Chip
+            MatusChip {
+                tone: root.tone
+                iconName: "animation"
+                text: "Transition: " + (MatusConfig.wallpaper.parallaxEnabled ? (MatusConfig.wallpaper.transition || "fade") : (MatusConfig.wallpaper.skwdTransition || "random"))
+                clickable: false
+            }
+        }
+
+        // Bottom Left: Active Wallpaper Filename & Format Badge
+        RowLayout {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+            opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
+            visible: opacity > 0
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+
+            Rectangle {
+                height: Math.round(26 * Theming.paddingMultiplier)
+                width: nameRow.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
+                radius: height / 2
+                color: Theming.withAlpha(root.tone ? root.tone.pill : Theming.surfaceContainerHighest, 0.88)
+
+                RowLayout {
+                    id: nameRow
+
+                    anchors.centerIn: parent
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    MatusIcon {
+                        text: "wallpaper"
+                        font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
+                        color: root.tone ? root.tone.acc : Theming.primary
+                    }
+
+                    MatusText {
+                        text: {
+                            var p = MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()
+                            var filename = p.substring(p.lastIndexOf("/") + 1)
+                            return filename.length > 28 ? filename.substring(0, 25) + "..." : filename
+                        }
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.DemiBold
+                        color: root.tone ? root.tone.on : Theming.surfaceOn
+                    }
+
+                    // Format Badge
+                    Rectangle {
+                        height: Math.round(16 * Theming.paddingMultiplier)
+                        width: fmtText.implicitWidth + Math.round(8 * Theming.paddingMultiplier)
+                        radius: height / 2
+                        color: root.tone ? root.tone.acc : Theming.primary
+
+                        MatusText {
+                            id: fmtText
+
+                            anchors.centerIn: parent
+                            text: {
+                                var clean = MatusWallpaperService.cleanPath(MatusWallpaperService.currentPath)
+                                if (MatusWallpaperService.isWallpaperEngine(clean))
+                                    return "WE"
+                                if (MatusWallpaperService.isAnimated(clean))
+                                    return "VIDEO"
+                                return "IMAGE"
+                            }
+                            size: Theming.fontSizeSmallest
+                            weight: MatusText.Weight.Bold
+                            color: root.tone ? root.tone.accOn : Theming.primaryOn
+                        }
+                    }
+                }
+            }
+        }
+
+        // Bottom Right: Change Wallpaper Action Button
+        MatusButton {
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            text: "Change wallpaper"
+            iconName: "image"
+            size: MatusButton.Size.S
+            active: true
+            customColor: root.tone ? root.tone.acc : Theming.primary
+            customTextColor: root.tone ? root.tone.accOn : Theming.primaryOn
+            enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+            opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
+            visible: opacity > 0
+            onClicked: root.hubState.openSubPage(1)
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.DefaultEffects
+                }
+            }
+        }
     }
 
+    // Master Toggle
     MatusToggleRow {
-        first: true
-        last: false
+        first: false
+        last: true
         iconName: "wallpaper"
         title: "Wallpaper manager"
-        subtitle: !enabled ? "Unavailable while Game Mode disables wallpaper" : "Manage wallpapers from Matushell"
+        subtitle: !enabled ? "Unavailable while Game Mode disables wallpaper" : "Manage wallpapers, parallax and background layers from Matushell"
         enabled: !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.enabled
         checked: MatusConfig.wallpaper.enabled
@@ -152,195 +372,48 @@ HubPageBase {
         }
     }
 
-    MatusConnectedRow {
-        id: transitionRow
-
-        readonly property bool skwdActive: MatusWallpaperService.delegated(MatusConfig.wallpaper.path)
-        readonly property var qmlModes: root.qmlApplyTransitionModes
-        readonly property int activeQmlIndex: {
-            const value = MatusConfig.wallpaper.transition
-            const idx = qmlModes.findIndex(mode => mode.value === value)
-            return idx >= 0 ? idx : 0
-        }
-
-        readonly property var skwdFamiliesModel: {
-            var cat = MatusWallpaperService.effectiveSkwdTransitions
-            if (!cat || cat.length === 0)
-                return []
-            return cat.map(function (fam) {
-                return {
-                    "text": fam.label || fam.key,
-                    "value": fam.key,
-                    "desc": fam.description || ""
-                }
-            })
-        }
-        readonly property string currentSkwdShader: MatusConfig.wallpaper.skwdTransition || "random"
-        readonly property string currentSkwdFamily: MatusWallpaperService.skwdFamilyFor(currentSkwdShader)
-        readonly property var currentFamilyItem: MatusWallpaperService.skwdFamilyItem(currentSkwdFamily)
-        readonly property var currentFamilyShaders: MatusWallpaperService.skwdShadersInFamily(currentSkwdFamily)
-        readonly property int activeFamilyIndex: {
-            var fam = currentSkwdFamily
-            var model = skwdFamiliesModel
-            for (var i = 0; i < model.length; i++) {
-                if (model[i].value === fam)
-                    return i
-            }
-            return 0
-        }
-        readonly property int activeShaderIndex: {
-            var cur = currentSkwdShader
-            var shaders = currentFamilyShaders
-            for (var j = 0; j < shaders.length; j++) {
-                if (shaders[j].value === cur)
-                    return j
-            }
-            return 0
-        }
-
-        enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
-        first: false
-        last: false
-        interactive: false
-        iconName: "animation"
-        title: "Apply transition"
-        subtitle: {
-            if (!skwdActive) {
-                var qmlDesc = (qmlModes[activeQmlIndex] && qmlModes[activeQmlIndex].desc) || ""
-                return qmlDesc ? (qmlDesc + " (Hub picker apply)") : "Hub picker apply"
-            }
-            var desc = (currentFamilyItem && currentFamilyItem.description) ? currentFamilyItem.description : ""
-            if (currentSkwdFamily === "random") {
-                var randomDesc = desc || "A different transition every time."
-                return randomDesc + " (Hub picker apply)"
-            }
-            var count = currentFamilyShaders ? currentFamilyShaders.length : 0
-            var countStr = count > 0 ? (count + " in family") : ""
-            if (desc && countStr)
-                return desc + " · " + countStr
-            return desc || countStr
-        }
-
-        rightChildren: [
-            MatusSplitButton {
-                visible: !transitionRow.skwdActive
-                mode: MatusSplitButton.Mode.TextOnly
-                model: transitionRow.qmlModes
-                currentIndex: transitionRow.activeQmlIndex
-                onSelected: function (index) {
-                    MatusConfig.wallpaper.transition = model[index].value
-                    MatusLogger.log("Set", "Wallpaper transition: " + model[index].value)
-                }
-            },
-            MatusSplitButton {
-                visible: transitionRow.skwdActive
-                type: transitionRow.currentSkwdFamily === "random" ? MatusSplitButton.Type.Filled : MatusSplitButton.Type.Tonal
-                mode: MatusSplitButton.Mode.TextOnly
-                model: transitionRow.skwdFamiliesModel
-                currentIndex: transitionRow.activeFamilyIndex
-                onSelected: function (index) {
-                    MatusWallpaperService.setSkwdFamily(model[index].value)
-                    MatusLogger.log("Set", "skwd transition family: " + model[index].value)
-                }
-            },
-            MatusSplitButton {
-                visible: transitionRow.skwdActive && transitionRow.currentSkwdFamily !== "random"
-                type: MatusSplitButton.Type.Filled
-                mode: MatusSplitButton.Mode.TextOnly
-                model: transitionRow.currentFamilyShaders
-                currentIndex: transitionRow.activeShaderIndex
-                onSelected: function (index) {
-                    MatusConfig.wallpaper.skwdTransition = model[index].value
-                    MatusLogger.log("Set", "skwd wallpaper transition: " + model[index].value)
-                }
-            }
-        ]
+    // Section 1: Parallax & Motion
+    HubSectionHeader {
+        text: "Parallax & Motion"
     }
 
+    // Parallax Master Toggle Row
     MatusToggleRow {
-        enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
-        checked: MatusConfig.wallpaper.livePreview
-        first: false
+        first: true
         last: false
-        iconName: "visibility"
-        title: "Live preview"
-        subtitle: "Preview wallpapers on the desktop while browsing in launcher"
-        onToggled: {
-            MatusConfig.wallpaper.livePreview = !MatusConfig.wallpaper.livePreview
-            MatusLogger.log("Set", "Wallpaper live preview: " + MatusConfig.wallpaper.livePreview)
-        }
-    }
-
-    MatusConnectedRow {
-        id: previewTransitionRow
-
-        readonly property var modes: root.qmlPreviewTransitionModes
-        readonly property int activeIndex: {
-            const value = MatusConfig.wallpaper.previewTransition
-            const idx = modes.findIndex(mode => mode.value === value)
-            return idx >= 0 ? idx : 1
-        }
-
-        enabled: MatusConfig.wallpaper.enabled
-        visible: MatusConfig.wallpaper.livePreview
-        active: MatusConfig.wallpaper.enabled
-        first: false
-        last: false
-        interactive: false
-        iconName: "motion_blur"
-        title: "Preview transition"
-        subtitle: (modes[activeIndex] && modes[activeIndex].desc) || ""
-
-        rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: previewTransitionRow.modes
-                currentIndex: previewTransitionRow.activeIndex
-                onSelected: function (index) {
-                    MatusConfig.wallpaper.previewTransition = model[index].value
-                    MatusLogger.log("Set", "Wallpaper preview transition: " + model[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusToggleRow {
-        enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
-        checked: MatusConfig.wallpaper.parallaxEnabled
-        first: false
-        last: !MatusConfig.wallpaper.parallaxEnabled
         iconName: "transition_slide"
         title: "Wallpaper parallax (Static images only)"
-        subtitle: "Shift on workspace and panel changes (video wallpapers disabled while active)"
+        subtitle: "Subtly shift wallpaper across workspaces and towards open panels"
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.parallaxEnabled
+        checked: MatusConfig.wallpaper.parallaxEnabled
         onToggled: {
             MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled
             MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaper.parallaxEnabled)
         }
     }
 
-    MatusToggleRow {
-        enabled: MatusConfig.wallpaper.enabled
-        visible: MatusConfig.wallpaper.parallaxEnabled
-        active: MatusConfig.wallpaper.enabled
-        checked: MatusConfig.wallpaper.parallaxVertical
+    // Parallax Interactive Illustrator
+    HubParallaxIllustrator {
         first: false
-        last: false
-        iconName: "swap_vert"
-        title: "Vertical parallax"
-        subtitle: "Shift vertically instead of horizontally when switching workspaces"
-        onToggled: {
-            MatusConfig.wallpaper.parallaxVertical = !MatusConfig.wallpaper.parallaxVertical
-            MatusLogger.log("Set", "Wallpaper vertical parallax: " + MatusConfig.wallpaper.parallaxVertical)
+        last: !MatusConfig.wallpaper.parallaxEnabled
+        tone: root.tone
+        enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.parallaxEnabled
+        pageShown: root.revealActive
+        opacity: enabled ? 1.0 : Theming.opacityDisabled
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
+            }
         }
     }
 
+    // Panel Parallax Toggle
     MatusToggleRow {
-        enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled
-        active: MatusConfig.wallpaper.enabled
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.parallaxPanel
         checked: MatusConfig.wallpaper.parallaxPanel
         first: false
         last: false
@@ -353,25 +426,27 @@ HubPageBase {
         }
     }
 
+    // Launcher Zoom Toggle
     MatusToggleRow {
-        enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled
-        active: MatusConfig.wallpaper.enabled
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.launcherZoom
         checked: MatusConfig.wallpaper.launcherZoom
         first: false
         last: false
         iconName: "zoom_in_map"
         title: "Launcher zoom"
-        subtitle: "Zoom the wallpaper further in when the launcher opens"
+        subtitle: "Zoom the wallpaper further in when the app launcher opens"
         onToggled: {
             MatusConfig.wallpaper.launcherZoom = !MatusConfig.wallpaper.launcherZoom
             MatusLogger.log("Set", "Wallpaper launcher zoom: " + MatusConfig.wallpaper.launcherZoom)
         }
     }
 
+    // Launcher Zoom Amount Slider
     MatusSliderRow {
-        enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.launcherZoom
+        enabled: MatusConfig.wallpaper.enabled
         first: false
         last: false
         connected: true
@@ -400,16 +475,17 @@ HubPageBase {
         }
     }
 
+    // Parallax Zoom Depth Slider
     MatusSliderRow {
-        enabled: MatusConfig.wallpaper.enabled
         visible: MatusConfig.wallpaper.parallaxEnabled
+        enabled: MatusConfig.wallpaper.enabled
         first: false
         last: true
         connected: true
         width: parent.width
         iconName: "zoom_in"
-        title: "Parallax zoom"
-        subtitle: "Overall wallpaper overscan and zoom depth"
+        title: "Parallax zoom depth"
+        subtitle: "Overall wallpaper overscan and 3D depth margin"
         sliderVariant: MatusSlider.Variant.XXS
         value: Math.round((MatusConfig.wallpaper.parallaxZoom - 1.0) * 100)
         minValue: 0
@@ -431,17 +507,76 @@ HubPageBase {
         }
     }
 
-    // Live Wallpaper Section
+    // Section 2: Transitions
     HubSectionHeader {
-        text: "Live Wallpaper"
+        text: "Wallpaper Transitions"
     }
 
+    // Transitions Mode Selector GridTiles (Quickshell QML when Parallax is active; skwd GPU when off)
+    HubTransitionIllustrator {
+        first: true
+        last: true
+        tone: root.tone
+        enabled: MatusConfig.wallpaper.enabled
+        opacity: enabled ? 1.0 : Theming.opacityDisabled
+        Layout.fillWidth: true
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+    }
+
+    // Section 3: Live Desktop Preview
+    HubSectionHeader {
+        text: "Desktop Live Preview"
+    }
+
+    // Live Preview Master Toggle
+    MatusToggleRow {
+        first: true
+        last: false
+        iconName: "visibility"
+        title: "Live desktop preview"
+        subtitle: "Preview wallpapers directly on the desktop canvas while browsing in launcher"
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.livePreview
+        checked: MatusConfig.wallpaper.livePreview
+        onToggled: {
+            MatusConfig.wallpaper.livePreview = !MatusConfig.wallpaper.livePreview
+            MatusLogger.log("Set", "Wallpaper live preview: " + MatusConfig.wallpaper.livePreview)
+        }
+    }
+
+    // Live Preview Illustrator (Mini render of WallpaperView.qml with auto-playing wallpaper cycle & live background update)
+    HubLivePreviewIllustrator {
+        first: false
+        last: true
+        tone: root.tone
+        enabled: MatusConfig.wallpaper.enabled
+        pageShown: root.revealActive
+        opacity: enabled ? 1.0 : Theming.opacityDisabled
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.DefaultEffects
+            }
+        }
+    }
+
+    // Section 4: Live & Video Wallpapers
+    HubSectionHeader {
+        text: "Live & Video Wallpapers"
+    }
+
+    // Pause on Window Appear
     MatusToggleRow {
         first: true
         last: false
         iconName: "desktop_windows"
         title: "Pause on window appear"
-        subtitle: "Pause playback when windows are visible on the workspace"
+        subtitle: "Pause playback when windows are visible on the workspace to conserve GPU resources"
         enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.pauseOnWindow
         checked: MatusConfig.wallpaper.pauseOnWindow
@@ -451,12 +586,17 @@ HubPageBase {
         }
     }
 
+    // Pause on Battery
     MatusToggleRow {
         first: false
         last: true
         iconName: "battery_saver"
-        title: "Pause on battery"
-        subtitle: "Pause playback while running on battery power"
+        title: "Pause on battery power"
+        subtitle: {
+            if (MatusWallpaperService.ecoPauseActive)
+                return "Eco pause active · Playback paused to conserve battery"
+            return "Pause playback while running on battery power"
+        }
         enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.pauseOnBattery
         checked: MatusConfig.wallpaper.pauseOnBattery
@@ -466,17 +606,19 @@ HubPageBase {
         }
     }
 
-    // Wallpaper Engine Section
+    // Section 5: Wallpaper Engine
     HubSectionHeader {
         text: "Wallpaper Engine"
     }
 
+    // Workshop Directory Card
     MatusConnectedRow {
         first: true
         last: true
         interactive: false
-        iconName: "handyman"
-        title: "Workshop path"
+        active: true
+        iconName: "sports_esports"
+        title: "Steam Workshop path"
         subtitle: {
             if (root.validationError.length > 0)
                 return root.validationError

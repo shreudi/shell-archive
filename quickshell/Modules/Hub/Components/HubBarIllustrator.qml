@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Modules.Hub
 
 // HubBarIllustrator — Left-side vertical floating status bar illustration.
 // Balanced 3-section layout (Top, Middle, Bottom) composed of clean geometric pills.
@@ -24,9 +25,9 @@ Item {
     property real barHeight: autoBarHeight
 
     // --- Local State ---
-    readonly property var effTone: root.tone
-    readonly property color barBgColor: effTone ? effTone.well : Theming.surfaceContainerHigh
-    readonly property color accColor: effTone ? effTone.acc : Theming.secondary
+    readonly property var effTone: root.tone ?? HubChapters.cardTone(2)
+    readonly property color barBgColor: effTone.row
+    readonly property color accColor: effTone.acc
     readonly property color pillMuted: Theming.withAlpha(root.accColor, 0.28)
 
     // --- Bindings ---

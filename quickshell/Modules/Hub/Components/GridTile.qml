@@ -5,41 +5,73 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Hub
 
-// Clickable swatch tile chrome shared by the Style page pickers — scrim,
-// ripple, pressed radius morph, hover scale/z. The tile's content (swatch,
-// icon + label, ...) is injected by the consumer into the default property.
+// Clickable swatch tile chrome shared by Style page pickers & HubOptionGrid.
 Rectangle {
     id: tile
 
-    // --- Public API ---
     property bool active: false
     property bool clickEnabled: true
     property var customColor: undefined
     property var customActiveColor: undefined
     property var tone: null
-
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
+    property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
+    readonly property alias hovered: ma.containsMouse
     default property alias content: contentHost.data
 
-    // --- Local State ---
-    readonly property var effTone: tile.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: tile.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
     readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
-
     readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
 
     signal clicked
 
     radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : (tile.effTone ? tile.effTone.acc : Theming.secondaryContainer)) : (customColor !== undefined ? customColor : (tile.effTone ? tile.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
-    scale: enabled && ma.containsMouse ? 1.02 : 1.0
-    z: enabled && ma.containsMouse ? 1 : 0
+    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : tile.effTone.acc) : (customColor !== undefined ? customColor : tile.effTone.well)
+    scale: (tile.nudgeOnHover && tile.enabled && tile.clickEnabled) ? (ma.containsPress ? tile.pressScale : (ma.containsMouse ? tile.hoverScale : 1.0)) : 1.0
+    transformOrigin: Item.Center
+    z: (tile.enabled && ma.containsMouse) ? 1 : 0
+
+    transform: Translate {
+        y: (tile.nudgeOnHover && tile.enabled && tile.clickEnabled) ? (ma.containsPress ? Math.round(1 * Theming.paddingMultiplier) : (ma.containsMouse ? tile.nudgeY : 0)) : 0
+
+        Behavior on y {
+            MatusAnim {
+                type: MatusAnim.FastSpatial
+            }
+        }
+    }
+
+    Behavior on radius {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Behavior on color {
+        MatusColorAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
 
     // Hover/press state scrim over the tile color
     Rectangle {
         anchors.fill: parent
         radius: tile.radius
-        color: Theming.withAlpha(tile.active ? (tile.effTone ? tile.effTone.accOn : Theming.primaryOn) : (tile.effTone ? tile.effTone.acc : Theming.primary), tile.stateOpacity)
+        color: {
+            var baseColor = tile.active ? (tile.effTone ? tile.effTone.accOn : Theming.primaryOn) : (tile.effTone ? tile.effTone.acc : Theming.primary)
+            return Theming.withAlpha(baseColor, tile.stateOpacity)
+        }
 
         Behavior on color {
             MatusColorAnim {
@@ -75,23 +107,5 @@ Rectangle {
             ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: tile.clicked()
-    }
-
-    Behavior on radius {
-        MatusAnim {
-            type: MatusAnim.FastSpatial
-        }
-    }
-
-    Behavior on color {
-        MatusColorAnim {
-            type: MatusAnim.FastEffects
-        }
-    }
-
-    Behavior on scale {
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
     }
 }

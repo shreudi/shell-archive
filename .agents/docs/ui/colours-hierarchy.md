@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Caelestia-Aligned 6-Tier Tonal Color Hierarchy
 - Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`
 - Key Tokens: `Theming.surface` (Tone 6), `Theming.surfaceContainerLow` (Tone 10), `Theming.surfaceContainer` (Tone 12), `Theming.surfaceContainerHighest` (Tone 22), `Theming.primary`
-- Related Docs: .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
+- Related Docs: .agents/docs/architecture/hub-tones.md, .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
 - Relevant Skills: frontend-design
 -->
 
@@ -99,7 +99,7 @@ Any interactive card, view canvas, navigation rail, or primary container resting
 
 ### Tier 4: Nested Insets & Controls on Container (`Theming.surfaceContainerHigh`)
 Elements nested directly inside a normal container card or row sit at Tone 17 (`surfaceContainerHigh`):
-- **Settings Hub Insets:** Nested option tiles (`GridTile` swatch tiles), preview illustrators (`HubBarIllustrator` / `HubDockIllustrator` capsules), search inputs, and `effTone.well` (`surfaceContHigh`).
+- **Settings Hub Insets:** Nested option tiles (`GridTile` swatch tiles), toggle cards (`HubToggleCard`), preview illustrators (`HubBarIllustrator` / `HubDockIllustrator` capsules, `HubScreenCornersIllustrator`, `HubAnimationIllustrator`), search inputs, and `effTone.well` (`surfaceContHigh`).
 - **Button Bases:** Inactive button backgrounds (`MatusButton`, `MatusIconButton`).
 - **Control Center & Notifications:** CC device list rows, notification connected segments.
 

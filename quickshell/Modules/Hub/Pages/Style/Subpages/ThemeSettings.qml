@@ -6,6 +6,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -70,7 +71,7 @@ HubPageBase {
         }
     ]
 
-    // ColorPaletteGrid model, live dry-run trio once the matugen shcme batch
+    // ColorPaletteGrid model, live dry-run trio once the matugen scheme batch
     readonly property var schemeModel: schemeTypes.map(function (t) {
         var s = MatusMatugenService.schemeSwatchFor(t.value)
         return {
@@ -91,6 +92,11 @@ HubPageBase {
     title: "Colors and Theme"
     isSubPage: true
 
+    pinnedHeader: HubPaletteBarcode {
+        tone: root.tone
+        transparentBg: false
+    }
+
     MatusConnectedRow {
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
@@ -102,147 +108,259 @@ HubPageBase {
         subtitle: MatusConfig.wallpaper.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.wallpaper.colorScheme === "light" ? "Light" : "Dark"
     }
 
-    // Theme Mode Selector — clickable mode preview tiles
+    // Theme Mode Selector — expressive visual preview tiles
     MatusConnectedRect {
+        tone: root.tone
         implicitWidth: parent.width
-        implicitHeight: Math.round(150 * Theming.paddingMultiplier)
+        implicitHeight: Math.round(165 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         first: false
         last: false
 
         GridLayout {
             anchors.fill: parent
-            anchors.margins: 12 * Theming.paddingMultiplier
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
             columns: 3
-            columnSpacing: 8 * Theming.spacingMultiplier
+            columnSpacing: Math.round(8 * Theming.spacingMultiplier)
 
+            // Dark Mode Tile
             GridTile {
                 id: darkTile
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                tone: root.tone
                 active: MatusConfig.wallpaper.colorScheme === "dark"
                 onClicked: Theming.setThemeMode("dark")
 
-                // State icon + label — filled glyph on the primary tile when active
-                Row {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingSm
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+                    spacing: Math.round(8 * Theming.spacingMultiplier)
 
-                    MatusIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "dark_mode"
-                        fill: darkTile.active ? 1 : 0
-                        renderType: Text.QtRendering
-                        color: darkTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
-                        font.pixelSize: Theming.iconSizeXXl
-
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
+                    ThemePreviewCard {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        colors: Theming.darkColors
+                        iconName: "dark_mode"
                     }
 
-                    MatusText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Dark"
-                        color: darkTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
-                        renderType: Text.QtRendering
-                        size: Theming.fontSizeHuge
-                        weight: MatusText.Weight.DemiBold
+                    // Mode Label
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theming.spacingSm
 
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+
+                            MatusText {
+                                text: "Dark"
+                                color: darkTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
+                                size: Theming.fontSizeNormal
+                                weight: MatusText.Weight.DemiBold
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+                            }
+
+                            MatusText {
+                                text: "Always dark surfaces"
+                                color: darkTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceVariantOn)
+                                size: Theming.fontSizeSmallest
+                                weight: MatusText.Weight.Regular
+                                opacity: 0.8
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
 
+            // Light Mode Tile
             GridTile {
                 id: lightTile
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                tone: root.tone
                 active: MatusConfig.wallpaper.colorScheme === "light"
                 onClicked: Theming.setThemeMode("light")
 
-                Row {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingSm
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+                    spacing: Math.round(8 * Theming.spacingMultiplier)
 
-                    MatusIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "light_mode"
-                        fill: lightTile.active ? 1 : 0
-                        renderType: Text.QtRendering
-                        color: lightTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
-                        font.pixelSize: Theming.iconSizeXXl
-
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
+                    ThemePreviewCard {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        colors: Theming.lightColors
+                        iconName: "light_mode"
+                        fallbackSurface: Theming.inverseSurface
+                        fallbackPrimary: Theming.inversePrimary
+                        fallbackOnPrimary: Theming.surface
+                        fallbackSurfaceContainerHigh: Theming.surface
                     }
 
-                    MatusText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Light"
-                        color: lightTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
-                        renderType: Text.QtRendering
-                        size: Theming.fontSizeHuge
-                        weight: MatusText.Weight.DemiBold
+                    // Mode Label
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theming.spacingSm
 
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+
+                            MatusText {
+                                text: "Light"
+                                color: lightTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
+                                size: Theming.fontSizeNormal
+                                weight: MatusText.Weight.DemiBold
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+                            }
+
+                            MatusText {
+                                text: "Always light surfaces"
+                                color: lightTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceVariantOn)
+                                size: Theming.fontSizeSmallest
+                                weight: MatusText.Weight.Regular
+                                opacity: 0.8
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
 
+            // Smart Mode Tile
             GridTile {
                 id: smartTile
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                tone: root.tone
                 active: MatusConfig.wallpaper.colorScheme === "smart"
                 onClicked: Theming.setThemeMode("smart")
 
-                Row {
-                    anchors.centerIn: parent
-                    spacing: Theming.spacingSm
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+                    spacing: Math.round(8 * Theming.spacingMultiplier)
 
-                    MatusIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "brightness_medium"
-                        fill: smartTile.active ? 1 : 0
-                        renderType: Text.QtRendering
-                        color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
-                        font.pixelSize: Theming.iconSizeXXl
+                    // Miniature Split Dark/Light Theme Preview
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: Math.round(12 * Theming.radiusMultiplier)
+                        color: Theming.darkColors.surface || Theming.surface
+                        clip: true
 
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
+                        RowLayout {
+                            anchors.fill: parent
+                            spacing: 0
+
+                            // Left half: Dark Preview
+                            ThemePreviewCard {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 0
+                                compact: true
+                                colors: Theming.darkColors
+                                iconName: "dark_mode"
+                            }
+
+                            // Center hairline divider with floating "auto_mode" pill / badge
+                            Rectangle {
+                                Layout.fillHeight: true
+                                width: 1
+                                color: Theming.withAlpha(Theming.outlineVariant, 0.3)
+                                z: 2
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: Math.round(24 * Theming.paddingMultiplier)
+                                    height: width
+                                    radius: width / 2
+                                    color: root.tone ? root.tone.acc : Theming.primary
+
+                                    MatusIcon {
+                                        anchors.centerIn: parent
+                                        text: "auto_mode"
+                                        font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                                        color: root.tone ? root.tone.accOn : Theming.primaryOn
+                                    }
+                                }
+                            }
+
+                            // Right half: Light Preview
+                            ThemePreviewCard {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 0
+                                compact: true
+                                colors: Theming.lightColors
+                                iconName: "light_mode"
+                                fallbackSurface: Theming.inverseSurface
+                                fallbackPrimary: Theming.inversePrimary
+                                fallbackOnPrimary: Theming.surface
+                                fallbackSurfaceContainerHigh: Theming.surface
                             }
                         }
                     }
 
-                    MatusText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Smart"
-                        color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
-                        renderType: Text.QtRendering
-                        size: Theming.fontSizeHuge
-                        weight: MatusText.Weight.DemiBold
+                    // Mode Label
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theming.spacingSm
 
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+
+                            MatusText {
+                                text: "Smart"
+                                color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
+                                size: Theming.fontSizeNormal
+                                weight: MatusText.Weight.DemiBold
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+                            }
+
+                            MatusText {
+                                text: "Auto based on wallpaper lightness"
+                                color: smartTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceVariantOn)
+                                size: Theming.fontSizeSmallest
+                                weight: MatusText.Weight.Regular
+                                opacity: 0.8
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
                             }
                         }
                     }
@@ -251,8 +369,114 @@ HubPageBase {
         }
     }
 
+    // Source Color Selector
+    MatusConnectedRow {
+        tone: root.tone
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        first: false
+        last: false
+        interactive: false
+        iconName: "colorize"
+        title: "Source color"
+        subtitle: "Color " + (MatusMatugenService.sourceIndex + 1)
+    }
+
+    MatusConnectedRect {
+        tone: root.tone
+        implicitWidth: parent.width
+        implicitHeight: Math.round(122 * Theming.paddingMultiplier)
+        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        first: false
+        last: false
+
+        Component.onCompleted: MatusMatugenService.ensureSourceColors()
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            Repeater {
+                model: MatusMatugenService.sourceColors.length
+
+                GridTile {
+                    id: srcTile
+
+                    required property int index
+
+                    readonly property var swatch: {
+                        var _dep = Theming.currentTheme + MatusConfig.wallpaper.matugenType + MatusMatugenService.sourceTriosType + (MatusMatugenService.sourceTrios ? "" : "")
+                        return MatusMatugenService.sourceSwatchFor(srcTile.index)
+                    }
+
+                    tone: root.tone
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    active: MatusMatugenService.sourceIndex === index
+                    clickEnabled: swatch.length > 0
+                    onClicked: {
+                        MatusMatugenService.setSourceIndex(index)
+                        MatusLogger.log("Set", "Source color: " + index)
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                        MatusColorSwatch {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            colors: srcTile.swatch
+                        }
+
+                        MatusText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Color " + (srcTile.index + 1)
+                            color: srcTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceOn)
+                            size: Theming.fontSizeSmallest
+                            weight: MatusText.Weight.Medium
+
+                            Behavior on color {
+                                MatusColorAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        }
+
+                        MatusText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: (MatusMatugenService.sourceColors[srcTile.index] || "").toUpperCase()
+                            color: srcTile.active ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : (root.tone ? root.tone.on : Theming.surfaceVariantOn)
+                            size: Math.round(10 * Theming.fontMultiplier)
+                            weight: MatusText.Weight.Regular
+                            opacity: 0.75
+
+                            Behavior on color {
+                                MatusColorAnim {
+                                    type: MatusAnim.FastEffects
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        MatusSpinner {
+            anchors.centerIn: parent
+            running: !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
+            visible: running
+        }
+
+        MaterialWatermark {
+            anchors.centerIn: parent
+            visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
+        }
+    }
+
     // Scheme Type Preview
     ColorPaletteGrid {
+        tone: root.tone
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         iconName: "invert_colors"
         title: "Scheme type"
@@ -270,6 +494,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        tone: root.tone
         enabled: MatusConfig.wallpaper.enabled
         first: false
         last: false
@@ -286,6 +511,7 @@ HubPageBase {
     }
 
     MatusTextInputRow {
+        tone: root.tone
         enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.useCustomGenerator
         first: false
         last: true
@@ -304,6 +530,107 @@ HubPageBase {
         onResetClicked: {
             MatusConfig.wallpaper.generator = ""
             MatusLogger.log("Set", "Color generator reverted to default (matugen)")
+        }
+    }
+
+    // Inline reusable theme mode preview card
+    component ThemePreviewCard: Rectangle {
+        id: cardRoot
+
+        property var colors: null
+        property string iconName: "dark_mode"
+        property color fallbackSurface: Theming.surface
+        property color fallbackPrimaryContainer: Theming.primaryContainer
+        property color fallbackOnPrimaryContainer: Theming.primaryContainerOn
+        property color fallbackPrimary: Theming.primary
+        property color fallbackOnPrimary: Theming.primaryOn
+        property color fallbackSurfaceContainerHigh: Theming.surfaceContainerHigh
+        property color fallbackSecondary: Theming.secondary
+        property color fallbackTertiary: Theming.tertiary
+        property bool compact: false
+
+        radius: Math.round(12 * Theming.radiusMultiplier)
+        color: (cardRoot.colors && cardRoot.colors.surface) || cardRoot.fallbackSurface
+        clip: true
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+            spacing: Math.round(8 * Theming.spacingMultiplier)
+
+            // Top Row: Theme Icon Container + Action Pill
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                Rectangle {
+                    width: Math.round(28 * Theming.paddingMultiplier)
+                    height: width
+                    radius: Math.round(8 * Theming.radiusMultiplier)
+                    color: (cardRoot.colors && cardRoot.colors.primary_container) || cardRoot.fallbackPrimaryContainer
+
+                    MatusIcon {
+                        anchors.centerIn: parent
+                        text: cardRoot.iconName
+                        font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
+                        color: (cardRoot.colors && cardRoot.colors.on_primary_container) || cardRoot.fallbackOnPrimaryContainer
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Rectangle {
+                    visible: !cardRoot.compact
+                    height: Math.round(22 * Theming.paddingMultiplier)
+                    width: Math.round(48 * Theming.paddingMultiplier)
+                    radius: height / 2
+                    color: (cardRoot.colors && cardRoot.colors.primary) || cardRoot.fallbackPrimary
+
+                    MatusText {
+                        anchors.centerIn: parent
+                        text: "Aa"
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.DemiBold
+                        color: (cardRoot.colors && cardRoot.colors.on_primary) || cardRoot.fallbackOnPrimary
+                    }
+                }
+            }
+
+            // Bottom: M3 Surface Container card with secondary accent bar & tertiary dot
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: Math.round(8 * Theming.radiusMultiplier)
+                color: (cardRoot.colors && cardRoot.colors.surface_container_high) || cardRoot.fallbackSurfaceContainerHigh
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Math.round((cardRoot.compact ? 8 : 10) * Theming.paddingMultiplier)
+                    anchors.rightMargin: Math.round((cardRoot.compact ? 8 : 10) * Theming.paddingMultiplier)
+                    spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                    Rectangle {
+                        width: Math.round((cardRoot.compact ? 28 : 44) * Theming.paddingMultiplier)
+                        height: Math.round(6 * Theming.paddingMultiplier)
+                        radius: height / 2
+                        color: (cardRoot.colors && cardRoot.colors.secondary) || cardRoot.fallbackSecondary
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    Rectangle {
+                        visible: !cardRoot.compact
+                        width: Math.round(8 * Theming.paddingMultiplier)
+                        height: width
+                        radius: width / 2
+                        color: (cardRoot.colors && cardRoot.colors.tertiary) || cardRoot.fallbackTertiary
+                    }
+                }
+            }
         }
     }
 }
