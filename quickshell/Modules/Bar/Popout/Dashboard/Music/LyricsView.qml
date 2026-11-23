@@ -435,9 +435,9 @@ Item {
         anchors.topMargin: Theming.spacingMd
         x: {
             if (root._normalizedAlignment === "left")
-                return Theming.spacingMd
+                return 0
             if (root._normalizedAlignment === "right")
-                return Math.max(0, parent.width - width - Theming.spacingMd)
+                return Math.max(0, parent.width - width)
             return Math.round((parent.width - width) / 2)
         }
         text: "Lyrics have no timestamps"

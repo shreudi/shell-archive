@@ -210,6 +210,13 @@ Item {
             height: root.breakSize
             active: root.isBreak
             scale: root.shrunk ? LyricsModel.metrics.lineInactiveScale : 1
+            transformOrigin: {
+                if (root.textAlignment === "left")
+                    return Item.Left
+                if (root.textAlignment === "right")
+                    return Item.Right
+                return Item.Center
+            }
             sourceComponent: Item {
                 anchors.fill: parent
 
@@ -347,6 +354,13 @@ Item {
         height: layout.rows.length * layout.rowHeight
         // A background part still being sung keeps its size while the rest of its line shrinks.
         scale: root.shrunk && !(part.background && root.clock >= part.t && root.clock < part.e) ? LyricsModel.metrics.lineInactiveScale : 1
+        transformOrigin: {
+            if (root.textAlignment === "left")
+                return Item.Left
+            if (root.textAlignment === "right")
+                return Item.Right
+            return Item.Center
+        }
         LayoutMirroring.enabled: false
         LayoutMirroring.childrenInherit: true
 
