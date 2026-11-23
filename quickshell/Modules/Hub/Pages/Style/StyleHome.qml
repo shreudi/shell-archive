@@ -145,15 +145,17 @@ HubPageBase {
                         type: MatusAnim.FastSpatial
                     }
                 }
+            }
 
-                HoverHandler {
-                    id: previewHover
-                }
+            HoverHandler {
+                id: previewHover
 
-                TapHandler {
-                    enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
-                    onTapped: root.hubState.openSubPage(1)
-                }
+                cursorShape: (MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")) ? Qt.PointingHandCursor : Qt.ArrowCursor
+            }
+
+            TapHandler {
+                enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+                onTapped: root.hubState.openSubPage(1)
             }
         }
 
