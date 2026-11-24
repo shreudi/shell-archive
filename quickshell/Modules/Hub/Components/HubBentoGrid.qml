@@ -54,6 +54,10 @@ Item {
                 root.resetScroll()
         }
 
+        function onHomeRequested() {
+            root.resetScroll()
+        }
+
         target: root.hubState
     }
 

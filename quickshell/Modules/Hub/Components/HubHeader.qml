@@ -34,23 +34,64 @@ RowLayout {
     spacing: Math.round(24 * Theming.spacingMultiplier)
 
     // --- Child Objects ---
-    // Left: Greeting and Display Title
-    ColumnLayout {
-        Layout.preferredWidth: Math.round(260 * Theming.paddingMultiplier)
-        spacing: Math.round(2 * Theming.spacingMultiplier)
-
-        MatusText {
-            text: root.greeting
-            color: Theming.surfaceVariantOn
-            size: Math.round(15 * Theming.fontMultiplier)
-            weight: MatusText.Weight.Medium
+    Connections {
+        function onSearchQueryChanged() {
+            if (searchInput.text !== root.hubState.searchQuery)
+                searchInput.text = root.hubState.searchQuery
         }
 
-        MatusText {
-            text: "Settings"
-            color: Theming.surfaceOn
-            size: Math.round(48 * Theming.fontMultiplier)
-            weight: MatusText.Weight.Bold
+        target: root.hubState
+    }
+
+    // Left: Greeting and Display Title
+    Item {
+        id: titleArea
+
+        Layout.preferredWidth: Math.round(260 * Theming.paddingMultiplier)
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: Layout.preferredWidth
+        implicitHeight: titleCol.implicitHeight
+
+        ColumnLayout {
+            id: titleCol
+
+            anchors.fill: parent
+            spacing: Math.round(2 * Theming.spacingMultiplier)
+
+            MatusText {
+                text: root.greeting
+                color: Theming.surfaceVariantOn
+                size: Math.round(15 * Theming.fontMultiplier)
+                weight: MatusText.Weight.Medium
+            }
+
+            MatusText {
+                text: "Settings"
+                color: Theming.surfaceOn
+                size: Math.round(48 * Theming.fontMultiplier)
+                weight: MatusText.Weight.Bold
+                opacity: titleAreaMouse.pressed ? 0.75 : (titleAreaMouse.containsMouse ? 0.9 : 1.0)
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
+                }
+            }
+        }
+
+        MouseArea {
+            id: titleAreaMouse
+
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            hoverEnabled: true
+            onClicked: {
+                searchDebounceTimer.stop()
+                searchInput.text = ""
+                searchInput.focus = false
+                root.hubState.openHome()
+            }
         }
     }
 

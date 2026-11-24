@@ -199,6 +199,8 @@ Item {
         contentWidth: width
         contentHeight: resultsCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
         boundsBehavior: Flickable.StopAtBounds
+        onVisibleChanged: if (visible)
+            contentY = 0
 
         // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)
         MouseArea {

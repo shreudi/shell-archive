@@ -139,6 +139,7 @@ MatusFloatingWindow {
 
                 HubHeader {
                     Layout.fillWidth: true
+                    Layout.fillHeight: false
                     hubState: root.hubState
                 }
 

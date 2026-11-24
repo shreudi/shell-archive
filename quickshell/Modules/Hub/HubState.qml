@@ -31,6 +31,7 @@ QtObject {
     signal subPageOpened(idx: int)
     signal subPageClosed
     signal subPagesReset
+    signal homeRequested
 
     // --- Functions ---
     function openHome(): void {
@@ -38,6 +39,7 @@ QtObject {
         searchQuery = ""
         currentSubPageIdx = -1
         resetSubPages()
+        homeRequested()
     }
 
     function openChapter(chapterIdx: int, subPageIdx): void {
