@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Services.Components
 
 HubPageBase {
     id: root

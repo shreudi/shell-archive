@@ -10,7 +10,7 @@ import qs.Modules.Hub.Pages.Dock
 import qs.Modules.Hub.Pages.Lockscreen
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
-import qs.Modules.Hub.Pages.User
+import qs.Modules.Hub.Pages.AboutUpdates.Subpages
 import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages
 import qs.Modules.Hub.Pages.Bar.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
