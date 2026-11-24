@@ -5,8 +5,7 @@ import qs.Core
 import qs.Modules.Hub
 
 // HubState — Navigation state machine, chapter tracking, and search query owner.
-// Replaces the legacy 12-tab single index with a 3-mode state machine (Home, Chapter, Search)
-// while preserving subPageIdxStack replay for deep links and legacy subpage compatibility.
+// Manages Hub view modes (Home, Chapter, Search) and per-chapter subpage stack navigation.
 QtObject {
     id: root
 
@@ -20,11 +19,10 @@ QtObject {
     // --- Public API ---
     property int viewMode: HubState.ViewMode.Home
     property int currentChapterIdx: 0
+    property alias currentPageIdx: root.currentChapterIdx
     property int currentSubPageIdx: -1 // -1 is Overview
     property string searchQuery: ""
 
-    // Legacy / stack navigation compatibility properties
-    property int currentPageIdx: 0
     property list<int> subPageIdxStack
     property bool pageTransitioning: false
 
@@ -44,6 +42,7 @@ QtObject {
 
     function openChapter(chapterIdx: int, subPageIdx): void {
         const targetSubPageIdx = typeof subPageIdx === "number" ? subPageIdx : -1
+        const isChapterChange = currentChapterIdx !== chapterIdx
         currentChapterIdx = chapterIdx
         currentSubPageIdx = targetSubPageIdx
         viewMode = HubState.ViewMode.Chapter
@@ -51,35 +50,30 @@ QtObject {
 
         if (chapterIdx >= 0 && chapterIdx < HubChapters.chapters.length) {
             const ch = HubChapters.chapters[chapterIdx]
-            if (targetSubPageIdx >= 0 && targetSubPageIdx < ch.subpages.length) {
+            if (targetSubPageIdx >= 0 && ch.subpages && targetSubPageIdx < ch.subpages.length) {
                 const sub = ch.subpages[targetSubPageIdx]
-                const targetPage = sub.topPageIdx
-                if (currentPageIdx !== targetPage) {
+                const compId = sub.pageCompId ?? 0
+                if (isChapterChange) {
                     subPageIdxStack.length = 0
-                    if (sub.pageCompId > 0) {
-                        subPageIdxStack.push(sub.pageCompId)
+                    if (compId > 0) {
+                        subPageIdxStack.push(compId)
                     }
-                    currentPageIdx = targetPage
-                } else if (sub.pageCompId > 0) {
-                    if (subPageIdxStack.length === 1 && subPageIdxStack[0] === sub.pageCompId) {
+                } else if (compId > 0) {
+                    if (subPageIdxStack.length === 1 && subPageIdxStack[0] === compId) {
                         return
                     }
                     subPageIdxStack.length = 0
-                    subPageIdxStack.push(sub.pageCompId)
-                    subPageOpened(sub.pageCompId)
+                    subPageIdxStack.push(compId)
+                    subPageOpened(compId)
+                } else {
+                    subPageIdxStack.length = 0
+                    subPagesReset()
                 }
             } else {
-                // Overview default topPageIdx: 0: Style, 1: Widgets, 2: Bar, 3: Dock, 4: Lockscreen, 5: Services, 6: System & Devices, 7: Plugins, 8: About & Updates
-                const defaultPages = [0, 1, 2, 3, 4, 8, 12, 9, 10]
-                const targetPage = defaultPages[chapterIdx] ?? 0
-                if (currentPageIdx !== targetPage) {
+                // Overview: clear subpage stack to show pages[0]
+                if (subPageIdxStack.length > 0) {
                     subPageIdxStack.length = 0
-                    currentPageIdx = targetPage
-                } else {
-                    if (subPageIdxStack.length > 0) {
-                        subPageIdxStack.length = 0
-                        subPagesReset()
-                    }
+                    subPagesReset()
                 }
             }
         }
@@ -91,14 +85,11 @@ QtObject {
     }
 
     function openUserAccount(): void {
-        viewMode = HubState.ViewMode.Chapter
-        currentChapterIdx = 8
-        currentSubPageIdx = -1
-        resetSubPages()
-        currentPageIdx = PageRegistry.userPageIdx
+        // User account is subpage 1 of Chapter 8 (About & Updates)
+        openChapter(8, 1)
     }
 
-    // Legacy Stack Navigation API
+    // Stack Navigation API
     function openSubPage(idx: int): void {
         subPageIdxStack.push(idx)
         if (viewMode === HubState.ViewMode.Chapter) {

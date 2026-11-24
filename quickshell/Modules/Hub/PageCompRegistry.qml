@@ -16,17 +16,16 @@ import qs.Modules.Hub.Pages.Bar.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
 import qs.Modules.Hub.Pages.Style.Subpages
 
-// Per-page Component list for the Hub. Index-correlated with PageRegistry.pages
-// — keep both lists in the same order. Every entry is a Component so no page
-// is instantiated until first navigation; the Hub incubates only the current
-// page and destroys the previous one on switch.
+// Per-chapter Component list for the Hub. Index-correlated 1:1 with HubChapters.chapters (0 to 8).
+// Every entry is a Component so no page is instantiated until first navigation;
+// the Hub incubates only the active chapter page and destroys the previous one on switch.
 Singleton {
     // --- Public API ---
     readonly property list<Component> pageComps: [
         // 0 — Style & Theming
         Component {
             HubStackPage {
-                pageIdx: 0
+                chapterIdx: 0
 
                 Component {
                     StyleHome {}
@@ -56,7 +55,7 @@ Singleton {
         // 1 — Background Widgets
         Component {
             HubStackPage {
-                pageIdx: 1
+                chapterIdx: 1
 
                 Component {
                     BackgroundWidgetsHome {}
@@ -166,7 +165,7 @@ Singleton {
         // 2 — Status Bar
         Component {
             HubStackPage {
-                pageIdx: 2
+                chapterIdx: 2
 
                 Component {
                     BarHome {}
@@ -261,7 +260,7 @@ Singleton {
         // 3 — Dock & Launcher
         Component {
             HubStackPage {
-                pageIdx: 3
+                chapterIdx: 3
 
                 Component {
                     DockHome {}
@@ -271,35 +270,17 @@ Singleton {
         // 4 — Lockscreen
         Component {
             HubStackPage {
-                pageIdx: 4
+                chapterIdx: 4
 
                 Component {
                     LockscreenHome {}
                 }
             }
         },
-        // 5 — Network (WIP)
-        Component {
-            WipPage {
-                title: "Network Settings"
-            }
-        },
-        // 6 — Connected Devices (WIP)
-        Component {
-            WipPage {
-                title: "Connected Devices"
-            }
-        },
-        // 7 — Audio (WIP)
-        Component {
-            WipPage {
-                title: "Audio Settings"
-            }
-        },
-        // 8 — Services
+        // 5 — Services
         Component {
             HubStackPage {
-                pageIdx: 8
+                chapterIdx: 5
 
                 Component {
                     ServicesHome {}
@@ -322,33 +303,81 @@ Singleton {
                 }
             }
         },
-        // 9 — Plugins (WIP)
+        // 6 — System & Devices
         Component {
-            WipPage {
-                title: "Plugins"
+            HubStackPage {
+                chapterIdx: 6
+
+                Component {
+                    WipPage {
+                        title: "System & Devices"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Display & Monitors"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Network Settings"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Connected Devices"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Audio Settings"
+                    }
+                }
             }
         },
-        // 10 — Updates (WIP)
+        // 7 — Plugins
         Component {
-            WipPage {
-                title: "Updates"
+            HubStackPage {
+                chapterIdx: 7
+
+                Component {
+                    WipPage {
+                        title: "Plugins"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Plugin Manager"
+                    }
+                }
             }
         },
-        // 11 — Display (WIP)
+        // 8 — About & Updates
         Component {
-            WipPage {
-                title: "Display & Monitors"
+            HubStackPage {
+                chapterIdx: 8
+
+                Component {
+                    WipPage {
+                        title: "About & Updates"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "System Updates"
+                    }
+                }
+
+                Component {
+                    UserAccountView {}
+                }
             }
-        },
-        // 12 — System & Devices (WIP)
-        Component {
-            WipPage {
-                title: "System & Devices"
-            }
-        },
-        // 13 — User Account (sidebar user button only, not in the tab list)
-        Component {
-            UserAccountView {}
         }
     ]
 }

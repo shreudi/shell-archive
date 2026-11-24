@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Desktop Settings Hub, Navigation Stack, and Page Registry
 - Primary Surface: Regular xdg toplevel window via `MatusFloatingWindow` (Title: `matushell:hub`)
 - Primary Code Locations: `quickshell/Modules/Hub/`, `quickshell/Modules/Hub/Pages/`, `quickshell/Modules/Hub/Components/`
-- Key Singletons & Types: `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, `HubSidebar`
+- Key Singletons & Types: `HubState`, `HubChapters`, `PageCompRegistry`, `HubPages`, `HubChapterView`
 - Related Docs: .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/hub-tones.md, .agents/docs/ui/components.md, .agents/docs/ui/design-tokens.md
 - Relevant Skills: code-structure, frontend-design
 -->
@@ -18,19 +18,23 @@ The **Settings Hub** is Matushell's desktop configuration center. Unlike panels 
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ MatusFloatingWindow (matushell:hub)                                         │
 │                                                                             │
-│ ┌───────────────────────┐ ┌───────────────────────────────────────────────┐ │
-│ │ HubSidebar            │ │ HubPages (StackView / Dynamic Page Loader)    │ │
-│ │ • Search & Quick Jump │ │                                               │ │
-│ │ • Categories:         │ │ Active Page (e.g. Style, Panels, Services)     │ │
-│ │   - Style             │ │ ┌───────────────────────────────────────────┐ │ │
-│ │   - Panels            │ │ │ Page Home (Connected Row Settings Cards)  │ │ │
-│ │   - Services          │ │ │   ┌─────────────────────────────────────┐ │ │ │
-│ │   - Background        │ │ │   │ MatusToggleRow / MatusSliderRow     │ │ │ │
-│ │   - User / About      │ │ │   └─────────────────────────────────────┘ │ │ │
-│ │                       │ │ └───────────────────────────────────────────┘ │ │
-│ │ • Window Controls     │ │   ▲ Push / Pop Subpage                        │ │
-│ │   (Float/Tile/Close)  │ │   ▼ (Wallpaper Picker, Widget Settings, etc.) │ │
-│ └───────────────────────┘ └───────────────────────────────────────────────┘ │
+│ [View 1: Home & Search]                                                     │
+│ ┌─────────────────────────────────────────────────────────────────────────┐ │
+│ │ HubHeader: Greeting, Settings title (click returns Home), Search box, PFP│ │
+│ ├─────────────────────────────────────────────────────────────────────────┤ │
+│ │ HubBentoGrid (Home view) OR HubSearchResultsView (Search view)          │ │
+│ └─────────────────────────────────────────────────────────────────────────┘ │
+│                                                                             │
+│ [View 2: Chapter View]                                                      │
+│ ┌─────────────────────────────────────────────────────────────────────────┐ │
+│ │ HubChapterHeader: Back button, Chapter Title, Search, Return to Grid    │ │
+│ ├───────────────────────┬─────────────────────────────────────────────────┤ │
+│ │ HubChapterSidebar     │ HubChapterContent -> HubPages                   │ │
+│ │ • Giant Chapter No.   │ • Chapter Overview (HubStackPage pages[0])       │ │
+│ │ • M3 Shape Badge      │ • Active Subpage (HubStackPage pages[1..N])     │ │
+│ │ • Description & Action│   - Sibling subpage transitions (horizontal)    │ │
+│ │ • Subpage Pills Nav   │   - Overview return / push drilldowns           │ │
+│ └───────────────────────┴─────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -39,47 +43,45 @@ The **Settings Hub** is Matushell's desktop configuration center. Unlike panels 
 | Property | Value | Purpose |
 | :--- | :--- | :--- |
 | **Window Class / Title** | `matushell:hub` | Matched by Hyprland window rules in `dots/hypr/shell/matus.lua`. |
-| **Default Dimensions** | `1190 x 740` px (min: `960 x 640` px) | Room for two-column sidebar + content card layouts. |
+| **Default Dimensions** | `1240 x 800` px (min: `960 x 640` px) | Room for two-column chapter sidebar + content card layouts. |
 | **Floating Mode Tracking** | Hyprland `changefloatingmode` | Captures window address via `openwindow` event to synchronize the float/tile toggle button. |
 | **Lifecycle** | Destroy-on-close `Loader` | Instantiated lazily on first open, destroyed (`active = false`) on `closeFinished` to free memory. |
 
 ---
 
-## 2. Navigation Architecture (`HubState`, `PageRegistry`, `PageCompRegistry`)
+## 2. Navigation Architecture (`HubState`, `HubChapters`, `PageCompRegistry`)
 
-The Hub separates page metadata, component resolution, and runtime navigation state across three dedicated files:
+The Hub separates chapter metadata, component resolution, and runtime navigation state across three dedicated singletons:
 
 ### 2.1 Navigation State (`HubState.qml`)
-Tracks the active top-level category index and a LIFO stack of subpage indices:
-- `currentPageIdx`: Active category index in `PageRegistry`.
+Tracks the active view mode, chapter index, and a LIFO stack of subpage indices:
+- `viewMode`: `Home` (Bento Grid), `Chapter` (Two-Column Chapter View), `Search` (Live Interactive Search).
+- `currentChapterIdx`: Active Garden Chapter index (0 to 8).
+- `currentSubPageIdx`: Active subpage index inside the chapter (-1 is Overview).
 - `subPageIdxStack`: Array of open sub-view IDs for deep navigation.
-- `openSubPage(idx)`: Pushes a subpage ID to the navigation stack.
-- `popSubPage()`: Returns to the parent view.
-- `resetSubPages()`: Clears the subpage stack to return home immediately.
+- `openHome()`: Clears search and navigation stack, returning to Bento Grid Home.
+- `openChapter(chapterIdx, subPageIdx)`: Opens a chapter and optional subpage.
+- `openSearch(query)`: Enters search mode with live query filtering.
+- `openUserAccount()`: Opens Chapter 8 (About & Updates) subpage 1 (User account).
+- `openSubPage(idx)` / `closeSubPage()`: Pushes/pops subpages within the active chapter.
 
-### 2.2 Category & Page Registry (`PageRegistry.qml`)
-Defines the 12 top-level navigation categories, icons, and status flags:
-0. **Style & Theming** (`wip: false`): Theme palettes, Matugen schemes, Wallpapers, UI scaling, Font styling, Appearance.
-1. **Background Widgets** (`wip: false`): Desktop canvas widgets, Clocks, Weather, At a Glance, Calendar, Todo, Notes, Timers, Resources, Media, Images, Visualiser.
-2. **Status Bar** (`wip: false`): Bar Look, Widget Grouping & Styling, per-section widget layout, inline widget style selection, Dynamic Island settings, and dedicated widget subpages.
-3. **Dock & Launcher** (`wip: false`): Application Dock mode, pinning, margins, previews, launcher shortcuts, and pinned apps.
-4. **Lockscreen** (`wip: false`): Background blur, tint, vignette, parallax, and lockscreen widget elements.
-5. **Network** (`wip: true`): Wi-Fi connections, access points, Ethernet link details.
-6. **Connected Devices** (`wip: true`): Bluetooth paired devices and pairing discovery.
-7. **Audio** (`wip: true`): Input/output sinks, volume levels, application streams.
-8. **Services** (`wip: false`): Power Profiles, Weather, Night Light, Idle & Keep Awake, Game Mode, Screen Recording.
-9. **Plugins** (`wip: true`): Community add-ons and dynamic widgets.
-10. **Updates** (`wip: true`): Shell version and update notifications.
-11. **User Account** (`userOnly: true`): User profile avatar, system identity, shortcuts, About Matushell.
+### 2.2 Chapter Registry (`HubChapters.qml`)
+Authoritative registry defining the 9 Garden Chapters and their subpages:
+0. **Style & Theming**: Wallpaper Picker, Wallpaper Settings, Colors and Theme, Appearance.
+1. **Background Widgets**: 20 styleable desktop widgets (Clocks, Weather, Calendar, Notes, etc.).
+2. **Status Bar**: Bar Look, Widget Grouping, Island, Workspaces, Tray, Clock, Weather, Monitors, etc.
+3. **Dock & Launcher**: Application Dock, pins, and launcher shortcuts.
+4. **Lockscreen**: Background blur, tint, vignette, parallax, and lockscreen widgets.
+5. **Services**: Power Profiles, Night Light, Idle & Sleep, Game Mode, Screen Recording.
+6. **System & Devices**: Display & monitors, Network & Wi-Fi, Connected devices, Audio & sound.
+7. **Plugins**: Shell extensions, custom modules, community plugins.
+8. **About & Updates**: System updates and User account.
 
 ### 2.3 Component Registry (`PageCompRegistry.qml`)
-Resolves category subpages loaded inside `HubStackPage` containers:
-- **Style:** `WallpaperPicker.qml` (1 — three providers: `Local`, `Wallhaven` [WIP], and `Wallpaper Engine` with dual Installed library and Steam Workshop browser modes), `WallpaperSettings.qml` (2), `ThemeSettings.qml` (3), `AppearanceSettings.qml` (4 — Shell Effects, Screen Corners, Transparency & Glass presets, Motion & Animation, Scaling & Metrics; powered by `HubToggleCard`, `HubScreenCornersIllustrator`, `HubOptionGrid`, `HubAnimationIllustrator`).
-- **Background Widgets:** `BackgroundWidgetsHome.qml` root + subpages: `CookieClockSettings.qml` (1), `PixelClockSettings.qml` (2), `StackedClockSettings.qml` (3), `WeatherPillSettings.qml` (4), `WeatherCardSettings.qml` (5), `AtAGlanceSettings.qml` (6), `CalendarSettings.qml` (7), `TodoSettings.qml` (8), `NotesSettings.qml` (9), `TimersSettings.qml` (10), `ResourcesSettings.qml` (11), `MediaSettings.qml` (12), `VisualiserSettings.qml` (13), `ImagesSettings.qml` (14), `CustomTextSettings.qml` (15), `UserCardSettings.qml` (16), `StickerSettings.qml` (17), `ImageConverterSettings.qml` (18), `LyricsSettings.qml` (20).
-- **Status Bar:** `BarHome.qml` root + subpages: `ClockSettings.qml` (1), `BarWeatherSettings.qml` (2), `WorkspaceSettings.qml` (3), `SystemMonitorSettings.qml` (4), `ActiveWindowSettings.qml` (5), `AudioVisualiserSettings.qml` (6), `MediaPlayerSettings.qml` (7), `PowerProfileSettings.qml` (8), `PowerMenuSettings.qml` (9), `ControlCenterSettings.qml` (10), `OsIconSettings.qml` (11), `TraySettings.qml` (12), `IslandSettings.qml` (13), `BarLookSettings.qml` (14), `WidgetStylingSettings.qml` (15), `ClockToolsSettings.qml` (16), `DashboardSettings.qml` (17).
-- **Dock & Launcher:** `DockHome.qml` root.
-- **Lockscreen:** `LockscreenHome.qml` root.
-- **Services:** `NightLightSettings.qml`, `IdleSettings.qml`, `GamemodeSettings.qml`, `RecordingsSettings.qml`.
+Correlates 1:1 with `HubChapters.chapters` (indices 0 to 8). Every entry is a `Component` wrapping a `HubStackPage { chapterIdx: i }`:
+- `pages[0]`: Chapter Overview component (e.g. `StyleHome`, `BarHome`, `ServicesHome`).
+- `pages[1..N]`: Subpage components mapped directly from `subpages[k].pageCompId`.
+Subpages are loaded lazily and only instantiated when navigated into. Switching chapters destroys the previous chapter's stack and incubates the new chapter asynchronously.
 
 ---
 

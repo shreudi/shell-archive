@@ -7,23 +7,16 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Hub
 
-// Nexus StackPage: a StackView driven by HubState signals. The sub-page index
-// stack in HubState survives page destruction, so Component.onCompleted
-// replays the full navigation depth (without animation) when this StackPage
-// is re-created after a top-level tab switch.
-//
-// hubState is resolved from the Hub window scope instead of being passed via
-// incubateObject/push initial properties — required properties on dynamically
-// incubated components fail to apply and warn at runtime.
+// HubStackPage: StackView managing overview and subpages for a single chapter.
+// Replays the subpage navigation depth from HubState when recreated.
 StackView {
     id: root
 
     // --- Public API ---
     default property list<Component> pages
-    // Registry index of this category in PageRegistry (matches hubState.currentPageIdx).
-    // Prevents an outgoing or incubating StackPage from reacting to subpage signals
-    // or replaying stack state intended for another category.
-    property int pageIdx: -1
+    // Chapter index corresponding to HubChapters (0 to 8).
+    property int chapterIdx: -1
+    property alias pageIdx: root.chapterIdx
 
     // --- Local State ---
     readonly property HubState hubState: QsWindow.window?.hubState ?? null
@@ -32,7 +25,7 @@ StackView {
 
     // --- Functions ---
     function openSubPage(idx: int, immediate: bool): void {
-        if (root.pageIdx >= 0 && root.hubState && root.hubState.currentPageIdx !== root.pageIdx)
+        if (root.chapterIdx >= 0 && root.hubState && root.hubState.currentChapterIdx !== root.chapterIdx)
             return
         const page = root.pages[idx]
         if (!page) {
@@ -65,7 +58,7 @@ StackView {
     function replayFromState(): void {
         if (root.depth > 0 || !root.hubState)
             return
-        if (root.pageIdx >= 0 && root.hubState.currentPageIdx !== root.pageIdx)
+        if (root.chapterIdx >= 0 && root.hubState.currentChapterIdx !== root.chapterIdx)
             return
 
         // Push index 0 (the home view) and target subpage atomically if one is queued
@@ -223,7 +216,7 @@ StackView {
         // outgoing page must not react before it is destroyed. Null-safe:
         // hubState resolves from the window scope, which may not exist yet
         // during incubation (enabled stays true; target is null anyway).
-        enabled: !root.hubState?.pageTransitioning && (root.pageIdx < 0 || !root.hubState || root.hubState.currentPageIdx === root.pageIdx)
+        enabled: !root.hubState?.pageTransitioning && (root.chapterIdx < 0 || !root.hubState || root.hubState.currentChapterIdx === root.chapterIdx)
         target: root.hubState
     }
 }

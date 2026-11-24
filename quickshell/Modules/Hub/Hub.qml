@@ -105,33 +105,11 @@ MatusFloatingWindow {
         clip: true
 
         // 1. Home & Search View (shared HubHeader at top)
-        Item {
+        HubViewContainer {
             id: homeView
 
-            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Home || root.hubState.viewMode === HubState.ViewMode.Search
-
-            anchors.fill: parent
-            visible: opacity > 0.001
-            enabled: active
-            opacity: active ? 1.0 : 0.0
-
-            transform: Translate {
-                id: homeSlide
-
-                x: root.hubState.viewMode === HubState.ViewMode.Chapter ? -Math.round(40 * Theming.paddingMultiplier) : 0
-
-                Behavior on x {
-                    MatusAnim {
-                        type: homeView.active ? MatusAnim.Standard : MatusAnim.StandardSmall
-                    }
-                }
-            }
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: homeView.active ? MatusAnim.DefaultEffects : MatusAnim.FastEffects
-                }
-            }
+            active: root.hubState.viewMode === HubState.ViewMode.Home || root.hubState.viewMode === HubState.ViewMode.Search
+            slideDirection: -1
 
             ColumnLayout {
                 anchors.fill: parent
@@ -224,39 +202,46 @@ MatusFloatingWindow {
         }
 
         // 2. Chapter View: Navigation Header + 2-Column Hero & Content
-        Item {
+        HubViewContainer {
             id: chapterViewContainer
 
-            readonly property bool active: root.hubState.viewMode === HubState.ViewMode.Chapter
-
-            anchors.fill: parent
-            visible: opacity > 0.001
-            enabled: active
-            opacity: active ? 1.0 : 0.0
-
-            transform: Translate {
-                id: chapterSlide
-
-                x: chapterViewContainer.active ? 0 : Math.round(48 * Theming.paddingMultiplier)
-
-                Behavior on x {
-                    MatusAnim {
-                        type: chapterViewContainer.active ? MatusAnim.Standard : MatusAnim.StandardSmall
-                    }
-                }
-            }
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: chapterViewContainer.active ? MatusAnim.DefaultEffects : MatusAnim.FastEffects
-                }
-            }
+            active: root.hubState.viewMode === HubState.ViewMode.Chapter
+            slideDirection: 1
 
             HubChapterView {
                 id: chapterView
 
                 anchors.fill: parent
                 hubState: root.hubState
+            }
+        }
+    }
+
+    // Shared viewport container managing entry/exit slide and fade transitions for top-level Hub views
+    component HubViewContainer: Item {
+        id: viewRoot
+
+        required property bool active
+        property int slideDirection: 1
+
+        anchors.fill: parent
+        visible: opacity > 0.001
+        enabled: active
+        opacity: active ? 1.0 : 0.0
+
+        transform: Translate {
+            x: viewRoot.active ? 0 : viewRoot.slideDirection * Math.round(44 * Theming.paddingMultiplier)
+
+            Behavior on x {
+                MatusAnim {
+                    type: viewRoot.active ? MatusAnim.Standard : MatusAnim.StandardSmall
+                }
+            }
+        }
+
+        Behavior on opacity {
+            MatusAnim {
+                type: viewRoot.active ? MatusAnim.DefaultEffects : MatusAnim.FastEffects
             }
         }
     }
