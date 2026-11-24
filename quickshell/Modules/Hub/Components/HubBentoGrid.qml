@@ -24,19 +24,23 @@ Item {
     required property HubState hubState
 
     // --- Local State ---
+    readonly property real gridMargin: Math.round(8 * Theming.paddingMultiplier)
+    readonly property real gridTopMargin: Math.round(8 * Theming.paddingMultiplier)
+    readonly property real gridBottomMargin: Math.round(14 * Theming.paddingMultiplier)
+    readonly property real usableWidth: Math.max(360, width - 2 * root.gridMargin)
     readonly property real gridGap: Math.round(12 * Theming.spacingMultiplier)
-    readonly property real availableH: Math.max(480, height - 3 * root.gridGap)
+    readonly property real availableH: Math.max(480, height - 3 * root.gridGap - root.gridTopMargin - root.gridBottomMargin)
     readonly property real row1Height: Math.max(320, Math.round(root.availableH * 0.34))
     readonly property real row2Height: Math.max(220, Math.round(root.availableH * 0.25))
     readonly property real row3Height: Math.max(160, Math.round(root.availableH * 0.24))
     readonly property real row4Height: Math.max(76, Math.round(root.availableH * 0.17))
 
     // Adaptive horizontal distribution
-    readonly property real halfWidth: Math.max(180, Math.floor((width - root.gridGap) / 2))
-    readonly property real styleWidth: Math.max(240, Math.round((width - root.gridGap) * 0.58))
-    readonly property real widgetsWidth: Math.max(160, width - root.gridGap - root.styleWidth)
+    readonly property real halfWidth: Math.max(180, Math.floor((root.usableWidth - root.gridGap) / 2))
+    readonly property real styleWidth: Math.max(240, Math.round((root.usableWidth - root.gridGap) * 0.58))
+    readonly property real widgetsWidth: Math.max(160, root.usableWidth - root.gridGap - root.styleWidth)
     readonly property real lockWidth: root.row3Height
-    readonly property real row3RemainWidth: Math.max(140, Math.floor((width - root.lockWidth - 2 * root.gridGap) / 2))
+    readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
 
     // --- Functions ---
     function resetScroll(): void {
@@ -58,7 +62,7 @@ Item {
 
         anchors.fill: parent
         contentWidth: width
-        contentHeight: contentCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
+        contentHeight: contentCol.implicitHeight + root.gridTopMargin + root.gridBottomMargin
         onVisibleChanged: if (visible)
             contentY = 0
 
@@ -77,7 +81,9 @@ Item {
         Column {
             id: contentCol
 
-            width: parent.width
+            x: root.gridMargin
+            y: root.gridTopMargin
+            width: root.usableWidth
             spacing: root.gridGap
 
             // =========================================================================
@@ -505,7 +511,7 @@ Item {
                 HubCardSurface {
                     id: cardDock
 
-                    width: root.halfWidth
+                    width: root.usableWidth - root.gridGap - root.halfWidth
                     height: root.row2Height
                     chapterIdx: 3
                     hubState: root.hubState
@@ -692,7 +698,7 @@ Item {
                 HubCardSurface {
                     id: cardDevices
 
-                    width: root.row3RemainWidth
+                    width: Math.max(140, root.usableWidth - root.lockWidth - root.row3RemainWidth - 2 * root.gridGap)
                     height: root.row3Height
                     chapterIdx: 6
                     hubState: root.hubState
@@ -773,6 +779,7 @@ Item {
                     id: cardAbout
 
                     chapterIdx: 8
+                    width: root.usableWidth - root.gridGap - root.halfWidth
                 }
             }
         }

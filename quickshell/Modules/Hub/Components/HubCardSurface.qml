@@ -27,6 +27,7 @@ Rectangle {
     radius: cardArea.containsMouse ? Math.round(44 * Theming.radiusMultiplier) : Math.round(28 * Theming.radiusMultiplier)
     scale: cardArea.pressed ? 0.98 : (cardArea.containsMouse ? 1.008 : 1.0)
     transformOrigin: Item.Center
+    z: cardArea.containsMouse ? 2 : 1
     clip: true
 
     Behavior on radius {

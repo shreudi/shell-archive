@@ -25,6 +25,9 @@ ColumnLayout {
     // --- Child Objects ---
     HubChapterHeader {
         Layout.fillWidth: true
+        Layout.topMargin: Math.round(8 * Theming.paddingMultiplier)
+        Layout.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+        Layout.rightMargin: Math.round(8 * Theming.paddingMultiplier)
         hubState: root.hubState
     }
 
