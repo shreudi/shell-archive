@@ -13,15 +13,16 @@ Item {
     id: root
 
     required property HubState hubState
-    property int activeProvider: 0
-    property int weMode: 0
+    property int activeProvider: WallpaperPickerTypes.Provider.Local
+    property int weMode: WallpaperPickerTypes.WeMode.Installed
+    property bool hasOpenPopup: false
     property var tone: null
-
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubWindow: QsWindow.window
 
     signal providerSelected(int index)
     signal weModeSelected(int mode)
+    signal dismissPopupsRequested
 
     implicitHeight: Math.round(56 * Theming.paddingMultiplier)
 
@@ -33,6 +34,13 @@ Item {
             if (active && root._hubWindow)
                 root._hubWindow.startSystemMove()
         }
+    }
+
+    // Dismiss open popups when clicking empty header space
+    MouseArea {
+        anchors.fill: parent
+        visible: root.hasOpenPopup
+        onClicked: root.dismissPopupsRequested()
     }
 
     // Left: Circular Back Button
@@ -67,10 +75,7 @@ Item {
         uniformTabWidths: false
         tabHeight: Math.round(42 * Theming.paddingMultiplier)
         tabPaddingH: Math.round(14 * Theming.paddingMultiplier)
-        trackColor: root.effTone.bg
-        activeColor: root.effTone.acc
-        activeContentColor: root.effTone.accOn
-        inactiveContentColor: root.effTone.on
+        tone: root.effTone
         activeTab: root.activeProvider
         tabs: [
             {
@@ -96,7 +101,7 @@ Item {
     MatusTabStrip {
         id: weModeTabs
 
-        readonly property bool shown: root.activeProvider === 1 && !MatusConfig.wallpaper.parallaxEnabled
+        readonly property bool _shown: root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && !MatusConfig.wallpaper.parallaxEnabled
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
@@ -104,14 +109,11 @@ Item {
         uniformTabWidths: false
         tabHeight: Math.round(42 * Theming.paddingMultiplier)
         tabPaddingH: Math.round(12 * Theming.paddingMultiplier)
-        trackColor: root.effTone.bg
-        activeColor: root.effTone.acc
-        activeContentColor: root.effTone.accOn
-        inactiveContentColor: root.effTone.on
+        tone: root.effTone
         activeTab: root.weMode
-        opacity: shown ? 1.0 : 0.0
+        opacity: _shown ? 1.0 : 0.0
         visible: opacity > 0.01
-        enabled: shown
+        enabled: _shown
         tabs: [
             {
                 icon: "download_done",

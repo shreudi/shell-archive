@@ -30,22 +30,22 @@ Singleton {
                 {
                     title: "Wallpaper Picker",
                     iconName: "wallpaper_slideshow",
-                    pageCompId: 1
+                    pageCompId: -1
                 },
                 {
                     title: "Wallpaper Settings",
                     iconName: "image",
-                    pageCompId: 2
+                    pageCompId: 1
                 },
                 {
                     title: "Colors and Theme",
                     iconName: "palette",
-                    pageCompId: 3
+                    pageCompId: 2
                 },
                 {
                     title: "Appearance",
                     iconName: "text_format",
-                    pageCompId: 4
+                    pageCompId: 3
                 }
             ]
         },

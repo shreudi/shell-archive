@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -9,28 +10,37 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
+// Shared wallpaper thumbnail card for Local and installed Wallpaper Engine grids.
 Item {
     id: root
 
-    required property url fileUrl
-    required property string fileName
-    required property int index
-
+    property string mediaPath: ""
+    property string titleText: ""
+    property bool isCurrent: false
+    property bool isSelected: false
+    property bool isBlocked: false
+    property bool showTypeBadge: false
+    property string typeBadgeIcon: "animation"
+    property bool typeBadgeError: false
+    property bool showBrokenIcon: false
     property var tone: null
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
-    readonly property bool isCurrent: MatusWallpaperService.isCurrentWallpaper(root.fileUrl)
-    readonly property bool isAnimated: MatusWallpaperService.isAnimated(root.fileUrl)
-    readonly property bool isBlockedByParallax: root.isAnimated && MatusConfig.wallpaper.parallaxEnabled
+    signal activated
+
+    GridView.onReused: {
+        nameAnim.reset()
+        swatchAnim.reset()
+    }
 
     Rectangle {
         id: thumb
 
         anchors.fill: parent
         radius: Theming.radiusMd
-        color: root.effTone ? root.effTone.surfaceContHigh : Theming.surfaceContainerHigh
-        opacity: root.isBlockedByParallax ? Theming.opacityDisabled : 1.0
-        scale: (thumbMouse.pressed && !root.isBlockedByParallax) ? 0.98 : (thumbHover.hovered && !root.isBlockedByParallax ? 1.02 : 1.0)
+        color: root.effTone.well
+        opacity: root.isBlocked ? Theming.opacityDisabled : 1.0
+        scale: (thumbMouse.pressed && !root.isBlocked) ? 0.98 : (thumbHover.hovered && !root.isBlocked ? 1.02 : 1.0)
         z: thumbHover.hovered ? 1 : 0
 
         Behavior on scale {
@@ -42,7 +52,7 @@ Item {
         MaterialLoadingIndicator {
             anchors.centerIn: parent
             implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-            loading: thumbImage.status !== Image.Ready
+            loading: root.showBrokenIcon ? thumbImage.status === Image.Loading : thumbImage.status !== Image.Ready
             visible: loading
         }
 
@@ -57,10 +67,18 @@ Item {
                 id: thumbImage
 
                 anchors.fill: parent
-                path: root.fileUrl
+                path: root.mediaPath
             }
 
-            // Animated source badge (GIF or Video)
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "broken_image"
+                color: Theming.surfaceVariantOn
+                font.pixelSize: Theming.iconSizeLg
+                visible: root.showBrokenIcon && thumbImage.status === Image.Error
+            }
+
+            // Media type badge (GIF/video/scene)
             Rectangle {
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
@@ -68,13 +86,13 @@ Item {
                 width: Math.round(Theming.iconCircleSize * 0.75)
                 height: width
                 radius: width / 2
-                color: root.isBlockedByParallax ? Theming.errorContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-                visible: root.isAnimated
+                color: root.typeBadgeError ? Theming.errorContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                visible: root.showTypeBadge
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: root.isBlockedByParallax ? "block" : (root.fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie")
-                    color: root.isBlockedByParallax ? Theming.errorContainerOn : Theming.surfaceOn
+                    text: root.typeBadgeIcon
+                    color: root.typeBadgeError ? Theming.errorContainerOn : Theming.surfaceOn
                     font.pixelSize: Theming.iconSizeSm
                 }
             }
@@ -82,7 +100,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 color: Theming.surfaceOn
-                opacity: thumbHover.hovered ? 0.10 : 0.0
+                opacity: thumbHover.hovered && !root.isBlocked ? Theming.opacityHover : 0.0
 
                 Behavior on opacity {
                     MatusAnim {
@@ -100,14 +118,14 @@ Item {
             }
         }
 
-        // Active wallpaper highlight ring
+        // Active / selected highlight ring
         Rectangle {
             anchors.fill: parent
             radius: thumb.radius
             color: "transparent"
-            border.width: Math.round(3 * Theming.paddingMultiplier)
-            border.color: root.effTone.acc
-            visible: root.isCurrent
+            border.width: root.isCurrent ? Math.round(3 * Theming.paddingMultiplier) : Math.max(1, Math.round(2 * Theming.paddingMultiplier))
+            border.color: root.isCurrent ? root.effTone.acc : Theming.withAlpha(root.effTone.acc, Theming.opacityHint)
+            visible: root.isCurrent || root.isSelected
             z: 2
         }
 
@@ -119,31 +137,31 @@ Item {
             width: Math.round(Theming.iconCircleSize * 0.75)
             height: width
             radius: width / 2
-            color: root.effTone ? root.effTone.acc : Theming.primaryContainer
+            color: root.effTone.acc
             visible: root.isCurrent
             z: 2
 
             MatusIcon {
                 anchors.centerIn: parent
                 text: "check"
-                color: root.effTone ? root.effTone.accOn : Theming.primaryContainerOn
+                color: root.effTone.accOn
                 font.pixelSize: Theming.iconSizeSm
             }
         }
 
-        // Click passthrough
+        // Hover-enabled click sink keeps the delivery agent's hoveredLeafItemFound true (gotchas §14)
         MouseArea {
             id: thumbMouse
 
             anchors.fill: parent
+            hoverEnabled: true
             onPressed: function (mouse) {
-                if (!root.isBlockedByParallax)
+                if (!root.isBlocked)
                     cardRipple.triggerRipple(mouse.x, mouse.y)
             }
             onClicked: {
-                if (root.isBlockedByParallax)
-                    return
-                MatusWallpaperService.applyWallpaper(root.fileUrl, true)
+                if (!root.isBlocked)
+                    root.activated()
             }
         }
 
@@ -151,7 +169,7 @@ Item {
         HoverHandler {
             id: thumbHover
 
-            cursorShape: root.isBlockedByParallax ? Qt.ForbiddenCursor : Qt.PointingHandCursor
+            cursorShape: root.isBlocked ? Qt.ForbiddenCursor : Qt.PointingHandCursor
             onHoveredChanged: {
                 if (thumbHover.hovered) {
                     nameAnim.reset()
@@ -168,10 +186,12 @@ Item {
         Rectangle {
             id: namePill
 
+            readonly property real _maxNameWidth: Math.max(0, root.width - (root.isCurrent ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) - 2 * Theming.spacingSm)
+
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.margins: Theming.spacingSm
-            width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, root.width - 2 * Theming.spacing)
+            width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, _maxNameWidth)
             implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
             radius: height / 2
             color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
@@ -184,7 +204,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: Theming.spacing
                 anchors.rightMargin: Theming.spacing
-                text: root.fileName
+                text: root.titleText
                 elide: Text.ElideMiddle
                 size: Theming.fontSizeSmaller
             }
@@ -201,7 +221,7 @@ Item {
         Rectangle {
             id: swatchDock
 
-            readonly property bool show: thumbHover.hovered && root.isCurrent && MatusMatugenService.sourceColors.length > 0
+            readonly property bool _show: thumbHover.hovered && root.isCurrent && MatusMatugenService.sourceColors.length > 0
 
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
@@ -213,8 +233,8 @@ Item {
             opacity: 0.0
             visible: opacity > 0.01
 
-            onShowChanged: {
-                if (swatchDock.show) {
+            on_ShowChanged: {
+                if (swatchDock._show) {
                     swatchAnim.reset()
                     swatchAnim.start()
                 } else {
@@ -236,16 +256,16 @@ Item {
 
                         required property int index
 
-                        readonly property bool active: MatusMatugenService.sourceIndex === swatchSlot.index
-                        readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
+                        readonly property bool _active: MatusMatugenService.sourceIndex === swatchSlot.index
+                        readonly property var _colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
 
                         width: Math.round(30 * Theming.paddingMultiplier)
                         height: width
 
                         MatusColorSwatch {
                             anchors.fill: parent
-                            colors: swatchSlot.colors
-                            opacity: swatchSlot.active || swatchMa.containsMouse ? 1.0 : Theming.opacityHint
+                            colors: swatchSlot._colors
+                            opacity: swatchSlot._active || swatchMa.containsMouse ? 1.0 : Theming.opacityHint
                             scale: swatchMa.containsMouse ? 1.15 : 1.0
 
                             Behavior on scale {

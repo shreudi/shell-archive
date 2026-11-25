@@ -24,10 +24,11 @@ Item {
     property int tabSpacing: Math.round(4 * Theming.spacingMultiplier)
     property int tabPaddingH: Math.round(14 * Theming.paddingMultiplier)
 
-    property color trackColor: Theming.primaryContainer
-    property color activeColor: Theming.primary
-    property color activeContentColor: Theming.primaryOn
-    property color inactiveContentColor: Theming.primaryContainerOn
+    property var tone: null
+    property color trackColor: root.tone ? root.tone.bg : Theming.primaryContainer
+    property color activeColor: root.tone ? root.tone.acc : Theming.primary
+    property color activeContentColor: root.tone ? root.tone.accOn : Theming.primaryOn
+    property color inactiveContentColor: root.tone ? root.tone.on : Theming.primaryContainerOn
     property color hoverColor: Theming.withAlpha(inactiveContentColor, Theming.opacityPress)
 
     property int _hoveredIndex: -1
@@ -44,7 +45,10 @@ Item {
     function _tabRect(idx: real): var {
         const count = tabsRepeater.count
         if (count <= 0)
-            return ({ x: root.pillPadding, w: 0 })
+            return ({
+                    x: root.pillPadding,
+                    w: 0
+                })
 
         const clamped = Math.max(0, Math.min(count - 1, idx))
         const i0 = Math.floor(clamped)
@@ -53,7 +57,10 @@ Item {
         const item0 = tabsRepeater.itemAt(i0)
         const item1 = tabsRepeater.itemAt(i1)
         if (!item0 || !item1)
-            return ({ x: root.pillPadding, w: 0 })
+            return ({
+                    x: root.pillPadding,
+                    w: 0
+                })
 
         const x0 = root.pillPadding + item0.x
         const x1 = root.pillPadding + item1.x
@@ -61,7 +68,10 @@ Item {
         const r1 = x1 + item1.width
         const x = x0 + (x1 - x0) * t
         const r = r0 + (r1 - r0) * t
-        return ({ x: x, w: Math.max(0, r - x) })
+        return ({
+                x: x,
+                w: Math.max(0, r - x)
+            })
     }
 
     function _pillX(lead: real, follow: real): real {

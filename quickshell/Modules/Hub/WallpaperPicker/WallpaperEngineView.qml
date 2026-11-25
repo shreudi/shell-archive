@@ -1,12 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Shapes
@@ -17,30 +15,27 @@ Item {
     id: root
 
     property string searchQuery: ""
+    property string wsSearchQuery: ""
     property int activeCategory: 0
     property int activeSort: 0
     property var tone: null
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
-
-    // Mode: 0 = Installed, 1 = Workshop
-    property int weMode: 0
-    property string wsQuery: ""
+    property int weMode: WallpaperPickerTypes.WeMode.Installed
     property int wsSortIndex: 0
     property int wsCategory: 0
-    property string selectedWeId: ""
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
-    readonly property var wsSortTypes: [3, 0, 1, 9, 21]
-    readonly property var wsCategoryTags: [[], ["Scene"], ["Video"]]
-
-    readonly property var currentSelectedWeItem: {
-        if (root.selectedWeId.length > 0)
-            return MatusWallpaperService.weItemFor(root.selectedWeId)
+    property string _wsQuery: ""
+    property string _selectedWeId: ""
+    readonly property var _wsSortTypes: [3, 0, 1, 9, 21]
+    readonly property var _wsCategoryTags: [[], ["Scene"], ["Video"]]
+    readonly property var _currentSelectedWeItem: {
+        if (root._selectedWeId.length > 0)
+            return MatusWallpaperService.weItemFor(root._selectedWeId)
         if (MatusWallpaperService.isWallpaperEngine(MatusWallpaperService.currentPath))
             return MatusWallpaperService.weItemFor(MatusWallpaperService.currentPath)
-        return root.filteredWeItems.length > 0 ? root.filteredWeItems[0] : null
+        return root._filteredWeItems.length > 0 ? root._filteredWeItems[0] : null
     }
-
-    readonly property var filteredWeItems: {
+    readonly property var _filteredWeItems: {
         var list = MatusWallpaperService.weItems
         if (!list || list.length === 0)
             return []
@@ -73,28 +68,30 @@ Item {
         return filtered
     }
 
-    function searchWorkshop(page): void {
+    function searchWorkshop(page, query): void {
+        if (!MatusWallpaperService.steamAvailable)
+            return
         var targetPage = page !== undefined ? page : MatusWallpaperService.weSearchPage
         if (targetPage < 1)
             targetPage = 1
-        root.wsQuery = root.searchQuery.trim()
-        MatusWallpaperService.searchWorkshop(root.wsQuery, root.wsSortTypes[root.wsSortIndex], targetPage, root.wsCategoryTags[root.wsCategory])
+        var rawQuery = query !== undefined ? query : root.wsSearchQuery
+        root._wsQuery = (rawQuery || "").trim()
+        MatusWallpaperService.searchWorkshop(root._wsQuery, root._wsSortTypes[root.wsSortIndex], targetPage, root._wsCategoryTags[root.wsCategory])
     }
 
     function applyRandom(): void {
-        if (root.weMode === 0) {
-            var list = root.filteredWeItems
+        if (root.weMode === WallpaperPickerTypes.WeMode.Installed) {
+            var list = root._filteredWeItems
             if (list.length === 0)
                 return
             var r = Math.floor(Math.random() * list.length)
-            if (list[r] && list[r].path) {
+            if (list[r] && list[r].path)
                 MatusWallpaperService.applyWallpaper(list[r].path, true)
-            }
         }
     }
 
     function refresh(): void {
-        if (root.weMode === 0) {
+        if (root.weMode === WallpaperPickerTypes.WeMode.Installed) {
             MatusWallpaperService.refreshWallpaperEngine()
             MatusWallpaperService.refreshWorkshopInventory()
         } else {
@@ -147,8 +144,8 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 iconName: "check"
                 text: "Disable Parallax"
-                customColor: root.effTone ? root.effTone.acc : Theming.primary
-                customTextColor: root.effTone ? root.effTone.accOn : Theming.primaryOn
+                customColor: root.effTone.acc
+                customTextColor: root.effTone.accOn
                 onClicked: {
                     MatusConfig.wallpaper.parallaxEnabled = false
                     MatusLogger.log("Wp", "Disabled parallax to enable Wallpaper Engine")
@@ -169,7 +166,7 @@ Item {
             Layout.topMargin: Theming.spacingLg
             Layout.leftMargin: Theming.spacingLg
             Layout.rightMargin: Theming.spacingLg
-            visible: root.weMode === 0 && MatusWallpaperService.steamConnected
+            visible: root.weMode === WallpaperPickerTypes.WeMode.Installed && MatusWallpaperService.steamConnected
 
             Item {
                 Layout.fillWidth: true
@@ -180,11 +177,11 @@ Item {
                 text: "Unsubscribe"
                 customColor: Theming.errorContainer
                 customTextColor: Theming.errorContainerOn
-                enabled: root.currentSelectedWeItem !== null
+                enabled: root._currentSelectedWeItem !== null
                 onClicked: {
-                    if (!root.currentSelectedWeItem)
+                    if (!root._currentSelectedWeItem)
                         return
-                    var item = root.currentSelectedWeItem
+                    var item = root._currentSelectedWeItem
                     var title = item.title || item.id
                     unsubConfirmPopup.show("Unsubscribe Wallpaper", title, "Are you sure you want to unsubscribe from \"" + title + "\"? This will remove it from your Steam Workshop subscriptions and delete it from your local library.", "Unsubscribe")
                 }
@@ -194,10 +191,13 @@ Item {
         // Download status strip
         Rectangle {
             Layout.fillWidth: true
+            Layout.topMargin: Theming.spacingLg
+            Layout.leftMargin: Theming.spacingLg
+            Layout.rightMargin: Theming.spacingLg
             implicitHeight: statusStripRow.implicitHeight + (Theming.spacingSm * 2)
             radius: height / 2
-            visible: root.weMode === 1 && (MatusWallpaperService.weDownloadActiveCount > 0 || MatusWallpaperService.weDownloadErrorCount > 0)
-            color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainer : (root.effTone ? root.effTone.surfaceContHigh : Theming.secondaryContainer)
+            visible: root.weMode === WallpaperPickerTypes.WeMode.Workshop && (MatusWallpaperService.weDownloadActiveCount > 0 || MatusWallpaperService.weDownloadErrorCount > 0)
+            color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainer : root.effTone.well
 
             RowLayout {
                 id: statusStripRow
@@ -209,7 +209,7 @@ Item {
                     running: MatusWallpaperService.weDownloadActiveCount > 0
                     visible: running
                     font.pixelSize: Theming.iconSize
-                    color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : (root.effTone ? root.effTone.on : Theming.secondaryContainerOn)
+                    color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : root.effTone.on
                 }
 
                 MatusText {
@@ -223,7 +223,7 @@ Item {
                             parts.push(errs === 1 ? "1 failed" : errs + " failed")
                         return parts.join(" \u00b7 ")
                     }
-                    color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : (root.effTone ? root.effTone.on : Theming.secondaryContainerOn)
+                    color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : root.effTone.on
                     size: Theming.fontSizeSmall
                 }
             }
@@ -237,47 +237,39 @@ Item {
 
             // 0: Installed Grid
             Item {
-                GridView {
+                WallpaperGrid {
                     id: weGrid
 
                     anchors.fill: parent
-                    clip: true
-                    flickableDirection: Flickable.VerticalFlick
-                    reuseItems: true
-                    layer.enabled: true
-                    layer.effect: MatusFadeEffect {
-                        view: weGrid
-                        fadeBottom: false
-                    }
-
-                    leftMargin: Theming.spacingLg
                     topMargin: MatusWallpaperService.steamConnected ? Theming.spacingMd : Theming.spacingLg
-                    rightMargin: Theming.spacingLg - Theming.spacingMd
-                    bottomMargin: Math.round(68 * Theming.paddingMultiplier)
 
-                    cellWidth: Math.floor((width - leftMargin * 2 + Theming.spacingMd) / (width > 900 ? 4 : 3))
-                    cellHeight: Math.floor(cellWidth * 0.58)
-
-                    model: root.filteredWeItems
-
-                    delegate: WallpaperEngineCard {
-                        width: weGrid.cellWidth - Theming.spacingMd
-                        height: weGrid.cellHeight - Theming.spacingMd
-                        selectedId: root.selectedWeId
-                        tone: root.effTone
-                        onClicked: function (id, path) {
-                            root.selectedWeId = id
-                        }
+                    model: ScriptModel {
+                        objectProp: "id"
+                        values: root._filteredWeItems
                     }
 
-                    ScrollBar.vertical: MatusScrollBar {
-                        thickness: Math.round(6 * Theming.paddingMultiplier)
-                        rightPadding: Math.round(5 * Theming.paddingMultiplier)
-                        implicitWidth: thickness + rightPadding
-                        topPadding: Math.round(28 * Theming.paddingMultiplier)
-                        bottomPadding: Math.round(12 * Theming.paddingMultiplier)
-                        z: 10
-                        flickable: weGrid
+                    delegate: WallpaperMediaCard {
+                        required property var modelData
+
+                        readonly property string _itemPath: (modelData && modelData.path) || ""
+                        readonly property string _itemTitle: (modelData && (modelData.title || modelData.id)) || ""
+                        readonly property string _itemId: (modelData && modelData.id) ? String(modelData.id) : ""
+                        readonly property string _itemType: (modelData && modelData.type) || "scene"
+
+                        width: weGrid.itemWidth
+                        height: weGrid.itemHeight
+                        mediaPath: _itemPath
+                        titleText: _itemTitle
+                        isCurrent: MatusWallpaperService.isCurrentWallpaper(_itemPath)
+                        isSelected: root._selectedWeId === _itemId
+                        showTypeBadge: true
+                        typeBadgeIcon: _itemType === "video" ? "movie" : "animation"
+                        showBrokenIcon: true
+                        tone: root.effTone
+                        onActivated: {
+                            root._selectedWeId = _itemId
+                            MatusWallpaperService.applyWallpaper(_itemPath, true)
+                        }
                     }
                 }
 
@@ -301,43 +293,20 @@ Item {
 
             // 1: Workshop Grid
             Item {
-                GridView {
+                WallpaperGrid {
                     id: wsGrid
 
                     anchors.fill: parent
-                    clip: true
-                    flickableDirection: Flickable.VerticalFlick
-                    reuseItems: true
-                    layer.enabled: true
-                    layer.effect: MatusFadeEffect {
-                        view: wsGrid
-                        fadeBottom: false
+
+                    model: ScriptModel {
+                        objectProp: "id"
+                        values: MatusWallpaperService.weSearchResults
                     }
-
-                    leftMargin: Theming.spacingLg
-                    topMargin: Theming.spacingLg
-                    rightMargin: Theming.spacingLg - Theming.spacingMd
-                    bottomMargin: Math.round(68 * Theming.paddingMultiplier)
-
-                    cellWidth: Math.floor((width - leftMargin * 2 + Theming.spacingMd) / (width > 900 ? 4 : 3))
-                    cellHeight: Math.floor(cellWidth * 0.58)
-
-                    model: MatusWallpaperService.weSearchResults
 
                     delegate: WallpaperWorkshopCard {
-                        width: wsGrid.cellWidth - Theming.spacingMd
-                        height: wsGrid.cellHeight - Theming.spacingMd
+                        width: wsGrid.itemWidth
+                        height: wsGrid.itemHeight
                         tone: root.effTone
-                    }
-
-                    ScrollBar.vertical: MatusScrollBar {
-                        thickness: Math.round(6 * Theming.paddingMultiplier)
-                        rightPadding: Math.round(5 * Theming.paddingMultiplier)
-                        implicitWidth: thickness + rightPadding
-                        topPadding: Math.round(28 * Theming.paddingMultiplier)
-                        bottomPadding: Math.round(12 * Theming.paddingMultiplier)
-                        z: 10
-                        flickable: wsGrid
                     }
                 }
 
@@ -372,12 +341,12 @@ Item {
                             return MatusWallpaperService.steamOfflineMessage
                         if (MatusWallpaperService.weSearchError.length > 0)
                             return MatusWallpaperService.weSearchError
-                        if (root.wsQuery.trim() !== "")
-                            return "No wallpapers match \"" + root.wsQuery + "\""
+                        if (root._wsQuery.trim() !== "")
+                            return "No wallpapers match \"" + root._wsQuery + "\""
                         return "No wallpapers found"
                     }
-                    color: root.effTone ? root.effTone.on : Theming.surfaceVariantOn
-                    opacity: 0.85
+                    color: root.effTone.on
+                    opacity: Theming.opacityNearFull
                     horizontalAlignment: Text.AlignHCenter
                     size: Theming.fontSizeSmall
                 }
@@ -389,13 +358,16 @@ Item {
     MatusConfirmPopup {
         id: unsubConfirmPopup
 
+        bar: ({
+                "screen": (QsWindow.window && QsWindow.window.screen) ? QsWindow.window.screen : Quickshell.screens[0]
+            })
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
         onConfirmed: {
-            if (root.currentSelectedWeItem) {
-                MatusLogger.log("Wp", "Confirmed unsubscribe for workshop item " + root.currentSelectedWeItem.id)
-                MatusWallpaperService.unsubscribeWorkshop(root.currentSelectedWeItem.id)
-                root.selectedWeId = ""
+            if (root._currentSelectedWeItem) {
+                MatusLogger.log("Wp", "Confirmed unsubscribe for workshop item " + root._currentSelectedWeItem.id)
+                MatusWallpaperService.unsubscribeWorkshop(root._currentSelectedWeItem.id)
+                root._selectedWeId = ""
             }
         }
     }

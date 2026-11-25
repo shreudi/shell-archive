@@ -19,7 +19,7 @@ QtObject {
 
     // --- Public API ---
     property int viewMode: HubState.ViewMode.Home
-    property int previousViewMode: HubState.ViewMode.Home
+    property int _previousViewMode: HubState.ViewMode.Home
     property int currentChapterIdx: 0
     property alias currentPageIdx: root.currentChapterIdx
     property int currentSubPageIdx: -1 // -1 is Overview
@@ -43,14 +43,14 @@ QtObject {
     }
 
     function openWallpaperPicker(): void {
-        const wpMode = HubState.ViewMode.WallpaperPicker ?? 3
-        previousViewMode = viewMode === wpMode ? HubState.ViewMode.Home : viewMode
-        viewMode = wpMode
+        if (viewMode !== HubState.ViewMode.WallpaperPicker)
+            _previousViewMode = viewMode
+        viewMode = HubState.ViewMode.WallpaperPicker
         searchQuery = ""
     }
 
     function closeWallpaperPicker(): void {
-        if (previousViewMode === HubState.ViewMode.Chapter) {
+        if (_previousViewMode === HubState.ViewMode.Chapter) {
             viewMode = HubState.ViewMode.Chapter
         } else {
             openHome()
@@ -112,10 +112,6 @@ QtObject {
 
     // Stack Navigation API
     function openSubPage(idx: int): void {
-        if (currentChapterIdx === 0 && idx === 1) {
-            openWallpaperPicker()
-            return
-        }
         subPageIdxStack.push(idx)
         if (viewMode === HubState.ViewMode.Chapter) {
             const ch = HubChapters.chapters[currentChapterIdx]

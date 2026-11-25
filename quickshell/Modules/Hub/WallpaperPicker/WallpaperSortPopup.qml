@@ -1,33 +1,29 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Hub
 
-Item {
+WallpaperPopupCard {
     id: root
 
-    property int activeProvider: 0
-    property int weMode: 0
+    property int activeProvider: WallpaperPickerTypes.Provider.Local
+    property int weMode: WallpaperPickerTypes.WeMode.Installed
     property int activeSort: 0
     property int activeCategory: 0
     property var tone: null
-
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
-    readonly property bool isWeInstalled: root.activeProvider === 1 && root.weMode === 0
-    readonly property bool isWeWorkshop: root.activeProvider === 1 && root.weMode === 1
-
-    readonly property var sortSectionTitle: root.isWeWorkshop ? "Workshop category" : "Sort wallpapers"
-
-    readonly property var sortOptions: {
-        if (root.isWeWorkshop) {
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property bool _isWe: root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine
+    readonly property bool _isWeInstalled: root._isWe && root.weMode === WallpaperPickerTypes.WeMode.Installed
+    readonly property bool _isWeWorkshop: root._isWe && root.weMode === WallpaperPickerTypes.WeMode.Workshop
+    readonly property string _sortSectionTitle: root._isWeWorkshop ? "Workshop category" : "Sort wallpapers"
+    readonly property var _sortOptions: {
+        if (root._isWeWorkshop) {
             return [
                 {
                     text: "Trending",
@@ -51,7 +47,7 @@ Item {
                 }
             ]
         }
-        if (root.isWeInstalled) {
+        if (root._isWeInstalled) {
             return [
                 {
                     text: "Name (A to Z)",
@@ -90,9 +86,8 @@ Item {
             }
         ]
     }
-
-    readonly property var categoryOptions: {
-        if (root.activeProvider === 1) {
+    readonly property var _categoryOptions: {
+        if (root._isWe) {
             return [
                 {
                     text: "All",
@@ -144,179 +139,90 @@ Item {
     signal categorySelected(int index)
     signal closeRequested
 
-    implicitWidth: Math.max(Math.round(330 * Theming.paddingMultiplier), mainCol.implicitWidth + (Theming.spacingMd * 2))
-    implicitHeight: mainCol.implicitHeight + (Theming.spacingMd * 2)
+    minWidth: Math.round(330 * Theming.paddingMultiplier)
 
-    // Decoupled background & shadow (gotchas §23)
-    Rectangle {
-        anchors.fill: parent
-        radius: Math.round(22 * Theming.radiusMultiplier)
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.96)
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
-        layer.smooth: true
-
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: Theming.modalShadowColor
-            shadowOpacity: Theming.modalShadowOpacity
-            shadowBlur: 0.75
-            shadowVerticalOffset: Math.round(4 * Theming.paddingMultiplier)
-        }
+    // Category filter chips
+    MatusText {
+        text: root._isWeWorkshop ? "Workshop type" : "Category"
+        size: Theming.fontSizeSmaller
+        color: Theming.surfaceVariantOn
+        weight: MatusText.Weight.Medium
+        Layout.leftMargin: Theming.spacingSm
     }
 
-    ColumnLayout {
-        id: mainCol
-
-        anchors.fill: parent
-        anchors.margins: Theming.spacingMd
+    RowLayout {
+        Layout.fillWidth: true
         spacing: Theming.spacingSm
 
-        // Category filter chips
-        MatusText {
-            text: root.isWeWorkshop ? "Workshop type" : "Category"
-            size: Theming.fontSizeSmaller
-            color: Theming.surfaceVariantOn
-            weight: MatusText.Weight.Medium
-            Layout.leftMargin: Theming.spacingSm
-        }
+        Repeater {
+            model: root._categoryOptions
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theming.spacingSm
+            Item {
+                id: catSlot
 
-            Repeater {
-                model: root.categoryOptions
+                required property var modelData
+                required property int index
 
-                Item {
-                    id: catSlot
+                Layout.fillWidth: true
+                implicitWidth: catChip.implicitWidth
+                implicitHeight: catChip.implicitHeight
 
-                    required property var modelData
-                    required property int index
+                MatusChip {
+                    id: catChip
 
-                    Layout.fillWidth: true
-                    implicitWidth: catChip.implicitWidth
-                    implicitHeight: catChip.implicitHeight
-
-                    MatusChip {
-                        id: catChip
-
-                        anchors.fill: parent
-                        size: MatusChip.Size.S
-                        textAlignment: Text.AlignHCenter
-                        iconName: catSlot.modelData.icon
-                        text: catSlot.modelData.text
-                        active: root.activeCategory === catSlot.index
-                        tone: root.effTone
-                        onClicked: {
-                            root.categorySelected(catSlot.index)
-                            if (root.isWeWorkshop)
-                                root.closeRequested()
-                        }
+                    anchors.fill: parent
+                    size: MatusChip.Size.S
+                    textAlignment: Text.AlignHCenter
+                    iconName: catSlot.modelData.icon
+                    text: catSlot.modelData.text
+                    active: root.activeCategory === catSlot.index
+                    tone: root.effTone
+                    onClicked: {
+                        root.categorySelected(catSlot.index)
+                        if (root._isWeWorkshop)
+                            root.closeRequested()
                     }
                 }
             }
         }
+    }
 
-        MatusDivider {
-            Layout.fillWidth: true
-            Layout.topMargin: Theming.spacingXs
-            Layout.bottomMargin: Theming.spacingXs
-        }
+    MatusDivider {
+        Layout.fillWidth: true
+        Layout.topMargin: Theming.spacingXs
+        Layout.bottomMargin: Theming.spacingXs
+    }
 
-        // Section title
-        MatusText {
-            text: root.sortSectionTitle
-            size: Theming.fontSizeSmaller
-            color: Theming.surfaceVariantOn
-            weight: MatusText.Weight.Medium
-            Layout.leftMargin: Theming.spacingSm
-        }
+    // Section title
+    MatusText {
+        text: root._sortSectionTitle
+        size: Theming.fontSizeSmaller
+        color: Theming.surfaceVariantOn
+        weight: MatusText.Weight.Medium
+        Layout.leftMargin: Theming.spacingSm
+    }
 
-        // Sort options list
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(2 * Theming.spacingMultiplier)
+    // Sort options list
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: Math.round(2 * Theming.spacingMultiplier)
 
-            Repeater {
-                model: root.sortOptions
+        Repeater {
+            model: root._sortOptions
 
-                Item {
-                    id: sortRow
+            WallpaperPopupRow {
+                id: sortRow
 
-                    required property var modelData
-                    required property int index
+                required property var modelData
+                required property int index
 
-                    readonly property bool active: root.activeSort === sortRow.index
-
-                    Layout.fillWidth: true
-                    implicitWidth: sortRowContent.implicitWidth + (Theming.spacingSm * 2)
-                    implicitHeight: Math.round(36 * Theming.paddingMultiplier)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Math.round(12 * Theming.radiusMultiplier)
-                        color: sortRow.active ? Theming.withAlpha(root.effTone.acc, 0.16) : (rowMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent")
-
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-
-                        MatusRipple {
-                            id: sortRipple
-
-                            anchors.fill: parent
-                            cornerRadius: parent.radius
-                            rippleColor: sortRow.active ? root.effTone.acc : Theming.surfaceOn
-                        }
-
-                        RowLayout {
-                            id: sortRowContent
-
-                            anchors.fill: parent
-                            anchors.leftMargin: Theming.spacingSm
-                            anchors.rightMargin: Theming.spacingSm
-                            spacing: Theming.spacingSm
-
-                            MatusIcon {
-                                text: sortRow.modelData.icon
-                                font.pixelSize: Theming.iconSize
-                                color: sortRow.active ? root.effTone.acc : Theming.surfaceVariantOn
-                            }
-
-                            MatusText {
-                                Layout.fillWidth: true
-                                text: sortRow.modelData.text
-                                size: Theming.fontSizeSmall
-                                weight: sortRow.active ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
-                                color: sortRow.active ? root.effTone.acc : Theming.surfaceOn
-                                elide: Text.ElideRight
-                            }
-
-                            MatusIcon {
-                                text: "check"
-                                font.pixelSize: Theming.iconSize
-                                color: root.effTone.acc
-                                visible: sortRow.active
-                            }
-                        }
-
-                        MouseArea {
-                            id: rowMa
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onPressed: function (mouse) {
-                                sortRipple.triggerRipple(mouse.x, mouse.y)
-                            }
-                            onClicked: {
-                                root.sortSelected(sortRow.index)
-                                root.closeRequested()
-                            }
-                        }
-                    }
+                iconName: modelData.icon
+                text: modelData.text
+                active: root.activeSort === sortRow.index
+                tone: root.effTone
+                onClicked: {
+                    root.sortSelected(sortRow.index)
+                    root.closeRequested()
                 }
             }
         }

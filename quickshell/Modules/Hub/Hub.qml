@@ -19,14 +19,14 @@ MatusFloatingWindow {
     property bool isFloating: true
 
     readonly property HubState hubState: HubState {}
-    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : (hubState.viewMode === (HubState.ViewMode.WallpaperPicker ?? 3) ? HubChapters.cardTone(0) : null)
+    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : (hubState.viewMode === HubState.ViewMode.WallpaperPicker ? HubChapters.cardTone(0) : null)
 
     // Hyprland window address — captured from openwindow event on first open.
     // Used to match changefloatingmode events so external keybinds update the icon.
     property string windowAddress: ""
 
     function toggleWallpaperPicker(): void {
-        const onWallpaperPicker = root.hubState.viewMode === (HubState.ViewMode.WallpaperPicker ?? 3)
+        const onWallpaperPicker = root.hubState.viewMode === HubState.ViewMode.WallpaperPicker
         if (root.isOpen && onWallpaperPicker) {
             root.close()
         } else {
@@ -221,14 +221,18 @@ MatusFloatingWindow {
         HubViewContainer {
             id: wallpaperPickerViewContainer
 
-            active: root.hubState.viewMode === (HubState.ViewMode.WallpaperPicker ?? 3)
+            active: root.hubState.viewMode === HubState.ViewMode.WallpaperPicker
             slideDirection: 1
 
-            WallpaperPickerView {
-                id: wallpaperPickerView
+            Loader {
+                id: wallpaperPickerLoader
 
                 anchors.fill: parent
-                hubState: root.hubState
+                active: wallpaperPickerViewContainer.active || wallpaperPickerViewContainer.visible
+
+                sourceComponent: WallpaperPickerView {
+                    hubState: root.hubState
+                }
             }
         }
     }

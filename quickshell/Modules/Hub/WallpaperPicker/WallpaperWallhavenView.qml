@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -11,7 +12,7 @@ Item {
     id: root
 
     property var tone: null
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     ColumnLayout {
         anchors.centerIn: parent
@@ -25,8 +26,8 @@ Item {
             iconName: "explore"
             iconSize: Math.round(44 * Theming.fontMultiplier)
             padding: Math.round(24 * Theming.paddingMultiplier)
-            containerColor: root.effTone ? root.effTone.acc : Theming.primary
-            iconColor: root.effTone ? root.effTone.accOn : Theming.primaryOn
+            containerColor: root.effTone.acc
+            iconColor: root.effTone.accOn
         }
 
         MatusText {
@@ -63,7 +64,7 @@ Item {
                 MatusIcon {
                     text: "construction"
                     font.pixelSize: Theming.iconSizeSm
-                    color: root.effTone ? root.effTone.acc : Theming.primary
+                    color: root.effTone.acc
                 }
 
                 MatusText {

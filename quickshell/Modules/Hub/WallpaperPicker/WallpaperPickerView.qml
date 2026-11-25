@@ -2,229 +2,349 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Modules.Hub
-import qs.Modules.Hub.WallpaperPicker
 
-ColumnLayout {
+Item {
     id: root
 
     required property HubState hubState
-    property var tone: HubChapters.cardTone(0)
+    property var tone: null
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
-    property int activeProvider: 0
-    property int weMode: 0
-    property string typedQuery: ""
-    property string searchQuery: ""
-    property int localSort: 0 // Default: Date added (newest first)
-    property int localCategory: 0
-    property int weInstalledSort: 0 // 0: A to Z, 1: Z to A
-    property int weInstalledCategory: 0 // 0: All, 1: Scenes, 2: Videos
-    property int wsSortIndex: 0 // 0: Trending, 1: Top Rated, 2: Newest, 3: Most Subscribed, 4: Recently Updated
-    property int wsCategory: 0 // 0: All, 1: Scenes, 2: Videos
+    property int _activeProvider: WallpaperPickerTypes.Provider.Local
+    property int _weMode: WallpaperPickerTypes.WeMode.Installed
+    property string _localTypedQuery: ""
+    property string _localSearchQuery: ""
+    property string _weInstalledTypedQuery: ""
+    property string _weInstalledSearchQuery: ""
+    property string _wsTypedQuery: ""
+    property string _wsSearchQuery: ""
+    property int _localSort: 0 // Default: Date added (newest first)
+    property int _localCategory: 0
+    property int _weInstalledSort: 0 // 0: A to Z, 1: Z to A
+    property int _weInstalledCategory: 0 // 0: All, 1: Scenes, 2: Videos
+    property int _wsSortIndex: 0 // 0: Trending, 1: Top Rated, 2: Newest, 3: Most Subscribed, 4: Recently Updated
+    property int _wsCategory: 0 // 0: All, 1: Scenes, 2: Videos
 
-    readonly property int currentSort: root.activeProvider === 1 ? (root.weMode === 1 ? root.wsSortIndex : root.weInstalledSort) : root.localSort
-    readonly property int currentCategory: root.activeProvider === 1 ? (root.weMode === 1 ? root.wsCategory : root.weInstalledCategory) : root.localCategory
+    readonly property bool _isLocal: _activeProvider === WallpaperPickerTypes.Provider.Local
+    readonly property bool _isWe: _activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine
+    readonly property bool _isWallhaven: _activeProvider === WallpaperPickerTypes.Provider.Wallhaven
+    readonly property bool _isWeWorkshop: _isWe && _weMode === WallpaperPickerTypes.WeMode.Workshop
+    readonly property bool _searchEnabled: !_isWallhaven && (!_isWeWorkshop || MatusWallpaperService.steamAvailable)
+    readonly property string _currentTypedQuery: _isWeWorkshop ? _wsTypedQuery : (_isWe ? _weInstalledTypedQuery : _localTypedQuery)
+    readonly property int _currentSort: _isWe ? (_isWeWorkshop ? _wsSortIndex : _weInstalledSort) : _localSort
+    readonly property int _currentCategory: _isWe ? (_isWeWorkshop ? _wsCategory : _weInstalledCategory) : _localCategory
 
-    spacing: Math.round(16 * Theming.spacingMultiplier)
+    function _closePopups(): void {
+        floatingBar.sortPopupOpen = false
+        floatingBar.folderPopupOpen = false
+    }
 
-    // Debounced search query update
+    function _flushSearchBeforeSwitch(): void {
+        localSearchDebounce.stop()
+        wsSearchDebounce.stop()
+        root._localSearchQuery = root._localTypedQuery
+        root._weInstalledSearchQuery = root._weInstalledTypedQuery
+    }
+
+    function _setTypedQuery(q: string): void {
+        if (root._isWeWorkshop) {
+            root._wsTypedQuery = q
+            if (MatusWallpaperService.steamAvailable)
+                wsSearchDebounce.schedule()
+        } else if (root._isWe) {
+            root._weInstalledTypedQuery = q
+            localSearchDebounce.schedule()
+        } else {
+            root._localTypedQuery = q
+            localSearchDebounce.schedule()
+        }
+    }
+
+    function _commitQuery(q: string): void {
+        localSearchDebounce.stop()
+        wsSearchDebounce.stop()
+        if (root._isWeWorkshop) {
+            root._wsTypedQuery = q
+            root._wsSearchQuery = q
+            if (MatusWallpaperService.steamAvailable)
+                weView.searchWorkshop(1, q)
+        } else if (root._isWe) {
+            root._weInstalledTypedQuery = q
+            root._weInstalledSearchQuery = q
+        } else {
+            root._localTypedQuery = q
+            root._localSearchQuery = q
+        }
+    }
+
+    focus: true
+
+    Component.onCompleted: {
+        if (MatusConfig.wallpaper.parallaxEnabled && root._localCategory >= 2)
+            root._localCategory = 0
+        root.forceActiveFocus()
+    }
+
+    Keys.onEscapePressed: function (event) {
+        if (floatingBar.sortPopupOpen || floatingBar.folderPopupOpen) {
+            root._closePopups()
+            event.accepted = true
+        }
+    }
+
+    // Debounced local / installed WE filter update
     MatusDebounce {
-        id: searchDebounce
+        id: localSearchDebounce
 
         interval: 150
         onTriggered: {
-            root.searchQuery = root.typedQuery
+            root._localSearchQuery = root._localTypedQuery
+            root._weInstalledSearchQuery = root._weInstalledTypedQuery
         }
     }
 
-    // Header matching HubChapterHeader position & margins
-    WallpaperPickerHeader {
-        id: pickerHeader
+    // Debounced Steam Workshop query
+    MatusDebounce {
+        id: wsSearchDebounce
 
-        Layout.fillWidth: true
-        Layout.topMargin: Math.round(8 * Theming.paddingMultiplier)
-        Layout.leftMargin: Math.round(8 * Theming.paddingMultiplier)
-        Layout.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-
-        hubState: root.hubState
-        activeProvider: root.activeProvider
-        weMode: root.weMode
-        tone: root.tone
-        onProviderSelected: function (index) {
-            root.activeProvider = index
-            floatingBar.sortPopupOpen = false
-            if (index !== 0)
-                floatingBar.folderPopupOpen = false
-            if (index === 1) {
-                MatusWallpaperService.refreshStatus()
-                MatusWallpaperService.refreshWorkshopInventory()
-                if (MatusWallpaperService.weItems.length === 0)
-                    MatusWallpaperService.refreshWallpaperEngine()
-                if (root.weMode === 1 && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
-                    weView.searchWorkshop()
-            }
-        }
-        onWeModeSelected: function (mode) {
-            root.weMode = mode
-            floatingBar.sortPopupOpen = false
-            if (mode === 1) {
-                MatusWallpaperService.refreshStatus()
-                MatusWallpaperService.refreshWorkshopInventory()
-                if (MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
-                    weView.searchWorkshop()
-            }
+        interval: 400
+        onTriggered: {
+            root._wsSearchQuery = root._wsTypedQuery
+            if (MatusWallpaperService.steamAvailable)
+                weView.searchWorkshop(1, root._wsSearchQuery)
         }
     }
 
-    // Main rounded content container card (matches HubChapterView card geometry)
-    ClippingRectangle {
-        id: contentCard
-
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        radius: Math.round(36 * Theming.radiusMultiplier)
-        color: root.tone ? root.tone.bg : Theming.primaryContainer
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.DefaultEffects
-            }
+    Connections {
+        function onParallaxEnabledChanged() {
+            // GIF and video categories vanish under parallax — clamp off them.
+            if (MatusConfig.wallpaper.parallaxEnabled && root._localCategory >= 2)
+                root._localCategory = 0
         }
 
-        // Base hover sink keeps delivery agent's hoveredLeafItemFound true (see gotchas §14)
-        MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.NoButton
-        }
+        target: MatusConfig.wallpaper
+    }
 
-        // Provider views (keep bottom padding so contentCard's inner outline stays visible)
-        StackLayout {
-            id: providerStack
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: Math.round(16 * Theming.spacingMultiplier)
 
-            anchors.fill: parent
-            anchors.bottomMargin: Theming.spacingLg
-            currentIndex: root.activeProvider
+        // Header matching HubChapterHeader position & margins
+        WallpaperPickerHeader {
+            id: pickerHeader
 
-            // 0: Local Wallpapers
-            WallpaperLocalView {
-                id: localView
+            Layout.fillWidth: true
+            Layout.topMargin: Math.round(8 * Theming.paddingMultiplier)
+            Layout.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+            Layout.rightMargin: Math.round(8 * Theming.paddingMultiplier)
 
-                searchQuery: root.searchQuery
-                activeCategory: root.localCategory
-                activeSort: root.localSort
-                tone: root.tone
-            }
-
-            // 1: Wallpaper Engine
-            WallpaperEngineView {
-                id: weView
-
-                weMode: root.weMode
-                searchQuery: root.searchQuery
-                activeCategory: root.weInstalledCategory
-                activeSort: root.weInstalledSort
-                wsSortIndex: root.wsSortIndex
-                wsCategory: root.wsCategory
-                tone: root.tone
-            }
-
-            // 2: Wallhaven
-            WallpaperWallhavenView {
-                id: wallhavenView
-
-                tone: root.tone
-            }
-        }
-
-        // Connected bar dock sitting right above contentCard's bottom padding
-        WallpaperFloatingBar {
-            id: floatingBar
-
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            z: 20
-            activeProvider: root.activeProvider
-            weMode: root.weMode
-            typedQuery: root.typedQuery
-            activeSort: root.currentSort
-            activeCategory: root.currentCategory
-            tone: root.tone
-
-            onRandomRequested: {
-                if (root.activeProvider === 0) {
-                    localView.applyRandom()
-                } else if (root.activeProvider === 1) {
-                    weView.applyRandom()
-                }
-            }
-
-            onRefreshRequested: {
-                if (root.activeProvider === 1) {
-                    weView.refresh()
-                } else {
+            hubState: root.hubState
+            activeProvider: root._activeProvider
+            weMode: root._weMode
+            hasOpenPopup: floatingBar.sortPopupOpen || floatingBar.folderPopupOpen
+            tone: root.effTone
+            onDismissPopupsRequested: root._closePopups()
+            onProviderSelected: function (index) {
+                root._closePopups()
+                root._flushSearchBeforeSwitch()
+                root._activeProvider = index
+                if (index === WallpaperPickerTypes.Provider.WallpaperEngine) {
                     MatusWallpaperService.refreshStatus()
+                    MatusWallpaperService.refreshWorkshopInventory()
+                    if (MatusWallpaperService.weItems.length === 0)
+                        MatusWallpaperService.refreshWallpaperEngine()
+                    if (root._weMode === WallpaperPickerTypes.WeMode.Workshop && MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
+                        weView.searchWorkshop(1, root._wsSearchQuery)
+                }
+            }
+            onWeModeSelected: function (mode) {
+                root._closePopups()
+                root._flushSearchBeforeSwitch()
+                root._weMode = mode
+                if (mode === WallpaperPickerTypes.WeMode.Workshop) {
+                    MatusWallpaperService.refreshStatus()
+                    MatusWallpaperService.refreshWorkshopInventory()
+                    if (MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
+                        weView.searchWorkshop(1, root._wsSearchQuery)
+                }
+            }
+        }
+
+        // Main rounded content container card (matches HubChapterView card geometry)
+        ClippingRectangle {
+            id: contentCard
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: Math.round(36 * Theming.radiusMultiplier)
+            color: root.effTone.bg
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.DefaultEffects
                 }
             }
 
-            onFolderPickRequested: {
-                MatusYadService.pick({
-                    "title": "Pick wallpaper folder",
-                    "directory": true
-                }, function (path) {
-                    MatusWallpaperService.addDirectory(path)
-                })
+            // Base hover sink keeps delivery agent's hoveredLeafItemFound true (gotchas §14)
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
             }
 
-            onQueryChanged: function (newQuery) {
-                root.typedQuery = newQuery
-                searchDebounce.schedule()
-            }
+            // Provider views (keep bottom padding so contentCard's inner outline stays visible)
+            Item {
+                anchors.fill: parent
+                anchors.bottomMargin: Theming.spacingLg
 
-            onQuerySubmitted: {
-                searchDebounce.stop()
-                root.searchQuery = root.typedQuery
-                if (root.activeProvider === 1 && root.weMode === 1)
-                    weView.searchWorkshop(1)
-            }
+                TapHandler {
+                    onTapped: root.forceActiveFocus()
+                }
 
-            onPrevPageRequested: {
-                if (root.activeProvider === 1 && root.weMode === 1)
-                    weView.searchWorkshop(MatusWallpaperService.weSearchPage - 1)
-            }
+                StackLayout {
+                    id: providerStack
 
-            onNextPageRequested: {
-                if (root.activeProvider === 1 && root.weMode === 1)
-                    weView.searchWorkshop(MatusWallpaperService.weSearchPage + 1)
-            }
+                    anchors.fill: parent
+                    currentIndex: root._activeProvider
 
-            onSortSelected: function (sortIdx) {
-                if (root.activeProvider === 1) {
-                    if (root.weMode === 1) {
-                        root.wsSortIndex = sortIdx
-                        weView.searchWorkshop(1)
-                    } else {
-                        root.weInstalledSort = sortIdx
+                    // 0: Local Wallpapers
+                    WallpaperLocalView {
+                        id: localView
+
+                        searchQuery: root._localSearchQuery
+                        activeCategory: root._localCategory
+                        activeSort: root._localSort
+                        tone: root.effTone
                     }
-                } else {
-                    root.localSort = sortIdx
+
+                    // 1: Wallpaper Engine
+                    WallpaperEngineView {
+                        id: weView
+
+                        weMode: root._weMode
+                        searchQuery: root._weInstalledSearchQuery
+                        wsSearchQuery: root._wsSearchQuery
+                        activeCategory: root._weInstalledCategory
+                        activeSort: root._weInstalledSort
+                        wsSortIndex: root._wsSortIndex
+                        wsCategory: root._wsCategory
+                        tone: root.effTone
+                    }
+
+                    // 2: Wallhaven
+                    WallpaperWallhavenView {
+                        id: wallhavenView
+
+                        tone: root.effTone
+                    }
                 }
             }
 
-            onCategorySelected: function (catIdx) {
-                if (root.activeProvider === 1) {
-                    if (root.weMode === 1) {
-                        root.wsCategory = catIdx
-                        weView.searchWorkshop(1)
-                    } else {
-                        root.weInstalledCategory = catIdx
+            // Dismiss popups on click anywhere in contentCard outside the floating bar/popups
+            MouseArea {
+                anchors.fill: parent
+                z: 15
+                visible: floatingBar.sortPopupOpen || floatingBar.folderPopupOpen
+                onClicked: root._closePopups()
+            }
+
+            // Connected bar dock sitting right above contentCard's bottom padding
+            WallpaperFloatingBar {
+                id: floatingBar
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                z: 20
+                opacity: !root._isWallhaven ? 1.0 : 0.0
+                visible: opacity > 0.01
+                enabled: !root._isWallhaven
+                activeProvider: root._activeProvider
+                weMode: root._weMode
+                typedQuery: root._currentTypedQuery
+                searchEnabled: root._searchEnabled
+                activeSort: root._currentSort
+                activeCategory: root._currentCategory
+                tone: root.effTone
+
+                onRandomRequested: {
+                    if (root._isLocal) {
+                        localView.applyRandom()
+                    } else if (root._isWe) {
+                        weView.applyRandom()
                     }
-                } else {
-                    root.localCategory = catIdx
+                }
+
+                onRefreshRequested: {
+                    if (root._isWe) {
+                        weView.refresh()
+                    } else {
+                        MatusWallpaperService.refreshStatus()
+                    }
+                }
+
+                onFolderPickRequested: {
+                    MatusYadService.pick({
+                        "title": "Pick wallpaper folder",
+                        "directory": true
+                    }, function (path) {
+                        MatusWallpaperService.addDirectory(path)
+                    })
+                }
+
+                onQueryChanged: function (newQuery) {
+                    root._setTypedQuery(newQuery)
+                }
+
+                onQuerySubmitted: root._commitQuery(root._currentTypedQuery)
+                onQueryCleared: root._commitQuery("")
+
+                onPrevPageRequested: {
+                    if (root._isWeWorkshop)
+                        weView.searchWorkshop(MatusWallpaperService.weSearchPage - 1, root._wsSearchQuery)
+                }
+
+                onNextPageRequested: {
+                    if (root._isWeWorkshop)
+                        weView.searchWorkshop(MatusWallpaperService.weSearchPage + 1, root._wsSearchQuery)
+                }
+
+                onSortSelected: function (sortIdx) {
+                    if (root._isWe) {
+                        if (root._isWeWorkshop) {
+                            root._wsSortIndex = sortIdx
+                            weView.searchWorkshop(1, root._wsSearchQuery)
+                        } else {
+                            root._weInstalledSort = sortIdx
+                        }
+                    } else {
+                        root._localSort = sortIdx
+                    }
+                }
+
+                onCategorySelected: function (catIdx) {
+                    if (root._isWe) {
+                        if (root._isWeWorkshop) {
+                            root._wsCategory = catIdx
+                            weView.searchWorkshop(1, root._wsSearchQuery)
+                        } else {
+                            root._weInstalledCategory = catIdx
+                        }
+                    } else {
+                        root._localCategory = catIdx
+                    }
+                }
+
+                Behavior on opacity {
+                    MatusAnim {
+                        type: MatusAnim.FastEffects
+                    }
                 }
             }
         }

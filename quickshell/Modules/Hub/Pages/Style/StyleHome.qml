@@ -311,7 +311,7 @@ HubPageBase {
         iconName: "wallpaper"
         title: "Wallpaper Settings"
         subtitle: "Manage wallpapers, parallax and transitions"
-        onClicked: root.hubState.openSubPage(2)
+        onClicked: root.hubState.openSubPage(1)
     }
 
     HubNavRow {
@@ -323,7 +323,7 @@ HubPageBase {
         iconName: "palette"
         title: "Theme Settings"
         subtitle: "Configure theme mode, color scheme and color generator"
-        onClicked: root.hubState.openSubPage(3)
+        onClicked: root.hubState.openSubPage(2)
     }
 
     // Style & Appearance Section
@@ -340,6 +340,6 @@ HubPageBase {
         iconName: "palette"
         title: "Appearance Settings"
         subtitle: "Customise appearance, scaling and animations"
-        onClicked: root.hubState.openSubPage(4)
+        onClicked: root.hubState.openSubPage(3)
     }
 }

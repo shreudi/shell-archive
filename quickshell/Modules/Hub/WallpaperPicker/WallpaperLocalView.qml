@@ -1,13 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -19,16 +17,14 @@ Item {
     property int activeCategory: 0
     property int activeSort: 0 // Default: Date added (newest first)
     property var tone: null
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
-
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property alias gridCount: localGrid.count
 
-    // Extension sets per category filter
-    readonly property var staticExts: ["jpg", "jpeg", "png", "webp", "avif"]
-    readonly property var gifExts: ["gif"]
-    readonly property var videoExts: ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
-    readonly property var allExts: MatusConfig.wallpaper.parallaxEnabled ? staticExts : staticExts.concat(gifExts, videoExts)
-    readonly property var categoryExtensions: [root.allExts, root.staticExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.gifExts, MatusConfig.wallpaper.parallaxEnabled ? [] : root.videoExts]
+    readonly property var _staticExts: ["jpg", "jpeg", "png", "webp", "avif"]
+    readonly property var _gifExts: ["gif"]
+    readonly property var _videoExts: ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
+    readonly property var _allExts: MatusConfig.wallpaper.parallaxEnabled ? _staticExts : _staticExts.concat(_gifExts, _videoExts)
+    readonly property var _categoryExtensions: [_allExts, _staticExts, MatusConfig.wallpaper.parallaxEnabled ? [] : _gifExts, MatusConfig.wallpaper.parallaxEnabled ? [] : _videoExts]
 
     function applyRandom(): void {
         const count = localGrid.count
@@ -36,9 +32,8 @@ Item {
             return
         const randomIndex = Math.floor(Math.random() * count)
         const fileUrl = folderModel.get(randomIndex, "fileUrl")
-        if (fileUrl) {
+        if (fileUrl)
             MatusWallpaperService.applyWallpaper(fileUrl, true)
-        }
     }
 
     // Disabled placeholder — wallpaper manager is off
@@ -67,35 +62,19 @@ Item {
     }
 
     // Wallpaper thumbnail grid
-    GridView {
+    WallpaperGrid {
         id: localGrid
 
         visible: MatusConfig.wallpaper.enabled
         anchors.fill: parent
-        clip: true
-        flickableDirection: Flickable.VerticalFlick
-        reuseItems: true
-        layer.enabled: true
-        layer.effect: MatusFadeEffect {
-            view: localGrid
-            fadeBottom: false
-        }
-
-        leftMargin: Theming.spacingLg
-        topMargin: Theming.spacingLg
-        rightMargin: Theming.spacingLg - Theming.spacingMd
-        bottomMargin: Math.round(68 * Theming.paddingMultiplier)
-
-        // 4 columns on desktop width, 3 on compact (symmetrical left/right margins)
-        cellWidth: Math.floor((width - leftMargin * 2 + Theming.spacingMd) / (width > 900 ? 4 : 3))
-        cellHeight: Math.floor(cellWidth * 0.58)
 
         model: FolderListModel {
             id: folderModel
 
             folder: MatusWallpaperService.effectiveDirectory
             nameFilters: {
-                const exts = root.categoryExtensions[root.activeCategory] || root.categoryExtensions[0]
+                const rawExts = root._categoryExtensions[root.activeCategory]
+                const exts = (rawExts && rawExts.length > 0) ? rawExts : root._allExts
                 const q = root.searchQuery.trim()
                 if (q === "")
                     return exts.map(e => "*." + e)
@@ -132,20 +111,23 @@ Item {
             sortCaseSensitive: false
         }
 
-        delegate: WallpaperLocalCard {
-            width: localGrid.cellWidth - Theming.spacingMd
-            height: localGrid.cellHeight - Theming.spacingMd
-            tone: root.effTone
-        }
+        delegate: WallpaperMediaCard {
+            required property url fileUrl
+            required property string fileName
 
-        ScrollBar.vertical: MatusScrollBar {
-            thickness: Math.round(6 * Theming.paddingMultiplier)
-            rightPadding: Math.round(5 * Theming.paddingMultiplier)
-            implicitWidth: thickness + rightPadding
-            topPadding: Math.round(28 * Theming.paddingMultiplier)
-            bottomPadding: Math.round(12 * Theming.paddingMultiplier)
-            z: 10
-            flickable: localGrid
+            readonly property bool _isAnimated: MatusWallpaperService.isAnimated(fileUrl)
+
+            width: localGrid.itemWidth
+            height: localGrid.itemHeight
+            mediaPath: fileUrl
+            titleText: fileName
+            isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)
+            isBlocked: _isAnimated && MatusConfig.wallpaper.parallaxEnabled
+            showTypeBadge: _isAnimated
+            typeBadgeIcon: isBlocked ? "block" : (fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie")
+            typeBadgeError: isBlocked
+            tone: root.effTone
+            onActivated: MatusWallpaperService.applyWallpaper(fileUrl, true)
         }
     }
 

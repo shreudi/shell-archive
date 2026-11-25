@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -18,12 +19,12 @@ Item {
     required property int index
 
     property var tone: null
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
-    readonly property string itemId: modelData && modelData.id ? String(modelData.id) : ""
-    readonly property string itemTitle: modelData && modelData.title ? modelData.title : itemId
-    readonly property string itemPreview: modelData && modelData.preview_url ? modelData.preview_url : ""
-    readonly property string metaLine: {
+    readonly property string _itemId: modelData && modelData.id ? String(modelData.id) : ""
+    readonly property string _itemTitle: modelData && modelData.title ? modelData.title : _itemId
+    readonly property string _itemPreview: modelData && modelData.preview_url ? modelData.preview_url : ""
+    readonly property string _metaLine: {
         if (!modelData)
             return ""
         var parts = []
@@ -35,19 +36,19 @@ Item {
             parts.push(subs + " subscribed")
         return parts.join(" \u00b7 ")
     }
-    readonly property bool isSubscribed: Boolean(MatusWallpaperService.weSubscribed[itemId])
-    readonly property bool isInstalled: Boolean(MatusWallpaperService.weItemMap[itemId])
-    readonly property var download: MatusWallpaperService.weDownloads[itemId] || null
-    readonly property bool isBusy: download && (download.status === "downloading" || download.status === "unsubscribing")
-    readonly property bool isFailed: download && download.status === "error"
+    readonly property bool _isSubscribed: Boolean(MatusWallpaperService.weSubscribed[_itemId])
+    readonly property bool _isInstalled: Boolean(MatusWallpaperService.weItemMap[_itemId])
+    readonly property var _download: MatusWallpaperService.weDownloads[_itemId] || null
+    readonly property bool _isBusy: _download && (_download.status === "downloading" || _download.status === "unsubscribing")
+    readonly property bool _isFailed: _download && _download.status === "error"
 
     Rectangle {
         id: wsThumb
 
         anchors.fill: parent
         radius: Theming.radiusMd
-        color: root.effTone ? root.effTone.surfaceContHigh : Theming.surfaceContainerHigh
-        opacity: root.isFailed ? Theming.opacityDisabled : 1.0
+        color: root.effTone.well
+        opacity: root._isFailed ? Theming.opacityDisabled : 1.0
         scale: wsCardClickArea.pressed ? 0.98 : (wsThumbHover.hovered ? 1.02 : 1.0)
         z: wsThumbHover.hovered ? 1 : 0
 
@@ -68,8 +69,9 @@ Item {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                cache: false
                 visible: status === Image.Ready
-                source: root.itemPreview
+                source: root._itemPreview
                 sourceSize.width: MatusWallpaperService.thumbDecodeSize
                 sourceSize.height: MatusWallpaperService.thumbDecodeSize
             }
@@ -79,13 +81,13 @@ Item {
                 text: wsThumbImg.status === Image.Error ? "broken_image" : "image"
                 color: Theming.surfaceVariantOn
                 font.pixelSize: Theming.iconSizeLg
-                visible: wsThumbImg.status === Image.Error || root.itemPreview.length === 0
+                visible: wsThumbImg.status === Image.Error || root._itemPreview.length === 0
             }
 
             MaterialLoadingIndicator {
                 anchors.centerIn: parent
                 implicitSize: Math.min(wsThumb.width, wsThumb.height) - Theming.spacingMd
-                loading: root.itemPreview.length > 0 && wsThumbImg.status === Image.Loading
+                loading: root._itemPreview.length > 0 && wsThumbImg.status === Image.Loading
                 visible: loading
             }
 
@@ -108,7 +110,7 @@ Item {
 
                     MatusText {
                         Layout.fillWidth: true
-                        text: root.itemTitle
+                        text: root._itemTitle
                         elide: Text.ElideRight
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
@@ -117,8 +119,8 @@ Item {
 
                     MatusText {
                         Layout.fillWidth: true
-                        visible: root.metaLine.length > 0
-                        text: root.metaLine
+                        visible: root._metaLine.length > 0
+                        text: root._metaLine
                         elide: Text.ElideRight
                         size: Theming.fontSizeSmaller
                         color: Theming.surfaceVariantOn
@@ -130,7 +132,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 color: Theming.surfaceOn
-                opacity: wsThumbHover.hovered && !root.isBusy ? 0.10 : 0.0
+                opacity: wsThumbHover.hovered && !root._isBusy ? Theming.opacityHover : 0.0
                 visible: opacity > 0
 
                 Behavior on opacity {
@@ -141,7 +143,7 @@ Item {
             }
         }
 
-        // Full-card hover sink
+        // Full-card hover sink (gotchas §14)
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
@@ -155,10 +157,10 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            enabled: root.isInstalled && !root.isBusy
+            enabled: root._isInstalled && !root._isBusy
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: {
-                var installed = MatusWallpaperService.weItemMap[root.itemId]
+                var installed = MatusWallpaperService.weItemMap[root._itemId]
                 if (installed && installed.path) {
                     MatusLogger.log("Wp", "Applying installed workshop wallpaper: " + installed.path)
                     MatusWallpaperService.applyWallpaper(installed.path, true)
@@ -174,14 +176,14 @@ Item {
             width: Math.round(Theming.iconCircleSize * 0.75)
             height: width
             radius: width / 2
-            color: root.effTone ? root.effTone.acc : Theming.primaryContainer
-            visible: root.isInstalled
+            color: root.effTone.acc
+            visible: root._isInstalled
             z: 2
 
             MatusIcon {
                 anchors.centerIn: parent
                 text: "check"
-                color: root.effTone ? root.effTone.accOn : Theming.primaryContainerOn
+                color: root.effTone.accOn
                 font.pixelSize: Theming.iconSizeSm
             }
         }
@@ -194,14 +196,14 @@ Item {
             width: Math.round(Theming.iconCircleSize * 0.6)
             height: width
             radius: width / 2
-            color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.secondaryContainer, 0.9)
-            visible: root.isSubscribed && !root.isInstalled
+            color: Theming.withAlpha(root.effTone.acc, Theming.opacityNearFull)
+            visible: root._isSubscribed && !root._isInstalled
             z: 2
 
             MatusIcon {
                 anchors.centerIn: parent
                 text: "cloud_done"
-                color: root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn
+                color: root.effTone.accOn
                 font.pixelSize: Theming.iconSizeSm
             }
         }
@@ -212,8 +214,8 @@ Item {
 
             anchors.fill: parent
             radius: wsThumb.radius
-            color: Theming.withAlpha(Theming.surface, 0.72)
-            visible: root.isBusy
+            color: Theming.withAlpha(Theming.surface, Theming.opacitySecondary)
+            visible: root._isBusy
             z: 3
 
             ColumnLayout {
@@ -225,20 +227,20 @@ Item {
                     type: MatusCircularProgress.Type.Wavy
                     size: Theming.progressSize
                     thickness: Theming.progressThickness
-                    value: root.download ? root.download.progress : 0
-                    indicatorColor: root.effTone ? root.effTone.acc : Theming.primary
-                    trackColor: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primaryContainer, 0.40)
+                    value: root._download ? root._download.progress : 0
+                    indicatorColor: root.effTone.acc
+                    trackColor: Theming.withAlpha(root.effTone.acc, Theming.opacityScrim)
                     showStopIndicator: false
                     animated: true
 
                     contentItem: Component {
                         MatusText {
                             text: {
-                                if (!root.download)
+                                if (!root._download)
                                     return ""
-                                if (root.download.status === "unsubscribing")
+                                if (root._download.status === "unsubscribing")
                                     return "..."
-                                return Math.round((root.download.progress || 0) * 100)
+                                return Math.round((root._download.progress || 0) * 100)
                             }
                             color: Theming.surfaceOn
                             size: Theming.fontSizeSmall
@@ -252,11 +254,11 @@ Item {
                 MatusText {
                     Layout.alignment: Qt.AlignHCenter
                     text: {
-                        if (!root.download)
+                        if (!root._download)
                             return ""
-                        if (root.download.status === "unsubscribing")
+                        if (root._download.status === "unsubscribing")
                             return "Unsubscribing..."
-                        return root.download.message || "Downloading..."
+                        return root._download.message || "Downloading..."
                     }
                     color: Theming.surfaceOn
                     size: Theming.fontSizeSmaller
@@ -272,7 +274,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Theming.rowHeightSlim + Theming.spacingSm
             spacing: Theming.spacingSm
-            opacity: wsThumbHover.hovered && !root.isBusy ? 1.0 : 0.0
+            opacity: wsThumbHover.hovered && !root._isBusy ? 1.0 : 0.0
             visible: opacity > 0
             z: 2
 
@@ -283,46 +285,46 @@ Item {
             }
 
             MatusButton {
-                visible: !root.isBusy && !root.isFailed && MatusWallpaperService.steamConnected
-                iconName: root.isSubscribed ? "cloud_off" : "cloud_download"
-                text: root.isSubscribed ? "Unsubscribe" : "Subscribe"
-                customColor: root.isSubscribed ? (root.effTone ? root.effTone.surfaceContHighest : Theming.surfaceContainerHighest) : (root.effTone ? root.effTone.acc : Theming.primary)
-                customTextColor: root.isSubscribed ? (root.effTone ? root.effTone.on : Theming.surfaceOn) : (root.effTone ? root.effTone.accOn : Theming.primaryOn)
+                visible: !root._isBusy && !root._isFailed && MatusWallpaperService.steamConnected
+                iconName: root._isSubscribed ? "cloud_off" : "cloud_download"
+                text: root._isSubscribed ? "Unsubscribe" : "Subscribe"
+                customColor: root._isSubscribed ? root.effTone.pill : root.effTone.acc
+                customTextColor: root._isSubscribed ? root.effTone.pillOn : root.effTone.accOn
                 onClicked: {
-                    if (root.isSubscribed) {
-                        MatusLogger.log("Wp", "Unsubscribe clicked for workshop item " + root.itemId)
-                        MatusWallpaperService.unsubscribeWorkshop(root.itemId)
+                    if (root._isSubscribed) {
+                        MatusLogger.log("Wp", "Unsubscribe clicked for workshop item " + root._itemId)
+                        MatusWallpaperService.unsubscribeWorkshop(root._itemId)
                     } else {
-                        MatusLogger.log("Wp", "Subscribe clicked for workshop item " + root.itemId)
-                        MatusWallpaperService.subscribeWorkshop(root.itemId)
+                        MatusLogger.log("Wp", "Subscribe clicked for workshop item " + root._itemId)
+                        MatusWallpaperService.subscribeWorkshop(root._itemId)
                     }
                 }
             }
 
             MatusButton {
-                visible: root.isInstalled && !root.isBusy
+                visible: root._isInstalled && !root._isBusy
                 iconName: "wallpaper"
                 text: "Apply"
-                customColor: root.effTone ? root.effTone.acc : Theming.primary
-                customTextColor: root.effTone ? root.effTone.accOn : Theming.primaryOn
+                customColor: root.effTone.acc
+                customTextColor: root.effTone.accOn
                 onClicked: {
-                    var installed = MatusWallpaperService.weItemMap[root.itemId]
+                    var installed = MatusWallpaperService.weItemMap[root._itemId]
                     if (installed && installed.path) {
-                        MatusLogger.log("Wp", "Apply clicked for workshop item " + root.itemId + " (" + installed.path + ")")
+                        MatusLogger.log("Wp", "Apply clicked for workshop item " + root._itemId + " (" + installed.path + ")")
                         MatusWallpaperService.applyWallpaper(installed.path, true)
                     }
                 }
             }
 
             MatusButton {
-                visible: root.isFailed && !root.isBusy
+                visible: root._isFailed && !root._isBusy
                 iconName: "error"
-                text: root.download && root.download.message ? root.download.message : "Failed"
+                text: root._download && root._download.message ? root._download.message : "Failed"
                 customColor: Theming.errorContainer
                 customTextColor: Theming.errorContainerOn
                 onClicked: {
-                    MatusLogger.log("Wp", "Retry download clicked: " + root.itemId)
-                    MatusWallpaperService.subscribeWorkshop(root.itemId)
+                    MatusLogger.log("Wp", "Retry download clicked: " + root._itemId)
+                    MatusWallpaperService.subscribeWorkshop(root._itemId)
                 }
             }
         }
@@ -330,7 +332,7 @@ Item {
         HoverHandler {
             id: wsThumbHover
 
-            cursorShape: root.isInstalled && !root.isBusy ? Qt.PointingHandCursor : Qt.ArrowCursor
+            cursorShape: root._isInstalled && !root._isBusy ? Qt.PointingHandCursor : Qt.ArrowCursor
         }
     }
 }

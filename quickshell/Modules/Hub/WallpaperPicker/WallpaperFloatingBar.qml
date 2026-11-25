@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -15,16 +16,17 @@ import qs.Modules.Hub
 Item {
     id: root
 
-    property int activeProvider: 0
-    property int weMode: 0
+    property int activeProvider: WallpaperPickerTypes.Provider.Local
+    property int weMode: WallpaperPickerTypes.WeMode.Installed
     property string typedQuery: ""
+    property bool searchEnabled: true
     property int activeSort: 0 // Default newest
     property int activeCategory: 0
     property var tone: null
     property bool sortPopupOpen: false
     property bool folderPopupOpen: false
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
-    readonly property var effTone: tone ?? HubChapters.cardTone(0)
     readonly property var _shapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Sunny, MaterialShape.Shape.Flower, MaterialShape.Shape.Gem, MaterialShape.Shape.Puffy]
     property var _buttonShapes: [MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Flower]
 
@@ -33,6 +35,7 @@ Item {
     signal folderPickRequested
     signal queryChanged(string newQuery)
     signal querySubmitted
+    signal queryCleared
     signal sortSelected(int sortIdx)
     signal categorySelected(int catIdx)
     signal prevPageRequested
@@ -52,19 +55,12 @@ Item {
     implicitWidth: pillHost.implicitWidth
     implicitHeight: pillHost.implicitHeight + Theming.spacingLg
 
-    Component.onCompleted: _pickRandomShapes()
-
-    // Click catcher when either popup is open
-    MouseArea {
-        anchors.fill: parent
-        anchors.margins: -2000
-        z: 10
-        visible: root.sortPopupOpen || root.folderPopupOpen
-        onClicked: {
-            root.sortPopupOpen = false
-            root.folderPopupOpen = false
-        }
+    onTypedQueryChanged: {
+        if (searchField.text !== root.typedQuery)
+            searchField.text = root.typedQuery
     }
+
+    Component.onCompleted: _pickRandomShapes()
 
     // Sort popup menu anchored above the floating bar
     WallpaperSortPopup {
@@ -79,6 +75,7 @@ Item {
         weMode: root.weMode
         activeSort: root.activeSort
         activeCategory: root.activeCategory
+        enabled: root.sortPopupOpen
         visible: opacity > 0.01
         opacity: root.sortPopupOpen ? 1.0 : 0.0
         scale: root.sortPopupOpen ? 1.0 : 0.95
@@ -88,9 +85,7 @@ Item {
         onCategorySelected: function (index) {
             root.categorySelected(index)
         }
-        onCloseRequested: {
-            root.sortPopupOpen = false
-        }
+        onCloseRequested: root.sortPopupOpen = false
 
         Behavior on opacity {
             MatusAnim {
@@ -114,18 +109,13 @@ Item {
         anchors.horizontalCenter: pillHost.horizontalCenter
         z: 20
         tone: root.effTone
+        enabled: root.folderPopupOpen
         visible: opacity > 0.01
         opacity: root.folderPopupOpen ? 1.0 : 0.0
         scale: root.folderPopupOpen ? 1.0 : 0.95
-        onAddFolderRequested: {
-            root.folderPickRequested()
-        }
-        onRemoveFolderRequested: {
-            MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
-        }
-        onCloseRequested: {
-            root.folderPopupOpen = false
-        }
+        onAddFolderRequested: root.folderPickRequested()
+        onRemoveFolderRequested: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
+        onCloseRequested: root.folderPopupOpen = false
 
         Behavior on opacity {
             MatusAnim {
@@ -146,7 +136,7 @@ Item {
 
         anchors.fill: parent
         z: 14
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
 
         layer.effect: MultiEffect {
@@ -262,91 +252,59 @@ Item {
             spacing: Theming.spacingSm
 
             // 1. Folder button (Local provider)
-            MatusIconButton {
+            BarIconButton {
                 id: folderBtn
 
-                visible: root.activeProvider === 0
-                active: root.folderPopupOpen
+                barTone: root.effTone
+                visible: root.activeProvider === WallpaperPickerTypes.Provider.Local
+                activeState: root.folderPopupOpen
                 iconName: "folder_open"
-                iconFill: root.folderPopupOpen || hovered ? 1.0 : 0.0
-                buttonSize: Math.round(40 * Theming.paddingMultiplier)
-                iconSize: Math.round(20 * Theming.fontMultiplier)
-                engage: MatusIconButton.Engage.Morph
-                restShape: MaterialShape.Shape.Circle
                 morphShape: root._buttonShapes[0]
-                bgColor: root.folderPopupOpen ? root.effTone.acc : "transparent"
-                hoverColor: root.effTone.acc
-                iconColor: root.folderPopupOpen ? root.effTone.accOn : root.effTone.on
-                hoverIconColor: root.effTone.accOn
-                rippleColor: root.effTone.accOn
                 onClicked: {
                     root.folderPopupOpen = !root.folderPopupOpen
                     root.sortPopupOpen = false
+                    if (root.folderPopupOpen && !searchField.activeFocus)
+                        root.forceActiveFocus()
                 }
             }
 
             // 2. Random wallpaper dice button
-            MatusIconButton {
+            BarIconButton {
                 id: randomBtn
 
-                clickable: root.activeProvider === 0 || (root.activeProvider === 1 && root.weMode === 0)
+                barTone: root.effTone
+                clickable: root.activeProvider === WallpaperPickerTypes.Provider.Local || (root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Installed)
                 opacity: clickable ? 1.0 : Theming.opacityDisabled
                 iconName: "casino"
-                iconFill: hovered ? 1.0 : 0.0
-                buttonSize: Math.round(40 * Theming.paddingMultiplier)
-                iconSize: Math.round(20 * Theming.fontMultiplier)
-                engage: MatusIconButton.Engage.Morph
-                restShape: MaterialShape.Shape.Circle
                 morphShape: root._buttonShapes[1]
-                bgColor: "transparent"
-                hoverColor: root.effTone.acc
-                iconColor: root.effTone.on
-                hoverIconColor: root.effTone.accOn
-                rippleColor: root.effTone.accOn
                 onClicked: root.randomRequested()
             }
 
             // 3. Refresh button
-            MatusIconButton {
+            BarIconButton {
                 id: refreshBtn
 
+                barTone: root.effTone
                 iconName: "refresh"
-                iconFill: hovered ? 1.0 : 0.0
-                buttonSize: Math.round(40 * Theming.paddingMultiplier)
-                iconSize: Math.round(20 * Theming.fontMultiplier)
-                engage: MatusIconButton.Engage.Morph
-                restShape: MaterialShape.Shape.Circle
                 morphShape: root._buttonShapes[2]
-                bgColor: "transparent"
-                hoverColor: root.effTone.acc
-                iconColor: root.effTone.on
-                hoverIconColor: root.effTone.accOn
-                rippleColor: root.effTone.accOn
                 onClicked: root.refreshRequested()
             }
 
             // 4. Sort & Filter menu button
-            MatusIconButton {
+            BarIconButton {
                 id: sortBtn
 
-                active: root.sortPopupOpen
-                clickable: root.activeProvider !== 2
+                barTone: root.effTone
+                activeState: root.sortPopupOpen
+                clickable: root.activeProvider !== WallpaperPickerTypes.Provider.Wallhaven
                 opacity: clickable ? 1.0 : Theming.opacityDisabled
                 iconName: "filter_list"
-                iconFill: root.sortPopupOpen || hovered ? 1.0 : 0.0
-                buttonSize: Math.round(40 * Theming.paddingMultiplier)
-                iconSize: Math.round(20 * Theming.fontMultiplier)
-                engage: MatusIconButton.Engage.Morph
-                restShape: MaterialShape.Shape.Circle
                 morphShape: root._buttonShapes[3]
-                bgColor: root.sortPopupOpen ? root.effTone.acc : "transparent"
-                hoverColor: root.effTone.acc
-                iconColor: root.sortPopupOpen ? root.effTone.accOn : root.effTone.on
-                hoverIconColor: root.effTone.accOn
-                rippleColor: root.effTone.accOn
                 onClicked: {
                     root.sortPopupOpen = !root.sortPopupOpen
                     root.folderPopupOpen = false
+                    if (root.sortPopupOpen && !searchField.activeFocus)
+                        root.forceActiveFocus()
                 }
             }
 
@@ -360,6 +318,8 @@ Item {
                 implicitWidth: searchRow.implicitWidth + searchRow.anchors.leftMargin + searchRow.anchors.rightMargin
                 radius: height / 2
                 color: root.effTone.row
+                opacity: root.searchEnabled ? 1.0 : Theming.opacityDisabled
+                enabled: root.searchEnabled
 
                 Behavior on color {
                     MatusColorAnim {
@@ -369,7 +329,8 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    cursorShape: Qt.IBeamCursor
+                    enabled: root.searchEnabled
+                    cursorShape: root.searchEnabled ? Qt.IBeamCursor : Qt.ArrowCursor
                     acceptedButtons: Qt.LeftButton
                     propagateComposedEvents: true
                     onPressed: mouse => {
@@ -383,7 +344,7 @@ Item {
 
                     anchors.fill: parent
                     anchors.leftMargin: Theming.spacingMd
-                    anchors.rightMargin: root.typedQuery !== "" ? Theming.spacingXs : Theming.spacingMd
+                    anchors.rightMargin: root.typedQuery !== "" && root.searchEnabled ? Theming.spacingXs : Theming.spacingMd
                     spacing: Theming.spacingSm
 
                     MatusIcon {
@@ -412,31 +373,31 @@ Item {
                         placeholderText: "Search wallpapers"
                         placeholderTextColor: Theming.surfaceVariantOn
                         clip: true
+                        enabled: root.searchEnabled
                         text: root.typedQuery
 
-                        onTextEdited: {
-                            root.typedQuery = text
-                            root.queryChanged(text)
-                        }
+                        onTextEdited: root.queryChanged(text)
 
                         onAccepted: {
-                            root.typedQuery = text
                             root.queryChanged(text)
                             root.querySubmitted()
                         }
 
                         Keys.onEscapePressed: function (event) {
-                            text = ""
-                            root.typedQuery = ""
-                            root.queryChanged("")
-                            root.forceActiveFocus()
+                            if (root.sortPopupOpen || root.folderPopupOpen) {
+                                root.sortPopupOpen = false
+                                root.folderPopupOpen = false
+                            } else {
+                                root.queryCleared()
+                                root.forceActiveFocus()
+                            }
                             event.accepted = true
                         }
                     }
 
                     // Clear button
                     MatusIconButton {
-                        visible: root.typedQuery !== ""
+                        visible: root.typedQuery !== "" && root.searchEnabled
                         iconName: "close"
                         buttonSize: Math.round(30 * Theming.paddingMultiplier)
                         iconSize: Math.round(16 * Theming.fontMultiplier)
@@ -447,38 +408,26 @@ Item {
                         hoverColor: Theming.surfaceContainerHighest
                         iconColor: Theming.surfaceVariantOn
                         hoverIconColor: Theming.surfaceOn
-                        onClicked: {
-                            searchField.text = ""
-                            root.typedQuery = ""
-                            root.queryChanged("")
-                        }
+                        onClicked: root.queryCleared()
                     }
                 }
             }
 
-            // 6. Workshop pagination controls (only in WE Workshop mode)
+            // 6. Workshop pagination controls (only in WE Workshop mode when Steam has results)
             RowLayout {
-                visible: root.activeProvider === 1 && root.weMode === 1
+                visible: root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Workshop && MatusWallpaperService.steamAvailable && (MatusWallpaperService.weSearchResults.length > 0 || MatusWallpaperService.weSearchPage > 1)
                 spacing: Theming.spacingXs
 
-                MatusIconButton {
+                BarIconButton {
                     id: prevPageBtn
 
-                    readonly property bool canPrev: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchPage > 1
+                    readonly property bool _canPrev: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchPage > 1
 
-                    clickable: canPrev
-                    opacity: canPrev ? 1.0 : Theming.opacityDisabled
+                    barTone: root.effTone
+                    clickable: _canPrev
+                    opacity: _canPrev ? 1.0 : Theming.opacityDisabled
                     iconName: "navigate_before"
-                    buttonSize: Math.round(40 * Theming.paddingMultiplier)
-                    iconSize: Math.round(20 * Theming.fontMultiplier)
-                    engage: MatusIconButton.Engage.Morph
-                    restShape: MaterialShape.Shape.Circle
                     morphShape: root._buttonShapes[4]
-                    bgColor: "transparent"
-                    hoverColor: root.effTone.acc
-                    iconColor: root.effTone.on
-                    hoverIconColor: root.effTone.accOn
-                    rippleColor: root.effTone.accOn
                     onClicked: root.prevPageRequested()
                 }
 
@@ -487,32 +436,43 @@ Item {
                     size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.DemiBold
                     color: root.effTone.on
-                    opacity: 0.85
+                    opacity: Theming.opacityNearFull
                     Layout.leftMargin: Theming.spacingXs
                     Layout.rightMargin: Theming.spacingXs
                 }
 
-                MatusIconButton {
+                BarIconButton {
                     id: nextPageBtn
 
-                    readonly property bool canNext: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length > 0 && !MatusWallpaperService.weSearching
+                    readonly property bool _canNext: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length > 0 && !MatusWallpaperService.weSearching
 
-                    clickable: canNext
-                    opacity: canNext ? 1.0 : Theming.opacityDisabled
+                    barTone: root.effTone
+                    clickable: _canNext
+                    opacity: _canNext ? 1.0 : Theming.opacityDisabled
                     iconName: "navigate_next"
-                    buttonSize: Math.round(40 * Theming.paddingMultiplier)
-                    iconSize: Math.round(20 * Theming.fontMultiplier)
-                    engage: MatusIconButton.Engage.Morph
-                    restShape: MaterialShape.Shape.Circle
                     morphShape: root._buttonShapes[5]
-                    bgColor: "transparent"
-                    hoverColor: root.effTone.acc
-                    iconColor: root.effTone.on
-                    hoverIconColor: root.effTone.accOn
-                    rippleColor: root.effTone.accOn
                     onClicked: root.nextPageRequested()
                 }
             }
         }
+    }
+
+    component BarIconButton: MatusIconButton {
+        id: barBtn
+
+        required property var barTone
+        property bool activeState: false
+
+        active: barBtn.activeState
+        iconFill: (barBtn.activeState || barBtn.hovered) && barBtn.clickable ? 1.0 : 0.0
+        buttonSize: Math.round(40 * Theming.paddingMultiplier)
+        iconSize: Math.round(20 * Theming.fontMultiplier)
+        engage: MatusIconButton.Engage.Morph
+        restShape: MaterialShape.Shape.Circle
+        bgColor: barBtn.activeState ? barBtn.barTone.acc : "transparent"
+        hoverColor: barBtn.barTone.acc
+        iconColor: barBtn.activeState ? barBtn.barTone.accOn : barBtn.barTone.on
+        hoverIconColor: barBtn.barTone.accOn
+        rippleColor: barBtn.barTone.accOn
     }
 }
