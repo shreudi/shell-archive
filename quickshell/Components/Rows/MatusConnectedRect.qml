@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Core
 import qs.Components.Animations
+import "ConnectedRowLayout.js" as ConnectedRowLayout
 
 Rectangle {
     id: root
@@ -16,18 +17,54 @@ Rectangle {
     property bool isPressed: false
     property real effectiveRadius: root.radius > 0 ? root.radius : Theming.radiusLg
 
+    property var _prevRow: null
+    property var _nextRow: null
+    property var _trackedParent: null
+
+    readonly property bool _isConnectedRect: true
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property real pressRadius: Math.min(root.height / 2, root.effectiveRadius)
+    readonly property real pressRadius: Theming.radiusMultiplier > 0 ? Math.min(root.height / 2, Math.round(28 * Theming.radiusMultiplier)) : 0
+    readonly property bool _prevPressed: root.connected && (root._prevRow?.isPressed ?? false)
+    readonly property bool _nextPressed: root.connected && (root._nextRow?.isPressed ?? false)
 
     // Standardized disabled affordance for the whole row family — rows dim
     // as one unit; embedded controls must not add their own opacity dimming
     // or it compounds.
     opacity: root.enabled ? 1.0 : Theming.opacityDisabled
-    topLeftRadius: root.isPressed ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
-    topRightRadius: root.isPressed ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
-    bottomLeftRadius: root.isPressed ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
-    bottomRightRadius: root.isPressed ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
+    topLeftRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
+    topRightRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
+    bottomLeftRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
+    bottomRightRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
     color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+    onVisibleChanged: ConnectedRowLayout.schedule(root.parent, Qt.callLater)
+    onConnectedChanged: ConnectedRowLayout.schedule(root.parent, Qt.callLater)
+    onFirstChanged: ConnectedRowLayout.schedule(root.parent, Qt.callLater)
+    onLastChanged: ConnectedRowLayout.schedule(root.parent, Qt.callLater)
+    onParentChanged: {
+        if (_trackedParent && _trackedParent !== root.parent)
+            ConnectedRowLayout.schedule(_trackedParent, Qt.callLater)
+        _trackedParent = root.parent
+        ConnectedRowLayout.schedule(root.parent, Qt.callLater)
+    }
+
+    Component.onCompleted: {
+        _trackedParent = root.parent
+        ConnectedRowLayout.schedule(root.parent, Qt.callLater)
+    }
+
+    Component.onDestruction: {
+        if (_trackedParent)
+            ConnectedRowLayout.schedule(_trackedParent, Qt.callLater)
+    }
+
+    Connections {
+        function onChildrenChanged() {
+            ConnectedRowLayout.schedule(root.parent, Qt.callLater)
+        }
+
+        target: root.parent
+    }
 
     Behavior on topLeftRadius {
         MatusAnim {

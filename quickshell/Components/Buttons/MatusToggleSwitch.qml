@@ -12,6 +12,7 @@ Rectangle {
     property real _progress: checked ? 1 : 0
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property alias pressed: ma.containsPress
 
     readonly property real _leftMargin: Math.round(8 * Theming.paddingMultiplier)
     readonly property real _rightMargin: Math.round(4 * Theming.paddingMultiplier)
@@ -68,6 +69,8 @@ Rectangle {
     }
 
     MouseArea {
+        id: ma
+
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggled()

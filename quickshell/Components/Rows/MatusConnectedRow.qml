@@ -18,6 +18,8 @@ MatusConnectedRect {
     default property alias middleChildren: rowLayout.middleChildren
     property alias rightChildren: rowLayout.rightChildren
 
+    readonly property bool _rowPressed: ma.containsPress
+
     signal clicked
 
     // Implicit mirrors keep ColumnLayout-managed instances sized from live
@@ -26,9 +28,9 @@ MatusConnectedRect {
     implicitWidth: parent ? parent.width : 200
     implicitHeight: subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
 
-    isPressed: root.interactive && root.enabled && ma.containsPress
-    scale: (root.interactive && root.enabled) ? (ma.containsPress ? 0.96 : (ma.containsMouse ? 1.01 : 1.0)) : 1.0
-    z: (root.interactive && root.enabled && (ma.containsMouse || ma.containsPress)) ? 1 : 0
+    isPressed: root.interactive && root.enabled && root._rowPressed
+    scale: (root.interactive && root.enabled) ? (root.isPressed ? 0.96 : (ma.containsMouse ? 1.01 : 1.0)) : 1.0
+    z: (root.interactive && root.enabled && (ma.containsMouse || root.isPressed)) ? 1 : 0
     transformOrigin: Item.Center
 
     Behavior on scale {

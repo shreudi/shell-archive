@@ -25,10 +25,10 @@ MatusConnectedRect {
     z: (root.enabled && !root.expanded && (headerMa.containsMouse || headerMa.containsPress)) ? 1 : 0
     transformOrigin: Item.Center
 
-    topLeftRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
-    topRightRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
-    bottomLeftRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
-    bottomRightRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
+    topLeftRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
+    topRightRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
+    bottomLeftRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
+    bottomRightRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
 
     width: parent ? parent.width : 200
     height: implicitHeight

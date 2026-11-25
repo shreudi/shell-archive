@@ -16,6 +16,7 @@ MatusConnectedRow {
     }
 
     active: root.checked
+    isPressed: root.interactive && root.enabled && (root._rowPressed || toggleSwitch.pressed)
     onClicked: root.toggle()
 
     rightChildren: [
