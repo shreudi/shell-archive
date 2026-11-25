@@ -456,7 +456,7 @@ Item {
         // an apply counts as the startup recolor
         Theming.clearModeOverride()
         // clear session override so persisted preference applies
-        MatusLogger.log("Wp", "Running color generator on \"" + clean + "\"")
+        MatusLogger.log("Wp", "Running matugen on \"" + clean + "\"")
         MatusMatugenService.recolor()
 
         previewDirection = 0

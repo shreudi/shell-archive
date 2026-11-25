@@ -61,12 +61,10 @@ type MatugenRawOutput struct {
 
 // RecolorRequest describes an incoming recolor command.
 type RecolorRequest struct {
-	Path          string `json:"path"`
-	Mode          string `json:"mode"`
-	Type          string `json:"type"`
-	SourceIndex   int    `json:"sourceIndex"`
-	UseCustom     bool   `json:"useCustom"`
-	CustomCommand string `json:"customCommand"`
+	Path        string `json:"path"`
+	Mode        string `json:"mode"`
+	Type        string `json:"type"`
+	SourceIndex int    `json:"sourceIndex"`
 }
 
 // PreviewRecolorRequest describes an incoming live preview recolor command.

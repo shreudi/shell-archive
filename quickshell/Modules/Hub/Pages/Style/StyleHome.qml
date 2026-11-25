@@ -162,7 +162,7 @@ HubPageBase {
         Item {
             id: sourceColorHost
 
-            readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+            readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled
             readonly property real _spacing: Theming.spacingSm
             readonly property int _count: Math.max(1, MatusMatugenService.sourceColors.length)
             readonly property real _totalGaps: Math.max(0, _count - 1) * _spacing
@@ -321,7 +321,7 @@ HubPageBase {
         tone: root.tone
         iconName: "palette"
         title: "Theme Settings"
-        subtitle: "Configure theme mode, color scheme and color generator"
+        subtitle: "Configure theme mode and color schemes"
         onClicked: root.hubState.openSubPage(2)
     }
 

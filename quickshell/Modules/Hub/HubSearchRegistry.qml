@@ -169,7 +169,7 @@ Singleton {
             subPageIdx: 2,
             section: "THEME",
             title: "Colors and Theme",
-            subtitle: "Configure dark/light theme, color schemes, and custom generator",
+            subtitle: "Configure dark/light theme and color schemes",
             keywords: "theme dark light mode scheme colors matugen palette",
             controlType: "nav"
         },

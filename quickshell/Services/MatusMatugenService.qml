@@ -38,7 +38,7 @@ Item {
 
     // Live color-preview contract for the launcher carousel.
     readonly property string previewKey: {
-        if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
+        if (!MatusConfig.wallpaper.enabled)
             return ""
         var resolved = MatusWallpaperService.resolvedPath()
         var wp = MatusWallpaperService.previewPath
@@ -79,7 +79,7 @@ Item {
 
     // Requests daemon to ensure scheme previews for the current wallpaper and source index.
     function ensureSchemePreviews() {
-        if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
+        if (!MatusConfig.wallpaper.enabled)
             return
         MatusDaemonService.send("ensure_scheme_previews", {
             "path": MatusWallpaperService.resolvedPath(),
@@ -89,7 +89,7 @@ Item {
 
     // Requests daemon to ensure source colors and trios for the current wallpaper.
     function ensureSourceColors() {
-        if (!MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
+        if (!MatusConfig.wallpaper.enabled)
             return
         MatusDaemonService.send("ensure_source_colors", {
             "path": MatusWallpaperService.resolvedPath(),
@@ -145,9 +145,7 @@ Item {
             "path": p,
             "mode": Theming.effectiveMode,
             "type": MatusConfig.wallpaper.matugenType,
-            "sourceIndex": root.sourceIndex,
-            "useCustom": MatusConfig.wallpaper.useCustomGenerator,
-            "customCommand": MatusConfig.wallpaper.generator
+            "sourceIndex": root.sourceIndex
         })
     }
 

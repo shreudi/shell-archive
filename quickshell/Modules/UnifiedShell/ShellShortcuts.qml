@@ -32,15 +32,11 @@ Item {
     }
 
     // -- Bar widget shortcuts --
-    // Loader-gated: the theme toggle widget doesn't load when using a custom generator.
-    Loader {
-        active: !MatusConfig.wallpaper.useCustomGenerator
-        sourceComponent: GlobalShortcut {
-            appid: "matushell"
-            name: "themeToggle"
-            description: "Toggle light/dark theme"
-            onPressed: Theming.toggleTheme()
-        }
+    GlobalShortcut {
+        appid: "matushell"
+        name: "themeToggle"
+        description: "Toggle light/dark theme"
+        onPressed: Theming.toggleTheme()
     }
 
     GlobalShortcut {

@@ -394,49 +394,36 @@ func (s *Service) Recolor(req RecolorRequest) error {
 		matType = "scheme-smart"
 	}
 
-	if req.UseCustom && req.CustomCommand != "" {
-		cmd := exec.Command("sh", "-c", req.CustomCommand)
-		cmd.Env = append(os.Environ(),
-			"wallpaper="+clean,
-			"mode="+mode,
-			"output="+s.colorsPath,
-		)
-		if out, err := cmd.CombinedOutput(); err != nil {
-			return fmt.Errorf("custom generator failed: %w (%s)", err, string(out))
-		}
-		logger.Infof("Matugen", "Recolor completed (custom generator): %s", clean)
-	} else {
-		s.clearMatugenCache(clean)
-		if !s.ensureAnimatedSource(clean) {
-			return fmt.Errorf("cannot recolor animated wallpaper %s: frame extraction failed", clean)
-		}
-		target := s.resolveTarget(clean)
-
-		cmd := exec.Command("matugen", "image", target,
-			"--source-color-index", strconv.Itoa(req.SourceIndex),
-			"-m", mode,
-			"-t", matType,
-			"-j", "hex",
-			"--old-json-output",
-			"-q",
-		)
-
-		out, err := cmd.CombinedOutput()
-		if err != nil {
-			return fmt.Errorf("matugen execution failed: %w (%s)", err, string(out))
-		}
-
-		palette, err := s.parseMatugenRaw(out)
-		if err != nil {
-			return fmt.Errorf("failed to parse palette output: %w", err)
-		}
-
-		if err := writeAtomicJSON(s.colorsPath, palette); err != nil {
-			return fmt.Errorf("failed to write palette file: %w", err)
-		}
-
-		logger.Infof("Matugen", "Recolor completed: %s (mode: %s, type: %s, idx: %d)", clean, mode, matType, req.SourceIndex)
+	s.clearMatugenCache(clean)
+	if !s.ensureAnimatedSource(clean) {
+		return fmt.Errorf("cannot recolor animated wallpaper %s: frame extraction failed", clean)
 	}
+	target := s.resolveTarget(clean)
+
+	cmd := exec.Command("matugen", "image", target,
+		"--source-color-index", strconv.Itoa(req.SourceIndex),
+		"-m", mode,
+		"-t", matType,
+		"-j", "hex",
+		"--old-json-output",
+		"-q",
+	)
+
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("matugen execution failed: %w (%s)", err, string(out))
+	}
+
+	palette, err := s.parseMatugenRaw(out)
+	if err != nil {
+		return fmt.Errorf("failed to parse palette output: %w", err)
+	}
+
+	if err := writeAtomicJSON(s.colorsPath, palette); err != nil {
+		return fmt.Errorf("failed to write palette file: %w", err)
+	}
+
+	logger.Infof("Matugen", "Recolor completed: %s (mode: %s, type: %s, idx: %d)", clean, mode, matType, req.SourceIndex)
 
 	if s.srv != nil {
 		s.srv.Broadcast("recolor_done", map[string]any{

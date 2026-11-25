@@ -39,7 +39,7 @@ Item {
     readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.cardWidthMax) / 2) - root.carouselSpacing)
 
     // Source-colour chooser gate
-    readonly property bool sourceChooserActive: root.indexSeeded && MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(root.currentItemUrl())
+    readonly property bool sourceChooserActive: root.indexSeeded && MatusConfig.wallpaper.enabled && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(root.currentItemUrl())
     readonly property bool sourcePreviewActive: root.sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
 
     // Unified model merging local directory wallpapers and Wallpaper Engine workshop items

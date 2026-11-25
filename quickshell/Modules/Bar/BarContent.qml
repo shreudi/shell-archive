@@ -106,8 +106,6 @@ Item {
         switch (widgetId) {
         case "powerProfileToggle":
             return true
-        case "themeToggle":
-            return !MatusConfig.wallpaper.useCustomGenerator
         case "audioVisualiser":
             return MatusAudioService.hasOutput && MatusCavaService.enabled
         default:

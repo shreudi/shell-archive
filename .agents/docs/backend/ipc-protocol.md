@@ -133,9 +133,7 @@ Executes Matugen palette generation on an image file, writes `colors.json`, upda
     "path": "/path/to/wallpaper.png",
     "mode": "dark",
     "type": "scheme-expressive",
-    "sourceIndex": 0,
-    "useCustom": false,
-    "customCommand": ""
+    "sourceIndex": 0
   }
   ```
 - **Response Broadcast (`"recolor_done"`):**
