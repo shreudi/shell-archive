@@ -89,7 +89,7 @@ RowLayout {
             id: gridBtn
 
             Layout.alignment: Qt.AlignVCenter
-            iconName: "grid_view"
+            iconName: "home"
             buttonSize: Math.round(56 * Theming.paddingMultiplier)
             iconSize: Math.round(24 * Theming.fontMultiplier)
             bgColor: Theming.surfaceContainerHigh
