@@ -33,20 +33,15 @@ Singleton {
 
                 // id: 1
                 Component {
-                    WallpaperPicker {}
+                    WallpaperSettings {}
                 }
 
                 // id: 2
                 Component {
-                    WallpaperSettings {}
-                }
-
-                // id: 3
-                Component {
                     ThemeSettings {}
                 }
 
-                // id: 4
+                // id: 3
                 Component {
                     AppearanceSettings {}
                 }

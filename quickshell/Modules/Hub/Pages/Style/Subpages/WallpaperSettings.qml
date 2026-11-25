@@ -346,7 +346,7 @@ HubPageBase {
             enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
             opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
             visible: opacity > 0
-            onClicked: root.hubState.openSubPage(1)
+            onClicked: root.hubState.openWallpaperPicker()
 
             Behavior on opacity {
                 MatusAnim {

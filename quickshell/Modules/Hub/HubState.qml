@@ -13,7 +13,8 @@ QtObject {
     enum ViewMode {
         Home,
         Chapter,
-        Search
+        Search,
+        WallpaperPicker
     }
 
     // --- Public API ---
@@ -25,6 +26,8 @@ QtObject {
 
     property list<int> subPageIdxStack
     property bool pageTransitioning: false
+
+    property int _previousViewMode: HubState.ViewMode.Home
 
     signal subPageOpened(idx: int)
     signal subPageClosed
@@ -40,8 +43,27 @@ QtObject {
         homeRequested()
     }
 
+    function openWallpaperPicker(): void {
+        if (viewMode !== HubState.ViewMode.WallpaperPicker)
+            _previousViewMode = viewMode
+        viewMode = HubState.ViewMode.WallpaperPicker
+        searchQuery = ""
+    }
+
+    function closeWallpaperPicker(): void {
+        if (_previousViewMode === HubState.ViewMode.Chapter) {
+            viewMode = HubState.ViewMode.Chapter
+        } else {
+            openHome()
+        }
+    }
+
     function openChapter(chapterIdx: int, subPageIdx): void {
         const targetSubPageIdx = typeof subPageIdx === "number" ? subPageIdx : -1
+        if (chapterIdx === 0 && targetSubPageIdx === 0) {
+            openWallpaperPicker()
+            return
+        }
         const isChapterChange = currentChapterIdx !== chapterIdx
         currentChapterIdx = chapterIdx
         currentSubPageIdx = targetSubPageIdx
