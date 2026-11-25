@@ -154,7 +154,7 @@ HubPageBase {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
                 radius: height / 2
-                color: MatusConfig.appearance.bezelMode ? "#000000" : Theming.surfaceContainerHigh
+                color: MatusConfig.appearance.bezelMode ? "#000000" : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
                 Behavior on color {
                     MatusColorAnim {}
@@ -165,7 +165,7 @@ HubPageBase {
                     spacing: Math.round(6 * Theming.spacingMultiplier)
 
                     MatusText {
-                        text: MatusConfig.appearance.bezelMode ? "Pure Black Bezel (#000000)" : "Theme Surface Color"
+                        text: MatusConfig.appearance.bezelMode ? "Pure Black Bezel" : "Theme Surface Color"
                         size: Theming.fontSizeSmallest
                         weight: MatusText.Weight.Medium
                         color: MatusConfig.appearance.bezelMode ? (Theming.darkColors.on_surface ?? Theming.primaryOn) : Theming.surfaceOn
