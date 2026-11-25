@@ -64,13 +64,13 @@ QtObject {
         }
         const isChapterChange = currentChapterIdx !== chapterIdx
         currentChapterIdx = chapterIdx
-        currentSubPageIdx = targetSubPageIdx
         viewMode = HubState.ViewMode.Chapter
         searchQuery = ""
 
         if (chapterIdx >= 0 && chapterIdx < HubChapters.chapters.length) {
             const ch = HubChapters.chapters[chapterIdx]
             if (targetSubPageIdx >= 0 && ch.subpages && targetSubPageIdx < ch.subpages.length) {
+                currentSubPageIdx = targetSubPageIdx
                 const sub = ch.subpages[targetSubPageIdx]
                 const compId = sub.pageCompId ?? 0
                 if (isChapterChange) {
@@ -91,11 +91,14 @@ QtObject {
                 }
             } else {
                 // Overview: clear subpage stack to show pages[0]
+                currentSubPageIdx = -1
                 if (subPageIdxStack.length > 0) {
                     subPageIdxStack.length = 0
                     subPagesReset()
                 }
             }
+        } else {
+            currentSubPageIdx = -1
         }
     }
 

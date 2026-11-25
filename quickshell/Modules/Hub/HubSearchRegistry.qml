@@ -93,7 +93,7 @@ Singleton {
             from: 0,
             to: 10,
             step: 1,
-            defaultValue: 0
+            defaultValue: 5
         },
         {
             chapterIdx: 0,
@@ -108,7 +108,7 @@ Singleton {
             from: 0,
             to: 10,
             step: 1,
-            defaultValue: 0
+            defaultValue: 5
         },
         {
             chapterIdx: 0,
@@ -123,7 +123,7 @@ Singleton {
             from: 0,
             to: 10,
             step: 1,
-            defaultValue: 0
+            defaultValue: 5
         },
         {
             chapterIdx: 0,
@@ -138,7 +138,7 @@ Singleton {
             from: 0,
             to: 10,
             step: 1,
-            defaultValue: 0
+            defaultValue: 5
         },
         {
             chapterIdx: 0,
@@ -199,13 +199,16 @@ Singleton {
             subPageIdx: 1,
             section: "PARALLAX",
             title: "Preferred wallpaper zoom",
-            subtitle: "Scale factor for parallax effect (1.00 - 2.00)",
+            subtitle: "Overall wallpaper overscan and 3D depth margin",
             keywords: "parallax zoom scale factor wallpaper",
             controlType: "slider",
             configKey: "wallpaper.parallaxZoom",
             from: 1.0,
-            to: 2.0,
-            step: 0.05
+            to: 1.1,
+            offset: 1.0,
+            scale: 100,
+            unit: "%",
+            defaultValue: 1.07
         },
 
         // 02 Background Widgets
@@ -230,7 +233,9 @@ Singleton {
             configKey: "backgroundWidgets.globalScale",
             from: 0.5,
             to: 2.0,
-            step: 0.1
+            scale: 100,
+            unit: "%",
+            defaultValue: 1.0
         },
         {
             chapterIdx: 1,
@@ -435,10 +440,10 @@ Singleton {
             subPageIdx: 0,
             section: "BAR GEOMETRY",
             title: "Bar auto-hide",
-            subtitle: "Automatically hide the bar when windows overlap it",
+            subtitle: "Configure status bar auto-hide behavior",
             keywords: "bar autohide hide smart auto conceal",
-            controlType: "toggle",
-            configKey: "bar.autoHide"
+            controlType: "nav",
+            iconName: "keyboard_capslock"
         },
         {
             chapterIdx: 2,
@@ -500,7 +505,7 @@ Singleton {
         // 04 Dock & Launcher
         {
             chapterIdx: 3,
-            subPageIdx: 0,
+            subPageIdx: -1,
             section: "DOCK",
             title: "Dock enabled",
             subtitle: "Application dock at the screen edge",
@@ -510,7 +515,7 @@ Singleton {
         },
         {
             chapterIdx: 3,
-            subPageIdx: 0,
+            subPageIdx: -1,
             section: "DOCK",
             title: "Pin dock",
             subtitle: "Keep the dock visible instead of auto-hiding",
@@ -520,7 +525,7 @@ Singleton {
         },
         {
             chapterIdx: 3,
-            subPageIdx: 0,
+            subPageIdx: -1,
             section: "DOCK",
             title: "Dock icon size",
             subtitle: "Pixel size of app icons in the dock",
@@ -535,7 +540,7 @@ Singleton {
         // 05 Lockscreen
         {
             chapterIdx: 4,
-            subPageIdx: 0,
+            subPageIdx: -1,
             section: "LOCKSCREEN",
             title: "Lockscreen settings",
             subtitle: "Configure lockscreen widgets, clock styles, and PAM auth",
@@ -544,7 +549,7 @@ Singleton {
         },
         {
             chapterIdx: 4,
-            subPageIdx: 0,
+            subPageIdx: -1,
             section: "LOCKSCREEN",
             title: "Lockscreen blur strength",
             subtitle: "Blur strength over background wallpaper",
@@ -602,16 +607,6 @@ Singleton {
             from: 60,
             to: 3600,
             step: 60
-        },
-        {
-            chapterIdx: 5,
-            subPageIdx: 2,
-            section: "GAMEMODE",
-            title: "Game mode",
-            subtitle: "Optimise Hyprland performance and disable shell overlays during gaming",
-            keywords: "gamemode performance direct scanout gaming fps",
-            controlType: "toggle",
-            configKey: "services.gamemode.enabled"
         },
         {
             chapterIdx: 5,

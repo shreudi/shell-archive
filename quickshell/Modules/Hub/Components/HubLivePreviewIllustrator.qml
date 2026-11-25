@@ -119,7 +119,7 @@ MatusConnectedRect {
 
             target: inAnim.targetItem
             property: "opacity"
-            duration: 450
+            duration: MatusMotion.durationLong1
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }
@@ -129,7 +129,7 @@ MatusConnectedRect {
 
             target: inAnim.targetItem
             property: "scale"
-            duration: 550
+            duration: MatusMotion.durationLong3
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }
@@ -139,7 +139,7 @@ MatusConnectedRect {
 
             target: inAnim.targetItem
             property: "x"
-            duration: 500
+            duration: MatusMotion.durationLong2
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }
@@ -156,7 +156,7 @@ MatusConnectedRect {
 
             target: outAnim.targetItem
             property: "opacity"
-            duration: 380
+            duration: MatusMotion.durationMedium4
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }
@@ -166,7 +166,7 @@ MatusConnectedRect {
 
             target: outAnim.targetItem
             property: "x"
-            duration: 500
+            duration: MatusMotion.durationLong2
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }

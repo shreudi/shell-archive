@@ -45,11 +45,11 @@ Desktop / Wallpaper
   │    ├─ System Monitor Metric Cards (TempCard, RamDiskCard, UsagesCard)
   │    ├─ Media Player Popout (controlsContainer pill, album art placeholder)
   │    ├─ Drawers / Launcher (Launcher search field, Calculator result card, Clipboard loading placeholder)
-  │    └─ Settings Hub Containers (HubSidebar.qml, HubPageBase.qml Header & Body cards)
+  │    └─ Settings Hub Containers (HubPageBase.qml container frames / effTone.frame)
   │
   ├─ 3. Normal Container Tier: Rows, Cards & Options (Theming.surfaceContainer with layerTransparency) — Tone 12
   │    ├─ Settings Hub Rows (MatusConnectedRow / MatusConnectedRect settings rows, HubNavRow — Theming.surfaceContainer Tone 12)
-  │    ├─ Settings Hub Sidebar Inactive Tabs (HubTabButton — Theming.surfaceContainer Tone 12)
+  │    ├─ Settings Hub Sidebar Inactive Pills (HubChapterSidebar.qml ChapterNavPill — effTone.row / Theming.surfaceContainer Tone 12)
   │    ├─ Settings Hub Preview Cards (StyleHome, ImagesSettings, StickerSettings container cards)
   │    └─ Notification Grouped Cards (NotificationGroupedCard surfaceContainer body)
   │
@@ -88,12 +88,12 @@ All root windows, edge frame rings, bar background surfaces, dock/drawer backgro
 Any interactive card, view canvas, navigation rail, or primary container resting directly on a `Theming.surface` base sits at this tier.
 - **Dashboard Cards & Views:** Navigation rail (`DashboardNav.qml`), profile and calendar cards (`DashboardHome.qml`), clock suite cards (`ClockTools.qml`, `ClockProgress.qml`), weather cards (`WeatherHero.qml`, `WeatherHourly.qml`), notes and todo cards (`DashboardNotes.qml`, `TodoList.qml`), music backdrop card (`MusicBackdrop.qml`), battery info cards (`BatteryInfoCard.qml`, `BatteryPowerProfileCard.qml`), and view placeholders (`DashboardPlaceholder.qml`) all use `Theming.surfaceContainerLow`.
 - **Sidebar & Notifications:** Sidebar and notifications view canvases (`SidebarNotification.qml`, `DashboardNotifications.qml`, `SidebarContent.qml`) sit at `Theming.surfaceContainerLow`.
-- **Settings Hub Containers:** The navigation sidebar (`HubSidebar.qml`) and page canvas cards (`HubPageBase.qml` Header & Body cards) sit at this tier resting on the Hub's `Theming.surface` window base.
+- **Settings Hub Containers:** Base page container frames (`HubPageBase.qml` / `effTone.frame`) sit at this tier resting on the Hub's `Theming.surface` window base.
 - **Transparency:** Scaled by `MatusConfig.appearance.layerTransparency`.
 
 ### Tier 3: Normal Container Tier: Rows, Cards & Options (`Theming.surfaceContainer`)
 **`Theming.surfaceContainer` (Tone 12) is used for standard content containers and settings rows.**
-- **Settings Hub Rows & Cards:** All settings rows (`MatusConnectedRow`, `MatusConnectedRect`, `HubNavRow`), sidebar inactive tabs (`HubTabButton.qml`), and preview container cards (`StyleHome`, `ImagesSettings`, `StickerSettings`) sit at Tone 12 inside the `surfaceContainerLow` page base or sidebar.
+- **Settings Hub Rows & Cards:** All settings rows (`MatusConnectedRow`, `MatusConnectedRect`, `HubNavRow`), inactive chapter sidebar pills (`HubChapterSidebar.qml` `ChapterNavPill`), and preview container cards (`StyleHome`, `ImagesSettings`, `StickerSettings`) sit at Tone 12 inside the page or chapter card (`effTone.row`).
 - **Toned Hub Rows:** Chapter-toned rows use `effTone.row` (`surfaceCont`), scaling with `MatusConfig.appearance.layerTransparency`.
 - **Notification Grouped Cards:** Main card body uses `surfaceContainer`.
 

@@ -305,7 +305,7 @@ HubPageBase {
                                     MatusIcon {
                                         anchors.centerIn: parent
                                         text: "auto_mode"
-                                        font.pixelSize: Math.round(13 * Theming.paddingMultiplier)
+                                        font.pixelSize: Math.round(13 * Theming.fontMultiplier)
                                         color: root.tone ? root.tone.accOn : Theming.primaryOn
                                     }
                                 }
@@ -467,7 +467,7 @@ HubPageBase {
 
         MatusSpinner {
             anchors.centerIn: parent
-            running: !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
+            running: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator && !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
             visible: running
         }
 
@@ -533,6 +533,7 @@ HubPageBase {
         onResetClicked: {
             MatusConfig.wallpaper.generator = ""
             MatusLogger.log("Set", "Color generator reverted to default (matugen)")
+            Theming.recolorRequested()
         }
     }
 
@@ -575,7 +576,7 @@ HubPageBase {
                     MatusIcon {
                         anchors.centerIn: parent
                         text: cardRoot.iconName
-                        font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
+                        font.pixelSize: Theming.iconSizeSm
                         color: (cardRoot.colors && cardRoot.colors.on_primary_container) || cardRoot.fallbackOnPrimaryContainer
                     }
                 }

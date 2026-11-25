@@ -259,7 +259,7 @@ HubPageBase {
                             MatusIcon {
                                 anchors.centerIn: parent
                                 text: "check"
-                                font.pixelSize: Math.round(18 * Theming.paddingMultiplier)
+                                font.pixelSize: Theming.iconSize
                                 color: root.tone ? root.tone.on : Theming.primaryContainerOn
                             }
                         }

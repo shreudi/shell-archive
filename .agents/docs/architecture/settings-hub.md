@@ -72,7 +72,7 @@ Authoritative registry defining the 9 Garden Chapters and their subpages:
 2. **Status Bar**: Bar Look, Widget Grouping, Island, Workspaces, Tray, Clock, Weather, Monitors, etc.
 3. **Dock & Launcher**: Application Dock, pins, and launcher shortcuts.
 4. **Lockscreen**: Background blur, tint, vignette, parallax, and lockscreen widgets.
-5. **Services**: Power Profiles, Night Light, Idle & Sleep, Game Mode, Screen Recording.
+5. **Services**: Night Light, Idle & Sleep, Game Mode, Screen Recording.
 6. **System & Devices**: Display & monitors, Network & Wi-Fi, Connected devices, Audio & sound.
 7. **Plugins**: Shell extensions, custom modules, community plugins.
 8. **About & Updates**: System updates and User account.
@@ -136,14 +136,14 @@ To keep reusable primitives pure and decoupled from the Hub window while cleanly
    - Compound rows automatically cascade `tone: root.effTone` down to their embedded controls (`MatusToggleSwitch`, `MatusSlider`, `MatusStepper`, `StyledTextInput`).
 
 3. **Multi-Chapter Views**:
-   - Views showing multiple chapters simultaneously (such as `HubSearchResultsView`) pass explicit `tone: HubChapters.cardTone(result.chapter)` to their row or card delegates, cleanly overriding the window's ambient `currentTone`.
+   - Views showing multiple chapters simultaneously (such as `HubSearchResultsView`) pass explicit `tone: HubChapters.toneFor(chapterIdx)` to their row or card delegates, cleanly overriding the window's ambient `currentTone`.
 
 ### 5.2 Hub Surface Elevation Hierarchy
 
 The Hub strictly adheres to a 4-tier positive surface elevation model:
 - **`surface` (Tone 6)**: The window background canvas (`Hub.qml` / `MatusFloatingWindow`), scaled by `MatusConfig.appearance.baseTransparency`.
-- **`surfaceContainerLow` (Tone 10)**: Lowest containers resting directly on the window (`HubSidebar.qml`, `HubPageBase.qml` Header & Body cards).
-- **`surfaceContainer` (Tone 12)**: Normal containers & settings rows (`MatusConnectedRect`, `MatusConnectedRow`, `HubNavRow`, `HubTabButton`, `StyleHome` container cards), mapping to `effTone.row`.
+- **`surfaceContainerLow` (Tone 10)**: Lowest containers resting directly on the window/page (`HubPageBase.qml` container frames, mapping to `effTone.frame`).
+- **`surfaceContainer` (Tone 12)**: Normal containers, settings rows, and inactive chapter sidebar pills (`MatusConnectedRect`, `MatusConnectedRow`, `HubNavRow`, `HubChapterSidebar.qml` inactive `ChapterNavPill`s, `StyleHome` container cards), mapping to `effTone.row`.
 - **`surfaceContainerHigh` (Tone 17)**: Elements nested inside normal containers (`GridTile` swatches, search fields, button backgrounds, illustrators), mapping to `effTone.well`.
 - **`surfaceContainerHighest` (Tone 22)**: Elevated chips, draggable items, and floating badges, mapping to `effTone.pill`.
 - **`surfaceContainerLowest` (Tone 4)**: **NOT USED**. Eliminated to prevent inverted dark cut-out holes.

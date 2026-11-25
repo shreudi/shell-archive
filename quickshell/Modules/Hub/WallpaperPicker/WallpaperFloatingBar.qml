@@ -282,7 +282,7 @@ Item {
                 id: randomBtn
 
                 barTone: root.effTone
-                clickable: root.activeProvider === WallpaperPickerTypes.Provider.Local || (root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Installed)
+                clickable: root.activeProvider === WallpaperPickerTypes.Provider.Local || (root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Installed && !MatusConfig.wallpaper.parallaxEnabled)
                 opacity: clickable ? 1.0 : Theming.opacityDisabled
                 iconName: "casino"
                 morphShape: root._buttonShapes[1]
@@ -305,7 +305,7 @@ Item {
 
                 barTone: root.effTone
                 activeState: root.sortPopupOpen
-                clickable: root.activeProvider !== WallpaperPickerTypes.Provider.Wallhaven
+                clickable: root.activeProvider !== WallpaperPickerTypes.Provider.Wallhaven && !(root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && MatusConfig.wallpaper.parallaxEnabled)
                 opacity: clickable ? 1.0 : Theming.opacityDisabled
                 iconName: "filter_list"
                 morphShape: root._buttonShapes[3]

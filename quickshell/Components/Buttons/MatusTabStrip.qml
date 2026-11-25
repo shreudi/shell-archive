@@ -37,6 +37,22 @@ Item {
     property int _layoutRev: 0
     readonly property real _hoverTargetIndex: root._hoveredIndex >= 0 ? root._hoveredIndex : root.activeTab
     readonly property real _uniformTabWidth: Math.max(1, (root.width - root.pillPadding * 2 - root.tabSpacing * Math.max(0, root.tabs.length - 1)) / Math.max(1, root.tabs.length))
+    readonly property real _intrinsicImplicitWidth: {
+        if (!root.uniformTabWidths)
+            return tabsRow.implicitWidth + root.pillPadding * 2
+        if (root._layoutRev < 0)
+            return root.pillPadding * 2
+        const count = tabsRepeater.count
+        if (count <= 0)
+            return root.pillPadding * 2
+        let maxW = 0
+        for (let i = 0; i < count; i++) {
+            const item = tabsRepeater.itemAt(i)
+            if (item)
+                maxW = Math.max(maxW, item.implicitWidth)
+        }
+        return maxW * count + root.tabSpacing * Math.max(0, count - 1) + root.pillPadding * 2
+    }
 
     property real _activeLead: root.activeTab
     property real _activeFollow: root.activeTab
@@ -92,7 +108,7 @@ Item {
         return Math.max(0, (b.x + b.w) - a.x)
     }
 
-    implicitWidth: tabsRow.implicitWidth + root.pillPadding * 2
+    implicitWidth: root._intrinsicImplicitWidth
     implicitHeight: root.tabHeight + root.pillPadding * 2
     Component.onCompleted: Qt.callLater(() => root._layoutRev++)
     onVisibleChanged: if (visible)

@@ -170,11 +170,11 @@ Item {
             bottomRightRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.innerRadius
             scale: decMouse.containsPress && root.canDecrement ? 0.96 : (decMouse.containsMouse && root.canDecrement ? 1.01 : 1.0)
             color: {
-                if (!root.canDecrement)
+                if (root.enabled && !root.canDecrement)
                     return Theming.withAlpha(root._inactiveColor, Theming.opacityDisabled)
-                if (decMouse.containsPress)
+                if (decMouse.containsPress && root.canDecrement)
                     return root._activeColor
-                if (decMouse.containsMouse)
+                if (decMouse.containsMouse && root.canDecrement)
                     return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
                 return root._inactiveColor
             }
@@ -228,9 +228,9 @@ Item {
                 text: "remove"
                 font.pixelSize: Theming.iconSizeSm
                 color: {
-                    if (!root.canDecrement)
+                    if (root.enabled && !root.canDecrement)
                         return Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
-                    if (decMouse.containsPress)
+                    if (decMouse.containsPress && root.canDecrement)
                         return root._activeColorOn
                     return root._inactiveColorOn
                 }
@@ -246,6 +246,7 @@ Item {
                 id: decMouse
 
                 anchors.fill: parent
+                enabled: root.canDecrement
                 hoverEnabled: true
                 cursorShape: root.canDecrement ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onPressed: function (mouse) {
@@ -299,7 +300,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: root.formattedText
-                color: root.enabled ? root._inactiveColorOn : Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
+                color: root._inactiveColorOn
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold
                 elide: Text.ElideRight
@@ -342,6 +343,7 @@ Item {
                 id: centerMouse
 
                 anchors.fill: parent
+                enabled: root.enabled && root.editable
                 hoverEnabled: true
                 cursorShape: (root.editable && root.enabled && !root.isEditing) ? Qt.PointingHandCursor : (root.isEditing ? Qt.IBeamCursor : Qt.ArrowCursor)
                 onClicked: {
@@ -364,11 +366,11 @@ Item {
             bottomLeftRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.innerRadius
             scale: incMouse.containsPress && root.canIncrement ? 0.96 : (incMouse.containsMouse && root.canIncrement ? 1.01 : 1.0)
             color: {
-                if (!root.canIncrement)
+                if (root.enabled && !root.canIncrement)
                     return Theming.withAlpha(root._inactiveColor, Theming.opacityDisabled)
-                if (incMouse.containsPress)
+                if (incMouse.containsPress && root.canIncrement)
                     return root._activeColor
-                if (incMouse.containsMouse)
+                if (incMouse.containsMouse && root.canIncrement)
                     return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
                 return root._inactiveColor
             }
@@ -422,9 +424,9 @@ Item {
                 text: "add"
                 font.pixelSize: Theming.iconSizeSm
                 color: {
-                    if (!root.canIncrement)
+                    if (root.enabled && !root.canIncrement)
                         return Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
-                    if (incMouse.containsPress)
+                    if (incMouse.containsPress && root.canIncrement)
                         return root._activeColorOn
                     return root._inactiveColorOn
                 }
@@ -440,6 +442,7 @@ Item {
                 id: incMouse
 
                 anchors.fill: parent
+                enabled: root.canIncrement
                 hoverEnabled: true
                 cursorShape: root.canIncrement ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onPressed: function (mouse) {

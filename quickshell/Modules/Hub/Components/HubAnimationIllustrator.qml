@@ -78,7 +78,7 @@ MatusConnectedRect {
         }
 
         PauseAnimation {
-            duration: 160
+            duration: MatusMotion.durationFastEffects
         }
 
         ScriptAction {

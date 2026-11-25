@@ -27,8 +27,8 @@ MatusConnectedRect {
 
     topLeftRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
     topRightRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.first ? root.outerRadius : root.innerRadius))
-    bottomLeftRadius: root.expanded ? 0 : (root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius)))
-    bottomRightRadius: root.expanded ? 0 : (root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius)))
+    bottomLeftRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
+    bottomRightRadius: root.isPressed ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
 
     width: parent ? parent.width : 200
     height: implicitHeight

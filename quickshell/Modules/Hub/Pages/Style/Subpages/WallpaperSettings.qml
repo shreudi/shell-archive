@@ -556,6 +556,7 @@ HubPageBase {
         first: true
         last: true
         interactive: false
+        enabled: MatusConfig.wallpaper.enabled
         active: true
         iconName: "sports_esports"
         title: "Steam Workshop path"

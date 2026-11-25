@@ -17,7 +17,20 @@ Item {
 
     required property HubState hubState
 
+    readonly property string _trimmedQuery: root.hubState.searchQuery.trim().toLowerCase()
     readonly property var allResults: HubSearchRegistry.search(root.hubState.searchQuery)
+    readonly property bool _hasVisibleChapter: {
+        if (root._trimmedQuery === "")
+            return false
+        if (root.allResults.length > 0)
+            return true
+        for (let i = 0; i < HubChapters.chapters.length; i++) {
+            const ch = HubChapters.chapters[i]
+            if (ch && ch.name && ch.name.toLowerCase().indexOf(root._trimmedQuery) !== -1)
+                return true
+        }
+        return false
+    }
 
     // Helper functions for dynamic dot-path config access
     function getConfigValue(path: string): var {
@@ -234,7 +247,7 @@ Item {
                     readonly property var chapterMatches: root.resultsForChapter(chapterIdx)
                     readonly property int matchCount: chapterMatches.length
 
-                    visible: matchCount > 0 || (ch.name && ch.name.toLowerCase().indexOf(root.hubState.searchQuery.toLowerCase()) !== -1)
+                    visible: matchCount > 0 || (root._trimmedQuery !== "" && ch.name && ch.name.toLowerCase().indexOf(root._trimmedQuery) !== -1)
                     width: resultsCol.width
                     implicitHeight: cardContent.implicitHeight + Math.round(36 * Theming.paddingMultiplier)
                     radius: Math.round(32 * Theming.radiusMultiplier)
@@ -391,7 +404,9 @@ Item {
                                         MatusSliderRow {
                                             id: sliderRow
 
-                                            readonly property bool isRatio: (rowWrapper.modelData.scale === 100) || (rowWrapper.modelData.unit === "%" && (rowWrapper.modelData.to === undefined || rowWrapper.modelData.to <= 1.0)) || (rowWrapper.modelData.to !== undefined && rowWrapper.modelData.to <= 1.0 && (rowWrapper.modelData.step !== undefined && rowWrapper.modelData.step < 1.0))
+                                            readonly property bool isRatio: (rowWrapper.modelData.scale === 100) || (rowWrapper.modelData.unit === "%" && (rowWrapper.modelData.to === undefined || rowWrapper.modelData.to <= 1.0)) || (rowWrapper.modelData.step !== undefined && rowWrapper.modelData.step < 1.0)
+                                            readonly property real valueScale: isRatio ? (rowWrapper.modelData.scale ?? 100) : 1
+                                            readonly property real valueOffset: rowWrapper.modelData.offset ?? 0
                                             readonly property var rawVal: root.getConfigValue(rowWrapper.modelData.configKey)
                                             readonly property var rawDef: rowWrapper.modelData.defaultValue
 
@@ -408,14 +423,14 @@ Item {
                                             revealActive: true
                                             updateOnRelease: rowWrapper.modelData.updateOnRelease ?? false
 
-                                            minValue: isRatio ? Math.round((rowWrapper.modelData.from ?? 0) * (rowWrapper.modelData.from <= 1.0 ? 100 : 1)) : Math.round(rowWrapper.modelData.from ?? 0)
-                                            maxValue: isRatio ? Math.round((rowWrapper.modelData.to ?? 1) * (rowWrapper.modelData.to <= 1.0 ? 100 : 1)) : Math.round(rowWrapper.modelData.to ?? 100)
-                                            value: isRatio ? Math.round((rawVal ?? (rowWrapper.modelData.from <= 1.0 ? (rowWrapper.modelData.from * 100) : rowWrapper.modelData.from) ?? 0) * (rawVal <= 1.0 ? 100 : 1)) : Math.round(rawVal ?? rowWrapper.modelData.from ?? 0)
+                                            minValue: Math.round(((rowWrapper.modelData.from ?? 0) - valueOffset) * valueScale)
+                                            maxValue: Math.round(((rowWrapper.modelData.to ?? (isRatio ? 1 : 100)) - valueOffset) * valueScale)
+                                            value: Math.round(((rawVal ?? rowWrapper.modelData.from ?? 0) - valueOffset) * valueScale)
                                             unit: rowWrapper.modelData.unit !== undefined ? rowWrapper.modelData.unit : (isRatio ? "%" : "")
-                                            defaultValue: rawDef !== undefined ? (isRatio ? Math.round(rawDef * (rawDef <= 1.0 ? 100 : 1)) : Math.round(rawDef)) : undefined
+                                            defaultValue: rawDef !== undefined ? Math.round((rawDef - valueOffset) * valueScale) : undefined
 
                                             onSliderValueChanged: function (newValue) {
-                                                const valToSet = isRatio ? (Math.round(newValue) / 100.0) : newValue
+                                                const valToSet = isRatio ? (Math.round(valueOffset * valueScale + newValue) / valueScale) : newValue
                                                 root.setConfigValue(rowWrapper.modelData.configKey, valToSet)
                                             }
                                             onResetClicked: {
@@ -458,7 +473,7 @@ Item {
 
             // Empty State
             Item {
-                visible: root.allResults.length === 0
+                visible: !root._hasVisibleChapter
                 width: resultsCol.width
                 implicitHeight: Math.round(200 * Theming.paddingMultiplier)
 
@@ -468,7 +483,7 @@ Item {
 
                     MatusIcon {
                         Layout.alignment: Qt.AlignHCenter
-                        text: "search_off"
+                        text: root._trimmedQuery === "" ? "search" : "search_off"
                         font.pixelSize: Math.round(48 * Theming.fontMultiplier)
                         color: Theming.surfaceVariantOn
                         opacity: 0.6
@@ -476,7 +491,7 @@ Item {
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
-                        text: "Nothing matches \"" + root.hubState.searchQuery + "\""
+                        text: root._trimmedQuery === "" ? "Type to search settings" : "Nothing matches \"" + root.hubState.searchQuery + "\""
                         color: Theming.surfaceVariantOn
                         size: Math.round(16 * Theming.fontMultiplier)
                         weight: MatusText.Weight.Medium

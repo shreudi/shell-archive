@@ -25,8 +25,7 @@ Item {
 
     // --- Local State ---
     readonly property var effTone: root.tone
-
-    // --- Local State ---
+    readonly property bool _clockActive: root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
     readonly property real baseSize: 230
     readonly property int clockHour: clock.date.getHours() % 12
     readonly property int clockMinute: clock.date.getMinutes()
@@ -40,6 +39,7 @@ Item {
     SystemClock {
         id: clock
 
+        enabled: root._clockActive
         precision: SystemClock.Seconds
     }
 
@@ -146,6 +146,8 @@ Item {
             rotation: -90 + (360 / 12) * (root.clockHour + root.clockMinute / 60)
 
             Behavior on rotation {
+                enabled: root._clockActive
+
                 RotationAnimation {
                     direction: RotationAnimation.Clockwise
                     duration: MatusMotion.durationMedium2
@@ -172,6 +174,8 @@ Item {
             rotation: -90 + (360 / 60) * root.clockMinute
 
             Behavior on rotation {
+                enabled: root._clockActive
+
                 RotationAnimation {
                     direction: RotationAnimation.Clockwise
                     duration: MatusMotion.durationMedium2
@@ -196,10 +200,13 @@ Item {
             rotation: -90 + (360 / 60) * root.clockSecond
 
             Behavior on rotation {
+                enabled: root._clockActive
+
                 RotationAnimation {
                     direction: RotationAnimation.Clockwise
                     duration: MatusMotion.durationMedium1
-                    easing.type: Easing.OutQuad
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
 

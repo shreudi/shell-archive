@@ -37,7 +37,7 @@ Item {
     readonly property bool _isWe: _activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine
     readonly property bool _isWallhaven: _activeProvider === WallpaperPickerTypes.Provider.Wallhaven
     readonly property bool _isWeWorkshop: _isWe && _weMode === WallpaperPickerTypes.WeMode.Workshop
-    readonly property bool _searchEnabled: !_isWallhaven && (!_isWeWorkshop || MatusWallpaperService.steamAvailable)
+    readonly property bool _searchEnabled: !_isWallhaven && !(_isWe && MatusConfig.wallpaper.parallaxEnabled) && (!_isWeWorkshop || MatusWallpaperService.steamAvailable)
     readonly property string _currentTypedQuery: _isWeWorkshop ? _wsTypedQuery : (_isWe ? _weInstalledTypedQuery : _localTypedQuery)
     readonly property int _currentSort: _isWe ? (_isWeWorkshop ? _wsSortIndex : _weInstalledSort) : _localSort
     readonly property int _currentCategory: _isWe ? (_isWeWorkshop ? _wsCategory : _weInstalledCategory) : _localCategory
@@ -299,7 +299,7 @@ Item {
                 onRandomRequested: {
                     if (root._isLocal) {
                         localView.applyRandom()
-                    } else if (root._isWe && weLoader.item) {
+                    } else if (root._isWe && !MatusConfig.wallpaper.parallaxEnabled && weLoader.item) {
                         weLoader.item.applyRandom()
                     }
                 }

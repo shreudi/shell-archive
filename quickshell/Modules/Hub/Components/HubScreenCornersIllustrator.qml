@@ -22,7 +22,7 @@ MatusConnectedRect {
     readonly property color accOnColor: effTone.accOn
     readonly property color textColor: effTone.on
     readonly property color textVariantColor: effTone.onVariant ?? effTone.on
-    readonly property color bezelColor: Theming.surfaceContainerLowest
+    readonly property color bezelColor: Theming.surfaceDim
     readonly property int cornerMode: MatusConfig.appearance.screenCornerMode
     readonly property int cornerRadius: MatusConfig.appearance.screenCornerRadius
     readonly property real previewCornerSize: Math.max(4, Math.round(root.cornerRadius * 0.55 * Theming.radiusMultiplier))

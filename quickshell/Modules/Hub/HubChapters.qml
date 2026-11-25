@@ -259,13 +259,7 @@ Singleton {
             shape: MaterialShape.Shape.Cookie9Sided,
             hueType: "primary",
             variant: 1,
-            subpages: [
-                {
-                    title: "Dock & launcher",
-                    iconName: "bottom_drawer",
-                    pageCompId: 0
-                }
-            ]
+            subpages: []
         },
         {
             number: "05",
@@ -275,13 +269,7 @@ Singleton {
             shape: MaterialShape.Shape.Cookie6Sided,
             hueType: "primary",
             variant: 1,
-            subpages: [
-                {
-                    title: "Lockscreen",
-                    iconName: "lock",
-                    pageCompId: 0
-                }
-            ]
+            subpages: []
         },
         {
             number: "06",
