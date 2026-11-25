@@ -16,11 +16,9 @@ Item {
     property var tone: null
 
     // --- Local State ---
-    readonly property var effTone: root.tone ?? HubChapters.toneFor("neutral")
-    readonly property color activeColor: effTone.acc
-    readonly property color activeColorOn: effTone.accOn
-    readonly property real availH: Math.min(root.height, Math.round(116 * Theming.paddingMultiplier))
-    readonly property real largeSize: Math.min(availH, Math.round(102 * Theming.paddingMultiplier))
+    readonly property var effTone: root.tone ?? HubChapters.cardTone(5)
+    readonly property real availH: Math.min(root.height, Math.round(98 * Theming.paddingMultiplier))
+    readonly property real largeSize: Math.min(availH, Math.round(86 * Theming.paddingMultiplier))
     readonly property real rowSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property real colSpacing: Math.round(8 * Theming.spacingMultiplier)
 
@@ -31,8 +29,8 @@ Item {
     readonly property bool isDnd: MatusNotificationService.popupsPaused
 
     // --- Bindings ---
-    implicitWidth: Math.round(175 * Theming.paddingMultiplier)
-    implicitHeight: Math.round(116 * Theming.paddingMultiplier)
+    implicitWidth: Math.round(150 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(98 * Theming.paddingMultiplier)
 
     // Cluster of tilted, expressive M3 shapes
     Row {
@@ -53,7 +51,6 @@ Item {
                 shape: MaterialShape.Shape.Clover4Leaf
                 rotation: -14
                 color: root.effTone.acc
-                opacity: root.isDnd ? 0.75 : 1.0
 
                 Behavior on rotation {
                     MatusAnim {
@@ -79,7 +76,6 @@ Item {
                 shape: MaterialShape.Shape.Cookie9Sided
                 rotation: 10
                 color: root.effTone.acc
-                opacity: MatusIdleService.idleInhibited ? 1.0 : 0.85
 
                 Behavior on rotation {
                     MatusAnim {
@@ -105,7 +101,6 @@ Item {
             shape: MaterialShape.Shape.Sunny
             rotation: 16
             color: root.effTone.acc
-            opacity: MatusGamemodeService.active ? 1.0 : 0.85
 
             Behavior on rotation {
                 MatusAnim {

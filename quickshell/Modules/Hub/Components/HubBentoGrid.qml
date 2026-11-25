@@ -691,8 +691,8 @@ Item {
                         // Services Illustrator (Android quick settings M3 shape cluster)
                         HubServicesIllustrator {
                             Layout.alignment: Qt.AlignBottom
-                            implicitWidth: Math.min(185, Math.max(130, Math.round(cardServices.width * 0.40)))
-                            implicitHeight: Math.round(cardServices.height * 0.74)
+                            implicitWidth: Math.min(155, Math.max(110, Math.round(cardServices.width * 0.34)))
+                            implicitHeight: Math.round(cardServices.height * 0.62)
                             tone: cardServices.tone
                         }
                     }

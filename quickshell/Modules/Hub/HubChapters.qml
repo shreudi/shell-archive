@@ -289,8 +289,8 @@ Singleton {
             desc: "System services: night light, idle keep-awake, game mode, and screen recordings.",
             iconName: "settings",
             shape: MaterialShape.Shape.Sunny,
-            hueType: "primary",
-            variant: 2,
+            hueType: "tertiary",
+            variant: 0,
             subpages: [
                 {
                     title: "Night light",
