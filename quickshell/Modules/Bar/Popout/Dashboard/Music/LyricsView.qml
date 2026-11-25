@@ -18,6 +18,7 @@ Item {
     property bool invertColors: false
     property bool desktopPalette: false
     property bool edgeFadeEnabled: true
+    property bool showEmptyStates: true
     property bool interactive: true
     property bool animationsEnabled: true
     property real now: 0
@@ -497,7 +498,7 @@ Item {
         color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        visible: !MatusLyricsService.hasPlayer
+        visible: root.showEmptyStates && !MatusLyricsService.hasPlayer
     }
 
     MatusText {
@@ -506,7 +507,7 @@ Item {
         color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        visible: MatusLyricsService.hasPlayer && MatusLyricsService.state === "none"
+        visible: root.showEmptyStates && MatusLyricsService.hasPlayer && MatusLyricsService.state === "none"
     }
 
     MatusText {
@@ -515,7 +516,7 @@ Item {
         color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
-        visible: MatusLyricsService.state === "instrumental"
+        visible: root.showEmptyStates && MatusLyricsService.state === "instrumental"
     }
 
     // Shown after the user scrolls away from the playing line — restored exactly as before

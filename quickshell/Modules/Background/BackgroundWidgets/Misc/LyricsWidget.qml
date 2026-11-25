@@ -101,6 +101,7 @@ Item {
             textAlignment: root.alignment
             invertColors: root.invertColors
             desktopPalette: true
+            showEmptyStates: false
             interactive: root.locked
         }
     }
