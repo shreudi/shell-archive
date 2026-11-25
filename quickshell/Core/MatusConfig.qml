@@ -866,6 +866,7 @@ Item {
                     property bool showBackground: true
                     property string backgroundType: "art"
                     property string alignment: "center"
+                    property bool invertColors: false
                 }
 
                 property JsonObject customImage: JsonObject {

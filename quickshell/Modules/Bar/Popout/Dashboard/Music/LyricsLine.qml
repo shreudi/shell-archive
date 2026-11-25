@@ -4,13 +4,11 @@ import "LyricsLayout.js" as LyricsModel
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
-// One transcript item (a lyric group, an instrumental break, or a plain
-// unsynced line). Each vocal part is wrapped into rows with per-word pixel
-// segments (LyricsModel.js) and rendered as coverage text + ShaderEffectSource +
-// ShaderEffect (lyrics_fill.frag.qsb) sweeping a fill edge across the actual
-// glyphs on the playback clock.
+// One transcript item (lyric group, instrumental break, or plain line) with
+// depth blur, drop shadow/glow, duet alignment, backing vocals, and word lift.
 Item {
     id: root
 
@@ -27,15 +25,21 @@ Item {
     property bool playing: false
     property bool sweep: true
     property bool animationsEnabled: true
-    property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(18 * Theming.fontMultiplier)))
+    property bool desktopPalette: false
+    property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
     property real breakSize: Theming.iconSize
     property string textAlignment: "center"
+    property color activeWordColor: Theming.inverseSurface
+    property color unsungWordColor: Theming.primary
+    property color inactiveLineColor: Theming.primary
+    property color textOnSurface: Theming.surfaceOn
+    property color shadowBaseColor: Theming.shadow
 
     property real shift: 0
-    // A line that playback moves on from keeps its highlight a moment before it dims.
     property bool lingering: false
-    // A line left by a seek turns inactive at once and stays unsung until the dimming hides its real fill.
     property bool holding: false
+    property var layouts: []
+    property real blurAmount: _targetBlur
 
     readonly property bool isBreak: item.kind === "break"
     readonly property int moveDuration: Math.round((item.move ?? LyricsModel.metrics.moveMin) * 1000)
@@ -43,27 +47,41 @@ Item {
     readonly property bool lit: promoted || lingering
     readonly property real shownClock: holding ? -1 : clock
     readonly property real breakProgress: isBreak ? Math.max(0, Math.min(1, (shownClock - item.t) / Math.max(0.001, item.e - item.t))) : 0
-    readonly property color restingColor: Theming.withAlpha(Theming.surfaceVariantOn, synced && following ? LyricsModel.metrics.lineInactiveAlpha : 1)
+    readonly property int distance: synced && following && centreItem >= 0 ? Math.abs(index - centreItem) : 0
     readonly property bool shrunk: synced && following && !isPlain && !promoted
     readonly property int weight: !synced || item.group?.parts[0]?.background ? MatusText.Weight.Medium : MatusText.Weight.Bold
     readonly property real fontPixelSize: Math.round(leadFontSize)
-    readonly property int distance: synced && following && centreItem >= 0 ? Math.abs(index - centreItem) : 0
-    readonly property real targetBlur: {
-        if (distance <= 1)
-            return 0.0
-        switch (distance) {
-        case 2:
-            return 0.08
-        case 3:
-            return 0.65
-        default:
-            return 0.9
-        }
+    readonly property color restingColor: inactiveLineColor
+
+    property real _focusProgress: lit ? 1.0 : 0.0
+    readonly property real _sweepClock: shownClock >= 0 ? shownClock + LyricsModel.metrics.sweepLookahead : shownClock
+    readonly property bool _isPast: synced && following && centreItem >= 0 && index < centreItem
+    readonly property color _lineGlowColor: activeWordColor
+    readonly property real _targetOpacity: {
+        if (!synced || !following || isPlain || lit)
+            return 1.0
+        if (distance === 1)
+            return _isPast ? 0.52 : 0.68
+        return Math.max(0.24, 0.54 - 0.14 * (distance - 1))
     }
-    property real blurAmount: targetBlur
-    property var layouts: []
+    readonly property real _targetBlur: {
+        if (!synced || !following || distance === 0)
+            return 0.0
+        return Math.min(0.42, 0.14 * distance)
+    }
+    readonly property bool _shadowActive: MatusConfig.appearance.shadowsEnabled && root.desktopPalette && !root.lit && !root.isPlain && root.synced && root.following
+    readonly property real _effShadowOpacity: 0.30 * (1.0 - _focusProgress) + 0.28 * _focusProgress
+    readonly property real _effShadowBlur: 0.32 * (1.0 - _focusProgress) + 0.54 * _focusProgress
+    readonly property color _effShadowColor: _mixColor(shadowBaseColor, _lineGlowColor, _focusProgress)
+    readonly property real _effShadowOffsetY: 2 * Theming.paddingMultiplier * (1.0 - _focusProgress)
+    readonly property real _yNudge: synced && following && !isPlain && distance > 0 ? (_isPast ? -3 : 4) * Theming.paddingMultiplier : 0
 
     signal activated
+
+    function _mixColor(c1, c2, t) {
+        const k = Math.max(0, Math.min(1, t))
+        return Qt.rgba(c1.r + (c2.r - c1.r) * k, c1.g + (c2.g - c1.g) * k, c1.b + (c2.b - c1.b) * k, c1.a + (c2.a - c1.a) * k)
+    }
 
     function relayout() {
         if (item.kind !== "line" || width <= 0 || !leadMetrics || !backgroundMetrics) {
@@ -87,17 +105,13 @@ Item {
     }
 
     implicitHeight: isPlain ? plainLoader.height + Theming.spacingSm * 2 : LyricsModel.rowHeight(item, layouts, breakSize, Theming.spacingSm, Theming.spacingXs)
-
     height: implicitHeight
     Accessible.role: Accessible.StaticText
     Accessible.name: isBreak ? "Track has no lyrics because it is instrumental" : isPlain ? item.text : item.group.x
 
     onWidthChanged: relayout()
-
     onItemChanged: relayout()
-
     onLeadMetricsChanged: relayout()
-
     onBackgroundMetricsChanged: relayout()
 
     onPromotedChanged: {
@@ -105,11 +119,10 @@ Item {
         fadeTimer.stop()
         lingering = !promoted && !controller.jumping
         holding = !promoted && controller.jumping
-        if (holding) {
+        if (holding)
             fadeTimer.start()
-        } else if (lingering) {
+        else if (lingering)
             lingerTimer.start()
-        }
     }
 
     Component.onCompleted: relayout()
@@ -122,6 +135,16 @@ Item {
         fadeTimer.stop()
         lingering = false
         holding = false
+    }
+
+    Behavior on _focusProgress {
+        enabled: root.animationsEnabled && !root.holding
+
+        NumberAnimation {
+            duration: root.moveDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: LyricsModel.metrics.trackCurve
+        }
     }
 
     Behavior on blurAmount {
@@ -148,9 +171,7 @@ Item {
         id: fadeTimer
 
         interval: root.moveDuration
-        onTriggered: {
-            root.holding = false
-        }
+        onTriggered: root.holding = false
     }
 
     SequentialAnimation {
@@ -170,21 +191,52 @@ Item {
         }
     }
 
+    // Visual face carrying depth blur, drop shadow / active glow, and stagger offset
     Item {
         id: face
 
         width: root.width
         height: root.height
+        y: root._yNudge
+        opacity: root._targetOpacity
         transform: Translate {
             y: root.shift
         }
 
-        layer.enabled: root.blurAmount > 0.001
+        layer.enabled: width > 0 && height > 0 && (root.blurAmount > 0.005 || root._shadowActive)
         layer.smooth: true
         layer.effect: MultiEffect {
-            blurEnabled: true
-            blurMax: 4
+            blurEnabled: root.blurAmount > 0.005
+            blurMax: 20
             blur: root.blurAmount
+
+            shadowEnabled: root._shadowActive
+            shadowColor: root._effShadowColor
+            shadowOpacity: root._effShadowOpacity
+            shadowBlur: root._effShadowBlur
+            shadowHorizontalOffset: 0
+            shadowVerticalOffset: root._effShadowOffsetY
+            autoPaddingEnabled: true
+        }
+
+        Behavior on opacity {
+            enabled: root.animationsEnabled && !root.holding
+
+            NumberAnimation {
+                duration: root.moveDuration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: LyricsModel.metrics.trackCurve
+            }
+        }
+
+        Behavior on y {
+            enabled: root.animationsEnabled && !root.holding
+
+            NumberAnimation {
+                duration: root.moveDuration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: LyricsModel.metrics.trackCurve
+            }
         }
 
         Repeater {
@@ -199,7 +251,7 @@ Item {
             }
         }
 
-        // break indicator
+        // Instrumental break pulsing dots
         Loader {
             id: breakLoader
 
@@ -207,7 +259,7 @@ Item {
             width: parent.width
             height: root.breakSize
             active: root.isBreak
-            scale: root.shrunk ? LyricsModel.metrics.lineInactiveScale : 1
+            scale: 0.84 + 0.16 * root._focusProgress
             transformOrigin: {
                 if (root.textAlignment === "left")
                     return Item.Left
@@ -215,10 +267,15 @@ Item {
                     return Item.Right
                 return Item.Center
             }
+
             sourceComponent: Item {
                 anchors.fill: parent
 
                 Row {
+                    id: dotRow
+
+                    readonly property int _dotSize: Math.max(6, Math.round(root.leadFontSize * 0.4))
+
                     anchors.verticalCenter: parent.verticalCenter
                     x: {
                         if (root.textAlignment === "left")
@@ -227,7 +284,7 @@ Item {
                             return Math.max(0, parent.width - width)
                         return Math.round((parent.width - width) / 2)
                     }
-                    spacing: Math.round(10 * Theming.spacingMultiplier)
+                    spacing: _dotSize
 
                     Repeater {
                         model: 3
@@ -235,51 +292,24 @@ Item {
                         Rectangle {
                             required property int index
 
-                            readonly property real step: 1.0 / 3.0
-                            readonly property real stepStart: index * step
-                            readonly property real dotProgress: root.lit ? Math.max(0, Math.min(1, (root.breakProgress - stepStart) / step)) : 0
-                            readonly property bool dotDone: dotProgress >= 1.0
-                            readonly property bool dotActive: dotProgress > 0 && !dotDone
+                            readonly property real _dotFill: root.lit ? Math.max(0, Math.min(1, (root.breakProgress - index / 3.0) * 3.0)) : (root.shownClock >= root.item.e ? 1.0 : 0.0)
+                            readonly property bool _isCurrent: _dotFill > 0.001 && _dotFill < 0.999
+                            readonly property real _pulse: root.lit && root.playing && root.animationsEnabled ? 0.07 * Math.sin(root.breakProgress * Math.PI * 8.0 - index * 1.15) : 0.0
 
-                            width: Math.round(7 * Theming.paddingMultiplier)
+                            width: dotRow._dotSize
                             height: width
                             radius: width / 2
-                            color: dotDone ? Theming.primary : (dotActive ? Theming.withAlpha(Theming.primary, 0.35 + 0.65 * dotProgress) : root.restingColor)
-                            scale: dotActive ? 1.25 : 1.0
-
-                            Behavior on color {
-                                enabled: root.animationsEnabled
-
-                                ColorAnimation {
-                                    duration: root.moveDuration
-                                }
-                            }
-
-                            Behavior on scale {
-                                enabled: root.animationsEnabled
-
-                                NumberAnimation {
-                                    duration: MatusMotion.durationShort4
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: MatusMotion.curveStandardDecel
-                                }
-                            }
+                            color: root._mixColor(Theming.withAlpha(root.unsungWordColor, 0.65), root.activeWordColor, _dotFill)
+                            opacity: (0.28 + 0.72 * root._focusProgress) * (0.45 + 0.55 * _dotFill)
+                            scale: 0.86 + 0.24 * _dotFill + (_isCurrent ? 0.10 : 0.0) + _pulse
+                            transformOrigin: Item.Center
                         }
                     }
                 }
             }
-
-            Behavior on scale {
-                enabled: root.animationsEnabled
-
-                NumberAnimation {
-                    duration: root.moveDuration
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: LyricsModel.metrics.trackCurve
-                }
-            }
         }
 
+        // Unsynced plain lyric line
         Loader {
             id: plainLoader
 
@@ -291,7 +321,7 @@ Item {
             sourceComponent: MatusText {
                 width: parent.width
                 text: root.item.text || " "
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: Theming.withAlpha(root.textOnSurface, Theming.opacitySecondary)
                 size: Theming.fontSizeLarge
                 weight: MatusText.Weight.Medium
                 horizontalAlignment: {
@@ -314,8 +344,6 @@ Item {
         }
     }
 
-    // Per-singer accent: distinct voices cycle the matugen accents, a single
-    // lead voice takes the primary, choruses the tertiary
     component LyricsPart: Item {
         id: lyricsPart
 
@@ -325,37 +353,46 @@ Item {
         readonly property bool timed: (part.w && part.w.length > 0) || layout.rows.some(r => r.segments && r.segments.length > 0)
         readonly property bool rtl: LyricsModel.isRtl(part.x)
         readonly property int alignment: {
+            if (part.chorus) {
+                if (root.textAlignment === "left")
+                    return Text.AlignLeft
+                if (root.textAlignment === "right")
+                    return Text.AlignRight
+                return Text.AlignHCenter
+            }
+            if (part.side !== 0) {
+                if (root.textAlignment === "right")
+                    return (part.side > 0) !== rtl ? Text.AlignLeft : Text.AlignRight
+                if (root.textAlignment === "left")
+                    return (part.side > 0) !== rtl ? Text.AlignRight : Text.AlignLeft
+                return (part.side < 0) !== rtl ? Text.AlignLeft : Text.AlignRight
+            }
             if (root.textAlignment === "left")
                 return Text.AlignLeft
             if (root.textAlignment === "right")
                 return Text.AlignRight
-            return part.side === 0 ? Text.AlignHCenter : (part.side < 0) !== rtl ? Text.AlignLeft : Text.AlignRight
+            return Text.AlignHCenter
         }
         readonly property bool sung: root.shownClock >= part.t
-        // A background part can still be sung after its line left the centre.
         readonly property bool lit: root.lit || (sung && root.shownClock < part.e)
-        readonly property color accent: {
-            if (part.chorus)
-                return Theming.tertiary
-            if (part.side !== 0) {
-                const accents = [Theming.primary, Theming.secondary, Theming.tertiary]
-                return accents[part.voiceIndex % accents.length]
-            }
-            return Theming.primary
-        }
-        // While browsing every line rests in the same colour, so the playing one reads by its fill alone.
-        readonly property color restColor: lit && root.following ? Theming.withAlpha(accent, LyricsModel.metrics.sweepRestAlpha) : root.restingColor
-        readonly property color fillColor: lit ? accent : root.restingColor
-        readonly property real partFontSize: part.background ? Math.round(root.leadFontSize * Theming.fontSizeLarge / Theming.fontSizeHuge) : root.fontPixelSize
+        readonly property color restColor: part.background ? Theming.withAlpha(_baseRestColor, _baseRestColor.a * 0.74) : _baseRestColor
+        readonly property color fillColor: part.background ? Theming.withAlpha(_baseFillColor, _baseFillColor.a * 0.85) : _baseFillColor
+        readonly property real partFontSize: part.background ? Math.round(root.leadFontSize * 0.72) : root.fontPixelSize
         readonly property int partWeight: part.background ? MatusText.Weight.Medium : root.weight
+        readonly property color _baseRestColor: lit && root.following ? root.unsungWordColor : root.restingColor
+        readonly property color _baseFillColor: lit ? root.activeWordColor : root.restingColor
+        readonly property real _targetScale: {
+            if (!root.shrunk || (part.background && root.clock >= part.t && root.clock < part.e))
+                return 1.0
+            return root.distance <= 1 ? LyricsModel.metrics.lineInactiveScale : Math.max(0.72, LyricsModel.metrics.lineInactiveScale - 0.06)
+        }
 
         height: layout.rows.length * layout.rowHeight
-        // A background part still being sung keeps its size while the rest of its line shrinks.
-        scale: root.shrunk && !(part.background && root.clock >= part.t && root.clock < part.e) ? LyricsModel.metrics.lineInactiveScale : 1
+        scale: _targetScale
         transformOrigin: {
-            if (root.textAlignment === "left")
+            if (alignment === Text.AlignLeft)
                 return Item.Left
-            if (root.textAlignment === "right")
+            if (alignment === Text.AlignRight)
                 return Item.Right
             return Item.Center
         }
@@ -381,84 +418,112 @@ Item {
                 required property var modelData
                 required property int index
 
-                // The edge sweeps each cue over its own time with a soft lead ahead of it, wide enough
-                // to glide through a short syllable instead of flicking across it. Line timed parts
-                // have no cues, so the whole line changes colour when it starts.
-                readonly property real lead: root.sweep ? lyricsPart.layout.rowHeight * LyricsModel.metrics.sweepLead : 0
-                readonly property real edge: {
-                    if (!lyricsPart.timed || width <= 0)
-                        return 0
-                    const value = root.sweep ? LyricsModel.smoothEdge(modelData.segments, root.shownClock, lead, LyricsModel.metrics.sweepWindow) : LyricsModel.fillEdge(modelData.segments, root.shownClock, false, 0)
-                    return Math.min(1, value / width)
-                }
-                readonly property real feather: width > 0 ? lead / width : 0
-                readonly property color restColor: !lyricsPart.timed && lyricsPart.sung ? lyricsPart.fillColor : lyricsPart.restColor
-
-                readonly property real centerX: Math.max(0, (lyricsPart.width - width) / 2)
-                readonly property real shiftAmount: Math.round(centerX * LyricsModel.metrics.vocalShiftShare)
-
                 x: {
-                    if (root.textAlignment === "left")
+                    if (lyricsPart.alignment === Text.AlignLeft)
                         return 0
-                    if (root.textAlignment === "right")
+                    if (lyricsPart.alignment === Text.AlignRight)
                         return Math.max(0, lyricsPart.width - width)
-                    return Math.round(lyricsPart.alignment === Text.AlignHCenter ? centerX : lyricsPart.alignment === Text.AlignLeft ? centerX - shiftAmount : centerX + shiftAmount)
+                    return Math.round(Math.max(0, (lyricsPart.width - width) / 2))
                 }
                 y: index * lyricsPart.layout.rowHeight
-                width: modelData.width
+                width: Math.min(lyricsPart.width, wordRow.implicitWidth > 0 ? wordRow.implicitWidth : modelData.width)
                 height: lyricsPart.layout.rowHeight
 
-                // Uses MatusText directly with QtRendering and variable axes —
-                // renders the exact same Google Sans Flex font as before.
-                MatusText {
-                    id: glyphs
+                // Per-word row enabling individual word lift and smooth shader sweep
+                Row {
+                    id: wordRow
 
-                    width: row.width
-                    height: row.height
-                    text: row.modelData.text
-                    size: lyricsPart.partFontSize
-                    weight: lyricsPart.partWeight
-                    renderType: Text.QtRendering
-                    lineHeight: 1.25
-                    verticalAlignment: Text.AlignVCenter
-                    color: Theming.surfaceOn
-                    wrapMode: Text.NoWrap
-                    Accessible.ignored: true
-                }
+                    readonly property real _fitScale: implicitWidth > 0 && lyricsPart.width > 0 ? Math.min(1.0, lyricsPart.width / implicitWidth) : 1.0
 
-                ShaderEffectSource {
-                    id: glyphSource
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: lyricsPart.alignment === Text.AlignLeft ? 0 : (lyricsPart.alignment === Text.AlignRight ? row.width - width : (row.width - width) / 2)
+                    layoutDirection: lyricsPart.rtl ? Qt.RightToLeft : Qt.LeftToRight
+                    scale: _fitScale
+                    transformOrigin: lyricsPart.alignment === Text.AlignLeft ? Item.Left : (lyricsPart.alignment === Text.AlignRight ? Item.Right : Item.Center)
+                    spacing: 0
 
-                    sourceItem: glyphs
-                    hideSource: true
-                    smooth: true
-                }
+                    Repeater {
+                        model: row.modelData.words
 
-                ShaderEffect {
-                    property var source: glyphSource
-                    property color restColor: row.restColor
-                    property color fillColor: lyricsPart.fillColor
-                    property real edge: row.edge
-                    property real feather: row.feather
-                    property real rtl: lyricsPart.rtl ? 1 : 0
+                        Item {
+                            id: wordItem
 
-                    anchors.fill: parent
-                    blending: true
-                    fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/lyrics_fill.frag.qsb")
+                            required property var modelData
 
-                    Behavior on restColor {
-                        enabled: root.animationsEnabled
+                            readonly property real _progress: {
+                                if (!lyricsPart.timed)
+                                    return lyricsPart.sung ? 1.0 : 0.0
+                                if (root._sweepClock < 0)
+                                    return 0.0
+                                if (root._sweepClock === Infinity)
+                                    return 1.0
+                                return LyricsModel.wordProgress(modelData, root._sweepClock)
+                            }
+                            readonly property bool _isSweeping: root.sweep && lyricsPart.timed && lyricsPart.lit && _progress > 0.002 && _progress < 0.998
+                            readonly property real _liftScale: root.leadFontSize / 20.0
 
-                        ColorAnimation {
-                            duration: root.moveDuration
-                        }
-                    }
+                            width: wordText.implicitWidth + modelData.trailingGap
+                            height: row.height
 
-                    Behavior on fillColor {
-                        enabled: root.animationsEnabled
+                            MatusText {
+                                id: wordText
 
-                        ColorAnimation {
-                            duration: root.moveDuration
+                                x: lyricsPart.rtl ? wordItem.modelData.trailingGap : 0
+                                y: {
+                                    if (lyricsPart.part.background || !lyricsPart.lit || !root.animationsEnabled)
+                                        return 0
+                                    if (wordItem._progress <= 0.002)
+                                        return 0
+                                    if (wordItem._progress < 0.998)
+                                        return -2.8 * wordItem._liftScale
+                                    return -1.0 * wordItem._liftScale
+                                }
+                                scale: (!lyricsPart.part.background && wordItem._isSweeping && root.animationsEnabled) ? 1.022 : 1.0
+                                transformOrigin: Item.Center
+                                height: row.height
+                                text: wordItem.modelData.text
+                                size: lyricsPart.partFontSize
+                                weight: lyricsPart.partWeight
+                                font.italic: lyricsPart.part.background
+                                renderType: Text.QtRendering
+                                lineHeight: 1.25
+                                verticalAlignment: Text.AlignVCenter
+                                color: wordItem._isSweeping ? "white" : (wordItem._progress >= 0.998 ? lyricsPart.fillColor : lyricsPart.restColor)
+                                wrapMode: Text.NoWrap
+                                Accessible.ignored: true
+
+                                layer.enabled: wordItem._isSweeping && wordText.implicitWidth > 0 && wordText.height > 0
+                                layer.smooth: true
+                                layer.effect: ShaderEffect {
+                                    property var source: null
+                                    property real progress: wordItem._progress
+                                    property real feather: Math.max(0.06, Math.min(0.24, (14.0 * wordItem._liftScale) / Math.max(24.0, wordText.implicitWidth)))
+                                    property real glowBoost: lyricsPart.part.background ? 0.2 : 0.4
+                                    property real rtl: lyricsPart.rtl ? 1 : 0
+                                    property color activeColor: lyricsPart.fillColor
+                                    property color unsungColor: lyricsPart.restColor
+                                    property color glowColor: root.activeWordColor
+
+                                    blending: true
+                                    fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/karaoke_word.frag.qsb")
+                                }
+
+                                Behavior on y {
+                                    enabled: root.animationsEnabled
+
+                                    MatusAnim {
+                                        type: MatusAnim.FastSpatial
+                                    }
+                                }
+
+                                Behavior on scale {
+                                    enabled: root.animationsEnabled
+
+                                    MatusAnim {
+                                        type: MatusAnim.FastSpatial
+                                    }
+                                }
+                            }
                         }
                     }
                 }

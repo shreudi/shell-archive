@@ -14,18 +14,17 @@
 var metrics = {
     sweepLead: 0.9,
     sweepWindow: 0.24,
+    sweepLookahead: 0.10,
     sweepRestAlpha: 0.35,
     lineLinger: 500,
     lineInactiveAlpha: 0.4,
-    lineInactiveScale: 0.8,
-    breakGap: 5,
+    lineInactiveScale: 0.84,
+    breakGap: 3.5,
     moveMin: 0.4,
     followBackstepSlack: 1.5,
     trackMaxPush: 5,
     trackPushShare: 0.06,
     trackCurve: [0.25, 0.3, 0.13, 1, 1, 1],
-    edgeFadeRatio: 0.2,
-    vocalShiftShare: 0.35,
     scrollStiffness: Math.pow(10000 / 650, 2),
     scrollDamping: 2 * Math.sqrt(Math.pow(10000 / 650, 2)),
     scrollSettleDistance: 0.5,
@@ -137,21 +136,25 @@ function cueSpans(part) {
     return spans
 }
 
-// Character ranges of the rows the text wraps into. Text without spaces breaks between cues, and
-// a token wider than a row breaks between characters.
+// Character ranges of the rows the text wraps into. CJK text without spaces breaks between cues,
+// non-CJK single-word lines stay one bouncing word unless wider than maxWidth, and oversized tokens
+// break between characters.
 function layoutRows(text, spans, maxWidth, advance) {
+    const hasCjk = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/.test(text)
     const tokens = []
-    if (/\s/.test(text.trim())) {
+    if (/\s/.test(text.trim()) || (!hasCjk && text.trim().length > 0)) {
         const pattern = /\S+/g
         let match
         while ((match = pattern.exec(text)) !== null)
             tokens.push([match.index, match.index + match[0].length])
-    } else if (spans.length > 0) {
-        for (const span of spans)
-            tokens.push([span.start, span.end])
-    } else {
-        tokens.push([0, text.length])
+    } else if (hasCjk && spans.length > 0) {
+        for (const span of spans) {
+            if (text.slice(span.start, span.end).trim() !== "")
+                tokens.push([span.start, span.end])
+        }
     }
+    if (tokens.length === 0 && text.length > 0)
+        tokens.push([0, text.length])
     const rows = []
     let row = null
     for (const token of tokens) {
@@ -159,13 +162,15 @@ function layoutRows(text, spans, maxWidth, advance) {
         const end = token[1]
         if (row && advance(text.slice(row.start, end)) <= maxWidth) {
             row.end = end
+            row.tokens.push([start, end])
             continue
         }
         if (row)
             rows.push(row)
         row = {
             start,
-            end
+            end,
+            tokens: [[start, end]]
         }
         while (row.end - row.start > 1 && advance(text.slice(row.start, row.end)) > maxWidth) {
             let cut = row.start + 1
@@ -173,11 +178,13 @@ function layoutRows(text, spans, maxWidth, advance) {
                 cut++
             rows.push({
                 start: row.start,
-                end: cut
+                end: cut,
+                tokens: [[row.start, cut]]
             })
             row = {
                 start: cut,
-                end: row.end
+                end: row.end,
+                tokens: [[cut, row.end]]
             }
         }
     }
@@ -185,10 +192,36 @@ function layoutRows(text, spans, maxWidth, advance) {
         rows.push(row)
     return rows.map(range => {
         const rowText = text.slice(range.start, range.end)
+        const nonEmptyTokens = range.tokens.filter(tok => text.slice(tok[0], tok[1]).trim() !== "")
+        const words = nonEmptyTokens.map((tok, idx) => {
+            const wStart = tok[0]
+            const wEnd = tok[1]
+            const wordText = text.slice(wStart, wEnd)
+            const nextTok = idx + 1 < nonEmptyTokens.length ? nonEmptyTokens[idx + 1] : null
+            const gapText = nextTok && nextTok[0] > wEnd ? text.slice(wEnd, nextTok[0]) : ""
+            const wordSegs = rowSegments(text, {
+                start: wStart,
+                end: wEnd
+            }, spans, advance)
+            let wEndT = -Infinity
+            for (let s = 0; s < wordSegs.length; s++) {
+                if (Number.isFinite(wordSegs[s].e))
+                    wEndT = Math.max(wEndT, wordSegs[s].e)
+            }
+            return {
+                text: wordText,
+                width: advance(wordText),
+                trailingGap: gapText !== "" ? advance(gapText) : 0,
+                segments: wordSegs,
+                t: wordSegs.length > 0 ? wordSegs[0].t : Infinity,
+                e: wEndT
+            }
+        })
         return {
             text: rowText,
             width: advance(rowText),
-            segments: rowSegments(text, range, spans, advance)
+            segments: rowSegments(text, range, spans, advance),
+            words
         }
     })
 }
@@ -267,6 +300,35 @@ function smoothEdge(segments, at, lead, window) {
         total += weight
     }
     return edge / total
+}
+
+// Syllable-weighted karaoke progress [0, 1] across a single word.
+function wordProgress(word, at) {
+    const segs = word?.segments
+    if (!segs || segs.length === 0)
+        return 0
+    if (at <= word.t)
+        return 0
+    if (at >= word.e)
+        return 1
+    if (segs.length === 1) {
+        const dur = word.e - word.t
+        return dur > 0.001 ? Math.max(0, Math.min(1, (at - word.t) / dur)) : 1
+    }
+    let totalW = 0
+    let doneW = 0
+    for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i]
+        const w = Math.max(1, seg.x1 - seg.x0)
+        totalW += w
+        if (at >= seg.e) {
+            doneW += w
+        } else if (at > seg.t) {
+            const sDur = seg.e - seg.t
+            doneW += w * (sDur > 0.001 ? Math.max(0, Math.min(1, (at - seg.t) / sDur)) : 1)
+        }
+    }
+    return totalW > 0 ? Math.max(0, Math.min(1, doneW / totalW)) : 0
 }
 
 // The first strong character decides, so digits and punctuation do not count.

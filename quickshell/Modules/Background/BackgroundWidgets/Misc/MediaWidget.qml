@@ -923,6 +923,7 @@ Item {
                 LyricsView {
                     anchors.fill: parent
                     anchors.margins: 8
+                    edgeFadeEnabled: parent.height >= 138
                 }
             }
         }
