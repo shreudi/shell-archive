@@ -6,9 +6,9 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-Column {
+ColumnLayout {
     Layout.fillWidth: true
-    spacing: 0
+    spacing: Math.round(2 * Theming.spacingMultiplier)
 
     HubSectionHeader {
         first: false

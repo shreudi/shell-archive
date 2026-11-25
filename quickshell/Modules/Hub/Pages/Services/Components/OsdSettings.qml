@@ -7,9 +7,9 @@ import qs.Modules.Hub.Components
 
 // fillWidth sizes the section from the layout column — a plain width binding
 // would circularize against the positioner's implicit-width computation.
-Column {
+ColumnLayout {
     Layout.fillWidth: true
-    spacing: 0
+    spacing: Math.round(2 * Theming.spacingMultiplier)
 
     HubSectionHeader {
         first: false
