@@ -37,14 +37,19 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
 
-    // OnDemand (never Exclusive) so the grab stays alive — the grab itself
-    // delivers wl_keyboard::enter and retains focus even with the pointer
-    // off-surface. Committing Exclusive at runtime makes Hyprland tear down
-    // the grab via LayerSurface::onCommit → setGrab(nullptr) → cleared.
+    // Keyboard focus escalation. Hyprland only grants layer-surface keyboard on
+    // map, on a None→Exclusive runtime commit, or via pointer hover — a
+    // None→OnDemand runtime commit delivers nothing (LayerSurface.cpp onCommit),
+    // so an OnDemand-only escalation leaves the launcher unfocused until the
+    // cursor happens to move over it. The launcher therefore commits Exclusive
+    // (guarded against session lock so the lock grab is never cleared);
+    // closing flips back to None and Hyprland refocuses the last window.
+    // Everything else stays OnDemand (never Exclusive) so an existing seat grab
+    // stays alive — committing Exclusive clears it via onCommit → setGrab(nullptr).
     // Driven by DrawersContent.needsKeyboardFocus.
     WlrLayershell.keyboardFocus: {
         if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
-            return WlrKeyboardFocus.OnDemand
+            return (!MatusLockService.locked && !MatusLockService.lockPending) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
         if (barContentLoader.item && barContentLoader.item.needsKeyboardFocus)
             return WlrKeyboardFocus.OnDemand
