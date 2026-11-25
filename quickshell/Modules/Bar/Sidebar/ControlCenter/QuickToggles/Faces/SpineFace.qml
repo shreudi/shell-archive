@@ -59,7 +59,7 @@ Item {
         x: root.pad
         y: root.pad
         radius: width / 2
-        color: root.isOn ? root.colAccent : Theming.surfaceContainerHigh
+        color: root.isOn ? root.colAccent : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
         Behavior on color {
             MatusColorAnim {

@@ -69,7 +69,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: root.tileState.toggled ? Theming.primary : Theming.surfaceContainerHigh
+            color: root.tileState.toggled ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
             opacity: root.circleReveal
             visible: opacity > 0.001
 

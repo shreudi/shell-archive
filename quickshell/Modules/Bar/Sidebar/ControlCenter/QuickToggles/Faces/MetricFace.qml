@@ -228,7 +228,7 @@ Item {
             MaterialShape {
                 anchors.fill: parent
                 shapeString: shapeSlot.hovered ? root.shapeHover : root.shapeRest
-                color: root.live ? root.colAccentContainer : Theming.surfaceContainerHigh
+                color: root.live ? root.colAccentContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
                 scale: shapeSlot.pressed ? 0.95 : (shapeSlot.hovered ? 1.02 : 1)
 
                 Behavior on scale {

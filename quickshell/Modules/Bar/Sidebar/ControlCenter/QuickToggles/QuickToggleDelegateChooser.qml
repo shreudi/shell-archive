@@ -231,7 +231,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theming.radius
-        color: Theming.surfaceContainer
+        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         visible: root.isDragging
         opacity: 0.5
     }

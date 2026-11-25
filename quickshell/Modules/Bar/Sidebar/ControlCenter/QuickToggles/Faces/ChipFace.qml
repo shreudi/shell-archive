@@ -45,7 +45,7 @@ Item {
         height: width
         anchors.verticalCenter: parent.verticalCenter
         radius: Theming.radius
-        color: root.isOn ? Theming.secondaryContainer : Theming.surfaceContainerHigh
+        color: root.isOn ? Theming.secondaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
         Behavior on color {
             MatusColorAnim {
@@ -113,13 +113,14 @@ Item {
 
         readonly property bool isHovered: chipMouse.containsMouse
         readonly property bool isPressed: chipMouse.pressed
+        readonly property color _inactiveColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
         width: root.toggleChipWidth
         height: root.scaled(30)
         x: root.width - width - root.scaled(12)
         anchors.verticalCenter: parent.verticalCenter
         radius: height / 2
-        color: root.isOn ? (isPressed ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityPress) : (isHovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.primary)) : (isPressed ? Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHigh, Theming.opacityPress) : (isHovered ? Theming.mix(Theming.surfaceOn, Theming.surfaceContainerHigh, Theming.opacityHover) : Theming.surfaceContainerHigh))
+        color: root.isOn ? (isPressed ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityPress) : (isHovered ? Theming.mix(Theming.primaryOn, Theming.primary, Theming.opacityHover) : Theming.primary)) : (isPressed ? Theming.mix(Theming.surfaceOn, _inactiveColor, Theming.opacityPress) : (isHovered ? Theming.mix(Theming.surfaceOn, _inactiveColor, Theming.opacityHover) : _inactiveColor))
 
         scale: isPressed ? 0.95 : (isHovered ? 1.02 : 1.0)
 

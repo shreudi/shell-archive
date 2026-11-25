@@ -77,7 +77,7 @@ Item {
                     height: section.expanded ? section.openHeight : section.headerHeight
                     implicitHeight: height
                     radius: Theming.radiusLg
-                    color: Theming.surfaceContainer
+                    color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
                     Behavior on height {
                         NumberAnimation {
