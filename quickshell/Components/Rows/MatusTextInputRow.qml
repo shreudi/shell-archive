@@ -69,6 +69,7 @@ MatusConnectedRow {
             }
         },
         MatusResetButton {
+            tone: root.effTone
             Layout.alignment: Qt.AlignVCenter
             isModified: root.isModified && root.showReset
             enabled: root.inputEnabled

@@ -42,7 +42,8 @@ Item {
     property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: root.tone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     readonly property bool hovered: (leftMouse.containsMouse || rightMouse.containsMouse) && enabled
     readonly property var currentItem: model.length > currentIndex ? model[currentIndex] : null
     readonly property string currentText: itemText(currentItem, true)
@@ -50,8 +51,8 @@ Item {
     readonly property bool showCurrentIcon: (mode === MatusSplitButton.Mode.TextAndIcon || mode === MatusSplitButton.Mode.IconOnly) && currentIcon !== ""
     readonly property bool showCurrentText: (mode === MatusSplitButton.Mode.TextAndIcon || mode === MatusSplitButton.Mode.TextOnly) && currentText !== ""
 
-    readonly property color bgColor: type === MatusSplitButton.Type.Filled ? (root.tone ? root.tone.acc : Theming.primary) : Theming.secondaryContainer
-    readonly property color fgColor: type === MatusSplitButton.Type.Filled ? (root.tone ? root.tone.accOn : Theming.primaryOn) : Theming.secondaryContainerOn
+    readonly property color bgColor: type === MatusSplitButton.Type.Filled ? (root.effTone ? root.effTone.acc : Theming.primary) : (root.effTone ? root.effTone.bg : Theming.secondaryContainer)
+    readonly property color fgColor: type === MatusSplitButton.Type.Filled ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.secondaryContainerOn)
     readonly property color disabledBgColor: Theming.withAlpha(Theming.surfaceOn, 0.12)
     readonly property color disabledFgColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
 
@@ -406,7 +407,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theming.radiusLg
-                        color: Theming.surfaceContainer
+                        color: root.effTone ? root.effTone.surfaceCont : Theming.surfaceContainer
                     }
 
                     Column {
@@ -438,7 +439,7 @@ Item {
                                 topRightRadius: isFirst ? Theming.radiusMd : radius
                                 bottomLeftRadius: isLast ? Theming.radiusMd : radius
                                 bottomRightRadius: isLast ? Theming.radiusMd : radius
-                                color: isSelected ? (root.tone ? root.tone.acc : Theming.secondaryContainer) : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+                                color: isSelected ? (root.effTone ? root.effTone.acc : Theming.secondaryContainer) : itemMouse.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                                 Behavior on color {
                                     MatusColorAnim {
@@ -461,7 +462,7 @@ Item {
                                     MatusIcon {
                                         visible: menuItem.isSelected
                                         text: menuItem.isSelected ? "check" : ""
-                                        color: root.tone ? root.tone.accOn : Theming.secondaryContainerOn
+                                        color: root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn
                                         font.pixelSize: root.iconSize
                                         fill: 1.0
                                     }
@@ -469,14 +470,14 @@ Item {
                                     MatusIcon {
                                         visible: text !== ""
                                         text: menuItem.itemIcon
-                                        color: menuItem.isSelected ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : Theming.surfaceVariantOn
+                                        color: menuItem.isSelected ? (root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn) : Theming.surfaceVariantOn
                                         font.pixelSize: root.iconSize
                                         fill: root.iconFill
                                     }
 
                                     MatusText {
                                         text: menuItem.itemText
-                                        color: menuItem.isSelected ? (root.tone ? root.tone.accOn : Theming.secondaryContainerOn) : Theming.surfaceOn
+                                        color: menuItem.isSelected ? (root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn) : Theming.surfaceOn
                                         size: root.fontSize
                                         weight: MatusText.Weight.Medium
                                         Layout.fillWidth: true

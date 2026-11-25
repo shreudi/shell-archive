@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Controls
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 
@@ -15,13 +16,15 @@ ScrollBar {
     // --- Public API ---
     required property Flickable flickable
 
-    property color handleColor: Theming.primary
+    property var tone: null
+    property color handleColor: root.effTone ? root.effTone.acc : Theming.primary
     property color trackColor: Theming.withAlpha(handleColor, 0.2)
     property real thickness: Theming.spacingSm
     property real gapSize: 4 * Theming.spacingMultiplier
     property bool showTrack: true
 
     // --- Local State ---
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     property bool scrollActive: false
     readonly property real visualOpacity: {
         if (root.flickable.contentHeight <= root.flickable.height && root.flickable.contentWidth <= root.flickable.width)

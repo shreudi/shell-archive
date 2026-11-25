@@ -19,15 +19,16 @@ RowLayout {
     property bool iconClickable: false
     property int iconShape: MaterialShape.Shape.Cookie4Sided
     property var tone: null
-    property color activeIconBgColor: root.tone ? (root.tone.bg ?? root.tone.acc) : Theming.primaryContainer
-    property color activeIconTextColor: root.tone ? (root.tone.on ?? root.tone.accOn) : Theming.primaryContainerOn
+    property color activeIconBgColor: root.effTone ? (root.effTone.bg ?? root.effTone.acc) : Theming.primaryContainer
+    property color activeIconTextColor: root.effTone ? (root.effTone.on ?? root.effTone.accOn) : Theming.primaryContainerOn
     property color inactiveIconBgColor: Theming.surfaceContainerHighest
     property color inactiveIconTextColor: Theming.surfaceVariantOn
     // Slots
     default property alias middleChildren: middleSlot.data
     property alias rightChildren: rightSlot.data
 
-    readonly property var _hubTone: root.tone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
 
     signal iconClicked
 
@@ -44,7 +45,7 @@ RowLayout {
         Layout.preferredWidth: Theming.iconCircleSize
         Layout.preferredHeight: Theming.iconCircleSize
 
-        tone: root.tone
+        tone: root.effTone
         morphShape: root.iconShape
         iconName: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
         active: root.active
@@ -59,7 +60,7 @@ RowLayout {
         visible: root.showIcon && !root.showIconCircle
         text: root.active && root.iconActiveName !== "" ? root.iconActiveName : root.iconName
         fill: root.active ? 1.0 : 0.0
-        color: root.active ? (root.tone ? root.tone.acc : Theming.primary) : root.inactiveIconTextColor
+        color: root.active ? (root.effTone ? root.effTone.acc : Theming.primary) : root.inactiveIconTextColor
         font.pixelSize: Theming.iconSizeSm
         Layout.alignment: Qt.AlignVCenter
     }
@@ -78,7 +79,7 @@ RowLayout {
 
             visible: root.title !== ""
             text: root.title
-            color: root.tone ? root.tone.on : Theming.surfaceOn
+            color: root.effTone ? root.effTone.on : Theming.surfaceOn
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
             Layout.fillWidth: true
@@ -90,7 +91,7 @@ RowLayout {
 
             visible: root.subtitle !== ""
             text: root.subtitle
-            color: root.tone ? Theming.withAlpha(root.tone.on, 0.6) : Theming.withAlpha(Theming.surfaceVariantOn, 0.6)
+            color: root.effTone ? Theming.withAlpha(root.effTone.on, 0.6) : Theming.withAlpha(Theming.surfaceVariantOn, 0.6)
             size: Theming.fontSizeSmallie
             Layout.fillWidth: true
             elide: Text.ElideRight

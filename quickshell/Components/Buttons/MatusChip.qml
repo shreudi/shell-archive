@@ -87,12 +87,14 @@ Rectangle {
     readonly property real _contentWidth: contentRow.implicitWidth + (root._contentPadding * 2)
     readonly property real _stateOpacity: (root.clickable && root.enabled) ? (ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0) : 0
     readonly property real _targetRadius: (root.clickable && root.enabled && ma.containsPress) ? root._pressedRadius : (root.height / 2)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     readonly property color _effTextColor: {
         if (root.customTextColor !== null)
             return root.customTextColor
         if (root.active)
-            return root.tone ? root.tone.accOn : Theming.primaryOn
-        return root.tone ? root.tone.on : Theming.surfaceOn
+            return root.effTone ? root.effTone.accOn : Theming.primaryOn
+        return root.effTone ? root.effTone.on : Theming.surfaceOn
     }
     readonly property color _effIconColor: {
         if (root.customIconColor !== null)
@@ -100,8 +102,8 @@ Rectangle {
         if (root.customTextColor !== null)
             return root.customTextColor
         if (root.active)
-            return root.tone ? root.tone.accOn : Theming.primaryOn
-        return root.tone ? root.tone.acc : Theming.primary
+            return root.effTone ? root.effTone.accOn : Theming.primaryOn
+        return root.effTone ? root.effTone.acc : Theming.primary
     }
     property bool _ready: false
 
@@ -115,9 +117,9 @@ Rectangle {
         if (root.customColor !== null)
             return root.customColor
         if (root.active)
-            return root.tone ? root.tone.acc : Theming.primary
-        if (root.tone)
-            return Theming.withAlpha(root.tone.pill, 0.88)
+            return root.effTone ? root.effTone.acc : Theming.primary
+        if (root.effTone)
+            return Theming.withAlpha(root.effTone.pill, 0.88)
         return Theming.withAlpha(Theming.surfaceContainerHighest, 0.88)
     }
     opacity: root.enabled ? 1 : Theming.opacityDisabled

@@ -94,6 +94,7 @@ MatusConnectedRect {
                         Layout.fillWidth: false
                     },
                     MatusResetButton {
+                        tone: root.effTone
                         Layout.alignment: Qt.AlignVCenter
                         isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
                         onClicked: root.resetClicked()

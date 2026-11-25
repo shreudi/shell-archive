@@ -27,11 +27,12 @@ Item {
     property var tone: null
 
     // --- Local State ---
-    readonly property var _hubTone: root.tone
-    readonly property color _activeColor: root.tone ? root.tone.acc : Theming.primary
-    readonly property color _activeColorOn: root.tone ? root.tone.accOn : Theming.primaryOn
-    readonly property color _inactiveColor: Theming.secondaryContainer
-    readonly property color _inactiveColorOn: Theming.secondaryContainerOn
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
+    readonly property color _activeColor: root.effTone ? root.effTone.acc : Theming.primary
+    readonly property color _activeColorOn: root.effTone ? root.effTone.accOn : Theming.primaryOn
+    readonly property color _inactiveColor: root.effTone ? root.effTone.bg : Theming.secondaryContainer
+    readonly property color _inactiveColorOn: root.effTone ? root.effTone.on : Theming.secondaryContainerOn
     property bool isEditing: false
 
     readonly property bool canDecrement: root.enabled && root.value > root.from

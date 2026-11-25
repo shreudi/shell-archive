@@ -33,7 +33,8 @@ Item {
     property alias textInput: inputField
 
     // --- Local State ---
-    readonly property var _hubTone: root.tone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     readonly property bool hasIcon: iconName.length > 0
     readonly property bool fieldFocused: inputField.activeFocus
     readonly property bool labelFloated: fieldFocused || inputField.text.length > 0 || inputField.inputMethodComposing
@@ -85,7 +86,7 @@ Item {
             property real gapScale: root.labelFloated ? 1 : 0
 
             strokeWidth: root.fieldFocused ? Math.max(1, Math.round(2 * Theming.paddingMultiplier)) : (root.showUnfocusedBorder ? Math.max(1, Math.round(1 * Theming.paddingMultiplier)) : 0)
-            strokeColor: root.fieldFocused ? (root.tone ? root.tone.acc : Theming.primary) : (root.showUnfocusedBorder ? (hoverHandler.hovered ? Theming.outline : Theming.withAlpha(Theming.outlineVariant, 0.4)) : "transparent")
+            strokeColor: root.fieldFocused ? (root.effTone ? root.effTone.acc : Theming.primary) : (root.showUnfocusedBorder ? (hoverHandler.hovered ? Theming.outline : Theming.withAlpha(Theming.outlineVariant, 0.4)) : "transparent")
             startX: root.gapX + root.gapWidth * gapScale
             startY: inset
             fillColor: "transparent"
@@ -220,11 +221,11 @@ Item {
             onCursorRectangleChanged: inputScroll.ensureCursorVisible()
             echoMode: root.passwordToggle && !root.passwordVisible ? TextInput.Password : root.echoMode
             validator: root.validator
-            selectionColor: Theming.withAlpha(root.tone ? root.tone.acc : Theming.primary, 0.4)
+            selectionColor: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, 0.4)
             selectedTextColor: Theming.surfaceOn
             cursorDelegate: Rectangle {
                 visible: inputField.cursorVisible
-                color: root.tone ? root.tone.acc : Theming.primary
+                color: root.effTone ? root.effTone.acc : Theming.primary
                 radius: Theming.radiusTrack
                 width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
             }
@@ -267,7 +268,7 @@ Item {
         z: 1
         text: root.placeholderText
         visible: root.placeholderText.length > 0
-        color: root.fieldFocused ? (root.tone ? root.tone.acc : Theming.primary) : (root.labelFloated ? Theming.outline : Theming.surfaceVariantOn)
+        color: root.fieldFocused ? (root.effTone ? root.effTone.acc : Theming.primary) : (root.labelFloated ? Theming.outline : Theming.surfaceVariantOn)
         axes: root.fontAxes
         size: Theming.fontSizeNormal
         renderType: Text.QtRendering
@@ -324,7 +325,7 @@ Item {
         x: Theming.spacingMd
         anchors.verticalCenter: parent.verticalCenter
         text: root.iconName
-        color: root.fieldFocused ? Theming.primary : Theming.surfaceVariantOn
+        color: root.fieldFocused ? (root.effTone ? root.effTone.acc : Theming.primary) : Theming.surfaceVariantOn
         font.pixelSize: Theming.iconSize
 
         Behavior on opacity {

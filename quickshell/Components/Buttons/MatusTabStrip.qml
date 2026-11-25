@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Shapes
@@ -25,10 +26,11 @@ Item {
     property int tabPaddingH: Math.round(14 * Theming.paddingMultiplier)
 
     property var tone: null
-    property color trackColor: root.tone ? root.tone.bg : Theming.primaryContainer
-    property color activeColor: root.tone ? root.tone.acc : Theming.primary
-    property color activeContentColor: root.tone ? root.tone.accOn : Theming.primaryOn
-    property color inactiveContentColor: root.tone ? root.tone.on : Theming.primaryContainerOn
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    property color trackColor: root.effTone ? root.effTone.bg : Theming.primaryContainer
+    property color activeColor: root.effTone ? root.effTone.acc : Theming.primary
+    property color activeContentColor: root.effTone ? root.effTone.accOn : Theming.primaryOn
+    property color inactiveContentColor: root.effTone ? root.effTone.on : Theming.primaryContainerOn
     property color hoverColor: Theming.withAlpha(inactiveContentColor, Theming.opacityPress)
 
     property int _hoveredIndex: -1

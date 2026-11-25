@@ -29,7 +29,7 @@ Rectangle {
     property var hoverColor: null
     property bool flat: false
     property var tone: null
-    property color iconColor: root.active && !root.flat ? (root.tone ? root.tone.accOn : Theming.primaryOn) : (root.tone ? root.tone.acc : Theming.primary)
+    property color iconColor: root.active && !root.flat ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary)
     property var hoverIconColor: null
     property var rippleColor: null
     property alias iconRotation: iconText.rotation
@@ -43,7 +43,8 @@ Rectangle {
     property alias hovered: ma.containsMouse
 
     // --- Local State ---
-    readonly property var _hubTone: root.tone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
 
     signal clicked
@@ -121,10 +122,10 @@ Rectangle {
         shape: root.showCookie ? root.morphShape : root.restShape
         color: {
             if (root.active)
-                return root.bgColor !== null ? root.bgColor : (root.tone ? root.tone.acc : Theming.primary)
+                return root.bgColor !== null ? root.bgColor : (root.effTone ? root.effTone.acc : Theming.primary)
             if (root.showCookie)
-                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : Theming.primaryContainer)
-            return root.bgColor !== null ? root.bgColor : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                return root.hoverColor !== null ? root.hoverColor : (root.bgColor !== null ? root.bgColor : (root.effTone ? root.effTone.bg : Theming.primaryContainer))
+            return root.bgColor !== null ? root.bgColor : (root.effTone ? root.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
         }
         transformOrigin: Item.Center
         rotation: leapRotation
@@ -166,7 +167,7 @@ Rectangle {
         topRightRadius: root.topRightRadius > 0 ? root.topRightRadius : root.radius
         bottomLeftRadius: root.bottomLeftRadius > 0 ? root.bottomLeftRadius : root.radius
         bottomRightRadius: root.bottomRightRadius > 0 ? root.bottomRightRadius : root.radius
-        rippleColor: root.rippleColor !== null ? root.rippleColor : (root.active ? (root.tone ? root.tone.accOn : Theming.primaryOn) : (root.tone ? root.tone.acc : Theming.primary))
+        rippleColor: root.rippleColor !== null ? root.rippleColor : (root.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary))
         z: 1
     }
 
@@ -179,14 +180,14 @@ Rectangle {
         fill: root.iconFill
         color: {
             if (root.flat)
-                return root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                return root.active ? (root.effTone ? root.effTone.acc : Theming.primary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             if (root.active)
-                return root.bgColor !== null ? root.iconColor : Theming.primaryOn
+                return root.bgColor !== null ? root.iconColor : (root.effTone ? root.effTone.accOn : Theming.primaryOn)
             if (root.showCookie) {
                 if (root.hoverIconColor !== null)
                     return root.hoverIconColor
                 if (root.bgColor === null && root.hoverColor === null)
-                    return Theming.primaryContainerOn
+                    return root.effTone ? root.effTone.on : Theming.primaryContainerOn
                 return root.iconColor
             }
             return root.iconColor
