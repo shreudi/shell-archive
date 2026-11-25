@@ -14,6 +14,8 @@ RowLayout {
     id: root
 
     required property HubState hubState
+    property var tone: null
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     // Reach the enclosing Hub window for system window move dragging
     readonly property var hubWindow: QsWindow.window
@@ -29,9 +31,9 @@ RowLayout {
         iconName: "arrow_back"
         buttonSize: Math.round(56 * Theming.paddingMultiplier)
         iconSize: Math.round(24 * Theming.fontMultiplier)
-        bgColor: Theming.surfaceContainerHigh
-        hoverColor: Theming.surfaceContainerHighest
-        iconColor: Theming.surfaceOn
+        bgColor: root.effTone.well
+        hoverColor: root.effTone.pill
+        iconColor: root.effTone.on
         restShape: MaterialShape.Shape.Circle
         morphShape: MaterialShape.Shape.Circle
         engage: MatusIconButton.Engage.Morph
@@ -75,9 +77,9 @@ RowLayout {
             iconName: "search"
             buttonSize: Math.round(56 * Theming.paddingMultiplier)
             iconSize: Math.round(24 * Theming.fontMultiplier)
-            bgColor: Theming.surfaceContainerHigh
-            hoverColor: Theming.surfaceContainerHighest
-            iconColor: Theming.surfaceOn
+            bgColor: root.effTone.well
+            hoverColor: root.effTone.pill
+            iconColor: root.effTone.on
             restShape: MaterialShape.Shape.Circle
             morphShape: MaterialShape.Shape.Circle
             engage: MatusIconButton.Engage.Morph
@@ -92,9 +94,9 @@ RowLayout {
             iconName: "home"
             buttonSize: Math.round(56 * Theming.paddingMultiplier)
             iconSize: Math.round(24 * Theming.fontMultiplier)
-            bgColor: Theming.surfaceContainerHigh
-            hoverColor: Theming.surfaceContainerHighest
-            iconColor: Theming.surfaceOn
+            bgColor: root.effTone.well
+            hoverColor: root.effTone.pill
+            iconColor: root.effTone.on
             restShape: MaterialShape.Shape.Circle
             morphShape: MaterialShape.Shape.Circle
             engage: MatusIconButton.Engage.Morph
