@@ -31,10 +31,10 @@ Rectangle {
     // as one unit; embedded controls must not add their own opacity dimming
     // or it compounds.
     opacity: root.enabled ? 1.0 : Theming.opacityDisabled
-    topLeftRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
-    topRightRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
-    bottomLeftRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
-    bottomRightRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusTrack) : root.standaloneRadius)
+    topLeftRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusSm) : root.standaloneRadius)
+    topRightRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusSm) : root.standaloneRadius)
+    bottomLeftRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusSm) : root.standaloneRadius)
+    bottomRightRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (root.connected ? (root.last ? root.effectiveRadius : Theming.radiusSm) : root.standaloneRadius)
     color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
     onVisibleChanged: ConnectedRowLayout.schedule(root.parent, Qt.callLater)

@@ -81,10 +81,10 @@ HubPageBase {
 
         Layout.fillWidth: true
         Layout.preferredHeight: Math.round(180 * Theming.paddingMultiplier)
-        topLeftRadius: Math.round(12 * Theming.radiusMultiplier)
-        topRightRadius: Math.round(12 * Theming.radiusMultiplier)
-        bottomLeftRadius: 0
-        bottomRightRadius: 0
+        topLeftRadius: Theming.radiusLg
+        topRightRadius: Theming.radiusLg
+        bottomLeftRadius: Theming.radiusSm
+        bottomRightRadius: Theming.radiusSm
         color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
         // Wallpaper visual

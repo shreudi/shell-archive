@@ -16,7 +16,7 @@ MatusConnectedRect {
     property alias sourceComponent: detailHost.sourceComponent
 
     readonly property real outerRadius: Theming.radiusLg
-    readonly property real innerRadius: Theming.radiusTrack
+    readonly property real innerRadius: Theming.radiusSm
 
     standaloneRadius: Theming.radiusLg
 
