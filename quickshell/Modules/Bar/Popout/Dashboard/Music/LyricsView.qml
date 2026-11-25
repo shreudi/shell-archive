@@ -22,11 +22,10 @@ Item {
 
     property bool invertColors: false
     readonly property var _activeColors: (root.invertColors ? (Theming.isDark ? Theming.lightColors : Theming.darkColors) : Theming.colors) || Theming.colors
-    readonly property color _accentPrimary: _activeColors.primary ?? Theming.primary
-    readonly property color _accentSecondary: _activeColors.secondary ?? Theming.secondary
-    readonly property color _accentTertiary: _activeColors.tertiary ?? Theming.tertiary
+    readonly property color _activeWordColor: _activeColors.inverse_surface ?? Theming.inverseSurface
+    readonly property color _unsungWordColor: _activeColors.primary ?? Theming.primary
+    readonly property color _inactiveLineColor: _activeColors.primary ?? Theming.primary
     readonly property color _textOnSurface: _activeColors.on_surface ?? Theming.surfaceOn
-    readonly property color _textSubtle: _activeColors.on_surface_variant ?? Theming.surfaceVariantOn
     readonly property color _shadowColor: _activeColors.shadow ?? Theming.shadow
 
     property string textAlignment: "center"
@@ -423,11 +422,10 @@ Item {
             backgroundMetrics: backgroundMetrics
             breakSize: Theming.iconSize
             textAlignment: root._normalizedAlignment
-            accentPrimary: root._accentPrimary
-            accentSecondary: root._accentSecondary
-            accentTertiary: root._accentTertiary
+            activeWordColor: root._activeWordColor
+            unsungWordColor: root._unsungWordColor
+            inactiveLineColor: root._inactiveLineColor
             textOnSurface: root._textOnSurface
-            textSubtle: root._textSubtle
             shadowBaseColor: root._shadowColor
             onActivated: {
                 root.resume()

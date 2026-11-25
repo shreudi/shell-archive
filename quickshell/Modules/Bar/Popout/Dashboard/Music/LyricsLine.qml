@@ -27,11 +27,10 @@ Item {
     property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
     property real breakSize: Theming.iconSize
     property string textAlignment: "center"
-    property color accentPrimary: Theming.primary
-    property color accentSecondary: Theming.secondary
-    property color accentTertiary: Theming.tertiary
+    property color activeWordColor: Theming.inverseSurface
+    property color unsungWordColor: Theming.primary
+    property color inactiveLineColor: Theming.primary
     property color textOnSurface: Theming.surfaceOn
-    property color textSubtle: Theming.surfaceVariantOn
     property color shadowBaseColor: Theming.shadow
 
     property real shift: 0
@@ -51,21 +50,8 @@ Item {
     readonly property bool shrunk: synced && following && !isPlain && !promoted
     readonly property int weight: !synced || item.group?.parts[0]?.background ? MatusText.Weight.Medium : MatusText.Weight.Bold
     readonly property real fontPixelSize: Math.round(leadFontSize)
-    readonly property color restingColor: synced && following ? Theming.withAlpha(accentSecondary, 0.78) : textOnSurface
-    readonly property color _lineGlowColor: {
-        if (isBreak)
-            return accentPrimary
-        const firstPart = item.group?.parts?.[0]
-        if (!firstPart)
-            return accentPrimary
-        if (firstPart.chorus)
-            return accentTertiary
-        if (firstPart.side !== 0) {
-            const accents = [accentPrimary, accentSecondary, accentTertiary]
-            return accents[firstPart.voiceIndex % accents.length]
-        }
-        return accentPrimary
-    }
+    readonly property color restingColor: inactiveLineColor
+    readonly property color _lineGlowColor: activeWordColor
     readonly property real _targetOpacity: {
         if (!synced || !following || isPlain || lit)
             return 1.0
@@ -311,7 +297,7 @@ Item {
                             width: dotRow._dotSize
                             height: width
                             radius: width / 2
-                            color: root.mixColor(Theming.withAlpha(root.textOnSurface, 0.35), root.accentPrimary, _dotFill)
+                            color: root.mixColor(Theming.withAlpha(root.unsungWordColor, 0.65), root.activeWordColor, _dotFill)
                             opacity: (0.28 + 0.72 * root.focusProgress) * (0.45 + 0.55 * _dotFill)
                             scale: 0.86 + 0.24 * _dotFill + (_isCurrent ? 0.10 : 0.0) + _pulse
                             transformOrigin: Item.Center
@@ -387,18 +373,9 @@ Item {
         }
         readonly property bool sung: root.shownClock >= part.t
         readonly property bool lit: root.lit || (sung && root.shownClock < part.e)
-        readonly property color accent: {
-            if (part.chorus)
-                return root.accentTertiary
-            if (part.side !== 0) {
-                const accents = [root.accentPrimary, root.accentSecondary, root.accentTertiary]
-                return accents[part.voiceIndex % accents.length]
-            }
-            return root.accentPrimary
-        }
-        readonly property color _baseRestColor: lit && root.following ? Theming.withAlpha(root.textOnSurface, 0.45) : root.restingColor
-        readonly property color _baseFillColor: lit ? accent : root.restingColor
-        readonly property color restColor: part.background ? Theming.withAlpha(_baseRestColor, _baseRestColor.a * 0.78) : _baseRestColor
+        readonly property color _baseRestColor: lit && root.following ? root.unsungWordColor : root.restingColor
+        readonly property color _baseFillColor: lit ? root.activeWordColor : root.restingColor
+        readonly property color restColor: part.background ? Theming.withAlpha(_baseRestColor, _baseRestColor.a * 0.74) : _baseRestColor
         readonly property color fillColor: part.background ? Theming.withAlpha(_baseFillColor, _baseFillColor.a * 0.85) : _baseFillColor
         readonly property real partFontSize: part.background ? Math.round(root.leadFontSize * 0.72) : root.fontPixelSize
         readonly property int partWeight: part.background ? MatusText.Weight.Medium : root.weight
@@ -522,7 +499,7 @@ Item {
                                     property real rtl: lyricsPart.rtl ? 1 : 0
                                     property color activeColor: lyricsPart.fillColor
                                     property color unsungColor: lyricsPart.restColor
-                                    property color glowColor: lyricsPart.accent
+                                    property color glowColor: root.activeWordColor
 
                                     blending: true
                                     fragmentShader: Qt.resolvedUrl("../../../../../Shaders/qsb/karaoke_word.frag.qsb")
