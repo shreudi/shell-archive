@@ -223,14 +223,15 @@ Item {
 
         width: root.panelWidth
         height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
-        y: !root.dockAtTop ? (parent.height - height - (root.frameInset - root.dotOverhangBuffer)) : (root.frameInset - root.dotOverhangBuffer)
+        // Float reveal offset baked into y, NOT transform: Translate — Quickshell's
+        // mask Region only tracks item x/y/w/h (dock content hitbox staleness).
+        y: (!root.dockAtTop ? (parent.height - height - (root.frameInset - root.dotOverhangBuffer)) : (root.frameInset - root.dotOverhangBuffer)) + (root.isFloat ? root.floatTranslateY : 0)
         anchors.horizontalCenter: parent.horizontalCenter
         clip: true // always clip so content doesnt overflow the bg morph changes
         focus: true
 
         transform: Translate {
             x: root.orientationOffsetX
-            y: root.isFloat ? root.floatTranslateY : 0
         }
 
         HoverHandler {

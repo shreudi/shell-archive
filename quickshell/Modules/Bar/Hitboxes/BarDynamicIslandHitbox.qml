@@ -57,13 +57,12 @@ Item {
         readonly property var offsetDelta: root.geometry.offsetDelta(alongOffset, acrossOffset)
 
         visible: root.geometry.isDynamicIslandActive
-        x: hitboxRect.x
-        y: hitboxRect.y
+        // Reveal offset baked into x/y, NOT transform: Translate — Quickshell's mask
+        // Region only tracks item x/y/w/h, so a transform move never rebuilds the
+        // input region (revealed island stays unclickable until another region flips).
+        x: hitboxRect.x + offsetDelta.x
+        y: hitboxRect.y + offsetDelta.y
         width: hitboxRect.width
         height: hitboxRect.height
-        transform: Translate {
-            x: dynamicIslandHitbox.offsetDelta.x
-            y: dynamicIslandHitbox.offsetDelta.y
-        }
     }
 }
