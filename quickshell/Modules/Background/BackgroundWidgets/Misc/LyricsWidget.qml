@@ -89,6 +89,7 @@ Item {
             leadFontSize: root.fontSize
             textAlignment: root.alignment
             invertColors: root.invertColors
+            desktopPalette: true
             interactive: root.locked
         }
     }

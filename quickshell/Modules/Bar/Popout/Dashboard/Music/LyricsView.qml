@@ -21,11 +21,14 @@ Item {
     readonly property real endPadding: synced ? Math.max(0, transcript.height / 2 - lineHeight / 2) : Theming.spacingSm
 
     property bool invertColors: false
+    property bool desktopPalette: false
     readonly property var _activeColors: (root.invertColors ? (Theming.isDark ? Theming.lightColors : Theming.darkColors) : Theming.colors) || Theming.colors
-    readonly property color _activeWordColor: _activeColors.inverse_surface ?? Theming.inverseSurface
-    readonly property color _unsungWordColor: _activeColors.primary ?? Theming.primary
-    readonly property color _inactiveLineColor: _activeColors.primary ?? Theming.primary
     readonly property color _textOnSurface: _activeColors.on_surface ?? Theming.surfaceOn
+    readonly property color _primaryColor: _activeColors.primary ?? Theming.primary
+    readonly property color _inverseColor: _activeColors.inverse_surface ?? Theming.inverseSurface
+    readonly property color _activeWordColor: root.desktopPalette ? _inverseColor : _primaryColor
+    readonly property color _unsungWordColor: root.desktopPalette ? _primaryColor : Theming.withAlpha(_textOnSurface, 0.45)
+    readonly property color _inactiveLineColor: root.desktopPalette ? _primaryColor : _textOnSurface
     readonly property color _shadowColor: _activeColors.shadow ?? Theming.shadow
 
     property string textAlignment: "center"
