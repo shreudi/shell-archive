@@ -19,7 +19,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Math.round(22 * Theming.radiusMultiplier)
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, Theming.opacityNearFull)
+        // Deliberate transparency exception: skip layerTransparency/alpha so popup controls stay legible over dense wallpaper thumbnails.
+        color: Theming.surfaceContainerHigh
         layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
 

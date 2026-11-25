@@ -32,6 +32,7 @@ Item {
     property color hoverColor: Theming.withAlpha(inactiveContentColor, Theming.opacityPress)
 
     property int _hoveredIndex: -1
+    property int _layoutRev: 0
     readonly property real _hoverTargetIndex: root._hoveredIndex >= 0 ? root._hoveredIndex : root.activeTab
     readonly property real _uniformTabWidth: Math.max(1, (root.width - root.pillPadding * 2 - root.tabSpacing * Math.max(0, root.tabs.length - 1)) / Math.max(1, root.tabs.length))
 
@@ -43,6 +44,11 @@ Item {
     signal tabSelected(int tab)
 
     function _tabRect(idx: real): var {
+        if (root._layoutRev < 0)
+            return ({
+                    x: root.pillPadding,
+                    w: 0
+                })
         const count = tabsRepeater.count
         if (count <= 0)
             return ({
@@ -86,6 +92,9 @@ Item {
 
     implicitWidth: tabsRow.implicitWidth + root.pillPadding * 2
     implicitHeight: root.tabHeight + root.pillPadding * 2
+    Component.onCompleted: Qt.callLater(() => root._layoutRev++)
+    onVisibleChanged: if (visible)
+        root._layoutRev++
 
     onActiveTabChanged: {
         _activeLead = root.activeTab
@@ -205,11 +214,15 @@ Item {
         x: root.pillPadding
         y: root.pillPadding
         spacing: root.tabSpacing
+        onWidthChanged: root._layoutRev++
+        onChildrenRectChanged: root._layoutRev++
 
         Repeater {
             id: tabsRepeater
 
             model: root.tabs
+            onItemAdded: root._layoutRev++
+            onItemRemoved: root._layoutRev++
 
             Item {
                 id: tabItem

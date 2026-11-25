@@ -30,6 +30,8 @@ Item {
     property int _weInstalledCategory: 0 // 0: All, 1: Scenes, 2: Videos
     property int _wsSortIndex: 0 // 0: Trending, 1: Top Rated, 2: Newest, 3: Most Subscribed, 4: Recently Updated
     property int _wsCategory: 0 // 0: All, 1: Scenes, 2: Videos
+    property bool _weEverOpened: false
+    property bool _wallhavenEverOpened: false
 
     readonly property bool _isLocal: _activeProvider === WallpaperPickerTypes.Provider.Local
     readonly property bool _isWe: _activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine
@@ -72,8 +74,8 @@ Item {
         if (root._isWeWorkshop) {
             root._wsTypedQuery = q
             root._wsSearchQuery = q
-            if (MatusWallpaperService.steamAvailable)
-                weView.searchWorkshop(1, q)
+            if (MatusWallpaperService.steamAvailable && weLoader.item)
+                weLoader.item.searchWorkshop(1, q)
         } else if (root._isWe) {
             root._weInstalledTypedQuery = q
             root._weInstalledSearchQuery = q
@@ -85,10 +87,16 @@ Item {
 
     focus: true
 
+    onVisibleChanged: {
+        if (visible)
+            root.forceActiveFocus()
+    }
+
     Component.onCompleted: {
         if (MatusConfig.wallpaper.parallaxEnabled && root._localCategory >= 2)
             root._localCategory = 0
-        root.forceActiveFocus()
+        if (visible)
+            root.forceActiveFocus()
     }
 
     Keys.onEscapePressed: function (event) {
@@ -116,8 +124,8 @@ Item {
         interval: 400
         onTriggered: {
             root._wsSearchQuery = root._wsTypedQuery
-            if (MatusWallpaperService.steamAvailable)
-                weView.searchWorkshop(1, root._wsSearchQuery)
+            if (MatusWallpaperService.steamAvailable && weLoader.item)
+                weLoader.item.searchWorkshop(1, root._wsSearchQuery)
         }
     }
 
@@ -159,8 +167,11 @@ Item {
                     MatusWallpaperService.refreshWorkshopInventory()
                     if (MatusWallpaperService.weItems.length === 0)
                         MatusWallpaperService.refreshWallpaperEngine()
-                    if (root._weMode === WallpaperPickerTypes.WeMode.Workshop && MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
-                        weView.searchWorkshop(1, root._wsSearchQuery)
+                    if (root._weEverOpened && weLoader.item && root._weMode === WallpaperPickerTypes.WeMode.Workshop && MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
+                        weLoader.item.searchWorkshop(1, root._wsSearchQuery)
+                    root._weEverOpened = true
+                } else if (index === WallpaperPickerTypes.Provider.Wallhaven) {
+                    root._wallhavenEverOpened = true
                 }
             }
             onWeModeSelected: function (mode) {
@@ -170,8 +181,8 @@ Item {
                 if (mode === WallpaperPickerTypes.WeMode.Workshop) {
                     MatusWallpaperService.refreshStatus()
                     MatusWallpaperService.refreshWorkshopInventory()
-                    if (MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
-                        weView.searchWorkshop(1, root._wsSearchQuery)
+                    if (weLoader.item && MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
+                        weLoader.item.searchWorkshop(1, root._wsSearchQuery)
                 }
             }
         }
@@ -224,24 +235,36 @@ Item {
                     }
 
                     // 1: Wallpaper Engine
-                    WallpaperEngineView {
-                        id: weView
+                    Loader {
+                        id: weLoader
 
-                        weMode: root._weMode
-                        searchQuery: root._weInstalledSearchQuery
-                        wsSearchQuery: root._wsSearchQuery
-                        activeCategory: root._weInstalledCategory
-                        activeSort: root._weInstalledSort
-                        wsSortIndex: root._wsSortIndex
-                        wsCategory: root._wsCategory
-                        tone: root.effTone
+                        active: root._weEverOpened
+                        onLoaded: {
+                            if (root._isWeWorkshop && MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length === 0 && !MatusWallpaperService.weSearching)
+                                item.searchWorkshop(1, root._wsSearchQuery)
+                        }
+
+                        sourceComponent: WallpaperEngineView {
+                            weMode: root._weMode
+                            searchQuery: root._weInstalledSearchQuery
+                            wsSearchQuery: root._wsSearchQuery
+                            activeCategory: root._weInstalledCategory
+                            activeSort: root._weInstalledSort
+                            wsSortIndex: root._wsSortIndex
+                            wsCategory: root._wsCategory
+                            tone: root.effTone
+                        }
                     }
 
                     // 2: Wallhaven
-                    WallpaperWallhavenView {
-                        id: wallhavenView
+                    Loader {
+                        id: wallhavenLoader
 
-                        tone: root.effTone
+                        active: root._wallhavenEverOpened
+
+                        sourceComponent: WallpaperWallhavenView {
+                            tone: root.effTone
+                        }
                     }
                 }
             }
@@ -276,14 +299,14 @@ Item {
                 onRandomRequested: {
                     if (root._isLocal) {
                         localView.applyRandom()
-                    } else if (root._isWe) {
-                        weView.applyRandom()
+                    } else if (root._isWe && weLoader.item) {
+                        weLoader.item.applyRandom()
                     }
                 }
 
                 onRefreshRequested: {
-                    if (root._isWe) {
-                        weView.refresh()
+                    if (root._isWe && weLoader.item) {
+                        weLoader.item.refresh()
                     } else {
                         MatusWallpaperService.refreshStatus()
                     }
@@ -306,20 +329,21 @@ Item {
                 onQueryCleared: root._commitQuery("")
 
                 onPrevPageRequested: {
-                    if (root._isWeWorkshop)
-                        weView.searchWorkshop(MatusWallpaperService.weSearchPage - 1, root._wsSearchQuery)
+                    if (root._isWeWorkshop && weLoader.item)
+                        weLoader.item.searchWorkshop(MatusWallpaperService.weSearchPage - 1, root._wsSearchQuery)
                 }
 
                 onNextPageRequested: {
-                    if (root._isWeWorkshop)
-                        weView.searchWorkshop(MatusWallpaperService.weSearchPage + 1, root._wsSearchQuery)
+                    if (root._isWeWorkshop && weLoader.item)
+                        weLoader.item.searchWorkshop(MatusWallpaperService.weSearchPage + 1, root._wsSearchQuery)
                 }
 
                 onSortSelected: function (sortIdx) {
                     if (root._isWe) {
                         if (root._isWeWorkshop) {
                             root._wsSortIndex = sortIdx
-                            weView.searchWorkshop(1, root._wsSearchQuery)
+                            if (weLoader.item)
+                                weLoader.item.searchWorkshop(1, root._wsSearchQuery)
                         } else {
                             root._weInstalledSort = sortIdx
                         }
@@ -332,7 +356,8 @@ Item {
                     if (root._isWe) {
                         if (root._isWeWorkshop) {
                             root._wsCategory = catIdx
-                            weView.searchWorkshop(1, root._wsSearchQuery)
+                            if (weLoader.item)
+                                weLoader.item.searchWorkshop(1, root._wsSearchQuery)
                         } else {
                             root._weInstalledCategory = catIdx
                         }

@@ -27,6 +27,8 @@ Item {
     property bool folderPopupOpen: false
     readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
+    property bool _sortEverOpened: false
+    property bool _folderEverOpened: false
     readonly property var _shapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Sunny, MaterialShape.Shape.Flower, MaterialShape.Shape.Gem, MaterialShape.Shape.Puffy]
     property var _buttonShapes: [MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Flower]
 
@@ -62,30 +64,33 @@ Item {
 
     Component.onCompleted: _pickRandomShapes()
 
-    // Sort popup menu anchored above the floating bar
-    WallpaperSortPopup {
-        id: sortPopup
+    // Sort popup menu anchored above the floating bar (lazy-init on first open)
+    Loader {
+        id: sortPopupLoader
 
         anchors.bottom: pillHost.top
         anchors.bottomMargin: Math.round(12 * Theming.paddingMultiplier)
         anchors.horizontalCenter: pillHost.horizontalCenter
         z: 20
-        tone: root.effTone
-        activeProvider: root.activeProvider
-        weMode: root.weMode
-        activeSort: root.activeSort
-        activeCategory: root.activeCategory
+        active: root._sortEverOpened
         enabled: root.sortPopupOpen
         visible: opacity > 0.01
         opacity: root.sortPopupOpen ? 1.0 : 0.0
         scale: root.sortPopupOpen ? 1.0 : 0.95
-        onSortSelected: function (index) {
-            root.sortSelected(index)
+        sourceComponent: WallpaperSortPopup {
+            tone: root.effTone
+            activeProvider: root.activeProvider
+            weMode: root.weMode
+            activeSort: root.activeSort
+            activeCategory: root.activeCategory
+            onSortSelected: function (index) {
+                root.sortSelected(index)
+            }
+            onCategorySelected: function (index) {
+                root.categorySelected(index)
+            }
+            onCloseRequested: root.sortPopupOpen = false
         }
-        onCategorySelected: function (index) {
-            root.categorySelected(index)
-        }
-        onCloseRequested: root.sortPopupOpen = false
 
         Behavior on opacity {
             MatusAnim {
@@ -100,22 +105,25 @@ Item {
         }
     }
 
-    // Folder popup menu anchored above the floating bar
-    WallpaperFolderPopup {
-        id: folderPopup
+    // Folder popup menu anchored above the floating bar (lazy-init on first open)
+    Loader {
+        id: folderPopupLoader
 
         anchors.bottom: pillHost.top
         anchors.bottomMargin: Math.round(12 * Theming.paddingMultiplier)
         anchors.horizontalCenter: pillHost.horizontalCenter
         z: 20
-        tone: root.effTone
+        active: root._folderEverOpened
         enabled: root.folderPopupOpen
         visible: opacity > 0.01
         opacity: root.folderPopupOpen ? 1.0 : 0.0
         scale: root.folderPopupOpen ? 1.0 : 0.95
-        onAddFolderRequested: root.folderPickRequested()
-        onRemoveFolderRequested: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
-        onCloseRequested: root.folderPopupOpen = false
+        sourceComponent: WallpaperFolderPopup {
+            tone: root.effTone
+            onAddFolderRequested: root.folderPickRequested()
+            onRemoveFolderRequested: MatusWallpaperService.removeDirectory(MatusWallpaperService.selectedDirectoryIndex)
+            onCloseRequested: root.folderPopupOpen = false
+        }
 
         Behavior on opacity {
             MatusAnim {
@@ -261,6 +269,7 @@ Item {
                 iconName: "folder_open"
                 morphShape: root._buttonShapes[0]
                 onClicked: {
+                    root._folderEverOpened = true
                     root.folderPopupOpen = !root.folderPopupOpen
                     root.sortPopupOpen = false
                     if (root.folderPopupOpen && !searchField.activeFocus)
@@ -301,6 +310,7 @@ Item {
                 iconName: "filter_list"
                 morphShape: root._buttonShapes[3]
                 onClicked: {
+                    root._sortEverOpened = true
                     root.sortPopupOpen = !root.sortPopupOpen
                     root.folderPopupOpen = false
                     if (root.sortPopupOpen && !searchField.activeFocus)
