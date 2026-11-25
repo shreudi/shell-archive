@@ -9,6 +9,7 @@ import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.WallpaperPicker
 
 // Hub — Desktop Settings Hub window backed by MatusFloatingWindow.
 // Hosts KiiteShell's Garden Chapters: Home Bento Grid, Two-Column Chapter View, and Interactive Search.
@@ -18,18 +19,18 @@ MatusFloatingWindow {
     property bool isFloating: true
 
     readonly property HubState hubState: HubState {}
-    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : null
+    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : (hubState.viewMode === (HubState.ViewMode.WallpaperPicker ?? 3) ? HubChapters.cardTone(0) : null)
 
     // Hyprland window address — captured from openwindow event on first open.
     // Used to match changefloatingmode events so external keybinds update the icon.
     property string windowAddress: ""
 
     function toggleWallpaperPicker(): void {
-        const onWallpaperPicker = root.hubState.viewMode === HubState.ViewMode.Chapter && root.hubState.currentChapterIdx === 0 && root.hubState.currentSubPageIdx === 0
+        const onWallpaperPicker = root.hubState.viewMode === (HubState.ViewMode.WallpaperPicker ?? 3)
         if (root.isOpen && onWallpaperPicker) {
             root.close()
         } else {
-            root.hubState.openChapter(0, 0)
+            root.hubState.openWallpaperPicker()
             if (!root.isOpen)
                 root.open()
         }
@@ -210,6 +211,21 @@ MatusFloatingWindow {
 
             HubChapterView {
                 id: chapterView
+
+                anchors.fill: parent
+                hubState: root.hubState
+            }
+        }
+
+        // 3. Dedicated Wallpaper Picker View
+        HubViewContainer {
+            id: wallpaperPickerViewContainer
+
+            active: root.hubState.viewMode === (HubState.ViewMode.WallpaperPicker ?? 3)
+            slideDirection: 1
+
+            WallpaperPickerView {
+                id: wallpaperPickerView
 
                 anchors.fill: parent
                 hubState: root.hubState

@@ -655,17 +655,20 @@ Item {
 
     // Searches the Steam Workshop. queryType follows the helper contract:
     // 3 trending (default), 0 top rated, 1 newest, 9 most subscribed, 21 updated.
-    function searchWorkshop(query, queryType, page) {
+    function searchWorkshop(query, queryType, page, tags) {
         if (!MatusDaemonService.isConnected)
             return
         refreshStatus()
         root.weSearching = true
         root.weSearchPage = page > 0 ? page : 1
-        MatusDaemonService.send("skwd_we_search", {
+        var payload = {
             "query": query || "",
             "query_type": queryType !== undefined ? queryType : 3,
             "page": root.weSearchPage
-        })
+        }
+        if (tags && tags.length > 0)
+            payload["tags"] = tags
+        MatusDaemonService.send("skwd_we_search", payload)
     }
 
     // Subscribes to and downloads one workshop item (async; progress lands

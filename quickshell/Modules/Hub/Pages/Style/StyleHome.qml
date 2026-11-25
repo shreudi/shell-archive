@@ -132,7 +132,7 @@ HubPageBase {
                 opacity: (previewHover.hovered && enabled) ? 1.0 : 0.0
                 visible: opacity > 0.01
                 scale: visible ? 1.0 : 0.9
-                onClicked: root.hubState.openSubPage(1)
+                onClicked: root.hubState.openWallpaperPicker()
 
                 Behavior on opacity {
                     MatusAnim {
@@ -155,7 +155,7 @@ HubPageBase {
 
             TapHandler {
                 enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
-                onTapped: root.hubState.openSubPage(1)
+                onTapped: root.hubState.openWallpaperPicker()
             }
         }
 

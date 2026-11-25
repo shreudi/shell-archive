@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Modules.Bar.Popout.Dashboard.Components
 
@@ -40,7 +41,7 @@ Item {
         spacing: Theming.spacingMd
 
         // ── Tab strip: shared segmented strip with sliding primary pill ──
-        TabStrip {
+        MatusTabStrip {
             id: tabStrip
 
             Layout.fillWidth: true

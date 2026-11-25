@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Modules.Bar.Popout.Dashboard.Components
 import qs.Modules.Bar.Popout.Dashboard.Music
@@ -132,7 +133,7 @@ Item {
                 activeTab: root.activeTab
             }
 
-            TabStrip {
+            MatusTabStrip {
                 id: tabs
 
                 Layout.fillWidth: true
