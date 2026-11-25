@@ -21,14 +21,14 @@ Item {
     readonly property color activeColorOn: effTone.accOn
 
     // Heights and sizes
-    readonly property real clusterHeight: Math.min(root.height, Math.round(140 * Theming.paddingMultiplier))
+    readonly property real clusterHeight: Math.min(root.height, Math.round(119 * Theming.paddingMultiplier))
     readonly property real shapeSize: Math.round(clusterHeight * 0.55)
     readonly property real duoX: Math.round(shapeSize * 0.65)
     readonly property real clusterWidth: duoX + shapeSize
 
     // --- Bindings ---
-    implicitWidth: Math.round(180 * Theming.paddingMultiplier)
-    implicitHeight: Math.round(116 * Theming.paddingMultiplier)
+    implicitWidth: Math.round(153 * Theming.paddingMultiplier)
+    implicitHeight: Math.round(99 * Theming.paddingMultiplier)
 
     // Connected overlapping cluster:
     // 1. Sound (left, vertically centered, rendered underneath)

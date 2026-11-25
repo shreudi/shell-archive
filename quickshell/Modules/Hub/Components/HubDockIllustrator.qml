@@ -26,22 +26,21 @@ Item {
         return Math.min(maxAllowed, Math.min(Math.round(620 * Theming.paddingMultiplier), target))
     }
 
-    property real dockBodyWidth: autoDockBodyWidth
     readonly property real filletSize: Math.round(24 * Theming.radiusMultiplier)
     readonly property real dockHeight: Math.round(44 * Theming.paddingMultiplier)
     readonly property real dockRadius: Math.round(12 * Theming.radiusMultiplier)
     readonly property real squareSize: Math.round(20 * Theming.paddingMultiplier)
     readonly property real itemSpacing: Math.round(8 * Theming.spacingMultiplier)
+    readonly property real sidePad: Math.round(10 * Theming.paddingMultiplier)
 
-    // Dynamic app count for the middle section to seamlessly fill available width
-    // Fixed non-middle items: 2 edge shapes (22px each), 2 dividers (1px each), 4 gaps (itemSpacing each) -> 78px
-    // Margins inside dock body: ~30px
-    readonly property int numSquares: Math.max(5, Math.floor((dockBodyWidth - Math.round(108 * Theming.paddingMultiplier) + root.itemSpacing) / (root.squareSize + root.itemSpacing)))
+    // Dynamic app count for the middle section to fill target width with tight edge padding
+    readonly property int numSquares: Math.max(5, Math.floor((autoDockBodyWidth - 2 * sidePad - Math.round(46 * Theming.paddingMultiplier) - 3 * itemSpacing) / (squareSize + itemSpacing)))
     readonly property int activeSquareIdx: Math.floor(root.numSquares / 2)
+    readonly property real dockBodyWidth: itemsRow.implicitWidth + 2 * sidePad
 
     // --- Local State ---
     readonly property var effTone: root.tone ?? HubChapters.cardTone(3)
-    readonly property color dockBgColor: effTone.row
+    readonly property color dockBgColor: effTone.surfaceCont
     readonly property color activeColor: effTone.acc
     readonly property color edgeShapeColor: Theming.withAlpha(effTone.acc, 0.70)
     readonly property color tileColor: effTone.on
@@ -52,100 +51,112 @@ Item {
     implicitHeight: root.dockHeight
 
     // --- Child Objects ---
-    // Left Concave Fillet (transitions from card bottom edge up to dock body left wall)
-    RoundCorner {
-        id: leftFillet
+    // Single flattened silhouette so the 1px fillet overlap prevents subpixel
+    // gaps on hover scale without double-blending when layerTransparency < 1.
+    Item {
+        id: dockSilhouette
 
-        anchors.bottom: parent.bottom
-        anchors.right: dockBody.left
-        anchors.rightMargin: -1
-        implicitSize: Math.round(root.filletSize)
-        corner: RoundCorner.CornerEnum.BottomRight
-        color: root.dockBgColor
-    }
+        anchors.fill: parent
+        opacity: MatusConfig.appearance.layerTransparency
+        layer.enabled: MatusConfig.appearance.layerTransparency < 1.0
 
-    // Main Dock Body Rectangle (with rounded top corners)
-    Rectangle {
-        id: dockBody
+        // Left Concave Fillet (transitions from card bottom edge up to dock body left wall)
+        RoundCorner {
+            id: leftFillet
 
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: root.dockBodyWidth
-        height: root.dockHeight
-        color: root.dockBgColor
-        topLeftRadius: root.dockRadius
-        topRightRadius: root.dockRadius
-        bottomLeftRadius: 0
-        bottomRightRadius: 0
+            anchors.bottom: parent.bottom
+            anchors.right: dockBody.left
+            anchors.rightMargin: -1
+            implicitSize: Math.round(root.filletSize)
+            corner: RoundCorner.CornerEnum.BottomRight
+            color: root.dockBgColor
+        }
 
-        // Centered Row of Dock Items
-        Row {
-            anchors.centerIn: parent
-            spacing: root.itemSpacing
+        // Main Dock Body Rectangle (with rounded top corners)
+        Rectangle {
+            id: dockBody
 
-            // Left Edge Shape (launcher pin)
-            MaterialShape {
-                width: Math.round(22 * Theming.paddingMultiplier)
-                height: width
-                anchors.verticalCenter: parent.verticalCenter
-                shape: MaterialShape.Shape.Cookie9Sided
-                color: root.edgeShapeColor
-            }
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: root.dockBodyWidth
+            height: root.dockHeight
+            color: root.dockBgColor
+            topLeftRadius: root.dockRadius
+            topRightRadius: root.dockRadius
+            bottomLeftRadius: 0
+            bottomRightRadius: 0
+        }
 
-            // Divider: Left edge to middle section
-            Rectangle {
-                width: 1
-                height: Math.round(16 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.sepColor
-                opacity: 0.25
-            }
+        // Right Concave Fillet (transitions from dock body right wall down to card bottom edge)
+        RoundCorner {
+            id: rightFillet
 
-            // Middle Section: Dynamic Square App Shapes
-            Repeater {
-                model: root.numSquares
-
-                Rectangle {
-                    required property int index
-
-                    width: root.squareSize
-                    height: width
-                    anchors.verticalCenter: parent.verticalCenter
-                    radius: Math.round(5 * Theming.radiusMultiplier)
-                    color: index === root.activeSquareIdx ? root.activeColor : root.tileColor
-                    opacity: index === root.activeSquareIdx ? 0.95 : (index % 3 === 0 ? 0.26 : 0.18)
-                }
-            }
-
-            // Divider: Middle section to right edge
-            Rectangle {
-                width: 1
-                height: Math.round(16 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                color: root.sepColor
-                opacity: 0.25
-            }
-
-            // Right Edge Shape (utility / action toggle)
-            MaterialShape {
-                width: Math.round(22 * Theming.paddingMultiplier)
-                height: width
-                anchors.verticalCenter: parent.verticalCenter
-                shape: MaterialShape.Shape.Cookie9Sided
-                color: root.edgeShapeColor
-            }
+            anchors.bottom: parent.bottom
+            anchors.left: dockBody.right
+            anchors.leftMargin: -1
+            implicitSize: Math.round(root.filletSize)
+            corner: RoundCorner.CornerEnum.BottomLeft
+            color: root.dockBgColor
         }
     }
 
-    // Right Concave Fillet (transitions from dock body right wall down to card bottom edge)
-    RoundCorner {
-        id: rightFillet
+    // Centered Row of Dock Items (kept outside silhouette layer so icons stay crisp)
+    Row {
+        id: itemsRow
 
-        anchors.bottom: parent.bottom
-        anchors.left: dockBody.right
-        anchors.leftMargin: -1
-        implicitSize: Math.round(root.filletSize)
-        corner: RoundCorner.CornerEnum.BottomLeft
-        color: root.dockBgColor
+        anchors.centerIn: dockSilhouette
+        spacing: root.itemSpacing
+
+        // Left Edge Shape (launcher pin)
+        MaterialShape {
+            width: Math.round(22 * Theming.paddingMultiplier)
+            height: width
+            anchors.verticalCenter: parent.verticalCenter
+            shape: MaterialShape.Shape.Cookie9Sided
+            color: root.edgeShapeColor
+        }
+
+        // Divider: Left edge to middle section
+        Rectangle {
+            width: 1
+            height: Math.round(16 * Theming.paddingMultiplier)
+            anchors.verticalCenter: parent.verticalCenter
+            color: root.sepColor
+            opacity: 0.25
+        }
+
+        // Middle Section: Dynamic Square App Shapes
+        Repeater {
+            model: root.numSquares
+
+            Rectangle {
+                required property int index
+
+                width: root.squareSize
+                height: width
+                anchors.verticalCenter: parent.verticalCenter
+                radius: Math.round(5 * Theming.radiusMultiplier)
+                color: index === root.activeSquareIdx ? root.activeColor : root.tileColor
+                opacity: index === root.activeSquareIdx ? 0.95 : (index % 3 === 0 ? 0.26 : 0.18)
+            }
+        }
+
+        // Divider: Middle section to right edge
+        Rectangle {
+            width: 1
+            height: Math.round(16 * Theming.paddingMultiplier)
+            anchors.verticalCenter: parent.verticalCenter
+            color: root.sepColor
+            opacity: 0.25
+        }
+
+        // Right Edge Shape (utility / action toggle)
+        MaterialShape {
+            width: Math.round(22 * Theming.paddingMultiplier)
+            height: width
+            anchors.verticalCenter: parent.verticalCenter
+            shape: MaterialShape.Shape.Cookie9Sided
+            color: root.edgeShapeColor
+        }
     }
 }

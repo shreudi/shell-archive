@@ -18,7 +18,7 @@ Item {
     // --- Local State ---
     readonly property var effTone: root.tone ?? HubChapters.cardTone(5)
     readonly property real availH: Math.min(root.height, Math.round(98 * Theming.paddingMultiplier))
-    readonly property real largeSize: Math.min(availH, Math.round(86 * Theming.paddingMultiplier))
+    readonly property real largeSize: Math.min(availH, Math.round(76 * Theming.paddingMultiplier))
     readonly property real rowSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property real colSpacing: Math.round(8 * Theming.spacingMultiplier)
 
@@ -71,6 +71,7 @@ Item {
                 id: coffeeShape
 
                 anchors.horizontalCenter: notifShape.horizontalCenter
+                anchors.horizontalCenterOffset: Math.round(root.coffeeSize * 0.30)
                 width: root.coffeeSize
                 height: root.coffeeSize
                 shape: MaterialShape.Shape.Cookie9Sided

@@ -755,8 +755,8 @@ Item {
                         // Devices Hub Illustrator (Android quick settings M3 shape cluster)
                         HubDevicesIllustrator {
                             Layout.alignment: Qt.AlignBottom
-                            implicitWidth: Math.min(185, Math.max(130, Math.round(cardDevices.width * 0.40)))
-                            implicitHeight: Math.round(cardDevices.height * 0.74)
+                            implicitWidth: Math.min(157, Math.max(110, Math.round(cardDevices.width * 0.34)))
+                            implicitHeight: Math.round(cardDevices.height * 0.63)
                             tone: cardDevices.tone
                         }
                     }

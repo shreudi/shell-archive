@@ -7,7 +7,7 @@ import qs.Core
 import qs.Components.Shapes
 
 // HubClockVisual — Miniature exact recreation of CookieClock.qml on its classic setting.
-// Features Cookie9Sided shape, full minute/hour dial ticks, central display time numerals,
+// Features Cookie9Sided shape, full minute/hour dial ticks,
 // classic framed hour hand, classic minute hand with tail, line second hand, and pentagon date bubble.
 Item {
     id: root
@@ -110,36 +110,6 @@ Item {
                     radius: Math.round(0.75 * Theming.radiusMultiplier)
                     color: Theming.withAlpha(root.colOnBackground, 0.3)
                 }
-            }
-        }
-
-        // Digital time column in the center
-        Column {
-            anchors.centerIn: parent
-            spacing: Math.round(-15 * Theming.spacingMultiplier)
-
-            // matus-text-keep: Titan One display numerals from CookieClock.qml
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: ("0" + (root.clockHour === 0 ? 12 : root.clockHour)).slice(-2)
-                color: Theming.withAlpha(root.colOnBackground, 0.35)
-                font.family: Theming.fontFamilyDisplay
-                font.pixelSize: Math.round(70 * Theming.fontMultiplier)
-                font.weight: Font.Medium
-                font.letterSpacing: 4
-                renderType: Text.QtRendering
-            }
-
-            // matus-text-keep: Titan One display numerals from CookieClock.qml
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: ("0" + root.clockMinute).slice(-2)
-                color: Theming.withAlpha(root.colOnBackground, 0.35)
-                font.family: Theming.fontFamilyDisplay
-                font.pixelSize: Math.round(70 * Theming.fontMultiplier)
-                font.weight: Font.Medium
-                font.letterSpacing: 4
-                renderType: Text.QtRendering
             }
         }
 
