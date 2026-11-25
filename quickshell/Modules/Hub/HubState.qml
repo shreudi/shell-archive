@@ -19,7 +19,6 @@ QtObject {
 
     // --- Public API ---
     property int viewMode: HubState.ViewMode.Home
-    property int _previousViewMode: HubState.ViewMode.Home
     property int currentChapterIdx: 0
     property alias currentPageIdx: root.currentChapterIdx
     property int currentSubPageIdx: -1 // -1 is Overview
@@ -27,6 +26,8 @@ QtObject {
 
     property list<int> subPageIdxStack
     property bool pageTransitioning: false
+
+    property int _previousViewMode: HubState.ViewMode.Home
 
     signal subPageOpened(idx: int)
     signal subPageClosed

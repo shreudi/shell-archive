@@ -327,7 +327,7 @@ Item {
                 implicitHeight: Math.round(40 * Theming.paddingMultiplier)
                 implicitWidth: searchRow.implicitWidth + searchRow.anchors.leftMargin + searchRow.anchors.rightMargin
                 radius: height / 2
-                color: root.effTone.row
+                color: root.effTone.well
                 opacity: root.searchEnabled ? 1.0 : Theming.opacityDisabled
                 enabled: root.searchEnabled
 
@@ -477,7 +477,7 @@ Item {
         iconFill: (barBtn.activeState || barBtn.hovered) && barBtn.clickable ? 1.0 : 0.0
         buttonSize: Math.round(40 * Theming.paddingMultiplier)
         iconSize: Math.round(20 * Theming.fontMultiplier)
-        engage: MatusIconButton.Engage.Morph
+        engage: MatusIconButton.Engage.Leap
         restShape: MaterialShape.Shape.Circle
         bgColor: barBtn.activeState ? barBtn.barTone.acc : "transparent"
         hoverColor: barBtn.barTone.acc

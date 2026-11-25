@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
@@ -44,26 +43,21 @@ Item {
     }
 
     // Left: Circular Back Button
-    RowLayout {
+    MatusIconButton {
+        id: backBtn
+
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(14 * Theming.spacingMultiplier)
-
-        MatusIconButton {
-            id: backBtn
-
-            Layout.alignment: Qt.AlignVCenter
-            iconName: "arrow_back"
-            buttonSize: Math.round(56 * Theming.paddingMultiplier)
-            iconSize: Math.round(24 * Theming.fontMultiplier)
-            bgColor: Theming.surfaceContainerHigh
-            hoverColor: Theming.surfaceContainerHighest
-            iconColor: Theming.surfaceOn
-            restShape: MaterialShape.Shape.Circle
-            morphShape: MaterialShape.Shape.Circle
-            engage: MatusIconButton.Engage.Morph
-            onClicked: root.hubState.closeWallpaperPicker()
-        }
+        iconName: "arrow_back"
+        buttonSize: Math.round(56 * Theming.paddingMultiplier)
+        iconSize: Math.round(24 * Theming.fontMultiplier)
+        bgColor: Theming.surfaceContainerHigh
+        hoverColor: Theming.surfaceContainerHighest
+        iconColor: Theming.surfaceOn
+        restShape: MaterialShape.Shape.Circle
+        morphShape: MaterialShape.Shape.Circle
+        engage: MatusIconButton.Engage.Morph
+        onClicked: root.hubState.closeWallpaperPicker()
     }
 
     // Center: Provider tab strip (strictly centered in the header)

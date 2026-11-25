@@ -629,7 +629,7 @@ Circular loading indicator with a morphing M3 shape inside. Cycles through 6 M3 
     *   `implicitSize` (`real`, Default: `48`): Sets both `implicitWidth` and `implicitHeight`. Inner shape auto-scales to 0.7× this value, pulsing up to ±14% during each leap.
     *   `containerColor` (`color`, Default: `Theming.primaryContainer`): Background circle fill.
     *   `shapeColor` (`color`, Default: `Theming.primary`): Inner morphing shape fill.
-*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `quickshell/Modules/Hub/Pages/Style/Subpages/WallpaperPicker.qml` delegate grid for the reference wiring inside a thumbnail loader).
+*   **Pattern:** Always pair with `visible: loading` so the component both stops animating and unhooks from the render tree when idle — animations stay running otherwise (see `quickshell/Modules/Hub/WallpaperPicker/WallpaperMediaCard.qml` and `WallpaperWorkshopCard.qml` for the reference wiring inside thumbnail cards).
 
 ### 7.5 `MaterialShapeIcon`
 Compact, expressive spinning and morphing shape icon ported from ii-p3drovfx (`MaterialShapeWrappedMaterialSymbol` + `SearchBar`). Wraps a GPU `MaterialShape` with a centered `MatusIcon` that **counter-rotates** so the glyph remains perfectly upright while the outer shape spins, leaps, or morphs. **No `Matus` prefix** — part of the `MaterialShape` family.

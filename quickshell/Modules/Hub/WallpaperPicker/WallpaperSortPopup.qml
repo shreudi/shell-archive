@@ -157,31 +157,23 @@ WallpaperPopupCard {
         Repeater {
             model: root._categoryOptions
 
-            Item {
-                id: catSlot
+            MatusChip {
+                id: catChip
 
                 required property var modelData
                 required property int index
 
                 Layout.fillWidth: true
-                implicitWidth: catChip.implicitWidth
-                implicitHeight: catChip.implicitHeight
-
-                MatusChip {
-                    id: catChip
-
-                    anchors.fill: parent
-                    size: MatusChip.Size.S
-                    textAlignment: Text.AlignHCenter
-                    iconName: catSlot.modelData.icon
-                    text: catSlot.modelData.text
-                    active: root.activeCategory === catSlot.index
-                    tone: root.effTone
-                    onClicked: {
-                        root.categorySelected(catSlot.index)
-                        if (root._isWeWorkshop)
-                            root.closeRequested()
-                    }
+                size: MatusChip.Size.S
+                textAlignment: Text.AlignHCenter
+                iconName: catChip.modelData.icon
+                text: catChip.modelData.text
+                active: root.activeCategory === catChip.index
+                tone: root.effTone
+                onClicked: {
+                    root.categorySelected(catChip.index)
+                    if (root._isWeWorkshop)
+                        root.closeRequested()
                 }
             }
         }

@@ -252,7 +252,7 @@ Item {
                             shape: tabItem.modelData.shape
                             scale: tabItem.isActive ? 1.0 : 0.0
                             color: root.activeContentColor
-                            opacity: tabItem.isActive ? 0.22 : 0.0
+                            opacity: tabItem.isActive ? Theming.opacityPress : 0.0
 
                             Behavior on scale {
                                 MatusAnim {
