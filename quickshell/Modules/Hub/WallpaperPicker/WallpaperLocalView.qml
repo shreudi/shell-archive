@@ -78,12 +78,13 @@ Item {
         layer.enabled: true
         layer.effect: MatusFadeEffect {
             view: localGrid
+            fadeBottom: false
         }
 
         leftMargin: Theming.spacingLg
         topMargin: Theming.spacingLg
         rightMargin: Theming.spacingLg - Theming.spacingMd
-        bottomMargin: Math.round(92 * Theming.paddingMultiplier)
+        bottomMargin: Math.round(68 * Theming.paddingMultiplier)
 
         // 4 columns on desktop width, 3 on compact (symmetrical left/right margins)
         cellWidth: Math.floor((width - leftMargin * 2 + Theming.spacingMd) / (width > 900 ? 4 : 3))
@@ -142,7 +143,7 @@ Item {
             rightPadding: Math.round(5 * Theming.paddingMultiplier)
             implicitWidth: thickness + rightPadding
             topPadding: Math.round(28 * Theming.paddingMultiplier)
-            bottomPadding: Math.round(28 * Theming.paddingMultiplier)
+            bottomPadding: Math.round(12 * Theming.paddingMultiplier)
             z: 10
             flickable: localGrid
         }

@@ -101,11 +101,12 @@ ColumnLayout {
             acceptedButtons: Qt.NoButton
         }
 
-        // Provider views
+        // Provider views (keep bottom padding so contentCard's inner outline stays visible)
         StackLayout {
             id: providerStack
 
             anchors.fill: parent
+            anchors.bottomMargin: Theming.spacingLg
             currentIndex: root.activeProvider
 
             // 0: Local Wallpapers
@@ -139,13 +140,13 @@ ColumnLayout {
             }
         }
 
-        // Floating pill dock at bottom center
+        // Connected bar dock sitting right above contentCard's bottom padding
         WallpaperFloatingBar {
             id: floatingBar
 
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.round(20 * Theming.paddingMultiplier)
-            anchors.horizontalCenter: parent.horizontalCenter
             z: 20
             activeProvider: root.activeProvider
             weMode: root.weMode

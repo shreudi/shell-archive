@@ -50,7 +50,7 @@ Item {
     }
 
     implicitWidth: pillHost.implicitWidth
-    implicitHeight: pillHost.implicitHeight
+    implicitHeight: pillHost.implicitHeight + Theming.spacingLg
 
     Component.onCompleted: _pickRandomShapes()
 
@@ -140,35 +140,53 @@ Item {
         }
     }
 
-    // Floating pill container (shadow decoupled from interactive children per gotchas §23)
+    // Inert unified silhouette (bottom strip + concaved dock) with decoupled shadow (gotchas §23)
     Item {
-        id: pillHost
+        id: connectedBgLayer
 
-        readonly property int _padH: Math.round(10 * Theming.paddingMultiplier)
-        readonly property int _padV: Math.round(6 * Theming.paddingMultiplier)
+        anchors.fill: parent
+        z: 14
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
 
-        anchors.centerIn: parent
-        implicitWidth: barRow.implicitWidth + _padH * 2
-        implicitHeight: Math.round(54 * Theming.paddingMultiplier)
-        z: 15
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+        }
 
-        // Inert sibling shadow & surface background
-        Rectangle {
-            id: pillBg
+        MatusConcavedRect {
+            id: bottomStrip
 
-            anchors.fill: parent
-            radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.96)
-            layer.enabled: MatusConfig.appearance.shadowsEnabled
-            layer.smooth: true
+            readonly property real _cornerSize: Theming.radiusLg
 
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theming.modalShadowColor
-                shadowOpacity: Theming.modalShadowOpacity
-                shadowBlur: 0.75
-                shadowVerticalOffset: Math.round(4 * Theming.paddingMultiplier)
-            }
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: Theming.spacingLg + _cornerSize
+            color: root.effTone.bg
+            connectBottom: true
+            connectLeft: true
+            connectRight: true
+            bodyX: 0
+            bodyY: _cornerSize
+            bodyWidth: width
+            bodyHeight: Theming.spacingLg
+            fillets: _cornerSize <= 0 ? [] : [
+                {
+                    "x": 0,
+                    "y": 1,
+                    "size": _cornerSize,
+                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                },
+                {
+                    "x": width - _cornerSize,
+                    "y": 1,
+                    "size": _cornerSize,
+                    "corner": MatusConcavedRect.CornerEnum.BottomRight
+                }
+            ]
 
             Behavior on color {
                 MatusColorAnim {
@@ -177,12 +195,70 @@ Item {
             }
         }
 
+        MatusConcavedRect {
+            id: pillBg
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Theming.spacingLg
+            width: pillHost.implicitWidth
+            height: pillHost.implicitHeight
+            color: root.effTone.bg
+            connectBottom: true
+            connectLeft: true
+            connectRight: true
+            bodyX: pillHost._filletSize
+            bodyY: 0
+            bodyWidth: pillHost._bodyWidth
+            bodyHeight: pillHost._bodyHeight
+            topLeftRadius: Theming.radiusLg
+            topRightRadius: Theming.radiusLg
+            bottomLeftRadius: 0
+            bottomRightRadius: 0
+            fillets: pillHost._filletSize <= 0 ? [] : [
+                {
+                    "x": 0,
+                    "y": height - pillHost._filletSize,
+                    "size": pillHost._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.BottomRight
+                },
+                {
+                    "x": width - pillHost._filletSize,
+                    "y": height - pillHost._filletSize,
+                    "size": pillHost._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                }
+            ]
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+        }
+    }
+
+    // Interactive dock controls (kept outside shadow FBO)
+    Item {
+        id: pillHost
+
+        readonly property int _padH: Math.round(14 * Theming.paddingMultiplier)
+        readonly property real _filletSize: Theming.bulgeSizeSm
+        readonly property real _bodyWidth: barRow.implicitWidth + _padH * 2
+        readonly property real _bodyHeight: Math.round(54 * Theming.paddingMultiplier)
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theming.spacingLg
+        implicitWidth: _bodyWidth + _filletSize * 2
+        implicitHeight: _bodyHeight
+        z: 15
+
         RowLayout {
             id: barRow
 
-            anchors.fill: parent
-            anchors.leftMargin: pillHost._padH
-            anchors.rightMargin: pillHost._padH
+            anchors.centerIn: parent
+            height: parent.height
             spacing: Theming.spacingSm
 
             // 1. Folder button (Local provider)
@@ -200,7 +276,7 @@ Item {
                 morphShape: root._buttonShapes[0]
                 bgColor: root.folderPopupOpen ? root.effTone.acc : "transparent"
                 hoverColor: root.effTone.acc
-                iconColor: root.folderPopupOpen ? root.effTone.accOn : Theming.surfaceOn
+                iconColor: root.folderPopupOpen ? root.effTone.accOn : root.effTone.on
                 hoverIconColor: root.effTone.accOn
                 rippleColor: root.effTone.accOn
                 onClicked: {
@@ -224,7 +300,7 @@ Item {
                 morphShape: root._buttonShapes[1]
                 bgColor: "transparent"
                 hoverColor: root.effTone.acc
-                iconColor: Theming.surfaceOn
+                iconColor: root.effTone.on
                 hoverIconColor: root.effTone.accOn
                 rippleColor: root.effTone.accOn
                 onClicked: root.randomRequested()
@@ -243,7 +319,7 @@ Item {
                 morphShape: root._buttonShapes[2]
                 bgColor: "transparent"
                 hoverColor: root.effTone.acc
-                iconColor: Theming.surfaceOn
+                iconColor: root.effTone.on
                 hoverIconColor: root.effTone.accOn
                 rippleColor: root.effTone.accOn
                 onClicked: root.refreshRequested()
@@ -265,7 +341,7 @@ Item {
                 morphShape: root._buttonShapes[3]
                 bgColor: root.sortPopupOpen ? root.effTone.acc : "transparent"
                 hoverColor: root.effTone.acc
-                iconColor: root.sortPopupOpen ? root.effTone.accOn : Theming.surfaceOn
+                iconColor: root.sortPopupOpen ? root.effTone.accOn : root.effTone.on
                 hoverIconColor: root.effTone.accOn
                 rippleColor: root.effTone.accOn
                 onClicked: {
@@ -274,7 +350,7 @@ Item {
                 }
             }
 
-            // 5. Recessed pill-like search container inside the bottom pill
+            // 5. Recessed pill-like search container inside the bottom bar
             Rectangle {
                 id: searchPill
 
@@ -283,7 +359,7 @@ Item {
                 implicitHeight: Math.round(40 * Theming.paddingMultiplier)
                 implicitWidth: searchRow.implicitWidth + searchRow.anchors.leftMargin + searchRow.anchors.rightMargin
                 radius: height / 2
-                color: Theming.withAlpha(Theming.surfaceContainer, 0.96)
+                color: root.effTone.row
 
                 Behavior on color {
                     MatusColorAnim {
@@ -400,7 +476,7 @@ Item {
                     morphShape: root._buttonShapes[4]
                     bgColor: "transparent"
                     hoverColor: root.effTone.acc
-                    iconColor: Theming.surfaceOn
+                    iconColor: root.effTone.on
                     hoverIconColor: root.effTone.accOn
                     rippleColor: root.effTone.accOn
                     onClicked: root.prevPageRequested()
@@ -410,7 +486,8 @@ Item {
                     text: "Page " + MatusWallpaperService.weSearchPage
                     size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.DemiBold
-                    color: Theming.surfaceVariantOn
+                    color: root.effTone.on
+                    opacity: 0.85
                     Layout.leftMargin: Theming.spacingXs
                     Layout.rightMargin: Theming.spacingXs
                 }
@@ -430,7 +507,7 @@ Item {
                     morphShape: root._buttonShapes[5]
                     bgColor: "transparent"
                     hoverColor: root.effTone.acc
-                    iconColor: Theming.surfaceOn
+                    iconColor: root.effTone.on
                     hoverIconColor: root.effTone.accOn
                     rippleColor: root.effTone.accOn
                     onClicked: root.nextPageRequested()
