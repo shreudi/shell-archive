@@ -645,8 +645,6 @@ Item {
                 property bool parallaxPanel: true
                 property bool launcherZoom: true
                 property real launcherZoomAmount: 1.05
-                property string generator: ""
-                property bool useCustomGenerator: false
                 property string colorScheme: "smart"
                 property string matugenType: "scheme-smart"
                 property bool pauseOnWindow: false

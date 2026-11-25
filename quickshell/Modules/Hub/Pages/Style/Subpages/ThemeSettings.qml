@@ -98,8 +98,8 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
-        active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
         first: true
         last: false
         interactive: false
@@ -113,7 +113,7 @@ HubPageBase {
         tone: root.tone
         Layout.fillWidth: true
         implicitHeight: Math.round(165 * Theming.paddingMultiplier)
-        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled
         first: false
         last: false
 
@@ -375,8 +375,8 @@ HubPageBase {
     // Source Color Selector
     MatusConnectedRow {
         tone: root.tone
-        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
-        active: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.enabled
         first: false
         last: false
         interactive: false
@@ -389,7 +389,7 @@ HubPageBase {
         tone: root.tone
         Layout.fillWidth: true
         implicitHeight: Math.round(122 * Theming.paddingMultiplier)
-        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled
         first: false
         last: false
 
@@ -467,20 +467,21 @@ HubPageBase {
 
         MatusSpinner {
             anchors.centerIn: parent
-            running: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator && !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
+            running: MatusConfig.wallpaper.enabled && !MatusMatugenService.sourceColorsSettled && MatusMatugenService.sourceColors.length === 0
             visible: running
         }
 
         MaterialWatermark {
             anchors.centerIn: parent
-            visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !MatusConfig.wallpaper.enabled || MatusConfig.wallpaper.useCustomGenerator)
+            visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !MatusConfig.wallpaper.enabled)
         }
     }
 
     // Scheme Type Preview
     ColorPaletteGrid {
         tone: root.tone
-        enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
+        enabled: MatusConfig.wallpaper.enabled
+        last: true
         iconName: "invert_colors"
         title: "Scheme type"
         subtitle: root.typeLabel(MatusConfig.wallpaper.matugenType)
@@ -494,47 +495,6 @@ HubPageBase {
         }
 
         Component.onCompleted: MatusMatugenService.ensureSchemePreviews()
-    }
-
-    MatusToggleRow {
-        tone: root.tone
-        enabled: MatusConfig.wallpaper.enabled
-        first: false
-        last: false
-        iconName: "settings"
-        title: "Use custom generator"
-        subtitle: "Use a custom command instead of matugen"
-        active: MatusConfig.wallpaper.useCustomGenerator
-        checked: MatusConfig.wallpaper.useCustomGenerator
-        onToggled: {
-            MatusConfig.wallpaper.useCustomGenerator = !MatusConfig.wallpaper.useCustomGenerator
-            MatusLogger.log("Set", "Use custom generator: " + MatusConfig.wallpaper.useCustomGenerator)
-            Theming.recolorRequested()
-        }
-    }
-
-    MatusTextInputRow {
-        tone: root.tone
-        enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.useCustomGenerator
-        first: false
-        last: true
-        title: "Color generator"
-        subtitle: "Placeholders: $wallpaper, $mode, $output"
-        iconName: "terminal"
-        active: MatusConfig.wallpaper.useCustomGenerator
-        inputText: MatusConfig.wallpaper.generator
-        inputWidth: 240
-        isModified: MatusConfig.wallpaper.generator.length > 0
-        onTextSubmitted: function (text) {
-            MatusConfig.wallpaper.generator = text
-            MatusLogger.log("Set", "Custom color generator: " + text)
-            Theming.recolorRequested()
-        }
-        onResetClicked: {
-            MatusConfig.wallpaper.generator = ""
-            MatusLogger.log("Set", "Color generator reverted to default (matugen)")
-            Theming.recolorRequested()
-        }
     }
 
     // Inline reusable theme mode preview card

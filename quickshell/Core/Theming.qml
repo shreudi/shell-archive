@@ -465,14 +465,12 @@ Item {
     // --- Signals ---
 
     // Emitted to request a matugen recolor. MatusMatugenService connects to
-    // re-run matugen. Emitted by setThemeMode (theme toggle) AND by generator
-    // toggle / command submit. Auto-detect (updateAutoTheme) does NOT emit this.
+    // re-run matugen. Emitted by setThemeMode (theme toggle).
+    // Auto-detect (updateAutoTheme) does NOT emit this.
     signal recolorRequested
 
     // Emitted only by setThemeMode on a user dark/light mode change. OSD
-    // connects to show instant feedback. Generator toggle / command submit do
-    // NOT emit this, so they recolor without popping a misleading
-    // "Dark/Light Theme" OSD.
+    // connects to show instant feedback.
     signal themeModeChanged
 
     // --- Theme Mode Functions ---
@@ -683,7 +681,7 @@ Item {
     FileView {
         id: colorFile
 
-        // Written by MatusMatugenService (or a custom generator via $output).
+        // Written by MatusMatugenService.
         // Internal to matushell — external consumers (nvim) read their own
         // matugen template output under ~/.cache/matugen/ instead.
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/colors.json"

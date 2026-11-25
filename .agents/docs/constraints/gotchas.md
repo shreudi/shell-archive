@@ -310,7 +310,7 @@ Variants {
 *   **Rule:** Never let a live override palette revert before its replacement is actually loaded. Order matters: `applyWallpaper` calls `MatusMatugenService.holdPreview()` FIRST (`previewHold` makes `updatePreviewRun` defer the empty-key revert), then clears `previewPath`/updates the path, then recolors.
 *   **Pattern (hold → release-on-arrival → timeout backstop):**
     1.  **Release on arrival:** `Theming.appliedPaletteChanged` fires only when the new palette file has actually been reloaded — that is the one safe swap moment. Since preview and applied palettes are both thumb-derived (see gotcha §17 / system-services §2.11), the handoff is visually a no-op.
-    2.  **Timeout backstop:** a 5s `previewHoldTimer` covers paths where the applied palette never changes (double recolor failure, palette write failure, custom generator that never writes) so stale preview colors can't stick forever.
+    2.  **Timeout backstop:** a 5s `previewHoldTimer` covers paths where the applied palette never changes (double recolor failure, palette write failure) so stale preview colors can't stick forever.
     3.  **Re-entrancy:** the release re-evaluates the current `previewKey` instead of blindly clearing, so re-entering the launcher mid-hold and previewing a different wallpaper is safe — a fresh preview run takes over.
 *   **Reference:** caelestia guards the same race with `previewColourLock`/`pendingPreviewClear` (deferred preview-clear until the persisted scheme file reloads). Full mechanism: system-services.md §2.11 "Apply-time palette hold".
 
