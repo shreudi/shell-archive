@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
@@ -33,21 +34,57 @@ MatusConnectedRect {
     readonly property bool liveEnabled: MatusConfig.wallpaper.livePreview
     readonly property string previewMode: MatusConfig.wallpaper.previewTransition
 
-    // Resolves sample wallpapers from current path, WE library, and defaults
+    // Resolves 5 sample wallpapers centered on current wallpaper from local + WE library
     readonly property var sampleWalls: {
-        var cur = MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()
-        var list = [cur]
-        if (MatusWallpaperService.weItems && MatusWallpaperService.weItems.length > 0) {
-            for (var j = 0; j < MatusWallpaperService.weItems.length && list.length < 5; j++) {
-                var p = MatusWallpaperService.weItems[j].path
-                if (p && list.indexOf(p) === -1)
-                    list.push(p)
+        const ready = _wallModel.status === FolderListModel.Ready
+        const count = _wallModel.count
+        const curPath = MatusWallpaperService.currentPath
+        const weAvail = MatusWallpaperService.weAvailable
+        const weList = MatusWallpaperService.weItems
+
+        var all = []
+        if (ready) {
+            for (var i = 0; i < count; i++) {
+                var u = _wallModel.get(i, "fileUrl")
+                if (u)
+                    all.push(u.toString())
             }
         }
+
+        if (weAvail && weList) {
+            for (var j = 0; j < weList.length; j++) {
+                var it = weList[j]
+                if (it && it.path)
+                    all.push("file://" + it.path)
+            }
+        }
+
+        if (all.length === 0)
+            all.push(curPath || MatusWallpaperService.defaultPath())
+
+        var curIdx = 0
+        for (var k = 0; k < all.length; k++) {
+            if (MatusWallpaperService.isCurrentWallpaper(all[k])) {
+                curIdx = k
+                break
+            }
+        }
+
+        var n = all.length
         var def = MatusWallpaperService.defaultPath()
-        while (list.length < 5)
-            list.push(def)
-        return list
+        var offsets = [0, 1, 2, -2, -1]
+        var seen = {}
+        var result = []
+        for (var s = 0; s < offsets.length; s++) {
+            var idx = ((curIdx + offsets[s]) % n + n) % n
+            if (!seen[idx]) {
+                seen[idx] = true
+                result.push(all[idx])
+            } else {
+                result.push(def)
+            }
+        }
+        return result
     }
 
     function triggerStageTransition(oldIdx, newIdx) {
@@ -107,6 +144,21 @@ MatusConnectedRect {
     implicitWidth: parent ? parent.width : 0
     implicitHeight: mainCol.implicitHeight + Math.round(36 * Theming.paddingMultiplier)
     Layout.fillWidth: true
+
+    FolderListModel {
+        id: _wallModel
+
+        folder: MatusWallpaperService.effectiveDirectory
+        nameFilters: {
+            const stillExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"]
+            const animatedExts = ["*.gif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"]
+            return MatusConfig.wallpaper.parallaxEnabled ? stillExts : stillExts.concat(animatedExts)
+        }
+        showDirs: false
+        showDotAndDotDot: false
+        caseSensitive: false
+        sortCaseSensitive: false
+    }
 
     // Incoming transition animation
     ParallelAnimation {
