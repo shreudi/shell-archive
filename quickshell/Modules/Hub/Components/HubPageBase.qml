@@ -55,6 +55,8 @@ ColumnLayout {
     MatusText {
         visible: root.isSubPage
         Layout.fillWidth: true
+        Layout.leftMargin: Theming.spacingMd + contentCol._hPad
+        Layout.rightMargin: Theming.spacingMd + contentCol._hPad
         text: root.title
         color: root.tone.on
         size: Math.round(28 * Theming.fontMultiplier)
