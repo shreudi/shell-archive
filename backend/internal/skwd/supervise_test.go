@@ -332,8 +332,6 @@ func TestWalldEnv(t *testing.T) {
 }
 
 func TestSceneEnvStale(t *testing.T) {
-	t.Parallel()
-
 	t.Run("no cmd is never stale", func(t *testing.T) {
 		t.Parallel()
 		s := &Supervisor{}
@@ -360,6 +358,16 @@ func TestSceneEnvStale(t *testing.T) {
 			t.Fatal("SceneEnvStale = false for a walld spawned on AC while on battery")
 		}
 	})
+
+	t.Run("toggle off never goes stale", func(t *testing.T) {
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+		seedMatushellConfig(t, `{"wallpaper":{"optimizeScenesOnBattery":false}}`)
+		s := &Supervisor{cmd: &exec.Cmd{}}
+		s.SetBatteryMode(true)
+		if s.SceneEnvStale() {
+			t.Fatal("SceneEnvStale = true while the scene toggle is off")
+		}
+	})
 }
 
 func TestSupervisorRestartSwapsEnv(t *testing.T) {
@@ -383,7 +391,7 @@ func TestSupervisorRestartSwapsEnv(t *testing.T) {
 	}
 	s.mu.Lock()
 	firstPid := s.cmd.Process.Pid
-	spawnedBattery := s.spawnedBattery
+	spawnedBattery := s.spawnedClamp
 	s.mu.Unlock()
 	if spawnedBattery {
 		t.Fatal("walld spawned with battery env while reported state is AC")
@@ -406,7 +414,7 @@ func TestSupervisorRestartSwapsEnv(t *testing.T) {
 	}
 	s.mu.Lock()
 	newPid := s.cmd.Process.Pid
-	restartedBattery := s.spawnedBattery
+	restartedBattery := s.spawnedClamp
 	s.mu.Unlock()
 	if !restartedBattery {
 		t.Fatal("restarted walld did not pick up the battery env after the power flip")
@@ -426,7 +434,7 @@ func TestSupervisorRestartSwapsEnv(t *testing.T) {
 		t.Fatal("walld not running after cooldown-bypassing restart")
 	}
 	s.mu.Lock()
-	spawnedBattery = s.spawnedBattery
+	spawnedBattery = s.spawnedClamp
 	s.mu.Unlock()
 	if spawnedBattery {
 		t.Fatal("restarted walld kept battery env after flip back to AC")
@@ -437,7 +445,7 @@ func TestEnsureSkwdConfigBatteryParticles(t *testing.T) {
 	// Matushell toggle on: disableParticles follows the power source.
 	t.Run("toggle on writes power-dependent value", func(t *testing.T) {
 		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-		seedMatushellConfig(t, `{"wallpaper":{"weDisableParticlesOnBattery":true}}`)
+		seedMatushellConfig(t, `{"wallpaper":{"optimizeScenesOnBattery":true}}`)
 		cfgPath := seedConfig(t, `{}`)
 
 		EnsureSkwdConfig(true)
@@ -458,7 +466,7 @@ func TestEnsureSkwdConfigBatteryParticles(t *testing.T) {
 
 	t.Run("toggle on restores false on AC", func(t *testing.T) {
 		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-		seedMatushellConfig(t, `{"wallpaper":{"weDisableParticlesOnBattery":true}}`)
+		seedMatushellConfig(t, `{"wallpaper":{"optimizeScenesOnBattery":true}}`)
 		cfgPath := seedConfig(t, `{"weRender":{"disableParticles":true}}`)
 
 		EnsureSkwdConfig(false)
@@ -474,7 +482,25 @@ func TestEnsureSkwdConfigBatteryParticles(t *testing.T) {
 		}
 	})
 
-	t.Run("toggle off never touches the key", func(t *testing.T) {
+	t.Run("toggle off releases a managed disable", func(t *testing.T) {
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+		seedMatushellConfig(t, `{"wallpaper":{"optimizeScenesOnBattery":false}}`)
+		cfgPath := seedConfig(t, `{"weRender":{"disableParticles":true}}`)
+
+		EnsureSkwdConfig(true)
+
+		data, _ := os.ReadFile(cfgPath)
+		var root map[string]any
+		if err := json.Unmarshal(data, &root); err != nil {
+			t.Fatalf("config not JSON: %v", err)
+		}
+		weRender, _ := root["weRender"].(map[string]any)
+		if enabled, _ := weRender["disableParticles"].(bool); enabled {
+			t.Error("disableParticles stuck true after releasing management")
+		}
+	})
+
+	t.Run("toggle off never touches an untouched key", func(t *testing.T) {
 		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 		seedMatushellConfig(t, `{"wallpaper":{}}`)
 		cfgPath := seedConfig(t, `{"weRender":{"disableParticles":true}}`)
@@ -491,4 +517,66 @@ func TestEnsureSkwdConfigBatteryParticles(t *testing.T) {
 			t.Error("disableParticles was rewritten while the matushell toggle is off")
 		}
 	})
+}
+
+func TestEnsureRunningSceneClampGate(t *testing.T) {
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nexec sleep 30\n"), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	seedMatushellConfig(t, `{"wallpaper":{"optimizeScenesOnBattery":false}}`)
+
+	s := NewSupervisor()
+	defer s.Stop()
+	s.SetBatteryMode(true) // on battery, but the toggle gates the policy off
+
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning: %v", err)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for !s.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	s.mu.Lock()
+	env := s.cmd.Env
+	clamped := false
+	for _, kv := range env {
+		if kv == "SKWD_VK_SCENE_MAX=1280" {
+			clamped = true
+		}
+	}
+	s.mu.Unlock()
+	if clamped {
+		t.Fatal("walld spawned with scene clamps while the toggle is off")
+	}
+	if s.SceneEnvStale() {
+		t.Fatal("scene env considered stale while the toggle is off")
+	}
+
+	// Enable the toggle: the policy is now wanted, the env goes stale and a
+	// restart must spawn with the clamps.
+	seedMatushellConfig(t, `{"wallpaper":{"optimizeScenesOnBattery":true}}`)
+	if !s.SceneEnvStale() {
+		t.Fatal("scene env not stale after enabling the toggle on battery")
+	}
+	s.Restart()
+	deadline = time.Now().Add(3 * time.Second)
+	for !s.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	s.mu.Lock()
+	clamped = false
+	for _, kv := range s.cmd.Env {
+		if kv == "SKWD_VK_SCENE_MAX=1280" {
+			clamped = true
+		}
+	}
+	s.mu.Unlock()
+	if !clamped {
+		t.Fatal("walld restarted without scene clamps while the toggle is on and battery is reported")
+	}
 }

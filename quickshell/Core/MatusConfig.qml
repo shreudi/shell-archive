@@ -649,7 +649,7 @@ Item {
                 property string matugenType: "scheme-smart"
                 property bool pauseOnWindow: false
                 property bool pauseOnBattery: true
-                property bool weDisableParticlesOnBattery: false
+                property bool optimizeScenesOnBattery: true
             }
 
             property JsonObject visualiser: JsonObject {

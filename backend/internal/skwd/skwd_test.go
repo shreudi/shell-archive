@@ -985,9 +985,9 @@ func TestHandleBatteryRestartsWalld(t *testing.T) {
 		t.Fatal("walld not running after battery restart")
 	}
 	svc.supervisor.mu.Lock()
-	restartedBattery := svc.supervisor.spawnedBattery
+	restartedClamp := svc.supervisor.spawnedClamp
 	svc.supervisor.mu.Unlock()
-	if !restartedBattery {
+	if !restartedClamp {
 		t.Fatal("restarted walld does not carry battery scene env")
 	}
 

@@ -716,7 +716,7 @@ Power-state sync for the WE scene rendering policy (§7.6 of skwd-integration.md
     "refresh": false
   }
   ```
-  `refresh: true` is sent by the particles toggle (`weDisableParticlesOnBattery`) so the setting applies immediately: the daemon re-runs `EnsureSkwdConfig` (particles config synced for the current power state) and restarts walld even without a power flip — bypassing the paused gate too, since the change was explicitly requested.
+  `refresh: true` is sent by the battery scene toggle (`optimizeScenesOnBattery`, which gates the entire battery scene policy — clamps and particles) so the setting applies immediately: the daemon re-runs `EnsureSkwdConfig` (config synced for the current power state) and restarts walld even without a power flip — bypassing the paused gate too, since the change was explicitly requested.
 - **Reply (`"skwd_battery_reply"`):**
   ```json
   {"type": "skwd_battery_reply", "data": {"ok": true}}
