@@ -170,6 +170,59 @@ function check(name, actual, expected) {
   check("wordProgress: after end is 1", wordProgress(rows[0].words[0], 3.5), 1);
 }
 
+// Case 9: single-word non-CJK syllable lines, CJK cue wrapping, and whitespace-only token skipping.
+{
+  const advance = (t) => t.length * 10;
+  const singleSpans = cueSpans({
+    x: " Hallelujah ",
+    t: 1,
+    e: 5,
+    w: [
+      { t: 1, e: 1, x: " " },
+      { t: 1, e: 2, x: "Hal" },
+      { t: 2, e: 3, x: "le" },
+      { t: 3, e: 4, x: "lu" },
+      { t: 4, e: 5, x: "jah " },
+    ],
+  });
+  const singleRows = layoutRows(" Hallelujah ", singleSpans, 200, advance);
+  check("layoutRows: non-CJK single word stays one word", singleRows[0].words.map((w) => w.text), ["Hallelujah"]);
+  check("layoutRows: non-CJK single word keeps all syllable segments", singleRows[0].words[0].segments.length, 4);
+  check("wordProgress: non-CJK single word midpoint", wordProgress(singleRows[0].words[0], 3), 0.5);
+
+  const wrappedRows = layoutRows("Hallelujah", cueSpans({
+    x: "Hallelujah",
+    t: 1,
+    e: 5,
+    w: [
+      { t: 1, e: 2, x: "Hal" },
+      { t: 2, e: 3, x: "le" },
+      { t: 3, e: 4, x: "lu" },
+      { t: 4, e: 5, x: "jah" },
+    ],
+  }), 50, advance);
+  check("layoutRows: oversized non-CJK single word wraps at maxWidth", wrappedRows.map((r) => r.text), ["Halle", "lujah"]);
+  check("layoutRows: wrapped pieces keep overlapping syllable segments", [wrappedRows[0].words[0].segments.length, wrappedRows[1].words[0].segments.length], [2, 2]);
+
+  const cjkSpans = cueSpans({
+    x: " 你好世界",
+    t: 0,
+    e: 4,
+    w: [
+      { t: 0, e: 0, x: " " },
+      { t: 0, e: 1, x: "你" },
+      { t: 1, e: 2, x: "好" },
+      { t: 2, e: 3, x: "世" },
+      { t: 3, e: 4, x: "界" },
+    ],
+  });
+  const cjkRows = layoutRows(" 你好世界", cjkSpans, 25, advance);
+  check("layoutRows: CJK skips leading space cue and wraps between cues", cjkRows.map((r) => r.words.map((w) => w.text)), [["你", "好"], ["世", "界"]]);
+
+  const blankRows = layoutRows("\u00a0", [], 200, advance);
+  check("layoutRows: whitespace-only text keeps row height but skips words", [blankRows.length, blankRows[0].words.length], [1, 0]);
+}
+
 if (failures > 0) {
   console.log(`${failures} failure(s)`);
   process.exit(1);

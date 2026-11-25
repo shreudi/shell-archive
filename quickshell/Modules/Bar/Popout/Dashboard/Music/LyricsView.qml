@@ -13,34 +13,11 @@ import qs.Components.Visual
 Item {
     id: root
 
-    readonly property bool synced: MatusLyricsService.synced
-    readonly property bool following: MatusLyricsService.following
-    readonly property bool hasContent: MatusLyricsService.lines.length > 0
     property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
-    readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacingSm
-    readonly property real endPadding: synced ? Math.max(0, transcript.height / 2 - lineHeight / 2) : Theming.spacingSm
-
+    property string textAlignment: "center"
     property bool invertColors: false
     property bool desktopPalette: false
-    readonly property var _activeColors: (root.invertColors ? (Theming.isDark ? Theming.lightColors : Theming.darkColors) : Theming.colors) || Theming.colors
-    readonly property color _textOnSurface: _activeColors.on_surface ?? Theming.surfaceOn
-    readonly property color _primaryColor: _activeColors.primary ?? Theming.primary
-    readonly property color _inverseColor: _activeColors.inverse_surface ?? Theming.inverseSurface
-    readonly property color _activeWordColor: root.desktopPalette ? _inverseColor : _primaryColor
-    readonly property color _unsungWordColor: root.desktopPalette ? _primaryColor : Theming.withAlpha(_textOnSurface, 0.45)
-    readonly property color _inactiveLineColor: root.desktopPalette ? _primaryColor : _textOnSurface
-    readonly property color _shadowColor: _activeColors.shadow ?? Theming.shadow
-
-    property string textAlignment: "center"
-    readonly property string _normalizedAlignment: {
-        const a = (textAlignment || "").toLowerCase()
-        if (a === "left")
-            return "left"
-        if (a === "right")
-            return "right"
-        return "center"
-    }
-
+    property bool edgeFadeEnabled: true
     property bool interactive: true
     property bool animationsEnabled: true
     property real now: 0
@@ -48,11 +25,16 @@ Item {
     property bool animateFollow: false
     property int springCentre: -1
     property var heightCache: ({})
-    readonly property var items: synced ? LyricsModel.buildItems(MatusLyricsService.lines, LyricsModel.metrics.breakGap) : LyricsModel.plainItems(MatusLyricsService.plainLines)
-    readonly property int trackedCentre: synced ? LyricsModel.centreItem(items, MatusLyricsService.sampleTime, MatusLyricsService.followIndex) : -1
     property int centreItem: -1
     property real centreTime: -Infinity
 
+    readonly property bool synced: MatusLyricsService.synced
+    readonly property bool following: MatusLyricsService.following
+    readonly property bool hasContent: MatusLyricsService.lines.length > 0
+    readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacingSm
+    readonly property real endPadding: synced ? Math.max(0, transcript.height / 2 - lineHeight / 2) : Theming.spacingSm
+    readonly property var items: synced ? LyricsModel.buildItems(MatusLyricsService.lines, LyricsModel.metrics.breakGap) : LyricsModel.plainItems(MatusLyricsService.plainLines)
+    readonly property int trackedCentre: synced ? LyricsModel.centreItem(items, MatusLyricsService.sampleTime, MatusLyricsService.followIndex) : -1
     readonly property bool needsClock: {
         const item = items[centreItem]
         if (!item)
@@ -60,6 +42,23 @@ Item {
         if (item.kind === "break")
             return true
         return root.synced
+    }
+
+    readonly property var _palette: Theming.rolePalette(root.invertColors)
+    readonly property color _textOnSurface: _palette.surfaceOn
+    readonly property color _primaryColor: _palette.primary
+    readonly property color _inverseColor: _palette.inverseSurface
+    readonly property color _activeWordColor: root.desktopPalette ? _inverseColor : _primaryColor
+    readonly property color _unsungWordColor: root.desktopPalette ? _primaryColor : Theming.withAlpha(_textOnSurface, 0.45)
+    readonly property color _inactiveLineColor: root.desktopPalette ? _primaryColor : _textOnSurface
+    readonly property color _shadowColor: _palette.shadow
+    readonly property string _normalizedAlignment: {
+        const a = (textAlignment || "").toLowerCase()
+        if (a === "left")
+            return "left"
+        if (a === "right")
+            return "right"
+        return "center"
     }
 
     function browse() {
@@ -217,7 +216,14 @@ Item {
         centreItem = trackedCentre
     }
     onCentreItemChanged: requestFollow(true)
-    Component.onCompleted: centreItem = trackedCentre
+    Component.onCompleted: {
+        centreItem = trackedCentre
+        now = MatusLyricsService.shownTime()
+    }
+    onVisibleChanged: {
+        if (visible)
+            now = MatusLyricsService.shownTime()
+    }
     onItemsChanged: {
         heightCache = {}
         springCentre = -1
@@ -352,7 +358,7 @@ Item {
         spacing: Theming.spacingSm
         model: root.items
         boundsBehavior: Flickable.StopAtBounds
-        layer.enabled: root.visible && root.synced && root.hasContent && width > 0 && height > 0
+        layer.enabled: root.edgeFadeEnabled && root.visible && root.synced && root.hasContent && width > 0 && height > 0 && transcript.contentHeight > transcript.height
         layer.effect: MatusFadeEffect {
             view: transcript
             fadeAmount: 0.16
@@ -420,6 +426,7 @@ Item {
             playing: MatusLyricsService.playing
             sweep: true
             animationsEnabled: root.animationsEnabled
+            desktopPalette: root.desktopPalette
             leadFontSize: root.leadFontSize
             leadMetrics: boldMetrics
             backgroundMetrics: backgroundMetrics

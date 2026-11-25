@@ -4,6 +4,7 @@ import "LyricsLayout.js" as LyricsModel
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // One transcript item (lyric group, instrumental break, or plain line) with
@@ -24,6 +25,7 @@ Item {
     property bool playing: false
     property bool sweep: true
     property bool animationsEnabled: true
+    property bool desktopPalette: false
     property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
     property real breakSize: Theming.iconSize
     property string textAlignment: "center"
@@ -37,20 +39,23 @@ Item {
     property bool lingering: false
     property bool holding: false
     property var layouts: []
+    property real blurAmount: _targetBlur
 
     readonly property bool isBreak: item.kind === "break"
     readonly property int moveDuration: Math.round((item.move ?? LyricsModel.metrics.moveMin) * 1000)
     readonly property bool isPlain: item.kind === "plain"
     readonly property bool lit: promoted || lingering
     readonly property real shownClock: holding ? -1 : clock
-    readonly property real _sweepClock: shownClock >= 0 ? shownClock + LyricsModel.metrics.sweepLookahead : shownClock
     readonly property real breakProgress: isBreak ? Math.max(0, Math.min(1, (shownClock - item.t) / Math.max(0.001, item.e - item.t))) : 0
     readonly property int distance: synced && following && centreItem >= 0 ? Math.abs(index - centreItem) : 0
-    readonly property bool _isPast: synced && following && centreItem >= 0 && index < centreItem
     readonly property bool shrunk: synced && following && !isPlain && !promoted
     readonly property int weight: !synced || item.group?.parts[0]?.background ? MatusText.Weight.Medium : MatusText.Weight.Bold
     readonly property real fontPixelSize: Math.round(leadFontSize)
     readonly property color restingColor: inactiveLineColor
+
+    property real _focusProgress: lit ? 1.0 : 0.0
+    readonly property real _sweepClock: shownClock >= 0 ? shownClock + LyricsModel.metrics.sweepLookahead : shownClock
+    readonly property bool _isPast: synced && following && centreItem >= 0 && index < centreItem
     readonly property color _lineGlowColor: activeWordColor
     readonly property real _targetOpacity: {
         if (!synced || !following || isPlain || lit)
@@ -64,19 +69,16 @@ Item {
             return 0.0
         return Math.min(0.42, 0.14 * distance)
     }
-
-    property real focusProgress: lit ? 1.0 : 0.0
-    property real blurAmount: _targetBlur
-
-    readonly property real _effShadowOpacity: 0.30 * (1.0 - focusProgress) + 0.28 * focusProgress
-    readonly property real _effShadowBlur: 0.32 * (1.0 - focusProgress) + 0.54 * focusProgress
-    readonly property color _effShadowColor: mixColor(shadowBaseColor, _lineGlowColor, focusProgress)
-    readonly property real _effShadowOffsetY: 2 * (1.0 - focusProgress)
-    readonly property real _yNudge: synced && following && !isPlain && distance > 0 ? (_isPast ? -3 : 4) : 0
+    readonly property bool _shadowActive: MatusConfig.appearance.shadowsEnabled && root.desktopPalette && !root.lit && !root.isPlain && root.synced && root.following
+    readonly property real _effShadowOpacity: 0.30 * (1.0 - _focusProgress) + 0.28 * _focusProgress
+    readonly property real _effShadowBlur: 0.32 * (1.0 - _focusProgress) + 0.54 * _focusProgress
+    readonly property color _effShadowColor: _mixColor(shadowBaseColor, _lineGlowColor, _focusProgress)
+    readonly property real _effShadowOffsetY: 2 * Theming.paddingMultiplier * (1.0 - _focusProgress)
+    readonly property real _yNudge: synced && following && !isPlain && distance > 0 ? (_isPast ? -3 : 4) * Theming.paddingMultiplier : 0
 
     signal activated
 
-    function mixColor(c1, c2, t) {
+    function _mixColor(c1, c2, t) {
         const k = Math.max(0, Math.min(1, t))
         return Qt.rgba(c1.r + (c2.r - c1.r) * k, c1.g + (c2.g - c1.g) * k, c1.b + (c2.b - c1.b) * k, c1.a + (c2.a - c1.a) * k)
     }
@@ -135,7 +137,7 @@ Item {
         holding = false
     }
 
-    Behavior on focusProgress {
+    Behavior on _focusProgress {
         enabled: root.animationsEnabled && !root.holding
 
         NumberAnimation {
@@ -201,14 +203,14 @@ Item {
             y: root.shift
         }
 
-        layer.enabled: width > 0 && height > 0 && (root.blurAmount > 0.005 || root._effShadowOpacity > 0.005)
+        layer.enabled: width > 0 && height > 0 && (root.blurAmount > 0.005 || root._shadowActive)
         layer.smooth: true
         layer.effect: MultiEffect {
             blurEnabled: root.blurAmount > 0.005
             blurMax: 20
             blur: root.blurAmount
 
-            shadowEnabled: root._effShadowOpacity > 0.005
+            shadowEnabled: root._shadowActive
             shadowColor: root._effShadowColor
             shadowOpacity: root._effShadowOpacity
             shadowBlur: root._effShadowBlur
@@ -257,7 +259,7 @@ Item {
             width: parent.width
             height: root.breakSize
             active: root.isBreak
-            scale: 0.84 + 0.16 * root.focusProgress
+            scale: 0.84 + 0.16 * root._focusProgress
             transformOrigin: {
                 if (root.textAlignment === "left")
                     return Item.Left
@@ -297,8 +299,8 @@ Item {
                             width: dotRow._dotSize
                             height: width
                             radius: width / 2
-                            color: root.mixColor(Theming.withAlpha(root.unsungWordColor, 0.65), root.activeWordColor, _dotFill)
-                            opacity: (0.28 + 0.72 * root.focusProgress) * (0.45 + 0.55 * _dotFill)
+                            color: root._mixColor(Theming.withAlpha(root.unsungWordColor, 0.65), root.activeWordColor, _dotFill)
+                            opacity: (0.28 + 0.72 * root._focusProgress) * (0.45 + 0.55 * _dotFill)
                             scale: 0.86 + 0.24 * _dotFill + (_isCurrent ? 0.10 : 0.0) + _pulse
                             transformOrigin: Item.Center
                         }
@@ -373,12 +375,12 @@ Item {
         }
         readonly property bool sung: root.shownClock >= part.t
         readonly property bool lit: root.lit || (sung && root.shownClock < part.e)
-        readonly property color _baseRestColor: lit && root.following ? root.unsungWordColor : root.restingColor
-        readonly property color _baseFillColor: lit ? root.activeWordColor : root.restingColor
         readonly property color restColor: part.background ? Theming.withAlpha(_baseRestColor, _baseRestColor.a * 0.74) : _baseRestColor
         readonly property color fillColor: part.background ? Theming.withAlpha(_baseFillColor, _baseFillColor.a * 0.85) : _baseFillColor
         readonly property real partFontSize: part.background ? Math.round(root.leadFontSize * 0.72) : root.fontPixelSize
         readonly property int partWeight: part.background ? MatusText.Weight.Medium : root.weight
+        readonly property color _baseRestColor: lit && root.following ? root.unsungWordColor : root.restingColor
+        readonly property color _baseFillColor: lit ? root.activeWordColor : root.restingColor
         readonly property real _targetScale: {
             if (!root.shrunk || (part.background && root.clock >= part.t && root.clock < part.e))
                 return 1.0
@@ -434,6 +436,7 @@ Item {
                     readonly property real _fitScale: implicitWidth > 0 && lyricsPart.width > 0 ? Math.min(1.0, lyricsPart.width / implicitWidth) : 1.0
 
                     anchors.verticalCenter: parent.verticalCenter
+                    x: lyricsPart.alignment === Text.AlignLeft ? 0 : (lyricsPart.alignment === Text.AlignRight ? row.width - width : (row.width - width) / 2)
                     layoutDirection: lyricsPart.rtl ? Qt.RightToLeft : Qt.LeftToRight
                     scale: _fitScale
                     transformOrigin: lyricsPart.alignment === Text.AlignLeft ? Item.Left : (lyricsPart.alignment === Text.AlignRight ? Item.Right : Item.Center)
@@ -494,7 +497,7 @@ Item {
                                 layer.effect: ShaderEffect {
                                     property var source: null
                                     property real progress: wordItem._progress
-                                    property real feather: Math.max(0.06, Math.min(0.24, 14.0 / Math.max(24.0, wordText.implicitWidth)))
+                                    property real feather: Math.max(0.06, Math.min(0.24, (14.0 * wordItem._liftScale) / Math.max(24.0, wordText.implicitWidth)))
                                     property real glowBoost: lyricsPart.part.background ? 0.2 : 0.4
                                     property real rtl: lyricsPart.rtl ? 1 : 0
                                     property color activeColor: lyricsPart.fillColor
@@ -508,20 +511,16 @@ Item {
                                 Behavior on y {
                                     enabled: root.animationsEnabled
 
-                                    NumberAnimation {
-                                        duration: MatusMotion.durationFastSpatial
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                                    MatusAnim {
+                                        type: MatusAnim.FastSpatial
                                     }
                                 }
 
                                 Behavior on scale {
                                     enabled: root.animationsEnabled
 
-                                    NumberAnimation {
-                                        duration: MatusMotion.durationFastSpatial
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: MatusMotion.curveEmphasizedDecel
+                                    MatusAnim {
+                                        type: MatusAnim.FastSpatial
                                     }
                                 }
                             }

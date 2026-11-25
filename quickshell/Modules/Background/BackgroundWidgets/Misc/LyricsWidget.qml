@@ -142,12 +142,6 @@ Item {
                 radius: root._cornerRadius
                 color: Theming.withAlpha(Theming.surface, root._hasArt ? 0.65 : 0.90)
             }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: root._cornerRadius
-                color: "transparent"
-            }
         }
     }
 
@@ -176,25 +170,24 @@ Item {
         }
     }
 
-    // Soft feathered ambient shadow backdrop for floating legibility
+    // Soft ambient scrim backdrop for floating legibility (unlayered — zero FBO)
     Component {
         id: shadowBackdrop
 
         Item {
             anchors.fill: parent
-            layer.enabled: width > 0 && height > 0
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                blurEnabled: true
-                blur: 1.0
-                blurMax: 48
-                autoPaddingEnabled: true
-            }
 
             Rectangle {
                 anchors.fill: parent
                 radius: root._cornerRadius
-                color: Theming.withAlpha(Theming.shadow, 0.34)
+                color: Theming.withAlpha(Theming.shadow, 0.20)
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: Math.round(6 * Theming.paddingMultiplier)
+                radius: Math.max(0, root._cornerRadius - Math.round(6 * Theming.paddingMultiplier))
+                color: Theming.withAlpha(Theming.shadow, 0.22)
             }
         }
     }

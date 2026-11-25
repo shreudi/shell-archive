@@ -627,6 +627,25 @@ Item {
         return surfaceOn
     }
 
+    // Encapsulates active or opposite-mode palette roles so callers never touch raw colors.* JSON keys
+    function rolePalette(inverted) {
+        if (!inverted) {
+            return {
+                "surfaceOn": surfaceOn,
+                "primary": primary,
+                "inverseSurface": inverseSurface,
+                "shadow": shadow
+            }
+        }
+        const c = isDark ? lightColors : darkColors
+        return {
+            "surfaceOn": Qt.color(c.on_surface ?? surfaceOn),
+            "primary": Qt.color(c.primary ?? primary),
+            "inverseSurface": Qt.color(c.inverse_surface ?? inverseSurface),
+            "shadow": Qt.color(c.shadow ?? shadow)
+        }
+    }
+
     // --- Internal Functions ---
 
     // Scales RGB channels uniformly to darken/saturate container colors in light theme

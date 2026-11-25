@@ -25,8 +25,6 @@ var metrics = {
     trackMaxPush: 5,
     trackPushShare: 0.06,
     trackCurve: [0.25, 0.3, 0.13, 1, 1, 1],
-    edgeFadeRatio: 0.2,
-    vocalShiftShare: 0.35,
     scrollStiffness: Math.pow(10000 / 650, 2),
     scrollDamping: 2 * Math.sqrt(Math.pow(10000 / 650, 2)),
     scrollSettleDistance: 0.5,
@@ -138,21 +136,25 @@ function cueSpans(part) {
     return spans
 }
 
-// Character ranges of the rows the text wraps into. Text without spaces breaks between cues, and
-// a token wider than a row breaks between characters.
+// Character ranges of the rows the text wraps into. CJK text without spaces breaks between cues,
+// non-CJK single-word lines stay one bouncing word unless wider than maxWidth, and oversized tokens
+// break between characters.
 function layoutRows(text, spans, maxWidth, advance) {
+    const hasCjk = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/.test(text)
     const tokens = []
-    if (/\s/.test(text.trim())) {
+    if (/\s/.test(text.trim()) || (!hasCjk && text.trim().length > 0)) {
         const pattern = /\S+/g
         let match
         while ((match = pattern.exec(text)) !== null)
             tokens.push([match.index, match.index + match[0].length])
-    } else if (spans.length > 0) {
-        for (const span of spans)
-            tokens.push([span.start, span.end])
-    } else {
-        tokens.push([0, text.length])
+    } else if (hasCjk && spans.length > 0) {
+        for (const span of spans) {
+            if (text.slice(span.start, span.end).trim() !== "")
+                tokens.push([span.start, span.end])
+        }
     }
+    if (tokens.length === 0 && text.length > 0)
+        tokens.push([0, text.length])
     const rows = []
     let row = null
     for (const token of tokens) {
@@ -190,11 +192,12 @@ function layoutRows(text, spans, maxWidth, advance) {
         rows.push(row)
     return rows.map(range => {
         const rowText = text.slice(range.start, range.end)
-        const words = range.tokens.map((tok, idx) => {
+        const nonEmptyTokens = range.tokens.filter(tok => text.slice(tok[0], tok[1]).trim() !== "")
+        const words = nonEmptyTokens.map((tok, idx) => {
             const wStart = tok[0]
             const wEnd = tok[1]
             const wordText = text.slice(wStart, wEnd)
-            const nextTok = idx + 1 < range.tokens.length ? range.tokens[idx + 1] : null
+            const nextTok = idx + 1 < nonEmptyTokens.length ? nonEmptyTokens[idx + 1] : null
             const gapText = nextTok && nextTok[0] > wEnd ? text.slice(wEnd, nextTok[0]) : ""
             const wordSegs = rowSegments(text, {
                 start: wStart,
