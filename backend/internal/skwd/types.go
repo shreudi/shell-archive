@@ -101,5 +101,8 @@ type minimalConfig struct {
 		ParallaxEnabled *bool    `json:"parallaxEnabled"`
 		Directories     []string `json:"directories"`
 		WeWorkshopDir   string   `json:"weWorkshopDir"`
+		// Battery-only WE scene particle disable (matushell toggle; off = never
+		// touch walld's weRender.disableParticles)
+		WeDisableParticlesOnBattery bool `json:"weDisableParticlesOnBattery"`
 	} `json:"wallpaper"`
 }

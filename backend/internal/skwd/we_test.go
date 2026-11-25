@@ -263,3 +263,37 @@ func TestSafeItemJoinSymlinkEscape(t *testing.T) {
 		t.Errorf("SafeItemJoin valid file failed: got %q, want %q", got, evalValid)
 	}
 }
+
+func TestWEProjectType(t *testing.T) {
+	dir := t.TempDir()
+	if got := WEProjectType(dir); got != "" {
+		t.Errorf("WEProjectType(missing project.json) = %q, want empty", got)
+	}
+
+	write := func(content string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, "project.json"), []byte(content), 0600); err != nil {
+			t.Fatalf("failed to write project.json: %v", err)
+		}
+	}
+
+	write(`{"title":"Demo","type":"scene","file":"scene.pkg"}`)
+	if got := WEProjectType(dir); got != "scene" {
+		t.Errorf("WEProjectType = %q, want scene", got)
+	}
+
+	write(`{"type":"Video"}`)
+	if got := WEProjectType(dir); got != "video" {
+		t.Errorf("WEProjectType = %q, want video (case-insensitive)", got)
+	}
+
+	write(`{"type":"web"}`)
+	if got := WEProjectType(dir); got != "" {
+		t.Errorf("WEProjectType = %q, want empty for unsupported type", got)
+	}
+
+	write(`{broken`)
+	if got := WEProjectType(dir); got != "" {
+		t.Errorf("WEProjectType = %q, want empty for malformed JSON", got)
+	}
+}

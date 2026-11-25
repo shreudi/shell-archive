@@ -879,3 +879,129 @@ func TestClientCallFailsWhenServerDropsMidFlight(t *testing.T) {
 		t.Fatal("mid-flight Call hung after server drop; failInFlight never fired")
 	}
 }
+
+func waitForReply(t *testing.T, reader *bufio.Reader, replyType string) server.OutgoingMessage {
+	t.Helper()
+	var reply server.OutgoingMessage
+	deadline := time.After(10 * time.Second)
+	for {
+		lineCh := make(chan struct{})
+		go func() {
+			defer close(lineCh)
+			line, err := reader.ReadBytes('\n')
+			if err != nil {
+				return
+			}
+			_ = json.Unmarshal(line, &reply)
+		}()
+		select {
+		case <-lineCh:
+		case <-deadline:
+			t.Fatalf("timed out waiting for %s", replyType)
+		}
+		if reply.Type == replyType {
+			return reply
+		}
+	}
+}
+
+// seedWESceneItem builds a fake WE workshop item and points the matushell
+// config at it, so currentWEScene() resolves to a scene.
+func seedWESceneItem(t *testing.T) {
+	t.Helper()
+	library := t.TempDir()
+	workshop := filepath.Join(library, "steamapps", "workshop", "content", "431960", "12345")
+	if err := os.MkdirAll(workshop, 0700); err != nil {
+		t.Fatalf("failed to create workshop dir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(workshop, "project.json"), []byte(`{"title":"Demo","type":"scene"}`), 0600); err != nil {
+		t.Fatalf("failed to write project.json: %v", err)
+	}
+	t.Setenv("STEAM_WORKSHOP_DIR", library)
+	seedMatushellConfig(t, `{"wallpaper":{"path":"we:12345","enabled":true,"parallaxEnabled":false}}`)
+}
+
+func TestHandleBatteryRestartsWalld(t *testing.T) {
+	tmpDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", tmpDir)
+	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
+	t.Setenv("HOME", tmpDir)
+
+	// Fake walld serving wall.sock from this test binary
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	script := fmt.Sprintf("#!/bin/sh\nSKWD_TEST_FAKE_WALLD=1 exec %q\n", os.Args[0])
+	if err := os.WriteFile(fake, []byte(script), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+
+	// Spawn with reported AC, applied wallpaper is a WE scene
+	seedWESceneItem(t)
+
+	daemonSockPath := filepath.Join(tmpDir, "matus_daemon_test.sock")
+	srv := server.New(daemonSockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("failed to start server: %v", err)
+	}
+	defer func() { _ = srv.Close() }()
+
+	svc := New(srv)
+	defer svc.Close()
+
+	if err := svc.supervisor.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning: %v", err)
+	}
+	if !svc.waitConnected(walldBootTimeout) {
+		t.Fatal("fake walld never connected")
+	}
+
+	// Flip to battery: env is now stale, skwd_battery must restart walld.
+	clientConn, err := net.Dial("unix", daemonSockPath)
+	if err != nil {
+		t.Fatalf("failed to connect to daemon socket: %v", err)
+	}
+	defer func() { _ = clientConn.Close() }()
+	reader := bufio.NewReader(clientConn)
+
+	if _, err := clientConn.Write([]byte(`{"action":"skwd_battery","on_battery":true,"paused":false}` + "\n")); err != nil {
+		t.Fatalf("failed to send skwd_battery: %v", err)
+	}
+
+	reply := waitForReply(t, reader, "skwd_battery_reply")
+	dataMap, ok := reply.Data.(map[string]any)
+	if !ok || dataMap["ok"] != true {
+		t.Fatalf("skwd_battery_reply not ok: %v", reply.Data)
+	}
+	if dataMap["restart"] != true {
+		t.Fatalf("expected a restart, got %v", dataMap)
+	}
+
+	deadline := time.Now().Add(3 * time.Second)
+	for !svc.supervisor.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !svc.supervisor.IsRunning() {
+		t.Fatal("walld not running after battery restart")
+	}
+	svc.supervisor.mu.Lock()
+	restartedBattery := svc.supervisor.spawnedBattery
+	svc.supervisor.mu.Unlock()
+	if !restartedBattery {
+		t.Fatal("restarted walld does not carry battery scene env")
+	}
+
+	// A paused sync must not trigger another restart (restartedBattery matches,
+	// but assert the reply path: paused replies early without restart).
+	if _, err := clientConn.Write([]byte(`{"action":"skwd_battery","on_battery":true,"paused":true}` + "\n")); err != nil {
+		t.Fatalf("failed to send paused skwd_battery: %v", err)
+	}
+	reply = waitForReply(t, reader, "skwd_battery_reply")
+	dataMap, ok = reply.Data.(map[string]any)
+	if !ok || dataMap["ok"] != true {
+		t.Fatalf("paused skwd_battery_reply not ok: %v", reply.Data)
+	}
+	if _, restarted := dataMap["restart"]; restarted {
+		t.Fatalf("paused sync must not restart walld: %v", dataMap)
+	}
+}

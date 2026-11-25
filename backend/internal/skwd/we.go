@@ -89,6 +89,25 @@ func ResolveWorkshopDir(path string) (string, bool) {
 	return "", false
 }
 
+// WEProjectType reads the Wallpaper Engine project type ("scene" or "video")
+// from an item directory's project.json; empty when unreadable or unknown.
+func WEProjectType(itemDir string) string {
+	data, err := os.ReadFile(filepath.Join(itemDir, "project.json"))
+	if err != nil {
+		return ""
+	}
+	var proj rawProjectJSON
+	if err := json.Unmarshal(data, &proj); err != nil {
+		return ""
+	}
+	switch strings.ToLower(strings.TrimSpace(proj.Type)) {
+	case "scene", "video":
+		return strings.ToLower(strings.TrimSpace(proj.Type))
+	default:
+		return ""
+	}
+}
+
 // ScanWEItems scans the workshop content directory for installed Wallpaper Engine items.
 func ScanWEItems(workshopDir string) []WEItem {
 	if workshopDir == "" {

@@ -773,6 +773,18 @@ Item {
         })
     }
 
+    // Nudges the daemon to swap walld's battery scene-policy env when the
+    // power source changed (UPower is the single battery source; the daemon
+    // only owns the spawn-state bookkeeping)
+    function syncWalldBattery() {
+        if (!walldConnected)
+            return
+        MatusDaemonService.send("skwd_battery", {
+            "on_battery": MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging",
+            "paused": walldPlaybackPaused
+        })
+    }
+
     function togglePause() {
         root.paused = !root.paused
     }
@@ -1010,7 +1022,10 @@ Item {
         syncWalldUnload()
     }
 
-    onWalldPlaybackPausedChanged: syncWalldPause()
+    onWalldPlaybackPausedChanged: {
+        syncWalldPause()
+        syncWalldBattery()
+    }
 
     // When wallpaper is disabled unload walld
     Connections {
@@ -1029,6 +1044,20 @@ Item {
         }
 
         target: MatusConfig.wallpaper
+    }
+
+    // Power flips swap walld's scene-policy environment (battery clamps),
+    // so every battery transition re-syncs the daemon
+    Connections {
+        function onStatusChanged() {
+            root.syncWalldBattery()
+        }
+
+        function onIsPresentChanged() {
+            root.syncWalldBattery()
+        }
+
+        target: MatusBatteryService
     }
 
     Connections {
@@ -1227,6 +1256,7 @@ Item {
                 }
                 if (root.walldConnected && root.delegated(root.currentPath))
                     root.syncWalldPause()
+                root.syncWalldBattery()
                 root.syncWalldUnload()
             } else if (type === "skwd_transitions_reply" && data && data.ok) {
                 if (data.transitions && Array.isArray(data.transitions) && data.transitions.length > 0)

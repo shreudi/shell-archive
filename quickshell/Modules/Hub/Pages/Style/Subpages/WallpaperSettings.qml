@@ -529,7 +529,7 @@ HubPageBase {
     // Pause on Battery
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "battery_saver"
         title: "Pause on battery power"
         subtitle: {
@@ -543,6 +543,26 @@ HubPageBase {
         onToggled: {
             MatusConfig.wallpaper.pauseOnBattery = !MatusConfig.wallpaper.pauseOnBattery
             MatusLogger.log("Set", "Live wallpaper pause on battery: " + MatusConfig.wallpaper.pauseOnBattery)
+        }
+    }
+
+    // Battery Scene Optimization
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "animation"
+        title: "Optimize scenes on battery"
+        subtitle: {
+            if (!MatusBatteryService.isPresent)
+                return "No battery detected"
+            return "Render Wallpaper Engine scenes lighter while on battery (1280p cap, 4 effect chains)"
+        }
+        enabled: MatusConfig.wallpaper.enabled && MatusBatteryService.isPresent && !MatusGamemodeService.isLocked("wallpaper")
+        active: MatusConfig.wallpaper.weDisableParticlesOnBattery
+        checked: MatusConfig.wallpaper.weDisableParticlesOnBattery
+        onToggled: {
+            MatusConfig.wallpaper.weDisableParticlesOnBattery = !MatusConfig.wallpaper.weDisableParticlesOnBattery
+            MatusLogger.log("Set", "WE scene optimization on battery: " + MatusConfig.wallpaper.weDisableParticlesOnBattery)
         }
     }
 
