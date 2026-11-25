@@ -565,7 +565,7 @@ HubPageBase {
         onToggled: {
             MatusConfig.wallpaper.optimizeScenesOnBattery = !MatusConfig.wallpaper.optimizeScenesOnBattery
             MatusLogger.log("Set", "WE scene optimization on battery: " + MatusConfig.wallpaper.optimizeScenesOnBattery)
-            MatusWallpaperService.syncWalldBattery(true)
+            MatusWallpaperService.syncWalldBatteryAfterConfigWrite()
         }
     }
 

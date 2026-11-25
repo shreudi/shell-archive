@@ -1089,3 +1089,80 @@ func TestHandleBatteryRefreshForcesRestart(t *testing.T) {
 		t.Fatalf("unchanged paused sync must not restart: %v", dataMap)
 	}
 }
+
+// A non-scene wallpaper (video here) must early-return from the battery swap
+// even when refresh and a power flip both ask for a restart — the scene env
+// keys do not apply to it, so walld keeps running untouched.
+func TestHandleBatterySkipsNonSceneWallpaper(t *testing.T) {
+	tmpDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", tmpDir)
+	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
+	t.Setenv("HOME", tmpDir)
+
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	script := fmt.Sprintf("#!/bin/sh\nSKWD_TEST_FAKE_WALLD=1 exec %q\n", os.Args[0])
+	if err := os.WriteFile(fake, []byte(script), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+
+	// Persisted wallpaper is a video, not a WE scene
+	seedMatushellConfig(t, `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`)
+
+	daemonSockPath := filepath.Join(tmpDir, "matus_daemon_test.sock")
+	srv := server.New(daemonSockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("failed to start server: %v", err)
+	}
+	defer func() { _ = srv.Close() }()
+
+	svc := New(srv)
+	defer svc.Close()
+
+	if err := svc.supervisor.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning: %v", err)
+	}
+	if !svc.waitConnected(walldBootTimeout) {
+		t.Fatal("fake walld never connected")
+	}
+
+	svc.supervisor.mu.Lock()
+	firstPid := svc.supervisor.cmd.Process.Pid
+	svc.supervisor.mu.Unlock()
+
+	// Refresh + AC→battery flip both ask for a swap, but the scene gate wins
+	clientConn, err := net.Dial("unix", daemonSockPath)
+	if err != nil {
+		t.Fatalf("failed to connect to daemon socket: %v", err)
+	}
+	defer func() { _ = clientConn.Close() }()
+	reader := bufio.NewReader(clientConn)
+
+	if _, err := clientConn.Write([]byte(`{"action":"skwd_battery","on_battery":true,"paused":false,"refresh":true}` + "\n")); err != nil {
+		t.Fatalf("failed to send skwd_battery: %v", err)
+	}
+
+	reply := waitForReply(t, reader, "skwd_battery_reply")
+	dataMap, ok := reply.Data.(map[string]any)
+	if !ok || dataMap["ok"] != true {
+		t.Fatalf("skwd_battery_reply not ok: %v", reply.Data)
+	}
+	if _, restarted := dataMap["restart"]; restarted {
+		t.Fatalf("non-scene wallpaper must not restart walld: %v", dataMap)
+	}
+
+	deadline := time.Now().Add(3 * time.Second)
+	for !svc.supervisor.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !svc.supervisor.IsRunning() {
+		t.Fatal("walld not running after non-scene battery sync")
+	}
+	svc.supervisor.mu.Lock()
+	newPid := svc.supervisor.cmd.Process.Pid
+	svc.supervisor.mu.Unlock()
+	if newPid != firstPid {
+		t.Fatal("walld was respawned for a non-scene wallpaper")
+	}
+}

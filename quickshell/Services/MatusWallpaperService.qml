@@ -98,6 +98,11 @@ Item {
     // True while walld was fully unloaded at our request (parallax / disabled)
     property bool walldUnloaded: false
 
+    // Set by callers whose config toggle is still inside MatusConfig's 100ms
+    // write debounce; the battery sync must wait for the flush or the daemon
+    // re-reads the old toggle value from disk
+    property bool _pendingBatteryRefresh: false
+
     // --- Skwd Transitions ---
 
     property var skwdTransitionCatalog: []
@@ -776,8 +781,9 @@ Item {
     // Nudges the daemon to swap walld's battery scene-policy env when the
     // power source changed (UPower is the single battery source; the daemon
     // only owns the spawn-state bookkeeping). refresh forces a walld restart
-    // even when the power state is unchanged — used by the particles toggle
-    // so the setting applies without a shell reload.
+    // even when the power state is unchanged — used by the battery scene
+    // toggle (sent only after the config flush lands on disk) so the setting
+    // applies without a shell reload.
     function syncWalldBattery(refresh) {
         if (!walldConnected)
             return
@@ -786,6 +792,12 @@ Item {
             "paused": walldPlaybackPaused,
             "refresh": Boolean(refresh)
         })
+    }
+
+    // Battery refresh deferred until MatusConfig's debounced write lands on
+    // disk (configSaved), so the daemon reads the new scene policy, not the old
+    function syncWalldBatteryAfterConfigWrite() {
+        root._pendingBatteryRefresh = true
     }
 
     function togglePause() {
@@ -1061,6 +1073,18 @@ Item {
         }
 
         target: MatusBatteryService
+    }
+
+    // Flushes a deferred battery refresh once the config write is on disk
+    Connections {
+        function onConfigSaved() {
+            if (!root._pendingBatteryRefresh)
+                return
+            root._pendingBatteryRefresh = false
+            root.syncWalldBattery(true)
+        }
+
+        target: MatusConfig
     }
 
     Connections {

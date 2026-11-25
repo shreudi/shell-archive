@@ -435,7 +435,13 @@ func (s *Service) handleBattery(client net.Conn, raw []byte) error {
 		Paused    bool `json:"paused"`
 		Refresh   bool `json:"refresh"`
 	}
-	_ = json.Unmarshal(raw, &req)
+	if err := json.Unmarshal(raw, &req); err != nil {
+		_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{
+			"ok":    false,
+			"error": "invalid json payload",
+		})
+		return err
+	}
 
 	s.srv.Go(func() {
 		s.supervisor.SetBatteryMode(req.OnBattery)

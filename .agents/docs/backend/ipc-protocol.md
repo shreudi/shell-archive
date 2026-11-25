@@ -721,7 +721,7 @@ Power-state sync for the WE scene rendering policy (§7.6 of skwd-integration.md
   ```json
   {"type": "skwd_battery_reply", "data": {"ok": true}}
   ```
-  When the guard conditions all hold — walld connected, not paused, persisted wallpaper is a WE scene, running walld spawned under the other power source — the reply reports the swap:
+  When the guard conditions all hold — walld connected, walld binary available, delegation active (wallpaper enabled, parallax off, non-empty path), not paused, persisted wallpaper is a WE scene, running walld spawned under the other power source — the reply reports the swap:
   ```json
   {"type": "skwd_battery_reply", "data": {"ok": true, "battery": true, "restart": true}}
   ```

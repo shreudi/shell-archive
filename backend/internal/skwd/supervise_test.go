@@ -333,7 +333,9 @@ func TestWalldEnv(t *testing.T) {
 
 func TestSceneEnvStale(t *testing.T) {
 	t.Run("no cmd is never stale", func(t *testing.T) {
-		t.Parallel()
+		// Hermetic env: SceneEnvStale consults the on-disk toggle and must not
+		// depend on the developer's live matushell config
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 		s := &Supervisor{}
 		s.SetBatteryMode(true)
 		if s.SceneEnvStale() {
@@ -342,7 +344,7 @@ func TestSceneEnvStale(t *testing.T) {
 	})
 
 	t.Run("matching mode is not stale", func(t *testing.T) {
-		t.Parallel()
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 		s := &Supervisor{cmd: &exec.Cmd{}}
 		s.SetBatteryMode(false)
 		if s.SceneEnvStale() {
@@ -351,7 +353,7 @@ func TestSceneEnvStale(t *testing.T) {
 	})
 
 	t.Run("flipped mode is stale", func(t *testing.T) {
-		t.Parallel()
+		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 		s := &Supervisor{cmd: &exec.Cmd{}}
 		s.SetBatteryMode(true)
 		if !s.SceneEnvStale() {
@@ -500,7 +502,7 @@ func TestEnsureSkwdConfigBatteryParticles(t *testing.T) {
 		}
 	})
 
-	t.Run("toggle off never touches an untouched key", func(t *testing.T) {
+	t.Run("absent key defaults to managed (stays power-dependent)", func(t *testing.T) {
 		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 		seedMatushellConfig(t, `{"wallpaper":{}}`)
 		cfgPath := seedConfig(t, `{"weRender":{"disableParticles":true}}`)
