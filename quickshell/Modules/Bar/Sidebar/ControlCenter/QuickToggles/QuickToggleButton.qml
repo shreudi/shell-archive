@@ -107,7 +107,7 @@ Item {
     // --- State Colors (GroupButton Matrix) ---
     readonly property real layer2Mix: Math.max(root.effectiveTileState.hasMenu ? root.morphWideProgress : 0, root.morphTallProgress * (1 - root.morphWideProgress))
 
-    readonly property color colBackground: Theming.surfaceContainer
+    readonly property color colBackground: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     readonly property color colBackgroundHover: Theming.mix(Theming.surfaceOn, root.colBackground, Theming.opacityHover)
     readonly property color colBackgroundActive: Theming.mix(Theming.surfaceOn, root.colBackground, Theming.opacityPress)
 
@@ -117,10 +117,10 @@ Item {
         if (root.presentationVariant === "poster")
             return Theming.primary
         if (root.presentationVariant === "chip")
-            return Theming.surfaceContainer
+            return Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
         if (root.presentationVariant === "metric")
-            return root.isTallNarrow ? ((root.effectiveTileState.endpointType === "mic") ? Theming.tertiary : Theming.primary) : Theming.surfaceContainer
-        return Theming.mix(Theming.primary, Theming.surfaceContainer, 1 - root.layer2Mix)
+            return root.isTallNarrow ? ((root.effectiveTileState.endpointType === "mic") ? Theming.tertiary : Theming.primary) : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        return Theming.mix(Theming.primary, Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency), 1 - root.layer2Mix)
     }
 
     readonly property color colBackgroundToggledHover: Theming.mix(Theming.primaryOn, root.colBackgroundToggled, Theming.opacityHover)

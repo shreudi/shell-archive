@@ -45,7 +45,7 @@ Button {
     readonly property bool stateActive: appIsActive || btnHover.hovered
     readonly property bool containerOpen: !stateActive && appIsRunning
     readonly property bool containerPinned: appToplevel?.pinned ?? false
-    readonly property color containerColor: stateActive ? Theming.primaryContainer : (containerOpen ? (containerPinned ? Theming.surfaceContainerHigh : Theming.surfaceContainerHighest) : Theming.surfaceContainerLow)
+    readonly property color containerColor: stateActive ? Theming.primaryContainer : Theming.withAlpha(containerOpen ? (containerPinned ? Theming.surfaceContainerHigh : Theming.surfaceContainerHighest) : Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
     readonly property color containerIconColor: stateActive ? Theming.primaryContainerOn : (containerOpen ? (containerPinned ? Theming.surfaceOn : Theming.secondaryContainerOn) : Theming.surfaceVariantOn)
 
     readonly property var activeShapePool: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Sunny, MaterialShape.Shape.Flower, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst]

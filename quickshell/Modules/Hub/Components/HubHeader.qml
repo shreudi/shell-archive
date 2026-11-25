@@ -104,7 +104,7 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         implicitHeight: Math.round(56 * Theming.paddingMultiplier)
         radius: Math.round(28 * Theming.radiusMultiplier)
-        color: Theming.surfaceContainerHigh
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
         RowLayout {
             anchors.fill: parent
