@@ -424,20 +424,28 @@ func (s *Service) handleWEUnsubscribe(client net.Conn, raw []byte) error {
 
 // handleBattery records the shell-reported power state and swaps walld's
 // scene-policy environment when the running walld was spawned under the other
-// power source. Only WE scene wallpapers are affected (scene-only env keys),
-// and a paused walld is left alone — the swap would flash the poster frame for
-// nothing; the next QML sync after unpause converges the state.
+// power source. Only WE scene wallpapers are affected (scene-only env keys).
+// refresh (settings toggle) restarts even without a power flip so the new
+// policy applies immediately — bypassing the paused gate too, since the user
+// explicitly asked for it; a paused wall just blinks to its poster and
+// re-freezes after the re-apply.
 func (s *Service) handleBattery(client net.Conn, raw []byte) error {
 	var req struct {
 		OnBattery bool `json:"on_battery"`
 		Paused    bool `json:"paused"`
+		Refresh   bool `json:"refresh"`
 	}
 	_ = json.Unmarshal(raw, &req)
 
 	s.srv.Go(func() {
 		s.supervisor.SetBatteryMode(req.OnBattery)
-		if req.Paused || !s.client.IsConnected() || !s.supervisor.IsAvailable() ||
-			!walldWantedByConfig() || !s.supervisor.SceneEnvStale() || !currentWEScene() {
+		// Sync the particles config regardless of gating — a later walld spawn
+		// or scene apply must read the current toggle, not a stale write.
+		EnsureSkwdConfig(s.supervisor.batteryMode())
+
+		if !s.client.IsConnected() || !s.supervisor.IsAvailable() ||
+			!walldWantedByConfig() || !currentWEScene() ||
+			(!req.Refresh && (req.Paused || !s.supervisor.SceneEnvStale())) {
 			_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{
 				"ok": true,
 			})
@@ -448,7 +456,7 @@ func (s *Service) handleBattery(client net.Conn, raw []byte) error {
 		if !req.OnBattery {
 			mode = "AC"
 		}
-		logger.Infof("SKWD", "Power source changed; restarting walld with %s scene policy", mode)
+		logger.Infof("SKWD", "Scene policy changed (%s); restarting walld", mode)
 		s.supervisor.Restart()
 		s.client.Nudge()
 		_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{

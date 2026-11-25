@@ -1005,3 +1005,87 @@ func TestHandleBatteryRestartsWalld(t *testing.T) {
 		t.Fatalf("paused sync must not restart walld: %v", dataMap)
 	}
 }
+
+func TestHandleBatteryRefreshForcesRestart(t *testing.T) {
+	tmpDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", tmpDir)
+	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
+	t.Setenv("HOME", tmpDir)
+
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	script := fmt.Sprintf("#!/bin/sh\nSKWD_TEST_FAKE_WALLD=1 exec %q\n", os.Args[0])
+	if err := os.WriteFile(fake, []byte(script), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+
+	seedWESceneItem(t)
+
+	daemonSockPath := filepath.Join(tmpDir, "matus_daemon_test.sock")
+	srv := server.New(daemonSockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("failed to start server: %v", err)
+	}
+	defer func() { _ = srv.Close() }()
+
+	svc := New(srv)
+	defer svc.Close()
+
+	if err := svc.supervisor.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning: %v", err)
+	}
+	if !svc.waitConnected(walldBootTimeout) {
+		t.Fatal("fake walld never connected")
+	}
+
+	svc.supervisor.mu.Lock()
+	firstPid := svc.supervisor.cmd.Process.Pid
+	svc.supervisor.mu.Unlock()
+
+	// No power flip and paused, but refresh must restart: a settings toggle
+	// applies immediately instead of waiting for the next shell launch.
+	clientConn, err := net.Dial("unix", daemonSockPath)
+	if err != nil {
+		t.Fatalf("failed to connect to daemon socket: %v", err)
+	}
+	defer func() { _ = clientConn.Close() }()
+	reader := bufio.NewReader(clientConn)
+
+	if _, err := clientConn.Write([]byte(`{"action":"skwd_battery","on_battery":false,"paused":true,"refresh":true}` + "\n")); err != nil {
+		t.Fatalf("failed to send skwd_battery refresh: %v", err)
+	}
+
+	reply := waitForReply(t, reader, "skwd_battery_reply")
+	dataMap, ok := reply.Data.(map[string]any)
+	if !ok || dataMap["ok"] != true || dataMap["restart"] != true {
+		t.Fatalf("refresh did not force a restart: %v", reply.Data)
+	}
+
+	deadline := time.Now().Add(3 * time.Second)
+	for !svc.supervisor.IsRunning() && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !svc.supervisor.IsRunning() {
+		t.Fatal("walld not running after refresh restart")
+	}
+	svc.supervisor.mu.Lock()
+	newPid := svc.supervisor.cmd.Process.Pid
+	svc.supervisor.mu.Unlock()
+	if newPid == firstPid {
+		t.Fatal("refresh did not respawn walld")
+	}
+
+	// Without refresh, a paused sync with unchanged state must not restart.
+	if _, err := clientConn.Write([]byte(`{"action":"skwd_battery","on_battery":false,"paused":true}` + "\n")); err != nil {
+		t.Fatalf("failed to send plain skwd_battery: %v", err)
+	}
+	reply = waitForReply(t, reader, "skwd_battery_reply")
+	dataMap, ok = reply.Data.(map[string]any)
+	if !ok || dataMap["ok"] != true {
+		t.Fatalf("plain skwd_battery_reply not ok: %v", reply.Data)
+	}
+	if _, restarted := dataMap["restart"]; restarted {
+		t.Fatalf("unchanged paused sync must not restart: %v", dataMap)
+	}
+}

@@ -775,13 +775,16 @@ Item {
 
     // Nudges the daemon to swap walld's battery scene-policy env when the
     // power source changed (UPower is the single battery source; the daemon
-    // only owns the spawn-state bookkeeping)
-    function syncWalldBattery() {
+    // only owns the spawn-state bookkeeping). refresh forces a walld restart
+    // even when the power state is unchanged — used by the particles toggle
+    // so the setting applies without a shell reload.
+    function syncWalldBattery(refresh) {
         if (!walldConnected)
             return
         MatusDaemonService.send("skwd_battery", {
             "on_battery": MatusBatteryService.isPresent && MatusBatteryService.status === "Discharging",
-            "paused": walldPlaybackPaused
+            "paused": walldPlaybackPaused,
+            "refresh": Boolean(refresh)
         })
     }
 

@@ -712,9 +712,11 @@ Power-state sync for the WE scene rendering policy (§7.6 of skwd-integration.md
   {
     "action": "skwd_battery",
     "on_battery": false,
-    "paused": false
+    "paused": false,
+    "refresh": false
   }
   ```
+  `refresh: true` is sent by the particles toggle (`weDisableParticlesOnBattery`) so the setting applies immediately: the daemon re-runs `EnsureSkwdConfig` (particles config synced for the current power state) and restarts walld even without a power flip — bypassing the paused gate too, since the change was explicitly requested.
 - **Reply (`"skwd_battery_reply"`):**
   ```json
   {"type": "skwd_battery_reply", "data": {"ok": true}}
@@ -723,7 +725,7 @@ Power-state sync for the WE scene rendering policy (§7.6 of skwd-integration.md
   ```json
   {"type": "skwd_battery_reply", "data": {"ok": true, "battery": true, "restart": true}}
   ```
-  `battery` echoes the reported state the swap keyed off. The restart bypasses the 30s respawn cooldown; boot reconciliation re-applies the wallpaper on reconnect and QML re-asserts playback gating on the apply confirmation. A paused walld is never restarted (the next sync after unpause converges the state); stills/videos/WE video items are ignored (scene-only env keys).
+  `battery` echoes the reported state the swap keyed off. The restart bypasses the 30s respawn cooldown; boot reconciliation re-applies the wallpaper on reconnect and QML re-asserts playback gating on the apply confirmation. Plain syncs never restart a paused walld (the next sync after unpause converges the state); stills/videos/WE video items are ignored (scene-only env keys).
 
 #### `skwd_stop` (alias: `skwd.stop`)
 Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Reserved for transient handoffs where walld must stay warm so the next apply resumes instantly — the shell's launcher previews currently pause via `skwd_set_paused` instead, so nothing sends `skwd_stop` today; persistent non-delegated states unload instead (see `skwd_shutdown`). A no-op for stills (walld pauses only animated kinds), so a uniform pause re-assert stays type-agnostic.

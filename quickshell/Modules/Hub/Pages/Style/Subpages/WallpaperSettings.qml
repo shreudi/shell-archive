@@ -551,18 +551,19 @@ HubPageBase {
         first: false
         last: true
         iconName: "animation"
-        title: "Optimize scenes on battery"
+        title: "Disable scene particles on battery"
         subtitle: {
             if (!MatusBatteryService.isPresent)
                 return "No battery detected"
-            return "Render Wallpaper Engine scenes lighter while on battery (1280p cap, 4 effect chains)"
+            return "Drop Wallpaper Engine scene particles while on battery to lighten rendering"
         }
         enabled: MatusConfig.wallpaper.enabled && MatusBatteryService.isPresent && !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.weDisableParticlesOnBattery
         checked: MatusConfig.wallpaper.weDisableParticlesOnBattery
         onToggled: {
             MatusConfig.wallpaper.weDisableParticlesOnBattery = !MatusConfig.wallpaper.weDisableParticlesOnBattery
-            MatusLogger.log("Set", "WE scene optimization on battery: " + MatusConfig.wallpaper.weDisableParticlesOnBattery)
+            MatusLogger.log("Set", "WE scene particles on battery: " + MatusConfig.wallpaper.weDisableParticlesOnBattery)
+            MatusWallpaperService.syncWalldBattery(true)
         }
     }
 
