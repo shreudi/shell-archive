@@ -19,7 +19,15 @@ Item {
     property real leadFontSize: Math.max(Theming.fontSizeLarger, Math.min(Theming.fontSizeHuge, Math.round(20 * Theming.fontMultiplier)))
     readonly property real lineHeight: Math.ceil(leadFontSize * 1.25) + Theming.spacingSm
     readonly property real endPadding: synced ? Math.max(0, transcript.height / 2 - lineHeight / 2) : Theming.spacingSm
-    readonly property real edgeFade: Math.min(transcript.height * LyricsModel.metrics.edgeFadeRatio, Theming.spacingXl * 2)
+
+    property bool invertColors: false
+    readonly property var _activeColors: (root.invertColors ? (Theming.isDark ? Theming.lightColors : Theming.darkColors) : Theming.colors) || Theming.colors
+    readonly property color _accentPrimary: _activeColors.primary ?? Theming.primary
+    readonly property color _accentSecondary: _activeColors.secondary ?? Theming.secondary
+    readonly property color _accentTertiary: _activeColors.tertiary ?? Theming.tertiary
+    readonly property color _textOnSurface: _activeColors.on_surface ?? Theming.surfaceOn
+    readonly property color _textSubtle: _activeColors.on_surface_variant ?? Theming.surfaceVariantOn
+    readonly property color _shadowColor: _activeColors.shadow ?? Theming.shadow
 
     property string textAlignment: "center"
     readonly property string _normalizedAlignment: {
@@ -326,8 +334,9 @@ Item {
     LineMeasure {
         id: backgroundMetrics
 
-        size: Math.round(root.leadFontSize * Theming.fontSizeLarge / Theming.fontSizeHuge)
+        size: Math.round(root.leadFontSize * 0.72)
         weight: MatusText.Weight.Medium
+        italic: true
     }
 
     ListView {
@@ -341,6 +350,11 @@ Item {
         spacing: Theming.spacingSm
         model: root.items
         boundsBehavior: Flickable.StopAtBounds
+        layer.enabled: root.visible && root.synced && root.hasContent && width > 0 && height > 0
+        layer.effect: MatusFadeEffect {
+            view: transcript
+            fadeAmount: 0.16
+        }
         onCountChanged: root.requestFollow(false)
         onDragStarted: root.browse()
         onFlickStarted: root.browse()
@@ -366,7 +380,7 @@ Item {
                 }
                 width: Math.min(implicitWidth, parent.width)
                 text: MatusLyricsService.attributionName
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
                 size: Theming.fontSizeSmall
                 elide: Text.ElideRight
             }
@@ -386,11 +400,8 @@ Item {
             required property var modelData
 
             readonly property bool live: Math.abs(index - root.centreItem) <= 1
-            // Faded per row rather than through a layer over the view, so a sung word only repaints its own row.
-            readonly property real edgeDistance: Math.min(y + height / 2 - transcript.contentY, transcript.contentY + transcript.height - y - height / 2)
 
             width: transcript.width
-            opacity: root.synced && root.edgeFade > 0 ? Math.max(0, Math.min(1, edgeDistance / root.edgeFade)) : 1
             item: modelData
             controller: MatusLyricsService
             clock: {
@@ -412,6 +423,12 @@ Item {
             backgroundMetrics: backgroundMetrics
             breakSize: Theming.iconSize
             textAlignment: root._normalizedAlignment
+            accentPrimary: root._accentPrimary
+            accentSecondary: root._accentSecondary
+            accentTertiary: root._accentTertiary
+            textOnSurface: root._textOnSurface
+            textSubtle: root._textSubtle
+            shadowBaseColor: root._shadowColor
             onActivated: {
                 root.resume()
                 if (line.item.kind === "break")
@@ -440,7 +457,7 @@ Item {
             return Math.round((parent.width - width) / 2)
         }
         text: "Lyrics have no timestamps"
-        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+        color: Theming.withAlpha(root._textOnSurface, Theming.opacitySecondary)
         size: Theming.fontSizeSmall
         visible: root.hasContent && !root.synced
     }
@@ -461,7 +478,7 @@ Item {
         MatusText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Loading Lyrics..."
-            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
             size: Theming.fontSizeLarge
         }
     }
@@ -469,7 +486,7 @@ Item {
     MatusText {
         anchors.centerIn: parent
         text: "Nothing playing"
-        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
         visible: !MatusLyricsService.hasPlayer
@@ -478,7 +495,7 @@ Item {
     MatusText {
         anchors.centerIn: parent
         text: "No lyrics found :("
-        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
         visible: MatusLyricsService.hasPlayer && MatusLyricsService.state === "none"
@@ -487,7 +504,7 @@ Item {
     MatusText {
         anchors.centerIn: parent
         text: "Instrumental track"
-        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        color: Theming.withAlpha(root._textOnSurface, Theming.opacityHint)
         size: Theming.fontSizeLarge
         horizontalAlignment: Text.AlignHCenter
         visible: MatusLyricsService.state === "instrumental"
@@ -511,6 +528,7 @@ Item {
 
         property alias size: probe.size
         property alias weight: probe.weight
+        property alias italic: probe.font.italic
         readonly property real lineHeight: probe.implicitHeight
 
         function advanceWidth(text) {

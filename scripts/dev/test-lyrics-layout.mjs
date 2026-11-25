@@ -19,7 +19,7 @@ src = src.replace(/^\s*\.pragma library\s*$/m, "");
 const ctx = { Math, console };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
-const { buildItems, centreItem, cueSpans, synthesizeCues, layoutRows, rowSegments, smoothEdge, fillEdge, isRtl } = ctx;
+const { buildItems, centreItem, cueSpans, synthesizeCues, layoutRows, rowSegments, smoothEdge, fillEdge, wordProgress, isRtl } = ctx;
 
 let failures = 0;
 function check(name, actual, expected) {
@@ -147,6 +147,27 @@ function check(name, actual, expected) {
   check("isRtl: digits then Hebrew is RTL", isRtl("123 \u05d0"), true);
   check("isRtl: digits then CJK is LTR", isRtl("123 \u4e00"), false);
   check("isRtl: empty is LTR", isRtl(""), false);
+}
+
+// Case 8: layoutRows words + wordProgress syllable sweep.
+{
+  const advance = (t) => t.length * 10;
+  const spans = cueSpans({
+    x: "rhythm now",
+    t: 1,
+    e: 4,
+    w: [
+      { t: 1, e: 2, x: "rhy" },
+      { t: 2, e: 3, x: "thm " },
+      { t: 3, e: 4, x: "now" },
+    ],
+  });
+  const rows = layoutRows("rhythm now", spans, 200, advance);
+  check("layoutRows: extracts word texts", rows[0].words.map((w) => w.text), ["rhythm", "now"]);
+  check("layoutRows: preserves trailing gap on first word", [rows[0].words[0].trailingGap, rows[0].words[1].trailingGap], [10, 0]);
+  check("wordProgress: before start is 0", wordProgress(rows[0].words[0], 0.5), 0);
+  check("wordProgress: midpoint of first half syllable", wordProgress(rows[0].words[0], 2), 0.5);
+  check("wordProgress: after end is 1", wordProgress(rows[0].words[0], 3.5), 1);
 }
 
 if (failures > 0) {

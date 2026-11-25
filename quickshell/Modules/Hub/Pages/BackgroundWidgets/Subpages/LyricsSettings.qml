@@ -205,7 +205,7 @@ HubPageBase {
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "format_align_center"
         title: "Text alignment"
@@ -222,5 +222,20 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusToggleRow {
+        visible: MatusConfig.backgroundWidgets.lyrics.enabled
+        first: false
+        last: true
+        iconName: "invert_colors"
+        title: "Invert colors"
+        subtitle: "Invert lyrics colors for better contrast on light wallpapers"
+        active: MatusConfig.backgroundWidgets.lyrics.invertColors ?? false
+        checked: MatusConfig.backgroundWidgets.lyrics.invertColors ?? false
+        onToggled: {
+            MatusConfig.backgroundWidgets.lyrics.invertColors = !(MatusConfig.backgroundWidgets.lyrics.invertColors ?? false)
+            MatusLogger.log("Set", "Lyrics invert colors: " + MatusConfig.backgroundWidgets.lyrics.invertColors)
+        }
     }
 }

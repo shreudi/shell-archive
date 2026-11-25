@@ -17,6 +17,7 @@ Item {
     property bool showBackground: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
     property string backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
     property string alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
+    property bool invertColors: MatusConfig.backgroundWidgets.lyrics.invertColors ?? false
     property bool locked: true
 
     readonly property var _player: MatusMprisService.activePlayer
@@ -87,6 +88,7 @@ Item {
             anchors.fill: parent
             leadFontSize: root.fontSize
             textAlignment: root.alignment
+            invertColors: root.invertColors
             interactive: root.locked
         }
     }
