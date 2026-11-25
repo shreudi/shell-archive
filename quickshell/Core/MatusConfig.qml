@@ -126,6 +126,8 @@ Item {
     property int configRevision: 0
 
     signal configReloadedExternally
+    // Emitted after the debounced config write has landed on disk (FileView saved)
+    signal configSaved
 
     // --- Dynamic Hyprland Layer Rules ---
 
@@ -243,6 +245,7 @@ Item {
                 writeDebounceTimer.restart()
             }
         }
+        onSaved: root.configSaved()
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
                 if (!_fileLoaded) {
@@ -649,6 +652,7 @@ Item {
                 property string matugenType: "scheme-smart"
                 property bool pauseOnWindow: false
                 property bool pauseOnBattery: true
+                property bool optimizeScenesOnBattery: true
             }
 
             property JsonObject visualiser: JsonObject {

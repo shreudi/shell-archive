@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -166,6 +167,9 @@ func (s *Service) registerHandlers() {
 	s.srv.RegisterHandler("skwd_set_paused", s.handleSetPaused)
 	s.srv.RegisterHandler("skwd.set_paused", s.handleSetPaused)
 	s.srv.RegisterHandler("skwd.setPaused", s.handleSetPaused)
+
+	s.srv.RegisterHandler("skwd_battery", s.handleBattery)
+	s.srv.RegisterHandler("skwd.battery", s.handleBattery)
 
 	s.srv.RegisterHandler("skwd_stop", s.handleStop)
 	s.srv.RegisterHandler("skwd.stop", s.handleStop)
@@ -418,6 +422,79 @@ func (s *Service) handleWEUnsubscribe(client net.Conn, raw []byte) error {
 	return nil
 }
 
+// handleBattery records the shell-reported power state and swaps walld's
+// scene-policy environment when the running walld was spawned under the other
+// power source. Only WE scene wallpapers are affected (scene-only env keys).
+// refresh (settings toggle) restarts even without a power flip so the new
+// policy applies immediately — bypassing the paused gate too, since the user
+// explicitly asked for it; a paused wall just blinks to its poster and
+// re-freezes after the re-apply.
+func (s *Service) handleBattery(client net.Conn, raw []byte) error {
+	var req struct {
+		OnBattery bool `json:"on_battery"`
+		Paused    bool `json:"paused"`
+		Refresh   bool `json:"refresh"`
+	}
+	if err := json.Unmarshal(raw, &req); err != nil {
+		_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{
+			"ok":    false,
+			"error": "invalid json payload",
+		})
+		return err
+	}
+
+	s.srv.Go(func() {
+		s.supervisor.SetBatteryMode(req.OnBattery)
+		// Sync the particles config regardless of gating — a later walld spawn
+		// or scene apply must read the current toggle, not a stale write.
+		EnsureSkwdConfig(s.supervisor.batteryMode())
+
+		if !s.client.IsConnected() || !s.supervisor.IsAvailable() ||
+			!walldWantedByConfig() || !currentWEScene() ||
+			(!req.Refresh && (req.Paused || !s.supervisor.SceneEnvStale())) {
+			_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{
+				"ok": true,
+			})
+			return
+		}
+
+		mode := "battery"
+		if !req.OnBattery {
+			mode = "AC"
+		}
+		logger.Infof("SKWD", "Scene policy changed (%s); restarting walld", mode)
+		s.supervisor.Restart()
+		s.client.Nudge()
+		_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{
+			"ok":      true,
+			"battery": req.OnBattery,
+			"restart": true,
+		})
+	})
+	return nil
+}
+
+// currentWEScene reports whether the persisted wallpaper is a Wallpaper Engine
+// scene item — the only media kind the battery scene-policy env affects.
+func currentWEScene() bool {
+	cfg, err := readMatusConfig()
+	if err != nil {
+		return false
+	}
+	path := cleanPath(cfg.Wallpaper.Path)
+	if wallpaperType(path) != wallKindWE {
+		return false
+	}
+	workshopDir := DefaultWorkshopDir()
+	if resolved, ok := ResolveWorkshopDir(cfg.Wallpaper.WeWorkshopDir); ok {
+		workshopDir = resolved
+	}
+	if id := ExtractWeID(path); id != "" {
+		path = filepath.Join(workshopDir, id)
+	}
+	return WEProjectType(path) == "scene"
+}
+
 func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	var req applyParams
 	if err := json.Unmarshal(raw, &req); err != nil {
@@ -470,7 +547,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	// Prepare wall.apply request for walld
 	wType := wallpaperType(req.Path)
 	if wType == wallKindWE {
-		EnsureSkwdConfig()
+		EnsureSkwdConfig(s.supervisor.batteryMode())
 	}
 	walldParams := map[string]any{
 		"type":          wType,

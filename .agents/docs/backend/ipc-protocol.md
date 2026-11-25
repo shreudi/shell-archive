@@ -705,6 +705,28 @@ Pauses or resumes video playback for power-saving, lock, or screen-off gating.
 
   `result` carries walld's own response payload and is omitted on failure (`ok: false` + `error`).
 
+#### `skwd_battery` (alias: `skwd.battery`)
+Power-state sync for the WE scene rendering policy (§7.6 of skwd-integration.md): walld is spawned with `SKWD_VK_DEVICE=discrete` + `SKWD_VK_SCENE_SHM=1` plus battery-only scene clamps (`SKWD_VK_SCENE_MAX/FX`, `SKWD_VK_FX_PASSES`), and since a process env is fixed at spawn, an AC↔battery flip mid-session requires a walld restart. QML sends this on battery status/presence changes, on `walldPlaybackPaused` flips, and on walld connect. Battery state is shell-owned — `MatusBatteryService` (UPower) is the single battery source; the daemon only tracks the reported state for spawn-env bookkeeping.
+- **Request:**
+  ```json
+  {
+    "action": "skwd_battery",
+    "on_battery": false,
+    "paused": false,
+    "refresh": false
+  }
+  ```
+  `refresh: true` is sent by the battery scene toggle (`optimizeScenesOnBattery`, which gates the entire battery scene policy — clamps and particles) so the setting applies immediately: the daemon re-runs `EnsureSkwdConfig` (config synced for the current power state) and restarts walld even without a power flip — bypassing the paused gate too, since the change was explicitly requested.
+- **Reply (`"skwd_battery_reply"`):**
+  ```json
+  {"type": "skwd_battery_reply", "data": {"ok": true}}
+  ```
+  When the guard conditions all hold — walld connected, walld binary available, delegation active (wallpaper enabled, parallax off, non-empty path), not paused, persisted wallpaper is a WE scene, running walld spawned under the other power source — the reply reports the swap:
+  ```json
+  {"type": "skwd_battery_reply", "data": {"ok": true, "battery": true, "restart": true}}
+  ```
+  `battery` echoes the reported state the swap keyed off. The restart bypasses the 30s respawn cooldown; boot reconciliation re-applies the wallpaper on reconnect and QML re-asserts playback gating on the apply confirmation. Plain syncs never restart a paused walld (the next sync after unpause converges the state); stills/videos/WE video items are ignored (scene-only env keys).
+
 #### `skwd_stop` (alias: `skwd.stop`)
 Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Reserved for transient handoffs where walld must stay warm so the next apply resumes instantly — the shell's launcher previews currently pause via `skwd_set_paused` instead, so nothing sends `skwd_stop` today; persistent non-delegated states unload instead (see `skwd_shutdown`). A no-op for stills (walld pauses only animated kinds), so a uniform pause re-assert stays type-agnostic.
 - **Request:**

@@ -28,13 +28,18 @@ type Supervisor struct {
 	quit        chan struct{}
 	closeOnce   sync.Once
 
+	// Scene-clamp state the current cmd was spawned with, and the
+	// shell-reported power state (UPower via skwd_battery) it keys off
+	spawnedClamp    bool
+	reportedBattery bool
+
 	// postSpawnHook is a test seam
 	postSpawnHook func(pid int)
 }
 
 // NewSupervisor checks for the skwd-walld binary and initializes supervision.
 func NewSupervisor() *Supervisor {
-	EnsureSkwdConfig()
+	EnsureSkwdConfig(false)
 
 	path, err := exec.LookPath("skwd-walld")
 	if err != nil {
@@ -61,9 +66,88 @@ func (s *Supervisor) IsRunning() bool {
 	return s.running.Load()
 }
 
+// walldEnv builds the renderer environment. walld passes its full environment
+// through to renderer children (no env_clear upstream), and never overrides
+// these keys on the apply path (config performance.gpuDevice stays "auto",
+// scene max/fx envs are only set in walld's own performance mode), so they
+// reach skwd-wall-vk verbatim:
+//   - SKWD_VK_DEVICE=discrete: WE scenes pick iGPU on hybrid auto and crash
+//     Hyprland from the weight; discrete wins on AC, and upstream falls back
+//     to automatic selection (iGPU) when the dGPU is gone on battery.
+//   - SKWD_VK_SCENE_SHM=1: scenes present via shared-memory buffers instead
+//     of the DMA-BUF path.
+//   - When the battery scene policy is active (on battery + matushell toggle
+//     on), clamp the scene policy the way skwd-paper-v2's manifest
+//     policy.scene would: max_dimension 1280, effect chains/passes 4. The
+//     scene fps cap is walld's own weRender.fps default (30).
+func walldEnv(sceneClamps bool) []string {
+	env := []string{
+		"SKWD_VK_LAYER=background",
+		"SKWD_VK_DEVICE=discrete",
+		"SKWD_VK_SCENE_SHM=1",
+	}
+	if sceneClamps {
+		env = append(env,
+			"SKWD_VK_SCENE_MAX=1280",
+			"SKWD_VK_SCENE_FX=4",
+			"SKWD_VK_FX_PASSES=4",
+		)
+	}
+	return env
+}
+
+// sceneOptimizeEnabled reads the matushell toggle gating the battery scene
+// policy. Default on when the config predates the key.
+func sceneOptimizeEnabled() bool {
+	cfg, err := readMatusConfig()
+	if err != nil || cfg.Wallpaper.OptimizeScenesOnBattery == nil {
+		return true
+	}
+	return *cfg.Wallpaper.OptimizeScenesOnBattery
+}
+
+// SetBatteryMode records the shell-reported power state (UPower is the single
+// battery source; the daemon never reads sysfs itself).
+func (s *Supervisor) SetBatteryMode(onBattery bool) {
+	s.mu.Lock()
+	s.reportedBattery = onBattery
+	s.mu.Unlock()
+}
+
+// batteryMode returns the shell-reported power state.
+func (s *Supervisor) batteryMode() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.reportedBattery
+}
+
+// SceneEnvStale reports whether the running walld was spawned with a scene
+// policy env that no longer matches the desired one (power state + toggle).
+func (s *Supervisor) SceneEnvStale() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cmd == nil {
+		return false
+	}
+	return s.spawnedClamp != (s.reportedBattery && sceneOptimizeEnabled())
+}
+
+// Restart kills the running walld and respawns it immediately, bypassing the
+// respawn cooldown. Used for battery scene-policy env swaps; boot
+// reconciliation re-applies the wallpaper on reconnect.
+func (s *Supervisor) Restart() {
+	s.mu.Lock()
+	s.lastSpawn = time.Time{}
+	s.mu.Unlock()
+	s.killChild()
+	_ = s.EnsureRunning(false)
+}
+
 // EnsureSkwdConfig guarantees that ~/.config/skwd-wall-v2/config.json is configured
 // for matushell integration: wallpaperLayer=background, notify=false, matugen=false, restoreOnStartup=false.
-func EnsureSkwdConfig() {
+// onBattery is the shell-reported power state, driving the battery-only
+// weRender.disableParticles scene optimization.
+func EnsureSkwdConfig(onBattery bool) {
 	configDir := os.Getenv("XDG_CONFIG_HOME")
 	if configDir == "" {
 		home, err := os.UserHomeDir()
@@ -211,6 +295,31 @@ func EnsureSkwdConfig() {
 		}
 	}
 
+	// 8. weRender.disableParticles — part of the battery scene policy. Managed
+	// here ONLY while the matushell toggle is on, so walld's own GUI setting is
+	// untouched otherwise; walld reads this per scene spawn (it always
+	// overrides the renderer env with this key), so it must live in config
+	// rather than walld's inherited environment. Toggling off releases the key
+	// back to enabled if we had disabled it.
+	if matus, err := readMatusConfig(); err == nil {
+		optimize := matus.Wallpaper.OptimizeScenesOnBattery == nil || *matus.Wallpaper.OptimizeScenesOnBattery
+		weRender, _ := root["weRender"].(map[string]any)
+		cur, curOK := weRender["disableParticles"].(bool)
+		if optimize {
+			if !curOK || cur != onBattery {
+				if weRender == nil {
+					weRender = make(map[string]any)
+					root["weRender"] = weRender
+				}
+				weRender["disableParticles"] = onBattery
+				modified = true
+			}
+		} else if curOK && cur {
+			weRender["disableParticles"] = false
+			modified = true
+		}
+	}
+
 	if modified {
 		out, err := json.MarshalIndent(root, "", "  ")
 		if err != nil {
@@ -245,7 +354,7 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	default:
 	}
 
-	EnsureSkwdConfig()
+	EnsureSkwdConfig(s.reportedBattery)
 
 	if s.walldPath == "" {
 		return ErrWalldNotFound
@@ -267,8 +376,10 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	}
 
 	s.lastSpawn = now
+	sceneClamps := s.reportedBattery && sceneOptimizeEnabled()
 	cmd := exec.Command(s.walldPath, "--wait-for-session")
-	cmd.Env = append(os.Environ(), "SKWD_VK_LAYER=background")
+	cmd.Env = append(os.Environ(), walldEnv(sceneClamps)...)
+	s.spawnedClamp = sceneClamps
 	// Run in its own process group
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 

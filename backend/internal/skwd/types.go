@@ -101,5 +101,8 @@ type minimalConfig struct {
 		ParallaxEnabled *bool    `json:"parallaxEnabled"`
 		Directories     []string `json:"directories"`
 		WeWorkshopDir   string   `json:"weWorkshopDir"`
+		// Master switch for the battery scene policy (dimension/effect clamps +
+		// particle disable). Absent = on. nil-aware: old configs predate the key.
+		OptimizeScenesOnBattery *bool `json:"optimizeScenesOnBattery"`
 	} `json:"wallpaper"`
 }

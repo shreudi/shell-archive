@@ -529,20 +529,43 @@ HubPageBase {
     // Pause on Battery
     MatusToggleRow {
         first: false
-        last: true
+        last: false
         iconName: "battery_saver"
         title: "Pause on battery power"
         subtitle: {
+            if (!MatusBatteryService.isPresent)
+                return "No battery detected"
             if (MatusWallpaperService.ecoPauseActive)
                 return "Eco pause active · Playback paused to conserve battery"
             return "Pause playback while running on battery power"
         }
-        enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+        enabled: MatusConfig.wallpaper.enabled && MatusBatteryService.isPresent && !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.pauseOnBattery
         checked: MatusConfig.wallpaper.pauseOnBattery
         onToggled: {
             MatusConfig.wallpaper.pauseOnBattery = !MatusConfig.wallpaper.pauseOnBattery
             MatusLogger.log("Set", "Live wallpaper pause on battery: " + MatusConfig.wallpaper.pauseOnBattery)
+        }
+    }
+
+    // Battery Scene Optimization
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "animation"
+        title: "Optimize scenes on battery"
+        subtitle: {
+            if (!MatusBatteryService.isPresent)
+                return "No battery detected"
+            return "Clamp Wallpaper Engine scenes on battery (1280p cap, fewer effects, no particles)"
+        }
+        enabled: MatusConfig.wallpaper.enabled && MatusBatteryService.isPresent && !MatusGamemodeService.isLocked("wallpaper")
+        active: MatusConfig.wallpaper.optimizeScenesOnBattery
+        checked: MatusConfig.wallpaper.optimizeScenesOnBattery
+        onToggled: {
+            MatusConfig.wallpaper.optimizeScenesOnBattery = !MatusConfig.wallpaper.optimizeScenesOnBattery
+            MatusLogger.log("Set", "WE scene optimization on battery: " + MatusConfig.wallpaper.optimizeScenesOnBattery)
+            MatusWallpaperService.syncWalldBatteryAfterConfigWrite()
         }
     }
 
