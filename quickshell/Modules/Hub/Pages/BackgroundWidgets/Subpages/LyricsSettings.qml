@@ -36,6 +36,11 @@ HubPageBase {
             "text": "Blur",
             "icon": "blur_on",
             "value": "blur"
+        },
+        {
+            "text": "Shadow",
+            "icon": "contrast",
+            "value": "shadow"
         }
     ]
     readonly property var _alignmentModel: [
@@ -187,7 +192,7 @@ HubPageBase {
         interactive: false
         iconName: "palette"
         title: "Background style"
-        subtitle: "Blurred album artwork or desktop wallpaper blur"
+        subtitle: "Blurred album art, wallpaper blur, or subtle shadow scrim"
         active: true
 
         rightChildren: [

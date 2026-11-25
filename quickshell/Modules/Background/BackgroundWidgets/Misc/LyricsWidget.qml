@@ -26,6 +26,7 @@ Item {
 
     readonly property real _screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real _screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+    readonly property real _globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
     readonly property real _canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -40,6 +41,10 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+    readonly property real _visualMarginX: (root.width * root._globalScale - root.width) / 2
+    readonly property real _visualMarginY: (root.height * root._globalScale - root.height) / 2
+    readonly property real _visualCanvasX: root._canvasX - root._visualMarginX
+    readonly property real _visualCanvasY: root._canvasY - root._visualMarginY
 
     readonly property real _cornerRadius: 26
     readonly property real _linePitch: Math.ceil(root.fontSize * 1.25) + 18
@@ -70,7 +75,13 @@ Item {
 
         anchors.fill: parent
         active: root.showBackground
-        sourceComponent: root.backgroundType === "blur" ? blurBackdrop : artBackdrop
+        sourceComponent: {
+            if (root.backgroundType === "blur")
+                return blurBackdrop
+            if (root.backgroundType === "shadow")
+                return shadowBackdrop
+            return artBackdrop
+        }
     }
 
     // Main lyrics viewport
@@ -140,7 +151,7 @@ Item {
         }
     }
 
-    // Wallpaper dither blur backdrop
+    // Wallpaper dither blur backdrop (matches MediaWidget blur transparency)
     Component {
         id: blurBackdrop
 
@@ -150,23 +161,40 @@ Item {
             MatusDitherBlur {
                 anchors.fill: parent
                 cornerRadius: root._cornerRadius
-                canvasX: root._canvasX
-                canvasY: root._canvasY
+                canvasX: root._visualCanvasX
+                canvasY: root._visualCanvasY
                 screenWidth: root._screenWidth
                 screenHeight: root._screenHeight
-                visualScale: 1.0
+                visualScale: root._globalScale
             }
 
             Rectangle {
                 anchors.fill: parent
                 radius: root._cornerRadius
-                color: Theming.withAlpha(Theming.surface, 0.35)
+                color: Theming.withAlpha("#ffffff", 0.12)
+            }
+        }
+    }
+
+    // Soft feathered ambient shadow backdrop for floating legibility
+    Component {
+        id: shadowBackdrop
+
+        Item {
+            anchors.fill: parent
+            layer.enabled: width > 0 && height > 0
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blur: 1.0
+                blurMax: 48
+                autoPaddingEnabled: true
             }
 
             Rectangle {
                 anchors.fill: parent
                 radius: root._cornerRadius
-                color: "transparent"
+                color: Theming.withAlpha(Theming.shadow, 0.34)
             }
         }
     }

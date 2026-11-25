@@ -475,7 +475,7 @@ Item {
                                         return -2.8 * wordItem._liftScale
                                     return -1.0 * wordItem._liftScale
                                 }
-                                scale: (!lyricsPart.part.background && wordItem._isSweeping && root.animationsEnabled) ? 1.032 : 1.0
+                                scale: (!lyricsPart.part.background && wordItem._isSweeping && root.animationsEnabled) ? 1.022 : 1.0
                                 transformOrigin: Item.Center
                                 height: row.height
                                 text: wordItem.modelData.text
