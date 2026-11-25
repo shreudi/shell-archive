@@ -533,11 +533,13 @@ HubPageBase {
         iconName: "battery_saver"
         title: "Pause on battery power"
         subtitle: {
+            if (!MatusBatteryService.isPresent)
+                return "No battery detected"
             if (MatusWallpaperService.ecoPauseActive)
                 return "Eco pause active · Playback paused to conserve battery"
             return "Pause playback while running on battery power"
         }
-        enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
+        enabled: MatusConfig.wallpaper.enabled && MatusBatteryService.isPresent && !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.pauseOnBattery
         checked: MatusConfig.wallpaper.pauseOnBattery
         onToggled: {
