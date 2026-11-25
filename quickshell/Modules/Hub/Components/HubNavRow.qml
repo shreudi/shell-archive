@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import qs.Core
 import qs.Components.Rows
 import qs.Components.Visual

@@ -18,7 +18,6 @@ Item {
     property int activeSort: 0 // Default: Date added (newest first)
     property var tone: null
     readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
-    readonly property alias gridCount: localGrid.count
 
     readonly property var _staticExts: ["jpg", "jpeg", "png", "webp", "avif"]
     readonly property var _gifExts: ["gif"]

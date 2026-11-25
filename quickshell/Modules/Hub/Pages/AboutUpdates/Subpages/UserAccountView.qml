@@ -2,13 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 // Centralized user account view: large PFP (click to change via yad picker),
@@ -19,7 +17,7 @@ HubPageBase {
     id: root
 
     title: "User Account"
-    titleIconName: "person"
+    isSubPage: true
 
     // --- Centered profile card ---
     Item {

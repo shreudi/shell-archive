@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
 import qs.Modules.Hub
 
 // HubState — Navigation state machine, chapter tracking, and search query owner.
@@ -20,7 +19,6 @@ QtObject {
     // --- Public API ---
     property int viewMode: HubState.ViewMode.Home
     property int currentChapterIdx: 0
-    property alias currentPageIdx: root.currentChapterIdx
     property int currentSubPageIdx: -1 // -1 is Overview
     property string searchQuery: ""
 
@@ -126,10 +124,6 @@ QtObject {
             }
         }
         subPageOpened(idx)
-    }
-
-    function queueSubPage(idx: int): void {
-        subPageIdxStack.push(idx)
     }
 
     function closeSubPage(): void {

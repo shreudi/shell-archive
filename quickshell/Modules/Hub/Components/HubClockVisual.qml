@@ -3,9 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Widgets
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Shapes
 
 // HubClockVisual — Miniature exact recreation of CookieClock.qml on its classic setting.

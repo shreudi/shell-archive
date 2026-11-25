@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
 import qs.Modules.Hub
 
 // HubChapterContent — Right-hand content area of the Two-Column Chapter view.

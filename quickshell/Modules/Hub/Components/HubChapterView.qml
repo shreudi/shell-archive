@@ -16,7 +16,6 @@ ColumnLayout {
     readonly property alias currentItem: chapterContent.currentItem
 
     // --- Local State ---
-    readonly property var ch: HubChapters.chapters[root.hubState.currentChapterIdx] ?? ({})
     readonly property var tone: HubChapters.toneFor(root.hubState.currentChapterIdx)
 
     // --- Bindings ---

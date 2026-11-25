@@ -6,7 +6,6 @@ import Quickshell
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Hub
 
 // HubChapterHeader — Navigation header for the opened Chapter view.

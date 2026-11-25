@@ -16,7 +16,6 @@ StackView {
     default property list<Component> pages
     // Chapter index corresponding to HubChapters (0 to 8).
     property int chapterIdx: -1
-    property alias pageIdx: root.chapterIdx
 
     // --- Local State ---
     readonly property HubState hubState: QsWindow.window?.hubState ?? null

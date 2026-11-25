@@ -2,8 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
@@ -16,14 +14,9 @@ import qs.Modules.Hub.WallpaperPicker
 MatusFloatingWindow {
     id: root
 
-    property bool isFloating: true
-
     readonly property HubState hubState: HubState {}
     readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : (hubState.viewMode === HubState.ViewMode.WallpaperPicker ? HubChapters.cardTone(0) : null)
 
-    // Hyprland window address — captured from openwindow event on first open.
-    // Used to match changefloatingmode events so external keybinds update the icon.
-    property string windowAddress: ""
     property int _presentedViewMode: HubState.ViewMode.Home
     property int _navDirection: 1
 
@@ -82,36 +75,12 @@ MatusFloatingWindow {
     enableShadow: false
     minimumSize: Qt.size(960, 640)
 
-    onVisibleChanged: {
-        if (visible)
-            isFloating = true
-    }
-
     onCloseFinished: {
         try {
             if (chapterView && chapterView.currentItem && chapterView.currentItem.currentItem && typeof chapterView.currentItem.currentItem.resetDropdowns === "function")
                 chapterView.currentItem.currentItem.resetDropdowns()
         } catch (e) {}
         root.hubState.openHome()
-    }
-
-    // Listen for Hyprland window events to track float state from external keybinds
-    Connections {
-        function onRawEvent(event) {
-            if (event.name === "openwindow") {
-                // data format: "address,workspacename,class,title"
-                var parts = event.data.split(",")
-                if (parts.length >= 4 && parts.slice(3).join(",") === "matushell:hub")
-                    root.windowAddress = parts[0]
-            } else if (event.name === "changefloatingmode" && root.windowAddress !== "") {
-                // data format: "address,1" (1=floating) or "address,0" (tiled)
-                var parts = event.data.split(",")
-                if (parts[0] === root.windowAddress)
-                    root.isFloating = parts[1] === "1"
-            }
-        }
-
-        target: Hyprland
     }
 
     // Coordinate standardized view-mode transitions (waiting on async WallpaperPicker incubation when visible)

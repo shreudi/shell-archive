@@ -21,11 +21,6 @@ Singleton {
             shape: MaterialShape.Shape.Flower,
             hueType: "primary",
             variant: 0,
-            action: {
-                icon: "wallpaper",
-                text: "Change wallpaper",
-                target: "wallpaper"
-            },
             subpages: [
                 {
                     title: "Wallpaper Picker",
@@ -57,11 +52,6 @@ Singleton {
             shape: MaterialShape.Shape.Cookie12Sided,
             hueType: "secondary",
             variant: 0,
-            action: {
-                icon: "widgets",
-                text: "Toggle widgets",
-                target: "widgets_toggle"
-            },
             subpages: [
                 {
                     title: "Cookie clock",
@@ -173,11 +163,6 @@ Singleton {
             shape: MaterialShape.Shape.Clover4Leaf,
             hueType: "secondary",
             variant: 1,
-            action: {
-                icon: "tune",
-                text: "Bar look",
-                target: "bar_look"
-            },
             subpages: [
                 {
                     title: "Bar look & style",
@@ -274,11 +259,6 @@ Singleton {
             shape: MaterialShape.Shape.Cookie9Sided,
             hueType: "primary",
             variant: 1,
-            action: {
-                icon: "visibility",
-                text: "Toggle auto-hide",
-                target: "dock_autohide"
-            },
             subpages: [
                 {
                     title: "Dock & launcher",
@@ -295,11 +275,6 @@ Singleton {
             shape: MaterialShape.Shape.Cookie6Sided,
             hueType: "primary",
             variant: 1,
-            action: {
-                icon: "lock",
-                text: "Lock screen",
-                target: "lockscreen"
-            },
             subpages: [
                 {
                     title: "Lockscreen",
@@ -316,11 +291,6 @@ Singleton {
             shape: MaterialShape.Shape.Sunny,
             hueType: "primary",
             variant: 2,
-            action: {
-                icon: "nightlight",
-                text: "Toggle night light",
-                target: "nightlight_toggle"
-            },
             subpages: [
                 {
                     title: "Night light",
@@ -352,11 +322,6 @@ Singleton {
             shape: MaterialShape.Shape.Clover8Leaf,
             hueType: "secondary",
             variant: 2,
-            action: {
-                icon: "devices_other",
-                text: "Devices",
-                target: "system_devices"
-            },
             subpages: [
                 {
                     title: "Display & monitors",
@@ -388,11 +353,6 @@ Singleton {
             shape: MaterialShape.Shape.Cookie4Sided,
             hueType: "tertiary",
             variant: 1,
-            action: {
-                icon: "extension",
-                text: "Plugins",
-                target: "plugins"
-            },
             subpages: [
                 {
                     title: "Plugins",
@@ -409,11 +369,6 @@ Singleton {
             shape: MaterialShape.Shape.VerySunny,
             hueType: "tertiary",
             variant: 2,
-            action: {
-                icon: "update",
-                text: "Check updates",
-                target: "updates"
-            },
             subpages: [
                 {
                     title: "System updates",
@@ -560,30 +515,5 @@ Singleton {
 
     function cardTone(idx) {
         return toneFor(idx)
-    }
-
-    // Dynamic live subtitle status for home bento tiles
-    function statusText(chapterIdx) {
-        if (chapterIdx === 0) {
-            return (Theming.isDark ? "Dark" : "Light") + " · Auto palette · from wallpaper"
-        } else if (chapterIdx === 1) {
-            return "Widgets canvas · 19 desktop widgets"
-        } else if (chapterIdx === 2) {
-            return "Status bar · Dynamic Island · 17 popouts"
-        } else if (chapterIdx === 3) {
-            return "App dock · Launcher · Pinned apps"
-        } else if (chapterIdx === 4) {
-            return "WlSessionLock · Clock · Security"
-        } else if (chapterIdx === 5) {
-            return "Night light · Idle · Game mode · Recordings"
-        } else if (chapterIdx === 6) {
-            return "Monitors · Network · Bluetooth · Audio (WIP)"
-        } else if (chapterIdx === 7) {
-            return "Shell extensions · Addons (WIP)"
-        } else if (chapterIdx === 8) {
-            return "System & shell updates · User account"
-        } else {
-            return ""
-        }
     }
 }

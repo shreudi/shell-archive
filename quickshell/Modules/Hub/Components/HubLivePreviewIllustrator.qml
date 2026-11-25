@@ -50,8 +50,6 @@ MatusConnectedRect {
         return list
     }
 
-    readonly property string activeWallPath: sampleWalls[activeCardIdx] || ""
-
     function triggerStageTransition(oldIdx, newIdx) {
         if (!root.liveEnabled)
             return
@@ -311,7 +309,6 @@ MatusConnectedRect {
                                 readonly property string wallPath: root.sampleWalls[wallIdx] || ""
                                 readonly property bool isCenter: slotOffset === 0
                                 readonly property bool isMid: Math.abs(slotOffset) === 1
-                                readonly property bool isFlank: Math.abs(slotOffset) === 2
 
                                 width: isCenter ? Math.round(92 * Theming.paddingMultiplier) : (isMid ? Math.round(52 * Theming.paddingMultiplier) : Math.round(28 * Theming.paddingMultiplier))
                                 height: Math.round(52 * Theming.paddingMultiplier)
@@ -332,8 +329,6 @@ MatusConnectedRect {
                                 }
 
                                 MatusWallVisual {
-                                    readonly property real shiftNorm: cardDelegate.isCenter ? 0 : (cardDelegate.slotOffset < 0 ? 0.35 : -0.35)
-
                                     anchors.fill: parent
                                     poster: true
                                     decodeSize: Qt.size(240, 135)

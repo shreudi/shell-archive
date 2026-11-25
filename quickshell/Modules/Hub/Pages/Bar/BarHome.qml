@@ -26,7 +26,6 @@ HubPageBase {
 
     // --- Bindings ---
     title: "Status Bar"
-    titleIconName: "crop_16_9"
 
     HubSectionHeader {
         first: true

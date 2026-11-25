@@ -27,7 +27,6 @@ HubPageBase {
     readonly property real _max16x9Height: Math.round(_cardWidth * 9 / 16)
 
     title: "Style & Theming"
-    titleIconName: "wallpaper"
 
     // Adaptive hero stack:
     // Wallpaper visual (compact widescreen) + Horizontally oriented source color picker

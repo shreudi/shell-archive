@@ -10,7 +10,6 @@ HubPageBase {
     id: root
 
     title: "Dock & Launcher"
-    titleIconName: "bottom_drawer"
 
     HubSectionHeader {
         first: true

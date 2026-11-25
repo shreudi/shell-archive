@@ -10,7 +10,7 @@ import qs.Modules.Hub
 
 // HubChapterSidebar — Left hero sidebar for the opened Chapter view.
 // Shows giant chapter number, M3 shape badge, title, multi-line description,
-// primary action button, and "In this chapter" subpage navigation pills.
+// and "In this chapter" subpage navigation pills.
 ColumnLayout {
     id: root
 
@@ -43,7 +43,6 @@ ColumnLayout {
         }
 
         MaterialShapeIcon {
-            shape: root.ch.shape ?? MaterialShape.Shape.Flower
             restShape: root.ch.shape ?? MaterialShape.Shape.Flower
             iconName: root.ch.iconName ?? "settings"
             iconSize: Math.round(30 * Theming.fontMultiplier)

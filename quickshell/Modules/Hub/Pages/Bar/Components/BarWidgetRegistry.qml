@@ -350,19 +350,6 @@ Singleton {
         }
     }
 
-    function getWidgetName(id) {
-        return root.getWidget(id).name
-    }
-
-    function getWidgetIcon(id) {
-        return root.getWidget(id).icon
-    }
-
-    function getSubPageIdx(id) {
-        const w = root.getWidget(id)
-        return w.subPageIdx !== undefined ? w.subPageIdx : -1
-    }
-
     function getStyleOptions(id) {
         const w = root.getWidget(id)
         // Canonical order: "simple" always first so style pickers list consistently;

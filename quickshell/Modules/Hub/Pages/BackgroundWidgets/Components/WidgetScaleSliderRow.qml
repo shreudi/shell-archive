@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
 import qs.Components.Rows
 
 // Standardized percentage scale slider row for desktop background widget subpages.

@@ -17,7 +17,6 @@ MatusConnectedRect {
 
     // --- Public API ---
     property string sectionTitle: ""
-    property string sectionIcon: "view_stream"
     property var layout: []
     property var availableWidgets: []
     property var registry: BarWidgetRegistry

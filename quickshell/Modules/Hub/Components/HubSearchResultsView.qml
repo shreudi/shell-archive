@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Sliders

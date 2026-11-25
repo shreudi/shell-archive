@@ -18,66 +18,6 @@ HubPageBase {
 
     property string validationError: ""
 
-    readonly property var qmlApplyTransitionModes: [
-        {
-            "text": "None",
-            "value": "none",
-            "desc": "Instant switch without animation"
-        },
-        {
-            "text": "Fade",
-            "value": "fade",
-            "desc": "Smooth cross-fade"
-        },
-        {
-            "text": "Zoom in",
-            "value": "zoomIn",
-            "desc": "Scale up into view"
-        },
-        {
-            "text": "Zoom out",
-            "value": "zoomOut",
-            "desc": "Scale down into view"
-        },
-        {
-            "text": "Random",
-            "value": "random",
-            "desc": "Random mix of all transition effects"
-        }
-    ]
-    readonly property var qmlPreviewTransitionModes: [
-        {
-            "text": "None",
-            "value": "none",
-            "desc": "Instant switch without animation"
-        },
-        {
-            "text": "Fade",
-            "value": "fade",
-            "desc": "Smooth cross-fade"
-        },
-        {
-            "text": "Zoom in",
-            "value": "zoomIn",
-            "desc": "Scale up into view"
-        },
-        {
-            "text": "Zoom out",
-            "value": "zoomOut",
-            "desc": "Scale down into view"
-        },
-        {
-            "text": "Slide",
-            "value": "slide",
-            "desc": "Slide matching carousel scroll direction"
-        },
-        {
-            "text": "Random",
-            "value": "random",
-            "desc": "Random mix of all transition effects"
-        }
-    ]
-
     function validateAndResolveWorkshopPath(rawPath) {
         if (!rawPath || rawPath.trim().length === 0)
             return ""

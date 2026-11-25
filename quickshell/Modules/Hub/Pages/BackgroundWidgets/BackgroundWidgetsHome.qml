@@ -105,7 +105,6 @@ HubPageBase {
 
     // --- Bindings ---
     title: "Background Widgets"
-    titleIconName: "widgets"
 
     MatusToggleRow {
         first: true

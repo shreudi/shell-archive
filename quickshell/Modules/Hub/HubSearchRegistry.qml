@@ -712,20 +712,4 @@ Singleton {
         }
         return results
     }
-
-    function matchCount(chapterIdx, query) {
-        if (!query || query.trim() === "")
-            return 0
-
-        const q = query.toLowerCase().trim()
-        const terms = q.split(/\s+/).filter(t => t.length > 0)
-        let count = 0
-
-        for (let i = 0; i < catalog.length; i++) {
-            const item = catalog[i]
-            if (item.chapterIdx === chapterIdx && itemMatches(item, terms))
-                count++
-        }
-        return count
-    }
 }

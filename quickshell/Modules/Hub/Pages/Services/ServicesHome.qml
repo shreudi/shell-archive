@@ -8,7 +8,6 @@ HubPageBase {
     id: root
 
     title: "Services"
-    titleIconName: "settings"
 
     ClockFormatSettings {}
 
