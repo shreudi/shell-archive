@@ -1,57 +1,155 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.Modules.Hub
 
-// Nexus-style navigation state. One instance lives on the Hub window, resolved
-// by HubPageBase/HubStackPage via the window scope (QsWindow.window.hubState)
-// — never a singleton. The subPageIdxStack outlives top-level page destruction
-// so HubStackPage can replay the exact navigation depth when a page is
-// re-created after a tab switch.
+// HubState — Navigation state machine, chapter tracking, and search query owner.
+// Manages Hub view modes (Home, Chapter, Search) and per-chapter subpage stack navigation.
 QtObject {
     id: root
 
-    // --- Public API ---
-    property int currentPageIdx: 0
+    enum ViewMode {
+        Home,
+        Chapter,
+        Search,
+        WallpaperPicker
+    }
 
-    // Mirrors the HubStackPage depth past the home view (depth = stack.length + 1).
+    property int viewMode: HubState.ViewMode.Home
+    property int currentChapterIdx: 0
+    property int currentSubPageIdx: -1 // -1 is Overview
+    property string searchQuery: ""
+
     property list<int> subPageIdxStack
-
-    // True while HubPages swaps the top-level page — sub-page navigation
-    // signals must not reach the outgoing (dying) page during the fade-out.
     property bool pageTransitioning: false
+
+    property int _previousViewMode: HubState.ViewMode.Home
 
     signal subPageOpened(idx: int)
     signal subPageClosed
     signal subPagesReset
+    signal homeRequested
 
-    // --- Functions ---
-    function openSubPage(idx: int): void {
-        subPageIdxStack.push(idx)
-        subPageOpened(idx)
+    function openHome(): void {
+        viewMode = HubState.ViewMode.Home
+        searchQuery = ""
+        currentSubPageIdx = -1
+        resetSubPages()
+        homeRequested()
     }
 
-    // Queue a sub-page for the replay path only — no subPageOpened broadcast.
-    // For deep links that swap the top-level page: the broadcast would reach
-    // the outgoing page (which rejects foreign indices and pops the stack)
-    // instead of the incoming page, which replays the stack on creation.
-    function queueSubPage(idx: int): void {
+    function openWallpaperPicker(): void {
+        if (viewMode !== HubState.ViewMode.WallpaperPicker)
+            _previousViewMode = viewMode
+        viewMode = HubState.ViewMode.WallpaperPicker
+        searchQuery = ""
+    }
+
+    function closeWallpaperPicker(): void {
+        if (_previousViewMode === HubState.ViewMode.Chapter) {
+            viewMode = HubState.ViewMode.Chapter
+        } else {
+            openHome()
+        }
+    }
+
+    function openChapter(chapterIdx: int, subPageIdx): void {
+        const targetSubPageIdx = typeof subPageIdx === "number" ? subPageIdx : -1
+        if (chapterIdx === 0 && targetSubPageIdx === 0) {
+            openWallpaperPicker()
+            return
+        }
+        const isChapterChange = currentChapterIdx !== chapterIdx
+        currentChapterIdx = chapterIdx
+        viewMode = HubState.ViewMode.Chapter
+        searchQuery = ""
+
+        if (chapterIdx >= 0 && chapterIdx < HubChapters.chapters.length) {
+            const ch = HubChapters.chapters[chapterIdx]
+            if (targetSubPageIdx >= 0 && ch.subpages && targetSubPageIdx < ch.subpages.length) {
+                currentSubPageIdx = targetSubPageIdx
+                const sub = ch.subpages[targetSubPageIdx]
+                const compId = sub.pageCompId ?? 0
+                if (isChapterChange) {
+                    subPageIdxStack.length = 0
+                    if (compId > 0) {
+                        subPageIdxStack.push(compId)
+                    }
+                } else if (compId > 0) {
+                    if (subPageIdxStack.length === 1 && subPageIdxStack[0] === compId) {
+                        return
+                    }
+                    subPageIdxStack.length = 0
+                    subPageIdxStack.push(compId)
+                    subPageOpened(compId)
+                } else {
+                    subPageIdxStack.length = 0
+                    subPagesReset()
+                }
+            } else {
+                // Overview: clear subpage stack to show pages[0]
+                currentSubPageIdx = -1
+                if (subPageIdxStack.length > 0) {
+                    subPageIdxStack.length = 0
+                    subPagesReset()
+                }
+            }
+        } else {
+            currentSubPageIdx = -1
+        }
+    }
+
+    function openSearch(query): void {
+        searchQuery = typeof query === "string" ? query : ""
+        viewMode = HubState.ViewMode.Search
+    }
+
+    function openUserAccount(): void {
+        // User account is subpage 1 of Chapter 8 (About & Updates)
+        openChapter(8, 1)
+    }
+
+    // Stack Navigation API
+    function openSubPage(idx: int): void {
         subPageIdxStack.push(idx)
+        if (viewMode === HubState.ViewMode.Chapter) {
+            const ch = HubChapters.chapters[currentChapterIdx]
+            if (ch && ch.subpages) {
+                for (let i = 0; i < ch.subpages.length; i++) {
+                    if (ch.subpages[i].pageCompId === idx) {
+                        currentSubPageIdx = i
+                        break
+                    }
+                }
+            }
+        }
+        subPageOpened(idx)
     }
 
     function closeSubPage(): void {
         subPageClosed()
         subPageIdxStack.pop()
+        if (viewMode === HubState.ViewMode.Chapter) {
+            if (subPageIdxStack.length === 0) {
+                currentSubPageIdx = -1
+            } else {
+                const topIdx = subPageIdxStack[subPageIdxStack.length - 1]
+                const ch = HubChapters.chapters[currentChapterIdx]
+                if (ch && ch.subpages) {
+                    for (let i = 0; i < ch.subpages.length; i++) {
+                        if (ch.subpages[i].pageCompId === topIdx) {
+                            currentSubPageIdx = i
+                            break
+                        }
+                    }
+                }
+            }
+        }
     }
 
-    // Pop every sub-page back to the home view — for deep links that replace
-    // the current navigation instead of pushing on top of it.
     function resetSubPages(): void {
         subPageIdxStack.length = 0
+        currentSubPageIdx = -1
         subPagesReset()
     }
-
-    // --- Bindings ---
-    // Clear sub-page stack whenever the top-level page changes so a freshly
-    // incubated StackPage starts from the home view (depth 1).
-    onCurrentPageIdxChanged: subPageIdxStack.length = 0
 }

@@ -15,17 +15,17 @@ import qs.Modules.Hub.Pages.Bar.Components
 MatusConnectedRect {
     id: root
 
-    // --- Public API ---
     property string sectionTitle: ""
-    property string sectionIcon: "view_stream"
     property var layout: []
     property var availableWidgets: []
     property var registry: BarWidgetRegistry
     property var onUpdate: function (list) {}
     property string expandedSection: ""
     property HubState hubState: null
+    property var tone: null
 
-    // --- Local State ---
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: effTone
     property bool isRemoving: false
     readonly property bool dropdownOpen: root.expandedSection === root.sectionTitle
     readonly property int widgetCount: root.layout ? root.layout.length : 0
@@ -34,10 +34,8 @@ MatusConnectedRect {
     readonly property int sectionGap: Math.round(10 * Theming.spacingMultiplier)
     readonly property real pickerTrailingSlack: 1 + root.sectionGap * (1 - pickerHost.height / Math.max(1, pickerHost.effectiveDetailHeight))
 
-    // --- Signals ---
     signal toggleRequest
 
-    // --- Functions ---
     function toggleDropdown() {
         root.toggleRequest()
     }
@@ -71,7 +69,6 @@ MatusConnectedRect {
         root.isRemoving = false
     }
 
-    // --- Geometry & Sizing ---
     Layout.fillWidth: true
     Layout.preferredHeight: mainCol.implicitHeight + padY * 2 - root.pickerTrailingSlack
 
@@ -92,7 +89,7 @@ MatusConnectedRect {
             MatusText {
                 text: root.sectionTitle
                 color: Theming.surfaceOn
-                size: Theming.fontSizeNormal
+                size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
             }
 
@@ -257,13 +254,13 @@ MatusConnectedRect {
                             width: Theming.iconCircleSize
                             height: width
                             radius: width / 2
-                            color: Theming.withAlpha(Theming.primary, 0.12)
+                            color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, 0.12)
                             Layout.alignment: Qt.AlignVCenter
 
                             MatusIcon {
                                 anchors.centerIn: parent
                                 text: rowCard.icon
-                                color: Theming.primary
+                                color: root.effTone ? root.effTone.acc : Theming.primary
                                 font.pixelSize: Theming.iconSizeMd
                             }
                         }
@@ -271,7 +268,7 @@ MatusConnectedRect {
                         // Widget title
                         MatusText {
                             text: rowCard.name
-                            size: Theming.fontSizeNormal
+                            size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
                             Layout.alignment: Qt.AlignVCenter

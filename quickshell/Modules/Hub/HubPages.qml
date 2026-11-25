@@ -5,94 +5,143 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Hub
 
-// Nexus Pages equivalent: hosts exactly one incubated top-level Hub page.
-// Switching fades out, destroys the old page, and incubates the new one
-// asynchronously via PageCompRegistry.
+// Dynamic chapter content incubator for HubChapterContent.
 Item {
     id: root
 
-    // --- Public API ---
     required property HubState hubState
-    readonly property alias currentItem: root.currentPage
+    readonly property alias currentItem: root._currentPage
 
-    // --- Local State ---
-    property Item currentPage: null
-    property int lastPageIdx: 0
-    // Bumped on every loadPage call so late-completing incubators from a
-    // previous load can detect they were superseded and discard their page.
-    property int loadGeneration: 0
+    property Item _currentPage: null
+    property int _lastChapterIdx: -1
+    property int _loadGeneration: 0
+    property bool _loadingPage: false
 
-    // --- Functions ---
-    // Visual nav order for slide direction: the user page sits above the tab
-    // list (sidebar header), so it maps to -1 regardless of registry index.
-    function navOrder(idx: int): int {
-        return idx === PageRegistry.userPageIdx ? -1 : idx
-    }
+    function _loadPage(idx: int, onReady: var): void {
+        root._loadGeneration++
+        root._loadingPage = false
 
-    function loadPage(idx: int): void {
-        root.loadGeneration++
-
-        if (root.currentPage) {
-            root.currentPage.destroy()
-            root.currentPage = null
+        if (root._currentPage) {
+            root._currentPage.destroy()
+            root._currentPage = null
         }
 
         const comp = PageCompRegistry.pageComps[idx] ?? null
         if (!comp) {
-            MatusLogger.warn("Hub", "HubPages: no component for index " + idx)
+            MatusLogger.warn("Hub", "HubPages: no component for chapter index " + idx)
+            if (typeof onReady === "function")
+                onReady()
+            else
+                root.hubState.pageTransitioning = false
             return
         }
 
         const incubator = comp.incubateObject(container)
-        const generation = root.loadGeneration
+        const generation = root._loadGeneration
         const attach = () => {
-            // A newer loadPage call superseded this incubation — discard the
-            // page instead of parenting a second child to the container.
-            if (generation !== root.loadGeneration) {
-                incubator.object.destroy()
+            if (generation !== root._loadGeneration) {
+                if (incubator.object)
+                    incubator.object.destroy()
+                if (!switchAnim.running && !root._loadingPage)
+                    root.hubState.pageTransitioning = false
                 return
             }
+            root._loadingPage = false
             incubator.object.anchors.fill = container
-            root.currentPage = incubator.object
+            root._currentPage = incubator.object
+            if (typeof onReady === "function")
+                onReady()
         }
 
         if (incubator.status === Component.Ready) {
             attach()
         } else {
+            root._loadingPage = true
             incubator.onStatusChanged = status => {
                 if (status === Component.Ready) {
                     attach()
                 } else if (status === Component.Error) {
-                    MatusLogger.error("Hub", "HubPages: failed to incubate page " + idx + " — " + incubator.errorString())
+                    if (generation !== root._loadGeneration) {
+                        if (!switchAnim.running && !root._loadingPage)
+                            root.hubState.pageTransitioning = false
+                        return
+                    }
+                    root._loadingPage = false
+                    MatusLogger.error("Hub", "HubPages: failed to incubate chapter page " + idx + " — " + incubator.errorString())
+                    if (typeof onReady === "function")
+                        onReady()
+                    else
+                        root.hubState.pageTransitioning = false
                 }
             }
         }
     }
 
-    // --- Child Objects ---
-    Component.onCompleted: root.loadPage(root.hubState.currentPageIdx)
+    function _syncChapter(animate: bool): void {
+        if (root.hubState.viewMode !== HubState.ViewMode.Chapter) {
+            if (switchAnim.running || root.hubState.pageTransitioning || root._loadingPage) {
+                root._loadGeneration++
+                switchAnim.stop()
+                enterAnim.stop()
+                container.opacity = 1
+                slide.y = 0
+                root._loadingPage = false
+                root.hubState.pageTransitioning = false
+            }
+            return
+        }
 
-    // Container that fades during page transitions. The Translate transform
-    // carries the directional slide offset without touching layout position.
+        const nextIdx = root.hubState.currentChapterIdx
+        if (root._currentPage && root._lastChapterIdx === nextIdx)
+            return
+        if (!animate || !root._currentPage || !root.visible || !container.visible) {
+            switchAnim.stop()
+            enterAnim.stop()
+            container.opacity = 1
+            slide.y = 0
+            root._lastChapterIdx = nextIdx
+            root.hubState.pageTransitioning = false
+            root._loadPage(nextIdx, null)
+            return
+        }
+
+        root._loadGeneration++
+        switchAnim.restart()
+    }
+
+    Component.onCompleted: root._syncChapter(false)
+
     Item {
         id: container
 
         anchors.fill: parent
-        layer.enabled: opacity < 1
 
         transform: Translate {
             id: slide
         }
     }
 
-    // Top-level navigation: fade out, swap page, fade in with a directional
-    // vertical slide — later tabs enter from below, earlier from above.
-    // Enter leg rides the Emphasized family; the exit fade stays effects.
+    ParallelAnimation {
+        id: enterAnim
+
+        MatusAnim {
+            target: container
+            property: "opacity"
+            to: 1
+            type: MatusAnim.Emphasized
+        }
+
+        MatusAnim {
+            target: slide
+            property: "y"
+            to: 0
+            type: MatusAnim.Emphasized
+        }
+    }
+
     SequentialAnimation {
         id: switchAnim
 
-        // Guard the outgoing page from navigation signals fired mid-swap
-        // (e.g. deep links calling openSubPage right after a tab change).
         onStarted: root.hubState.pageTransitioning = true
 
         MatusAnim {
@@ -104,38 +153,24 @@ Item {
 
         ScriptAction {
             script: {
-                const nextIdx = root.hubState.currentPageIdx
-                slide.y = (root.navOrder(nextIdx) > root.navOrder(root.lastPageIdx) ? 1 : -1) * Theming.spacingXl * 2
-                root.lastPageIdx = nextIdx
-                root.loadPage(nextIdx)
-                // Release the guard once the outgoing page is destroyed — the
-                // incoming page must handle navigation during its fade-in, or
-                // clicks only mutate the state stack and desync from the view.
-                root.hubState.pageTransitioning = false
-            }
-        }
-
-        ParallelAnimation {
-            MatusAnim {
-                target: container
-                property: "opacity"
-                to: 1
-                type: MatusAnim.Emphasized
-            }
-
-            MatusAnim {
-                target: slide
-                property: "y"
-                to: 0
-                type: MatusAnim.Emphasized
+                const nextIdx = root.hubState.currentChapterIdx
+                slide.y = (nextIdx >= root._lastChapterIdx ? 1 : -1) * Math.round(24 * Theming.paddingMultiplier)
+                root._lastChapterIdx = nextIdx
+                root._loadPage(nextIdx, () => {
+                    root.hubState.pageTransitioning = false
+                    enterAnim.restart()
+                })
             }
         }
     }
 
     Connections {
-        function onCurrentPageIdxChanged() {
-            root.loadGeneration++
-            switchAnim.restart()
+        function onCurrentChapterIdxChanged() {
+            root._syncChapter(true)
+        }
+
+        function onViewModeChanged() {
+            root._syncChapter(false)
         }
 
         target: root.hubState

@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import "../Components"
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows

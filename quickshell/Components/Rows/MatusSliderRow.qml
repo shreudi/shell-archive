@@ -23,6 +23,7 @@ MatusConnectedRect {
     property int value: 0
     property int minValue: 0
     property int maxValue: 100
+    property real stepSize: 1
     property bool active: true
     property bool revealActive: true
     property string unit: ""
@@ -60,6 +61,7 @@ MatusConnectedRect {
             height: root.mode === MatusSliderRow.Mode.TitleSubtitle ? Theming.rowHeightSliderXtall : Theming.rowHeightSliderTall
 
             MatusRowLayout {
+                tone: root.effTone
                 title: root.hasTitle ? root.title : ""
                 subtitle: root.hasSubtitle ? root.subtitle : ""
                 iconName: root.iconName
@@ -93,6 +95,7 @@ MatusConnectedRect {
                         Layout.fillWidth: false
                     },
                     MatusResetButton {
+                        tone: root.effTone
                         Layout.alignment: Qt.AlignVCenter
                         isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
                         onClicked: root.resetClicked()
@@ -108,12 +111,13 @@ MatusConnectedRect {
                 MatusSlider {
                     id: slider
 
+                    tone: root.effTone
                     Layout.fillWidth: true
                     variant: root.sliderVariant
                     revealActive: root.revealActive
                     from: root.minValue
                     to: root.maxValue
-                    stepSize: 1
+                    stepSize: root.stepSize
                     enabled: root.enabled
                     active: root.active
                     onMoved: {

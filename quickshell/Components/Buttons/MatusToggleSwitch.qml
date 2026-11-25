@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -6,11 +7,13 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool checked: false
+    property var tone: null
     property real _progress: checked ? 1 : 0
 
-    // --- Layout & Geometry ---
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property alias pressed: ma.containsPress
+
     readonly property real _leftMargin: Math.round(8 * Theming.paddingMultiplier)
     readonly property real _rightMargin: Math.round(4 * Theming.paddingMultiplier)
     readonly property real _minX: _leftMargin
@@ -22,7 +25,7 @@ Rectangle {
     height: Theming.toggleHeight
     radius: height / 2
     clip: true
-    color: root.checked ? Theming.primary : Theming.withAlpha(Theming.outlineVariant, 0.5)
+    color: root.checked ? (root.effTone ? root.effTone.acc : Theming.primary) : Theming.withAlpha(Theming.outlineVariant, 0.5)
     border.width: root.checked ? 0 : Theming.toggleOutlineWidth
     border.color: Theming.withAlpha(Theming.outline, 0.5)
 
@@ -48,13 +51,13 @@ Rectangle {
         radius: height / 2
         anchors.verticalCenter: parent.verticalCenter
         x: root._minX + (root._maxX - root._minX) * root._progress
-        color: root.checked ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, 0.5)
+        color: root.checked ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : Theming.withAlpha(Theming.surfaceOn, 0.5)
 
         MatusIcon {
             anchors.centerIn: parent
             text: parent._icon
             font.pixelSize: Math.round(parent.currentSize * 0.65)
-            color: Theming.primary
+            color: root.effTone ? root.effTone.acc : Theming.primary
             opacity: parent._iconOpacity
         }
 
@@ -66,6 +69,8 @@ Rectangle {
     }
 
     MouseArea {
+        id: ma
+
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggled()

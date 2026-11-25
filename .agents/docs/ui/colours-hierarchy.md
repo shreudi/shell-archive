@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Caelestia-Aligned 6-Tier Tonal Color Hierarchy
 - Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`
 - Key Tokens: `Theming.surface` (Tone 6), `Theming.surfaceContainerLow` (Tone 10), `Theming.surfaceContainer` (Tone 12), `Theming.surfaceContainerHighest` (Tone 22), `Theming.primary`
-- Related Docs: .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
+- Related Docs: .agents/docs/architecture/hub-tones.md, .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
 - Relevant Skills: frontend-design
 -->
 
@@ -45,24 +45,29 @@ Desktop / Wallpaper
   │    ├─ System Monitor Metric Cards (TempCard, RamDiskCard, UsagesCard)
   │    ├─ Media Player Popout (controlsContainer pill, album art placeholder)
   │    ├─ Drawers / Launcher (Launcher search field, Calculator result card, Clipboard loading placeholder)
-  │    └─ Settings Hub Containers (HubSidebar.qml, HubPageBase.qml Header & Body cards)
+  │    └─ Settings Hub Containers (HubPageBase.qml container frames / effTone.frame)
   │
-  ├─ 3. Nested Inset Rows & Cards (Theming.surface or surfaceContainer/High with layerTransparency)
-  │    ├─ Control Center Device List (DeviceListRow, DeviceListHeader, DeviceListCap — Theming.surface Tone 6)
-  │    ├─ Notification Grouped Cards (NotificationGroupedCard surfaceContainer body + surfaceContainerHigh connected segments & thumbnail, inset in the surfaceContainerLow view canvas)
-  │    ├─ Settings Hub Rows (MatusConnectedRow / MatusConnectedRect settings rows — Theming.surface Tone 6)
-  │    ├─ Settings Hub Sidebar Inactive Tabs (HubTabButton — Theming.surface Tone 6)
-  │    └─ Inactive Button Base (MatusButton.qml default)
+  ├─ 3. Normal Container Tier: Rows, Cards & Options (Theming.surfaceContainer with layerTransparency) — Tone 12
+  │    ├─ Settings Hub Rows (MatusConnectedRow / MatusConnectedRect settings rows, HubNavRow — Theming.surfaceContainer Tone 12)
+  │    ├─ Settings Hub Sidebar Inactive Pills (HubChapterSidebar.qml ChapterNavPill — effTone.row / Theming.surfaceContainer Tone 12)
+  │    ├─ Settings Hub Preview Cards (StyleHome, ImagesSettings, StickerSettings container cards)
+  │    └─ Notification Grouped Cards (NotificationGroupedCard surfaceContainer body)
   │
-  ├─ 4. Elevated Chips & Badges (Theming.surfaceContainerHighest) — Tone 22
+  ├─ 4. Nested Inset & Controls on Container (Theming.surfaceContainerHigh with layerTransparency) — Tone 17
+  │    ├─ Settings Hub Inset Tiles & Wells (GridTile swatches & option tiles, HubBarIllustrator & HubDockIllustrator capsules)
+  │    ├─ Notification Grouped Card connected segments & thumbnail
+  │    ├─ Inactive Button Base (MatusButton.qml, MatusIconButton.qml default)
+  │    └─ Control Center Device List (DeviceListRow, DeviceListHeader, DeviceListCap)
+  │
+  ├─ 5. Elevated Chips & Badges (Theming.surfaceContainerHighest) — Tone 22
   │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperPicker floating badge pills)
-  │    └─ StyleHome preview cards
+  │    └─ Hover elevated state layers
   │
-  ├─ 5. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
+  ├─ 6. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
   │    ├─ Active track / fill: Theming.primary
   │    └─ Inactive track: Theming.secondaryContainer
   │
-  └─ 6. State Layers & Interaction Overlays
+  └─ 7. State Layers & Interaction Overlays
        ├─ Neutral Hover Overlay: Theming.surfaceOn with 8% opacity (Theming.opacityHover)
        ├─ Neutral Press Overlay: Theming.surfaceOn with 12% opacity (Theming.opacityPress)
        └─ Active Element Hover/Press/Ripple: Theming.primaryOn or Theming.secondaryContainerOn
@@ -83,23 +88,32 @@ All root windows, edge frame rings, bar background surfaces, dock/drawer backgro
 Any interactive card, view canvas, navigation rail, or primary container resting directly on a `Theming.surface` base sits at this tier.
 - **Dashboard Cards & Views:** Navigation rail (`DashboardNav.qml`), profile and calendar cards (`DashboardHome.qml`), clock suite cards (`ClockTools.qml`, `ClockProgress.qml`), weather cards (`WeatherHero.qml`, `WeatherHourly.qml`), notes and todo cards (`DashboardNotes.qml`, `TodoList.qml`), music backdrop card (`MusicBackdrop.qml`), battery info cards (`BatteryInfoCard.qml`, `BatteryPowerProfileCard.qml`), and view placeholders (`DashboardPlaceholder.qml`) all use `Theming.surfaceContainerLow`.
 - **Sidebar & Notifications:** Sidebar and notifications view canvases (`SidebarNotification.qml`, `DashboardNotifications.qml`, `SidebarContent.qml`) sit at `Theming.surfaceContainerLow`.
-- **Settings Hub Containers:** The navigation sidebar (`HubSidebar.qml`) and page canvas cards (`HubPageBase.qml` Header & Body cards) sit at this tier resting on the Hub's `Theming.surface` window base.
+- **Settings Hub Containers:** Base page container frames (`HubPageBase.qml` / `effTone.frame`) sit at this tier resting on the Hub's `Theming.surface` window base.
 - **Transparency:** Scaled by `MatusConfig.appearance.layerTransparency`.
 
-### Tier 3: Nested Inset Rows & Cards (`Theming.surface` / `surfaceContainerHigh`)
-Elements nested inside a container card either drop to `Theming.surface` (Tone 6) to create a carved, recessed cut-out effect matching the base canvas, or elevate to `surfaceContainerHigh` (Tone 17) / `surfaceContainerHighest` (Tone 22).
-- **Settings Hub Rows:** All settings rows (`MatusConnectedRow`, `MatusConnectedRect`) and inactive sidebar tabs (`HubTabButton.qml`) sit at Tone 6 inside the body/sidebar.
-- **Control Center & Notifications:** CC device list rows sit at Tone 6; notification grouped cards use `surfaceContainer` body + `surfaceContainerHigh` connected segments inset in the `surfaceContainerLow` view canvas.
-- **Hover States:** Elevate to `surfaceContainerHighest` (Tone 22) on mouse hover or touch press.
+### Tier 3: Normal Container Tier: Rows, Cards & Options (`Theming.surfaceContainer`)
+**`Theming.surfaceContainer` (Tone 12) is used for standard content containers and settings rows.**
+- **Settings Hub Rows & Cards:** All settings rows (`MatusConnectedRow`, `MatusConnectedRect`, `HubNavRow`), inactive chapter sidebar pills (`HubChapterSidebar.qml` `ChapterNavPill`), and preview container cards (`StyleHome`, `ImagesSettings`, `StickerSettings`) sit at Tone 12 inside the page or chapter card (`effTone.row`).
+- **Toned Hub Rows:** Chapter-toned rows use `effTone.row` (`surfaceCont`), scaling with `MatusConfig.appearance.layerTransparency`.
+- **Notification Grouped Cards:** Main card body uses `surfaceContainer`.
 
-### Tier 4: Elevated Chips & Badges (`Theming.surfaceContainerHighest`)
-Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at Tone 22.
+### Tier 4: Nested Insets & Controls on Container (`Theming.surfaceContainerHigh`)
+Elements nested directly inside a normal container card or row sit at Tone 17 (`surfaceContainerHigh`):
+- **Settings Hub Insets:** Nested option tiles (`GridTile` swatch tiles), toggle cards (`HubToggleCard`), preview illustrators (`HubBarIllustrator` / `HubDockIllustrator` capsules, `HubScreenCornersIllustrator`, `HubAnimationIllustrator`), search inputs, and `effTone.well` (`surfaceContHigh`).
+- **Button Bases:** Inactive button backgrounds (`MatusButton`, `MatusIconButton`).
+- **Control Center & Notifications:** CC device list rows, notification connected segments.
 
-### Tier 5: Sliders & Expressive Accents (`Theming.secondaryContainer`)
+### Tier 5: Elevated Chips & Badges (`Theming.surfaceContainerHighest`)
+Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at Tone 22 (`surfaceContainerHighest`).
+
+### Tier 6: Sliders & Expressive Accents (`Theming.secondaryContainer`)
 Sliders (`MatusSlider`, `MatusWaveSlider`) use `Theming.primary` for the active track/playhead and `Theming.secondaryContainer` for the inactive track, matching Material 3 Expressive slider specs and Caelestia's `StyledSlider.qml`.
 
-### Tier 6: State Layers (`Theming.surfaceOn` & `Theming.primary`)
+### Tier 7: State Layers (`Theming.surfaceOn` & `Theming.primary`)
 Hover overlays (8%) and press ripples (12%) use `Theming.primary` on Hub and Control Center interactive rows, quick action buttons, chips, and inactive tabs (matching `MatusConnectedRow`), neutral `Theming.surfaceOn` on standard shell controls, and `Theming.primaryContainerOn` on active controls.
+
+> [!NOTE]
+> **`Theming.surfaceContainerLowest` (Tone 4) is NOT used** in the Hub surface hierarchy. In desktop translucent shells, using lowest containers inverts elevation and produces muddy dark holes.
 
 ---
 
@@ -113,7 +127,8 @@ Hover overlays (8%) and press ripples (12%) use `Theming.primary` on Hub and Con
 | OSD Background | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
 | Settings Hub Window (deliberate deviation) | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
 | Settings Hub Sidebar & PageBase Cards | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainerLow` | Tone 10 |
-| Settings Hub Rows & Inactive Tabs | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
+| Settings Hub Rows & Inactive Tabs | `Theming.surfaceContainer` | `Colours.tPalette.m3surfaceContainer` | Tone 12 |
+| Settings Hub Inset Tiles & Wells | `Theming.surfaceContainerHigh` | `Colours.tPalette.m3surfaceContainerHigh` | Tone 17 |
 | Settings Hub Badges & Draggable Chips | `Theming.surfaceContainerHighest` | `Colours.tPalette.m3surfaceContainerHighest` | Tone 22 |
 | Bar Widget Pills | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainer` | Tone 10 / Tone 12 |
 | CC Sections | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainerLow` | Tone 10 |

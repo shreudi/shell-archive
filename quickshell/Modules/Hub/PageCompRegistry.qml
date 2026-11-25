@@ -10,23 +10,22 @@ import qs.Modules.Hub.Pages.Dock
 import qs.Modules.Hub.Pages.Lockscreen
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
-import qs.Modules.Hub.Pages.User
+import qs.Modules.Hub.Pages.AboutUpdates.Subpages
 import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages
 import qs.Modules.Hub.Pages.Bar.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
 import qs.Modules.Hub.Pages.Style.Subpages
 
-// Per-page Component list for the Hub. Index-correlated with PageRegistry.pages
-// — keep both lists in the same order. Every entry is a Component so no page
-// is instantiated until first navigation; the Hub incubates only the current
-// page and destroys the previous one on switch.
+// Per-chapter Component list for the Hub. Index-correlated 1:1 with HubChapters.chapters (0 to 8).
+// Every entry is a Component so no page is instantiated until first navigation;
+// the Hub incubates only the active chapter page and destroys the previous one on switch.
 Singleton {
     // --- Public API ---
     readonly property list<Component> pageComps: [
         // 0 — Style & Theming
         Component {
             HubStackPage {
-                pageIdx: 0
+                chapterIdx: 0
 
                 Component {
                     StyleHome {}
@@ -34,7 +33,7 @@ Singleton {
 
                 // id: 1
                 Component {
-                    WallpaperPicker {}
+                    WallpaperSettings {}
                 }
 
                 // id: 2
@@ -46,17 +45,12 @@ Singleton {
                 Component {
                     AppearanceSettings {}
                 }
-
-                // id: 4
-                Component {
-                    WallpaperSettings {}
-                }
             }
         },
         // 1 — Background Widgets
         Component {
             HubStackPage {
-                pageIdx: 1
+                chapterIdx: 1
 
                 Component {
                     BackgroundWidgetsHome {}
@@ -79,82 +73,82 @@ Singleton {
 
                 // id: 4
                 Component {
-                    WeatherPillSettings {}
+                    SmoothClockSettings {}
                 }
 
                 // id: 5
                 Component {
-                    WeatherCardSettings {}
+                    WeatherPillSettings {}
                 }
 
                 // id: 6
                 Component {
-                    AtAGlanceSettings {}
+                    WeatherCardSettings {}
                 }
 
                 // id: 7
                 Component {
-                    CalendarSettings {}
+                    AtAGlanceSettings {}
                 }
 
                 // id: 8
                 Component {
-                    TodoSettings {}
+                    CalendarSettings {}
                 }
 
                 // id: 9
                 Component {
-                    NotesSettings {}
+                    TodoSettings {}
                 }
 
                 // id: 10
                 Component {
-                    TimersSettings {}
+                    NotesSettings {}
                 }
 
                 // id: 11
                 Component {
-                    ResourcesSettings {}
+                    TimersSettings {}
                 }
 
                 // id: 12
                 Component {
-                    MediaSettings {}
+                    ResourcesSettings {}
                 }
 
                 // id: 13
                 Component {
-                    VisualiserSettings {}
+                    MediaSettings {}
                 }
 
                 // id: 14
                 Component {
-                    ImagesSettings {}
+                    VisualiserSettings {}
                 }
 
                 // id: 15
                 Component {
-                    CustomTextSettings {}
+                    ImagesSettings {}
                 }
 
                 // id: 16
                 Component {
-                    UserCardSettings {}
+                    CustomTextSettings {}
                 }
 
                 // id: 17
                 Component {
-                    StickerSettings {}
+                    UserCardSettings {}
                 }
 
                 // id: 18
                 Component {
-                    ImageConverterSettings {}
+                    StickerSettings {}
                 }
 
                 // id: 19
                 Component {
-                    SmoothClockSettings {}
+                    ImageConverterSettings {}
                 }
 
                 // id: 20
@@ -166,7 +160,7 @@ Singleton {
         // 2 — Status Bar
         Component {
             HubStackPage {
-                pageIdx: 2
+                chapterIdx: 2
 
                 Component {
                     BarHome {}
@@ -174,77 +168,77 @@ Singleton {
 
                 // id: 1
                 Component {
-                    ClockSettings {}
+                    BarLookSettings {}
                 }
 
                 // id: 2
                 Component {
-                    BarWeatherSettings {}
+                    WidgetStylingSettings {}
                 }
 
                 // id: 3
                 Component {
-                    WorkspaceSettings {}
+                    IslandSettings {}
                 }
 
                 // id: 4
                 Component {
-                    SystemMonitorSettings {}
+                    WorkspaceSettings {}
                 }
 
                 // id: 5
                 Component {
-                    ActiveWindowSettings {}
+                    TraySettings {}
                 }
 
                 // id: 6
                 Component {
-                    AudioVisualiserSettings {}
+                    ClockSettings {}
                 }
 
                 // id: 7
                 Component {
-                    MediaPlayerSettings {}
+                    BarWeatherSettings {}
                 }
 
                 // id: 8
                 Component {
-                    PowerProfileSettings {}
+                    SystemMonitorSettings {}
                 }
 
                 // id: 9
                 Component {
-                    PowerMenuSettings {}
+                    ActiveWindowSettings {}
                 }
 
                 // id: 10
                 Component {
-                    ControlCenterSettings {}
+                    AudioVisualiserSettings {}
                 }
 
                 // id: 11
                 Component {
-                    OsIconSettings {}
+                    MediaPlayerSettings {}
                 }
 
                 // id: 12
                 Component {
-                    TraySettings {}
+                    PowerProfileSettings {}
                 }
 
                 // id: 13
                 Component {
-                    IslandSettings {}
+                    PowerMenuSettings {}
                 }
 
                 // id: 14
                 Component {
-                    BarLookSettings {}
+                    ControlCenterSettings {}
                 }
 
                 // id: 15
                 Component {
-                    WidgetStylingSettings {}
+                    OsIconSettings {}
                 }
 
                 // id: 16
@@ -261,7 +255,7 @@ Singleton {
         // 3 — Dock & Launcher
         Component {
             HubStackPage {
-                pageIdx: 3
+                chapterIdx: 3
 
                 Component {
                     DockHome {}
@@ -271,35 +265,17 @@ Singleton {
         // 4 — Lockscreen
         Component {
             HubStackPage {
-                pageIdx: 4
+                chapterIdx: 4
 
                 Component {
                     LockscreenHome {}
                 }
             }
         },
-        // 5 — Network (WIP)
-        Component {
-            WipPage {
-                title: "Network Settings"
-            }
-        },
-        // 6 — Connected Devices (WIP)
-        Component {
-            WipPage {
-                title: "Connected Devices"
-            }
-        },
-        // 7 — Audio (WIP)
-        Component {
-            WipPage {
-                title: "Audio Settings"
-            }
-        },
-        // 8 — Services
+        // 5 — Services
         Component {
             HubStackPage {
-                pageIdx: 8
+                chapterIdx: 5
 
                 Component {
                     ServicesHome {}
@@ -322,21 +298,81 @@ Singleton {
                 }
             }
         },
-        // 9 — Plugins (WIP)
+        // 6 — System & Devices
         Component {
-            WipPage {
-                title: "Plugins"
+            HubStackPage {
+                chapterIdx: 6
+
+                Component {
+                    WipPage {
+                        title: "System & Devices"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Display & Monitors"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Network Settings"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Connected Devices"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Audio Settings"
+                    }
+                }
             }
         },
-        // 10 — Updates (WIP)
+        // 7 — Plugins
         Component {
-            WipPage {
-                title: "Updates"
+            HubStackPage {
+                chapterIdx: 7
+
+                Component {
+                    WipPage {
+                        title: "Plugins"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "Plugin Manager"
+                    }
+                }
             }
         },
-        // 11 — User Account (sidebar user button only, not in the tab list)
+        // 8 — About & Updates
         Component {
-            UserAccountView {}
+            HubStackPage {
+                chapterIdx: 8
+
+                Component {
+                    WipPage {
+                        title: "About & Updates"
+                    }
+                }
+
+                Component {
+                    WipPage {
+                        title: "System Updates"
+                    }
+                }
+
+                Component {
+                    UserAccountView {}
+                }
+            }
         }
     ]
 }

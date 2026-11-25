@@ -8,14 +8,12 @@ import qs.Modules.Hub.Pages.Bar.Components
 HubPageBase {
     id: root
 
-    // --- Public API ---
     property string expandedSection: ""
 
     readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
     readonly property bool isDynamicIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.geometry.isDynamicIslandActive : false
     readonly property var allUsedIds: [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout)
 
-    // --- Functions ---
     function availableFor() {
         return BarWidgetRegistry.getAvailableWidgets(root.allUsedIds)
     }
@@ -24,9 +22,7 @@ HubPageBase {
         root.expandedSection = ""
     }
 
-    // --- Bindings ---
     title: "Status Bar"
-    titleIconName: "crop_16_9"
 
     HubSectionHeader {
         first: true
@@ -41,7 +37,7 @@ HubPageBase {
         iconName: "crop_16_9"
         title: "Bar Look"
         subtitle: "Bar shape, position, and Dynamic Island settings"
-        onClicked: root.hubState.openSubPage(14)
+        onClicked: root.hubState.openSubPage(1)
     }
 
     HubNavRow {
@@ -52,7 +48,7 @@ HubPageBase {
         iconName: "dashboard_customize"
         title: "Widget Grouping & Styling"
         subtitle: "Widget popout mode, section grouping, group colors, pill sizing, and spacing"
-        onClicked: root.hubState.openSubPage(15)
+        onClicked: root.hubState.openSubPage(2)
     }
 
     BarSectionLayout {

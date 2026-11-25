@@ -39,6 +39,7 @@ MatusConnectedRow {
         StyledTextInput {
             id: inputField
 
+            tone: root.effTone
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: false
             implicitWidth: root.inputWidth
@@ -68,6 +69,7 @@ MatusConnectedRow {
             }
         },
         MatusResetButton {
+            tone: root.effTone
             Layout.alignment: Qt.AlignVCenter
             isModified: root.isModified && root.showReset
             enabled: root.inputEnabled

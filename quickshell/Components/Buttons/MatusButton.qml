@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -36,6 +37,7 @@ Rectangle {
     property real hoverScale: 1.02
     property real pressScale: 0.97
     property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
+    property var tone: null
     readonly property alias hovered: ma.containsMouse
 
     // Sizing presets lookup table: height, iconSize, fontSize, pressedRadius, squareRadius
@@ -84,6 +86,7 @@ Rectangle {
             }
         })
     readonly property var currentMetrics: sizeMetrics[root.size] ?? sizeMetrics[MatusButton.Size.M]
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
 
     readonly property real sizeHeight: currentMetrics.height
     readonly property real sizeIconSize: currentMetrics.icon
@@ -114,7 +117,7 @@ Rectangle {
     topRightRadius: root.targetRadius
     bottomLeftRadius: root.targetRadius
     bottomRightRadius: root.targetRadius
-    color: root.customColor !== null ? root.customColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+    color: root.customColor !== null ? root.customColor : (root.active ? (root.effTone ? root.effTone.acc : Theming.primary) : (root.effTone ? root.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)))
     opacity: root.enabled ? 1 : Theming.opacityDisabled
     scale: (root.nudgeOnHover && root.enabled) ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
@@ -147,7 +150,7 @@ Rectangle {
         anchors.fill: parent
         radius: root.topLeftRadius
         color: {
-            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
+            var baseColor = root.customTextColor !== null ? root.customTextColor : (root.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn))
             return Theming.withAlpha(baseColor, root.stateOpacity)
         }
 
@@ -163,7 +166,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.topLeftRadius
-        rippleColor: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
+        rippleColor: root.customTextColor !== null ? root.customTextColor : (root.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn))
     }
 
     RowLayout {
@@ -195,7 +198,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.iconName
                 fill: root.iconFill
-                color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceVariantOn)
+                color: root.customTextColor !== null ? root.customTextColor : (root.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceVariantOn))
                 font.pixelSize: root.iconSize
 
                 Behavior on color {
@@ -217,7 +220,7 @@ Rectangle {
 
             visible: root.showText && root.text !== ""
             text: root.text
-            color: root.customTextColor !== null ? root.customTextColor : (root.active ? Theming.primaryOn : Theming.surfaceOn)
+            color: root.customTextColor !== null ? root.customTextColor : (root.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn))
             size: root.sizeFontSize
             weight: MatusText.Weight.DemiBold
             Layout.fillHeight: true

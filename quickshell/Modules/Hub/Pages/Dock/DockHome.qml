@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
@@ -10,7 +11,6 @@ HubPageBase {
     id: root
 
     title: "Dock & Launcher"
-    titleIconName: "bottom_drawer"
 
     HubSectionHeader {
         first: true
@@ -379,7 +379,7 @@ HubPageBase {
         visible: MatusConfig.dock.enabled
         first: false
         last: true
-        width: parent.width
+        Layout.fillWidth: true
         iconName: "apps"
         title: "Pinned applications"
         subtitle: "Comma-separated list of application desktop IDs"

@@ -1,62 +1,191 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Sliders
+import qs.Components.Visual
 import qs.Modules.Hub.Components
 
 HubPageBase {
     id: root
 
-    title: "Appearance Settings"
+    property string _selectedTransparencyPreset: ""
+
+    readonly property var transparencyPresets: [
+        {
+            "label": "Frosted glass",
+            "value": "frosted",
+            "desc": "50% base • 35% layers",
+            "icon": "water_drop",
+            "restShape": MaterialShape.Shape.Circle,
+            "morphShape": MaterialShape.Shape.SoftBurst
+        },
+        {
+            "label": "Subtle",
+            "value": "subtle",
+            "desc": "85% base • 40% layers",
+            "icon": "contrast",
+            "restShape": MaterialShape.Shape.Cookie6Sided,
+            "morphShape": MaterialShape.Shape.Cookie9Sided
+        },
+        {
+            "label": "Opaque",
+            "value": "opaque",
+            "desc": "100% solid surfaces",
+            "icon": "layers",
+            "restShape": MaterialShape.Shape.Cookie4Sided,
+            "morphShape": MaterialShape.Shape.Cookie12Sided
+        },
+        {
+            "label": "Custom",
+            "value": "custom",
+            "desc": "Manual slider control",
+            "icon": "tune",
+            "restShape": MaterialShape.Shape.Cookie9Sided,
+            "morphShape": MaterialShape.Shape.Sunny
+        }
+    ]
+    readonly property string currentTransparencyPreset: {
+        if (_selectedTransparencyPreset !== "")
+            return _selectedTransparencyPreset
+        const b = Math.round(MatusConfig.appearance.baseTransparency * 100)
+        const l = Math.round(MatusConfig.appearance.layerTransparency * 100)
+        if (b === 50 && l === 35)
+            return "frosted"
+        if (b === 85 && l === 40)
+            return "subtle"
+        if (b === 100 && l === 100)
+            return "opaque"
+        return "custom"
+    }
+    readonly property bool isCustomTransparency: currentTransparencyPreset === "custom"
+
+    function applyTransparencyPreset(preset) {
+        _selectedTransparencyPreset = preset
+        if (preset === "frosted") {
+            MatusConfig.appearance.baseTransparency = 0.50
+            MatusConfig.appearance.layerTransparency = 0.35
+            MatusLogger.log("Set", "Applied transparency preset: Frosted Glass (50/35)")
+        } else if (preset === "subtle") {
+            MatusConfig.appearance.baseTransparency = 0.85
+            MatusConfig.appearance.layerTransparency = 0.40
+            MatusLogger.log("Set", "Applied transparency preset: Subtle (85/40)")
+        } else if (preset === "opaque") {
+            MatusConfig.appearance.baseTransparency = 1.00
+            MatusConfig.appearance.layerTransparency = 1.00
+            MatusLogger.log("Set", "Applied transparency preset: Opaque (100/100)")
+        } else if (preset === "custom") {
+            MatusLogger.log("Set", "Custom transparency mode active")
+        }
+    }
+
+    title: "Appearance"
     isSubPage: true
 
-    // General Appearance Section
+    // Section 1: Shell Effects
     HubSectionHeader {
         first: true
-        text: "General Appearance"
+        text: "Shell Effects"
     }
 
-    MatusToggleRow {
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 2
+        columnSpacing: Math.round(10 * Theming.spacingMultiplier)
+        rowSpacing: Math.round(10 * Theming.spacingMultiplier)
+
+        // Background Blur Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            tone: root.tone
+            iconName: "blur_on"
+            restShape: MaterialShape.Shape.Cookie9Sided
+            morphShape: MaterialShape.Shape.Cookie12Sided
+            title: "Background blur"
+            subtitle: "Blur shell surfaces (may reduce performance)"
+            checked: MatusConfig.appearance.blurEnabled
+            onToggled: function (checked) {
+                MatusConfig.appearance.blurEnabled = checked
+                MatusLogger.log("Set", "Blur enabled: " + checked)
+            }
+        }
+
+        // Drop Shadows Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            tone: root.tone
+            iconName: "shadow"
+            restShape: MaterialShape.Shape.Cookie6Sided
+            morphShape: MaterialShape.Shape.Sunny
+            title: "Drop shadows"
+            subtitle: "Depth elevation behind shell surfaces"
+            checked: MatusConfig.appearance.shadowsEnabled
+            onToggled: function (checked) {
+                MatusConfig.appearance.shadowsEnabled = checked
+                MatusLogger.log("Set", "Shadows enabled: " + checked)
+            }
+        }
+
+        // Bezel Mode Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            Layout.columnSpan: 2
+            tone: root.tone
+            iconName: "fullscreen"
+            restShape: MaterialShape.Shape.Cookie4Sided
+            morphShape: MaterialShape.Shape.Cookie9Sided
+            title: "Bezel mode"
+            subtitle: "Connected frame ring, bar, drawer, and popouts render as pure black bezel"
+            checked: MatusConfig.appearance.bezelMode
+            onToggled: function (checked) {
+                MatusConfig.appearance.bezelMode = checked
+                MatusLogger.log("Set", "Bezel mode: " + checked)
+            }
+
+            // Rect pill illustrator: turns pure black when bezel mode is on
+            Rectangle {
+                id: bezelPill
+
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
+                radius: height / 2
+                color: MatusConfig.appearance.bezelMode ? Theming.scrim : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+                Behavior on color {
+                    MatusColorAnim {}
+                }
+
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    MatusText {
+                        text: MatusConfig.appearance.bezelMode ? "Pure Black Bezel" : "Theme Surface Color"
+                        size: Theming.fontSizeSmallest
+                        weight: MatusText.Weight.Medium
+                        color: MatusConfig.appearance.bezelMode ? (Theming.isDark ? Theming.surfaceOn : Theming.inverseOnSurface) : Theming.surfaceOn
+                    }
+                }
+            }
+        }
+    }
+
+    // Section 2: Screen Corners
+    HubSectionHeader {
+        first: false
+        text: "Screen Corners"
+    }
+
+    // Screen Corners Illustrator
+    HubScreenCornersIllustrator {
         first: true
         last: false
-        iconName: "blur_on"
-        title: "Background blur"
-        subtitle: "Blur shell surfaces (may significantly reduce performance)"
-        active: MatusConfig.appearance.blurEnabled
-        checked: MatusConfig.appearance.blurEnabled
-        onToggled: {
-            MatusConfig.appearance.blurEnabled = !MatusConfig.appearance.blurEnabled
-            MatusLogger.log("Set", "Blur enabled: " + MatusConfig.appearance.blurEnabled)
-        }
-    }
-
-    MatusToggleRow {
-        first: false
-        last: false
-        iconName: "shadow"
-        title: "Shadows"
-        subtitle: "Drop shadow behind shell surfaces"
-        active: MatusConfig.appearance.shadowsEnabled
-        checked: MatusConfig.appearance.shadowsEnabled
-        onToggled: {
-            MatusConfig.appearance.shadowsEnabled = !MatusConfig.appearance.shadowsEnabled
-            MatusLogger.log("Set", "Shadows enabled: " + MatusConfig.appearance.shadowsEnabled)
-        }
-    }
-
-    MatusToggleRow {
-        first: false
-        last: false
-        iconName: "fullscreen"
-        title: "Bezel mode"
-        subtitle: "Connected frame ring, bar, drawer, popouts, and dock previews render as pure black bezel (requires a connected bar or dock)"
-        active: MatusConfig.appearance.bezelMode
-        checked: MatusConfig.appearance.bezelMode
-        onToggled: {
-            MatusConfig.appearance.bezelMode = !MatusConfig.appearance.bezelMode
-            MatusLogger.log("Set", "Bezel mode: " + MatusConfig.appearance.bezelMode)
-        }
+        tone: root.tone
     }
 
     MatusConnectedRow {
@@ -69,7 +198,7 @@ HubPageBase {
         subtitle: {
             switch (MatusConfig.appearance.screenCornerMode) {
             case 0:
-                return "Off"
+                return "Off (sharp display corners)"
             case 1:
                 return "Always visible"
             case 2:
@@ -97,7 +226,7 @@ HubPageBase {
         first: false
         last: true
         connected: true
-        width: parent.width
+        Layout.fillWidth: true
         visible: MatusConfig.appearance.screenCornerMode !== 0
         title: "Corner radius"
         subtitle: "Rounded screen corner size"
@@ -116,17 +245,185 @@ HubPageBase {
         }
         onResetClicked: {
             MatusConfig.appearance.screenCornerRadius = 23
-            cornerRadiusSlider.value = Qt.binding(function () {
-                return MatusConfig.appearance.screenCornerRadius
-            })
             MatusLogger.log("Set", "Screen corner radius reset to 23px")
         }
     }
 
-    // Scaling Settings Section
+    // Section 3: Transparency & Glass
     HubSectionHeader {
         first: false
-        text: "Scaling Settings"
+        text: "Transparency & Glass"
+    }
+
+    // Transparency Preset Chooser Grid
+    HubOptionGrid {
+        Layout.fillWidth: true
+        Layout.topMargin: Math.round(6 * Theming.spacingMultiplier)
+        Layout.bottomMargin: Math.round(8 * Theming.spacingMultiplier)
+        tone: root.tone
+        columns: 4
+        tileHeight: Math.round(104 * Theming.paddingMultiplier)
+        currentValue: root.currentTransparencyPreset
+        model: root.transparencyPresets
+        useShapeIcon: true
+        onSelected: function (value) {
+            root.applyTransparencyPreset(value)
+        }
+    }
+
+    // Custom slider rows only visible when "custom" option is active
+    MatusSliderRow {
+        id: baseTransparencySlider
+
+        first: true
+        last: false
+        connected: true
+        Layout.fillWidth: true
+        visible: root.isCustomTransparency
+        title: "Base transparency"
+        subtitle: "Status bar, launcher, and panel backgrounds"
+        iconName: "dashboard"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
+        updateOnRelease: true
+        value: Math.round(MatusConfig.appearance.baseTransparency * 100)
+        minValue: 10
+        maxValue: 100
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            root._selectedTransparencyPreset = "custom"
+            MatusConfig.appearance.baseTransparency = Math.round(newValue) / 100
+            MatusLogger.log("Set", "Base transparency: " + MatusConfig.appearance.baseTransparency)
+        }
+        onResetClicked: {
+            root._selectedTransparencyPreset = "custom"
+            MatusConfig.appearance.baseTransparency = 1.0
+            MatusLogger.log("Set", "Base transparency reset to " + MatusConfig.appearance.baseTransparency)
+        }
+    }
+
+    MatusSliderRow {
+        id: layerTransparencySlider
+
+        first: false
+        last: true
+        connected: true
+        Layout.fillWidth: true
+        visible: root.isCustomTransparency
+        title: "Layers transparency"
+        subtitle: "Pills, buttons, and row interface backgrounds"
+        iconName: "layers"
+        sliderVariant: MatusSlider.Variant.XXS
+        mode: MatusSliderRow.Mode.Title
+        revealActive: root.revealActive
+        updateOnRelease: true
+        value: Math.round(MatusConfig.appearance.layerTransparency * 100)
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            root._selectedTransparencyPreset = "custom"
+            MatusConfig.appearance.layerTransparency = Math.round(newValue) / 100
+            MatusLogger.log("Set", "Layers transparency: " + MatusConfig.appearance.layerTransparency)
+        }
+        onResetClicked: {
+            root._selectedTransparencyPreset = "custom"
+            MatusConfig.appearance.layerTransparency = 1.0
+            MatusLogger.log("Set", "Layers transparency reset to " + MatusConfig.appearance.layerTransparency)
+        }
+    }
+
+    // Section 4: Motion & Animation
+    HubSectionHeader {
+        first: false
+        text: "Motion & Animation"
+    }
+
+    // Animation Illustrator with fast continuous MaterialShape morphing
+    HubAnimationIllustrator {
+        first: true
+        last: false
+        tone: root.tone
+        pageShown: root.revealActive
+    }
+
+    MatusToggleRow {
+        first: false
+        last: false
+        iconName: "animation"
+        title: "M3's Expressive motion"
+        subtitle: "Bouncy spatial curves with overshoot"
+        active: MatusConfig.animation.overshootEnabled
+        checked: MatusConfig.animation.overshootEnabled
+        onToggled: {
+            MatusConfig.animation.overshootEnabled = !MatusConfig.animation.overshootEnabled
+            MatusLogger.log("Set", "Expressive motion: " + MatusConfig.animation.overshootEnabled)
+        }
+    }
+
+    MatusSliderRow {
+        id: strengthSlider
+
+        first: false
+        last: false
+        connected: true
+        Layout.fillWidth: true
+        enabled: MatusConfig.animation.overshootEnabled
+        active: MatusConfig.animation.overshootEnabled
+        title: "Overshoot strength"
+        subtitle: "How bouncy the expressive motion feels"
+        iconName: "motion_blur"
+        sliderVariant: MatusSlider.Variant.XXS
+        revealActive: root.revealActive
+        value: MatusConfig.animation.overshootStrength
+        minValue: 0
+        maxValue: 200
+        unit: " %"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.animation.overshootStrength = newValue
+            MatusLogger.log("Set", "Overshoot strength: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.animation.overshootStrength = 100
+            MatusLogger.log("Set", "Overshoot strength reset to 100%")
+        }
+    }
+
+    MatusSliderRow {
+        id: durationSlider
+
+        first: false
+        last: true
+        connected: true
+        Layout.fillWidth: true
+        title: "Duration scale"
+        subtitle: "Lower is faster animation, higher is slower animation"
+        iconName: "speed"
+        sliderVariant: MatusSlider.Variant.XXS
+        revealActive: root.revealActive
+        value: MatusConfig.animation.speedScale
+        minValue: 50
+        maxValue: 200
+        unit: " %"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.animation.speedScale = newValue
+            MatusLogger.log("Set", "Duration scale: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.animation.speedScale = 100
+            MatusLogger.log("Set", "Duration scale reset to 100%")
+        }
+    }
+
+    // Section 5: Scaling & Metrics
+    HubSectionHeader {
+        first: false
+        text: "Scaling & Metrics"
     }
 
     MatusStepperRow {
@@ -190,159 +487,6 @@ HubPageBase {
         onValueModified: function (newValue) {
             MatusConfig.appearance.radiusScale = newValue
             MatusLogger.log("Set", "Radius scale: " + newValue)
-        }
-    }
-
-    // Transparency Settings Section
-    HubSectionHeader {
-        first: false
-        text: "Transparency Settings"
-    }
-
-    MatusSliderRow {
-        id: baseTransparencySlider
-
-        first: true
-        last: false
-        connected: true
-        width: parent.width
-        title: "Base transparency"
-        subtitle: "Status bar, launcher, and panel backgrounds"
-        iconName: "dashboard"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        revealActive: root.revealActive
-        // update on release to not overload hypr eval exec
-        updateOnRelease: true
-        value: Math.round(MatusConfig.appearance.baseTransparency * 100)
-        minValue: 10
-        maxValue: 100
-        unit: "%"
-        defaultValue: 100
-        // this one actually calls proper hypr eval for dynamic ignore rules
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.baseTransparency = Math.round(newValue) / 100
-            MatusLogger.log("Set", "Base transparency: " + MatusConfig.appearance.baseTransparency)
-        }
-        onResetClicked: {
-            MatusConfig.appearance.baseTransparency = 1.0
-            baseTransparencySlider.value = Qt.binding(function () {
-                return Math.round(MatusConfig.appearance.baseTransparency * 100)
-            })
-            MatusLogger.log("Set", "Base transparency reset to " + MatusConfig.appearance.baseTransparency)
-        }
-    }
-
-    MatusSliderRow {
-        id: layerTransparencySlider
-
-        first: false
-        last: true
-        connected: true
-        width: parent.width
-        title: "Layers transparency"
-        subtitle: "Pills, buttons, and row interface backgrounds"
-        iconName: "layers"
-        sliderVariant: MatusSlider.Variant.XXS
-        mode: MatusSliderRow.Mode.Title
-        revealActive: root.revealActive
-        value: Math.round(MatusConfig.appearance.layerTransparency * 100)
-        minValue: 0
-        maxValue: 100
-        unit: "%"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.layerTransparency = Math.round(newValue) / 100
-            MatusLogger.log("Set", "Layers transparency: " + MatusConfig.appearance.layerTransparency)
-        }
-        onResetClicked: {
-            MatusConfig.appearance.layerTransparency = 1.0
-            layerTransparencySlider.value = Qt.binding(function () {
-                return Math.round(MatusConfig.appearance.layerTransparency * 100)
-            })
-            MatusLogger.log("Set", "Layers transparency reset to " + MatusConfig.appearance.layerTransparency)
-        }
-    }
-
-    // Animation Settings Section
-    HubSectionHeader {
-        first: false
-        text: "Animation Settings"
-    }
-
-    MatusToggleRow {
-        first: true
-        last: false
-        iconName: "animation"
-        title: "M3's Expressive motion"
-        subtitle: "Bouncy spatial curves with overshoot"
-        active: MatusConfig.animation.overshootEnabled
-        checked: MatusConfig.animation.overshootEnabled
-        onToggled: {
-            MatusConfig.animation.overshootEnabled = !MatusConfig.animation.overshootEnabled
-            MatusLogger.log("Set", "Expressive motion: " + MatusConfig.animation.overshootEnabled)
-        }
-    }
-
-    MatusSliderRow {
-        id: strengthSlider
-
-        first: false
-        last: false
-        connected: true
-        width: parent.width
-        enabled: MatusConfig.animation.overshootEnabled
-        active: MatusConfig.animation.overshootEnabled
-        title: "Overshoot strength"
-        subtitle: "How bouncy the expressive motion feels"
-        iconName: "motion_blur"
-        sliderVariant: MatusSlider.Variant.XXS
-        revealActive: root.revealActive
-        value: MatusConfig.animation.overshootStrength
-        minValue: 0
-        maxValue: 200
-        unit: " %"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.animation.overshootStrength = newValue
-            MatusLogger.log("Set", "Overshoot strength: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.animation.overshootStrength = 100
-            strengthSlider.value = Qt.binding(function () {
-                return MatusConfig.animation.overshootStrength
-            })
-            MatusLogger.log("Set", "Overshoot strength reset to 100%")
-        }
-    }
-
-    MatusSliderRow {
-        id: durationSlider
-
-        first: false
-        last: true
-        connected: true
-        width: parent.width
-        title: "Duration scale"
-        subtitle: "Lower is faster animation, higher is slower animation"
-        iconName: "speed"
-        sliderVariant: MatusSlider.Variant.XXS
-        revealActive: root.revealActive
-        value: MatusConfig.animation.speedScale
-        minValue: 50
-        maxValue: 200
-        unit: " %"
-        defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.animation.speedScale = newValue
-            MatusLogger.log("Set", "Duration scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.animation.speedScale = 100
-            durationSlider.value = Qt.binding(function () {
-                return MatusConfig.animation.speedScale
-            })
-            MatusLogger.log("Set", "Duration scale reset to 100%")
         }
     }
 }

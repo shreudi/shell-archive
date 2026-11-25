@@ -2,13 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
 // Centralized user account view: large PFP (click to change via yad picker),
@@ -19,24 +17,24 @@ HubPageBase {
     id: root
 
     title: "User Account"
-    titleIconName: "person"
+    isSubPage: true
 
-    // --- Centered profile card ---
+    // Centered profile card
     Item {
         implicitWidth: parent ? parent.width : 0
         implicitHeight: childrenRect.height
 
         ColumnLayout {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(parent.width, 360 * Theming.spacingMultiplier)
+            width: Math.min(parent.width, 360 * Theming.paddingMultiplier)
             spacing: Theming.spacingLg
 
             // Large PFP with hover-darken + edit affordance.
-            // ponytail: 206px literal matches LockscreenSurface avatar for visual continuity.
+            // 206px base matches LockscreenSurface avatar for visual continuity.
             Item {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 206
-                Layout.preferredHeight: 206
+                Layout.preferredWidth: Math.round(206 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(206 * Theming.paddingMultiplier)
 
                 MatusMaskedImage {
                     id: faceImage
@@ -56,7 +54,7 @@ HubPageBase {
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
-                    color: "black"
+                    color: Theming.scrim
                     opacity: (pfpMA.containsMouse && faceImage.status === Image.Ready) ? 0.35 : 0.0
 
                     Behavior on opacity {
@@ -87,8 +85,8 @@ HubPageBase {
                     anchors.fill: parent
                     radius: width / 2
                     color: "transparent"
-                    border.color: Theming.primary
-                    border.width: 2
+                    border.color: root.tone ? root.tone.acc : Theming.primary
+                    border.width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
                 }
 
                 // Hover + click tracker. Sits on top so hover spans the whole PFP.

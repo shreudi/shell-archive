@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Buttons
 import qs.Components.Shapes
-import qs.Modules.Bar.Popout.Dashboard.Components
 
 // Tool suite for the Clock dashboard: shared segmented tab strip (Pomodoro,
 // Stopwatch, Timer, Alarm) floating above a surface "screen" card hosting the
@@ -40,7 +40,7 @@ Item {
         spacing: Theming.spacingMd
 
         // ── Tab strip: shared segmented strip with sliding primary pill ──
-        TabStrip {
+        MatusTabStrip {
             id: tabStrip
 
             Layout.fillWidth: true

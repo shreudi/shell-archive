@@ -45,6 +45,7 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | `.agents/docs/architecture/bar-popouts.md`          | Modifying or adding bar popouts (Control Center, Dashboard, Media, Tray), two-part render contract, or anchoring math                                     |
 | `.agents/docs/architecture/drawers.md`              | Modifying Dock, app launcher, launcher views, taskbar tracking (`MatusTaskbarService`), command registry, or drawer morph transitions                     |
 | `.agents/docs/architecture/settings-hub.md`         | Modifying Settings Hub window, page/component registries, subpages navigation, or settings rows                                                           |
+| `.agents/docs/architecture/hub-tones.md`            | Understanding or creating Hub color tones, chapter palettes, surface tiering (row vs well vs frame), and illustrator theming                               |
 | `.agents/docs/architecture/capture-and-overlays.md` | Modifying Screen Snipper, Screen Recorder, Loupe Color Picker, Lockscreen (`WlSessionLock`), Polkit agent, or centered modals                             |
 | `.agents/docs/architecture/system-services.md`      | Adding or refactoring background services, process execution, hardware integrations, or the OSD split architecture (section 3)                            |
 | `.agents/docs/architecture/ipc-and-cli.md`          | Adding or modifying Quickshell IPC handlers (`quickshell/Modules/Ipc/`) callable via `matus shell`                                                                   |
@@ -123,6 +124,7 @@ Matushell/
 │   │   │   └── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
 │   │   ├── Buttons/              # Clickable primitives
 │   │   │   ├── MatusButton           # Icon + text button with active state
+│   │   │   ├── MatusChip             # Compact pill chip (preserves stadium pill when active, morphs on press)
 │   │   │   ├── MatusIconButton       # Icon-only button
 │   │   │   ├── MatusResetButton      # Reset-to-default button
 │   │   │   ├── MatusConnectedButton  # M3 connected segmented button group

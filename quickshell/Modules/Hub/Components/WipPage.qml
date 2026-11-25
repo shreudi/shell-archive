@@ -2,13 +2,19 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Hub
 
 Rectangle {
     id: root
 
     property string title: ""
+    property var tone: null
+
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var _hubTone: effTone
 
     color: "transparent"
     Layout.fillWidth: true
@@ -21,13 +27,14 @@ Rectangle {
 
         MatusIcon {
             text: "construction"
-            color: Theming.primary
+            color: root.effTone.acc
             font.pixelSize: Theming.iconSizeXXl * 2
             Layout.alignment: Qt.AlignHCenter
         }
 
         MatusText {
             text: root.title
+            color: root.effTone.on
             size: Theming.fontSizeHuge
             weight: MatusText.Weight.DemiBold
             Layout.alignment: Qt.AlignHCenter

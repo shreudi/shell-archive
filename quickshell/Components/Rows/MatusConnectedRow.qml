@@ -7,7 +7,6 @@ import qs.Components.Visual
 MatusConnectedRect {
     id: root
 
-    // --- Public API ---
     property alias title: rowLayout.title
     property alias subtitle: rowLayout.subtitle
     property alias iconName: rowLayout.iconName
@@ -19,19 +18,33 @@ MatusConnectedRect {
     default property alias middleChildren: rowLayout.middleChildren
     property alias rightChildren: rowLayout.rightChildren
 
+    readonly property bool _rowPressed: ma.containsPress
+
     signal clicked
 
-    // --- Layout & Geometry ---
     // Implicit mirrors keep ColumnLayout-managed instances sized from live
     // bindings (fallback-hint capture collapses after StackView hide/show).
     width: parent ? parent.width : 200
     implicitWidth: parent ? parent.width : 200
     implicitHeight: subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
 
+    isPressed: root.interactive && root.enabled && root._rowPressed
+    scale: (root.interactive && root.enabled) ? (root.isPressed ? 0.96 : (ma.containsMouse ? 1.01 : 1.0)) : 1.0
+    z: (root.interactive && root.enabled && (ma.containsMouse || root.isPressed)) ? 1 : 0
+    transformOrigin: Item.Center
+
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
     MatusRowLayout {
         id: rowLayout
 
+        tone: root.effTone
         anchors.fill: parent
+        z: 1
     }
 
     // Hover background overlay
@@ -41,7 +54,7 @@ MatusConnectedRect {
         topRightRadius: root.topRightRadius
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
-        color: Theming.withAlpha(Theming.primary, Theming.opacityHover)
+        color: Theming.withAlpha(root.effTone ? root.effTone.on : Theming.surfaceOn, Theming.opacityHover)
         visible: root.interactive && ma.containsMouse
 
         Behavior on color {
@@ -62,12 +75,14 @@ MatusConnectedRect {
         bottomRightRadius: root.bottomRightRadius
         clip: true
         enabled: root.interactive
+        rippleColor: root.effTone ? root.effTone.acc : Theming.primary
     }
 
     MouseArea {
         id: ma
 
         anchors.fill: parent
+        visible: root.interactive
         hoverEnabled: root.interactive
         cursorShape: (root.interactive && root.enabled) ? Qt.PointingHandCursor : Qt.ArrowCursor
         enabled: root.interactive && root.enabled

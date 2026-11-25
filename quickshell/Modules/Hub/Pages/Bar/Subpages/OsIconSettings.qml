@@ -96,8 +96,7 @@ HubPageBase {
                 iconName: "folder_open"
                 text: "Browse"
                 size: MatusButton.Size.S
-                customColor: Theming.primary
-                customTextColor: Theming.primaryOn
+                active: true
                 onClicked: root.pickOsIcon()
             }
         ]
