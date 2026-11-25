@@ -125,7 +125,7 @@ Selects which GPU device index to monitor on multi-GPU systems.
 ### 3.2 Material You & Matugen (`matugen`)
 
 #### `recolor`
-Executes Matugen palette generation on an image file, writes `colors.json`, updates the `~/.cache/matushell/current` symlink, and broadcasts completion.
+Executes Matugen palette generation on an image file, writes `~/.cache/matushell/colors.json`, updates the `~/.config/matushell/current` symlink, broadcasts completion, and warms `scheme_previews` and `source_colors` in the background. When omitted or empty, `mode` defaults to `"dark"` and `type` defaults to `"scheme-smart"` (`sourceIndex` defaults to `0`).
 - **Request:**
   ```json
   {
@@ -142,14 +142,13 @@ Executes Matugen palette generation on an image file, writes `colors.json`, upda
     "type": "recolor_done",
     "data": {
       "path": "/path/to/wallpaper.png",
-      "mode": "dark",
-      "type": "scheme-expressive"
+      "success": true
     }
   }
   ```
 
 #### `preview_recolor` / `clear_preview_recolor`
-Generates an ephemeral in-memory theme preview without writing to disk or updating the active shell colors.
+Generates an ephemeral in-memory theme preview without writing to disk or updating the active shell colors (`mode` defaults to `"dark"`, `type` defaults to `"scheme-smart"`). `clear_preview_recolor` cancels any in-flight `preview_recolor` run and emits no broadcast.
 - **Request (preview):**
   ```json
   {
@@ -161,23 +160,33 @@ Generates an ephemeral in-memory theme preview without writing to disk or updati
   }
   ```
 - **Request (clear):** `{"action": "clear_preview_recolor"}`
-- **Response Broadcast (`"preview_palette"`):**
+- **Response Broadcast (`"preview_palette"`):** matches the `Palette` struct (`base16` is `omitempty` and omitted when matugen produces none):
   ```json
   {
     "type": "preview_palette",
     "data": {
-      "current": "...",
+      "current": "#1a1110",
+      "base16": {
+        "base00": "#150b09"
+      },
       "colors": {
-        "primary": { "dark": "#...", "light": "#...", "default": "#..." }
+        "dark": {
+          "background": "#1a1110",
+          "primary": "#ffb3ad"
+        },
+        "light": {
+          "background": "#fff8f7",
+          "primary": "#904a45"
+        }
       }
     }
   }
   ```
 
 #### `ensure_thumb`
-Triggers a skwd delta scan (`skwd-wall-scan --paths <path>`) for the wallpaper and waits (bounded 10s poll) for the skwd thumbs-sm frame to appear on disk, then broadcasts `thumb_ready`. Thumbs-sm is the 240px cache under `~/.cache/skwd-wall-v2/thumbs-sm/` (name resolved via `ResolveThumbSM` in `backend/internal/skwd/thumbs.go` — video stems use the `vid--` prefix, Wallpaper Engine items the `we--` prefix). `thumb_ready` is broadcast ONLY when the thumbs-sm file actually exists, or when the source is a still image readable as-is (the delta scan still runs in the background to populate thumbs-sm for picker cards). On scan failure (walld not running) or timeout, the failure is logged via the daemon logger and `thumb_ready` is NOT broadcast — QML retry/fallback logic must not treat a missing broadcast as success.
+Triggers a skwd delta scan (`skwd-wall-scan --paths <path>`) for the wallpaper and waits (bounded 10s poll) for the skwd thumbs-sm frame to appear on disk, then broadcasts `thumb_ready`. Thumbs-sm is the 240px cache under `~/.cache/skwd-wall-v2/thumbs-sm/` (name resolved via `ResolveThumbSM` in `backend/internal/skwd/thumbs.go` — video stems use the `vid--` prefix, Wallpaper Engine items the `we--` prefix). `thumb_ready` is broadcast ONLY when a non-empty `thumbs-sm` file actually exists on disk (already present or populated by the scan). On scan failure (walld not running) or timeout, the failure is logged via the daemon logger and `thumb_ready` is NOT broadcast — QML retry/fallback logic must not treat a missing broadcast as success.
 - **Request:** `{"action": "ensure_thumb", "path": "/path/to/wall.mp4"}`
-- **Response Broadcast (`"thumb_ready"`):** fired only after the thumbs-sm frame (or still original) is confirmed on disk:
+- **Response Broadcast (`"thumb_ready"`):** fired only after the `thumbs-sm` frame is confirmed on disk:
   ```json
   {"type": "thumb_ready", "data": {"path": "/path/to/wall.mp4"}}
   ```
@@ -193,7 +202,7 @@ Generates the fullscreen poster frame for an animated wallpaper locally via `ffm
 The recolor and preview_recolor paths ensure a readable frame for animated sources internally (skwd thumbs-sm via delta scan, local poster via ffmpeg frame 0 as fallback) — matugen cannot read video files, so the frame grab must complete before `matugen image <thumb>` runs.
 
 #### `ensure_source_colors`
-Extracts dominant source colors and their corresponding primary/surface container trios for a wallpaper.
+Extracts up to 5 dominant source colors and their corresponding `primary_container` (`c`) / `surface_container` (`s`) trios for a wallpaper (`type` defaults to `"scheme-smart"` when omitted or empty). `trios` is keyed by stringified index into `colors` (`"0"`, `"1"`, ...).
 - **Request:** `{"action": "ensure_source_colors", "path": "/path/to/wall.jpg", "type": "scheme-expressive"}`
 - **Response Broadcast (`"source_colors"`):**
   ```json
@@ -205,9 +214,13 @@ Extracts dominant source colors and their corresponding primary/surface containe
       "colors": ["#1A1C1E", "#4C662B", "#99D48C", "#E1E2E8"],
       "type": "scheme-expressive",
       "trios": {
-        "#4C662B": {
+        "0": {
           "c": { "dark": "#354E16", "light": "#CDEDA3" },
           "s": { "dark": "#12140E", "light": "#F9FAEF" }
+        },
+        "1": {
+          "c": { "dark": "#1E5110", "light": "#B4F1A6" },
+          "s": { "dark": "#1F251D", "light": "#E9EFE6" }
         }
       }
     }
@@ -215,8 +228,8 @@ Extracts dominant source colors and their corresponding primary/surface containe
   ```
 
 #### `ensure_scheme_previews`
-Computes color palette previews for all standard Matugen scheme types (`scheme-expressive`, `scheme-tonal-spot`, `scheme-fruit-salad`, `scheme-rainbow`, `scheme-fidelity`, `scheme-neutral`, `scheme-vibrant`, `scheme-monochrome`).
-- **Request:** `{"action": "ensure_scheme_previews", "path": "/path/to/wall.jpg", "sourceIndex": 0}`
+Computes color palette previews for all 10 supported Matugen scheme types (`scheme-tonal-spot`, `scheme-content`, `scheme-expressive`, `scheme-fidelity`, `scheme-fruit-salad`, `scheme-monochrome`, `scheme-neutral`, `scheme-rainbow`, `scheme-vibrant`, `scheme-smart`). `sourceIndex` uses `omitempty` and is omitted from the payload when `0`.
+- **Request:** `{"action": "ensure_scheme_previews", "path": "/path/to/wall.jpg", "sourceIndex": 1}`
 - **Response Broadcast (`"scheme_previews"`):**
   ```json
   {
@@ -224,7 +237,7 @@ Computes color palette previews for all standard Matugen scheme types (`scheme-e
     "data": {
       "version": 1,
       "wallpaper": "/path/to/wall.jpg",
-      "sourceIndex": 0,
+      "sourceIndex": 1,
       "schemes": {
         "scheme-expressive": {
           "p": { "dark": "#99D48C", "light": "#356925" },
@@ -237,16 +250,16 @@ Computes color palette previews for all standard Matugen scheme types (`scheme-e
   ```
 
 #### `get_source_indexes` / `set_source_index`
+Queries or updates per-wallpaper source color index overrides. QML passes the djb2 base36 path hash as `wallpaperKey` (e.g. `"10caeg9"`). `index <= 0` deletes the override (reverting to default `0`); values `> 4` are clamped to `4`. Both actions broadcast `"source_indexes"` (the `"version": 1` field exists only in the on-disk `source-indexes.json` file, not on the wire).
 - **Get Source Indexes:** `{"action": "get_source_indexes"}`
-- **Set Source Index:** `{"action": "set_source_index", "wallpaperKey": "wall.jpg", "index": 1}`
+- **Set Source Index:** `{"action": "set_source_index", "wallpaperKey": "10caeg9", "index": 1}`
 - **Response Broadcast (`"source_indexes"`):**
   ```json
   {
     "type": "source_indexes",
     "data": {
-      "version": 1,
       "indexes": {
-        "wall.jpg": 1
+        "10caeg9": 1
       }
     }
   }
