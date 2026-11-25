@@ -154,7 +154,7 @@ HubPageBase {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
                 radius: height / 2
-                color: MatusConfig.appearance.bezelMode ? "#000000" : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: MatusConfig.appearance.bezelMode ? Theming.scrim : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
                 Behavior on color {
                     MatusColorAnim {}
@@ -168,7 +168,7 @@ HubPageBase {
                         text: MatusConfig.appearance.bezelMode ? "Pure Black Bezel" : "Theme Surface Color"
                         size: Theming.fontSizeSmallest
                         weight: MatusText.Weight.Medium
-                        color: MatusConfig.appearance.bezelMode ? (Theming.darkColors.on_surface ?? Theming.primaryOn) : Theming.surfaceOn
+                        color: MatusConfig.appearance.bezelMode ? (Theming.isDark ? Theming.surfaceOn : Theming.inverseOnSurface) : Theming.surfaceOn
                     }
                 }
             }
@@ -245,9 +245,6 @@ HubPageBase {
         }
         onResetClicked: {
             MatusConfig.appearance.screenCornerRadius = 23
-            cornerRadiusSlider.value = Qt.binding(function () {
-                return MatusConfig.appearance.screenCornerRadius
-            })
             MatusLogger.log("Set", "Screen corner radius reset to 23px")
         }
     }
@@ -303,9 +300,6 @@ HubPageBase {
         onResetClicked: {
             root._selectedTransparencyPreset = "custom"
             MatusConfig.appearance.baseTransparency = 1.0
-            baseTransparencySlider.value = Qt.binding(function () {
-                return Math.round(MatusConfig.appearance.baseTransparency * 100)
-            })
             MatusLogger.log("Set", "Base transparency reset to " + MatusConfig.appearance.baseTransparency)
         }
     }
@@ -324,6 +318,7 @@ HubPageBase {
         sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
+        updateOnRelease: true
         value: Math.round(MatusConfig.appearance.layerTransparency * 100)
         minValue: 0
         maxValue: 100
@@ -337,9 +332,6 @@ HubPageBase {
         onResetClicked: {
             root._selectedTransparencyPreset = "custom"
             MatusConfig.appearance.layerTransparency = 1.0
-            layerTransparencySlider.value = Qt.binding(function () {
-                return Math.round(MatusConfig.appearance.layerTransparency * 100)
-            })
             MatusLogger.log("Set", "Layers transparency reset to " + MatusConfig.appearance.layerTransparency)
         }
     }
@@ -397,9 +389,6 @@ HubPageBase {
         }
         onResetClicked: {
             MatusConfig.animation.overshootStrength = 100
-            strengthSlider.value = Qt.binding(function () {
-                return MatusConfig.animation.overshootStrength
-            })
             MatusLogger.log("Set", "Overshoot strength reset to 100%")
         }
     }
@@ -427,9 +416,6 @@ HubPageBase {
         }
         onResetClicked: {
             MatusConfig.animation.speedScale = 100
-            durationSlider.value = Qt.binding(function () {
-                return MatusConfig.animation.speedScale
-            })
             MatusLogger.log("Set", "Duration scale reset to 100%")
         }
     }

@@ -145,8 +145,6 @@ T.Slider {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
 
-    readonly property var _hubTone: effTone
-
     readonly property color _activeColor: root.active ? (root.effTone ? root.effTone.acc : Theming.primary) : Theming.outlineVariant
 
     readonly property color _inactiveColor: root.inactiveColor

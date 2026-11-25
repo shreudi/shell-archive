@@ -19,7 +19,7 @@ HubPageBase {
     title: "User Account"
     isSubPage: true
 
-    // --- Centered profile card ---
+    // Centered profile card
     Item {
         implicitWidth: parent ? parent.width : 0
         implicitHeight: childrenRect.height
@@ -30,11 +30,11 @@ HubPageBase {
             spacing: Theming.spacingLg
 
             // Large PFP with hover-darken + edit affordance.
-            // ponytail: 206px literal matches LockscreenSurface avatar for visual continuity.
+            // 206px base matches LockscreenSurface avatar for visual continuity.
             Item {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 206
-                Layout.preferredHeight: 206
+                Layout.preferredWidth: Math.round(206 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(206 * Theming.paddingMultiplier)
 
                 MatusMaskedImage {
                     id: faceImage
@@ -54,7 +54,7 @@ HubPageBase {
                 Rectangle {
                     anchors.fill: parent
                     radius: width / 2
-                    color: "black"
+                    color: Theming.scrim
                     opacity: (pfpMA.containsMouse && faceImage.status === Image.Ready) ? 0.35 : 0.0
 
                     Behavior on opacity {
@@ -86,7 +86,7 @@ HubPageBase {
                     radius: width / 2
                     color: "transparent"
                     border.color: root.tone ? root.tone.acc : Theming.primary
-                    border.width: 2
+                    border.width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
                 }
 
                 // Hover + click tracker. Sits on top so hover spans the whole PFP.

@@ -111,7 +111,7 @@ MatusConnectedRect {
 
                 MatusIcon {
                     text: "expand_more"
-                    color: root.effTone ? Theming.withAlpha(root.effTone.on, 0.7) : Theming.surfaceVariantOn
+                    color: root.effTone ? Theming.withAlpha(root.effTone.on, Theming.opacitySecondary) : Theming.surfaceVariantOn
                     font.pixelSize: Theming.iconSizeSm
                     rotation: root.expanded ? 180 : 0
                     Layout.alignment: Qt.AlignVCenter
@@ -129,8 +129,9 @@ MatusConnectedRect {
                 id: headerMa
 
                 anchors.fill: parent
+                enabled: root.enabled
                 hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onPressed: function (mouse) {
                     ripple.triggerRipple(mouse.x, mouse.y)
                 }

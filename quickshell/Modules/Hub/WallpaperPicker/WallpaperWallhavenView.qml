@@ -42,7 +42,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
             text: "Browse, filter, and apply high-resolution community wallpapers directly from Wallhaven with seamless one-click downloads and instant theming."
-            color: Theming.surfaceVariantOn
+            color: root.effTone.onVariant
             size: Theming.fontSizeSmall
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -53,7 +53,7 @@ Item {
             implicitWidth: statusRow.implicitWidth + (Theming.spacingMd * 2)
             implicitHeight: Math.round(36 * Theming.paddingMultiplier)
             radius: height / 2
-            color: Theming.surfaceContainerHigh
+            color: root.effTone.well
 
             RowLayout {
                 id: statusRow
@@ -71,7 +71,7 @@ Item {
                     text: "Under active development · Coming soon"
                     size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
+                    color: root.effTone.on
                 }
             }
         }

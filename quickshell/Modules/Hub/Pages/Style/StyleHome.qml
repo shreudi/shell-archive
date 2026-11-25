@@ -60,7 +60,7 @@ HubPageBase {
                 visible: MatusConfig.wallpaper.enabled
                 opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
                 poster: true
-                decodeSize: Qt.size(1920, 1080)
+                decodeSize: Qt.size(Math.round(Math.max(width, 1) * Screen.devicePixelRatio), Math.round(Math.max(height, 1) * Screen.devicePixelRatio))
                 path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
                 scale: previewHover.hovered && visible ? 1.02 : 1.0
 

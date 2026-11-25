@@ -149,7 +149,7 @@ MatusConnectedRect {
                     Rectangle {
                         anchors.fill: parent
                         visible: !MatusConfig.wallpaper.enabled
-                        color: root.effTone ? root.effTone.bg : Theming.primaryContainer
+                        color: root.effTone.bg
                     }
 
                     // Scrim for UI contrast

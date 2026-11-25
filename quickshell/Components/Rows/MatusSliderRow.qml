@@ -23,6 +23,7 @@ MatusConnectedRect {
     property int value: 0
     property int minValue: 0
     property int maxValue: 100
+    property real stepSize: 1
     property bool active: true
     property bool revealActive: true
     property string unit: ""
@@ -116,7 +117,7 @@ MatusConnectedRect {
                     revealActive: root.revealActive
                     from: root.minValue
                     to: root.maxValue
-                    stepSize: 1
+                    stepSize: root.stepSize
                     enabled: root.enabled
                     active: root.active
                     onMoved: {

@@ -54,7 +54,7 @@ Item {
 
         MatusText {
             text: "Enable the wallpaper manager in Style & Theming settings"
-            color: Theming.surfaceVariantOn
+            color: root.effTone.onVariant
             size: Theming.fontSizeSmall
             Layout.alignment: Qt.AlignHCenter
         }
@@ -125,6 +125,7 @@ Item {
             showTypeBadge: _isAnimated
             typeBadgeIcon: isBlocked ? "block" : (fileName.toLowerCase().endsWith(".gif") ? "animation" : "movie")
             typeBadgeError: isBlocked
+            showBrokenIcon: true
             tone: root.effTone
             onActivated: MatusWallpaperService.applyWallpaper(fileUrl, true)
         }
@@ -139,7 +140,7 @@ Item {
                 return "No wallpapers match \"" + root.searchQuery + "\""
             return (root.activeCategory === 0 ? "No images found in\n" : "No wallpapers in this category in\n") + MatusWallpaperService.cleanPath(MatusWallpaperService.effectiveDirectory)
         }
-        color: Theming.surfaceVariantOn
+        color: root.effTone.onVariant
         horizontalAlignment: Text.AlignHCenter
         size: Theming.fontSizeSmall
     }

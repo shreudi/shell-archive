@@ -5,16 +5,15 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Hub
 
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string title: ""
     property var tone: null
 
-    // --- Local State ---
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
 
     color: "transparent"
@@ -28,14 +27,14 @@ Rectangle {
 
         MatusIcon {
             text: "construction"
-            color: root.effTone ? root.effTone.acc : Theming.primary
+            color: root.effTone.acc
             font.pixelSize: Theming.iconSizeXXl * 2
             Layout.alignment: Qt.AlignHCenter
         }
 
         MatusText {
             text: root.title
-            color: root.effTone ? root.effTone.on : Theming.surfaceOn
+            color: root.effTone.on
             size: Theming.fontSizeHuge
             weight: MatusText.Weight.DemiBold
             Layout.alignment: Qt.AlignHCenter

@@ -50,10 +50,10 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         iconName: "arrow_back"
         buttonSize: Math.round(56 * Theming.paddingMultiplier)
-        iconSize: Math.round(24 * Theming.fontMultiplier)
-        bgColor: Theming.surfaceContainerHigh
-        hoverColor: Theming.surfaceContainerHighest
-        iconColor: Theming.surfaceOn
+        iconSize: Theming.iconSizeXl
+        bgColor: root.effTone.well
+        hoverColor: root.effTone.pill
+        iconColor: root.effTone.on
         restShape: MaterialShape.Shape.Circle
         morphShape: MaterialShape.Shape.Circle
         engage: MatusIconButton.Engage.Morph

@@ -111,7 +111,7 @@ HubPageBase {
     // Theme Mode Selector — expressive visual preview tiles
     MatusConnectedRect {
         tone: root.tone
-        implicitWidth: parent.width
+        Layout.fillWidth: true
         implicitHeight: Math.round(165 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         first: false
@@ -387,7 +387,7 @@ HubPageBase {
 
     MatusConnectedRect {
         tone: root.tone
-        implicitWidth: parent.width
+        Layout.fillWidth: true
         implicitHeight: Math.round(122 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaper.enabled && !MatusConfig.wallpaper.useCustomGenerator
         first: false

@@ -6,13 +6,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubDockIllustrator — Bottom integrated dock illustration with concave fillets and M3 shapes.
-// Simplified 3-segment layout: left edge shape | middle square app shapes | right edge shape.
-// Dynamically scales dock width and app square count when the window is tiled or resized wider.
+// Bottom integrated dock illustration with concave fillets and M3 shapes.
 Item {
     id: root
 
-    // --- Public API ---
     property var tone: null
     property real cardWidth: 0
 
@@ -38,19 +35,16 @@ Item {
     readonly property int activeSquareIdx: Math.floor(root.numSquares / 2)
     readonly property real dockBodyWidth: itemsRow.implicitWidth + 2 * sidePad
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? HubChapters.cardTone(3)
-    readonly property color dockBgColor: effTone.surfaceCont
+    readonly property color dockBgColor: effTone.row
     readonly property color activeColor: effTone.acc
     readonly property color edgeShapeColor: Theming.withAlpha(effTone.acc, 0.70)
     readonly property color tileColor: effTone.on
     readonly property color sepColor: effTone.on
 
-    // --- Bindings ---
     implicitWidth: root.dockBodyWidth + 2 * root.filletSize
     implicitHeight: root.dockHeight
 
-    // --- Child Objects ---
     // Single flattened silhouette so the 1px fillet overlap prevents subpixel
     // gaps on hover scale without double-blending when layerTransparency < 1.
     Item {

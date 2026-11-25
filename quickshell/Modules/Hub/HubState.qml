@@ -8,7 +8,6 @@ import qs.Modules.Hub
 QtObject {
     id: root
 
-    // --- Enums ---
     enum ViewMode {
         Home,
         Chapter,
@@ -16,7 +15,6 @@ QtObject {
         WallpaperPicker
     }
 
-    // --- Public API ---
     property int viewMode: HubState.ViewMode.Home
     property int currentChapterIdx: 0
     property int currentSubPageIdx: -1 // -1 is Overview
@@ -32,7 +30,6 @@ QtObject {
     signal subPagesReset
     signal homeRequested
 
-    // --- Functions ---
     function openHome(): void {
         viewMode = HubState.ViewMode.Home
         searchQuery = ""

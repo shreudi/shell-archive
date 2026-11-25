@@ -10,7 +10,6 @@ import qs.Core
 Singleton {
     id: root
 
-    // --- Public API ---
     readonly property int totalSettingsCount: catalog.length
 
     readonly property var catalog: [
@@ -583,7 +582,8 @@ Singleton {
             configKey: "services.nightLight.nightTemp",
             from: 1000,
             to: 8000,
-            step: 250
+            step: 250,
+            updateOnRelease: true
         },
         {
             chapterIdx: 5,
@@ -679,7 +679,6 @@ Singleton {
         }
     ]
 
-    // --- Functions ---
     function itemMatches(item, terms) {
         const haystack = ((item.title || "") + " " + (item.subtitle || "") + " " + (item.keywords || "") + " " + (item.section || "") + " " + (item.configKey || "")).toLowerCase()
         for (let t = 0; t < terms.length; t++) {

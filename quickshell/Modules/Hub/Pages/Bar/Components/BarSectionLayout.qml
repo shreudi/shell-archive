@@ -15,7 +15,6 @@ import qs.Modules.Hub.Pages.Bar.Components
 MatusConnectedRect {
     id: root
 
-    // --- Public API ---
     property string sectionTitle: ""
     property var layout: []
     property var availableWidgets: []
@@ -25,7 +24,6 @@ MatusConnectedRect {
     property HubState hubState: null
     property var tone: null
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
     property bool isRemoving: false
@@ -36,10 +34,8 @@ MatusConnectedRect {
     readonly property int sectionGap: Math.round(10 * Theming.spacingMultiplier)
     readonly property real pickerTrailingSlack: 1 + root.sectionGap * (1 - pickerHost.height / Math.max(1, pickerHost.effectiveDetailHeight))
 
-    // --- Signals ---
     signal toggleRequest
 
-    // --- Functions ---
     function toggleDropdown() {
         root.toggleRequest()
     }
@@ -73,7 +69,6 @@ MatusConnectedRect {
         root.isRemoving = false
     }
 
-    // --- Geometry & Sizing ---
     Layout.fillWidth: true
     Layout.preferredHeight: mainCol.implicitHeight + padY * 2 - root.pickerTrailingSlack
 

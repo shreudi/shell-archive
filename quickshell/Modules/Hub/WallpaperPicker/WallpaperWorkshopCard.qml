@@ -79,7 +79,7 @@ Item {
             MatusIcon {
                 anchors.centerIn: parent
                 text: wsThumbImg.status === Image.Error ? "broken_image" : "image"
-                color: Theming.surfaceVariantOn
+                color: root.effTone.onVariant
                 font.pixelSize: Theming.iconSizeLg
                 visible: wsThumbImg.status === Image.Error || root._itemPreview.length === 0
             }
@@ -97,7 +97,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 implicitHeight: wsInfoCol.implicitHeight + 2 * Theming.spacingSm
-                color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                color: Theming.withAlpha(root.effTone.pill, MatusConfig.appearance.layerTransparency)
 
                 ColumnLayout {
                     id: wsInfoCol
@@ -114,7 +114,7 @@ Item {
                         elide: Text.ElideRight
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
+                        color: root.effTone.pillOn
                     }
 
                     MatusText {
@@ -123,7 +123,7 @@ Item {
                         text: root._metaLine
                         elide: Text.ElideRight
                         size: Theming.fontSizeSmaller
-                        color: Theming.surfaceVariantOn
+                        color: root.effTone.onVariant
                     }
                 }
             }

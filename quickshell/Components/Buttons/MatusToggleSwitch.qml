@@ -7,25 +7,19 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool checked: false
     property var tone: null
     property real _progress: checked ? 1 : 0
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
 
-    // --- Layout & Geometry ---
     readonly property real _leftMargin: Math.round(8 * Theming.paddingMultiplier)
     readonly property real _rightMargin: Math.round(4 * Theming.paddingMultiplier)
     readonly property real _minX: _leftMargin
     readonly property real _maxX: root.width - thumb.checkedSize - _rightMargin
 
-    // --- Signals ---
     signal toggled
 
-    // --- Bindings ---
     width: Theming.toggleWidth
     height: Theming.toggleHeight
     radius: height / 2

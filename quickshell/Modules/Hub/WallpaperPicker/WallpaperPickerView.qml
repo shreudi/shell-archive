@@ -49,6 +49,8 @@ Item {
 
     function _flushSearchBeforeSwitch(): void {
         localSearchDebounce.stop()
+        if (wsSearchDebounce.running || root._wsTypedQuery !== root._wsSearchQuery)
+            root._wsSearchQuery = root._wsTypedQuery
         wsSearchDebounce.stop()
         root._localSearchQuery = root._localTypedQuery
         root._weInstalledSearchQuery = root._weInstalledTypedQuery

@@ -50,7 +50,7 @@ ColumnLayout {
         MaterialShapeIcon {
             visible: root.iconName !== ""
             iconName: root.iconName
-            iconSize: Math.round(16 * Theming.paddingMultiplier)
+            iconSize: Math.round(16 * Theming.fontMultiplier)
             padding: Math.round(7 * Theming.paddingMultiplier)
             leapOnHover: true
             restShape: root.headerRestShape
@@ -137,17 +137,17 @@ ColumnLayout {
                     MaterialShapeIcon {
                         visible: root.useShapeIcon
                         iconName: tile.modelData.icon || "animation"
-                        iconSize: Math.round(15 * Theming.paddingMultiplier)
+                        iconSize: Math.round(15 * Theming.fontMultiplier)
                         padding: Math.round(7 * Theming.paddingMultiplier)
                         active: tile.active
                         leapOnActive: true
                         leapOnHover: true
                         restShape: tile.modelData.restShape !== undefined ? tile.modelData.restShape : MaterialShape.Shape.Cookie9Sided
                         morphShape: tile.modelData.morphShape !== undefined ? tile.modelData.morphShape : MaterialShape.Shape.SoftBurst
-                        activeContainerColor: root.effTone ? root.effTone.accOn : Theming.primaryOn
+                        activeContainerColor: root.effTone.accOn
                         activeIconColor: root.accColor
                         inactiveContainerColor: Theming.withAlpha(root.accColor, 0.18)
-                        inactiveIconColor: root.effTone ? root.effTone.acc : Theming.primary
+                        inactiveIconColor: root.effTone.acc
                     }
 
                     Rectangle {
@@ -155,13 +155,13 @@ ColumnLayout {
                         width: Math.round(28 * Theming.paddingMultiplier)
                         height: width
                         radius: Math.round(8 * Theming.radiusMultiplier)
-                        color: tile.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : Theming.withAlpha(root.accColor, 0.18)
+                        color: tile.active ? root.effTone.accOn : Theming.withAlpha(root.accColor, 0.18)
 
                         MatusIcon {
                             anchors.centerIn: parent
                             text: tile.modelData.icon || "animation"
-                            font.pixelSize: Math.round(16 * Theming.paddingMultiplier)
-                            color: tile.active ? root.accColor : (root.effTone ? root.effTone.acc : Theming.primary)
+                            font.pixelSize: Math.round(16 * Theming.fontMultiplier)
+                            color: tile.active ? root.accColor : root.effTone.acc
                         }
                     }
 
@@ -173,7 +173,7 @@ ColumnLayout {
                         text: tile.modelData.label || ""
                         size: Theming.fontSizeSmall
                         weight: tile.active ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
-                        color: tile.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : root.textColor
+                        color: tile.active ? root.effTone.accOn : root.textColor
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }
@@ -183,7 +183,7 @@ ColumnLayout {
                         text: tile.modelData.desc || ""
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Regular
-                        color: tile.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : root.textVariantColor
+                        color: tile.active ? root.effTone.accOn : root.textVariantColor
                         opacity: 0.80
                         Layout.fillWidth: true
                         elide: Text.ElideRight

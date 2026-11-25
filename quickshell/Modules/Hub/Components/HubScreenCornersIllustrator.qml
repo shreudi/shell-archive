@@ -61,7 +61,7 @@ MatusConnectedRect {
                 anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
                 anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
                 anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-                color: root.effTone.bg
+                color: root.effTone.frame
                 clip: true
 
                 // Display screen icon watermark

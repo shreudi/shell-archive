@@ -8,14 +8,12 @@ import qs.Modules.Hub.Pages.Bar.Components
 HubPageBase {
     id: root
 
-    // --- Public API ---
     property string expandedSection: ""
 
     readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
     readonly property bool isDynamicIslandActive: MatusOverlays.barContent ? MatusOverlays.barContent.geometry.isDynamicIslandActive : false
     readonly property var allUsedIds: [].concat(MatusConfig.bar.leftLayout, MatusConfig.bar.middleLayout, MatusConfig.bar.rightLayout)
 
-    // --- Functions ---
     function availableFor() {
         return BarWidgetRegistry.getAvailableWidgets(root.allUsedIds)
     }
@@ -24,7 +22,6 @@ HubPageBase {
         root.expandedSection = ""
     }
 
-    // --- Bindings ---
     title: "Status Bar"
 
     HubSectionHeader {

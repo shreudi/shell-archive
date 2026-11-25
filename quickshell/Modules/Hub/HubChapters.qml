@@ -11,7 +11,6 @@ import qs.Components.Shapes
 Singleton {
     id: root
 
-    // --- Public API ---
     readonly property var chapters: [
         {
             number: "01",
@@ -372,7 +371,6 @@ Singleton {
         }
     ]
 
-    // --- Functions ---
     // Helper for precise HSL color adjustment, preserving alpha and avoiding NaN
     function adjustHsl(col, deltaH, multS, multL) {
         var c = Qt.color(col)

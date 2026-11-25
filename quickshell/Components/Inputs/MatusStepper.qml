@@ -9,7 +9,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     property real value: 0
     property real from: 0
     property real to: 100
@@ -26,29 +25,25 @@ Item {
     property real buttonSpacing: Math.round(2 * Theming.spacingMultiplier)
     property var tone: null
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
     readonly property color _activeColor: root.effTone ? root.effTone.acc : Theming.primary
     readonly property color _activeColorOn: root.effTone ? root.effTone.accOn : Theming.primaryOn
     readonly property color _inactiveColor: root.effTone ? root.effTone.bg : Theming.secondaryContainer
     readonly property color _inactiveColorOn: root.effTone ? root.effTone.on : Theming.secondaryContainerOn
-    property bool isEditing: false
+    property bool _isEditing: false
 
-    readonly property bool canDecrement: root.enabled && root.value > root.from
-    readonly property bool canIncrement: root.enabled && root.value < root.to
-    readonly property string formattedText: {
+    readonly property bool _canDecrement: root.enabled && root.value > root.from
+    readonly property bool _canIncrement: root.enabled && root.value < root.to
+    readonly property string _formattedText: {
         var rounded = Math.round(root.value * 100000) / 100000
         var s = root.suffix.trim()
         return s !== "" ? (rounded + " " + s) : ("" + rounded)
     }
 
-    // --- Signals ---
     signal valueModified(real newValue)
 
-    // --- Functions ---
     function increment() {
-        if (root.isEditing)
+        if (root._isEditing)
             root.commitEditing()
         var next = Math.min(root.to, Math.round((root.value + root.stepSize) * 100000) / 100000)
         if (next > root.value) {
@@ -60,7 +55,7 @@ Item {
     }
 
     function decrement() {
-        if (root.isEditing)
+        if (root._isEditing)
             root.commitEditing()
         var next = Math.max(root.from, Math.round((root.value - root.stepSize) * 100000) / 100000)
         if (next < root.value) {
@@ -74,14 +69,14 @@ Item {
     function startEditing() {
         if (!root.editable || !root.enabled)
             return
-        root.isEditing = true
+        root._isEditing = true
         textInput.text = "" + (Math.round(root.value * 100000) / 100000)
         textInput.forceActiveFocus()
         textInput.selectAll()
     }
 
     function commitEditing() {
-        if (!root.isEditing)
+        if (!root._isEditing)
             return
         var raw = textInput.text.trim()
         var parsed = parseFloat(raw)
@@ -93,19 +88,23 @@ Item {
                 root.valueModified(root.value)
             }
         }
-        root.isEditing = false
+        root._isEditing = false
         textInput.focus = false
     }
 
     function cancelEditing() {
-        root.isEditing = false
+        root._isEditing = false
         textInput.focus = false
     }
 
-    function startAutoRepeat(action) {
-        action()
+    function startAutoRepeat(action, canContinue) {
+        // Arm before action(): stepping onto from/to disables the MouseArea and
+        // fires onCanceled -> stopAutoRepeat() synchronously inside action().
         autoRepeatStepTimer.stepAction = action
         autoRepeatInitialTimer.restart()
+        action()
+        if (canContinue && !canContinue())
+            root.stopAutoRepeat()
     }
 
     function stopAutoRepeat() {
@@ -114,7 +113,6 @@ Item {
         autoRepeatStepTimer.stepAction = null
     }
 
-    // --- Layout & Geometry ---
     implicitHeight: root.baseHeight
     implicitWidth: Math.round(140 * Theming.paddingMultiplier)
 
@@ -162,19 +160,18 @@ Item {
             id: decBtn
 
             Layout.preferredWidth: root.height
-            Layout.preferredHeight: root.height
             Layout.fillHeight: true
-            topLeftRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.outerRadius
-            bottomLeftRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.outerRadius
-            topRightRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.innerRadius
-            bottomRightRadius: (decMouse.containsPress && root.canDecrement) ? root.pressedRadius : root.innerRadius
-            scale: decMouse.containsPress && root.canDecrement ? 0.96 : (decMouse.containsMouse && root.canDecrement ? 1.01 : 1.0)
+            topLeftRadius: (decMouse.containsPress && root._canDecrement) ? root.pressedRadius : root.outerRadius
+            bottomLeftRadius: (decMouse.containsPress && root._canDecrement) ? root.pressedRadius : root.outerRadius
+            topRightRadius: (decMouse.containsPress && root._canDecrement) ? root.pressedRadius : root.innerRadius
+            bottomRightRadius: (decMouse.containsPress && root._canDecrement) ? root.pressedRadius : root.innerRadius
+            scale: decMouse.containsPress && root._canDecrement ? 0.96 : (decMouse.containsMouse && root._canDecrement ? 1.01 : 1.0)
             color: {
-                if (root.enabled && !root.canDecrement)
+                if (root.enabled && !root._canDecrement)
                     return Theming.withAlpha(root._inactiveColor, Theming.opacityDisabled)
-                if (decMouse.containsPress && root.canDecrement)
+                if (decMouse.containsPress && root._canDecrement)
                     return root._activeColor
-                if (decMouse.containsMouse && root.canDecrement)
+                if (decMouse.containsMouse && root._canDecrement)
                     return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
                 return root._inactiveColor
             }
@@ -219,7 +216,10 @@ Item {
                 id: decRipple
 
                 anchors.fill: parent
-                cornerRadius: root.outerRadius
+                topLeftRadius: decBtn.topLeftRadius
+                topRightRadius: decBtn.topRightRadius
+                bottomLeftRadius: decBtn.bottomLeftRadius
+                bottomRightRadius: decBtn.bottomRightRadius
                 rippleColor: root._activeColorOn
             }
 
@@ -228,9 +228,9 @@ Item {
                 text: "remove"
                 font.pixelSize: Theming.iconSizeSm
                 color: {
-                    if (root.enabled && !root.canDecrement)
+                    if (root.enabled && !root._canDecrement)
                         return Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
-                    if (decMouse.containsPress && root.canDecrement)
+                    if (decMouse.containsPress && root._canDecrement)
                         return root._activeColorOn
                     return root._inactiveColorOn
                 }
@@ -246,13 +246,13 @@ Item {
                 id: decMouse
 
                 anchors.fill: parent
-                enabled: root.canDecrement
+                enabled: root._canDecrement
                 hoverEnabled: true
-                cursorShape: root.canDecrement ? Qt.PointingHandCursor : Qt.ArrowCursor
+                cursorShape: root._canDecrement ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onPressed: function (mouse) {
-                    if (root.canDecrement) {
+                    if (root._canDecrement) {
                         decRipple.triggerRipple(mouse.x, mouse.y)
-                        root.startAutoRepeat(root.decrement)
+                        root.startAutoRepeat(root.decrement, () => root._canDecrement)
                     }
                 }
                 onReleased: root.stopAutoRepeat()
@@ -293,13 +293,13 @@ Item {
             MatusText {
                 id: displayLabel
 
-                visible: !root.isEditing
+                visible: !root._isEditing
                 anchors.fill: parent
                 anchors.leftMargin: Math.round(4 * Theming.spacingMultiplier)
                 anchors.rightMargin: Math.round(4 * Theming.spacingMultiplier)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                text: root.formattedText
+                text: root._formattedText
                 color: root._inactiveColorOn
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.DemiBold
@@ -310,7 +310,7 @@ Item {
                 id: textInput
 
                 // matus-text-keep: editable QML TextInput primitive for inline numeric input
-                visible: root.isEditing
+                visible: root._isEditing
                 anchors.fill: parent
                 anchors.leftMargin: Math.round(4 * Theming.spacingMultiplier)
                 anchors.rightMargin: Math.round(4 * Theming.spacingMultiplier)
@@ -318,7 +318,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theming.fontFamily
                 font.pixelSize: Theming.fontSizeNormal
-                font.weight: Font.DemiBold
+                font.variableAxes: Theming.fontAxesDemiBold
                 color: root._inactiveColorOn
                 selectionColor: Theming.withAlpha(root._activeColor, 0.4)
                 selectedTextColor: root._inactiveColorOn
@@ -331,7 +331,7 @@ Item {
                 }
                 onAccepted: root.commitEditing()
                 onActiveFocusChanged: {
-                    if (!activeFocus && root.isEditing)
+                    if (!activeFocus && root._isEditing)
                         root.commitEditing()
                 }
                 Keys.onEscapePressed: root.cancelEditing()
@@ -345,9 +345,9 @@ Item {
                 anchors.fill: parent
                 enabled: root.enabled && root.editable
                 hoverEnabled: true
-                cursorShape: (root.editable && root.enabled && !root.isEditing) ? Qt.PointingHandCursor : (root.isEditing ? Qt.IBeamCursor : Qt.ArrowCursor)
+                cursorShape: (root.editable && root.enabled && !root._isEditing) ? Qt.PointingHandCursor : (root._isEditing ? Qt.IBeamCursor : Qt.ArrowCursor)
                 onClicked: {
-                    if (!root.isEditing)
+                    if (!root._isEditing)
                         root.startEditing()
                 }
             }
@@ -358,19 +358,18 @@ Item {
             id: incBtn
 
             Layout.preferredWidth: root.height
-            Layout.preferredHeight: root.height
             Layout.fillHeight: true
-            topRightRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.outerRadius
-            bottomRightRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.outerRadius
-            topLeftRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.innerRadius
-            bottomLeftRadius: (incMouse.containsPress && root.canIncrement) ? root.pressedRadius : root.innerRadius
-            scale: incMouse.containsPress && root.canIncrement ? 0.96 : (incMouse.containsMouse && root.canIncrement ? 1.01 : 1.0)
+            topRightRadius: (incMouse.containsPress && root._canIncrement) ? root.pressedRadius : root.outerRadius
+            bottomRightRadius: (incMouse.containsPress && root._canIncrement) ? root.pressedRadius : root.outerRadius
+            topLeftRadius: (incMouse.containsPress && root._canIncrement) ? root.pressedRadius : root.innerRadius
+            bottomLeftRadius: (incMouse.containsPress && root._canIncrement) ? root.pressedRadius : root.innerRadius
+            scale: incMouse.containsPress && root._canIncrement ? 0.96 : (incMouse.containsMouse && root._canIncrement ? 1.01 : 1.0)
             color: {
-                if (root.enabled && !root.canIncrement)
+                if (root.enabled && !root._canIncrement)
                     return Theming.withAlpha(root._inactiveColor, Theming.opacityDisabled)
-                if (incMouse.containsPress && root.canIncrement)
+                if (incMouse.containsPress && root._canIncrement)
                     return root._activeColor
-                if (incMouse.containsMouse && root.canIncrement)
+                if (incMouse.containsMouse && root._canIncrement)
                     return Theming.mix(root._inactiveColorOn, root._inactiveColor, Theming.opacityHover)
                 return root._inactiveColor
             }
@@ -415,7 +414,10 @@ Item {
                 id: incRipple
 
                 anchors.fill: parent
-                cornerRadius: root.outerRadius
+                topLeftRadius: incBtn.topLeftRadius
+                topRightRadius: incBtn.topRightRadius
+                bottomLeftRadius: incBtn.bottomLeftRadius
+                bottomRightRadius: incBtn.bottomRightRadius
                 rippleColor: root._activeColorOn
             }
 
@@ -424,9 +426,9 @@ Item {
                 text: "add"
                 font.pixelSize: Theming.iconSizeSm
                 color: {
-                    if (root.enabled && !root.canIncrement)
+                    if (root.enabled && !root._canIncrement)
                         return Theming.withAlpha(root._inactiveColorOn, Theming.opacityDisabled)
-                    if (incMouse.containsPress && root.canIncrement)
+                    if (incMouse.containsPress && root._canIncrement)
                         return root._activeColorOn
                     return root._inactiveColorOn
                 }
@@ -442,13 +444,13 @@ Item {
                 id: incMouse
 
                 anchors.fill: parent
-                enabled: root.canIncrement
+                enabled: root._canIncrement
                 hoverEnabled: true
-                cursorShape: root.canIncrement ? Qt.PointingHandCursor : Qt.ArrowCursor
+                cursorShape: root._canIncrement ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onPressed: function (mouse) {
-                    if (root.canIncrement) {
+                    if (root._canIncrement) {
                         incRipple.triggerRipple(mouse.x, mouse.y)
-                        root.startAutoRepeat(root.increment)
+                        root.startAutoRepeat(root.increment, () => root._canIncrement)
                     }
                 }
                 onReleased: root.stopAutoRepeat()

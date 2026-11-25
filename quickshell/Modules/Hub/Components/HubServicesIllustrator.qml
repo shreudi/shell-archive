@@ -8,14 +8,11 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubServicesIllustrator
 Item {
     id: root
 
-    // --- Public API ---
     property var tone: null
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? HubChapters.cardTone(5)
     readonly property real availH: Math.min(root.height, Math.round(98 * Theming.paddingMultiplier))
     readonly property real largeSize: Math.min(availH, Math.round(76 * Theming.paddingMultiplier))
@@ -28,7 +25,6 @@ Item {
 
     readonly property bool isDnd: MatusNotificationService.popupsPaused
 
-    // --- Bindings ---
     implicitWidth: Math.round(150 * Theming.paddingMultiplier)
     implicitHeight: Math.round(98 * Theming.paddingMultiplier)
 

@@ -91,7 +91,7 @@ HubPageBase {
         MatusWallVisual {
             anchors.fill: parent
             poster: true
-            decodeSize: Qt.size(1920, 1080)
+            decodeSize: Qt.size(Math.round(Math.max(width, 1) * Screen.devicePixelRatio), Math.round(Math.max(height, 1) * Screen.devicePixelRatio))
             path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
             opacity: MatusConfig.wallpaper.enabled ? 1.0 : 0.0
 
@@ -390,7 +390,7 @@ HubPageBase {
         first: false
         last: false
         connected: true
-        width: parent.width
+        Layout.fillWidth: true
         iconName: "zoom_in_map"
         title: "Launcher zoom amount"
         subtitle: "How far the wallpaper zooms in for the launcher"
@@ -422,7 +422,7 @@ HubPageBase {
         first: false
         last: true
         connected: true
-        width: parent.width
+        Layout.fillWidth: true
         iconName: "zoom_in"
         title: "Parallax zoom depth"
         subtitle: "Overall wallpaper overscan and 3D depth margin"

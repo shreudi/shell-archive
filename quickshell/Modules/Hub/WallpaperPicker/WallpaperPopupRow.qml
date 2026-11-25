@@ -26,11 +26,12 @@ Item {
     Layout.fillWidth: true
     implicitWidth: rowContent.implicitWidth + (Theming.spacingSm * 2)
     implicitHeight: root.rowHeight
+    opacity: root.enabled ? 1.0 : Theming.opacityDisabled
 
     Rectangle {
         anchors.fill: parent
         radius: Theming.radius
-        color: root.active ? Theming.withAlpha(root.effTone.acc, Theming.opacityPress) : (rowMa.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent")
+        color: root.active ? Theming.withAlpha(root.effTone.acc, Theming.opacityPress) : (rowMa.containsMouse ? Theming.withAlpha(root.effTone.on, Theming.opacityHover) : "transparent")
 
         Behavior on color {
             MatusColorAnim {
@@ -43,7 +44,7 @@ Item {
 
             anchors.fill: parent
             cornerRadius: parent.radius
-            rippleColor: root.active ? root.effTone.acc : Theming.surfaceOn
+            rippleColor: root.active ? root.effTone.acc : root.effTone.on
         }
 
         RowLayout {
@@ -58,7 +59,7 @@ Item {
                 text: root.iconName
                 fill: root.iconFill
                 font.pixelSize: Theming.iconSize
-                color: root.active ? root.effTone.acc : Theming.surfaceVariantOn
+                color: root.active ? root.effTone.acc : root.effTone.onVariant
             }
 
             MatusText {
@@ -66,7 +67,7 @@ Item {
                 text: root.text
                 size: Theming.fontSizeSmall
                 weight: root.active ? MatusText.Weight.DemiBold : MatusText.Weight.Regular
-                color: root.active ? root.effTone.acc : Theming.surfaceOn
+                color: root.active ? root.effTone.acc : root.effTone.on
                 elide: root.elideMode
             }
 
@@ -83,7 +84,7 @@ Item {
 
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onPressed: function (mouse) {
                 rowRipple.triggerRipple(mouse.x, mouse.y)
             }

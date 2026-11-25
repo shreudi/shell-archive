@@ -76,10 +76,9 @@ MatusFloatingWindow {
     minimumSize: Qt.size(960, 640)
 
     onCloseFinished: {
-        try {
-            if (chapterView && chapterView.currentItem && chapterView.currentItem.currentItem && typeof chapterView.currentItem.currentItem.resetDropdowns === "function")
-                chapterView.currentItem.currentItem.resetDropdowns()
-        } catch (e) {}
+        const page = chapterView.currentItem?.currentItem
+        if (page && typeof page.resetDropdowns === "function")
+            page.resetDropdowns()
         root.hubState.openHome()
     }
 

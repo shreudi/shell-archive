@@ -20,10 +20,8 @@ import qs.Modules.Hub
 Item {
     id: root
 
-    // --- Public API ---
     required property HubState hubState
 
-    // --- Local State ---
     readonly property real gridMargin: Math.round(8 * Theming.paddingMultiplier)
     readonly property real gridTopMargin: Math.round(8 * Theming.paddingMultiplier)
     readonly property real gridBottomMargin: Math.round(14 * Theming.paddingMultiplier)
@@ -42,12 +40,10 @@ Item {
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
 
-    // --- Functions ---
     function resetScroll(): void {
         gridFlickable.contentY = 0
     }
 
-    // --- Child Objects ---
     Connections {
         function onViewModeChanged() {
             if (root.hubState.viewMode === HubState.ViewMode.Home)
@@ -90,9 +86,7 @@ Item {
             width: root.usableWidth
             spacing: root.gridGap
 
-            // =========================================================================
             // Row 1: Style & Theming + Background Widgets (Tallest Hero Row)
-            // =========================================================================
             Row {
                 width: parent.width
                 height: root.row1Height
@@ -107,7 +101,7 @@ Item {
                     chapterIdx: 0
                     hubState: root.hubState
 
-                    // --- Background Wallpaper Masked to Card Silhouette ---
+                    // Background wallpaper masked to card silhouette
                     ClippingRectangle {
                         id: cardBgMask
 
@@ -131,7 +125,7 @@ Item {
                             }
                         }
 
-                        // --- Edge Softening / Container Fade Layers ---
+                        // Edge softening and container fade layers
                         // Left-to-right fade for icon, title & description contrast
                         Rectangle {
                             anchors.left: parent.left
@@ -221,7 +215,7 @@ Item {
                         }
                     }
 
-                    // --- Foreground Content ---
+                    // Foreground content
                     // Top-Left: Chapter Icon
                     MaterialShapeIcon {
                         anchors.left: parent.left
@@ -432,9 +426,7 @@ Item {
                 }
             }
 
-            // =========================================================================
             // Row 2: Status Bar + Dock & Launcher (Illustrated Screens Row)
-            // =========================================================================
             Row {
                 width: parent.width
                 height: root.row2Height
@@ -576,9 +568,7 @@ Item {
                 }
             }
 
-            // =========================================================================
             // Row 3: Square Lockscreen + Services + System & Devices
-            // =========================================================================
             Row {
                 width: parent.width
                 height: root.row3Height
@@ -763,9 +753,7 @@ Item {
                 }
             }
 
-            // =========================================================================
             // Row 4: Strip Cards for Plugins + About & Updates
-            // =========================================================================
             Row {
                 width: parent.width
                 height: root.row4Height
@@ -789,7 +777,6 @@ Item {
         }
     }
 
-    // --- Inline Components ---
     component StripCard: HubCardSurface {
         id: stripRoot
 

@@ -177,20 +177,12 @@ MatusConnectedRect {
                                 }
                             }
 
-                            // Action Button with simulated click
-                            MatusButton {
-                                id: demoButton
-
-                                text: root._demoButtonActive ? "Confirmed" : "Confirm"
-                                textAlignment: Text.AlignHCenter
-                                size: MatusButton.Size.XS
-                                active: root._demoButtonActive
-                                tone: root.effTone
-                                scale: root._demoButtonPressed ? 0.93 : (hovered ? 1.02 : 1.0)
-                                topLeftRadius: root._demoButtonPressed ? pressedRadius : targetRadius
-                                topRightRadius: root._demoButtonPressed ? pressedRadius : targetRadius
-                                bottomLeftRadius: root._demoButtonPressed ? pressedRadius : targetRadius
-                                bottomRightRadius: root._demoButtonPressed ? pressedRadius : targetRadius
+                            // Action Button with simulated click (wrapper handles demo scale/nudge so MatusButton keeps its own press/hover bindings)
+                            Item {
+                                implicitWidth: demoButton.implicitWidth
+                                implicitHeight: demoButton.implicitHeight
+                                scale: root._demoButtonPressed ? 0.93 : 1.0
+                                transformOrigin: Item.Center
 
                                 transform: Translate {
                                     y: root._demoButtonPressed ? Math.round(1.5 * Theming.paddingMultiplier) : 0
@@ -202,9 +194,26 @@ MatusConnectedRect {
                                     }
                                 }
 
-                                onClicked: {
-                                    cycleTimer.restart()
-                                    root.triggerCycle()
+                                Behavior on scale {
+                                    MatusAnim {
+                                        type: MatusAnim.FastSpatial
+                                    }
+                                }
+
+                                MatusButton {
+                                    id: demoButton
+
+                                    anchors.fill: parent
+                                    text: root._demoButtonActive ? "Confirmed" : "Confirm"
+                                    textAlignment: Text.AlignHCenter
+                                    size: MatusButton.Size.XS
+                                    active: root._demoButtonActive
+                                    tone: root.effTone
+
+                                    onClicked: {
+                                        cycleTimer.restart()
+                                        root.triggerCycle()
+                                    }
                                 }
                             }
                         }

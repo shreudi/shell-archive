@@ -16,10 +16,8 @@ import qs.Modules.Hub
 RowLayout {
     id: root
 
-    // --- Public API ---
     required property HubState hubState
 
-    // --- Local State ---
     readonly property string greeting: {
         const hour = MatusTime.hours
         if (hour >= 5 && hour <= 11)
@@ -29,15 +27,18 @@ RowLayout {
         return "Good evening"
     }
 
-    // --- Bindings ---
     implicitHeight: Math.round(80 * Theming.paddingMultiplier)
     spacing: Math.round(24 * Theming.spacingMultiplier)
 
-    // --- Child Objects ---
     Connections {
         function onSearchQueryChanged() {
             if (searchInput.text !== root.hubState.searchQuery)
                 searchInput.text = root.hubState.searchQuery
+        }
+
+        function onViewModeChanged() {
+            if (root.hubState.viewMode === HubState.ViewMode.Search)
+                Qt.callLater(() => searchInput.forceActiveFocus())
         }
 
         target: root.hubState
@@ -230,8 +231,8 @@ RowLayout {
                 asynchronous: true
                 smooth: true
                 mipmap: true
-                sourceSize.width: Math.round(avatarContainer.implicitWidth * 2)
-                sourceSize.height: Math.round(avatarContainer.implicitWidth * 2)
+                sourceSize.width: Math.round(avatarContainer.implicitWidth * Screen.devicePixelRatio)
+                sourceSize.height: Math.round(avatarContainer.implicitWidth * Screen.devicePixelRatio)
                 source: MatusFaceService.faceUrl
                 cache: false
                 visible: status === Image.Ready

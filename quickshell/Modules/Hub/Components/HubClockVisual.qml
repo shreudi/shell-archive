@@ -5,37 +5,33 @@ import QtQuick.Effects
 import Quickshell
 import qs.Core
 import qs.Components.Shapes
+import qs.Modules.Hub
 
-// HubClockVisual — Miniature exact recreation of CookieClock.qml on its classic setting.
-// Features Cookie9Sided shape, full minute/hour dial ticks,
-// classic framed hour hand, classic minute hand with tail, line second hand, and pentagon date bubble.
+// Miniature CookieClock illustration with dial ticks, hands, and date bubble.
 Item {
     id: root
 
-    // --- Public API ---
     property var tone: null
-    property color colBackground: effTone ? Theming.withAlpha(effTone.acc, 0.22) : Theming.withAlpha(Theming.primaryContainer, 0.95)
-    property color colOnBackground: effTone ? effTone.on : Theming.primaryContainerOn
-    property color colHourHand: effTone ? effTone.acc : Theming.primary
-    property color colMinuteHand: effTone ? effTone.on : Theming.tertiary
-    property color colSecondHand: effTone ? effTone.acc : Theming.secondary
-    property color colDateContainer: effTone ? effTone.well : Theming.secondaryContainer
-    property color colOnDateContainer: effTone ? effTone.on : Theming.secondaryContainerOn
+    property color colBackground: Theming.withAlpha(effTone.acc, 0.22)
+    property color colOnBackground: effTone.on
+    property color colHourHand: effTone.acc
+    property color colMinuteHand: effTone.on
+    property color colSecondHand: effTone.onVariant
+    property color colDateContainer: effTone.well
+    property color colOnDateContainer: effTone.on
     property bool showDate: false
 
-    // --- Local State ---
-    readonly property var effTone: root.tone
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var _hubTone: effTone
     readonly property bool _clockActive: root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
     readonly property real baseSize: 230
     readonly property int clockHour: clock.date.getHours() % 12
     readonly property int clockMinute: clock.date.getMinutes()
     readonly property int clockSecond: clock.date.getSeconds()
 
-    // --- Bindings ---
     implicitWidth: Math.round(140 * Theming.spacingMultiplier)
     implicitHeight: Math.round(140 * Theming.spacingMultiplier)
 
-    // --- Child Objects ---
     SystemClock {
         id: clock
 
@@ -54,8 +50,9 @@ Item {
         MultiEffect {
             anchors.fill: parent
             source: cookieShape
-            shadowEnabled: true
-            shadowColor: Theming.withAlpha(root.effTone ? root.effTone.bg : Theming.shadow, 0.3)
+            visible: MatusConfig.appearance.shadowsEnabled
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            shadowColor: Theming.withAlpha(root.effTone.bg, 0.3)
             shadowBlur: 0.6
         }
 
@@ -80,11 +77,11 @@ Item {
 
                 Rectangle {
                     anchors.left: parent.left
-                    anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
+                    anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.round(12 * Theming.paddingMultiplier)
-                    height: Math.round(3 * Theming.paddingMultiplier)
-                    radius: Math.round(1.5 * Theming.radiusMultiplier)
+                    width: 12
+                    height: 3
+                    radius: 1.5
                     color: Theming.withAlpha(root.colOnBackground, 0.6)
                 }
             }
@@ -103,11 +100,11 @@ Item {
 
                 Rectangle {
                     anchors.left: parent.left
-                    anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
+                    anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.round(5 * Theming.paddingMultiplier)
-                    height: Math.round(1.5 * Theming.paddingMultiplier)
-                    radius: Math.round(0.75 * Theming.radiusMultiplier)
+                    width: 5
+                    height: 1.5
+                    radius: 0.75
                     color: Theming.withAlpha(root.colOnBackground, 0.3)
                 }
             }
@@ -117,10 +114,10 @@ Item {
         Item {
             visible: root.showDate
             z: 10
-            width: Math.round(52 * Theming.paddingMultiplier)
-            height: Math.round(52 * Theming.paddingMultiplier)
-            x: Math.round(4 * Theming.paddingMultiplier)
-            y: Math.round(4 * Theming.paddingMultiplier)
+            width: 52
+            height: 52
+            x: 4
+            y: 4
 
             MaterialShape {
                 anchors.fill: parent
@@ -134,7 +131,7 @@ Item {
                 text: Qt.formatDate(clock.date, "d")
                 color: root.colOnDateContainer
                 font.family: Theming.fontFamilyDisplay
-                font.pixelSize: Math.round(22 * Theming.fontMultiplier)
+                font.pixelSize: 22
                 font.bold: true
                 renderType: Text.QtRendering
             }
@@ -158,10 +155,10 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.round(parent.width / 2 - 5 * Theming.paddingMultiplier)
-                width: Math.round(74 * Theming.paddingMultiplier)
-                height: Math.round(10 * Theming.paddingMultiplier)
-                radius: Math.round(5 * Theming.radiusMultiplier)
+                x: Math.round(parent.width / 2 - 5)
+                width: 74
+                height: 10
+                radius: 5
                 color: root.colHourHand
                 border.color: Theming.withAlpha(root.colBackground, 0.8)
                 border.width: 2
@@ -186,10 +183,10 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.round(parent.width / 2 - 2.5 * Theming.paddingMultiplier) - Math.round(15 * Theming.paddingMultiplier)
-                width: Math.round(95 * Theming.paddingMultiplier)
-                height: Math.round(5 * Theming.paddingMultiplier)
-                radius: Math.round(2.5 * Theming.radiusMultiplier)
+                x: Math.round(parent.width / 2 - 2.5) - 15
+                width: 95
+                height: 5
+                radius: 2.5
                 color: root.colMinuteHand
             }
         }
@@ -212,10 +209,10 @@ Item {
 
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                x: Math.round(parent.width / 2 - 1 * Theming.paddingMultiplier)
-                width: Math.round(95 * Theming.paddingMultiplier)
-                height: Math.round(2 * Theming.paddingMultiplier)
-                radius: Math.round(1 * Theming.radiusMultiplier)
+                x: Math.round(parent.width / 2 - 1)
+                width: 95
+                height: 2
+                radius: 1
                 color: root.colSecondHand
             }
         }
@@ -224,9 +221,9 @@ Item {
         Rectangle {
             z: 12
             anchors.centerIn: parent
-            width: Math.round(10 * Theming.paddingMultiplier)
-            height: Math.round(10 * Theming.paddingMultiplier)
-            radius: Math.round(5 * Theming.radiusMultiplier)
+            width: 10
+            height: 10
+            radius: 5
             color: root.colMinuteHand
         }
     }

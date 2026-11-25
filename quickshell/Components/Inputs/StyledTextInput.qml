@@ -34,7 +34,6 @@ Item {
 
     // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
     readonly property bool hasIcon: iconName.length > 0
     readonly property bool fieldFocused: inputField.activeFocus
     readonly property bool labelFloated: fieldFocused || inputField.text.length > 0 || inputField.inputMethodComposing

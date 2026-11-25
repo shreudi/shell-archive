@@ -87,7 +87,6 @@ Rectangle {
         })
     readonly property var currentMetrics: sizeMetrics[root.size] ?? sizeMetrics[MatusButton.Size.M]
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
 
     readonly property real sizeHeight: currentMetrics.height
     readonly property real sizeIconSize: currentMetrics.icon

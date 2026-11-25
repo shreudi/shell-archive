@@ -12,7 +12,6 @@ import qs.Modules.Hub
 Column {
     id: root
 
-    // --- Public API ---
     property var model: []
     property int columns: 0
     property string currentKey: ""
@@ -23,7 +22,6 @@ Column {
     property string subtitle: ""
     property var tone: null
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
 
@@ -94,7 +92,7 @@ Column {
                         MatusText {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: swatchTile.modelData.text
-                            color: swatchTile.active ? (root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn)
+                            color: swatchTile.active ? root.effTone.accOn : root.effTone.on
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.Medium
                         }

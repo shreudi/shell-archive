@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
@@ -9,6 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -42,6 +42,11 @@ Item {
     signal categorySelected(int catIdx)
     signal prevPageRequested
     signal nextPageRequested
+
+    function _closePopups(): void {
+        root.sortPopupOpen = false
+        root.folderPopupOpen = false
+    }
 
     function _pickRandomShapes(): void {
         const pool = _shapePool.slice()
@@ -136,6 +141,14 @@ Item {
                 type: MatusAnim.FastSpatial
             }
         }
+    }
+
+    // Dismiss open popups on clicks over empty floating-bar areas or disabled controls
+    MouseArea {
+        anchors.fill: parent
+        z: 14
+        visible: root.sortPopupOpen || root.folderPopupOpen
+        onClicked: root._closePopups()
     }
 
     // Inert unified silhouette (bottom strip + concaved dock) with decoupled shadow (gotchas §23)
@@ -272,7 +285,7 @@ Item {
                     root._folderEverOpened = true
                     root.folderPopupOpen = !root.folderPopupOpen
                     root.sortPopupOpen = false
-                    if (root.folderPopupOpen && !searchField.activeFocus)
+                    if (root.folderPopupOpen && !searchField.fieldFocused)
                         root.forceActiveFocus()
                 }
             }
@@ -282,11 +295,14 @@ Item {
                 id: randomBtn
 
                 barTone: root.effTone
-                clickable: root.activeProvider === WallpaperPickerTypes.Provider.Local || (root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Installed && !MatusConfig.wallpaper.parallaxEnabled)
+                clickable: MatusConfig.wallpaper.enabled && (root.activeProvider === WallpaperPickerTypes.Provider.Local || (root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Installed && !MatusConfig.wallpaper.parallaxEnabled))
                 opacity: clickable ? 1.0 : Theming.opacityDisabled
                 iconName: "casino"
                 morphShape: root._buttonShapes[1]
-                onClicked: root.randomRequested()
+                onClicked: {
+                    root._closePopups()
+                    root.randomRequested()
+                }
             }
 
             // 3. Refresh button
@@ -296,7 +312,10 @@ Item {
                 barTone: root.effTone
                 iconName: "refresh"
                 morphShape: root._buttonShapes[2]
-                onClicked: root.refreshRequested()
+                onClicked: {
+                    root._closePopups()
+                    root.refreshRequested()
+                }
             }
 
             // 4. Sort & Filter menu button
@@ -313,7 +332,7 @@ Item {
                     root._sortEverOpened = true
                     root.sortPopupOpen = !root.sortPopupOpen
                     root.folderPopupOpen = false
-                    if (root.sortPopupOpen && !searchField.activeFocus)
+                    if (root.sortPopupOpen && !searchField.fieldFocused)
                         root.forceActiveFocus()
                 }
             }
@@ -324,8 +343,8 @@ Item {
 
                 Layout.alignment: Qt.AlignVCenter
                 Layout.leftMargin: Theming.spacingXs
-                implicitHeight: Math.round(40 * Theming.paddingMultiplier)
-                implicitWidth: searchRow.implicitWidth + searchRow.anchors.leftMargin + searchRow.anchors.rightMargin
+                implicitHeight: Theming.rowHeightSlim
+                implicitWidth: Math.round(280 * Theming.paddingMultiplier)
                 radius: height / 2
                 color: root.effTone.well
                 opacity: root.searchEnabled ? 1.0 : Theming.opacityDisabled
@@ -337,88 +356,75 @@ Item {
                     }
                 }
 
-                MouseArea {
+                StyledTextInput {
+                    id: searchField
+
                     anchors.fill: parent
-                    enabled: root.searchEnabled
-                    cursorShape: root.searchEnabled ? Qt.IBeamCursor : Qt.ArrowCursor
-                    acceptedButtons: Qt.LeftButton
-                    propagateComposedEvents: true
-                    onPressed: mouse => {
-                        searchField.forceActiveFocus()
-                        mouse.accepted = false
+                    iconName: "search"
+                    placeholderText: "Search wallpapers"
+                    text: root.typedQuery
+                    textColor: root.effTone.on
+                    tone: root.effTone
+                    inputEnabled: root.searchEnabled
+                    showUnfocusedBorder: false
+                    radius: height / 2
+                    rightPadding: clearBtn.visible ? Math.round(40 * Theming.paddingMultiplier) : searchField.horizontalPadding
+
+                    onTextEdited: editedText => root.queryChanged(editedText)
+                    onAccepted: {
+                        root.queryChanged(text)
+                        root.querySubmitted()
+                    }
+                    onFieldFocusedChanged: {
+                        if (fieldFocused)
+                            root._closePopups()
+                    }
+
+                    Keys.onEscapePressed: function (event) {
+                        if (root.sortPopupOpen || root.folderPopupOpen) {
+                            root._closePopups()
+                        } else {
+                            root.queryCleared()
+                            root.forceActiveFocus()
+                        }
+                        event.accepted = true
                     }
                 }
 
-                RowLayout {
-                    id: searchRow
+                // Clear button
+                MatusIconButton {
+                    id: clearBtn
 
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theming.spacingSm
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.typedQuery !== "" && root.searchEnabled
+                    iconName: "close"
+                    buttonSize: Math.round(30 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    engage: MatusIconButton.Engage.Morph
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Circle
+                    bgColor: "transparent"
+                    hoverColor: root.effTone.pill
+                    iconColor: root.effTone.onVariant
+                    hoverIconColor: root.effTone.pillOn
+                    onClicked: {
+                        root._closePopups()
+                        root.queryCleared()
+                    }
+                }
+
+                // Dismiss open popups on search interaction without stealing focus/clicks from StyledTextInput
+                MouseArea {
                     anchors.fill: parent
-                    anchors.leftMargin: Theming.spacingMd
-                    anchors.rightMargin: root.typedQuery !== "" && root.searchEnabled ? Theming.spacingXs : Theming.spacingMd
-                    spacing: Theming.spacingSm
-
-                    MatusIcon {
-                        text: "search"
-                        font.pixelSize: Theming.iconSize
-                        color: searchField.activeFocus ? root.effTone.acc : Theming.surfaceVariantOn
-
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-                    }
-
-                    TextField {
-                        id: searchField
-
-                        implicitWidth: Math.round(210 * Theming.paddingMultiplier)
-                        Layout.fillHeight: true
-                        verticalAlignment: TextInput.AlignVCenter
-                        background: null
-                        font.family: Theming.fontFamily
-                        font.pixelSize: Math.round(14 * Theming.fontMultiplier)
-                        font.variableAxes: Theming.fontAxesRegular
-                        color: Theming.surfaceOn
-                        placeholderText: "Search wallpapers"
-                        placeholderTextColor: Theming.surfaceVariantOn
-                        clip: true
-                        enabled: root.searchEnabled
-                        text: root.typedQuery
-
-                        onTextEdited: root.queryChanged(text)
-
-                        onAccepted: {
-                            root.queryChanged(text)
-                            root.querySubmitted()
-                        }
-
-                        Keys.onEscapePressed: function (event) {
-                            if (root.sortPopupOpen || root.folderPopupOpen) {
-                                root.sortPopupOpen = false
-                                root.folderPopupOpen = false
-                            } else {
-                                root.queryCleared()
-                                root.forceActiveFocus()
-                            }
-                            event.accepted = true
-                        }
-                    }
-
-                    // Clear button
-                    MatusIconButton {
-                        visible: root.typedQuery !== "" && root.searchEnabled
-                        iconName: "close"
-                        buttonSize: Math.round(30 * Theming.paddingMultiplier)
-                        iconSize: Math.round(16 * Theming.fontMultiplier)
-                        engage: MatusIconButton.Engage.Morph
-                        restShape: MaterialShape.Shape.Circle
-                        morphShape: MaterialShape.Shape.Circle
-                        bgColor: "transparent"
-                        hoverColor: Theming.surfaceContainerHighest
-                        iconColor: Theming.surfaceVariantOn
-                        hoverIconColor: Theming.surfaceOn
-                        onClicked: root.queryCleared()
+                    z: 10
+                    visible: root.sortPopupOpen || root.folderPopupOpen
+                    acceptedButtons: Qt.LeftButton
+                    propagateComposedEvents: true
+                    onPressed: mouse => {
+                        root._closePopups()
+                        mouse.accepted = false
                     }
                 }
             }
@@ -438,7 +444,10 @@ Item {
                     opacity: _canPrev ? 1.0 : Theming.opacityDisabled
                     iconName: "navigate_before"
                     morphShape: root._buttonShapes[4]
-                    onClicked: root.prevPageRequested()
+                    onClicked: {
+                        root._closePopups()
+                        root.prevPageRequested()
+                    }
                 }
 
                 MatusText {
@@ -461,7 +470,10 @@ Item {
                     opacity: _canNext ? 1.0 : Theming.opacityDisabled
                     iconName: "navigate_next"
                     morphShape: root._buttonShapes[5]
-                    onClicked: root.nextPageRequested()
+                    onClicked: {
+                        root._closePopups()
+                        root.nextPageRequested()
+                    }
                 }
             }
         }
@@ -476,7 +488,7 @@ Item {
         active: barBtn.activeState
         iconFill: (barBtn.activeState || barBtn.hovered) && barBtn.clickable ? 1.0 : 0.0
         buttonSize: Math.round(40 * Theming.paddingMultiplier)
-        iconSize: Math.round(20 * Theming.fontMultiplier)
+        iconSize: Theming.iconSizeMd
         engage: MatusIconButton.Engage.Leap
         restShape: MaterialShape.Shape.Circle
         bgColor: barBtn.activeState ? barBtn.barTone.acc : "transparent"

@@ -287,7 +287,7 @@ ColumnLayout {
             bottomLeftRadius: pillBg.bottomLeftRadius
             bottomRightRadius: pillBg.bottomRightRadius
 
-            color: Theming.withAlpha(pillRoot.isActive ? root.tone.accOn : (root.tone ? root.tone.on : Theming.surfaceOn), Theming.opacityHover)
+            color: Theming.withAlpha(pillRoot.isActive ? root.tone.accOn : root.tone.on, Theming.opacityHover)
             visible: pillMouse.containsMouse
 
             Behavior on color {
@@ -307,7 +307,7 @@ ColumnLayout {
             bottomLeftRadius: pillBg.bottomLeftRadius
             bottomRightRadius: pillBg.bottomRightRadius
             clip: true
-            rippleColor: pillRoot.isActive ? root.tone.accOn : (root.tone ? root.tone.acc : Theming.primary)
+            rippleColor: pillRoot.isActive ? root.tone.accOn : root.tone.acc
         }
 
         RowLayout {

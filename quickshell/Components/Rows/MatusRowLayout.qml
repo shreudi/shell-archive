@@ -28,7 +28,6 @@ RowLayout {
     property alias rightChildren: rightSlot.data
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
 
     signal iconClicked
 
@@ -91,7 +90,7 @@ RowLayout {
 
             visible: root.subtitle !== ""
             text: root.subtitle
-            color: root.effTone ? Theming.withAlpha(root.effTone.on, 0.6) : Theming.withAlpha(Theming.surfaceVariantOn, 0.6)
+            color: root.effTone ? Theming.withAlpha(root.effTone.on, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
             size: Theming.fontSizeSmallie
             Layout.fillWidth: true
             elide: Text.ElideRight

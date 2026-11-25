@@ -44,7 +44,6 @@ Rectangle {
 
     // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
 
     signal clicked

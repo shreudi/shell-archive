@@ -2,18 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Visual
-import qs.Modules.Hub
 
 WallpaperPopupCard {
     id: root
-
-    property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     signal addFolderRequested
     signal removeFolderRequested
@@ -24,7 +19,7 @@ WallpaperPopupCard {
     MatusText {
         text: "Wallpaper folders"
         size: Theming.fontSizeSmaller
-        color: Theming.surfaceVariantOn
+        color: root.effTone.onVariant
         weight: MatusText.Weight.Medium
         Layout.leftMargin: Theming.spacingSm
     }
@@ -48,7 +43,8 @@ WallpaperPopupCard {
                 required property var modelData
                 required property int index
 
-                readonly property bool _isCurrentDir: MatusWallpaperService.selectedDirectoryIndex === folderRow.index
+                readonly property bool _hasDirs: MatusWallpaperService.directoryModel.length > 0
+                readonly property bool _isCurrentDir: _hasDirs && MatusWallpaperService.selectedDirectoryIndex === folderRow.index
 
                 rowHeight: Math.round(38 * Theming.paddingMultiplier)
                 iconName: _isCurrentDir ? "folder_open" : "folder"
@@ -56,10 +52,13 @@ WallpaperPopupCard {
                 text: modelData.text
                 elideMode: Text.ElideMiddle
                 active: _isCurrentDir
+                enabled: _hasDirs
                 tone: root.effTone
                 onClicked: {
-                    MatusWallpaperService.selectDirectory(folderRow.index)
-                    root.closeRequested()
+                    if (_hasDirs) {
+                        MatusWallpaperService.selectDirectory(folderRow.index)
+                        root.closeRequested()
+                    }
                 }
             }
         }

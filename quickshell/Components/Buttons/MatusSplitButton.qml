@@ -43,7 +43,6 @@ Item {
 
     // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
     readonly property bool hovered: (leftMouse.containsMouse || rightMouse.containsMouse) && enabled
     readonly property var currentItem: model.length > currentIndex ? model[currentIndex] : null
     readonly property string currentText: itemText(currentItem, true)

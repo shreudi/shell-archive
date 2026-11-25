@@ -12,17 +12,14 @@ import qs.Modules.Hub
 StackView {
     id: root
 
-    // --- Public API ---
     default property list<Component> pages
     // Chapter index corresponding to HubChapters (0 to 8).
     property int chapterIdx: -1
 
-    // --- Local State ---
     readonly property HubState hubState: QsWindow.window?.hubState ?? null
-    property int currentSubIdx: 0
-    property int navDirection: 1
+    property int _currentSubIdx: -1
+    property int _navDirection: 1
 
-    // --- Functions ---
     function openSubPage(idx: int, immediate: bool): void {
         if (root.chapterIdx >= 0 && root.hubState && root.hubState.currentChapterIdx !== root.chapterIdx)
             return
@@ -33,8 +30,8 @@ StackView {
             return
         }
 
-        root.navDirection = idx >= root.currentSubIdx ? 1 : -1
-        root.currentSubIdx = idx
+        root._navDirection = idx >= root._currentSubIdx ? 1 : -1
+        root._currentSubIdx = idx
 
         const stackDepth = root.hubState?.subPageIdxStack?.length ?? 1
 
@@ -49,7 +46,7 @@ StackView {
 
     function popToHome(immediate: bool): void {
         if (root.depth > 1) {
-            root.currentSubIdx = 0
+            root._currentSubIdx = -1
             root.pop(null, immediate ? StackView.Immediate : StackView.PopTransition)
         }
     }
@@ -67,7 +64,7 @@ StackView {
             const idx = stackIndices[i]
             if (root.pages[idx]) {
                 stackItems.push(root.pages[idx])
-                root.currentSubIdx = idx
+                root._currentSubIdx = idx
             }
         }
 
@@ -78,7 +75,6 @@ StackView {
         }
     }
 
-    // --- Bindings ---
     clip: busy
 
     // Forward/backward navigation: horizontal slide + fade on the Emphasized
@@ -166,7 +162,7 @@ StackView {
 
             MatusAnim {
                 property: "y"
-                from: root.navDirection >= 0 ? Math.round(24 * Theming.paddingMultiplier) : -Math.round(24 * Theming.paddingMultiplier)
+                from: root._navDirection >= 0 ? Math.round(24 * Theming.paddingMultiplier) : -Math.round(24 * Theming.paddingMultiplier)
                 to: 0
                 type: MatusAnim.Emphasized
             }
@@ -185,13 +181,12 @@ StackView {
             MatusAnim {
                 property: "y"
                 from: 0
-                to: root.navDirection >= 0 ? -Math.round(18 * Theming.paddingMultiplier) : Math.round(18 * Theming.paddingMultiplier)
+                to: root._navDirection >= 0 ? -Math.round(18 * Theming.paddingMultiplier) : Math.round(18 * Theming.paddingMultiplier)
                 type: MatusAnim.FastSpatial
             }
         }
     }
 
-    // --- Child Objects ---
     Component.onCompleted: root.replayFromState()
 
     // Window scope can resolve after completion — replay once it does.
@@ -203,8 +198,13 @@ StackView {
         }
 
         function onSubPageClosed() {
-            if (root.depth > 1)
+            if (root.depth > 1) {
                 root.pop()
+                const stack = root.hubState?.subPageIdxStack
+                root._currentSubIdx = (stack && stack.length > 1) ? stack[stack.length - 2] : -1
+            } else {
+                root._currentSubIdx = -1
+            }
         }
 
         function onSubPagesReset() {

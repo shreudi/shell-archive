@@ -19,6 +19,17 @@ Item {
 
     readonly property string _trimmedQuery: root.hubState.searchQuery.trim().toLowerCase()
     readonly property var allResults: HubSearchRegistry.search(root.hubState.searchQuery)
+    readonly property var _resultsByChapter: {
+        const groups = []
+        for (let i = 0; i < HubChapters.chapters.length; i++)
+            groups.push([])
+        for (let i = 0; i < root.allResults.length; i++) {
+            const item = root.allResults[i]
+            if (item && item.chapterIdx >= 0 && item.chapterIdx < groups.length)
+                groups[item.chapterIdx].push(item)
+        }
+        return groups
+    }
     readonly property bool _hasVisibleChapter: {
         if (root._trimmedQuery === "")
             return false
@@ -62,15 +73,6 @@ Item {
             const lastKey = parts[parts.length - 1]
             curr[lastKey] = value
         }
-    }
-
-    function resultsForChapter(c: int): var {
-        const matches = []
-        for (let i = 0; i < allResults.length; i++) {
-            if (allResults[i].chapterIdx === c)
-                matches.push(allResults[i])
-        }
-        return matches
     }
 
     function resolveIcon(modelData: var): string {
@@ -244,7 +246,7 @@ Item {
                     readonly property int chapterIdx: index
                     readonly property var ch: HubChapters.chapters[chapterIdx] ?? ({})
                     readonly property var cardTone: HubChapters.toneFor(chapterIdx)
-                    readonly property var chapterMatches: root.resultsForChapter(chapterIdx)
+                    readonly property var chapterMatches: root._resultsByChapter[chapterIdx] ?? []
                     readonly property int matchCount: chapterMatches.length
 
                     visible: matchCount > 0 || (root._trimmedQuery !== "" && ch.name && ch.name.toLowerCase().indexOf(root._trimmedQuery) !== -1)
@@ -347,6 +349,8 @@ Item {
                                     }
 
                                     Loader {
+                                        id: rowLoader
+
                                         width: parent.width
                                         sourceComponent: {
                                             const type = rowWrapper.modelData.controlType
@@ -360,108 +364,29 @@ Item {
                                                 return navComp
                                             return null
                                         }
-                                    }
 
-                                    Component {
-                                        id: toggleComp
-
-                                        MatusToggleRow {
-                                            width: rowWrapper.width
-                                            first: rowWrapper.isGroupFirst
-                                            last: rowWrapper.isGroupLast
-                                            tone: chapterCard.cardTone
-                                            title: rowWrapper.modelData.title ?? ""
-                                            subtitle: rowWrapper.modelData.subtitle ?? ""
-                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
-                                            checked: root.getConfigValue(rowWrapper.modelData.configKey) ?? false
-                                            onToggled: root.setConfigValue(rowWrapper.modelData.configKey, !checked)
+                                        Binding {
+                                            target: rowLoader.item
+                                            property: "entry"
+                                            value: rowWrapper.modelData
                                         }
-                                    }
 
-                                    Component {
-                                        id: stepperComp
-
-                                        MatusStepperRow {
-                                            width: rowWrapper.width
-                                            first: rowWrapper.isGroupFirst
-                                            last: rowWrapper.isGroupLast
-                                            tone: chapterCard.cardTone
-                                            title: rowWrapper.modelData.title ?? ""
-                                            subtitle: rowWrapper.modelData.subtitle ?? ""
-                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
-                                            value: root.getConfigValue(rowWrapper.modelData.configKey) ?? rowWrapper.modelData.from ?? 0
-                                            from: rowWrapper.modelData.from ?? 0
-                                            to: rowWrapper.modelData.to ?? 100
-                                            stepSize: rowWrapper.modelData.step ?? 1
-                                            suffix: rowWrapper.modelData.suffix ?? ""
-                                            onValueModified: v => root.setConfigValue(rowWrapper.modelData.configKey, v)
+                                        Binding {
+                                            target: rowLoader.item
+                                            property: "groupFirst"
+                                            value: rowWrapper.isGroupFirst
                                         }
-                                    }
 
-                                    Component {
-                                        id: sliderComp
-
-                                        MatusSliderRow {
-                                            id: sliderRow
-
-                                            readonly property bool isRatio: (rowWrapper.modelData.scale === 100) || (rowWrapper.modelData.unit === "%" && (rowWrapper.modelData.to === undefined || rowWrapper.modelData.to <= 1.0)) || (rowWrapper.modelData.step !== undefined && rowWrapper.modelData.step < 1.0)
-                                            readonly property real valueScale: isRatio ? (rowWrapper.modelData.scale ?? 100) : 1
-                                            readonly property real valueOffset: rowWrapper.modelData.offset ?? 0
-                                            readonly property var rawVal: root.getConfigValue(rowWrapper.modelData.configKey)
-                                            readonly property var rawDef: rowWrapper.modelData.defaultValue
-
-                                            width: rowWrapper.width
-                                            first: rowWrapper.isGroupFirst
-                                            last: rowWrapper.isGroupLast
-                                            connected: true
-                                            tone: chapterCard.cardTone
-                                            title: rowWrapper.modelData.title ?? ""
-                                            subtitle: rowWrapper.modelData.subtitle ?? ""
-                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
-                                            sliderVariant: MatusSlider.Variant.XXS
-                                            mode: rowWrapper.modelData.mode !== undefined ? rowWrapper.modelData.mode : MatusSliderRow.Mode.Title
-                                            revealActive: true
-                                            updateOnRelease: rowWrapper.modelData.updateOnRelease ?? false
-
-                                            minValue: Math.round(((rowWrapper.modelData.from ?? 0) - valueOffset) * valueScale)
-                                            maxValue: Math.round(((rowWrapper.modelData.to ?? (isRatio ? 1 : 100)) - valueOffset) * valueScale)
-                                            value: Math.round(((rawVal ?? rowWrapper.modelData.from ?? 0) - valueOffset) * valueScale)
-                                            unit: rowWrapper.modelData.unit !== undefined ? rowWrapper.modelData.unit : (isRatio ? "%" : "")
-                                            defaultValue: rawDef !== undefined ? Math.round((rawDef - valueOffset) * valueScale) : undefined
-
-                                            onSliderValueChanged: function (newValue) {
-                                                const valToSet = isRatio ? (Math.round(valueOffset * valueScale + newValue) / valueScale) : newValue
-                                                root.setConfigValue(rowWrapper.modelData.configKey, valToSet)
-                                            }
-                                            onResetClicked: {
-                                                if (rowWrapper.modelData.defaultValue !== undefined) {
-                                                    root.setConfigValue(rowWrapper.modelData.configKey, rowWrapper.modelData.defaultValue)
-                                                }
-                                            }
+                                        Binding {
+                                            target: rowLoader.item
+                                            property: "groupLast"
+                                            value: rowWrapper.isGroupLast
                                         }
-                                    }
 
-                                    Component {
-                                        id: navComp
-
-                                        MatusConnectedRow {
-                                            width: rowWrapper.width
-                                            first: rowWrapper.isGroupFirst
-                                            last: rowWrapper.isGroupLast
-                                            tone: chapterCard.cardTone
-                                            title: rowWrapper.modelData.title ?? ""
-                                            subtitle: rowWrapper.modelData.subtitle ?? ""
-                                            iconName: rowWrapper.modelData.iconName ?? root.resolveIcon(rowWrapper.modelData)
-                                            active: true
-                                            onClicked: root.hubState.openChapter(rowWrapper.modelData.chapterIdx, rowWrapper.modelData.subPageIdx)
-
-                                            rightChildren: [
-                                                MatusIcon {
-                                                    text: "chevron_right"
-                                                    color: chapterCard.cardTone ? chapterCard.cardTone.acc : Theming.primary
-                                                    font.pixelSize: Theming.iconSize
-                                                }
-                                            ]
+                                        Binding {
+                                            target: rowLoader.item
+                                            property: "cardTone"
+                                            value: chapterCard.cardTone
                                         }
                                     }
                                 }
@@ -498,6 +423,135 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    Component {
+        id: toggleComp
+
+        MatusToggleRow {
+            property var entry: ({})
+            property bool groupFirst: false
+            property bool groupLast: false
+            property var cardTone: HubChapters.cardTone(0)
+
+            width: parent ? parent.width : 0
+            first: groupFirst
+            last: groupLast
+            tone: cardTone
+            title: entry?.title ?? ""
+            subtitle: entry?.subtitle ?? ""
+            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            checked: root.getConfigValue(entry?.configKey) ?? false
+            onToggled: root.setConfigValue(entry?.configKey, !checked)
+        }
+    }
+
+    Component {
+        id: stepperComp
+
+        MatusStepperRow {
+            property var entry: ({})
+            property bool groupFirst: false
+            property bool groupLast: false
+            property var cardTone: HubChapters.cardTone(0)
+
+            width: parent ? parent.width : 0
+            first: groupFirst
+            last: groupLast
+            tone: cardTone
+            title: entry?.title ?? ""
+            subtitle: entry?.subtitle ?? ""
+            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            value: root.getConfigValue(entry?.configKey) ?? entry?.from ?? 0
+            from: entry?.from ?? 0
+            to: entry?.to ?? 100
+            stepSize: entry?.step ?? 1
+            suffix: entry?.suffix ?? ""
+            onValueModified: v => root.setConfigValue(entry?.configKey, v)
+        }
+    }
+
+    Component {
+        id: sliderComp
+
+        MatusSliderRow {
+            id: sliderRow
+
+            property var entry: ({})
+            property bool groupFirst: false
+            property bool groupLast: false
+            property var cardTone: HubChapters.cardTone(0)
+
+            readonly property bool isRatio: (entry?.scale === 100) || (entry?.unit === "%" && (entry?.to === undefined || entry?.to <= 1.0)) || (entry?.step !== undefined && entry?.step < 1.0)
+            readonly property real valueScale: isRatio ? (entry?.scale ?? 100) : 1
+            readonly property real valueOffset: entry?.offset ?? 0
+            readonly property var rawVal: root.getConfigValue(entry?.configKey)
+            readonly property var rawDef: entry?.defaultValue
+
+            width: parent ? parent.width : 0
+            first: groupFirst
+            last: groupLast
+            connected: true
+            tone: cardTone
+            title: entry?.title ?? ""
+            subtitle: entry?.subtitle ?? ""
+            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            sliderVariant: MatusSlider.Variant.XXS
+            mode: entry?.mode !== undefined ? entry.mode : MatusSliderRow.Mode.Title
+            revealActive: true
+            updateOnRelease: entry?.updateOnRelease ?? false
+
+            minValue: Math.round(((entry?.from ?? 0) - valueOffset) * valueScale)
+            maxValue: Math.round(((entry?.to ?? (isRatio ? 1 : 100)) - valueOffset) * valueScale)
+            stepSize: (entry?.step !== undefined) ? (isRatio ? Math.max(1, Math.round(entry.step * valueScale)) : entry.step) : 1
+            value: Math.round(((rawVal ?? entry?.from ?? 0) - valueOffset) * valueScale)
+            unit: entry?.unit !== undefined ? entry.unit : (isRatio ? "%" : "")
+            defaultValue: rawDef !== undefined ? Math.round((rawDef - valueOffset) * valueScale) : undefined
+
+            onSliderValueChanged: function (newValue) {
+                const valToSet = isRatio ? (Math.round(valueOffset * valueScale + newValue) / valueScale) : newValue
+                root.setConfigValue(entry?.configKey, valToSet)
+            }
+            onResetClicked: {
+                if (entry?.defaultValue !== undefined) {
+                    root.setConfigValue(entry.configKey, entry.defaultValue)
+                }
+            }
+        }
+    }
+
+    Component {
+        id: navComp
+
+        MatusConnectedRow {
+            id: navRow
+
+            property var entry: ({})
+            property bool groupFirst: false
+            property bool groupLast: false
+            property var cardTone: HubChapters.cardTone(0)
+
+            width: parent ? parent.width : 0
+            first: groupFirst
+            last: groupLast
+            tone: cardTone
+            title: entry?.title ?? ""
+            subtitle: entry?.subtitle ?? ""
+            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            active: true
+            onClicked: {
+                if (entry)
+                    root.hubState.openChapter(entry.chapterIdx, entry.subPageIdx)
+            }
+
+            rightChildren: [
+                MatusIcon {
+                    text: "chevron_right"
+                    color: navRow.cardTone.acc
+                    font.pixelSize: Theming.iconSize
+                }
+            ]
         }
     }
 }

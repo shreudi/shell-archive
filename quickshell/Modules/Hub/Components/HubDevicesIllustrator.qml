@@ -8,15 +8,12 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubDevicesIllustrator
 Item {
     id: root
 
-    // --- Public API ---
     property var tone: null
 
-    // --- Local State ---
-    readonly property var effTone: root.tone ?? HubChapters.toneFor("secondary")
+    readonly property var effTone: root.tone ?? HubChapters.cardTone(6)
     readonly property color activeColor: effTone.acc
     readonly property color activeColorOn: effTone.accOn
 
@@ -26,7 +23,6 @@ Item {
     readonly property real duoX: Math.round(shapeSize * 0.65)
     readonly property real clusterWidth: duoX + shapeSize
 
-    // --- Bindings ---
     implicitWidth: Math.round(153 * Theming.paddingMultiplier)
     implicitHeight: Math.round(99 * Theming.paddingMultiplier)
 

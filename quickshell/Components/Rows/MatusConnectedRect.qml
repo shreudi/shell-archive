@@ -17,7 +17,6 @@ Rectangle {
     property real effectiveRadius: root.radius > 0 ? root.radius : Theming.radiusLg
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: effTone
     readonly property real pressRadius: Math.min(root.height / 2, root.effectiveRadius)
 
     // Standardized disabled affordance for the whole row family — rows dim

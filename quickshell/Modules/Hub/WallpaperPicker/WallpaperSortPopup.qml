@@ -2,11 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Visual
-import qs.Modules.Hub
 
 WallpaperPopupCard {
     id: root
@@ -15,8 +13,6 @@ WallpaperPopupCard {
     property int weMode: WallpaperPickerTypes.WeMode.Installed
     property int activeSort: 0
     property int activeCategory: 0
-    property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property bool _isWe: root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine
     readonly property bool _isWeInstalled: root._isWe && root.weMode === WallpaperPickerTypes.WeMode.Installed
     readonly property bool _isWeWorkshop: root._isWe && root.weMode === WallpaperPickerTypes.WeMode.Workshop
@@ -144,7 +140,7 @@ WallpaperPopupCard {
     MatusText {
         text: root._isWeWorkshop ? "Workshop type" : "Category"
         size: Theming.fontSizeSmaller
-        color: Theming.surfaceVariantOn
+        color: root.effTone.onVariant
         weight: MatusText.Weight.Medium
         Layout.leftMargin: Theming.spacingSm
     }
@@ -188,7 +184,7 @@ WallpaperPopupCard {
     MatusText {
         text: root._sortSectionTitle
         size: Theming.fontSizeSmaller
-        color: Theming.surfaceVariantOn
+        color: root.effTone.onVariant
         weight: MatusText.Weight.Medium
         Layout.leftMargin: Theming.spacingSm
     }

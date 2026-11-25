@@ -13,7 +13,6 @@ import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 HubPageBase {
     id: root
 
-    // --- Global Style ---
     readonly property var globalStyleModel: [
         {
             "text": "Glass",
@@ -103,7 +102,6 @@ HubPageBase {
         MatusLogger.log("Set", "Removed all background widgets")
     }
 
-    // --- Bindings ---
     title: "Background Widgets"
 
     MatusToggleRow {
@@ -161,7 +159,7 @@ HubPageBase {
         }
     }
 
-    // --- Widget Categories Section ---
+    // Widget Categories section
     HubSectionHeader {
         first: false
         text: "Widget Categories"
@@ -569,7 +567,7 @@ HubPageBase {
         }
     }
 
-    // --- Remove All Widgets ---
+    // Remove All Widgets
     MatusConnectedRow {
         first: false
         last: true

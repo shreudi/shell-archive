@@ -18,11 +18,12 @@ GridView {
     reuseItems: true
     leftMargin: Theming.spacingLg
     topMargin: Theming.spacingLg
-    rightMargin: Theming.spacingLg - Theming.spacingMd
+    // Accounts for grid cell trailing spacingMd so right inset matches leftMargin
+    rightMargin: Math.round(4 * Theming.spacingMultiplier)
     bottomMargin: Math.round(68 * Theming.paddingMultiplier)
     cellWidth: Math.max(1, Math.floor((width - leftMargin * 2 + Theming.spacingMd) / (width > _desktopBreakpoint ? 4 : 3)))
     cellHeight: Math.max(1, Math.floor(cellWidth * 0.58))
-    layer.enabled: root.visible
+    layer.enabled: root.visible && root.visibleArea.yPosition > 0.001
 
     layer.effect: MatusFadeEffect {
         view: root

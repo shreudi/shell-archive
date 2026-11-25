@@ -69,7 +69,7 @@ Rectangle {
         anchors.fill: parent
         radius: tile.radius
         color: {
-            var baseColor = tile.active ? (tile.effTone ? tile.effTone.accOn : Theming.primaryOn) : (tile.effTone ? tile.effTone.acc : Theming.primary)
+            var baseColor = tile.active ? tile.effTone.accOn : tile.effTone.acc
             return Theming.withAlpha(baseColor, tile.stateOpacity)
         }
 
@@ -85,7 +85,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: tile.radius
-        rippleColor: tile.active ? (tile.effTone ? tile.effTone.accOn : Theming.primaryOn) : (tile.effTone ? tile.effTone.acc : Theming.primary)
+        rippleColor: tile.active ? tile.effTone.accOn : tile.effTone.acc
     }
 
     // Consumer content, laid out by the consumer itself — above the scrim,

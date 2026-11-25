@@ -10,18 +10,20 @@ Item {
     id: root
 
     required property HubState hubState
-    readonly property alias currentItem: root.currentPage
+    readonly property alias currentItem: root._currentPage
 
-    property Item currentPage: null
-    property int lastChapterIdx: 0
-    property int loadGeneration: 0
+    property Item _currentPage: null
+    property int _lastChapterIdx: -1
+    property int _loadGeneration: 0
+    property bool _loadingPage: false
 
-    function loadPage(idx: int, onReady: var): void {
-        root.loadGeneration++
+    function _loadPage(idx: int, onReady: var): void {
+        root._loadGeneration++
+        root._loadingPage = false
 
-        if (root.currentPage) {
-            root.currentPage.destroy()
-            root.currentPage = null
+        if (root._currentPage) {
+            root._currentPage.destroy()
+            root._currentPage = null
         }
 
         const comp = PageCompRegistry.pageComps[idx] ?? null
@@ -29,18 +31,24 @@ Item {
             MatusLogger.warn("Hub", "HubPages: no component for chapter index " + idx)
             if (typeof onReady === "function")
                 onReady()
+            else
+                root.hubState.pageTransitioning = false
             return
         }
 
         const incubator = comp.incubateObject(container)
-        const generation = root.loadGeneration
+        const generation = root._loadGeneration
         const attach = () => {
-            if (generation !== root.loadGeneration) {
-                incubator.object.destroy()
+            if (generation !== root._loadGeneration) {
+                if (incubator.object)
+                    incubator.object.destroy()
+                if (!switchAnim.running && !root._loadingPage)
+                    root.hubState.pageTransitioning = false
                 return
             }
+            root._loadingPage = false
             incubator.object.anchors.fill = container
-            root.currentPage = incubator.object
+            root._currentPage = incubator.object
             if (typeof onReady === "function")
                 onReady()
         }
@@ -48,19 +56,60 @@ Item {
         if (incubator.status === Component.Ready) {
             attach()
         } else {
+            root._loadingPage = true
             incubator.onStatusChanged = status => {
                 if (status === Component.Ready) {
                     attach()
                 } else if (status === Component.Error) {
+                    if (generation !== root._loadGeneration) {
+                        if (!switchAnim.running && !root._loadingPage)
+                            root.hubState.pageTransitioning = false
+                        return
+                    }
+                    root._loadingPage = false
                     MatusLogger.error("Hub", "HubPages: failed to incubate chapter page " + idx + " — " + incubator.errorString())
                     if (typeof onReady === "function")
                         onReady()
+                    else
+                        root.hubState.pageTransitioning = false
                 }
             }
         }
     }
 
-    Component.onCompleted: root.loadPage(root.hubState.currentChapterIdx, null)
+    function _syncChapter(animate: bool): void {
+        if (root.hubState.viewMode !== HubState.ViewMode.Chapter) {
+            if (switchAnim.running || root.hubState.pageTransitioning || root._loadingPage) {
+                root._loadGeneration++
+                switchAnim.stop()
+                enterAnim.stop()
+                container.opacity = 1
+                slide.y = 0
+                root._loadingPage = false
+                root.hubState.pageTransitioning = false
+            }
+            return
+        }
+
+        const nextIdx = root.hubState.currentChapterIdx
+        if (root._currentPage && root._lastChapterIdx === nextIdx)
+            return
+        if (!animate || !root._currentPage || !root.visible || !container.visible) {
+            switchAnim.stop()
+            enterAnim.stop()
+            container.opacity = 1
+            slide.y = 0
+            root._lastChapterIdx = nextIdx
+            root.hubState.pageTransitioning = false
+            root._loadPage(nextIdx, null)
+            return
+        }
+
+        root._loadGeneration++
+        switchAnim.restart()
+    }
+
+    Component.onCompleted: root._syncChapter(false)
 
     Item {
         id: container
@@ -105,9 +154,9 @@ Item {
         ScriptAction {
             script: {
                 const nextIdx = root.hubState.currentChapterIdx
-                slide.y = (nextIdx >= root.lastChapterIdx ? 1 : -1) * Math.round(24 * Theming.paddingMultiplier)
-                root.lastChapterIdx = nextIdx
-                root.loadPage(nextIdx, () => {
+                slide.y = (nextIdx >= root._lastChapterIdx ? 1 : -1) * Math.round(24 * Theming.paddingMultiplier)
+                root._lastChapterIdx = nextIdx
+                root._loadPage(nextIdx, () => {
                     root.hubState.pageTransitioning = false
                     enterAnim.restart()
                 })
@@ -117,8 +166,11 @@ Item {
 
     Connections {
         function onCurrentChapterIdxChanged() {
-            root.loadGeneration++
-            switchAnim.restart()
+            root._syncChapter(true)
+        }
+
+        function onViewModeChanged() {
+            root._syncChapter(false)
         }
 
         target: root.hubState

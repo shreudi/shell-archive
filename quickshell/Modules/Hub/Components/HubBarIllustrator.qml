@@ -4,13 +4,10 @@ import QtQuick
 import qs.Core
 import qs.Modules.Hub
 
-// HubBarIllustrator — Left-side vertical floating status bar illustration.
-// Balanced 3-section layout (Top, Middle, Bottom) composed of clean geometric pills.
-// Sized and vertically centered to match the Matushell status bar without crowding card edges.
+// Left-side vertical floating status bar illustration.
 Item {
     id: root
 
-    // --- Public API ---
     property var tone: null
     property real cardHeight: 0
     property real barWidth: Math.round(36 * Theming.paddingMultiplier)
@@ -24,19 +21,16 @@ Item {
 
     property real barHeight: autoBarHeight
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? HubChapters.cardTone(2)
     readonly property color barBgColor: effTone.row
     readonly property color accColor: effTone.acc
     readonly property color pillMuted: Theming.withAlpha(root.accColor, 0.28)
 
-    // --- Bindings ---
     implicitWidth: root.barWidth
     implicitHeight: root.barHeight
     width: root.barWidth
     height: root.barHeight
 
-    // --- Child Objects ---
     // Floating Bar Capsule
     Rectangle {
         id: barCapsule

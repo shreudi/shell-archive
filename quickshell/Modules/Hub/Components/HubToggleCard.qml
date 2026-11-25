@@ -82,7 +82,7 @@ Rectangle {
         anchors.fill: parent
         radius: root.radius
         color: {
-            var baseColor = root.checked ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary)
+            var baseColor = root.checked ? root.effTone.accOn : root.effTone.acc
             return Theming.withAlpha(baseColor, root._stateOpacity)
         }
 
@@ -98,7 +98,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        rippleColor: root.checked ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary)
+        rippleColor: root.checked ? root.effTone.accOn : root.effTone.acc
     }
 
     ColumnLayout {
@@ -126,7 +126,7 @@ Rectangle {
                 morphShape: root.morphShape
                 activeContainerColor: root.accColor
                 activeIconColor: root.accOnColor
-                inactiveContainerColor: root.effTone ? root.effTone.pill : Theming.surfaceContainerHighest
+                inactiveContainerColor: root.effTone.pill
                 inactiveIconColor: root.textVariantColor
             }
 
@@ -144,7 +144,7 @@ Rectangle {
         // Title & Description
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Math.round(2 * Theming.spacingMultiplier)
 
             MatusText {
                 text: root.title

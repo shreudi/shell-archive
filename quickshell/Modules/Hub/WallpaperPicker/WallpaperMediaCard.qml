@@ -73,7 +73,7 @@ Item {
             MatusIcon {
                 anchors.centerIn: parent
                 text: "broken_image"
-                color: Theming.surfaceVariantOn
+                color: root.effTone.onVariant
                 font.pixelSize: Theming.iconSizeLg
                 visible: root.showBrokenIcon && thumbImage.status === Image.Error
             }
@@ -86,13 +86,13 @@ Item {
                 width: Math.round(Theming.iconCircleSize * 0.75)
                 height: width
                 radius: width / 2
-                color: root.typeBadgeError ? Theming.errorContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+                color: root.typeBadgeError ? Theming.errorContainer : Theming.withAlpha(root.effTone.pill, MatusConfig.appearance.layerTransparency)
                 visible: root.showTypeBadge
 
                 MatusIcon {
                     anchors.centerIn: parent
                     text: root.typeBadgeIcon
-                    color: root.typeBadgeError ? Theming.errorContainerOn : Theming.surfaceOn
+                    color: root.typeBadgeError ? Theming.errorContainerOn : root.effTone.pillOn
                     font.pixelSize: Theming.iconSizeSm
                 }
             }
@@ -194,7 +194,7 @@ Item {
             width: Math.min(nameText.implicitWidth + 2 * Theming.spacing, _maxNameWidth)
             implicitHeight: nameText.implicitHeight + 2 * Theming.spacingSm
             radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+            color: Theming.withAlpha(root.effTone.pill, MatusConfig.appearance.layerTransparency)
             opacity: 0.0
             visible: opacity > 0.01
 
@@ -205,6 +205,7 @@ Item {
                 anchors.leftMargin: Theming.spacing
                 anchors.rightMargin: Theming.spacing
                 text: root.titleText
+                color: root.effTone.pillOn
                 elide: Text.ElideMiddle
                 size: Theming.fontSizeSmaller
             }
@@ -229,7 +230,7 @@ Item {
             implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacing
             implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacing
             radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+            color: Theming.withAlpha(root.effTone.pill, MatusConfig.appearance.layerTransparency)
             opacity: 0.0
             visible: opacity > 0.01
 

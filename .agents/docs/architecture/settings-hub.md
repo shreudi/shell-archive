@@ -125,13 +125,12 @@ To keep reusable primitives pure and decoupled from the Hub window while cleanly
    - Declare an optional `property var tone: null`.
    - Never query `QsWindow` or any global ambient singleton.
    - When `tone` is null, resolve directly to canonical `Theming` tokens (`Theming.primary`, `Theming.primaryOn`, etc.).
-   - **Neutral Resting States**: Resting and inactive states (stepper buttons, inactive slider tracks, unfocused input outlines, unchecked switches) strictly use neutral Material 3 surface tiers (`Theming.surfaceContainerHighest`, `Theming.secondaryContainer`, `Theming.outline`, `Theming.surfaceVariantOn`). Chapter tone is reserved exclusively for active, focused, checked, or hovered states.
+   - **Tonal Resting States**: `MatusSlider`, `MatusStepper`, `MatusConnectedButton`, and `MatusTabStrip` intentionally tint their resting/inactive tracks and buttons with `effTone.bg` / `effTone.on` to carry the chapter's subtle tonal identity, while unfocused text input outlines and unchecked toggle switches remain neutral (`Theming.outline`, `Theming.outlineVariant`, `Theming.surfaceOn`).
 
 2. **Row & Container Primitives (`quickshell/Components/Rows/`)**:
    - `MatusConnectedRect`, `MatusConnectedRow`, `MatusRowLayout`, and `MatusDetailConnectedRow` resolve tone via:
      ```qml
      readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-     readonly property var _hubTone: root.effTone // Backwards-compatibility alias
      ```
    - Compound rows automatically cascade `tone: root.effTone` down to their embedded controls (`MatusToggleSwitch`, `MatusSlider`, `MatusStepper`, `StyledTextInput`).
 

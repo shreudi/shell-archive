@@ -104,6 +104,14 @@ MatusConnectedRect {
         const outgoing = root._isLayerBActive ? layerB : layerA
         const incomingVisual = root._isLayerBActive ? visualA : visualB
 
+        inAnim.stop()
+        outAnim.stop()
+
+        // Reset any interrupted zoom/slide transform on outgoing so it fades out cleanly
+        outgoing.scale = 1.0
+        if (mode !== "slide")
+            outgoing.x = 0
+
         incomingVisual.path = newPath
 
         incoming.opacity = 0.0
@@ -121,14 +129,12 @@ MatusConnectedRect {
             incoming.x = 0
         }
 
-        inAnim.stop()
         inOpacityAnim.to = 1.0
         inScaleAnim.to = 1.0
         inXAnim.to = 0
         inAnim.targetItem = incoming
         inAnim.start()
 
-        outAnim.stop()
         outOpacityAnim.to = 0.0
         if (mode === "slide") {
             outXAnim.to = forward ? -Math.round(stageClip.width * 0.35) : Math.round(stageClip.width * 0.35)
@@ -285,7 +291,7 @@ MatusConnectedRect {
                     // Fallback tonal gradient
                     Rectangle {
                         anchors.fill: parent
-                        color: root.effTone ? root.effTone.bg : Theming.primaryContainer
+                        color: root.effTone.bg
                     }
 
                     // Layer A
@@ -365,20 +371,7 @@ MatusConnectedRect {
                                 width: isCenter ? Math.round(92 * Theming.paddingMultiplier) : (isMid ? Math.round(52 * Theming.paddingMultiplier) : Math.round(28 * Theming.paddingMultiplier))
                                 height: Math.round(52 * Theming.paddingMultiplier)
                                 radius: Math.round((isCenter ? 12 : (isMid ? 8 : 6)) * Theming.radiusMultiplier)
-                                color: root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-
-                                // StandardLarge width animation matching WallpaperView.qml line 463
-                                Behavior on width {
-                                    MatusAnim {
-                                        type: MatusAnim.StandardLarge
-                                    }
-                                }
-
-                                Behavior on radius {
-                                    MatusAnim {
-                                        type: MatusAnim.StandardLarge
-                                    }
-                                }
+                                color: root.effTone.row
 
                                 MatusWallVisual {
                                     anchors.fill: parent
@@ -386,12 +379,6 @@ MatusConnectedRect {
                                     decodeSize: Qt.size(240, 135)
                                     path: cardDelegate.wallPath
                                     opacity: cardDelegate.isCenter ? 1.0 : (cardDelegate.isMid ? 0.70 : 0.45)
-
-                                    Behavior on opacity {
-                                        MatusAnim {
-                                            type: MatusAnim.StandardLarge
-                                        }
-                                    }
                                 }
 
                                 // Filename pill (top-left) on the active wallpaper (matches WallpaperView.qml line 578)
@@ -416,7 +403,7 @@ MatusConnectedRect {
                                         }
                                         size: Theming.fontSizeSmallest
                                         weight: MatusText.Weight.Medium
-                                        color: root.effTone ? root.effTone.on : Theming.surfaceOn
+                                        color: root.effTone.on
                                     }
                                 }
 
