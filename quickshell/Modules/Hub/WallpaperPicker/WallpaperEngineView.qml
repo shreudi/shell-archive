@@ -22,6 +22,7 @@ Item {
     property int weMode: WallpaperPickerTypes.WeMode.Installed
     property int wsSortIndex: 0
     property int wsCategory: 0
+    readonly property bool canUnsubscribe: !MatusConfig.wallpaper.parallaxEnabled && root.weMode === WallpaperPickerTypes.WeMode.Installed && MatusWallpaperService.steamConnected && root._currentSelectedWeItem !== null
     readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     property string _wsQuery: ""
@@ -90,6 +91,14 @@ Item {
         }
     }
 
+    function requestUnsubscribe(): void {
+        if (!root.canUnsubscribe)
+            return
+        var item = root._currentSelectedWeItem
+        var title = item.title || item.id
+        unsubConfirmPopup.show("Unsubscribe Wallpaper", title, "Are you sure you want to unsubscribe from \"" + title + "\"? This will remove it from your Steam Workshop subscriptions and delete it from your local library.", "Unsubscribe")
+    }
+
     function refresh(): void {
         if (root.weMode === WallpaperPickerTypes.WeMode.Installed) {
             MatusWallpaperService.refreshWallpaperEngine()
@@ -125,8 +134,9 @@ Item {
             MatusText {
                 Layout.alignment: Qt.AlignHCenter
                 text: "Wallpaper Engine Disabled"
+                color: root.effTone.on
                 size: Theming.fontSizeLarge
-                weight: MatusText.Weight.DemiBold
+                weight: MatusText.Weight.Bold
                 horizontalAlignment: Text.AlignHCenter
             }
 
@@ -134,7 +144,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
                 text: "Wallpaper Engine rendering requires external delegation via skwd, which is disabled while Parallax is turned on."
-                color: Theming.surfaceVariantOn
+                color: root.effTone.onVariant
                 size: Theming.fontSizeSmall
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
@@ -157,44 +167,15 @@ Item {
     // Main Wallpaper Engine content — active only when parallax is off
     ColumnLayout {
         anchors.fill: parent
-        spacing: Theming.spacingMd
+        spacing: 0
         visible: !MatusConfig.wallpaper.parallaxEnabled
 
-        // Quick actions when in Installed mode (Steam connected)
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: Theming.spacingLg
-            Layout.leftMargin: Theming.spacingLg
-            Layout.rightMargin: Theming.spacingLg
-            visible: root.weMode === WallpaperPickerTypes.WeMode.Installed && MatusWallpaperService.steamConnected
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            MatusButton {
-                iconName: "cloud_off"
-                text: "Unsubscribe"
-                customColor: Theming.errorContainer
-                customTextColor: Theming.errorContainerOn
-                enabled: root._currentSelectedWeItem !== null
-                onClicked: {
-                    if (!root._currentSelectedWeItem)
-                        return
-                    var item = root._currentSelectedWeItem
-                    var title = item.title || item.id
-                    unsubConfirmPopup.show("Unsubscribe Wallpaper", title, "Are you sure you want to unsubscribe from \"" + title + "\"? This will remove it from your Steam Workshop subscriptions and delete it from your local library.", "Unsubscribe")
-                }
-            }
-        }
-
-        // Download status strip
+        // Download status pill (Workshop mode)
         Rectangle {
-            Layout.fillWidth: true
-            Layout.topMargin: Theming.spacingLg
-            Layout.leftMargin: Theming.spacingLg
-            Layout.rightMargin: Theming.spacingLg
-            implicitHeight: statusStripRow.implicitHeight + (Theming.spacingSm * 2)
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Theming.spacingMd
+            implicitWidth: statusStripRow.implicitWidth + (Theming.spacingLg * 2)
+            implicitHeight: Math.round(36 * Theming.paddingMultiplier)
             radius: height / 2
             visible: root.weMode === WallpaperPickerTypes.WeMode.Workshop && (MatusWallpaperService.weDownloadActiveCount > 0 || MatusWallpaperService.weDownloadErrorCount > 0)
             color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainer : root.effTone.well
@@ -208,8 +189,8 @@ Item {
                 MatusSpinner {
                     running: MatusWallpaperService.weDownloadActiveCount > 0
                     visible: running
-                    font.pixelSize: Theming.iconSize
-                    color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : root.effTone.on
+                    font.pixelSize: Theming.iconSizeSm
+                    color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : root.effTone.acc
                 }
 
                 MatusText {
@@ -224,7 +205,8 @@ Item {
                         return parts.join(" \u00b7 ")
                     }
                     color: MatusWallpaperService.weDownloadErrorCount > 0 ? Theming.errorContainerOn : root.effTone.on
-                    size: Theming.fontSizeSmall
+                    size: Theming.fontSizeSmaller
+                    weight: MatusText.Weight.Medium
                 }
             }
         }
@@ -241,7 +223,6 @@ Item {
                     id: weGrid
 
                     anchors.fill: parent
-                    topMargin: MatusWallpaperService.steamConnected ? Theming.spacingMd : Theming.spacingLg
 
                     model: ScriptModel {
                         objectProp: "id"
@@ -273,21 +254,50 @@ Item {
                     }
                 }
 
-                MatusText {
+                ColumnLayout {
                     anchors.centerIn: parent
                     visible: weGrid.count === 0 && !MatusConfig.wallpaper.parallaxEnabled
-                    text: {
-                        if (MatusWallpaperService.weError && MatusWallpaperService.weError.length > 0)
-                            return MatusWallpaperService.weError
-                        if (root.searchQuery.trim() !== "")
-                            return "No Wallpaper Engine items match \"" + root.searchQuery + "\""
-                        if (MatusWallpaperService.weItems.length === 0)
-                            return "No Wallpaper Engine items found in\n" + (MatusWallpaperService.weWorkshopDir || MatusConfig.wallpaper.weWorkshopDir || "~/.steam/steam/steamapps/workshop/content/431960")
-                        return "No Wallpaper Engine items in this category"
+                    width: Math.min(parent.width - (Theming.spacingXl * 2), Math.round(460 * Theming.paddingMultiplier))
+                    spacing: Theming.spacingMd
+
+                    MaterialWatermark {
+                        Layout.alignment: Qt.AlignHCenter
                     }
-                    color: Theming.surfaceVariantOn
-                    horizontalAlignment: Text.AlignHCenter
-                    size: Theming.fontSizeSmall
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: {
+                            if (MatusWallpaperService.weError && MatusWallpaperService.weError.length > 0)
+                                return "Wallpaper Engine Error"
+                            if (root.searchQuery.trim() !== "")
+                                return "No matches found"
+                            if (MatusWallpaperService.weItems.length === 0)
+                                return "No Wallpaper Engine items"
+                            return "Nothing in this category"
+                        }
+                        color: root.effTone.on
+                        size: Theming.fontSizeLarge
+                        weight: MatusText.Weight.DemiBold
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        text: {
+                            if (MatusWallpaperService.weError && MatusWallpaperService.weError.length > 0)
+                                return MatusWallpaperService.weError
+                            if (root.searchQuery.trim() !== "")
+                                return "No Wallpaper Engine items match \"" + root.searchQuery + "\""
+                            if (MatusWallpaperService.weItems.length === 0)
+                                return "Checked " + (MatusWallpaperService.weWorkshopDir || MatusConfig.wallpaper.weWorkshopDir || "~/.steam/steam/steamapps/workshop/content/431960")
+                            return "Try switching to All or another category"
+                        }
+                        color: root.effTone.onVariant
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        size: Theming.fontSizeSmall
+                    }
                 }
             }
 
@@ -320,35 +330,89 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         running: MatusWallpaperService.weSearching
                         font.pixelSize: Theming.iconSizeXl
+                        color: root.effTone.acc
                     }
 
                     MatusText {
                         Layout.alignment: Qt.AlignHCenter
                         text: "Searching Steam Workshop..."
-                        color: Theming.surfaceVariantOn
+                        color: root.effTone.onVariant
                         size: Theming.fontSizeSmall
                     }
                 }
 
                 // Empty / error state
-                MatusText {
+                ColumnLayout {
                     anchors.centerIn: parent
                     visible: !MatusWallpaperService.weSearching && wsGrid.count === 0
-                    text: {
-                        if (!MatusWallpaperService.steamAvailable)
-                            return "Steam client unavailable"
-                        if (!MatusWallpaperService.steamConnected)
-                            return MatusWallpaperService.steamOfflineMessage
-                        if (MatusWallpaperService.weSearchError.length > 0)
-                            return MatusWallpaperService.weSearchError
-                        if (root._wsQuery.trim() !== "")
-                            return "No wallpapers match \"" + root._wsQuery + "\""
-                        return "No wallpapers found"
+                    width: Math.min(parent.width - (Theming.spacingXl * 2), Math.round(460 * Theming.paddingMultiplier))
+                    spacing: Theming.spacingMd
+
+                    MaterialShapeIcon {
+                        Layout.alignment: Qt.AlignHCenter
+                        shape: MaterialShape.Shape.Cookie6Sided
+                        restShape: MaterialShape.Shape.Cookie6Sided
+                        iconName: {
+                            if (!MatusWallpaperService.steamAvailable || !MatusWallpaperService.steamConnected)
+                                return "cloud_off"
+                            if (MatusWallpaperService.weSearchError.length > 0)
+                                return "error_outline"
+                            return "search_off"
+                        }
+                        iconSize: Math.round(36 * Theming.fontMultiplier)
+                        padding: Math.round(20 * Theming.paddingMultiplier)
+                        containerColor: MatusWallpaperService.weSearchError.length > 0 ? Theming.errorContainer : root.effTone.well
+                        iconColor: MatusWallpaperService.weSearchError.length > 0 ? Theming.errorContainerOn : root.effTone.acc
                     }
-                    color: root.effTone.on
-                    opacity: Theming.opacityNearFull
-                    horizontalAlignment: Text.AlignHCenter
-                    size: Theming.fontSizeSmall
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: {
+                            if (!MatusWallpaperService.steamAvailable)
+                                return "Steam client unavailable"
+                            if (!MatusWallpaperService.steamConnected)
+                                return "Steam not connected"
+                            if (MatusWallpaperService.weSearchError.length > 0)
+                                return "Workshop search failed"
+                            if (root._wsQuery.trim() !== "")
+                                return "No wallpapers found"
+                            return "No Workshop results"
+                        }
+                        color: root.effTone.on
+                        size: Theming.fontSizeLarge
+                        weight: MatusText.Weight.DemiBold
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        text: {
+                            if (!MatusWallpaperService.steamAvailable)
+                                return "Steam must be installed to browse Wallpaper Engine Workshop items."
+                            if (!MatusWallpaperService.steamConnected)
+                                return MatusWallpaperService.steamOfflineMessage
+                            if (MatusWallpaperService.weSearchError.length > 0)
+                                return MatusWallpaperService.weSearchError
+                            if (root._wsQuery.trim() !== "")
+                                return "No wallpapers match \"" + root._wsQuery + "\""
+                            return "Try a different sort or category filter"
+                        }
+                        color: root.effTone.onVariant
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        size: Theming.fontSizeSmall
+                    }
+
+                    MatusButton {
+                        Layout.alignment: Qt.AlignHCenter
+                        visible: MatusWallpaperService.steamConnected && MatusWallpaperService.weSearchError.length > 0
+                        iconName: "refresh"
+                        text: "Retry"
+                        customColor: root.effTone.acc
+                        customTextColor: root.effTone.accOn
+                        onClicked: root.searchWorkshop()
+                    }
                 }
             }
         }

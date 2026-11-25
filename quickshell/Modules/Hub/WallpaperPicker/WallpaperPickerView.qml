@@ -296,6 +296,7 @@ Item {
                 searchEnabled: root._searchEnabled
                 activeSort: root._currentSort
                 activeCategory: root._currentCategory
+                canUnsubscribe: Boolean(weLoader.item?.canUnsubscribe)
                 tone: root.effTone
 
                 onRandomRequested: {
@@ -330,14 +331,14 @@ Item {
                 onQuerySubmitted: root._commitQuery(root._currentTypedQuery)
                 onQueryCleared: root._commitQuery("")
 
-                onPrevPageRequested: {
+                onPageRequested: function (page) {
                     if (root._isWeWorkshop && weLoader.item)
-                        weLoader.item.searchWorkshop(MatusWallpaperService.weSearchPage - 1, root._wsSearchQuery)
+                        weLoader.item.searchWorkshop(page, root._wsSearchQuery)
                 }
 
-                onNextPageRequested: {
-                    if (root._isWeWorkshop && weLoader.item)
-                        weLoader.item.searchWorkshop(MatusWallpaperService.weSearchPage + 1, root._wsSearchQuery)
+                onUnsubscribeRequested: {
+                    if (root._isWe && weLoader.item)
+                        weLoader.item.requestUnsubscribe()
                 }
 
                 onSortSelected: function (sortIdx) {

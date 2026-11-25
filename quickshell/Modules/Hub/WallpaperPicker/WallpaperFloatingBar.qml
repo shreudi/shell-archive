@@ -22,6 +22,7 @@ Item {
     property bool searchEnabled: true
     property int activeSort: 0 // Default newest
     property int activeCategory: 0
+    property bool canUnsubscribe: false
     property var tone: null
     property bool sortPopupOpen: false
     property bool folderPopupOpen: false
@@ -40,8 +41,8 @@ Item {
     signal queryCleared
     signal sortSelected(int sortIdx)
     signal categorySelected(int catIdx)
-    signal prevPageRequested
-    signal nextPageRequested
+    signal pageRequested(int page)
+    signal unsubscribeRequested
 
     function _closePopups(): void {
         root.sortPopupOpen = false
@@ -429,51 +430,49 @@ Item {
                 }
             }
 
-            // 6. Workshop pagination controls (only in WE Workshop mode when Steam has results)
-            RowLayout {
+            // 6. Unsubscribe button (only in WE Installed mode with Steam connected)
+            MatusButton {
+                id: unsubBtn
+
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: Theming.spacingXs
+                visible: root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Installed && MatusWallpaperService.steamConnected && !MatusConfig.wallpaper.parallaxEnabled
+                enabled: root.canUnsubscribe
+                size: MatusButton.Size.M
+                iconName: "cloud_off"
+                text: "Unsubscribe"
+                customColor: Theming.errorContainer
+                customTextColor: Theming.errorContainerOn
+                tone: root.effTone
+                onClicked: {
+                    root._closePopups()
+                    root.unsubscribeRequested()
+                }
+            }
+
+            // 7. Workshop pagination stepper (only in WE Workshop mode when Steam has results)
+            MatusStepper {
+                id: pageStepper
+
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: Theming.spacingXs
                 visible: root.activeProvider === WallpaperPickerTypes.Provider.WallpaperEngine && root.weMode === WallpaperPickerTypes.WeMode.Workshop && MatusWallpaperService.steamAvailable && (MatusWallpaperService.weSearchResults.length > 0 || MatusWallpaperService.weSearchPage > 1)
-                spacing: Theming.spacingXs
-
-                BarIconButton {
-                    id: prevPageBtn
-
-                    readonly property bool _canPrev: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchPage > 1
-
-                    barTone: root.effTone
-                    clickable: _canPrev
-                    opacity: _canPrev ? 1.0 : Theming.opacityDisabled
-                    iconName: "navigate_before"
-                    morphShape: root._buttonShapes[4]
-                    onClicked: {
-                        root._closePopups()
-                        root.prevPageRequested()
-                    }
+                implicitWidth: Math.round(124 * Theming.paddingMultiplier)
+                baseHeight: Theming.rowHeightSlim
+                from: 1
+                to: MatusWallpaperService.weSearchResults.length > 0 ? Math.max(999, MatusWallpaperService.weSearchPage + 1) : MatusWallpaperService.weSearchPage
+                stepSize: 1
+                enabled: MatusWallpaperService.steamAvailable && !MatusWallpaperService.weSearching
+                tone: root.effTone
+                onValueModified: function (newValue) {
+                    root._closePopups()
+                    root.pageRequested(Math.round(newValue))
                 }
 
-                MatusText {
-                    text: "Page " + MatusWallpaperService.weSearchPage
-                    size: Theming.fontSizeSmaller
-                    weight: MatusText.Weight.DemiBold
-                    color: root.effTone.on
-                    opacity: Theming.opacityNearFull
-                    Layout.leftMargin: Theming.spacingXs
-                    Layout.rightMargin: Theming.spacingXs
-                }
-
-                BarIconButton {
-                    id: nextPageBtn
-
-                    readonly property bool _canNext: MatusWallpaperService.steamAvailable && MatusWallpaperService.weSearchResults.length > 0 && !MatusWallpaperService.weSearching
-
-                    barTone: root.effTone
-                    clickable: _canNext
-                    opacity: _canNext ? 1.0 : Theming.opacityDisabled
-                    iconName: "navigate_next"
-                    morphShape: root._buttonShapes[5]
-                    onClicked: {
-                        root._closePopups()
-                        root.nextPageRequested()
-                    }
+                Binding {
+                    target: pageStepper
+                    property: "value"
+                    value: MatusWallpaperService.weSearchPage
                 }
             }
         }
