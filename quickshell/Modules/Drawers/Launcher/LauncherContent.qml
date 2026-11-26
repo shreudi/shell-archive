@@ -43,6 +43,8 @@ Item {
             return calculatorLoader
         if (root.mode === "wallpaper")
             return wallpaperLoader
+        if (root.mode === "scheme")
+            return schemeLoader
         return appLoader
     }
     readonly property Item activeItem: activeLoader.item
@@ -52,7 +54,7 @@ Item {
 
     // --- Mode Switching ---
     function cancelAllPending() {
-        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader]
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader]
         for (let i = 0; i < loaders.length; i++) {
             const item = loaders[i].item
             if (!item)
@@ -131,7 +133,7 @@ Item {
     // waits for present() (same frame as isOpen = true) so closing never
     // re-filters or rebuilds models mid-animation.
     function notifyClosed() {
-        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader]
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader]
         for (let i = 0; i < loaders.length; i++) {
             if (loaders[i].item && loaders[i].item.dismiss)
                 loaders[i].item.dismiss()
@@ -214,7 +216,7 @@ Item {
 
         KeyHint {
             key: "Enter"
-            label: root.activeCommand ? (root.mode === "wallpaper" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
+            label: root.activeCommand ? (root.mode === "wallpaper" || root.mode === "scheme" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
         }
 
         KeyHint {
@@ -433,6 +435,12 @@ Item {
             id: wallpaperLoader
 
             sourceComponent: LauncherCommands.wallpaperView
+        }
+
+        ViewLoader {
+            id: schemeLoader
+
+            sourceComponent: LauncherCommands.schemeView
         }
 
         SlideAnim {

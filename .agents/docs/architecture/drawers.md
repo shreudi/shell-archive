@@ -99,8 +99,11 @@ The launcher provides an extensible plugin registry in `LauncherCommands.qml`:
    - `>calc` (`CalculatorView.qml`): Live expression evaluator.
    - `>emoji` (`EmojiView.qml`): Categorized emoji picker with copy-on-click.
    - `>wall` (`WallpaperView.qml`): Live wallpaper carousel with instant dry-run recoloring.
+   - `>scheme` (`SchemeView.qml`): Matugen scheme type picker — swatch rows with live dry-run trios, same list and apply flow as the Hub's ThemeSettings.
 2. **Action Commands:** Execute immediate functions without switching views:
    - `>settings` → Invokes `MatusOverlays.toggleHub()`.
+   - `>dark` / `>light` / `>smart` → Invokes `Theming.setThemeMode(...)` (persist + recolor; smart defers the flip to matugen output).
+   - `>random` → Invokes `MatusWallpaperService.applyRandomWallpaper()` behind the gamemode IPC lock (same guard as `WallpaperIpc.random`).
    - `>lock` → Invokes `Hyprland.dispatch("lockscreen")`.
    - `>snip` → Triggers screen snipping overlay.
 
