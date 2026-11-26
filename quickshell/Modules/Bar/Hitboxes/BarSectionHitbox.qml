@@ -26,13 +26,11 @@ Item {
     readonly property var offsetDelta: geometry.offsetDelta(state.alongOffset, state.acrossOffset)
 
     visible: geometry.isIsolated && available
-    x: hitboxRect.x
-    y: hitboxRect.y
+    // Reveal offset baked into x/y, NOT transform: Translate — Quickshell's mask
+    // Region only tracks item x/y/w/h, so a transform move never rebuilds the
+    // input region (revealed bar stays unclickable until another region flips).
+    x: hitboxRect.x + root.offsetDelta.x
+    y: hitboxRect.y + root.offsetDelta.y
     width: hitboxRect.width
     height: hitboxRect.height
-
-    transform: Translate {
-        x: root.offsetDelta.x
-        y: root.offsetDelta.y
-    }
 }
