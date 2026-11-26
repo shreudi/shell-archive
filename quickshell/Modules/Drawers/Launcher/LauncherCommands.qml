@@ -16,6 +16,7 @@ QtObject {
     property Component emojiView: EmojiView {}
     property Component calculatorView: CalculatorView {}
     property Component wallpaperView: WallpaperView {}
+    property Component schemeView: SchemeView {}
 
     // For Plugins:
     // In the future action could be an exec detached instead
@@ -58,12 +59,42 @@ QtObject {
             "view": wallpaperView
         },
         {
+            "name": "scheme",
+            "description": "Choose a matugen colour scheme",
+            "icon": "invert_colors",
+            "shape": MaterialShape.Shape.Cookie12Sided,
+            "placeholder": "Search schemes...",
+            "shorthands": ["scheme"],
+            "view": schemeView
+        },
+        {
             "name": "settings",
             "description": "Open the settings hub",
             "icon": "settings",
             "shape": MaterialShape.Shape.Cookie9Sided,
             "shorthands": ["settings", "config"],
             "action": () => MatusOverlays.toggleHub()
+        },
+        {
+            "name": "dark",
+            "description": "Switch theme mode to dark",
+            "icon": "dark_mode",
+            "shape": MaterialShape.Shape.Cookie4Sided,
+            "action": () => Theming.setThemeMode("dark")
+        },
+        {
+            "name": "light",
+            "description": "Switch theme mode to light",
+            "icon": "light_mode",
+            "shape": MaterialShape.Shape.Sunny,
+            "action": () => Theming.setThemeMode("light")
+        },
+        {
+            "name": "smart",
+            "description": "Auto theme mode from wallpaper lightness",
+            "icon": "auto_mode",
+            "shape": MaterialShape.Shape.SoftBurst,
+            "action": () => Theming.setThemeMode("smart")
         }
     ]
 
