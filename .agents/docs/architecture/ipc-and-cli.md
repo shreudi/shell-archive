@@ -47,7 +47,7 @@ All IPC handlers live in `quickshell/Modules/Ipc/`. `ShellIpc.qml` acts as the r
 
 | File | Target Name | Supported Methods | Description |
 | :--- | :--- | :--- | :--- |
-| `WallpaperIpc.qml` | `wallpaper` | `apply(path)`, `set(path)`, `current()`, `preview(path)`, `stopPreview()`, `toggle()`, `enable()`, `disable()`, `setEnabled(bool)`, `status()` | Controls wallpaper display, file paths, and live theme previews |
+| `WallpaperIpc.qml` | `wallpaper` | `apply(path)`, `set(path)`, `random()`, `current()`, `preview(path)`, `stopPreview()`, `toggle()`, `enable()`, `disable()`, `setEnabled(bool)`, `status()` | Controls wallpaper display, file paths, and live theme previews |
 | `ThemeIpc.qml` | `theme` | `getMode()`, `setMode(mode)`, `toggle()`, `getSchemeType()`, `setSchemeType(type)`, `getSchemeTypes()`, `recolor()`, `status()` | Controls Dark/Light mode and Material You schemes |
 | `CavaIpc.qml` | `cava` | `enable()`, `disable()`, `toggle()`, `status()` | Controls background audio visualizer rendering |
 | `DndIpc.qml` | `dnd` | `enable()`, `disable()`, `toggle()`, `status()` | Controls Do Not Disturb notification suppression |

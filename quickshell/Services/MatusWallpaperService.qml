@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
+import Qt.labs.folderlistmodel
 import qs.Core
 import qs.Services
 
@@ -468,6 +469,24 @@ Item {
         previewPath = ""
         if (delegated(clean))
             applyToWalld(clean, useTransition === true)
+    }
+
+    // Picks a random supported wallpaper (local folder + Wallpaper Engine
+    // items) and applies it. Returns the applied path, or "" when nothing is
+    // available.
+    function applyRandomWallpaper() {
+        var localCount = _randomSourceModel.status === FolderListModel.Ready ? _randomSourceModel.count : 0
+        // WE renders via walld; excluded in parallax mode like the pickers.
+        var weCount = (!MatusConfig.wallpaper.parallaxEnabled && weAvailable) ? weItems.length : 0
+        var total = localCount + weCount
+        if (total === 0)
+            return ""
+        var r = Math.floor(Math.random() * total)
+        var path = r < localCount ? _randomSourceModel.get(r, "fileUrl") : (weItems[r - localCount] || {}).path
+        if (!path)
+            return ""
+        applyWallpaper(path, true)
+        return cleanPath(path)
     }
 
     // Shows a wallpaper on the background for preview
@@ -1330,5 +1349,23 @@ Item {
         }
 
         target: MatusDaemonService
+    }
+
+    // Warm listing of the active wallpaper directory for random picks (IPC).
+    FolderListModel {
+        id: _randomSourceModel
+
+        folder: root.effectiveDirectory
+        nameFilters: {
+            // Parallax renders stills only in QML — animated sources (GIF +
+            // video) delegate to skwd and are excluded, matching the pickers.
+            const stillExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"]
+            const animatedExts = ["*.gif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"]
+            return MatusConfig.wallpaper.parallaxEnabled ? stillExts : stillExts.concat(animatedExts)
+        }
+        showDirs: false
+        showDotAndDotDot: false
+        caseSensitive: false
+        sortCaseSensitive: false
     }
 }
