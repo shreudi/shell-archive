@@ -63,6 +63,17 @@ IpcHandler {
         return apply(path)
     }
 
+    function random(): string {
+        var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
+        if (err !== "")
+            return err
+        var applied = MatusWallpaperService.applyRandomWallpaper()
+        if (applied === "")
+            return "no wallpapers found"
+        MatusLogger.log("Ipc", "Applied random wallpaper via IPC: " + applied)
+        return applied
+    }
+
     function preview(path: string): string {
         var err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
         if (err !== "")

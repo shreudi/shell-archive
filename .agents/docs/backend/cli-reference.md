@@ -84,7 +84,7 @@ matus ipc <target> <method> [args...]    # Alias for matus shell
 
 | Target | Available Methods | Description |
 | :--- | :--- | :--- |
-| `wallpaper` | `set <path>`, `current`, `preview <path>`, `stopPreview`, `pause`, `resume`, `togglePause`, `toggle`, `enable`, `disable`, `status` | Control wallpaper rendering and live theme previews |
+| `wallpaper` | `set <path>`, `random`, `current`, `preview <path>`, `stopPreview`, `pause`, `resume`, `togglePause`, `toggle`, `enable`, `disable`, `status` | Control wallpaper rendering and live theme previews |
 | `theme` | `mode [dark\|light\|smart]`, `scheme [name]`, `schemes`, `toggle`, `recolor`, `status` | Control Material You dark/light mode and schemes |
 | `dnd` | `enable`, `disable`, `toggle`, `status` | Toggle Do Not Disturb mode |
 | `gamemode` | `enable`, `disable`, `toggle`, `status` | Toggle Game Mode state |
@@ -105,6 +105,7 @@ matus wp <command> [args...]
 ```bash
 matus wallpaper ~/Pictures/wall.png    # Shortcut: apply wallpaper & recolor
 matus wallpaper set /path/to/wall.jpg  # Set wallpaper and update scheme (alias: apply)
+matus wallpaper random                 # Apply a random wallpaper from the active folder
 matus wallpaper current                # Print active wallpaper path (alias: get)
 matus wallpaper preview /path/to/wall  # Live in-memory preview (no disk write)
 matus wallpaper stop-preview           # Cancel preview (alias: stoppreview)

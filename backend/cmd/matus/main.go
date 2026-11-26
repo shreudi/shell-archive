@@ -235,7 +235,7 @@ Options:
   matus shell <target> <method> [args...]  Invoke an IPC method directly
 
 Targets:
-  wallpaper                        set <path>, current, preview <path>, stopPreview,
+  wallpaper                        set <path>, current, random, preview <path>, stopPreview,
                                    toggle, enable, disable, status
   theme                            see 'matus theme --help'
   dnd, gamemode, keepawake, cava   enable, disable, toggle, status
@@ -245,6 +245,7 @@ Targets:
 
 Commands:
   set <path>        Apply wallpaper and recolor shell (alias: apply)
+  random            Apply a random wallpaper from the active folder
   current           Print active wallpaper path (alias: get)
   preview <path>    Live in-memory preview, no apply
   stop-preview      Cancel active preview
@@ -875,6 +876,10 @@ func handleWallpaper(args []string) {
 		}
 		target := resolveWallpaperPath(args[1])
 		if err := execIpcCall("wallpaper", "apply", target); err != nil {
+			os.Exit(1)
+		}
+	case "random":
+		if err := execIpcCall("wallpaper", "random"); err != nil {
 			os.Exit(1)
 		}
 	case "get", "current":

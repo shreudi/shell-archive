@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
+import Qt.labs.folderlistmodel
 import qs.Core
 import qs.Services
 
@@ -468,6 +469,21 @@ Item {
         previewPath = ""
         if (delegated(clean))
             applyToWalld(clean, useTransition === true)
+    }
+
+    // Picks a random supported file from the active wallpaper directory and
+    // applies it. Returns the applied path, or "" when nothing is available.
+    function applyRandomWallpaper() {
+        if (_randomSourceModel.status !== FolderListModel.Ready)
+            return ""
+        var count = _randomSourceModel.count
+        if (count === 0)
+            return ""
+        var fileUrl = _randomSourceModel.get(Math.floor(Math.random() * count), "fileUrl")
+        if (!fileUrl)
+            return ""
+        applyWallpaper(fileUrl, true)
+        return cleanPath(fileUrl)
     }
 
     // Shows a wallpaper on the background for preview
@@ -1330,5 +1346,23 @@ Item {
         }
 
         target: MatusDaemonService
+    }
+
+    // Warm listing of the active wallpaper directory for random picks (IPC).
+    FolderListModel {
+        id: _randomSourceModel
+
+        folder: root.effectiveDirectory
+        nameFilters: {
+            // Parallax renders stills only in QML — animated sources (GIF +
+            // video) delegate to skwd and are excluded, matching the pickers.
+            const stillExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"]
+            const animatedExts = ["*.gif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"]
+            return MatusConfig.wallpaper.parallaxEnabled ? stillExts : stillExts.concat(animatedExts)
+        }
+        showDirs: false
+        showDotAndDotDot: false
+        caseSensitive: false
+        sortCaseSensitive: false
     }
 }
