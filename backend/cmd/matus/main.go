@@ -245,7 +245,7 @@ Targets:
 
 Commands:
   set <path>        Apply wallpaper and recolor shell (alias: apply)
-  random            Apply a random wallpaper from the active folder
+  random            Apply a random wallpaper (folder + Wallpaper Engine)
   current           Print active wallpaper path (alias: get)
   preview <path>    Live in-memory preview, no apply
   stop-preview      Cancel active preview

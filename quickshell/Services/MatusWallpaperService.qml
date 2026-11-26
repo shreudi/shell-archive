@@ -471,19 +471,22 @@ Item {
             applyToWalld(clean, useTransition === true)
     }
 
-    // Picks a random supported file from the active wallpaper directory and
-    // applies it. Returns the applied path, or "" when nothing is available.
+    // Picks a random supported wallpaper (local folder + Wallpaper Engine
+    // items) and applies it. Returns the applied path, or "" when nothing is
+    // available.
     function applyRandomWallpaper() {
-        if (_randomSourceModel.status !== FolderListModel.Ready)
+        var localCount = _randomSourceModel.status === FolderListModel.Ready ? _randomSourceModel.count : 0
+        // WE renders via walld; excluded in parallax mode like the pickers.
+        var weCount = (!MatusConfig.wallpaper.parallaxEnabled && weAvailable) ? weItems.length : 0
+        var total = localCount + weCount
+        if (total === 0)
             return ""
-        var count = _randomSourceModel.count
-        if (count === 0)
+        var r = Math.floor(Math.random() * total)
+        var path = r < localCount ? _randomSourceModel.get(r, "fileUrl") : (weItems[r - localCount] || {}).path
+        if (!path)
             return ""
-        var fileUrl = _randomSourceModel.get(Math.floor(Math.random() * count), "fileUrl")
-        if (!fileUrl)
-            return ""
-        applyWallpaper(fileUrl, true)
-        return cleanPath(fileUrl)
+        applyWallpaper(path, true)
+        return cleanPath(path)
     }
 
     // Shows a wallpaper on the background for preview

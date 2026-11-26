@@ -105,7 +105,7 @@ matus wp <command> [args...]
 ```bash
 matus wallpaper ~/Pictures/wall.png    # Shortcut: apply wallpaper & recolor
 matus wallpaper set /path/to/wall.jpg  # Set wallpaper and update scheme (alias: apply)
-matus wallpaper random                 # Apply a random wallpaper from the active folder
+matus wallpaper random                 # Apply a random wallpaper (folder + Wallpaper Engine)
 matus wallpaper current                # Print active wallpaper path (alias: get)
 matus wallpaper preview /path/to/wall  # Live in-memory preview (no disk write)
 matus wallpaper stop-preview           # Cancel preview (alias: stoppreview)
