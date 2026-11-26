@@ -189,13 +189,9 @@ Item {
         visible: root.dockHoverZoneActive
         z: 9999
         y: !root.dockAtTop ? (parent.height - height) : 0
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: (parent.width - width) / 2 + root.orientationOffsetX
         width: root.panelWidth
         height: root.reveal ? root.frameInset : (root.frameInset + 6)
-
-        transform: Translate {
-            x: root.orientationOffsetX
-        }
 
         HoverHandler {
             id: bottomEdgeZone
@@ -223,16 +219,13 @@ Item {
 
         width: root.panelWidth
         height: drawerContent.height + (root.isFloat ? 0 : root.overshootBuffer + root.dotOverhangBuffer)
-        // Float reveal offset baked into y, NOT transform: Translate — Quickshell's
-        // mask Region only tracks item x/y/w/h (dock content hitbox staleness).
+        // Offsets baked into x/y, NOT transform: Translate — Quickshell's mask
+        // Region only tracks item x/y/w/h (orientation flip on x, float reveal
+        // on y; dock content hitbox staleness).
         y: (!root.dockAtTop ? (parent.height - height - (root.frameInset - root.dotOverhangBuffer)) : (root.frameInset - root.dotOverhangBuffer)) + (root.isFloat ? root.floatTranslateY : 0)
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: (parent.width - width) / 2 + root.orientationOffsetX
         clip: true // always clip so content doesnt overflow the bg morph changes
         focus: true
-
-        transform: Translate {
-            x: root.orientationOffsetX
-        }
 
         HoverHandler {
             id: contentHoverZone
@@ -335,9 +328,9 @@ Item {
         y: {
             const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0
             if (root.dockAtTop) {
-                return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) + drawerContent.height + gap
+                return drawerViewport.y + drawerContent.y + drawerContent.height + gap
             }
-            return drawerViewport.y + drawerContent.y + (root.isFloat ? root.floatTranslateY : 0) - height - gap
+            return drawerViewport.y + drawerContent.y - height - gap
         }
         x: {
             const isFloatPreview = MatusConfig.dock.previewMode === "float"
