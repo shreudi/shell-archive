@@ -103,6 +103,7 @@ The launcher provides an extensible plugin registry in `LauncherCommands.qml`:
 2. **Action Commands:** Execute immediate functions without switching views:
    - `>settings` → Invokes `MatusOverlays.toggleHub()`.
    - `>dark` / `>light` / `>smart` → Invokes `Theming.setThemeMode(...)` (persist + recolor; smart defers the flip to matugen output).
+   - `>random` → Invokes `MatusWallpaperService.applyRandomWallpaper()` behind the gamemode IPC lock (same guard as `WallpaperIpc.random`).
    - `>lock` → Invokes `Hyprland.dispatch("lockscreen")`.
    - `>snip` → Triggers screen snipping overlay.
 

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Shapes
 import qs.Modules.Drawers.Launcher.Views
 
@@ -95,6 +96,22 @@ QtObject {
             "icon": "auto_mode",
             "shape": MaterialShape.Shape.SoftBurst,
             "action": () => Theming.setThemeMode("smart")
+        },
+        {
+            "name": "random",
+            "description": "Apply a random wallpaper",
+            "icon": "shuffle",
+            "shape": MaterialShape.Shape.Clover4Leaf,
+            "shorthands": ["random", "rw"],
+            "action": () => {
+                const err = MatusGamemodeService.checkIpcLock("wallpaper", "Wallpaper")
+                if (err !== "") {
+                    MatusLogger.warn("Launcher", "Random wallpaper blocked: " + err)
+                    return
+                }
+                const applied = MatusWallpaperService.applyRandomWallpaper()
+                MatusLogger.log("Launcher", applied === "" ? "Random wallpaper: none found" : "Random wallpaper: " + applied)
+            }
         }
     ]
 
