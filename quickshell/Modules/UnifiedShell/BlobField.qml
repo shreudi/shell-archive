@@ -4,13 +4,9 @@ import QtQuick
 import qs.Core
 
 // Single-pass SDF blob field for the unified shell chrome silhouettes.
-// Consumers assign `shapes` descriptors (id, x/y/width/height, radius or
-// corners {tl,tr,br,bl}, fuse, joins ["frame"|id|...], material 0 connected /
-// 1 float); uniforms pack once per frame. See blob-silhouette-migration.md.
 Item {
     id: root
 
-    // --- Public API ---
     property var shapes: []
     property color tint
     property bool framed: false
@@ -24,12 +20,14 @@ Item {
     readonly property int capacity: 12
     readonly property real reach: smoothing + 2
 
-    // --- Internal State ---
+    // Snapshot taken by the per-frame flush: uniforms and bounds pack from one
+    // consistent frame of shapes, never per property notify.
+    property var _shapeSnapshot: []
     property bool _shapesDirty: false
     property int _shapeRevision: 0
     readonly property var _packed: {
         void root._shapeRevision
-        const list = root.shapes ?? []
+        const list = root._shapeSnapshot
         const n = Math.min(list.length, root.capacity)
         const zero = Qt.vector4d(0, 0, 0, 0)
         const index = {}
@@ -78,9 +76,10 @@ Item {
     // Union bbox + reach margin, quantized so a morph doesn't resize the quad
     // per pixel; fullscreen while framed (the frame member is evaluated there).
     readonly property rect _bounds: {
+        void root._shapeRevision
         if (root.framed)
             return Qt.rect(0, 0, root.width, root.height)
-        const list = root.shapes ?? []
+        const list = root._shapeSnapshot
         if (list.length === 0)
             return Qt.rect(0, 0, 0, 0)
         let left = Infinity
@@ -105,6 +104,7 @@ Item {
         if (!root._shapesDirty)
             return
         root._shapesDirty = false
+        root._shapeSnapshot = root.shapes ?? []
         root._shapeRevision++
     }
 

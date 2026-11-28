@@ -13,7 +13,6 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property bool hasBar: false
 
@@ -27,14 +26,13 @@ Item {
         return []
     }
 
-    // --- Geometry (mirrors the clip-based backgrounds) ---
+    // Along-across mirrors of the clip-based backgrounds' geometry
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
     readonly property bool _isStartEdge: bar && bar.geometry ? bar.geometry.edge === BarGeometry.Edge.Start : true
     readonly property real _windowAlong: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real _windowAcross: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
     readonly property var _offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
-    // --- Functions ---
     // Bezel-side corners stay 0 (flush in the frame band), the free edge rounds.
     function _corners(geometry) {
         const c = root.cornerSize
