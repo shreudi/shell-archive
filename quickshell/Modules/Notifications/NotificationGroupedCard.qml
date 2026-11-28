@@ -80,9 +80,11 @@ Item {
     }
 
     on_ExpandedChanged: {
-        // Collapsing keeps every rendered card alive through the shrink animation;
-        // expanding sizes the list to the render cap immediately
-        _renderedCount = root._expanded ? Math.min(root.notificationCount, root._renderCap) : root.notificationCount
+        // Expanding sizes the list to the render cap immediately.
+        // Collapsing leaves _renderedCount as-is so every currently-rendered card
+        // stays alive through the shrink animation; expandTimer trims it afterwards.
+        if (root._expanded)
+            _renderedCount = Math.min(root.notificationCount, root._renderCap)
         _animateHeight = true
         expandTimer.restart()
     }
@@ -90,6 +92,10 @@ Item {
     onGroupDataChanged: {
         _groupSwipeX = 0
         contentCard.opacity = 1.0
+        // Grow the render window when new notifications arrive while expanded,
+        // so the connected-card seam stays intact (capped at _renderCap)
+        if (root._expanded)
+            _renderedCount = Math.min(root.notificationCount, root._renderCap)
     }
 
     Timer {

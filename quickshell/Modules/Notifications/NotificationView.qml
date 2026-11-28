@@ -346,7 +346,7 @@ FocusScope {
                 id: historyTab
 
                 visible: false
-                listModel: root.isOpen ? MatusNotificationService.historyList : []
+                listModel: (root.isOpen && root._activeTab === 1) ? MatusNotificationService.historyList : []
                 isHistory: true
                 panelOpen: root.isOpen
                 timeTick: root._timeTick
