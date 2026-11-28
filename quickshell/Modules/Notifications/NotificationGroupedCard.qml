@@ -33,7 +33,14 @@ Item {
     // --- Group Swipe State ---
     property real groupSwipeX: 0
     readonly property real groupSwipeThreshold: width * 0.35
-    readonly property int visibleCount: expanded || notificationCount <= 2 ? notificationCount : 2
+    // Expanded groups render at most this many newest entries: a multi-thousand-entry
+    // group must not bulk-instantiate its whole delegate tree at once (performance.md §12)
+    readonly property int _renderCap: 100
+    // Entries actually instantiated in the inner list. Held at the pre-collapse count
+    // while the morph animation runs so exiting cards shrink instead of vanishing,
+    // then trimmed by expandTimer once the height animation is done.
+    property int _renderedCount: 2
+    readonly property int visibleCount: Math.min(expanded || notificationCount <= 2 ? notificationCount : 2, _renderCap)
 
     signal dismissGroupClicked(var notifications)
     signal dismissNotificationClicked(var notifData)
@@ -66,6 +73,9 @@ Item {
     }
 
     onExpandedChanged: {
+        // Collapsing keeps every rendered card alive through the shrink animation;
+        // expanding sizes the list to the render cap immediately
+        _renderedCount = root.expanded ? Math.min(root.notificationCount, root._renderCap) : root.notificationCount
         animateHeight = true
         expandTimer.restart()
     }
@@ -79,7 +89,12 @@ Item {
         id: expandTimer
 
         interval: 350
-        onTriggered: root.animateHeight = false
+        onTriggered: {
+            root.animateHeight = false
+            // Collapse animation done: drop the hidden cards beyond the 2-card preview
+            if (!root.expanded)
+                root._renderedCount = Math.min(root.notificationCount, 2)
+        }
     }
 
     // Group background card slides on group swipe, fades on exit
@@ -245,7 +260,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         objectProp: "notifId"
-                        values: root.notifications
+                        values: root.notifications.slice(0, root._renderedCount)
                     }
 
                     delegate: NotificationItemDelegate {

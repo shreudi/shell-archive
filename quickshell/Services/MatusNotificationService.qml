@@ -20,7 +20,9 @@ Item {
     // Deck cap shared with the popup UI: popups beyond this index have no
     // card, so their expiry must be handled here instead of by the card
     readonly property int maxPopupCount: 3
-    readonly property int maxActiveCount: historyMaxEntries
+    // Live (undismissed) cap, deliberately independent of historyMaxEntries: history
+    // depth is a persistence concern, not a reason to hold thousands of live fdo handles
+    readonly property int maxActiveCount: 50
     // Closed notifications are always spliced out of the list, so the active count is the list length
     readonly property int notificationCount: notifications.length
     readonly property int unreadCount: notificationCount
@@ -38,7 +40,9 @@ Item {
     // Live list and history are independent stores: dismissal/clear never touches history.
     property var historyList: []
     readonly property int historyCount: historyList.length
-    readonly property int historyMaxEntries: 50
+    // Grouped UI collapses per-app so a deep history stays browsable; images are
+    // disk-cached per entry and swept only when their history entry is removed
+    readonly property int historyMaxEntries: 3000
     readonly property string imageCacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
     property bool historyLoaded: false
     property var _pendingHistory: []
