@@ -15,10 +15,6 @@ Item {
     readonly property var activeOverlay: MatusOverlays.activeOverlay
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isPopout === true
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
-    // Chrome fade follows the bar: bezel-opaque only when the bar itself is connected
-    // (local 1 = fade applied once by the shellBackground layer, avoiding junction seams)
-    readonly property real chromeOpacity: (root.hasOverlay && root.activeOverlay.isConnected && root.barConnected) ? 1 : Theming.floatSurfaceOpacity
-
     // Blob-field feeder (connected popouts): the body rect with docked-edge
     // corners at 0 and open corners at radiusLg — the union with the bar shape /
     // frame ring replaces the concave flare fillets and the hugging extra
@@ -73,7 +69,6 @@ Item {
     }
 
     visible: hasOverlay
-    opacity: root.chromeOpacity
     x: hasOverlay ? activeOverlay.bgX : 0
     y: hasOverlay ? activeOverlay.bgY : 0
     width: hasOverlay ? activeOverlay.bgWidth : 0

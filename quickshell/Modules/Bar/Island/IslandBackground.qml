@@ -60,8 +60,7 @@ Item {
             width: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
             height: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
             radius: root.effectiveRadius
-            color: Theming.surface
-            opacity: MatusConfig.bar.island.transparent ? MatusConfig.appearance.baseTransparency : 1.0
+            color: MatusConfig.bar.island.transparent ? Theming.shellSurface : Theming.surface
 
             Behavior on radius {
                 NumberAnimation {
@@ -78,9 +77,9 @@ Item {
 
             anchors.fill: parent
             visible: root.isNotch && MatusConfig.bar.mode !== "connected"
-            tint: Theming.connectedSurface
-            floatTint: Theming.connectedSurface
-            floatAlpha: MatusConfig.bar.island.transparent ? MatusConfig.appearance.baseTransparency : 1.0
+            tint: Theming.surface
+            floatTint: Theming.surface
+            floatAlpha: MatusConfig.bar.island.transparent ? Theming.shellSurfaceOpacity : 1.0
             smoothing: 14
             shapes: {
                 const islandWidth = root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)

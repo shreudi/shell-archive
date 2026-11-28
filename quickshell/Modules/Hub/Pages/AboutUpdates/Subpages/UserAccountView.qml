@@ -41,7 +41,7 @@ HubPageBase {
 
                     anchors.fill: parent
                     radius: width / 2
-                    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
+                    color: Theming.shellSurface
                     source: MatusFaceService.faceUrl
                     sourceSize: Qt.size(412, 412)
                     cache: false

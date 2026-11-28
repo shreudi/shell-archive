@@ -25,9 +25,9 @@ Item {
 
     // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
-    readonly property bool barConnected: MatusConfig.bar.mode === "connected"
-    readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
-    readonly property real chromeOpacity: root.barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency
+    // Chrome mirrors the popout card's shell surface gate (opaque black in OLED mode)
+    readonly property color chromeColor: Theming.shellSurface
+    readonly property real chromeOpacity: Theming.shellSurfaceOpacity
 
     signal closeFinished
 
@@ -117,7 +117,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.70)
+                color: Theming.transparentize(root.chromeColor, 0.30)
                 radius: Theming.radiusLg
                 visible: root.player && root.player.trackArtUrl.length > 0
             }

@@ -18,9 +18,6 @@ Item {
     // Float card when styled as float, or connected concaved card when styled as connected
     readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
     readonly property bool dockConnected: MatusConfig.dock.mode === "connected"
-    // Chrome fade follows the dock: bezel-opaque only when the dock itself is
-    // connected (local 1 = fade applied once by the shellBackground layer)
-    readonly property real chromeOpacity: (root.isFloat || !root.dockConnected) ? Theming.floatSurfaceOpacity : 1
     readonly property real contentX: drawers ? drawers.previewBgX : 0
     readonly property real contentY: drawers ? drawers.previewBgY : 0
     readonly property real contentWidth: drawers ? drawers.previewBgWidth : 0
@@ -52,7 +49,7 @@ Item {
 
     anchors.fill: parent
     visible: opacity > 0.01
-    opacity: (root.previewVisible ? 1 : 0) * root.chromeOpacity
+    opacity: root.previewVisible ? 1 : 0
 
     Behavior on opacity {
         MatusAnim {

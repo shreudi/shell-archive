@@ -18,13 +18,17 @@ IpcHandler {
         var clean = mode.toLowerCase().trim()
         if (clean !== "dark" && clean !== "light" && clean !== "smart")
             return "error: invalid mode '" + mode + "'. Expected 'dark', 'light', or 'smart'"
-        Theming.setThemeMode(clean)
+        var blocked = Theming.setThemeMode(clean)
+        if (blocked.length > 0)
+            return "error: " + blocked
         MatusLogger.log("Ipc", "Theme mode set to " + clean + " via IPC")
         return Theming.currentTheme
     }
 
     function toggle(): string {
-        Theming.toggleTheme()
+        var blocked = Theming.toggleTheme()
+        if (blocked.length > 0)
+            return "error: " + blocked
         MatusLogger.log("Ipc", "Theme toggled to " + Theming.currentTheme + " via IPC")
         return Theming.currentTheme
     }

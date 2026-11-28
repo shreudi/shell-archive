@@ -97,9 +97,9 @@ Item {
     Item {
         id: shellBackground
 
-        // The ONE fade for the whole connected silhouette (resolves to 1 in bezel
-        // mode, baseTransparency otherwise) — never per container, see bar-panels.md §1.4.
-        opacity: Theming.connectedSurfaceOpacity
+        // The ONE fade for the whole silhouette (opaque in OLED mode, baseTransparency
+        // otherwise) — never per container, see bar-panels.md §1.4.
+        opacity: Theming.shellSurfaceOpacity
         anchors.fill: parent
         layer.enabled: true
         layer.smooth: true
@@ -162,9 +162,8 @@ Item {
             id: shellField
 
             anchors.fill: parent
-            tint: Theming.connectedSurface
+            tint: Theming.surface
             floatTint: Theming.surface
-            floatAlpha: Theming.floatSurfaceOpacity
             smoothing: 14
             framed: root.frameRingVisible
             frameLeft: root.leftThickness

@@ -24,6 +24,12 @@ import (
 var (
 	hexColorRegex = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
+	// oledImportJSON is passed to matugen via --import-json-string in OLED mode
+	// (appearance.oledMode). matugen merges it into the generated scheme before
+	// dumping, forcing the surface role to pure black in every mode — the palette
+	// generation itself is OLED-aware instead of the shell hacking around it.
+	oledImportJSON = `{"colors":{"surface":{"light":{"color":"#000000"},"default":{"color":"#000000"},"dark":{"color":"#000000"}}}}`
+
 	// SchemeTypes lists all 10 supported Matugen scheme types.
 	SchemeTypes = []string{
 		"scheme-tonal-spot",
@@ -400,14 +406,18 @@ func (s *Service) Recolor(req RecolorRequest) error {
 	}
 	target := s.resolveTarget(clean)
 
-	cmd := exec.Command("matugen", "image", target,
+	args := []string{"image", target,
 		"--source-color-index", strconv.Itoa(req.SourceIndex),
 		"-m", mode,
 		"-t", matType,
 		"-j", "hex",
 		"--old-json-output",
 		"-q",
-	)
+	}
+	if req.Oled {
+		args = append(args, "--import-json-string", oledImportJSON)
+	}
+	cmd := exec.Command("matugen", args...)
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -473,15 +483,22 @@ func (s *Service) PreviewRecolor(req PreviewRecolorRequest) error {
 	}
 	target := s.resolveTarget(clean)
 
-	cmd := exec.CommandContext(ctx, "matugen", "--dry-run",
+	args := []string{
+		"--dry-run",
 		"-t", matType,
 		"-m", mode,
+	}
+	if req.Oled {
+		args = append(args, "--import-json-string", oledImportJSON)
+	}
+	args = append(args,
 		"image", target,
 		"--source-color-index", strconv.Itoa(req.SourceIndex),
 		"-j", "hex",
 		"--old-json-output",
 		"-q",
 	)
+	cmd := exec.CommandContext(ctx, "matugen", args...)
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {

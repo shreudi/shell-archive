@@ -40,12 +40,12 @@ Singleton {
             chapterIdx: 0,
             subPageIdx: 3,
             section: "APPEARANCE",
-            title: "Bezel mode",
-            subtitle: "Connected frame ring, bar, and dock render as pure black bezel",
-            keywords: "bezel frame black edge border",
+            title: "OLED mode",
+            subtitle: "All-black surfaces with no transparency, locked to dark theme",
+            keywords: "oled black pure dark amoled surface",
             controlType: "toggle",
-            iconName: "fullscreen",
-            configKey: "appearance.bezelMode"
+            iconName: "dark_mode",
+            configKey: "appearance.oledMode"
         },
         {
             chapterIdx: 0,

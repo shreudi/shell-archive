@@ -29,9 +29,6 @@ Item {
     readonly property bool isWaterdrop: effectiveMode === "waterdrop"
     readonly property bool isHugging: effectiveMode === "hugging"
 
-    // Chrome fade follows the bar: bezel-opaque only when connected
-    readonly property real chromeOpacity: (root.hasOverlay && !root.isFloat && root.barConnected) ? 1 : Theming.floatSurfaceOpacity
-
     // Blob-field feeder (hugging/waterdrop sidebar): the body rect with the old
     // corner table — the union with the frame ring replaces the concave flare
     // fillets. Without a frame (float bar) a synthetic strip just off the screen
@@ -74,7 +71,6 @@ Item {
     }
 
     visible: hasOverlay && activeOverlay.revealProgress > 0
-    opacity: root.chromeOpacity
     x: hasOverlay ? activeOverlay.bgX : 0
     y: hasOverlay ? activeOverlay.bgY : 0
     width: hasOverlay ? activeOverlay.bgWidth : 0

@@ -130,52 +130,86 @@ HubPageBase {
                 MatusLogger.log("Set", "Shadows enabled: " + checked)
             }
         }
+    }
 
-        // Bezel Mode Card
-        HubToggleCard {
-            Layout.fillWidth: true
-            Layout.columnSpan: 2
-            tone: root.tone
-            iconName: "fullscreen"
-            restShape: MaterialShape.Shape.Cookie4Sided
-            morphShape: MaterialShape.Shape.Cookie9Sided
-            title: "Bezel mode"
-            subtitle: "Connected frame ring, bar, drawer, and popouts render as pure black bezel"
-            checked: MatusConfig.appearance.bezelMode
-            onToggled: function (checked) {
-                MatusConfig.appearance.bezelMode = checked
-                MatusLogger.log("Set", "Bezel mode: " + checked)
+    // Section 2: OLED Mode
+    HubSectionHeader {
+        first: false
+        text: "OLED Mode"
+    }
+
+    // OLED Mode Toggle Row
+    MatusToggleRow {
+        first: true
+        last: false
+        iconName: "dark_mode"
+        title: "OLED mode"
+        subtitle: "All-black surfaces with no transparency, locked to dark theme"
+        checked: MatusConfig.appearance.oledMode
+        onToggled: {
+            MatusConfig.appearance.oledMode = !MatusConfig.appearance.oledMode
+            MatusLogger.log("Set", "OLED mode: " + MatusConfig.appearance.oledMode)
+        }
+    }
+
+    // Surface pill illustrator: turns pure black when OLED mode is on
+    MatusConnectedRect {
+        first: false
+        last: false
+        tone: root.tone
+        Layout.fillWidth: true
+        implicitHeight: Math.round(60 * Theming.paddingMultiplier)
+
+        Rectangle {
+            id: oledPill
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: Math.round(16 * Theming.paddingMultiplier)
+            height: Math.round(28 * Theming.paddingMultiplier)
+            radius: height / 2
+            color: MatusConfig.appearance.oledMode ? Theming.shellSurface : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+            Behavior on color {
+                MatusColorAnim {}
             }
 
-            // Rect pill illustrator: turns pure black when bezel mode is on
-            Rectangle {
-                id: bezelPill
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
-                radius: height / 2
-                color: MatusConfig.appearance.bezelMode ? Theming.scrim : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-
-                Behavior on color {
-                    MatusColorAnim {}
-                }
-
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                    MatusText {
-                        text: MatusConfig.appearance.bezelMode ? "Pure Black Bezel" : "Theme Surface Color"
-                        size: Theming.fontSizeSmallest
-                        weight: MatusText.Weight.Medium
-                        color: MatusConfig.appearance.bezelMode ? (Theming.isDark ? Theming.surfaceOn : Theming.inverseOnSurface) : Theming.surfaceOn
-                    }
-                }
+            MatusText {
+                anchors.centerIn: parent
+                text: MatusConfig.appearance.oledMode ? "Pure Black Surface" : "Theme Surface Color"
+                size: Theming.fontSizeSmallest
+                weight: MatusText.Weight.Medium
+                color: Theming.surfaceOn
             }
         }
     }
 
-    // Section 2: Screen Corners
+    // Surface Override Scope Row
+    MatusConnectedRow {
+        first: false
+        last: true
+        active: true
+        Layout.fillWidth: true
+        interactive: false
+        iconName: "layers"
+        title: "Surface override scope"
+        subtitle: MatusConfig.appearance.oledScope === "matugen" ? "Black surface baked into the matugen-generated palette" : "Black surface applied in the shell only"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Shell only", "Matugen"]
+                currentIndex: MatusConfig.appearance.oledScope === "shell" ? 0 : 1
+                onSelected: function (index) {
+                    MatusConfig.appearance.oledScope = index === 0 ? "shell" : "matugen"
+                    MatusLogger.log("Set", "OLED surface scope: " + MatusConfig.appearance.oledScope)
+                }
+            }
+        ]
+    }
+
+    // Section 3: Screen Corners
     HubSectionHeader {
         first: false
         text: "Screen Corners"
@@ -249,10 +283,10 @@ HubPageBase {
         }
     }
 
-    // Section 3: Transparency & Glass
+    // Section 4: Transparency
     HubSectionHeader {
         first: false
-        text: "Transparency & Glass"
+        text: "Transparency"
     }
 
     // Transparency Preset Chooser Grid
@@ -336,7 +370,7 @@ HubPageBase {
         }
     }
 
-    // Section 4: Motion & Animation
+    // Section 5: Motion & Animation
     HubSectionHeader {
         first: false
         text: "Motion & Animation"
@@ -420,7 +454,7 @@ HubPageBase {
         }
     }
 
-    // Section 5: Scaling & Metrics
+    // Section 6: Scaling & Metrics
     HubSectionHeader {
         first: false
         text: "Scaling & Metrics"
