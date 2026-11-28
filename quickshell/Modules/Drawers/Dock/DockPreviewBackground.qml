@@ -31,6 +31,43 @@ Item {
     readonly property real contentWidth: drawers ? drawers.previewBgWidth : 0
     readonly property real contentHeight: drawers ? drawers.previewBgHeight : 0
 
+    // Blob-field feeder (connected preview behind blobChrome): the preview card
+    // grows out of the dock body with a deep fuse instead of fading in place.
+    readonly property var fieldShapes: {
+        if (!MatusConfig.appearance.blobChrome || root.isFloat || !root.dockConnected || root.contentWidth <= 0)
+            return []
+        const r = root.cornerRadius
+        const across = (root.contentHeight + 1) * root._reveal
+        if (across <= 0)
+            return []
+        const lg = Theming.radiusLg
+        return [
+            {
+                id: "preview",
+                x: Math.round(root.contentX - r),
+                y: root.dockAtTop ? Math.round(root.contentY - 1) : Math.round(root.contentY + root.contentHeight + 1 - across),
+                width: root.contentWidth + 2 * r,
+                height: across,
+                corners: root.dockAtTop ? {
+                    tl: 0,
+                    tr: 0,
+                    br: lg,
+                    bl: lg
+                } : {
+                    tl: lg,
+                    tr: lg,
+                    br: 0,
+                    bl: 0
+                },
+                joins: ["drawer", "frame"],
+                fuse: r * 2
+            }
+        ]
+    }
+
+    // Grow/retract progress for the field shape (the old path fades via opacity)
+    property real _reveal: root.previewVisible ? 1 : 0
+
     anchors.fill: parent
     visible: opacity > 0.01
     opacity: (root.previewVisible ? 1 : 0) * root.chromeOpacity
@@ -38,6 +75,12 @@ Item {
     Behavior on opacity {
         MatusAnim {
             type: MatusAnim.SlowEffects
+        }
+    }
+
+    Behavior on _reveal {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
         }
     }
 
@@ -58,11 +101,12 @@ Item {
 
     // Connected silhouette: content rect widened by one corner radius per side
     // and extended 1px down/up to tuck under so they look properly connected.
-    // The dock's AA softening is 1px.
+    // The dock's AA softening is 1px. (Concaved card kept as the !blobChrome
+    // rollback path.)
     Item {
         id: previewShapes
 
-        visible: !root.isFloat
+        visible: !root.isFloat && !(MatusConfig.appearance.blobChrome && root.dockConnected)
         x: Math.round(root.contentX - root.cornerRadius)
         y: Math.round(root.contentY - (root.dockAtTop ? 1 : 0))
         width: root.contentWidth + 2 * root.cornerRadius

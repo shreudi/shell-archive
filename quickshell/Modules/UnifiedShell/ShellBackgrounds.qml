@@ -311,6 +311,8 @@ Item {
 
         // === 5. Dock Preview Background ===
         DockPreviewBackground {
+            id: dockPreviewBg
+
             drawers: root.drawers
         }
 
@@ -340,7 +342,7 @@ Item {
             frameRight: root.rightThickness
             frameBottom: root.bottomThickness
             frameRadius: root.innerRadius
-            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes]
+            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes, ...drawerBg.fieldShapes, ...dockPreviewBg.fieldShapes]
         }
     }
 }

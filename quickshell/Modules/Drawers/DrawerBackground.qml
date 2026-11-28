@@ -30,6 +30,42 @@ Item {
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
+    // Blob-field feeder (connected curtain drawer behind blobChrome): the drawer
+    // body grows across from the dock edge with the reveal progress — the union
+    // with the frame ring replaces the curtain clip and the concave fillets.
+    // Float mode stays on the plain capsule.
+    readonly property var fieldShapes: {
+        if (!MatusConfig.appearance.blobChrome || root.isFloat || !root.drawers || root.panelWidth <= 0 || root.panelRevealProgress <= 0)
+            return []
+        const r = root.roundedCornerRadius
+        const across = Math.min(root.panelShapeHeight, (root.panelShapeHeight + r) * root.panelRevealProgress)
+        if (across <= 0)
+            return []
+        const width = root.panelWidth + 2 + 2 * r
+        return [
+            {
+                id: "drawer",
+                x: (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0),
+                y: root.dockAtTop ? (root.frameInset - 1) : (root.height - across - root.frameInset + 1),
+                width: width,
+                height: across,
+                corners: root.dockAtTop ? {
+                    tl: 0,
+                    tr: 0,
+                    br: root.drawerRadius,
+                    bl: root.drawerRadius
+                } : {
+                    tl: root.drawerRadius,
+                    tr: root.drawerRadius,
+                    br: 0,
+                    bl: 0
+                },
+                joins: "frame",
+                fuse: r
+            }
+        ]
+    }
+
     anchors.fill: parent
 
     // --- Animations ---
@@ -94,8 +130,9 @@ Item {
             }
 
             // Connected mode: single silhouette concaved rectangle fused to the edge
+            // (clip curtain kept as the !blobChrome rollback path)
             MatusConcavedRect {
-                visible: !root.isFloat
+                visible: !root.isFloat && !MatusConfig.appearance.blobChrome
                 anchors.fill: parent
                 color: Theming.connectedSurface
                 connectBottom: !root.dockAtTop
