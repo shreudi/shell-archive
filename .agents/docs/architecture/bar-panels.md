@@ -52,7 +52,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 
 ### 1.2 Connected Mode (`bar.mode = "connected"`)
 
-- **Waterdrop (`bar.connectedShape = "waterdrop"`):** Centered pill flush with top screen bezel, blended into the bezel via concave flare fillets (`MatusConcavedRect`).
+- **Waterdrop (`bar.connectedShape = "waterdrop"`):** Centered pill flush with top screen bezel, fused into the frame by its `BlobField` shape.
 - **Hugging (`bar.connectedShape = "hugging"`):** Full-width status bar merged into the top edge of the screen frame ring.
 - **Isolated (`bar.connectedShape = "isolated"`):** Three section islands (left/middle/right, leveraging the same underlying layout engine as float-isolated) flush with the top bezel and fused to the screen frame ring.
 

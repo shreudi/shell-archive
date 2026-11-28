@@ -550,9 +550,9 @@ Image clipped to a rounded shape via a native `ClippingRectangle` (single FBO al
 *   **Behavior:** Always `PreserveAspectCrop`, `asynchronous`, `smooth` + `mipmap`. Fill and anchor like a plain `Image`; set `background` via the native `ClippingRectangle` `color` (Default: `"transparent"`).
 
 ### 6.11 `MatusConcavedRect`
-Single-silhouette concave card container (`quickshell/Components/Visual/MatusConcavedRect.qml`). Composes a `ClippingRectangle` central body with concave `RoundCorner` fillets at connection joints (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
-*   **Properties:** `color`, `fillets` array, `radius`, `connectLeft` / `connectRight` / `connectTop` / `connectBottom` seam bleed flags.
-*   **Usage:** Used across `BarBackground`, `DrawerBackground`, `DockPreviewBackground`, and `BarPopoutBackground` to seamlessly bridge rectangular cards into edge frame rings or status bars without anti-aliasing seams.
+Static concave card primitive (`quickshell/Components/Visual/MatusConcavedRect.qml`). Composes a `ClippingRectangle` body with concave `RoundCorner` fillets. It is reserved for static Hub chrome and illustrations, not animated shell backgrounds; those use the shared `BlobField` SDF union.
+*   **Properties:** `color`, `fillets` array, corner radii, and `connectLeft` / `connectRight` / `connectTop` / `connectBottom` overlap flags for static compositions.
+*   **Current use:** `WallpaperFloatingBar.qml` directly instantiates this component. `HubDockIllustrator.qml` draws a similar static silhouette from a `Rectangle` and `RoundCorner` primitives rather than instantiating `MatusConcavedRect`.
 
 ### 6.12 `MatusScrollBar`
 Styled M3 scrollbar indicator (`quickshell/Components/Visual/MatusScrollBar.qml`) with animated handle fade-in on user scrolling and custom track geometry.

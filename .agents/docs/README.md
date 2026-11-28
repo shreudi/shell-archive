@@ -53,7 +53,7 @@ This directory contains the authoritative developer documentation, architecture 
 | :--- | :--- | :--- |
 | **[design-tokens.md](ui/design-tokens.md)** | Design tokens, multipliers, typography, radii, shadows | `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, variable axes |
 | **[colours-hierarchy.md](ui/colours-hierarchy.md)** | 6-tier Caelestia tonal surface hierarchy | `Theming.surface` (Tone 6), `surfaceContainer` (Tone 12), `surfaceContainerHighest` (Tone 22), `primary` |
-| **[components.md](ui/components.md)** | Complete shared component catalog & API reference | `MatusButton`, `MatusIconButton`, `MatusSlider`, `MatusWaveSlider`, `MatusToggleRow`, `MatusConcavedRect`, `MaterialShape` |
+| **[components.md](ui/components.md)** | Complete shared component catalog & API reference | `MatusButton`, `MatusIconButton`, `MatusSlider`, `MatusWaveSlider`, `MatusToggleRow`, `MatusConcavedRect` (static Hub chrome/illustrations), `MaterialShape` |
 | **[motion-and-shapes.md](ui/motion-and-shapes.md)** | Material 3 motion taxonomy, duration tiers, curve signatures | `MatusMotion`, `MatusAnim`, `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`, spring physics |
 | **[advanced-masking.md](ui/advanced-masking.md)** | GPU masking, shadow-flatten, and hole-cutting patterns | `MultiEffect`, `layer.enabled`, `ClippingRectangle`, single-pass FBO flattening, antialiasing seam fixes |
 | **[font-rendering.md](ui/font-rendering.md)** | Font rendering pipeline & native FreeType rasterization | `NativeTextRendering`, FreeType, fontconfig, Google Sans Flex variable axes, `MatusIcon` |

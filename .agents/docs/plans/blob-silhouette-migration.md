@@ -11,6 +11,8 @@ Agent Navigation Card:
 
 > **Status: Complete — full replacement live on `feat/revampBlobs`.** Phases 1–7 implemented (ab5c9723..7536ce1b), then the user pulled the full replace forward: flag flipped and every `!blobChrome` rollback tree deleted (no `MatusConfig.appearance.blobChrome`, `BarWaterdrop`/`BarConnectedIsolated`/mask frame/clip containers gone). This file is the as-built record now, not a pre-code proposal.
 >
+> **Current component scope:** `MatusConcavedRect` is retained only for static Hub chrome and illustrations. `WallpaperFloatingBar.qml` directly instantiates it; `HubDockIllustrator.qml` builds a similar static dock silhouette from `Rectangle` + `RoundCorner` instead. No animated shell background uses `MatusConcavedRect`.
+>
 > As-built deviations from the original proposal:
 > - GLSL header is `#version 450` (all existing `.frag` files are 450; the plan said 440 — code wins).
 > - `BlobField` packs uniforms as 36 individual `vector4d` properties (shape0..11 / corners0..11 / link0..11), iRiS-style — Qt's `ShaderEffect` maps no uniform arrays; the central dirty-flush lives in `BlobField` (`onShapesChanged` → `Window.afterAnimating` → revision bump), feeders stay plain bindings.
@@ -68,11 +70,11 @@ Every phase starts with this, in order:
 - No C++ QML plugin (locked decision).
 - No content deform matrices (Caelestia squashes content with the blob via `Matrix4x4` — skip; revisit only if the user asks).
 - No glow/leak/streak field variants (iRiS has four `.qsb` variants; we need Plain only).
-- No changes to `MatusConcavedRect` **static** consumers: `quickshell/Modules/Hub/WallpaperPicker/WallpaperFloatingBar.qml` and any Hub surfaces keep using `MatusConcavedRect` — the component STAYS in the catalog (user decision: it remains for static chrome).
+- No changes to the static Hub consumers: `WallpaperFloatingBar.qml` keeps using `MatusConcavedRect`; `HubDockIllustrator.qml` keeps its direct `Rectangle` + `RoundCorner` composition. The component stays in the catalog for static use.
 - No change to the two-part popout render contract (`BarPopout` exports `bgX/bgY/bgWidth/bgHeight/...`; the background half keeps consuming them — only how it is *drawn* changes).
 - No new surfaces/windows: everything stays inside `matushell:shell` (single surface, single blur sample — already aligned with both references).
 
-## 2. Current state (verified 2026-11-28 @ a4fe209e — re-verify per §0.2)
+## 2. Pre-migration baseline (verified 2026-11-28 @ a4fe209e)
 
 **The silhouette stack today** — every connected silhouette is assembled from multiple shapes fused in one FBO:
 
@@ -210,7 +212,7 @@ ShellBackgrounds.qml (inside shellBackground layer Item — unchanged layer + sh
 
 1. Flip `MatusConfig.appearance.blobChrome` default to `true` only after user sign-off on all phases; after one week-equivalent of use (user's call), delete the flag and all `!blobChrome` remnants.
 2. Delete dead files: `BarWaterdrop.qml`, `BarConnectedIsolated.qml`, `IslandConnectedBackground.qml` (if fully absorbed), any feeder leftovers. Update `ShellBackgrounds.qml` child comments (numbered sections).
-3. `grep -rln "MatusConcavedRect" quickshell --include="*.qml"` must return ONLY: `MatusConcavedRect.qml` itself, `RoundCorner` users in Hub/static chrome. If shell chrome remains, that phase was not finished — go back.
+3. `grep -rln "MatusConcavedRect" quickshell --include="*.qml"` must find the component itself and its static Hub consumer, `WallpaperFloatingBar.qml`; `HubDockIllustrator.qml` uses `RoundCorner` directly. Any animated shell-background consumer means the migration is incomplete.
 4. Docs (use `docs-writer` skill):
    - Rewrite `.agents/docs/ui/advanced-masking.md`: Pattern 1 (shadow-flatten) still applies to the shell layer; document the blob field as the new silhouette engine; retire the seam/bleed rules that no longer apply; keep the mask gotchas that still apply elsewhere (snipper, lockscreen).
    - Update `.agents/docs/architecture/unified-shell.md` §2 `ShellBackgrounds` row + §5 contract note (background half now field-fed).

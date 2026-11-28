@@ -34,7 +34,7 @@ Every animated, frame-fused silhouette in the unified shell (frame ring, bar wat
 
 ### Rules the field makes obsolete (and where they still apply)
 
-- **No connect bleeds, no melt-clip containers, no concave-fillet Repeaters, no mask FBO** for connected shell chrome — the union has no inter-shape seams to bleed and no clip to allocate. `MatusConcavedRect` + `RoundCorner` remain for static chrome only.
+- **No connect bleeds, no melt-clip containers, no concave-fillet Repeaters, no mask FBO** for connected shell chrome — the union has no inter-shape seams to bleed and no clip to allocate. `MatusConcavedRect` remains for static Hub chrome only. `WallpaperFloatingBar.qml` uses it directly; `HubDockIllustrator.qml` uses the same static `RoundCorner` + `Rectangle` building blocks without instantiating the component.
 - **Field under bodies:** never subtract a body's interior from the union; painting bodies stay opaque. A hole punched on close is not a morph (iRiS' documented bug).
 - **Quantize bbox growth** to the reach margin (`floor`/`ceil` in `_bounds`) so a morph doesn't resize the shader quad every pixel.
 - **Float material:** connected-*styled* chrome on a float bar (popout/sidebar/preview have their own mode settings) emits `material: 1` and paints `floatTint` (`Theming.surface`) at `floatAlpha` — replacing the old `chromeColor`/`chromeOpacity` switches on the deleted concaved trees.

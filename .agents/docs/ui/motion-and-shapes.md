@@ -125,9 +125,8 @@ When collapsing an item inside a `Column` (`height → 0`), **never use an overs
 
 ---
 
-## 6. Edge-Hugging Shape Math (`MatusConcavedRect`)
+## 6. Static Concave Shapes (`MatusConcavedRect`)
 
-Surfaces that connect to screen edges, status bars, and docks use `MatusConcavedRect`:
-- **Central Body:** A `ClippingRectangle` with standard outer corner radii.
-- **Concave Flare Fillets:** Concave `RoundCorner` fillets placed at connection joints (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
-- **Seam Bleeds:** Uses `connectLeft`/`connectRight` (1px) and `connectTop`/`connectBottom` (2px) overlaps to eliminate subpixel anti-aliasing seams.
+`MatusConcavedRect` is reserved for static Hub chrome and illustrations. It composes a `ClippingRectangle` body with concave `RoundCorner` fillets; its `connect*` properties provide pixel overlaps for those static compositions. Do not use it for animated shell backgrounds: connected bar, drawer, popout, sidebar, and island silhouettes are field-fed through the shared `BlobField` SDF union.
+
+`WallpaperFloatingBar.qml` directly uses `MatusConcavedRect`. `HubDockIllustrator.qml` builds its static dock illustration from a `Rectangle` and `RoundCorner` directly.

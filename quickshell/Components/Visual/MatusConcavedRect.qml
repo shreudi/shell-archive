@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell.Widgets
 import qs.Core
 
-// Single-silhouette concaved card: body ClippingRectangle + RoundCorner fillet shapes
+// Static concave card: clipped body with RoundCorner fillets
 Item {
     id: root
 

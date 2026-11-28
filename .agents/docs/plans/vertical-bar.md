@@ -161,7 +161,7 @@ Deliberately not in scope: Go backend (`backend/`), `DrawersContent` dock logic 
 
 **Goal:** every bar mode renders on left/right with seamless bezel/frame fusion.
 
-**Files:** `quickshell/Modules/Bar/BarBackground.qml`, `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Components/Visual/MatusConcavedRect.qml` (no change expected — verify `connectLeft/connectRight` + 4 diagonal corners suffice; only extend if a fillet geometry truly cannot be expressed), `quickshell/Modules/Bar/Island/IslandConnectedBackground.qml` (Phase 6 hook, lay the frame cutout here).
+**Files:** `quickshell/Modules/Bar/BarBackground.qml`, `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Modules/Bar/Island/IslandConnectedBackground.qml` (field geometry). `MatusConcavedRect.qml` is static Hub chrome only and is not part of vertical shell rendering.
 
 - Float free capsule: vertical pill (`floatRadius`, `floatSurfaceOpacity`, centered along the length, `x = isLeftBar? … : …`). Float isolated: 3 vertical islands (`top/middle/bottomIslandHeight` from `contentHeight`).
 - Waterdrop: pill fused into the left/right frame ring (`bodyX/bodyY` + `TopLeft/BottomLeft` (or `TopRight/BottomRight` for right) fillets, **width-animated clip** for melt-hide, `connectLeft/Right`). Connected-isolated: 3 islands flush to the ring with drip `RoundCorner`s + width melt-hide. Hugging: full-height strip; `ShellBackgrounds.leftThickness/rightThickness = barThickness × revealProgress + baseThickness × hoverProgress × (1 - revealProgress)` mirroring `topThickness/bottomThickness`.
