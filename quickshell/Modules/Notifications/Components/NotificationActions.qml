@@ -10,7 +10,6 @@ import qs.Components.Visual
 RowLayout {
     id: root
 
-    // --- Public API ---
     property var notifData: null
 
     // !!: history snapshots carry no isCritical (undefined must not hit the bool property)

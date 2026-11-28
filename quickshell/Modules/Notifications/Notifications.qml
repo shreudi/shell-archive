@@ -8,12 +8,10 @@ import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar
 
-// Screen-corner anchored notification popup stack container with card deck peek and hover fan-out
-// (corner configurable via MatusConfig.appearance.notifPosition)
+// Screen-corner anchored notification popup stack with card deck peek and hover fan-out.
 PanelWindow {
     id: root
 
-    // --- Public API ---
     required property var bar
     // When true the toast deck never shows (e.g. island mode renders its own popups); window stays mapped, just hidden
     property bool suppressed: false
@@ -22,7 +20,6 @@ PanelWindow {
     readonly property int peek: Math.round(6 * Theming.paddingMultiplier)
     readonly property int fanGap: Theming.spacingXs
 
-    // --- Swipe & Headroom Geometry ---
     // leftSwipeBuffer: drag/dismiss travel area (left half of the window, both sides)
     // rightSwipeBuffer: entry overshoot room past the resting position (screen-edge side)
     // verticalSwipeBuffer: same overshoot headroom along the anchored vertical edge
@@ -31,7 +28,6 @@ PanelWindow {
     readonly property int rightSwipeBuffer: overshootBuffer
     readonly property int verticalSwipeBuffer: overshootBuffer
 
-    // --- Positioning & Clearance ---
     // User-configurable screen corner: "top-left" | "top-right" | "bottom-left" | "bottom-right"
     readonly property string anchorPosition: MatusConfig.appearance.notifPosition
     readonly property bool atTop: root.anchorPosition.startsWith("top")
@@ -64,24 +60,23 @@ PanelWindow {
     // swipe travel clips exactly at the screen edge
     readonly property int contentX: root.atLeft ? Math.round(root.sideMargin) : root.leftSwipeBuffer
 
-    // --- Live & Exit Queue Management ---
     // Removal lands right after the slide-out finishes so the stack reflows
     // immediately instead of holding a dead gap
     readonly property int exitDuration: MatusMotion.durationSlowEffects + 100
 
     readonly property var allPopups: MatusNotificationService.popups || []
 
-    property var exitQueue: []
+    property var _exitQueue: []
 
-    property var prevAll: []
+    property var _prevAll: []
 
     // Combined list of live and smoothly exiting popups, sorted newest-first
     readonly property var visiblePopups: {
         const out = []
         for (let i = 0; i < root.allPopups.length && out.length < root.maxVisible; i++)
             out.push(root.allPopups[i])
-        for (let i = 0; i < root.exitQueue.length; i++) {
-            const it = root.exitQueue[i].item
+        for (let i = 0; i < root._exitQueue.length; i++) {
+            const it = root._exitQueue[i].item
             if (out.indexOf(it) < 0)
                 out.push(it)
         }
@@ -102,23 +97,22 @@ PanelWindow {
 
     readonly property real stackBottomY: root.atTop ? (root.verticalSwipeBuffer + Math.round(root.barClearance) + popupListView.contentHeight) : (root.height - root.verticalSwipeBuffer - Math.round(root.barClearance))
 
-    property real settledStackTopY: root.stackTopY
+    property real _settledStackTopY: root.stackTopY
 
-    // --- Fan & Hover State ---
     readonly property bool interacted: (hoverArea.containsMouse || popupListView.cardsHovered || popupListView.dragActive) && root.hasPopups
 
     readonly property bool expanded: root.interacted || fanHoldTimer.running
 
-    property real fanProgress: root.expanded ? 1.0 : 0.0
+    property real _fanProgress: root.expanded ? 1.0 : 0.0
 
-    property bool lastInteractionWasDrag: false // to track interaction was swipe/drag
+    property bool _lastInteractionWasDrag: false // to track interaction was swipe/drag
 
     signal closeFinished
 
     function isExiting(item) {
         if (!item)
             return false
-        return root.exitQueue.some(function (e) {
+        return root._exitQueue.some(function (e) {
             return e.item === item
         })
     }
@@ -142,9 +136,9 @@ PanelWindow {
         const all = root.allPopups
         const now = Date.now()
         const add = []
-        for (let i = 0; i < root.prevAll.length; i++) {
-            const it = root.prevAll[i]
-            if (all.indexOf(it) < 0 && !root.exitQueue.some(function (e) {
+        for (let i = 0; i < root._prevAll.length; i++) {
+            const it = root._prevAll[i]
+            if (all.indexOf(it) < 0 && !root._exitQueue.some(function (e) {
                 return e.item === it
             }))
                 add.push({
@@ -153,15 +147,15 @@ PanelWindow {
                 })
         }
         if (add.length > 0)
-            root.exitQueue = root.exitQueue.concat(add)
-        root.prevAll = all.slice()
+            root._exitQueue = root._exitQueue.concat(add)
+        root._prevAll = all.slice()
     }
 
     onInteractedChanged: {
         if (root.interacted) {
-            root.lastInteractionWasDrag = false
+            root._lastInteractionWasDrag = false
             MatusNotificationService.setPopupsPaused(true)
-        } else if (!root.lastInteractionWasDrag) {
+        } else if (!root._lastInteractionWasDrag) {
             // Hover-only leave: no hold wait, countdown resumes right away
             MatusNotificationService.setPopupsPaused(false)
         }
@@ -174,23 +168,23 @@ PanelWindow {
             MatusNotificationService.setPopupsPaused(true)
     }
 
-    onFanProgressChanged: {
-        if (!root.expanded && root.fanProgress <= 0)
+    on_FanProgressChanged: {
+        if (!root.expanded && root._fanProgress <= 0)
             MatusNotificationService.setPopupsPaused(false)
     }
 
     onStackTopYChanged: {
-        if (root.expanded || root.fanProgress > 0)
-            root.settledStackTopY = root.stackTopY
+        if (root.expanded || root._fanProgress > 0)
+            root._settledStackTopY = root.stackTopY
         else
             maskSettleTimer.restart()
     }
 
     mask: Region {
         x: popupListView.dragActive ? 0 : root.contentX
-        y: Math.round(root.settledStackTopY)
+        y: Math.round(root._settledStackTopY)
         width: popupListView.dragActive ? root.width : root.popupWidth
-        height: Math.round(Math.max(0, root.stackBottomY - root.settledStackTopY))
+        height: Math.round(Math.max(0, root.stackBottomY - root._settledStackTopY))
     }
 
     anchors {
@@ -210,14 +204,14 @@ PanelWindow {
     Timer {
         interval: 50
         repeat: true
-        running: root.exitQueue.length > 0
+        running: root._exitQueue.length > 0
         onTriggered: {
             var now = Date.now()
-            var keep = root.exitQueue.filter(function (e) {
+            var keep = root._exitQueue.filter(function (e) {
                 return now - e.t < root.exitDuration
             })
-            if (keep.length !== root.exitQueue.length)
-                root.exitQueue = keep
+            if (keep.length !== root._exitQueue.length)
+                root._exitQueue = keep
         }
     }
 
@@ -233,11 +227,11 @@ PanelWindow {
         id: maskSettleTimer
 
         interval: 150
-        onTriggered: root.settledStackTopY = root.stackTopY
+        onTriggered: root._settledStackTopY = root.stackTopY
     }
 
     // Animation driver for card deck expansion
-    Behavior on fanProgress {
+    Behavior on _fanProgress {
         MatusAnim {
             type: MatusAnim.Emphasized
         }
@@ -246,7 +240,7 @@ PanelWindow {
     Connections {
         function onPopupAdded(notifData) {
             // Pause during fan AND during collapse; the collapse landing frame resumes
-            if ((root.expanded || root.fanProgress > 0) && notifData)
+            if ((root.expanded || root._fanProgress > 0) && notifData)
                 notifData.pauseTimer()
         }
 
@@ -275,7 +269,7 @@ PanelWindow {
         ListView {
             id: popupListView
 
-            property real fanProgress: root.fanProgress
+            property real fanProgress: root._fanProgress
             property int peek: root.peek
             property int fanGap: root.fanGap
             property bool atLeft: root.atLeft
@@ -293,7 +287,7 @@ PanelWindow {
 
             onDragActiveChanged: {
                 if (dragActive)
-                    root.lastInteractionWasDrag = true
+                    root._lastInteractionWasDrag = true
             }
 
             anchors.fill: parent

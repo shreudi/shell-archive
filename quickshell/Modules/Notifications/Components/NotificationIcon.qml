@@ -9,19 +9,17 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    // --- Public API ---
     property var notifData: null
     property bool isCritical: false
     property bool squircle: false
 
-    // --- Icon Resolution ---
-    readonly property string symbol: resolveSymbol(root.notifData ? root.notifData.appIcon : "", root.notifData ? root.notifData.appName : "")
+    readonly property string symbol: _resolveSymbol(root.notifData ? root.notifData.appIcon : "", root.notifData ? root.notifData.appName : "")
     readonly property bool usesSymbol: symbol !== ""
     readonly property string rawSource: {
         if (!notifData)
             return ""
         var src = notifData.resolvedImage || notifData.cachedImagePath || notifData.rawImage || notifData.image || ""
-        return root.normalizeImageSource(src)
+        return root._normalizeImageSource(src)
     }
     readonly property string iconSource: {
         if (!rawSource)
@@ -36,7 +34,7 @@ Rectangle {
     readonly property string resolvedAppIcon: isIconName ? Quickshell.iconPath(iconCandidate, true) : ""
     readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
 
-    function resolveSymbol(appIcon, appName) {
+    function _resolveSymbol(appIcon, appName) {
         const ic = (appIcon || "").toString().toLowerCase()
         const ap = (appName || "").toString().toLowerCase()
         if (ic.includes("camera-photo") || ap.includes("screenshot") || ap.includes("snip"))
@@ -60,7 +58,7 @@ Rectangle {
         return ""
     }
 
-    function normalizeImageSource(src) {
+    function _normalizeImageSource(src) {
         if (!src)
             return ""
         var s = src.toString()
