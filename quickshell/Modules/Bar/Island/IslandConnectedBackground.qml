@@ -29,6 +29,41 @@ Item {
     readonly property real revealProgress: (bar && root.barOrientation === BarGeometry.Orientation.Vertical && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : (bar ? bar.state.revealProgress : 1)
     readonly property var slideDelta: bar ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
+    // Blob-field feeder (behind blobChrome): the notch as one shape growing
+    // across from the bezel with the reveal progress — the union with the frame
+    // ring replaces the melt-clip container and the concave fillets.
+    readonly property var fieldShapes: {
+        if (!MatusConfig.appearance.blobChrome || !root.active || !root.bar || root.islandWidth <= 0)
+            return []
+        const across = Math.min(root.islandHeight, (root.islandHeight + root.cornerSize + 2) * root.revealProgress)
+        if (across <= 0)
+            return []
+        const bottomDock = root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
+        const w = root.islandWidth + 2 * root.cornerSize
+        return [
+            {
+                id: "island",
+                x: (root.width - w) / 2 + root.slideDelta.x,
+                y: bottomDock ? (root.height - across + root.slideDelta.y) : root.slideDelta.y,
+                width: w,
+                height: across,
+                corners: bottomDock ? {
+                    tl: root.effectiveRadius,
+                    tr: root.effectiveRadius,
+                    br: 0,
+                    bl: 0
+                } : {
+                    tl: 0,
+                    tr: 0,
+                    br: root.effectiveRadius,
+                    bl: root.effectiveRadius
+                },
+                joins: "frame",
+                fuse: root.cornerSize
+            }
+        ]
+    }
+
     anchors.fill: parent
     visible: root.active
 
@@ -38,9 +73,11 @@ Item {
     }
 
     // Melt-hide clipping container: stays anchored at y=0 or bottom while reveal progress shrinks
+    // (kept as the !blobChrome rollback path)
     Item {
         id: clipContainer
 
+        visible: !MatusConfig.appearance.blobChrome
         anchors.left: parent.left
         anchors.right: parent.right
         y: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? 0 : (parent.height - height)

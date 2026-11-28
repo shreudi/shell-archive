@@ -38,6 +38,53 @@ Item {
     readonly property real chromeOpacity: (root.hasOverlay && !root.isFloat && root.barConnected) ? 1 : Theming.floatSurfaceOpacity
     readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
 
+    // Blob-field feeder (hugging/waterdrop sidebar behind blobChrome): the body
+    // rect with the old corner table — the union with the frame ring replaces
+    // the concave flare fillets. Float sidebar stays on the Rectangle.
+    readonly property var fieldShapes: {
+        const p = root.hasOverlay ? root.activeOverlay : null
+        if (!MatusConfig.appearance.blobChrome || !p || root.isFloat || !root.barConnected)
+            return []
+        const filletSize = p.filletSize
+        if (root.isHugging)
+            return [
+                {
+                    id: "sidebar",
+                    x: root.x + (root.isLeft ? 0 : filletSize),
+                    y: root.y,
+                    width: Math.max(0, root.width - filletSize),
+                    height: root.height,
+                    corners: {
+                        tl: 0,
+                        tr: 0,
+                        br: 0,
+                        bl: 0
+                    },
+                    joins: "frame",
+                    fuse: filletSize
+                }
+            ]
+        if (root.isWaterdrop)
+            return [
+                {
+                    id: "sidebar",
+                    x: root.x,
+                    y: root.y + filletSize,
+                    width: root.width,
+                    height: Math.max(0, root.height - 2 * filletSize),
+                    corners: {
+                        tl: root.isLeft ? 0 : Theming.radiusLg,
+                        tr: root.isLeft ? Theming.radiusLg : 0,
+                        br: root.isLeft ? Theming.radiusLg : 0,
+                        bl: root.isLeft ? 0 : Theming.radiusLg
+                    },
+                    joins: "frame",
+                    fuse: filletSize
+                }
+            ]
+        return []
+    }
+
     clip: true
     visible: hasOverlay && activeOverlay.revealProgress > 0
     opacity: root.chromeOpacity
@@ -55,12 +102,13 @@ Item {
     }
 
     // Hugging mode: flush to screen edge with concave flare fillets
+    // (kept as the !blobChrome rollback path)
     Item {
         id: huggingBg
 
         readonly property real filletSize: root.hasOverlay ? root.activeOverlay.filletSize : Theming.bulgeSize
 
-        visible: root.hasOverlay && root.isHugging
+        visible: root.hasOverlay && root.isHugging && !(MatusConfig.appearance.blobChrome && root.barConnected)
         anchors.fill: parent
 
         MatusConcavedRect {
@@ -96,12 +144,13 @@ Item {
     }
 
     // Waterdrop mode: organic capsule emerging from the bezel with concave fillets
+    // (kept as the !blobChrome rollback path)
     Item {
         id: waterdropBg
 
         readonly property real filletSize: root.hasOverlay ? root.activeOverlay.filletSize : Theming.bulgeSize
 
-        visible: root.hasOverlay && root.isWaterdrop
+        visible: root.hasOverlay && root.isWaterdrop && !(MatusConfig.appearance.blobChrome && root.barConnected)
         anchors.fill: parent
 
         MatusConcavedRect {

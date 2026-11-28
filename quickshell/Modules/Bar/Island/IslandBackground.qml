@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
-import qs.Components.Visual
 import qs.Modules.Bar
 
 // Dynamic Island background renderer (pill and notch modes):
@@ -73,83 +72,25 @@ Item {
             }
         }
 
-        // Notch mode: concaved shape fused to screen bezel
-        MatusConcavedRect {
+        // Notch mode: card fused to screen bezel. Plain Rectangle — the bezel flare
+        // look belongs to the z1 field silhouette now; in the standalone notch style
+        // the card reads as a half-capsule (Qt Rectangle has no per-corner radii).
+        Rectangle {
             id: notchShape
 
             visible: root.isNotch
             x: (parent.width - width) / 2
             y: (parent.height - root.height) / 2
-            width: (root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)) + 2 * root.roundedCornerRadius
+            width: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
             height: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
+            radius: root.effectiveRadius
             color: Theming.connectedSurface
             opacity: MatusConfig.bar.island.transparent ? Theming.connectedSurfaceOpacity : 1.0
             // needs own layer to avoid shadow bleed overlap
             layer.enabled: opacity < 1.0
             layer.smooth: true
-            connectTop: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)
-            connectBottom: root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
-            connectLeft: true
-            connectRight: true
-            bodyX: root.roundedCornerRadius
-            bodyWidth: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
-            topLeftRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            topRightRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            bottomLeftRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            bottomRightRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            fillets: root.roundedCornerRadius <= 0 ? [] : (!(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? [
-                    {
-                        "x": 0,
-                        "y": -1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.TopRight
-                    },
-                    {
-                        "x": width - root.roundedCornerRadius,
-                        "y": -1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.TopLeft
-                    }
-                ] : [
-                    {
-                        "x": 0,
-                        "y": height - root.roundedCornerRadius + 1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.BottomRight
-                    },
-                    {
-                        "x": width - root.roundedCornerRadius,
-                        "y": height - root.roundedCornerRadius + 1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                    }
-                ])
 
-            Behavior on topLeftRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
-                }
-            }
-
-            Behavior on topRightRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
-                }
-            }
-
-            Behavior on bottomLeftRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
-                }
-            }
-
-            Behavior on bottomRightRadius {
+            Behavior on radius {
                 NumberAnimation {
                     duration: MatusMotion.durationFastSpatial
                     easing.type: Easing.BezierSpline

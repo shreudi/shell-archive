@@ -304,6 +304,8 @@ Item {
 
         // === 4b. Sidebar Background ===
         BarSidebar.SidebarBackground {
+            id: sidebarBg
+
             bar: root.bar
             targetScreen: root.targetScreen
             frameThickness: (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End) ? root.leftThickness : root.rightThickness
@@ -318,6 +320,8 @@ Item {
 
         // === 6. Dynamic Island Connected Background ===
         IslandConnectedBackground {
+            id: islandBg
+
             bar: root.bar
             frameThickness: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness
         }
@@ -342,7 +346,7 @@ Item {
             frameRight: root.rightThickness
             frameBottom: root.bottomThickness
             frameRadius: root.innerRadius
-            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes, ...drawerBg.fieldShapes, ...dockPreviewBg.fieldShapes]
+            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes, ...drawerBg.fieldShapes, ...dockPreviewBg.fieldShapes, ...sidebarBg.fieldShapes, ...islandBg.fieldShapes]
         }
     }
 }
