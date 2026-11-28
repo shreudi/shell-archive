@@ -36,7 +36,7 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 ```
 
 - **Content (`DrawersContent.qml`):** Renders on `matushell:shell` at z4 (stacked above the status bar at z2 to give launcher search and outside-click scrim priority).
-- **Background (`DrawerBackground.qml`):** Rendered inside `ShellBackgrounds.qml` at z1, sharing the single blur/shadow pass with the frame ring and bar. Behind `MatusConfig.appearance.blobChrome` the connected drawer and the dock hover preview feed blob-field shapes (`DrawerBackground.fieldShapes`, `DockPreviewBackground.fieldShapes`) — the union with the frame ring / dock body replaces the curtain clip and the concaved card; the clip/concaved trees remain as the `!blobChrome` rollback path.
+- **Background (`DrawerBackground.qml`):** Rendered inside `ShellBackgrounds.qml` at z1, sharing the single blur/shadow pass with the frame ring and bar. The connected drawer and the dock hover preview feed blob-field shapes (`DrawerBackground.fieldShapes`, `DockPreviewBackground.fieldShapes`) — the union with the frame ring / dock body replaces the curtain clip and the concaved card; the legacy trees were deleted.
 
 **Drawer chrome fade (`DrawerBackground`):** follows the dock mode, per the shell-wide chrome fade model (canonical doc: [bar-panels.md](bar-panels.md) §1.4). Connected mode (`dock.mode = "connected"`) stays at local opacity `1` so the shared `shellBackground` layer applies the user fade once — its `bottomMargin: frameInset - 1` tuck deliberately overlaps the frame ring by 1px, and a local fade would double-blend that overlap into a dark seam. Float mode self-fades with `Theming.floatSurfaceOpacity`, keeping the user fade even when bezel is active.
 

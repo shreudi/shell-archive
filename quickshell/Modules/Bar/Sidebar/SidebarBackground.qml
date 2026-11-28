@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Components.Visual
 
 // Background silhouette for the Sidebar (right-edge by default, left-edge when bar is on the right)
 Item {
@@ -12,8 +11,6 @@ Item {
     property var bar: null
     property var targetScreen: null
     property real frameThickness: 0
-
-    readonly property real effectiveFrameThickness: root.frameThickness > 0 ? root.frameThickness : ((root.bar && root.bar.geometry && root.bar.geometry.frameInset > 0) ? root.bar.geometry.frameInset : MatusConfig.bar.connectedFrameThickness)
 
     readonly property bool hasBar: {
         if (!bar)
@@ -36,14 +33,14 @@ Item {
 
     // Chrome fade follows the bar: bezel-opaque only when connected
     readonly property real chromeOpacity: (root.hasOverlay && !root.isFloat && root.barConnected) ? 1 : Theming.floatSurfaceOpacity
-    readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
 
-    // Blob-field feeder (hugging/waterdrop sidebar behind blobChrome): the body
-    // rect with the old corner table — the union with the frame ring replaces
-    // the concave flare fillets. Float sidebar stays on the Rectangle.
+    // Blob-field feeder (hugging/waterdrop sidebar): the body rect with the old
+    // corner table — the union with the frame ring replaces the concave flare
+    // fillets. Float sidebar stays on the Rectangle; connected-styled sidebar on
+    // a float bar rides the field's float material (surface + fade).
     readonly property var fieldShapes: {
         const p = root.hasOverlay ? root.activeOverlay : null
-        if (!MatusConfig.appearance.blobChrome || !p || root.isFloat || !root.barConnected)
+        if (!p || root.isFloat)
             return []
         const filletSize = p.filletSize
         if (root.isHugging)
@@ -61,7 +58,8 @@ Item {
                         bl: 0
                     },
                     joins: "frame",
-                    fuse: filletSize
+                    fuse: filletSize,
+                    material: root.barConnected ? 0 : 1
                 }
             ]
         if (root.isWaterdrop)
@@ -79,7 +77,8 @@ Item {
                         bl: root.isLeft ? 0 : Theming.radiusLg
                     },
                     joins: "frame",
-                    fuse: filletSize
+                    fuse: filletSize,
+                    material: root.barConnected ? 0 : 1
                 }
             ]
         return []
@@ -99,89 +98,5 @@ Item {
         anchors.fill: parent
         radius: Theming.radiusLg
         color: Theming.surface
-    }
-
-    // Hugging mode: flush to screen edge with concave flare fillets
-    // (kept as the !blobChrome rollback path)
-    Item {
-        id: huggingBg
-
-        readonly property real filletSize: root.hasOverlay ? root.activeOverlay.filletSize : Theming.bulgeSize
-
-        visible: root.hasOverlay && root.isHugging && !(MatusConfig.appearance.blobChrome && root.barConnected)
-        anchors.fill: parent
-
-        MatusConcavedRect {
-            anchors.fill: parent
-            color: root.chromeColor
-            connectTop: true
-            connectBottom: true
-            connectRight: !root.isLeft
-            connectLeft: root.isLeft
-            bodyX: root.isLeft ? 0 : huggingBg.filletSize
-            bodyY: 0
-            bodyWidth: Math.max(0, parent.width - huggingBg.filletSize)
-            bodyHeight: parent.height
-            topLeftRadius: 0
-            topRightRadius: 0
-            bottomLeftRadius: 0
-            bottomRightRadius: 0
-            fillets: [
-                {
-                    "x": root.isLeft ? Math.max(0, parent.width - huggingBg.filletSize) : 0,
-                    "y": 0,
-                    "size": huggingBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
-                },
-                {
-                    "x": root.isLeft ? Math.max(0, parent.width - huggingBg.filletSize) : 0,
-                    "y": Math.max(0, parent.height - huggingBg.filletSize),
-                    "size": huggingBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
-                }
-            ]
-        }
-    }
-
-    // Waterdrop mode: organic capsule emerging from the bezel with concave fillets
-    // (kept as the !blobChrome rollback path)
-    Item {
-        id: waterdropBg
-
-        readonly property real filletSize: root.hasOverlay ? root.activeOverlay.filletSize : Theming.bulgeSize
-
-        visible: root.hasOverlay && root.isWaterdrop && !(MatusConfig.appearance.blobChrome && root.barConnected)
-        anchors.fill: parent
-
-        MatusConcavedRect {
-            anchors.fill: parent
-            color: root.chromeColor
-            connectTop: false
-            connectBottom: false
-            connectRight: !root.isLeft
-            connectLeft: root.isLeft
-            bodyX: 0
-            bodyY: waterdropBg.filletSize
-            bodyWidth: parent.width
-            bodyHeight: Math.max(0, parent.height - 2 * waterdropBg.filletSize)
-            topLeftRadius: root.isLeft ? 0 : Theming.radiusLg
-            bottomLeftRadius: root.isLeft ? 0 : Theming.radiusLg
-            topRightRadius: root.isLeft ? Theming.radiusLg : 0
-            bottomRightRadius: root.isLeft ? Theming.radiusLg : 0
-            fillets: [
-                {
-                    "x": root.isLeft ? root.effectiveFrameThickness : Math.max(0, parent.width - waterdropBg.filletSize - root.effectiveFrameThickness),
-                    "y": 0,
-                    "size": waterdropBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
-                },
-                {
-                    "x": root.isLeft ? root.effectiveFrameThickness : Math.max(0, parent.width - waterdropBg.filletSize - root.effectiveFrameThickness),
-                    "y": Math.max(0, parent.height - waterdropBg.filletSize),
-                    "size": waterdropBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
-                }
-            ]
-        }
     }
 }

@@ -17,7 +17,7 @@ Item {
     property bool hasBar: false
 
     readonly property var shapes: {
-        if (!MatusConfig.appearance.blobChrome || !root.hasBar || !root.bar || !root.bar.geometry)
+        if (!root.hasBar || !root.bar || !root.bar.geometry)
             return []
         if (root.bar.geometry.isWaterdrop)
             return [root._waterdropShape()]

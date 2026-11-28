@@ -17,7 +17,7 @@ On `bar.position: "left" | "right"`, neither the Dashboard popout nor the Island
 
 - `island.enabled` picks the Island (`DynamicIsland`); the Dashboard popout loader early-returns, and `ShellOverlays.onToggleDashboard` early-returns (swallows the toggle) when the island is active — `toggleWithView` is only requested on the non-island path.
 - Without the Island, Dashboard opens as `BarPopout.PositionMode.EdgeAnchoredTop` (vertical curtain from the top edge). Horizontal keeps `Centered`.
-- Connected mode forces the Island to **notch** (fused to the top bezel, with `IslandConnectedBackground` at z: 1). Behind `MatusConfig.appearance.blobChrome` it feeds one blob-field shape joining the frame ring (the mask cutout and melt-clip container are the `!blobChrome` rollback); the above-content notch card in `IslandBackground` is a plain `Rectangle`. Float/transparent get a floating pill (pill/notch `islandStyle`, default transparent-aware).
+- Connected mode forces the Island to **notch** (fused to the top bezel, with `IslandConnectedBackground` at z: 1). It feeds one blob-field shape joining the frame ring (the mask cutout and melt-clip container were deleted); the above-content notch card in `IslandBackground` is a plain `Rectangle`. Float/transparent get a floating pill (pill/notch `islandStyle`, default transparent-aware).
 
 ## 2. Rest vs expanded
 

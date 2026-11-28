@@ -38,6 +38,9 @@ layout(std140, binding = 0) uniform buf {
     // x: window width, y: window height.
     vec4 screen;
     vec4 tint;
+    // Float material's tint and self-fade alpha: connected-styled chrome on a float
+    // bar paints surface at the float fade instead of the frame's connected surface.
+    vec4 floatTint;
     // x: float material's self-fade alpha. Padded to vec4.
     vec4 blend;
     // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels.
@@ -173,5 +176,6 @@ void main() {
         return;
     }
     float alpha = coverage * mix(1.0, u.blend.x, matFloat) * u.qt_Opacity;
-    fragColor = vec4(u.tint.rgb * alpha, alpha);
+    vec3 paint = mix(u.tint.rgb, u.floatTint.rgb, matFloat);
+    fragColor = vec4(paint * alpha, alpha);
 }

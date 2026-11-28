@@ -167,117 +167,6 @@ Item {
             shadowOpacity: Theming.shellShadowOpacity
         }
 
-        // === 1. Shell Frame ===
-        // Old inverted-mask frame; the blob field replaces it behind blobChrome
-        // (deleted with the flag at Phase 7).
-        Rectangle {
-            id: frameFill
-
-            anchors.fill: parent
-            color: Theming.connectedSurface
-            visible: root.frameRingVisible && !MatusConfig.appearance.blobChrome
-            layer.enabled: true
-
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: frameMask
-                maskInverted: true
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1
-            }
-        }
-
-        Item {
-            id: frameMask
-
-            anchors.fill: parent
-            visible: false
-            layer.enabled: true
-
-            Rectangle {
-                x: root.leftThickness
-                y: root.topThickness
-                width: parent.width - (root.leftThickness + root.rightThickness)
-                height: parent.height - (root.topThickness + root.bottomThickness)
-                radius: root.innerRadius
-                color: "white"
-                visible: width > 0 && height > 0
-            }
-
-            // Waterdrop notch mask: replaces the frame behind the pill so there is no visual overlap.
-            // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
-            Rectangle {
-                x: root.waterdropNotchRect.x
-                y: root.waterdropNotchRect.y
-                width: root.waterdropNotchRect.width
-                height: root.waterdropNotchRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            // Connected-isolated island frame cutouts
-            Rectangle {
-                x: root.leftCutRect.x
-                y: root.leftCutRect.y
-                width: root.leftCutRect.width
-                height: root.leftCutRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            // Connected-isolated middle section cutout (when island is NOT active)
-            Rectangle {
-                x: root.middleCutRect.x
-                y: root.middleCutRect.y
-                width: root.middleCutRect.width
-                height: root.middleCutRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            // Dynamic Island connected notch frame cutout (when island IS active)
-            Rectangle {
-                readonly property bool active: root.hasBar && root.bar.geometry.isDynamicIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.barOrientation === BarGeometry.Orientation.Vertical)
-                readonly property real islandW: (active && root.bar.dynamicIsland) ? (root.bar.dynamicIsland.width > 0 ? root.bar.dynamicIsland.width : root.bar.dynamicIsland.currentWidth) : 0
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? parent.height - height : 0
-                width: active ? islandW : 0
-                height: active ? (((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness) + 2) * root.dynamicIslandRevealProgress : 0
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            Rectangle {
-                x: root.rightCutRect.x
-                y: root.rightCutRect.y
-                width: root.rightCutRect.width
-                height: root.rightCutRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-        }
-
         // === 2. Bar Background ===
         BarBackgrounds.BarBackground {
             id: barBg
@@ -285,7 +174,6 @@ Item {
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
-            frameThickness: root.barOrientation === BarGeometry.Orientation.Vertical ? (root.barEdge === BarGeometry.Edge.Start ? root.leftThickness : root.rightThickness) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness)
         }
 
         // === 3. Drawer Background ===
@@ -323,21 +211,20 @@ Item {
             id: islandBg
 
             bar: root.bar
-            frameThickness: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness
         }
 
-        // === 1b. Blob Field ===
-        // The SDF field replaces the frame ring and every connected silhouette behind
-        // blobChrome: thicknesses and inner radius come from the same single-source root
-        // bindings (hugging-bar blend and fullscreen hover fade included), and the
-        // waterdrop / island notch cutouts become unions. Feeders assign their shape
-        // descriptors phase by phase (bar done, drawers/popouts/sidebar/island follow).
+        // === 1. Shell Frame & Blob Field ===
+        // One SDF field draws the frame ring (thicknesses and inner radius from the
+        // same single-source root bindings — hugging-bar blend and fullscreen hover
+        // fade included) and every connected silhouette from the feeder descriptors:
+        // bar waterdrop/section islands, drawers, dock preview, connected popouts,
+        // sidebar, dynamic-island notch. Cutouts and melts are unions.
         BlobField {
             id: shellField
 
-            visible: MatusConfig.appearance.blobChrome
             anchors.fill: parent
             tint: Theming.connectedSurface
+            floatTint: Theming.surface
             floatAlpha: Theming.floatSurfaceOpacity
             smoothing: 14
             framed: root.frameRingVisible

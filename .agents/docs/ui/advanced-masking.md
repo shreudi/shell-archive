@@ -33,18 +33,16 @@ Every animated, frame-fused silhouette in the unified shell (frame ring, bar wat
 
 ### Rules the field makes obsolete (and where they still apply)
 
-- **No connect bleeds, no melt-clip containers, no concave-fillet Repeaters, no mask FBO** for shell chrome — the union has no inter-shape seams to bleed and no clip to allocate. The `!blobChrome` rollback paths (`BarWaterdrop`, `BarConnectedIsolated`, the gated `MatusConcavedRect` trees) still follow those rules until the flag is removed.
+- **No connect bleeds, no melt-clip containers, no concave-fillet Repeaters, no mask FBO** for shell chrome — the union has no inter-shape seams to bleed and no clip to allocate. The legacy clip/concaved trees were deleted with the migration; `MatusConcavedRect` + `RoundCorner` remain for **static chrome** (Hub, `WallpaperFloatingBar`) only.
 - **Field under bodies:** never subtract a body's interior from the union; painting bodies stay opaque. A hole punched on close is not a morph (iRiS' documented bug).
 - **Quantize bbox growth** to the reach margin (`floor`/`ceil` in `_bounds`) so a morph doesn't resize the shader quad every pixel.
-- `MatusConcavedRect` + `RoundCorner` remain for **static chrome** (Hub, `WallpaperFloatingBar`) and the rollback paths only.
-
-The field is gated by `MatusConfig.appearance.blobChrome` until sign-off; flipping the flag default and deleting the rollback paths is the final migration step (see `blob-silhouette-migration.md`).
+- **Float material:** connected-*styled* chrome on a float bar (popout/sidebar/preview have their own mode settings) emits `material: 1` and paints `floatTint` (`Theming.surface`) at `floatAlpha` — replacing the old `chromeColor`/`chromeOpacity` switches on the deleted concaved trees.
 
 ---
 
 ## Pattern 1: Shadow-Flatten (grouped opaque shapes)
 
-Used by the unified shell background group (`shellBackground` in `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`) — the blob field itself renders inside this group so the flattened FBO is what Hyprland blurs and what the shadow is cast from. Also the pattern for any other group of opaque shapes that share one drop shadow and one user-transparency.
+Used by the unified shell background group (`shellBackground` in `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`) — the blob field itself renders inside this group so the flattened FBO is what Hyprland blurs and what the shadow is cast from. Also the pattern for any other group of opaque shapes that share one drop shadow and one user-transparency (float capsules, Hub cards).
 
 ### Steps
 
@@ -71,7 +69,7 @@ Item {
         shadowOpacity: Theming.shellShadowOpacity
     }
 
-    // The blob field + any remaining opaque shape groups (rollback paths, static chrome)
+    // The blob field + float capsule shapes
     BlobField { /* ... */ }
 }
 ```

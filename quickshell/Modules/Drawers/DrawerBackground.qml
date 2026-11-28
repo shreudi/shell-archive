@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Visual
 
 Item {
     id: root
@@ -30,12 +29,12 @@ Item {
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
-    // Blob-field feeder (connected curtain drawer behind blobChrome): the drawer
-    // body grows across from the dock edge with the reveal progress — the union
-    // with the frame ring replaces the curtain clip and the concave fillets.
-    // Float mode stays on the plain capsule.
+    // Blob-field feeder (connected curtain drawer): the drawer body grows across
+    // from the dock edge with the reveal progress — the union with the frame ring
+    // replaces the curtain clip and the concave fillets. Float mode stays on the
+    // plain capsule.
     readonly property var fieldShapes: {
-        if (!MatusConfig.appearance.blobChrome || root.isFloat || !root.drawers || root.panelWidth <= 0 || root.panelRevealProgress <= 0)
+        if (root.isFloat || !root.drawers || root.panelWidth <= 0 || root.panelRevealProgress <= 0)
             return []
         const r = root.roundedCornerRadius
         const across = Math.min(root.panelShapeHeight, (root.panelShapeHeight + r) * root.panelRevealProgress)
@@ -127,51 +126,6 @@ Item {
                 height: root.panelHeight
                 radius: root.floatRadius
                 color: Theming.surface
-            }
-
-            // Connected mode: single silhouette concaved rectangle fused to the edge
-            // (clip curtain kept as the !blobChrome rollback path)
-            MatusConcavedRect {
-                visible: !root.isFloat && !MatusConfig.appearance.blobChrome
-                anchors.fill: parent
-                color: Theming.connectedSurface
-                connectBottom: !root.dockAtTop
-                connectTop: root.dockAtTop
-                connectLeft: true
-                connectRight: true
-                bodyX: root.roundedCornerRadius
-                bodyWidth: parent.width - 2 * root.roundedCornerRadius
-                topLeftRadius: !root.dockAtTop ? root.drawerRadius : 0
-                topRightRadius: !root.dockAtTop ? root.drawerRadius : 0
-                bottomLeftRadius: root.dockAtTop ? root.drawerRadius : 0
-                bottomRightRadius: root.dockAtTop ? root.drawerRadius : 0
-                fillets: root.roundedCornerRadius <= 0 ? [] : (!root.dockAtTop ? [
-                        {
-                            "x": 0,
-                            "y": parent.height - root.roundedCornerRadius,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        },
-                        {
-                            "x": parent.width - root.roundedCornerRadius,
-                            "y": parent.height - root.roundedCornerRadius,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        }
-                    ] : [
-                        {
-                            "x": 0,
-                            "y": 0,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
-                        },
-                        {
-                            "x": parent.width - root.roundedCornerRadius,
-                            "y": 0,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
-                        }
-                    ])
             }
         }
     }

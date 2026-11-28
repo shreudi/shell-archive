@@ -9,6 +9,7 @@ Item {
 
     property var shapes: []
     property color tint
+    property color floatTint
     property bool framed: false
     property real frameLeft: 0
     property real frameTop: 0
@@ -130,6 +131,7 @@ Item {
         property vector4d frameT: Qt.vector4d(root.frameLeft, root.frameTop, root.frameRight, root.frameBottom)
         property vector4d screen: Qt.vector4d(root.width, root.height, 0, 0)
         property vector4d tint: Qt.vector4d(root.tint.r, root.tint.g, root.tint.b, 1)
+        property vector4d floatTint: Qt.vector4d(root.floatTint.r, root.floatTint.g, root.floatTint.b, 1)
         property vector4d blend: Qt.vector4d(root.floatAlpha, 0, 0, 0)
         property vector4d extent: Qt.vector4d(root._packed.count, root.reach, 0, 0)
         property vector4d shape0: root._packed.geometry[0]

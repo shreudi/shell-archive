@@ -9,7 +9,7 @@ Agent Navigation Card:
 
 # Blob Silhouette Migration — Unified Shell Chrome
 
-> **Status: Phases 1–6 implemented on `feat/revampBlobs` (commits ab5c9723..572a3f60); Phase 7 docs done, flag flip pending user sign-off.** This file is the as-built record now, not a pre-code proposal.
+> **Status: Complete — full replacement live on `feat/revampBlobs`.** Phases 1–7 implemented (ab5c9723..7536ce1b), then the user pulled the full replace forward: flag flipped and every `!blobChrome` rollback tree deleted (no `MatusConfig.appearance.blobChrome`, `BarWaterdrop`/`BarConnectedIsolated`/mask frame/clip containers gone). This file is the as-built record now, not a pre-code proposal.
 >
 > As-built deviations from the original proposal:
 > - GLSL header is `#version 450` (all existing `.frag` files are 450; the plan said 440 — code wins).
@@ -17,11 +17,9 @@ Agent Navigation Card:
 > - The waterdrop pill shape id is `barMiddle` so popout joins (`["barMiddle", "frame"]`) resolve in every connected mode; joining a missing shape id is a safe no-op in the shader (`joinedAt` returns FAR).
 > - The dock hover preview grows/retracts via an animated across-extent (`_reveal`, `MatusAnim.DefaultSpatial`) instead of the old opacity fade — the field has no per-shape alpha, and growing out of the dock reads better than fading in place.
 > - `IslandBackground` notch converts to a plain `Rectangle` with uniform `radius` — Qt's `Rectangle` has no per-corner radii (the plan assumed otherwise). The z1 field silhouette covers the bezel junction in connected modes; in the standalone notch style the card reads as a half-capsule. The conditional `layer.enabled` shadow-bleed hack is kept pending visual verification.
-> - Old silhouettes stay behind `!blobChrome` (per-flag rollback, §4) instead of being deleted per-phase — deletion happens when the flag is removed after a week of flag-on use.
+> - The float-material path is live: connected-*styled* chrome on a float bar (popout/sidebar/preview own mode settings) emits `material: 1` and paints a new `floatTint` uniform (`Theming.surface` at `floatAlpha`), replacing the deleted trees' `chromeColor`/`chromeOpacity` switches.
 >
-> Remaining steps (blocked on visual sign-off of the acceptance matrix §6 with `blobChrome: true`):
-> 1. Flip `MatusConfig.appearance.blobChrome` default to `true`.
-> 2. After a week-equivalent of use: delete the flag + all `!blobChrome` rollback trees (`frameFill`/`frameMask`, `BarWaterdrop.qml`, `BarConnectedIsolated.qml`, the gated `MatusConcavedRect`/`RoundCorner` branches) and re-run the §7.3 grep.
+> Remaining steps: none — user approved the full replace in the same session (acceptance matrix §6 is the standing visual checklist).
 
 > **Original plan (pre-code) below — trusted for intent, superseded by the as-built notes above where they disagree.**
 > **Decision locked (2026-11-28, user-approved): pure ShaderEffect SDF blob field — NO C++ QML plugin.** Both reference shells agree on the pixels (metaball smooth-union); iNiR proves the QML/ShaderEffect path scales to an entire shell family. If this plan and the code disagree, **trust the code**, then update this plan.
