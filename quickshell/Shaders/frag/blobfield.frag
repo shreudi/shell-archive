@@ -1,0 +1,177 @@
+#version 450
+
+// Blob field: one pass over the union bbox of the shell chrome. Every connected
+// silhouette (frame ring, bar, drawers, popouts, dock preview, sidebar, island)
+// is a rounded box in a signed-distance field, smooth-unioned through selective
+// joins: a shape melts only into what it declares (its join targets), never into
+// the global union. Modelled on iRiS IrisField.frag; contract in
+// .agents/docs/plans/blob-silhouette-migration.md.
+//
+// Shapes are one vec4 each (a ShaderEffect maps no uniform arrays): shapeN is
+// (centre.x, centre.y, halfW, halfH) in window pixels, cornersN its per-corner
+// radii (TL, TR, BR, BL), linkN how it meets the others: x the fuse depth of
+// its joins, y/z its join targets (0 none, -1 the frame, n the shape at n - 1),
+// w its material (0 connected chrome under the group fade, 1 float chrome that
+// self-fades with blend.x).
+//
+// The frame is the complement of the window's inner rounded rectangle (four
+// independent thicknesses, one inner radius): every pixel outside it is
+// material, so a shape that reaches the edge fuses with it instead of sitting
+// on it. Never subtract a body's interior from the union — the field draws
+// under the opaque bodies, and a hole punched on close is not a morph.
+//
+// Held down like the template: no per-pixel body array, one bounded walk over
+// the shapes, a far body rejected by two comparisons, one shader variant.
+
+layout(location = 0) in vec2 qt_TexCoord0;
+layout(location = 0) out vec4 fragColor;
+
+layout(std140, binding = 0) uniform buf {
+    mat4 qt_Matrix;
+    float qt_Opacity;
+    // The quad's position and size on the shell window, so shapes stay in window pixels.
+    vec4 viewport;
+    // x: default fuse depth (px). y: 1 while the frame is part of the field. w: the frame's inner corner radius.
+    vec4 field;
+    // Frame thicknesses: left, top, right, bottom.
+    vec4 frameT;
+    // x: window width, y: window height.
+    vec4 screen;
+    vec4 tint;
+    // x: float material's self-fade alpha. Padded to vec4.
+    vec4 blend;
+    // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels.
+    vec4 extent;
+    vec4 shape0; vec4 shape1; vec4 shape2; vec4 shape3;
+    vec4 shape4; vec4 shape5; vec4 shape6; vec4 shape7;
+    vec4 shape8; vec4 shape9; vec4 shape10; vec4 shape11;
+    vec4 corners0; vec4 corners1; vec4 corners2; vec4 corners3;
+    vec4 corners4; vec4 corners5; vec4 corners6; vec4 corners7;
+    vec4 corners8; vec4 corners9; vec4 corners10; vec4 corners11;
+    vec4 link0; vec4 link1; vec4 link2; vec4 link3;
+    vec4 link4; vec4 link5; vec4 link6; vec4 link7;
+    vec4 link8; vec4 link9; vec4 link10; vec4 link11;
+} u;
+
+const float FAR = 1e8;
+
+float roundedBox(vec2 p, vec2 centre, vec2 halfSize, float radius) {
+    float r = min(radius, min(halfSize.x, halfSize.y));
+    vec2 q = abs(p - centre) - (halfSize - r);
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+// A shape has a radius per corner (upper left, upper right, lower right, lower left): each quadrant is
+// read with its own corner's radius, which is that corner exactly; the straight runs read no radius.
+float bodyBox(vec2 p, vec2 centre, vec2 halfSize, vec4 corners) {
+    vec2 d = p - centre;
+    float r = d.y < 0.0 ? (d.x < 0.0 ? corners.x : corners.y) : (d.x < 0.0 ? corners.w : corners.z);
+    return roundedBox(p, centre, halfSize, r);
+}
+
+// Polynomial smooth minimum: the join is a fillet k pixels deep, which is what makes
+// two bodies read as one that swelled rather than two that overlap.
+float smoothUnion(float a, float b, float k) {
+    if (k <= 0.001)
+        return min(a, b);
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+vec4 shapeAt(int i) {
+    if (i < 4)
+        return i == 0 ? u.shape0 : i == 1 ? u.shape1 : i == 2 ? u.shape2 : u.shape3;
+    if (i < 8)
+        return i == 4 ? u.shape4 : i == 5 ? u.shape5 : i == 6 ? u.shape6 : u.shape7;
+    return i == 8 ? u.shape8 : i == 9 ? u.shape9 : i == 10 ? u.shape10 : u.shape11;
+}
+
+vec4 cornersAt(int i) {
+    if (i < 4)
+        return i == 0 ? u.corners0 : i == 1 ? u.corners1 : i == 2 ? u.corners2 : u.corners3;
+    if (i < 8)
+        return i == 4 ? u.corners4 : i == 5 ? u.corners5 : i == 6 ? u.corners6 : u.corners7;
+    return i == 8 ? u.corners8 : i == 9 ? u.corners9 : i == 10 ? u.corners10 : u.corners11;
+}
+
+vec4 linkAt(int i) {
+    if (i < 4)
+        return i == 0 ? u.link0 : i == 1 ? u.link1 : i == 2 ? u.link2 : u.link3;
+    if (i < 8)
+        return i == 4 ? u.link4 : i == 5 ? u.link5 : i == 6 ? u.link6 : u.link7;
+    return i == 8 ? u.link8 : i == 9 ? u.link9 : i == 10 ? u.link10 : u.link11;
+}
+
+// What a join names at p: the frame, or the shape at `name - 1`; FAR when it isn't there.
+float joinedAt(float name, vec2 p, float frame) {
+    if (name < -0.5)
+        return frame;
+    int j = int(name + 0.5) - 1;
+    vec4 s = shapeAt(j);
+    return s.z > 0.0 && s.w > 0.0 ? bodyBox(p, s.xy, s.zw, cornersAt(j)) : FAR * 10.0;
+}
+
+// A shape's say in the material blend, by how near it is: falls by e every 12 px, so one
+// 60 px further off than the nearest is nothing.
+float nearnessOf(float d) {
+    return exp(-clamp(d, -700.0, 700.0) / 12.0);
+}
+
+void main() {
+    vec2 p = u.viewport.xy + qt_TexCoord0 * max(u.viewport.zw, vec2(1.0));
+    float united = FAR * 10.0;
+
+    // The frame is the complement of the window's inner rounded rectangle, so the ring
+    // and its concentric inner corners come out of the same formula the shapes use.
+    float frameDistance = FAR * 10.0;
+    if (u.field.y > 0.5) {
+        vec2 lo = vec2(u.frameT.x, u.frameT.y);
+        vec2 hi = u.screen.xy - vec2(u.frameT.z, u.frameT.w);
+        vec2 frameCentre = (lo + hi) * 0.5;
+        vec2 frameHalf = max((hi - lo) * 0.5, vec2(0.0));
+        frameDistance = -roundedBox(p, frameCentre, frameHalf, u.field.w);
+        united = frameDistance;
+    }
+
+    float matSum = 0.0;
+    float nearSum = 0.0;
+    // Nothing draws past the reach and nearness stops at 64: a shape further off is two comparisons.
+    float cull = u.extent.y + 64.0;
+    int count = int(u.extent.x + 0.5);
+    for (int i = 0; i < count; ++i) {
+        vec4 s = shapeAt(i);
+        vec2 past = abs(p - s.xy) - s.zw;
+        if (s.z <= 0.0 || s.w <= 0.0 || max(past.x, past.y) > cull)
+            continue;
+        vec4 link = linkAt(i);
+        float d = bodyBox(p, s.xy, s.zw, cornersAt(i));
+        united = min(united, d);
+        float w = nearnessOf(d);
+        matSum += w * link.w;
+        nearSum += w;
+        // The joins, each only between a shape and the one it declares. A smooth union is
+        // never above the plain one, so the minimum adds the fillet there and nowhere else.
+        float k = max(0.0, link.x);
+        for (int n = 0; n < 2; ++n) {
+            float name = n == 0 ? link.y : link.z;
+            if (abs(name) < 0.5)
+                continue;
+            float other = joinedAt(name, p, frameDistance);
+            if (other > FAR)
+                continue;
+            united = min(united, smoothUnion(other, d, k));
+        }
+    }
+
+    // Derivatives at the top level, before the extent early-out: inside a branch that
+    // differs between neighbours they are undefined.
+    float aa = max(fwidth(united), 0.001);
+    float coverage = 1.0 - smoothstep(-aa, aa, united);
+    float matFloat = nearSum > 0.0001 ? clamp(matSum / nearSum, 0.0, 1.0) : 0.0;
+    if (united > u.extent.y) {
+        fragColor = vec4(0.0);
+        return;
+    }
+    float alpha = coverage * mix(1.0, u.blend.x, matFloat) * u.qt_Opacity;
+    fragColor = vec4(u.tint.rgb * alpha, alpha);
+}

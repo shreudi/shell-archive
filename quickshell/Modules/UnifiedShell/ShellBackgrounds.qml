@@ -173,7 +173,7 @@ Item {
 
             anchors.fill: parent
             color: Theming.connectedSurface
-            visible: root.frameRingVisible
+            visible: root.frameRingVisible && !MatusConfig.appearance.blobChrome
             layer.enabled: true
 
             layer.effect: MultiEffect {
@@ -312,6 +312,72 @@ Item {
         IslandConnectedBackground {
             bar: root.bar
             frameThickness: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness
+        }
+
+        // Blob-field dev harness (Phase 1 acceptance): test pill + satellite fusing against the
+        // real frame ring. Remove once the feeders absorb the frame and the flag flips.
+        BlobField {
+            id: blobHarness
+
+            property bool _blobOut: true
+            readonly property real _pillTl: _blobOut ? 28 : 0
+            readonly property real _satX: _blobOut ? 500 : 380
+
+            visible: MatusConfig.appearance.blobChrome
+            anchors.fill: parent
+            tint: Theming.connectedSurface
+            floatAlpha: Theming.floatSurfaceOpacity
+            smoothing: 14
+            framed: root.frameRingVisible
+            frameLeft: root.leftThickness
+            frameTop: root.topThickness
+            frameRight: root.rightThickness
+            frameBottom: root.bottomThickness
+            frameRadius: root.innerRadius
+            shapes: [
+                {
+                    id: "pill",
+                    x: 120,
+                    y: 200,
+                    width: 280,
+                    height: 56,
+                    corners: {
+                        tl: _pillTl,
+                        tr: 28,
+                        br: 28,
+                        bl: 28
+                    },
+                    joins: "frame"
+                },
+                {
+                    id: "satellite",
+                    x: _satX,
+                    y: 214,
+                    width: 90,
+                    height: 28,
+                    radius: 14,
+                    joins: "pill"
+                }
+            ]
+
+            Behavior on _pillTl {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on _satX {
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
+                }
+            }
+
+            Timer {
+                running: blobHarness.visible
+                interval: 1800
+                repeat: true
+                onTriggered: blobHarness._blobOut = !blobHarness._blobOut
+            }
         }
     }
 }
