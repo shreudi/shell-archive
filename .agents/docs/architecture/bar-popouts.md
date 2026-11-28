@@ -14,7 +14,7 @@ Agent Navigation Card:
 
 The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Power Profile, System Monitor, System Tray, Active Window). The notification panel is not a popout — it renders as the sidebar's second view (see §6.4).
 
-**Vertical bars.** Popouts slide out sideways from the left/right edge: the unified `targetAcross()` pins the across axis to the bar edge (`BarGeometry` `startPos`/`endPos`) and `targetAlong()` anchors along the bar via `BarGeometry.anchorFor()`, with a lateral curtain (`popupWidth * progress`) and flat side fusion (`connectLeft/Right`, no fillets yet). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
+**Vertical bars.** Popouts slide out sideways from the left/right edge: the unified `targetAcross()` pins the across axis to the bar edge (`BarGeometry` `startPos`/`endPos`) and `targetAlong()` anchors along the bar via `BarGeometry.anchorFor()`, with a lateral curtain (`popupWidth * progress`); on connected bars the silhouette fuses via blob-field `joins` into the bar section shapes / frame ring (see [../ui/shell-silhouettes.md](../ui/shell-silhouettes.md)). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
 
 To maintain seamless compositor blur under Wayland while allowing interactive content to layer above other shell elements, rendering is split into two synchronized parts inside the single `matushell:shell` surface:
 
@@ -33,12 +33,12 @@ To maintain seamless compositor blur under Wayland while allowing interactive co
 │     │ Connected Background Blur (BarPopoutBackground.qml)                │  │
 │     │ • Rendered inside ShellBackgrounds.qml                             │  │
 │     │ • Shares the single GPU blur & drop-shadow pass with frame ring    │  │
-│     │ • Draws MatusConcavedRect with concave flare fillets & 1px tucks   │  │
+│     │ • One blob-field shape fed from the geometry contract              │  │
 │     └────────────────────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Synchronization Hub:** When a popout opens, it registers itself to `MatusOverlays.activeOverlay`. `BarPopoutBackground.qml` binds reactively to the active overlay's exported properties (`bgX`, `bgY`, `bgWidth`, `bgHeight`, `isRight`, `isLeft`, `doubleRoundedCorners`, `tuckLeft`, `tuckRight`, `contentSpatialProgress`).
+- **Synchronization Hub:** When a popout opens, it registers itself to `MatusOverlays.activeOverlay`. `BarPopoutBackground.qml` binds reactively to the active overlay's exported properties (`bgX`, `bgY`, `bgWidth`, `bgHeight`, `isRight`, `isLeft`, `doubleRoundedCorners`, `contentSpatialProgress`).
 
 ---
 
@@ -48,8 +48,7 @@ Popouts support two primary presentation modes controlled by `MatusConfig.appear
 
 ### 2.1 Connected Mode (`popoutMode = "connected"`)
 The popout physically emerges from the bottom edge of the status bar, creating an organic single-silhouette extension:
-- **Concave Flare Fillets:** Uses `MatusConcavedRect` to draw concave flare corners (`TopLeft` and `TopRight`) that smoothly bridge the status bar into the popout body.
-- **1px Frame Tuck (`tuckLeft` / `tuckRight`):** In hugging bar mode, side-anchored panels tuck 1px under the screen frame ring's inner edge to prevent anti-aliasing subpixel seams.
+- **Blob field:** `BarPopoutBackground.fieldShapes` feeds the body rect as one blob-field shape — docked-edge corners `0`, open corners `Theming.radiusLg`, hugging extras folded into the corner table, `joins: [bar section, frame]`. The union's smooth-`fuse` neck bridges the popout into the bar/ring with no fillets and no seams. On a non-connected bar the shape rides the field's float material (`Theming.surface` + float fade), replacing the old `chromeColor` switch.
 - **Sliding Curtain Reveal:** The content uses a sliding curtain viewport (`clip: true`) where inner content translates dynamically along `y: (contentHeight * (1 - contentSpatialProgress))` in lockstep with the background shape.
 
 ### 2.2 Float Mode (`popoutMode = "float"`)
@@ -63,9 +62,9 @@ The popout renders as an independent floating card detached from the bar:
 `BarPopoutBackground` never decides its own look; both bindings follow the bar so a connected-styled popout hanging off a float bar keeps its parent's translucency and color instead of becoming a foreign opaque card:
 
 - **Color:** `chromeColor = barConnected ? Theming.connectedSurface : Theming.surface` — bezel black only when the bar itself is connected (and `Theming.bezelActive`, which also requires a connected bar or dock).
-- **Opacity:** `chromeOpacity = (overlay is connected && barConnected) ? 1 : Theming.floatSurfaceOpacity`. Local `1` means the shared `shellBackground` layer applies the fade once — the popout's 2px `connectTop` bleed overlaps the bar by design, and fading either piece individually would double-blend that overlap into a dark junction line (full rationale: [bar-panels.md](bar-panels.md) §1.4). `Theming.floatSurfaceOpacity` self-fades float popouts and keeps the user fade in bezel mode.
+- **Opacity:** `chromeOpacity = (overlay is connected && barConnected) ? 1 : Theming.floatSurfaceOpacity`. Connected popouts join the bar/frame in the shared blob field, whose union is composited under the single `shellBackground` fade. `Theming.floatSurfaceOpacity` self-fades float popouts and keeps the user fade in bezel mode.
 - **Content mirrors the background:** popout content chrome that must visually match the card (`MediaPlayer.qml`, `Dashboard/Music/MusicBackdrop.qml` blurred-art backdrops) is *not* inside the `shellBackground` layer, so it cannot inherit the layer fade — it self-fades to the card's effective look: `chromeOpacity = barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency` with `chromeColor = barConnected ? Theming.connectedSurface : Theming.surface`. Never bind content chrome to `Theming.connectedSurfaceOpacity` — that token is the single layer fade and would double-apply the user fade here.
-- **Residual caveat:** bezel active via the dock while the bar is float → the connected-styled popout follows its float parent's translucency and a faint band shows at the `connectTop` overlap. Accepted; see [bar-panels.md](bar-panels.md) §1.4.
+- **Residual caveat:** bezel active via the dock while the bar is float → the connected-styled popout follows its float parent's translucency and can show a faint junction band against the separately rendered float bar. Accepted; see [bar-panels.md](bar-panels.md) §1.4.
 
 ---
 

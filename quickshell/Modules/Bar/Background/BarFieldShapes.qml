@@ -1,0 +1,145 @@
+pragma ComponentBehavior: Bound
+
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
+import QtQuick
+import qs.Core
+import qs.Modules.Bar
+
+// Feeds bar waterdrop and isolated-section silhouettes to the blob field.
+Item {
+    id: root
+
+    property var bar: null
+    property bool hasBar: false
+    property bool frameActive: false
+
+    readonly property var shapes: {
+        if (!root.hasBar || !root.bar || !root.bar.geometry)
+            return []
+        if (root.bar.geometry.isWaterdrop)
+            return [root._waterdropShape()]
+        if (root.bar.geometry.isConnectedIsolated)
+            return root._isolatedShapes()
+        return []
+    }
+
+    readonly property real _cornerSize: MatusConfig.bar.roundCornerSize
+    readonly property bool _isStartEdge: bar && bar.geometry ? bar.geometry.edge === BarGeometry.Edge.Start : true
+    readonly property real _windowAlong: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
+    readonly property real _windowAcross: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
+    readonly property var _offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
+
+    // Bezel-side corners stay 0 (flush in the frame band), the free edge rounds.
+    function _corners(geometry) {
+        return BlobFieldShapes.edgeCorners(geometry.orientation, geometry.edge === BarGeometry.Edge.Start, root._cornerSize)
+    }
+
+    function _isolatedCorners(geometry, id) {
+        const corners = root._corners(geometry)
+        if (!root.frameActive)
+            return corners
+        if (geometry.isVertical) {
+            if (geometry.edge === BarGeometry.Edge.Start) {
+                if (id === "barLeft")
+                    corners.tr = 0
+                else if (id === "barRight")
+                    corners.br = 0
+            } else {
+                if (id === "barLeft")
+                    corners.tl = 0
+                else if (id === "barRight")
+                    corners.bl = 0
+            }
+            return corners
+        }
+        if (geometry.edge === BarGeometry.Edge.Start) {
+            if (id === "barLeft")
+                corners.bl = 0
+            else if (id === "barRight")
+                corners.br = 0
+        } else {
+            if (id === "barLeft")
+                corners.tl = 0
+            else if (id === "barRight")
+                corners.tr = 0
+        }
+        return corners
+    }
+
+    // Centered pill grown across from the bezel; deep fuse for the generous waterdrop flare.
+    // Footprint is the old visible body (length + 2): the card's cornerSize strips only
+    // gave the concave fillets room to paint, which the union does not need.
+    function _waterdropShape() {
+        const bar = root.bar
+        const g = bar.geometry
+        const progress = bar.state.revealProgress
+        const t = g.thickness
+        const across = Math.min(t, (t + root._cornerSize) * progress)
+        const alongSize = g.length + 2
+        const fuse = root._cornerSize * 2
+        const fuseScale = Math.min(1, across / Math.max(1, fuse / 2))
+        const rect = g.project({
+            alongPos: (root._windowAlong - alongSize) / 2,
+            acrossPos: root._isStartEdge ? 0 : (root._windowAcross - across),
+            alongSize: alongSize,
+            acrossSize: across
+        })
+        return BlobFieldShapes.bodyShape("barMiddle", Qt.rect(rect.x + root._offsetDelta.x, rect.y + root._offsetDelta.y, rect.width, rect.height), root._corners(g), {
+            joins: "frame",
+            fuse: fuse * fuseScale
+        })
+    }
+
+    function _isolatedShapes() {
+        const bar = root.bar
+        const g = bar.geometry
+        const progress = bar.state.revealProgress
+        const t = g.thickness
+        // Across extent is the old visible body (t) in every orientation — the legacy
+        // vertical card's extra cornerSize strip only gave the fillets room to paint.
+        const acrossFull = t
+        const across = Math.min(acrossFull, (t + root._cornerSize + 2) * progress)
+        const fuseScale = Math.min(1, across / Math.max(1, root._cornerSize / 2))
+        const sideMargin = g.frameInset + g.sectionIslandSideMargin
+        const shapes = []
+        // Section footprints are the old visible bodies (card strips dropped — the
+        // union flares from the body edge); all orientations share the along layout.
+        const specs = [
+            {
+                id: "barLeft",
+                alongPos: sideMargin,
+                alongSize: bar.leftSectionAlongSize,
+                exists: bar.hasLeftSection
+            },
+            {
+                id: "barMiddle",
+                alongPos: (root._windowAlong - bar.middleSectionAlongSize) / 2,
+                alongSize: bar.middleSectionAlongSize,
+                // hasMiddleSection is already island-gated in BarContent
+                exists: bar.hasMiddleSection
+            },
+            {
+                id: "barRight",
+                alongPos: root._windowAlong - bar.rightSectionAlongSize - sideMargin,
+                alongSize: bar.rightSectionAlongSize,
+                exists: bar.hasRightSection
+            }
+        ]
+        for (let i = 0; i < specs.length; i++) {
+            const s = specs[i]
+            if (!s.exists || s.alongSize <= 0)
+                continue
+            const rect = g.project({
+                alongPos: s.alongPos,
+                acrossPos: root._isStartEdge ? 0 : (root._windowAcross - across),
+                alongSize: s.alongSize,
+                acrossSize: across
+            })
+            shapes.push(BlobFieldShapes.bodyShape(s.id, Qt.rect(rect.x + root._offsetDelta.x, rect.y + root._offsetDelta.y, rect.width, rect.height), root._isolatedCorners(g, s.id), {
+                joins: "frame",
+                fuse: root._cornerSize * fuseScale
+            }))
+        }
+        return shapes
+    }
+}

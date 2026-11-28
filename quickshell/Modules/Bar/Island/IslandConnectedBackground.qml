@@ -1,95 +1,53 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
-import qs.Components.Animations
-import qs.Components.Visual
 import qs.Modules.Bar
 
-// Connected Dynamic Island background renderer (M3-hug notch mode):
-// Rendered inside ShellBackgrounds at z: 1 so it fuses into the screen frame ring
-// with single-FBO compositing, zero double-blending seams, and shared shell blur.
+// Feeds the connected dynamic-island notch to the blob field.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
-    property real frameThickness: 0
+    property bool frameActive: false
 
-    // --- Local State ---
     readonly property var dynamicIsland: bar ? bar.dynamicIsland : null
     // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
-    readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
-    readonly property bool active: bar && bar.geometry.isDynamicIslandActive && dynamicIsland && (bar.geometry.isConnectedIsolated || (root.barOrientation === BarGeometry.Orientation.Vertical && MatusConfig.bar.mode === "connected"))
-    readonly property real cornerSize: MatusConfig.bar.roundCornerSize
-    readonly property real islandWidth: dynamicIsland ? (dynamicIsland.width > 0 ? dynamicIsland.width : dynamicIsland.currentWidth) : 0
-    readonly property real islandHeight: dynamicIsland ? (dynamicIsland.height > 0 ? dynamicIsland.height : dynamicIsland.currentHeight) : 0
-    readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : cornerSize
+    readonly property bool active: bar && dynamicIsland && bar.geometry.isDynamicIslandNotch
+    readonly property real _cornerSize: MatusConfig.bar.roundCornerSize
+    readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : _cornerSize
     readonly property real revealProgress: (bar && root.barOrientation === BarGeometry.Orientation.Vertical && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : (bar ? bar.state.revealProgress : 1)
-    readonly property var slideDelta: bar ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
+    readonly property var islandOffset: bar && bar.dynamicIslandHitbox ? bar.dynamicIslandHitbox.offsetDelta : Qt.rect(0, 0, 0, 0)
+
+    // The island stays top-centered on vertical bars; its own hitbox is the
+    // screen-space source of truth, independent of the bar's orientation.
+    readonly property var fieldShapes: {
+        if (!root.active || !root.bar || MatusConfig.bar.mode !== "connected")
+            return []
+        const g = root.bar.geometry
+        const rect = root.bar.dynamicIslandHitbox.hitboxRect
+        if (rect.width <= 0 || rect.height <= 0)
+            return []
+        const islandAtTop = g.isVertical || g.edge === BarGeometry.Edge.Start
+        const across = Math.min(rect.height, (rect.height + root._cornerSize) * root.revealProgress)
+        if (across <= 0)
+            return []
+        const islandCorners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius)
+        const islandY = (islandAtTop ? 0 : g.windowHeight - across) + root.islandOffset.y
+        const shapes = [BlobFieldShapes.bodyShape("island", Qt.rect(rect.x + root.islandOffset.x, islandY, rect.width, across), islandCorners, {
+                joins: root.frameActive ? "frame" : "islandEdge",
+                fuse: root._cornerSize,
+                material: 0
+            })]
+        if (!root.frameActive) {
+            const k = root._cornerSize
+            shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(-k, islandAtTop ? -k : g.windowHeight, g.windowWidth + 2 * k, k)))
+        }
+        return shapes
+    }
 
     anchors.fill: parent
     visible: root.active
-
-    transform: Translate {
-        x: root.slideDelta.x
-        y: root.slideDelta.y
-    }
-
-    // Melt-hide clipping container: stays anchored at y=0 or bottom while reveal progress shrinks
-    Item {
-        id: clipContainer
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        y: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? 0 : (parent.height - height)
-        height: (root.islandHeight + root.cornerSize + 2) * root.revealProgress
-        clip: true
-
-        MatusConcavedRect {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? 0 : (parent.height - height)
-            width: root.islandWidth + 2 * root.cornerSize
-            height: root.islandHeight
-            color: Theming.connectedSurface
-            connectTop: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)
-            connectBottom: root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
-            connectLeft: true
-            connectRight: true
-            bodyX: root.cornerSize
-            bodyWidth: root.islandWidth
-            topLeftRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            topRightRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            bottomLeftRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            bottomRightRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            fillets: root.cornerSize <= 0 ? [] : (!(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? [
-                    {
-                        "x": 0,
-                        "y": root.frameThickness - 1,
-                        "size": root.cornerSize,
-                        "corner": MatusConcavedRect.CornerEnum.TopRight
-                    },
-                    {
-                        "x": width - root.cornerSize,
-                        "y": root.frameThickness - 1,
-                        "size": root.cornerSize,
-                        "corner": MatusConcavedRect.CornerEnum.TopLeft
-                    }
-                ] : [
-                    {
-                        "x": 0,
-                        "y": height - root.frameThickness - root.cornerSize + 1,
-                        "size": root.cornerSize,
-                        "corner": MatusConcavedRect.CornerEnum.BottomRight
-                    },
-                    {
-                        "x": width - root.cornerSize,
-                        "y": height - root.frameThickness - root.cornerSize + 1,
-                        "size": root.cornerSize,
-                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                    }
-                ])
-        }
-    }
 }

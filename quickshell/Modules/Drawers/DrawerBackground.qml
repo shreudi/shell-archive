@@ -1,17 +1,16 @@
 pragma ComponentBehavior: Bound
 
+import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Visual
 
 Item {
     id: root
 
-    // --- Public API ---
     property var drawers: null
+    property bool frameActive: false
 
-    // --- Drawer Geometry Mappings ---
     readonly property bool isBottom: drawers ? drawers.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool dockAtTop: isBottom
     readonly property int frameInset: drawers ? drawers.frameInset : 0
@@ -19,20 +18,43 @@ Item {
     readonly property real drawerRadius: Theming.radiusLg
     readonly property real floatRadius: MatusConfig.dock.floatRadius
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    // Motion comes from DrawerMotion (latched at open); shape stays
-    // config-driven (isFloat), no radii are animated. Curtain/rigid
-    // rendering follows the bar shape config, not the latched motion.
+    // Motion comes from DrawerMotion (latched at open); shape stays config-driven.
     readonly property bool isSlide: drawers ? drawers.isSlide : false
-    readonly property bool useCurtain: !isFloat
-    readonly property bool useRigidSlide: isFloat
     readonly property real panelShapeHeight: Math.max(drawerRadius + roundedCornerRadius, panelHeight)
     property real panelWidth: drawers ? drawers.panelWidth : 0
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
+    // Blob-field feeder (connected drawer): the drawer body grows across
+    // from the dock edge with the reveal progress — the union with the frame ring
+    // replaces the curtain clip and the concave fillets. Without a frame (float
+    // bar) a synthetic strip just off the screen edge keeps the flare look, and
+    // hide flattens toward the edge instead of the ring. Float mode stays on the
+    // plain capsule.
+    readonly property var fieldShapes: {
+        if (root.isFloat || !root.drawers || root.panelWidth <= 0 || root.panelRevealProgress <= 0)
+            return []
+        const r = root.roundedCornerRadius
+        const across = Math.min(root.panelShapeHeight, (root.panelShapeHeight + r) * root.panelRevealProgress)
+        if (across <= 0)
+            return []
+        const fuseScale = Math.min(1, across / Math.max(1, r / 2))
+        // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
+        // strips only gave the concave fillets room to paint, which the union does not need.
+        const width = root.panelWidth + 2
+        const bodyX = (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0)
+        const bodyY = root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset)
+        const shapes = [BlobFieldShapes.bodyShape("drawer", Qt.rect(bodyX, bodyY, width, across), BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius), {
+                joins: root.frameActive ? "frame" : "drawerEdge",
+                fuse: r * fuseScale
+            })]
+        if (!root.frameActive)
+            shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r : root.height, root.width + 2 * r, r)))
+        return shapes
+    }
+
     anchors.fill: parent
 
-    // --- Animations ---
     // Slide motions skip size width animations
     Behavior on panelWidth {
         enabled: !root.isSlide || root.panelRevealProgress >= 1
@@ -50,29 +72,21 @@ Item {
         }
     }
 
-    // Drawer visuals
     Item {
         id: drawerVisuals
 
         readonly property real pillWidth: root.panelWidth + 2
 
         width: pillWidth + 2 * root.roundedCornerRadius
-        // Curtain keeps the shape static and clips it by reveal progress;
-        // float keeps full height and translates rigidly.
-        height: root.useCurtain ? (root.panelShapeHeight + root.roundedCornerRadius) * root.panelRevealProgress : root.panelShapeHeight
-        // Float self-fades (keeps the user fade in bezel mode); connected is faded
-        // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
+        height: root.panelShapeHeight
+        // Float self-fades in bezel mode; connected fades once at shellBackground.
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
-        y: !root.dockAtTop ? (parent.height - height - (root.isFloat ? root.frameInset : root.frameInset - 1)) : (root.isFloat ? root.frameInset : root.frameInset - 1)
+        y: !root.dockAtTop ? (parent.height - height - root.frameInset) : root.frameInset
         anchors.horizontalCenter: parent.horizontalCenter
-
-        // use clipping to hide on the curtain (connected fused chrome only —
-        // float capsule hides by translating off-screen)
-        clip: root.useCurtain
 
         transform: Translate {
             x: root.drawers ? root.drawers.orientationOffsetX : 0
-            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.panelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
+            y: root.isFloat ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.panelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {
@@ -91,50 +105,6 @@ Item {
                 height: root.panelHeight
                 radius: root.floatRadius
                 color: Theming.surface
-            }
-
-            // Connected mode: single silhouette concaved rectangle fused to the edge
-            MatusConcavedRect {
-                visible: !root.isFloat
-                anchors.fill: parent
-                color: Theming.connectedSurface
-                connectBottom: !root.dockAtTop
-                connectTop: root.dockAtTop
-                connectLeft: true
-                connectRight: true
-                bodyX: root.roundedCornerRadius
-                bodyWidth: parent.width - 2 * root.roundedCornerRadius
-                topLeftRadius: !root.dockAtTop ? root.drawerRadius : 0
-                topRightRadius: !root.dockAtTop ? root.drawerRadius : 0
-                bottomLeftRadius: root.dockAtTop ? root.drawerRadius : 0
-                bottomRightRadius: root.dockAtTop ? root.drawerRadius : 0
-                fillets: root.roundedCornerRadius <= 0 ? [] : (!root.dockAtTop ? [
-                        {
-                            "x": 0,
-                            "y": parent.height - root.roundedCornerRadius,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.BottomRight
-                        },
-                        {
-                            "x": parent.width - root.roundedCornerRadius,
-                            "y": parent.height - root.roundedCornerRadius,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                        }
-                    ] : [
-                        {
-                            "x": 0,
-                            "y": 0,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.TopRight
-                        },
-                        {
-                            "x": parent.width - root.roundedCornerRadius,
-                            "y": 0,
-                            "size": root.roundedCornerRadius,
-                            "corner": MatusConcavedRect.CornerEnum.TopLeft
-                        }
-                    ])
             }
         }
     }

@@ -17,7 +17,7 @@ On `bar.position: "left" | "right"`, neither the Dashboard popout nor the Island
 
 - `island.enabled` picks the Island (`DynamicIsland`); the Dashboard popout loader early-returns, and `ShellOverlays.onToggleDashboard` early-returns (swallows the toggle) when the island is active — `toggleWithView` is only requested on the non-island path.
 - Without the Island, Dashboard opens as `BarPopout.PositionMode.EdgeAnchoredTop` (vertical curtain from the top edge). Horizontal keeps `Centered`.
-- Connected mode forces the Island to **notch** (fused to the top bezel, with `IslandConnectedBackground` at z: 1 and the frame-mask cutout). Float/transparent get a floating pill (pill/notch `islandStyle`, default transparent-aware).
+- A connected notch is rendered by `IslandConnectedBackground` in the shared blob field and joins the frame; the shell applies its single base-transparency fade, while the independent transparency option is ignored and hidden in connected mode. Independent notches use a local `BlobField` with a synthetic edge strip, outside the shell background's global fade, so the island's opaque/transparent override works without splitting the silhouette into separate primitives. Its free-edge radius and fuse follow `bar.island.roundCornerSize`. Pills remain local standalone capsules.
 
 ## 2. Rest vs expanded
 
@@ -33,7 +33,7 @@ The vertical Island hides on its own setting, independent of the side bar.
 
 - `MatusConfig.bar.island.autoHide: "off" | "always" | "smart"` (default `"off"`). Hub: IslandSettings → Shape → Auto-hide island (visible only on left/right).
 - `BarState.dynamicIslandEffectiveAutoHide` mirrors bar math off `island.autoHide` (`fullscreen || always || smart&&hasWindows`). Horizontal islands still follow the bar.
-- `dynamicIslandReveal`/`dynamicIslandRevealProgress` own the Island clock; `dynamicIslandRevealTranslateY` slides by `dynamicIslandFarEdge + 10 * Theming.paddingMultiplier`. Backgrounds follow the same clock in vertical: `IslandConnectedBackground` and the `ShellBackgrounds` island cutout both read `dynamicIslandRevealProgress` (bar progress is the horizontal owner). Before this split the notch background stayed on the bar clock, which read as "still tied to the bar" even after the content split.
+- `dynamicIslandReveal`/`dynamicIslandRevealProgress` own the Island clock; `dynamicIslandRevealTranslateY` slides by `dynamicIslandFarEdge + 10 * Theming.paddingMultiplier`. Backgrounds follow the same clock in vertical: `IslandConnectedBackground` reads `dynamicIslandRevealProgress` and uses `BarDynamicIslandHitbox.hitboxRect`/`offsetDelta` for screen-space geometry. The Island stays top-centered even on a vertical bar, so projecting its shape through the bar's orientation would move the background to the side edge. Horizontal bars use the same hitbox source to keep the background aligned with the content during reveal.
 - Notch islands are covered (not pill-only) — connected vertical is always notch, so gating to pill made the split a no-op there.
 
 ## 4. Hover contract

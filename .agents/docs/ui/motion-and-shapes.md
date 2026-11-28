@@ -125,9 +125,8 @@ When collapsing an item inside a `Column` (`height → 0`), **never use an overs
 
 ---
 
-## 6. Edge-Hugging Shape Math (`MatusConcavedRect`)
+## 6. Static Concave Shapes (`MatusConcavedRect`)
 
-Surfaces that connect to screen edges, status bars, and docks use `MatusConcavedRect`:
-- **Central Body:** A `ClippingRectangle` with standard outer corner radii.
-- **Concave Flare Fillets:** Concave `RoundCorner` fillets placed at connection joints (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`).
-- **Seam Bleeds:** Uses `connectLeft`/`connectRight` (1px) and `connectTop`/`connectBottom` (2px) overlaps to eliminate subpixel anti-aliasing seams.
+`MatusConcavedRect` is reserved for static Hub chrome and illustrations. One `ShapePath` describes its rounded body and concave fillets, so the complete silhouette is rasterized as one fill with no separate-piece tucks or alpha overlap. Its parent can scale it for Hub hover feedback without opening seams. Do not use it for animated shell backgrounds: connected bar, drawer, popout, sidebar, and island silhouettes are field-fed through the shared `BlobField` SDF union. Silhouette overview: [shell-silhouettes.md](shell-silhouettes.md).
+
+`WallpaperFloatingBar.qml` and `HubDockIllustrator.qml` both use `MatusConcavedRect`.

@@ -1,19 +1,15 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
-import qs.Components.Visual
 
 // Background silhouette for the Sidebar (right-edge by default, left-edge when bar is on the right)
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property var targetScreen: null
-    property real frameThickness: 0
-
-    readonly property real effectiveFrameThickness: root.frameThickness > 0 ? root.frameThickness : ((root.bar && root.bar.geometry && root.bar.geometry.frameInset > 0) ? root.bar.geometry.frameInset : MatusConfig.bar.connectedFrameThickness)
 
     readonly property bool hasBar: {
         if (!bar)
@@ -23,7 +19,6 @@ Item {
         return bar.screen === targetScreen
     }
 
-    // --- Active Overlay State ---
     readonly property var activeOverlay: MatusOverlays.activeOverlay
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isSidebar === true
     readonly property bool isBarRight: (root.bar && root.bar.geometry) ? root.bar.geometry.isRight : (MatusConfig.bar.position === "right")
@@ -36,9 +31,48 @@ Item {
 
     // Chrome fade follows the bar: bezel-opaque only when connected
     readonly property real chromeOpacity: (root.hasOverlay && !root.isFloat && root.barConnected) ? 1 : Theming.floatSurfaceOpacity
-    readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
 
-    clip: true
+    // Blob-field feeder (hugging/waterdrop sidebar): the body rect with the old
+    // corner table — the union with the frame ring replaces the concave flare
+    // fillets. Without a frame (float bar) a synthetic strip just off the screen
+    // edge keeps the flare look. Float sidebar stays on the Rectangle;
+    // connected-styled sidebar on a float bar rides the field's float material
+    // (surface + fade).
+    readonly property var fieldShapes: {
+        const p = root.hasOverlay ? root.activeOverlay : null
+        if (!p || root.isFloat)
+            return []
+        const filletSize = p.filletSize
+        const material = root.barConnected ? 0 : 1
+        const shapes = []
+        if (root.isHugging) {
+            // Track the content's sliding edge exactly (same progress source) so the
+            // melting card always contains the content; the union flare paints beyond it.
+            const contentNear = root.isLeft ? 0 : root.targetScreen.width - (p.sidebarWidth + p.rightMargin) * p.revealProgress
+            const contentFar = root.isLeft ? (p.sidebarWidth + p.leftMargin) * p.revealProgress : root.targetScreen.width
+            shapes.push(BlobFieldShapes.bodyShape("sidebar", Qt.rect(contentNear, root.y, Math.max(0, contentFar - contentNear), root.height), BlobFieldShapes.zeroCorners(), {
+                joins: root.barConnected ? "frame" : "sidebarEdge",
+                fuse: filletSize,
+                material: material
+            }))
+        } else if (root.isWaterdrop) {
+            shapes.push(BlobFieldShapes.bodyShape("sidebar", Qt.rect(root.x, root.y + filletSize, root.width, Math.max(0, root.height - 2 * filletSize)), {
+                tl: root.isLeft ? 0 : Theming.radiusLg,
+                tr: root.isLeft ? Theming.radiusLg : 0,
+                br: root.isLeft ? Theming.radiusLg : 0,
+                bl: root.isLeft ? 0 : Theming.radiusLg
+            }, {
+                joins: root.barConnected ? "frame" : "sidebarEdge",
+                fuse: filletSize,
+                material: material
+            }))
+        } else
+            return []
+        if (!root.barConnected)
+            shapes.push(BlobFieldShapes.edgeShape("sidebarEdge", Qt.rect(root.isLeft ? root.x - filletSize : root.x + root.width, root.y - filletSize, filletSize, root.height + 2 * filletSize), material))
+        return shapes
+    }
+
     visible: hasOverlay && activeOverlay.revealProgress > 0
     opacity: root.chromeOpacity
     x: hasOverlay ? activeOverlay.bgX : 0
@@ -52,87 +86,5 @@ Item {
         anchors.fill: parent
         radius: Theming.radiusLg
         color: Theming.surface
-    }
-
-    // Hugging mode: flush to screen edge with concave flare fillets
-    Item {
-        id: huggingBg
-
-        readonly property real filletSize: root.hasOverlay ? root.activeOverlay.filletSize : Theming.bulgeSize
-
-        visible: root.hasOverlay && root.isHugging
-        anchors.fill: parent
-
-        MatusConcavedRect {
-            anchors.fill: parent
-            color: root.chromeColor
-            connectTop: true
-            connectBottom: true
-            connectRight: !root.isLeft
-            connectLeft: root.isLeft
-            bodyX: root.isLeft ? 0 : huggingBg.filletSize
-            bodyY: 0
-            bodyWidth: Math.max(0, parent.width - huggingBg.filletSize)
-            bodyHeight: parent.height
-            topLeftRadius: 0
-            topRightRadius: 0
-            bottomLeftRadius: 0
-            bottomRightRadius: 0
-            fillets: [
-                {
-                    "x": root.isLeft ? Math.max(0, parent.width - huggingBg.filletSize) : 0,
-                    "y": 0,
-                    "size": huggingBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
-                },
-                {
-                    "x": root.isLeft ? Math.max(0, parent.width - huggingBg.filletSize) : 0,
-                    "y": Math.max(0, parent.height - huggingBg.filletSize),
-                    "size": huggingBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
-                }
-            ]
-        }
-    }
-
-    // Waterdrop mode: organic capsule emerging from the bezel with concave fillets
-    Item {
-        id: waterdropBg
-
-        readonly property real filletSize: root.hasOverlay ? root.activeOverlay.filletSize : Theming.bulgeSize
-
-        visible: root.hasOverlay && root.isWaterdrop
-        anchors.fill: parent
-
-        MatusConcavedRect {
-            anchors.fill: parent
-            color: root.chromeColor
-            connectTop: false
-            connectBottom: false
-            connectRight: !root.isLeft
-            connectLeft: root.isLeft
-            bodyX: 0
-            bodyY: waterdropBg.filletSize
-            bodyWidth: parent.width
-            bodyHeight: Math.max(0, parent.height - 2 * waterdropBg.filletSize)
-            topLeftRadius: root.isLeft ? 0 : Theming.radiusLg
-            bottomLeftRadius: root.isLeft ? 0 : Theming.radiusLg
-            topRightRadius: root.isLeft ? Theming.radiusLg : 0
-            bottomRightRadius: root.isLeft ? Theming.radiusLg : 0
-            fillets: [
-                {
-                    "x": root.isLeft ? root.effectiveFrameThickness : Math.max(0, parent.width - waterdropBg.filletSize - root.effectiveFrameThickness),
-                    "y": 0,
-                    "size": waterdropBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.BottomLeft : MatusConcavedRect.CornerEnum.BottomRight
-                },
-                {
-                    "x": root.isLeft ? root.effectiveFrameThickness : Math.max(0, parent.width - waterdropBg.filletSize - root.effectiveFrameThickness),
-                    "y": Math.max(0, parent.height - waterdropBg.filletSize),
-                    "size": waterdropBg.filletSize,
-                    "corner": root.isLeft ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.TopRight
-                }
-            ]
-        }
     }
 }

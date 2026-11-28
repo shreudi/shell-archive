@@ -1,10 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import QtQuick.Effects
 import qs.Core
-import qs.Components.Visual
 import qs.Modules.Bar
+import qs.Modules.UnifiedShell
 
 // Dynamic Island background renderer (pill and notch modes):
 // Directly hosted inside DynamicIsland at z: 0 to layer above bar content
@@ -12,14 +13,12 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property bool expanded: false
     property real maxWidth: 0
     property real maxHeight: 0
     property var morphCurve: MatusMotion.curveStandard
 
-    // --- Island Geometry Mappings ---
     readonly property bool isIsland: bar && bar.geometry.isDynamicIslandActive
     // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
@@ -29,7 +28,7 @@ Item {
     readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
     readonly property real islandRadius: roundedCornerRadius
     readonly property real compactRadius: root.height / 2
-    readonly property real effectiveRadius: root.expanded ? islandRadius : compactRadius
+    readonly property real effectiveRadius: root.expanded || root.isNotch ? islandRadius : compactRadius
     readonly property int shadowMargin: Theming.shellShadowBlurMax
 
     anchors.fill: parent
@@ -73,88 +72,34 @@ Item {
             }
         }
 
-        // Notch mode: concaved shape fused to screen bezel
-        MatusConcavedRect {
-            id: notchShape
+        // Independent notches keep the SDF silhouette but bypass shell-wide opacity.
+        BlobField {
+            id: notchField
 
-            visible: root.isNotch
-            x: (parent.width - width) / 2
-            y: (parent.height - root.height) / 2
-            width: (root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)) + 2 * root.roundedCornerRadius
-            height: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
-            color: Theming.connectedSurface
-            opacity: MatusConfig.bar.island.transparent ? Theming.connectedSurfaceOpacity : 1.0
-            // needs own layer to avoid shadow bleed overlap
-            layer.enabled: opacity < 1.0
-            layer.smooth: true
-            connectTop: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)
-            connectBottom: root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
-            connectLeft: true
-            connectRight: true
-            bodyX: root.roundedCornerRadius
-            bodyWidth: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
-            topLeftRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            topRightRadius: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            bottomLeftRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            bottomRightRadius: !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.effectiveRadius : 0
-            fillets: root.roundedCornerRadius <= 0 ? [] : (!(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? [
-                    {
-                        "x": 0,
-                        "y": -1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.TopRight
-                    },
-                    {
-                        "x": width - root.roundedCornerRadius,
-                        "y": -1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.TopLeft
-                    }
-                ] : [
-                    {
-                        "x": 0,
-                        "y": height - root.roundedCornerRadius + 1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.BottomRight
-                    },
-                    {
-                        "x": width - root.roundedCornerRadius,
-                        "y": height - root.roundedCornerRadius + 1,
-                        "size": root.roundedCornerRadius,
-                        "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                    }
-                ])
-
-            Behavior on topLeftRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
-                }
-            }
-
-            Behavior on topRightRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
-                }
-            }
-
-            Behavior on bottomLeftRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
-                }
-            }
-
-            Behavior on bottomRightRadius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
-                }
+            anchors.fill: parent
+            visible: root.isNotch && MatusConfig.bar.mode !== "connected"
+            tint: Theming.connectedSurface
+            floatTint: Theming.connectedSurface
+            floatAlpha: MatusConfig.bar.island.transparent ? MatusConfig.appearance.baseTransparency : 1.0
+            smoothing: 14
+            shapes: {
+                const islandWidth = root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
+                const islandHeight = root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
+                if (islandWidth <= 0 || islandHeight <= 0)
+                    return []
+                const radius = root.roundedCornerRadius
+                const islandAtTop = root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
+                const x = (shadowHost.width - islandWidth) / 2
+                const y = (shadowHost.height - islandHeight) / 2
+                const corners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius)
+                const shapes = [BlobFieldShapes.bodyShape("island", Qt.rect(x, y, islandWidth, islandHeight), corners, {
+                        joins: "islandEdge",
+                        fuse: radius,
+                        material: 1
+                    })]
+                if (radius > 0)
+                    shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(x - radius, islandAtTop ? y - radius : y + islandHeight, islandWidth + 2 * radius, radius), 1))
+                return shapes
             }
         }
     }

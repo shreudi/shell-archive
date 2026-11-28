@@ -16,14 +16,12 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property bool expanded: false
     readonly property bool isOpen: isExpanded
     readonly property bool fixedMiddlePan: true
     readonly property real parallaxPanX: bar ? bar.width / 2 : width / 2
 
-    // --- Local State ---
     property bool popupRegistered: false
     readonly property bool authActive: MatusPolkitService.isActive && MatusConfig.bar.island.polkit
     property bool powerActive: false
@@ -45,7 +43,6 @@ Item {
         return IslandExpandedState.Mode.None
     }
 
-    // --- Layout & Geometry ---
     readonly property real compactHeight: root.bar && root.bar.geometry.isDynamicIslandNotch ? (Theming.islandHeight + Math.round(4 * Theming.paddingMultiplier)) : Theming.islandHeight
     readonly property real compactWidth: restState ? Math.max(Math.round(180 * Theming.paddingMultiplier), restState.implicitWidth) : Math.round(180 * Theming.paddingMultiplier)
     readonly property real expandedWidth: (expandedState ? expandedState.implicitWidth : 0) + Theming.panelPadding * 2
@@ -54,11 +51,9 @@ Item {
     readonly property real currentHeight: root.isExpanded ? root.expandedHeight : root.compactHeight
     property real effectiveRadius: (root.isExpanded || (root.bar && root.bar.geometry.isDynamicIslandNotch)) ? (root.bar && root.bar.geometry.isConnectedIsolated ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize) : (currentHeight / 2)
 
-    // --- Animation State ---
     property int morphDuration: MatusMotion.durationFastSpatial
     property var morphCurve: MatusMotion.curveStandard
 
-    // --- Functions ---
     function registerPopup() {
         if (!popupRegistered) {
             popupRegistered = true
@@ -320,7 +315,7 @@ Item {
         }
     }
 
-    // Island background shape (pill / notch) — rendered behind content when not in connected mode
+    // Island background shape (pill / notch) — rendered locally for independent modes
     IslandBackground {
         bar: root.bar
         expanded: root.isExpanded

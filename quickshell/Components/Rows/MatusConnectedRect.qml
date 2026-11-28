@@ -1,8 +1,8 @@
+import "ConnectedRowLayout.js" as ConnectedRowLayout
 import QtQuick
 import Quickshell
 import qs.Core
 import qs.Components.Animations
-import "ConnectedRowLayout.js" as ConnectedRowLayout
 
 Rectangle {
     id: root

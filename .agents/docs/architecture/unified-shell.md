@@ -49,7 +49,7 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 | `UnifiedShell.qml` | `quickshell/Modules/UnifiedShell/` | Thin root entry: Iterates `Variants` over `Quickshell.screens` to spawn a `ShellWindow` per monitor. Handles primary monitor detection (`barScreen`). |
 | `ShellWindow.qml` | `quickshell/Modules/UnifiedShell/` | The `PanelWindow` definition: Sets `matushell:shell` namespace, `WlrLayer.Overlay`, `ExclusionMode.Ignore`, keyboard-focus escalation, dynamic input mask, and the z-stack of sub-loaders. |
 | `ShellMask.qml` | `quickshell/Modules/UnifiedShell/` | Dynamic `Region` input mask: Union of interactive hitboxes exposed by `BarContent` and `DrawersContent` (including the vertical island top-edge trigger and the non-island dashboard top-edge trigger). When popups are closed, all other screen regions pass through to desktop windows. When popups open, mask drops to `null` to capture click-outside dismissal scrim. |
-| `ShellBackgrounds.qml` | `quickshell/Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: Frame ring, `BarBackground` (float/waterdrop/hugging), `DrawerBackground`, `BarPopoutBackground`, and the vertical Island connected notch (+ its frame cutout) — the Island pair follows `islandRevealProgress` in vertical, the bar clock elsewhere. See [island-and-dashboard.md](island-and-dashboard.md) §3. |
+| `ShellBackgrounds.qml` | `quickshell/Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: the **blob field** (`BlobField.qml` — one SDF ShaderEffect unioning frame ring, bar waterdrop/section islands, drawers, dock preview, connected popouts, sidebar, and the dynamic-island notch from feeder descriptors; the mask frame ring, clip melts, and concaved-card trees were deleted). See [../ui/advanced-masking.md](../ui/advanced-masking.md) Pattern 0 and the Island pair in [island-and-dashboard.md](island-and-dashboard.md) §3. |
 | `ShellOverlays.qml` | `quickshell/Modules/UnifiedShell/` | Hosts overlay panels behind native `Loader` instances registered in `MatusOverlays` (warm: CC; destroy-on-close: Dashboard, Media, PowerProfile, SystemMonitor, ActiveWindow, Tray, PowerMenu, Hub) and connects to `MatusOverlays` toggle signals. |
 | `ShellShortcuts.qml` | `quickshell/Modules/UnifiedShell/` | Global Hyprland shortcuts router (`appid: matushell`); triggers overlay toggles via `MatusOverlays`. |
 | `ReservationWindows.qml`| `quickshell/Modules/UnifiedShell/` | 4 invisible `PanelWindow` strips per screen (`matushell:reservation`, `ExclusionMode.Normal`) reserving space for window tiling. |
@@ -94,7 +94,9 @@ Bar-anchored popouts (Control Center, Dashboard, Notifications, Media Player, Po
 ### Geometry Contract
 `BarPopout` calculates and exports geometry properties read directly by `BarPopoutBackground`:
 - `bgX`, `bgY`, `bgWidth`, `bgHeight`
-- Corner styling: `isRight`, `isLeft`, `doubleRoundedCorners`, `tuckLeft`, `tuckRight`, `bottomCornerSize`, `contentSpatialProgress`.
+- Corner styling: `isRight`, `isLeft`, `doubleRoundedCorners`, `bottomCornerSize`, `contentSpatialProgress`.
+
+The background half is **field-fed**: `BarPopoutBackground.fieldShapes` turns the body rect into one blob-field shape (docked-edge corners 0, open corners `Theming.radiusLg`, joins `[bar section, frame]`, float material on a non-connected bar) whose union with the bar/ring replaces the concave flare fillets and hugging `RoundCorner` extras. The two-part contract (content at z3, background at z1 sharing the blur layer) is unchanged; float popouts still draw the plain self-fading `Rectangle`.
 
 ---
 

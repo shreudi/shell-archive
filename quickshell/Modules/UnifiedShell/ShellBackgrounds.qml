@@ -17,16 +17,13 @@ import qs.Modules.Drawers.Dock
 Item {
     id: root
 
-    // --- Public API ---
     property var targetScreen: null
     property var bar: null
     property var drawers: null
 
-    // --- Screen & Monitor State ---
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
 
-    // --- Frame Ring Geometry ---
     readonly property int baseThickness: MatusConfig.bar.connectedFrameThickness
     readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && !fullscreen
 
@@ -79,12 +76,10 @@ Item {
         return MatusConfig.appearance.screenCornerRadius
     }
 
-    // --- Bar Geometry Mappings ---
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
     readonly property bool barHovered: bar && bar.state.barReveal
     readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
-    readonly property real dynamicIslandRevealProgress: (bar && root.barOrientation === BarGeometry.Orientation.Vertical && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : barRevealProgress
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -95,60 +90,10 @@ Item {
         return bar.screen === targetScreen
     }
     readonly property real barContentHeight: bar ? bar.geometry.thickness : 0
-    readonly property bool isWaterdrop: bar && bar.geometry.isWaterdrop
     readonly property bool isHugging: bar && bar.geometry.isHugging
-    readonly property bool isConnectedIsolated: bar ? bar.geometry.isConnectedIsolated : false
-
-    // --- Frame Cutout Geometry ---
-    // Side frame cutouts are written once in along/across space and projected
-    // through BarGeometry; the island notch stays top-centered by design.
-    readonly property bool isStartEdge: barEdge === BarGeometry.Edge.Start
-    readonly property real windowAlong: bar && bar.geometry ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
-    readonly property real windowAcross: bar && bar.geometry ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
-    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
-    readonly property bool waterdropActive: hasBar && isWaterdrop && frameRingVisible
-    readonly property bool leftCutActive: hasBar && isConnectedIsolated && frameRingVisible
-    readonly property bool middleCutActive: hasBar && isConnectedIsolated && (!bar.geometry.isDynamicIslandActive || root.barOrientation === BarGeometry.Orientation.Vertical) && frameRingVisible
-    readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
-    readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
-    readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real leftCutAlongSize: leftCutActive && bar ? bar.leftSectionAlongSize : 0
-    readonly property real leftCutAcrossSize: leftCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real middleCutAlongSize: middleCutActive && bar ? bar.middleSectionAlongSize : 0
-    readonly property real middleCutAcrossSize: middleCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real rightCutAlongSize: rightCutActive && bar ? bar.rightSectionAlongSize : 0
-    readonly property real rightCutAcrossSize: rightCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property var waterdropNotchRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: (root.windowAlong - root.waterdropCutAlongSize) / 2,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.waterdropCutAcrossSize),
-        alongSize: root.waterdropCutAlongSize,
-        acrossSize: root.waterdropCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var leftCutRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: root.sideMargin,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.leftCutAcrossSize),
-        alongSize: root.leftCutAlongSize,
-        acrossSize: root.leftCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var middleCutRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: (root.windowAlong - root.middleCutAlongSize) / 2,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.middleCutAcrossSize),
-        alongSize: root.middleCutAlongSize,
-        acrossSize: root.middleCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var rightCutRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: root.windowAlong - root.rightCutAlongSize - root.sideMargin,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.rightCutAcrossSize),
-        alongSize: root.rightCutAlongSize,
-        acrossSize: root.rightCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
-
-    // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
-    // --- Child Objects ---
     Item {
         id: shellBackground
 
@@ -167,151 +112,67 @@ Item {
             shadowOpacity: Theming.shellShadowOpacity
         }
 
-        // === 1. Shell Frame ===
-        Rectangle {
-            id: frameFill
-
-            anchors.fill: parent
-            color: Theming.connectedSurface
-            visible: root.frameRingVisible
-            layer.enabled: true
-
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskSource: frameMask
-                maskInverted: true
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1
-            }
-        }
-
-        Item {
-            id: frameMask
-
-            anchors.fill: parent
-            visible: false
-            layer.enabled: true
-
-            Rectangle {
-                x: root.leftThickness
-                y: root.topThickness
-                width: parent.width - (root.leftThickness + root.rightThickness)
-                height: parent.height - (root.topThickness + root.bottomThickness)
-                radius: root.innerRadius
-                color: "white"
-                visible: width > 0 && height > 0
-            }
-
-            // Waterdrop notch mask: replaces the frame behind the pill so there is no visual overlap.
-            // Hidden by setting width/height to 0 instead of `visible: false` so on startup the mask updates properly.
-            Rectangle {
-                x: root.waterdropNotchRect.x
-                y: root.waterdropNotchRect.y
-                width: root.waterdropNotchRect.width
-                height: root.waterdropNotchRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            // Connected-isolated island frame cutouts
-            Rectangle {
-                x: root.leftCutRect.x
-                y: root.leftCutRect.y
-                width: root.leftCutRect.width
-                height: root.leftCutRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            // Connected-isolated middle section cutout (when island is NOT active)
-            Rectangle {
-                x: root.middleCutRect.x
-                y: root.middleCutRect.y
-                width: root.middleCutRect.width
-                height: root.middleCutRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            // Dynamic Island connected notch frame cutout (when island IS active)
-            Rectangle {
-                readonly property bool active: root.hasBar && root.bar.geometry.isDynamicIslandActive && root.frameRingVisible && (root.isConnectedIsolated || root.barOrientation === BarGeometry.Orientation.Vertical)
-                readonly property real islandW: (active && root.bar.dynamicIsland) ? (root.bar.dynamicIsland.width > 0 ? root.bar.dynamicIsland.width : root.bar.dynamicIsland.currentWidth) : 0
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? parent.height - height : 0
-                width: active ? islandW : 0
-                height: active ? (((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness) + 2) * root.dynamicIslandRevealProgress : 0
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-
-            Rectangle {
-                x: root.rightCutRect.x
-                y: root.rightCutRect.y
-                width: root.rightCutRect.width
-                height: root.rightCutRect.height
-                color: "white"
-
-                transform: Translate {
-                    x: root.offsetDelta.x
-                    y: root.offsetDelta.y
-                }
-            }
-        }
-
-        // === 2. Bar Background ===
         BarBackgrounds.BarBackground {
+            id: barBg
+
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
-            frameThickness: root.barOrientation === BarGeometry.Orientation.Vertical ? (root.barEdge === BarGeometry.Edge.Start ? root.leftThickness : root.rightThickness) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness)
         }
 
-        // === 3. Drawer Background ===
         DrawerBackground {
             id: drawerBg
 
             drawers: root.drawers
+            frameActive: root.frameRingVisible
         }
 
-        // === 4. Bar Popout Background ===
         BarPopoutBackground {
+            id: popoutBg
+
             hasBar: root.hasBar
         }
 
-        // === 4b. Sidebar Background ===
         BarSidebar.SidebarBackground {
+            id: sidebarBg
+
             bar: root.bar
             targetScreen: root.targetScreen
-            frameThickness: (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End) ? root.leftThickness : root.rightThickness
         }
 
-        // === 5. Dock Preview Background ===
         DockPreviewBackground {
+            id: dockPreviewBg
+
             drawers: root.drawers
         }
 
-        // === 6. Dynamic Island Connected Background ===
         IslandConnectedBackground {
+            id: islandBg
+
             bar: root.bar
-            frameThickness: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness
+            frameActive: root.frameRingVisible
+        }
+
+        // One SDF field draws the frame ring (thicknesses and inner radius from the
+        // same single-source root bindings — hugging-bar blend and fullscreen hover
+        // fade included) and every connected silhouette from the feeder descriptors:
+        // bar waterdrop/section islands, drawers, dock preview, connected popouts,
+        // sidebar, dynamic-island notch. Cutouts and melts are unions.
+        BlobField {
+            id: shellField
+
+            anchors.fill: parent
+            tint: Theming.connectedSurface
+            floatTint: Theming.surface
+            floatAlpha: Theming.floatSurfaceOpacity
+            smoothing: 14
+            framed: root.frameRingVisible
+            frameLeft: root.leftThickness
+            frameTop: root.topThickness
+            frameRight: root.rightThickness
+            frameBottom: root.bottomThickness
+            frameRadius: root.innerRadius
+            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes, ...drawerBg.fieldShapes, ...dockPreviewBg.fieldShapes, ...sidebarBg.fieldShapes, ...islandBg.fieldShapes]
         }
     }
 }

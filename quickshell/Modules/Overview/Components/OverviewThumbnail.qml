@@ -147,11 +147,6 @@ Item {
         scale: root._isPressed ? root._pressScale : (root._isHovered ? root._hoverScale : 1.0)
         transformOrigin: Item.Center
 
-        HoverHandler {
-            id: cardHoverHandler
-            enabled: root.progress > 0.9 && !root._isAnySelected && !root.isClosing
-        }
-
         transform: Translate {
             y: root._isPressed ? Math.round(1 * Theming.paddingMultiplier) : (root._isHovered ? root._nudgeY : 0)
 
@@ -160,6 +155,12 @@ Item {
                     type: MatusAnim.FastSpatial
                 }
             }
+        }
+
+        HoverHandler {
+            id: cardHoverHandler
+
+            enabled: root.progress > 0.9 && !root._isAnySelected && !root.isClosing
         }
 
         Behavior on scale {
@@ -327,6 +328,7 @@ Item {
 
         Image {
             id: appIconImg
+
             anchors.fill: parent
             source: root._appIconUrl
             sourceSize: Qt.size(parent.width, parent.height)

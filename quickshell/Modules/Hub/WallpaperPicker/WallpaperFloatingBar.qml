@@ -178,9 +178,6 @@ Item {
             anchors.bottom: parent.bottom
             height: Theming.spacingLg + _cornerSize
             color: root.effTone.bg
-            connectBottom: true
-            connectLeft: true
-            connectRight: true
             bodyX: 0
             bodyY: _cornerSize
             bodyWidth: width
@@ -188,13 +185,13 @@ Item {
             fillets: _cornerSize <= 0 ? [] : [
                 {
                     "x": 0,
-                    "y": 1,
+                    "y": 0,
                     "size": _cornerSize,
                     "corner": MatusConcavedRect.CornerEnum.BottomLeft
                 },
                 {
                     "x": width - _cornerSize,
-                    "y": 1,
+                    "y": 0,
                     "size": _cornerSize,
                     "corner": MatusConcavedRect.CornerEnum.BottomRight
                 }
@@ -216,9 +213,6 @@ Item {
             width: pillHost.implicitWidth
             height: pillHost.implicitHeight
             color: root.effTone.bg
-            connectBottom: true
-            connectLeft: true
-            connectRight: true
             bodyX: pillHost._filletSize
             bodyY: 0
             bodyWidth: pillHost._bodyWidth

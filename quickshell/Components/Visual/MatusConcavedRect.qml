@@ -1,14 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Widgets
+import QtQuick.Shapes
 import qs.Core
 
-// Single-silhouette concaved card: body ClippingRectangle + RoundCorner fillet shapes
+// Static concave silhouette rendered as one filled path
 Item {
     id: root
 
-    // --- Public API ---
     enum CornerEnum {
         TopLeft,
         TopRight,
@@ -25,40 +24,84 @@ Item {
     property real bodyY: 0
     property real bodyWidth: width
     property real bodyHeight: height
-    // Array of fillet objects: [{ x: real, y: real, size: real, corner: MatusConcavedRect.CornerEnum }]
     property var fillets: []
-    property bool connectTop: false
-    property bool connectBottom: false
-    property bool connectLeft: false
-    property bool connectRight: false
 
-    // Main body rectangle (2px vertical bleed for frame/edge connection, 1px horizontal bleed for fillet AA overlap)
-    Rectangle {
-        x: root.bodyX - (root.connectLeft ? 1 : 0)
-        y: root.bodyY - (root.connectTop ? 2 : 0)
-        width: root.bodyWidth + (root.connectLeft ? 1 : 0) + (root.connectRight ? 1 : 0)
-        height: root.bodyHeight + (root.connectTop ? 2 : 0) + (root.connectBottom ? 2 : 0)
-        color: root.color
-        topLeftRadius: root.topLeftRadius
-        topRightRadius: root.topRightRadius
-        bottomLeftRadius: root.bottomLeftRadius
-        bottomRightRadius: root.bottomRightRadius
+    readonly property string _pathData: {
+        const x = root.bodyX
+        const y = root.bodyY
+        const width = Math.max(0, root.bodyWidth)
+        const height = Math.max(0, root.bodyHeight)
+        if (width <= 0 || height <= 0)
+            return ""
+
+        const maxRadius = Math.min(width, height) / 2
+        const topLeft = Math.min(maxRadius, Math.max(0, root.topLeftRadius))
+        const topRight = Math.min(maxRadius, Math.max(0, root.topRightRadius))
+        const bottomLeft = Math.min(maxRadius, Math.max(0, root.bottomLeftRadius))
+        const bottomRight = Math.min(maxRadius, Math.max(0, root.bottomRightRadius))
+        let path = "M " + (x + topLeft) + " " + y
+        path += " L " + (x + width - topRight) + " " + y
+        path = root._appendArc(path, topRight, x + width, y + topRight, 1)
+        path += " L " + (x + width) + " " + (y + height - bottomRight)
+        path = root._appendArc(path, bottomRight, x + width - bottomRight, y + height, 1)
+        path += " L " + (x + bottomLeft) + " " + (y + height)
+        path = root._appendArc(path, bottomLeft, x, y + height - bottomLeft, 1)
+        path += " L " + x + " " + (y + topLeft)
+        path = root._appendArc(path, topLeft, x + topLeft, y, 1) + " Z"
+
+        const fillets = root.fillets || []
+        for (let i = 0; i < fillets.length; i++)
+            path += root._filletPath(fillets[i])
+        return path
     }
 
-    // Concave corner fillet shapes
-    Repeater {
-        model: root.fillets || []
+    function _appendArc(path, radius, x, y, sweep) {
+        if (radius <= 0)
+            return path + " L " + x + " " + y
+        return path + " A " + radius + " " + radius + " 0 0 " + sweep + " " + x + " " + y
+    }
 
-        RoundCorner {
-            required property var modelData
+    function _filletPath(fillet) {
+        const x = Number(fillet.x ?? 0)
+        const y = Number(fillet.y ?? 0)
+        const size = Math.max(0, Number(fillet.size ?? 0))
+        if (size <= 0)
+            return ""
 
-            x: modelData.x ?? 0
-            y: modelData.y ?? 0
-            width: implicitSize
-            height: implicitSize
-            implicitSize: modelData.size ?? 0
-            color: root.color
-            corner: modelData.corner ?? MatusConcavedRect.CornerEnum.TopLeft
+        let path = ""
+        switch (fillet.corner ?? MatusConcavedRect.CornerEnum.TopLeft) {
+        case MatusConcavedRect.CornerEnum.TopRight:
+            path = " M " + (x + size) + " " + y + " L " + (x + size) + " " + (y + size)
+            path = root._appendArc(path, size, x, y, 0)
+            return path + " L " + (x + size) + " " + y + " Z"
+        case MatusConcavedRect.CornerEnum.BottomLeft:
+            path = " M " + x + " " + (y + size) + " L " + x + " " + y
+            path = root._appendArc(path, size, x + size, y + size, 0)
+            return path + " L " + x + " " + (y + size) + " Z"
+        case MatusConcavedRect.CornerEnum.BottomRight:
+            path = " M " + (x + size) + " " + (y + size) + " L " + (x + size) + " " + y
+            path = root._appendArc(path, size, x, y + size, 1)
+            return path + " L " + (x + size) + " " + (y + size) + " Z"
+        default:
+            path = " M " + x + " " + y + " L " + (x + size) + " " + y
+            path = root._appendArc(path, size, x, y + size, 0)
+            return path + " L " + x + " " + y + " Z"
+        }
+    }
+
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: root.color
+            fillRule: ShapePath.WindingFill
+            strokeWidth: 0
+            pathHints: ShapePath.PathSolid
+
+            PathSvg {
+                path: root._pathData
+            }
         }
     }
 }

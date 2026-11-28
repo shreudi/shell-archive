@@ -59,6 +59,7 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | `.agents/docs/ui/font-rendering.md`                 | Adding text or icon elements, choosing weights/axes, or handling scaled/animated text (Native vs Qt rendering)                                          |
 | `.agents/docs/ui/motion-and-shapes.md`              | Adding visual transitions, height animations, swipe buffers, or edge curves                                                                               |
 | `.agents/docs/ui/advanced-masking.md`               | Fixing seams/white-fringing on layered transparent surfaces, or using MultiEffect shadow-flatten / hole-cut masking                                       |
+| `.agents/docs/ui/shell-silhouettes.md`              | Understanding or extending shell silhouettes — blob field feeders/descriptors, corner tables, or the static MatusConcavedRect Hub card                     |
 
 ### Research & reference
 
@@ -153,7 +154,7 @@ Matushell/
 │   │   │   └── MaterialWatermark     # Decorative empty-state shape cluster
 │   │   └── Visual/               # Decorators & indicators
 │   │       ├── MatusCircularProgress   # M3-style circular progress indicator
-│   │       ├── MatusConcavedRect       # Single-silhouette concaved card (ClippingRectangle body + RoundCorner fillets)
+│   │       ├── MatusConcavedRect       # Static one-path concave card for Hub chrome/illustrations; animated shell silhouettes use BlobField
 │   │       ├── MatusDivider            # Thin visual divider line
 │   │       ├── MatusIcon               # Material Symbols icon text with variable-font axes
 │   │       ├── MatusLoadingIndicator   # Indeterminate M3 disjoint linear loading
@@ -175,7 +176,7 @@ Matushell/
 │   │   │   ├── BarAutoHideEvents.qml # Hyprland event handlers for the bar (smart auto-hide debounce)
 │   │   │   ├── BarGeometry.qml       # Single bar geometry source (orientation/edge, startPos/endPos, anchorFor)
 │   │   │   ├── BarState.qml          # Bar reveal/auto-hide state owner
-│   │   │   ├── Background/           # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds
+│   │   │   ├── Background/           # All bar-mode backgrounds (float/waterdrop/hugging), rendered inside ShellBackgrounds; BarFieldShapes feeds connected silhouettes to the blob field
 │   │   │   ├── Hitboxes/             # Bar hover zones + section/island input hitboxes
 │   │   │   ├── Components/         # Bar widget shells (MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
 │   │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
@@ -215,6 +216,8 @@ Matushell/
 │   │       ├── ShellWindow.qml        # The ONE PanelWindow (namespace/layer/focus/mask + z-stack)
 │   │       ├── ShellMask.qml          # Input Region tree over bar/drawers hitboxes
 │   │       ├── ShellBackgrounds.qml   # Frame ring + hosts BarBackground/DrawerBackground/BarPopoutBackground (one blur layer)
+│   │       ├── BlobField.qml          # SDF blob field: one-pass smooth-union silhouette shader (frame ring + all connected chrome)
+│   │       ├── BlobFieldShapes.js     # Shared field descriptor helpers (edgeCorners dock-edge corner table, edgeShape strips)
 │   │       ├── ShellOverlays.qml      # Hosted overlay panels (CC, notifications, media, tray, power menu, Hub)
 │   │       ├── ShellShortcuts.qml     # All global shortcuts
 │   │       └── ReservationWindows.qml # Invisible edge-space reservation windows

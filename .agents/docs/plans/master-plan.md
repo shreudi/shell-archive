@@ -61,10 +61,9 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
   - SDF: Rounded-rect hole minus rounded notch rect with `fwidth` analytic anti-aliasing.
   - **Gain:** Reclaims two full-screen RGBA8 FBOs per monitor (~28MB at 1440p, ~66MB at 4K) and eliminates per-frame texture re-captures during bar reveals.
 
-#### 1.2 `MatusConcavedRect` Internal SDF Conversion
-- **Current State:** `quickshell/Components/Visual/MatusConcavedRect.qml` uses `ClippingRectangle` + `Repeater` of `RoundCorner` (`Shape { CurveRenderer }` path arcs) with 1px/2px bleed hacks to prevent anti-aliasing seams.
-- **Target:** Maintain public API unchanged (`color`, `fillets` array, `connect*` flags); replace internals with a single `ShaderEffect` quad evaluating an SDF union of the main body and concave flare fillets.
-  - **Gain:** Eliminates path re-tessellation per morph frame across `BarBackground`, `DrawerBackground`, `DockPreviewBackground`, and `BarPopoutBackground`; eliminates bleed hacks.
+#### 1.2 `MatusConcavedRect` Static-Only Scope
+- **Current State:** `MatusConcavedRect` renders the rounded body and concave fillets as one `ShapePath`, for static Hub chrome only. Both `WallpaperFloatingBar.qml` and `HubDockIllustrator.qml` use it; `HubBentoGrid` hover scaling transforms the complete path.
+- **Rule:** Do not convert it to an SDF or use it for animated shell backgrounds. Those silhouettes use the shared `BlobField` SDF union.
 
 #### 1.3 `SdfMaskEffect` Reusable Popout Mask Wrapper
 - **Target:** A lightweight reusable `layer.effect: ShaderEffect` for popout-scale masked cards (e.g. media player album art, clock cards), replacing `MultiEffect` and deleting invisible mask-source items.

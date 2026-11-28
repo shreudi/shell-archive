@@ -10,10 +10,8 @@ import qs.Modules.Hub.Pages.Bar.Components
 HubPageBase {
     id: root
 
-    // --- Public API ---
     property string expandedSection: ""
 
-    // --- Local State ---
     readonly property bool islandSupported: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right" || MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     readonly property bool isBarConnected: MatusConfig.bar.mode === "connected"
     // Glance options only make sense while the glance sits in the idle layout
@@ -38,7 +36,6 @@ HubPageBase {
     readonly property bool clockPillSideLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && root.clockPillSideVisible
     readonly property bool clockShowDateLast: !root.hasBattery && !root.hasNetwork && !root.hasWeather && !root.clockPillSideVisible && root.clockShowDateVisible
 
-    // --- Functions ---
     function resetDropdowns() {
         root.expandedSection = ""
     }
@@ -190,6 +187,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        visible: !root.isBarConnected
         first: true
         last: false
         iconName: "lens_blur"

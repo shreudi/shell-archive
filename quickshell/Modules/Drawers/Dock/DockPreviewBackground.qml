@@ -1,15 +1,14 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Visual
 
 // Background card of the dock hover preview
 Item {
     id: root
 
-    // --- Public API ---
     property var drawers: null
 
     readonly property bool isBottom: drawers ? drawers.isBottom : (MatusConfig.bar.position === "bottom")
@@ -22,14 +21,34 @@ Item {
     // Chrome fade follows the dock: bezel-opaque only when the dock itself is
     // connected (local 1 = fade applied once by the shellBackground layer)
     readonly property real chromeOpacity: (root.isFloat || !root.dockConnected) ? Theming.floatSurfaceOpacity : 1
-    // Chrome color follows the dock: bezel black only when the dock itself is connected
-    readonly property color chromeColor: root.dockConnected ? Theming.connectedSurface : Theming.surface
-
-    // --- Contract Mappings ---
     readonly property real contentX: drawers ? drawers.previewBgX : 0
     readonly property real contentY: drawers ? drawers.previewBgY : 0
     readonly property real contentWidth: drawers ? drawers.previewBgWidth : 0
     readonly property real contentHeight: drawers ? drawers.previewBgHeight : 0
+
+    // Blob-field feeder (connected-styled preview): the preview card grows out of
+    // the dock body with a deep fuse instead of fading in place. On a float dock
+    // it rides the field's float material (surface + fade).
+    readonly property var fieldShapes: {
+        if (root.isFloat || root.contentWidth <= 0)
+            return []
+        const r = root.cornerRadius
+        const across = root.contentHeight * root._reveal
+        if (across <= 0)
+            return []
+        const lg = Theming.radiusLg
+        // Footprint is the old visible body (the content rect); the ±r strips
+        // only gave the concave fillets room to paint, which the union does not need.
+        const bodyY = root.dockAtTop ? Math.round(root.contentY) : Math.round(root.contentY + root.contentHeight - across)
+        return [BlobFieldShapes.bodyShape("preview", Qt.rect(Math.round(root.contentX), bodyY, root.contentWidth, across), BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, lg), {
+                joins: ["drawer", "frame"],
+                fuse: r * 2,
+                material: root.dockConnected ? 0 : 1
+            })]
+    }
+
+    // Grow/retract progress for the field shape (the old path fades via opacity)
+    property real _reveal: root.previewVisible ? 1 : 0
 
     anchors.fill: parent
     visible: opacity > 0.01
@@ -38,6 +57,12 @@ Item {
     Behavior on opacity {
         MatusAnim {
             type: MatusAnim.SlowEffects
+        }
+    }
+
+    Behavior on _reveal {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
         }
     }
 
@@ -53,62 +78,6 @@ Item {
             anchors.fill: parent
             radius: MatusConfig.dock.floatRadius
             color: Theming.surface
-        }
-    }
-
-    // Connected silhouette: content rect widened by one corner radius per side
-    // and extended 1px down/up to tuck under so they look properly connected.
-    // The dock's AA softening is 1px.
-    Item {
-        id: previewShapes
-
-        visible: !root.isFloat
-        x: Math.round(root.contentX - root.cornerRadius)
-        y: Math.round(root.contentY - (root.dockAtTop ? 1 : 0))
-        width: root.contentWidth + 2 * root.cornerRadius
-        height: root.contentHeight + 1
-
-        // Connected-mode card (single Clipping Rect body + RoundCorners)
-        MatusConcavedRect {
-            anchors.fill: parent
-            color: root.chromeColor
-            connectBottom: !root.dockAtTop
-            connectTop: root.dockAtTop
-            connectLeft: true
-            connectRight: true
-            bodyX: root.cornerRadius
-            bodyWidth: width - 2 * root.cornerRadius
-            topLeftRadius: !root.dockAtTop ? Theming.radiusLg : 0
-            topRightRadius: !root.dockAtTop ? Theming.radiusLg : 0
-            bottomLeftRadius: root.dockAtTop ? Theming.radiusLg : 0
-            bottomRightRadius: root.dockAtTop ? Theming.radiusLg : 0
-            fillets: !root.dockAtTop ? [
-                {
-                    "x": 0,
-                    "y": height - root.cornerRadius,
-                    "size": root.cornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.BottomRight
-                },
-                {
-                    "x": width - root.cornerRadius,
-                    "y": height - root.cornerRadius,
-                    "size": root.cornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
-                }
-            ] : [
-                {
-                    "x": 0,
-                    "y": 0,
-                    "size": root.cornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.TopRight
-                },
-                {
-                    "x": width - root.cornerRadius,
-                    "y": 0,
-                    "size": root.cornerRadius,
-                    "corner": MatusConcavedRect.CornerEnum.TopLeft
-                }
-            ]
         }
     }
 }
