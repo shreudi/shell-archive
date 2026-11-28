@@ -138,7 +138,6 @@ Item {
 
             bar: root.bar
             targetScreen: root.targetScreen
-            frameThickness: (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End) ? root.leftThickness : root.rightThickness
         }
 
         DockPreviewBackground {

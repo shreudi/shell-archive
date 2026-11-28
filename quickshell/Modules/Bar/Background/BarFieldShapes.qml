@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
 import qs.Modules.Bar
@@ -22,7 +23,7 @@ Item {
         return []
     }
 
-    readonly property real cornerSize: MatusConfig.bar.roundCornerSize
+    readonly property real _cornerSize: MatusConfig.bar.roundCornerSize
     readonly property bool _isStartEdge: bar && bar.geometry ? bar.geometry.edge === BarGeometry.Edge.Start : true
     readonly property real _windowAlong: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real _windowAcross: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
@@ -30,30 +31,7 @@ Item {
 
     // Bezel-side corners stay 0 (flush in the frame band), the free edge rounds.
     function _corners(geometry) {
-        const c = root.cornerSize
-        if (geometry.orientation === BarGeometry.Orientation.Horizontal)
-            return geometry.edge === BarGeometry.Edge.Start ? {
-                tl: 0,
-                tr: 0,
-                br: c,
-                bl: c
-            } : {
-                tl: c,
-                tr: c,
-                br: 0,
-                bl: 0
-            }
-        return geometry.edge === BarGeometry.Edge.Start ? {
-            tl: 0,
-            tr: c,
-            br: c,
-            bl: 0
-        } : {
-            tl: c,
-            tr: 0,
-            br: 0,
-            bl: c
-        }
+        return BlobFieldShapes.edgeCorners(geometry.orientation, geometry.edge === BarGeometry.Edge.Start, root._cornerSize)
     }
 
     function _isolatedCorners(geometry, id) {
@@ -96,9 +74,9 @@ Item {
         const g = bar.geometry
         const progress = bar.state.revealProgress
         const t = g.thickness
-        const across = Math.min(t, (t + root.cornerSize) * progress)
+        const across = Math.min(t, (t + root._cornerSize) * progress)
         const alongSize = g.length + 2
-        const fuse = root.cornerSize * 2
+        const fuse = root._cornerSize * 2
         const fuseScale = Math.min(1, across / Math.max(1, fuse / 2))
         const rect = g.project({
             alongPos: (root._windowAlong - alongSize) / 2,
@@ -126,8 +104,8 @@ Item {
         // Across extent is the old visible body (t) in every orientation — the legacy
         // vertical card's extra cornerSize strip only gave the fillets room to paint.
         const acrossFull = t
-        const across = Math.min(acrossFull, (t + root.cornerSize + 2) * progress)
-        const fuseScale = Math.min(1, across / Math.max(1, root.cornerSize / 2))
+        const across = Math.min(acrossFull, (t + root._cornerSize + 2) * progress)
+        const fuseScale = Math.min(1, across / Math.max(1, root._cornerSize / 2))
         const sideMargin = g.frameInset + g.sectionIslandSideMargin
         const shapes = []
         // Section footprints are the old visible bodies (card strips dropped — the
@@ -171,7 +149,7 @@ Item {
                 height: rect.height,
                 corners: root._isolatedCorners(g, s.id),
                 joins: "frame",
-                fuse: root.cornerSize * fuseScale
+                fuse: root._cornerSize * fuseScale
             })
         }
         return shapes

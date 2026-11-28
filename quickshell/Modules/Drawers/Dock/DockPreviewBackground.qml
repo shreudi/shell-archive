@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
 import qs.Components.Animations
@@ -45,17 +46,7 @@ Item {
                 y: root.dockAtTop ? Math.round(root.contentY) : Math.round(root.contentY + root.contentHeight - across),
                 width: root.contentWidth,
                 height: across,
-                corners: root.dockAtTop ? {
-                    tl: 0,
-                    tr: 0,
-                    br: lg,
-                    bl: lg
-                } : {
-                    tl: lg,
-                    tr: lg,
-                    br: 0,
-                    bl: 0
-                },
+                corners: BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, lg),
                 joins: ["drawer", "frame"],
                 fuse: r * 2,
                 material: root.dockConnected ? 0 : 1

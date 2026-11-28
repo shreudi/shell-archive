@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 
+import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 
 Item {
     id: root
@@ -49,17 +49,7 @@ Item {
                 y: root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset),
                 width: width,
                 height: across,
-                corners: root.dockAtTop ? {
-                    tl: 0,
-                    tr: 0,
-                    br: root.drawerRadius,
-                    bl: root.drawerRadius
-                } : {
-                    tl: root.drawerRadius,
-                    tr: root.drawerRadius,
-                    br: 0,
-                    bl: 0
-                },
+                corners: BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius),
                 joins: root.frameActive ? "frame" : "drawerEdge",
                 fuse: r * fuseScale
             }

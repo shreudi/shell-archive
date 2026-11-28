@@ -1,11 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Modules.Bar
 import qs.Modules.UnifiedShell
-import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 
 // Dynamic Island background renderer (pill and notch modes):
 // Directly hosted inside DynamicIsland at z: 0 to layer above bar content
@@ -91,17 +91,7 @@ Item {
                 const islandAtTop = root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
                 const x = (shadowHost.width - islandWidth) / 2
                 const y = (shadowHost.height - islandHeight) / 2
-                const corners = islandAtTop ? {
-                    tl: 0,
-                    tr: 0,
-                    br: root.effectiveRadius,
-                    bl: root.effectiveRadius
-                } : {
-                    tl: root.effectiveRadius,
-                    tr: root.effectiveRadius,
-                    br: 0,
-                    bl: 0
-                }
+                const corners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius)
                 const shapes = [
                     {
                         id: "island",

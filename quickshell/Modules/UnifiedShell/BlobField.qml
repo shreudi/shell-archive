@@ -111,7 +111,10 @@ Item {
 
     onShapesChanged: {
         root._shapesDirty = true
-        root.Window.window?.update()
+        // Hidden windows skip frame requests; exposure renders the dirty state anyway.
+        const win = root.Window.window
+        if (win?.visible)
+            win.update()
     }
 
     Connections {

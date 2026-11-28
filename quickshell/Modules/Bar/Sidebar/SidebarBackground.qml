@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
-import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 
 // Background silhouette for the Sidebar (right-edge by default, left-edge when bar is on the right)
 Item {
@@ -10,7 +10,6 @@ Item {
 
     property var bar: null
     property var targetScreen: null
-    property real frameThickness: 0
 
     readonly property bool hasBar: {
         if (!bar)

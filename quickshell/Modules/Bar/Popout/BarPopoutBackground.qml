@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
 import qs.Modules.Bar
@@ -27,41 +28,34 @@ Item {
         const p = root.hasOverlay ? root.activeOverlay : null
         if (!p || !p.isConnected)
             return []
-        const orientation = p.isSideOpen ? 1 : 0
-        const edge = p.isSideOpen ? ((p.barOrientation === BarGeometry.Orientation.Vertical && p.barEdge === BarGeometry.Edge.Start) ? 0 : 1) : ((p.barOrientation === BarGeometry.Orientation.Horizontal && p.barEdge === BarGeometry.Edge.End) ? 1 : 0)
+        const orientation = p.isSideOpen ? BlobFieldShapes.Vertical : BlobFieldShapes.Horizontal
+        const edge = p.isSideOpen ? ((p.barOrientation === BarGeometry.Orientation.Vertical && p.barEdge === BarGeometry.Edge.Start) ? BarGeometry.Edge.Start : BarGeometry.Edge.End) : ((p.barOrientation === BarGeometry.Orientation.Horizontal && p.barEdge === BarGeometry.Edge.End) ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
         const lg = Theming.radiusLg
-        const hugging = p.isHugging
-        const corners = orientation === 1 ? (edge === 0 ? {
-                tl: 0,
-                bl: 0,
-                tr: (p.isDockedTop && hugging) ? 0 : lg,
-                br: (p.isDockedBottom && hugging) ? 0 : lg
-            } : {
-                tr: 0,
-                br: 0,
-                tl: (p.isDockedTop && hugging) ? 0 : lg,
-                bl: (p.isDockedBottom && hugging) ? 0 : lg
-            }) : (edge === 0 ? {
-                tl: 0,
-                tr: 0,
-                bl: (p.isLeft && hugging) ? 0 : lg,
-                br: (p.isRight && hugging) ? 0 : lg
-            } : {
-                bl: 0,
-                br: 0,
-                tl: (p.isLeft && hugging) ? 0 : lg,
-                tr: (p.isRight && hugging) ? 0 : lg
-            })
+        const corners = BlobFieldShapes.edgeCorners(orientation, edge === BarGeometry.Edge.Start, lg)
+        // Hugging popouts keep their docked-edge corners at 0
+        if (p.isHugging) {
+            if (p.isSideOpen) {
+                if (p.isDockedTop)
+                    corners[edge === BarGeometry.Edge.Start ? "tr" : "tl"] = 0
+                if (p.isDockedBottom)
+                    corners[edge === BarGeometry.Edge.Start ? "br" : "bl"] = 0
+            } else {
+                if (p.isLeft)
+                    corners[edge === BarGeometry.Edge.Start ? "bl" : "tl"] = 0
+                if (p.isRight)
+                    corners[edge === BarGeometry.Edge.Start ? "br" : "tr"] = 0
+            }
+        }
         const filletSize = p.roundedCornerRadius
-        const flareLeft = orientation === 0 && (p.isLeft || p.doubleRoundedCorners)
-        const flareRight = orientation === 0 && (p.isRight || p.doubleRoundedCorners)
-        const flareTop = orientation === 1 && (p.isDockedBottom || p.doubleRoundedCorners)
-        const flareBottom = orientation === 1 && (p.isDockedTop || p.doubleRoundedCorners)
-        const bodyX = orientation === 1 ? (edge === 0 ? 0 : p.sideCornerSize) : (flareLeft ? filletSize : 0)
+        const flareLeft = orientation === BlobFieldShapes.Horizontal && (p.isLeft || p.doubleRoundedCorners)
+        const flareRight = orientation === BlobFieldShapes.Horizontal && (p.isRight || p.doubleRoundedCorners)
+        const flareTop = orientation === BlobFieldShapes.Vertical && (p.isDockedBottom || p.doubleRoundedCorners)
+        const flareBottom = orientation === BlobFieldShapes.Vertical && (p.isDockedTop || p.doubleRoundedCorners)
+        const bodyX = orientation === BlobFieldShapes.Vertical ? (edge === BarGeometry.Edge.Start ? 0 : p.sideCornerSize) : (flareLeft ? filletSize : 0)
         const bottomInset = p.bottomCornerSize * p.contentSpatialProgress
-        const bodyY = orientation === 1 ? (flareTop ? filletSize : 0) : (edge === 1 ? bottomInset : 0)
-        const bodyWidth = orientation === 1 ? (width - bodyX - (edge === 0 ? p.sideCornerSize : 0)) : (width - bodyX - (flareRight ? filletSize : 0))
-        const bodyHeight = orientation === 1 ? Math.max(0, height - bodyY - (flareBottom ? filletSize : 0)) : Math.max(0, height - bottomInset)
+        const bodyY = orientation === BlobFieldShapes.Vertical ? (flareTop ? filletSize : 0) : (edge === BarGeometry.Edge.End ? bottomInset : 0)
+        const bodyWidth = orientation === BlobFieldShapes.Vertical ? (width - bodyX - (edge === BarGeometry.Edge.Start ? p.sideCornerSize : 0)) : (width - bodyX - (flareRight ? filletSize : 0))
+        const bodyHeight = orientation === BlobFieldShapes.Vertical ? Math.max(0, height - bodyY - (flareBottom ? filletSize : 0)) : Math.max(0, height - bottomInset)
         const fuseScale = Math.min(1, Math.min(bodyWidth, bodyHeight) / Math.max(1, filletSize / 2))
         // Melt into the bar section it grew from; the frame is the always-valid
         // fallback (hugging mode has no bar shapes — the bar IS the ring).

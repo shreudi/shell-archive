@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Shell Silhouette Engine (Blob Field), GPU Masking, MultiEffect, Shadow-Flatten, and Hole-Cutting Patterns
 - Primary Code Locations: `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Modules/UnifiedShell/BlobField.qml`, `quickshell/Shaders/frag/blobfield.frag`, `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml`
 - Key Techniques: `ShaderEffect` SDF blob field, `MultiEffect`, `layer.enabled`, `ClippingRectangle`, Single-Pass FBO Flattening
-- Related Docs: .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md
+- Related Docs: ../ui/shell-silhouettes.md, .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md
 - Relevant Skills: frontend-design
 -->
 
@@ -20,11 +20,12 @@ The animated shell chrome solves this with the **blob field** (one SDF shader, n
 
 ## Pattern 0: Blob Field (the shell silhouettes — current engine)
 
-Every animated, frame-fused silhouette in the unified shell (frame ring, bar waterdrop/section islands, drawers, dock preview, bar popouts, sidebar, connected dynamic-island notch) renders through the shared `ShaderEffect` SDF field (`quickshell/Modules/UnifiedShell/BlobField.qml` + `blobfield.frag`), hosted inside the `shellBackground` layer. An independent island notch uses the same `BlobField` locally under `IslandBackground`'s bounded shadow host, so its opacity override bypasses the shell group's global fade without splitting its silhouette.
+Every animated, frame-fused silhouette in the unified shell (frame ring, bar waterdrop/section islands, drawers, dock preview, bar popouts, sidebar, connected dynamic-island notch) renders through the shared `ShaderEffect` SDF field (`quickshell/Modules/UnifiedShell/BlobField.qml` + `blobfield.frag`), hosted inside the `shellBackground` layer. An independent island notch uses the same `BlobField` locally under `IslandBackground`'s bounded shadow host, so its opacity override bypasses the shell group's global fade without splitting its silhouette. Engine overview and decision rules (field vs static `MatusConcavedRect`): [shell-silhouettes.md](shell-silhouettes.md).
 
 ### Contract
 
-- **Shapes:** feeders (`BarFieldShapes`, `BarPopoutBackground.fieldShapes`, `DrawerBackground.fieldShapes`, `DockPreviewBackground.fieldShapes`, `SidebarBackground.fieldShapes`, `IslandConnectedBackground.fieldShapes`) emit plain JS descriptors — `{ id, x/y/width/height, corners {tl,tr,br,bl} or radius, fuse, joins, material }` — in window pixels. `ShellBackgrounds` concatenates them into `BlobField.shapes`.
+- **Shapes:** feeders (`BarFieldShapes`, `BarPopoutBackground.fieldShapes`, `DrawerBackground.fieldShapes`, `DockPreviewBackground.fieldShapes`, `SidebarBackground.fieldShapes`, `IslandConnectedBackground.fieldShapes`) emit plain JS descriptors — `{ id, x/y/width/height, corners {tl,tr,br,bl} or radius, fuse, joins, material }` — in window pixels, built through the shared `BlobFieldShapes.js` helpers (`edgeCorners` dock-edge corner table, `edgeShape` synthetic edge strip). `ShellBackgrounds` concatenates them into `BlobField.shapes`.
+- **Capacity:** the field packs at most 12 shapes (`capacity`); extras are silently dropped — keep the concatenated feeder list well under the cap and re-count it when adding a feeder.
 - **Selective joins:** a shape melts **only** into what its `joins` names (`0` none, `-1` the frame, `n` the shape at `n-1` in the packed table). Never fold everything into one global union — a panel would melt into unrelated neighbors.
 - **Frame member:** the ring is the complement of the window's inner rounded rect (4 independent thicknesses + inner radius), fed from the same single-source `ShellBackgrounds` bindings that drove the old mask (hugging blend + fullscreen hover fade included). Notch cutouts are gone — bodies union with the ring instead.
 - **Growth melts:** reveals animate the shape's across extent with the existing `revealProgress` sources; bezel-side corners stay `0` while attached. Flares at junctions come from the smooth-union `fuse` depth, not fillet Repeaters.
@@ -105,4 +106,4 @@ The snip overlay (`AreaPickerOverlay.qml`) dims everything outside the selection
 
 *   **Opaque shapes only.** Transparency is applied to the *parent wrapper* (or the field's `material`), never baked into the shape colors. This is what defeats the white-fringing and AA-cliff artifacts under Hyprland blur (see `gotchas.md` §7).
 *   **Never `visible: false` on a `ClippingRectangle` or `Shape` whose geometry you need.** Qt's scene graph skips geometry generation for invisible shapes, so the FBO is empty. For mask sources use a `visible: false` *parent Item* (its `layer.enabled` still captures children); for conditional content use zero dimensions, not zero visibility.
-*   **One surface, one blur sample.** Because every shell background (field, rollback shapes, dock) lives under the single `shellBackground` layer on the `matushell:shell` surface, Hyprland blurs them as one composite — there are no inter-surface seams. Splitting backgrounds across surfaces reintroduces them.
+*   **One surface, one blur sample.** Because every shell background (field, float capsules, dock) lives under the single `shellBackground` layer on the `matushell:shell` surface, Hyprland blurs them as one composite — there are no inter-surface seams. Splitting backgrounds across surfaces reintroduces them.
