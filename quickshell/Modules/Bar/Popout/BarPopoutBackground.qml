@@ -47,15 +47,20 @@ Item {
             }
         }
         const filletSize = p.roundedCornerRadius
+        // Waterdrop/drawer-style anim flattening: the across extent is front-loaded
+        // by the fuse bleed and clamped at the rest footprint, so the connected card
+        // lands full before the animation ends (and never overshoots it) — the union
+        // finishes the join instead of the card still growing.
+        const acrossWidth = Math.min(p.popupWidth, (p.popupWidth + filletSize) * p.contentSpatialProgress)
+        const acrossHeight = Math.min(p.contentHeight, (p.contentHeight + filletSize) * p.contentSpatialProgress)
         const flareLeft = orientation === BlobFieldShapes.Horizontal && (p.isLeft || p.doubleRoundedCorners)
         const flareRight = orientation === BlobFieldShapes.Horizontal && (p.isRight || p.doubleRoundedCorners)
         const flareTop = orientation === BlobFieldShapes.Vertical && (p.isDockedBottom || p.doubleRoundedCorners)
         const flareBottom = orientation === BlobFieldShapes.Vertical && (p.isDockedTop || p.doubleRoundedCorners)
-        const bodyX = orientation === BlobFieldShapes.Vertical ? (edge === BarGeometry.Edge.Start ? 0 : p.sideCornerSize) : (flareLeft ? filletSize : 0)
-        const bottomInset = p.bottomCornerSize * p.contentSpatialProgress
-        const bodyY = orientation === BlobFieldShapes.Vertical ? (flareTop ? filletSize : 0) : (edge === BarGeometry.Edge.End ? bottomInset : 0)
-        const bodyWidth = orientation === BlobFieldShapes.Vertical ? (width - bodyX - (edge === BarGeometry.Edge.Start ? p.sideCornerSize : 0)) : (width - bodyX - (flareRight ? filletSize : 0))
-        const bodyHeight = orientation === BlobFieldShapes.Vertical ? Math.max(0, height - bodyY - (flareBottom ? filletSize : 0)) : Math.max(0, height - bottomInset)
+        const bodyX = orientation === BlobFieldShapes.Vertical ? (edge === BarGeometry.Edge.Start ? 0 : Math.max(0, width - acrossWidth)) : (flareLeft ? filletSize : 0)
+        const bodyY = orientation === BlobFieldShapes.Vertical ? (flareTop ? filletSize : 0) : (edge === BarGeometry.Edge.End ? Math.max(0, height - acrossHeight) : 0)
+        const bodyWidth = orientation === BlobFieldShapes.Vertical ? acrossWidth : (width - bodyX - (flareRight ? filletSize : 0))
+        const bodyHeight = orientation === BlobFieldShapes.Vertical ? Math.max(0, height - bodyY - (flareBottom ? filletSize : 0)) : acrossHeight
         const fuseScale = Math.min(1, Math.min(bodyWidth, bodyHeight) / Math.max(1, filletSize / 2))
         // Melt into the bar section it grew from; the frame is the always-valid
         // fallback (hugging mode has no bar shapes — the bar IS the ring).
