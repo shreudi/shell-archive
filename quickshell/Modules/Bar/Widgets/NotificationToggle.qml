@@ -25,7 +25,7 @@ MatusBarIconWidget {
         width: Math.max(height, badgeText.implicitWidth + pad)
         height: badgeSize
         radius: height / 2
-        color: Theming.error
+        color: Theming.primary
         z: 2
 
         MatusText {
@@ -38,7 +38,7 @@ MatusBarIconWidget {
                     "tnum": 1
                 })
             text: MatusNotificationService.notificationCount > 99 ? "99+" : MatusNotificationService.notificationCount
-            color: Theming.errorOn
+            color: Theming.primaryOn
             size: Theming.fontSizeSmallest
             weight: MatusText.Weight.Medium
         }
