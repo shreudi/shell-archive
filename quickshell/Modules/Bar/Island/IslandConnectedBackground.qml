@@ -36,7 +36,9 @@ Item {
         if (across <= 0)
             return []
         const bottomDock = root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
-        const w = root.islandWidth + 2 * root.cornerSize
+        // Footprint is the old visible body (islandWidth); the card's cornerSize strips
+        // only gave the concave fillets room to paint, which the union does not need.
+        const w = root.islandWidth
         return [
             {
                 id: "island",

@@ -62,13 +62,15 @@ Item {
     }
 
     // Centered pill grown across from the bezel; deep fuse for the generous waterdrop flare.
+    // Footprint is the old visible body (length + 2): the card's cornerSize strips only
+    // gave the concave fillets room to paint, which the union does not need.
     function _waterdropShape() {
         const bar = root.bar
         const g = bar.geometry
         const progress = bar.state.revealProgress
         const t = g.thickness
         const across = Math.min(t, (t + root.cornerSize) * progress)
-        const alongSize = g.length + 2 + 2 * root.cornerSize
+        const alongSize = g.length + 2
         const rect = g.project({
             alongPos: (root._windowAlong - alongSize) / 2,
             acrossPos: root._isStartEdge ? 0 : (root._windowAcross - across),
@@ -98,32 +100,32 @@ Item {
         const corners = root._corners(g)
         const sideMargin = g.frameInset + g.sectionIslandSideMargin
         const shapes = []
-        // Section footprints match the old card math; all orientations share the
-        // along layout, only the across extent differs.
+        // Section footprints are the old visible bodies (card strips dropped — the
+        // union flares from the body edge); all orientations share the along layout.
         const specs = [
             {
                 id: "barLeft",
                 alongPos: sideMargin,
-                alongSize: bar.leftSectionAlongSize + root.cornerSize,
+                alongSize: bar.leftSectionAlongSize,
                 exists: bar.hasLeftSection
             },
             {
                 id: "barMiddle",
-                alongPos: (root._windowAlong - (bar.middleSectionAlongSize + 2 * root.cornerSize)) / 2,
-                alongSize: bar.middleSectionAlongSize + 2 * root.cornerSize,
+                alongPos: (root._windowAlong - bar.middleSectionAlongSize) / 2,
+                alongSize: bar.middleSectionAlongSize,
                 // hasMiddleSection is already island-gated in BarContent
                 exists: bar.hasMiddleSection
             },
             {
                 id: "barRight",
-                alongPos: root._windowAlong - bar.rightSectionAlongSize - root.cornerSize - sideMargin,
-                alongSize: bar.rightSectionAlongSize + root.cornerSize,
+                alongPos: root._windowAlong - bar.rightSectionAlongSize - sideMargin,
+                alongSize: bar.rightSectionAlongSize,
                 exists: bar.hasRightSection
             }
         ]
         for (let i = 0; i < specs.length; i++) {
             const s = specs[i]
-            if (!s.exists || s.alongSize <= root.cornerSize)
+            if (!s.exists || s.alongSize <= 0)
                 continue
             const rect = g.project({
                 alongPos: s.alongPos,

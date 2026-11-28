@@ -40,7 +40,9 @@ Item {
         const across = Math.min(root.panelShapeHeight, (root.panelShapeHeight + r) * root.panelRevealProgress)
         if (across <= 0)
             return []
-        const width = root.panelWidth + 2 + 2 * r
+        // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
+        // strips only gave the concave fillets room to paint, which the union does not need.
+        const width = root.panelWidth + 2
         return [
             {
                 id: "drawer",

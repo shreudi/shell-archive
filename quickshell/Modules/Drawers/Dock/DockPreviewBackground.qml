@@ -41,9 +41,11 @@ Item {
         return [
             {
                 id: "preview",
-                x: Math.round(root.contentX - r),
+                // Footprint is the old visible body (the content rect); the ±r strips
+                // only gave the concave fillets room to paint, which the union does not need.
+                x: Math.round(root.contentX),
                 y: root.dockAtTop ? Math.round(root.contentY - 1) : Math.round(root.contentY + root.contentHeight + 1 - across),
-                width: root.contentWidth + 2 * r,
+                width: root.contentWidth,
                 height: across,
                 corners: root.dockAtTop ? {
                     tl: 0,
