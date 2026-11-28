@@ -65,5 +65,6 @@ Item {
 
         bar: root.bar
         hasBar: root.hasBar
+        frameActive: root.frameRingVisible
     }
 }

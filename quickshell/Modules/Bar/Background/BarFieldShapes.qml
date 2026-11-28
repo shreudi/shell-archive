@@ -15,6 +15,7 @@ Item {
 
     property var bar: null
     property bool hasBar: false
+    property bool frameActive: false
 
     readonly property var shapes: {
         if (!root.hasBar || !root.bar || !root.bar.geometry)
@@ -61,6 +62,38 @@ Item {
         }
     }
 
+    function _isolatedCorners(geometry, id) {
+        const corners = root._corners(geometry)
+        if (!root.frameActive)
+            return corners
+        if (geometry.isVertical) {
+            if (geometry.edge === BarGeometry.Edge.Start) {
+                if (id === "barLeft")
+                    corners.tr = 0
+                else if (id === "barRight")
+                    corners.br = 0
+            } else {
+                if (id === "barLeft")
+                    corners.tl = 0
+                else if (id === "barRight")
+                    corners.bl = 0
+            }
+            return corners
+        }
+        if (geometry.edge === BarGeometry.Edge.Start) {
+            if (id === "barLeft")
+                corners.bl = 0
+            else if (id === "barRight")
+                corners.br = 0
+        } else {
+            if (id === "barLeft")
+                corners.tl = 0
+            else if (id === "barRight")
+                corners.tr = 0
+        }
+        return corners
+    }
+
     // Centered pill grown across from the bezel; deep fuse for the generous waterdrop flare.
     // Footprint is the old visible body (length + 2): the card's cornerSize strips only
     // gave the concave fillets room to paint, which the union does not need.
@@ -98,7 +131,6 @@ Item {
         // vertical card's extra cornerSize strip only gave the fillets room to paint.
         const acrossFull = t
         const across = Math.min(acrossFull, (t + root.cornerSize + 2) * progress)
-        const corners = root._corners(g)
         const sideMargin = g.frameInset + g.sectionIslandSideMargin
         const shapes = []
         // Section footprints are the old visible bodies (card strips dropped — the
@@ -140,7 +172,7 @@ Item {
                 y: rect.y + root._offsetDelta.y,
                 width: rect.width,
                 height: rect.height,
-                corners: corners,
+                corners: root._isolatedCorners(g, s.id),
                 joins: "frame",
                 fuse: root.cornerSize
             })

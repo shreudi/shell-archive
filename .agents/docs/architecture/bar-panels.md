@@ -60,7 +60,7 @@ The Status Bar renders its interactive widgets, hover hitboxes, and layout secti
 
 1. **Geometry & Curvature Language:**
    - **Curvature synchronization:** The concave flare fillets (`RoundCorner.qml`) joining the screen bezel, outer drip fillets, and connected island corners are user-configurable via `MatusConfig.bar.roundCornerSize` (default 22px), matching the `roundCornerSize` setting in the Dynamic Island.
-   - **Corner Islands:** Outer edges hug the frame ring flush (`sectionIslandSideMargin = 0`, square outer bottom with `0` radius). Outer bottom corners drip below the bar via concave corner fillets (`CornerEnum.TopLeft` on the left island at `x: 0, y: height`; `CornerEnum.TopRight` on the right island at `x: width - cornerSize, y: height`), extending the frame ring contour downward. Inner top edges flare to the top bezel (`TopLeft` for left, `TopRight` for right) at `y: root.topThickness - 1`, and inner bottom corners round with `cornerSize`.
+   - **Corner Islands:** Outer edges hug the frame ring flush (`sectionIslandSideMargin = 0`). In the blob field, the screen-facing corner of each end island is squared so its selective frame join creates the quarter-curve into the adjacent frame edge; the other free-edge corners retain `cornerSize`.
    - **Middle Island:** Centered capsule with dual top flare fillets (`TopRight` at `x: 0`, `TopLeft` at `x: width - cornerSize`) and dual bottom rounded corners (`cornerSize`).
 2. **Frame Mask Cutouts (`ShellBackgrounds.qml`):**
    - The top frame strip is replaced by individual island cutouts in the `frameMask` rectangle tree (`leftCutRect`/`middleCutRect`/`rightCutRect` from `BarGeometry.project()`, etc.), seamlessly merging the islands into the frame ring without double-blending seams.
