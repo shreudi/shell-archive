@@ -297,6 +297,8 @@ Item {
 
         // === 4. Bar Popout Background ===
         BarPopoutBackground {
+            id: popoutBg
+
             hasBar: root.hasBar
         }
 
@@ -338,7 +340,7 @@ Item {
             frameRight: root.rightThickness
             frameBottom: root.bottomThickness
             frameRadius: root.innerRadius
-            shapes: barBg.fieldShapes
+            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes]
         }
     }
 }

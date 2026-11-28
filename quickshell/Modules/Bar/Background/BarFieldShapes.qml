@@ -78,7 +78,7 @@ Item {
             acrossSize: across
         })
         return {
-            id: "bar",
+            id: "barMiddle",
             x: rect.x + root._offsetDelta.x,
             y: rect.y + root._offsetDelta.y,
             width: rect.width,
