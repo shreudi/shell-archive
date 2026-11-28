@@ -94,8 +94,9 @@ Item {
         const g = bar.geometry
         const progress = bar.state.revealProgress
         const t = g.thickness
-        const vertical = g.orientation === BarGeometry.Orientation.Vertical
-        const acrossFull = vertical ? t + root.cornerSize : t
+        // Across extent is the old visible body (t) in every orientation — the legacy
+        // vertical card's extra cornerSize strip only gave the fillets room to paint.
+        const acrossFull = t
         const across = Math.min(acrossFull, (t + root.cornerSize + 2) * progress)
         const corners = root._corners(g)
         const sideMargin = g.frameInset + g.sectionIslandSideMargin

@@ -34,52 +34,63 @@ Item {
     // melt-clip container and the concave fillets. Without a frame (float bar)
     // a synthetic strip just off the screen edge keeps the flare look, and hide
     // flattens toward the edge instead of the ring.
+    // Uses bar.geometry.project() so both horizontal and vertical bars map
+    // along/across correctly without manual orientation branching.
     readonly property var fieldShapes: {
         if (!root.active || !root.bar || root.islandWidth <= 0 || MatusConfig.bar.island.transparent)
             return []
+        const g = root.bar.geometry
         const across = Math.min(root.islandHeight, (root.islandHeight + root.cornerSize + 2) * root.revealProgress)
         if (across <= 0)
             return []
-        const bottomDock = root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
         // Footprint is the old visible body (islandWidth); the card's cornerSize strips
         // only gave the concave fillets room to paint, which the union does not need.
         const w = root.islandWidth
+        const windowAlong = g.isVertical ? g.windowHeight : g.windowWidth
+        const windowAcross = g.isVertical ? g.windowWidth : g.windowHeight
+        const startEdge = g.edge === BarGeometry.Edge.Start
+        // Island centred along the bar edge, growing across from the bezel.
+        const rect = g.project({
+            alongPos: (windowAlong - w) / 2,
+            acrossPos: startEdge ? 0 : (windowAcross - across),
+            alongSize: w,
+            acrossSize: across
+        })
+        // Free-edge corners round; bezel-side corners stay 0 (flush in frame band).
+        const islandCorners = startEdge
+            ? (g.isVertical ? { tl: 0, tr: root.effectiveRadius, br: root.effectiveRadius, bl: 0 }
+                            : { tl: 0, tr: 0, br: root.effectiveRadius, bl: root.effectiveRadius })
+            : (g.isVertical ? { tl: root.effectiveRadius, tr: 0, br: 0, bl: root.effectiveRadius }
+                            : { tl: root.effectiveRadius, tr: root.effectiveRadius, br: 0, bl: 0 })
         const shapes = [
             {
                 id: "island",
-                x: (root.width - w) / 2 + root.slideDelta.x,
-                y: bottomDock ? (root.height - across + root.slideDelta.y) : root.slideDelta.y,
-                width: w,
-                height: across,
-                corners: bottomDock ? {
-                    tl: root.effectiveRadius,
-                    tr: root.effectiveRadius,
-                    br: 0,
-                    bl: 0
-                } : {
-                    tl: 0,
-                    tr: 0,
-                    br: root.effectiveRadius,
-                    bl: root.effectiveRadius
-                },
+                x: rect.x + root.slideDelta.x,
+                y: rect.y + root.slideDelta.y,
+                width: rect.width,
+                height: rect.height,
+                corners: islandCorners,
                 joins: root.frameActive ? "frame" : "islandEdge",
                 fuse: root.cornerSize
             }
         ]
         if (!root.frameActive) {
+            // Synthetic strip just off the screen bezel so the blob union keeps
+            // the flare look and hide flattens toward the edge, not into nothing.
             const k = root.cornerSize
+            const edgeRect = g.project({
+                alongPos: -k,
+                acrossPos: startEdge ? -k : windowAcross,
+                alongSize: windowAlong + 2 * k,
+                acrossSize: k
+            })
             shapes.push({
                 id: "islandEdge",
-                x: -k,
-                y: bottomDock ? root.height : -k,
-                width: root.width + 2 * k,
-                height: k,
-                corners: {
-                    tl: 0,
-                    tr: 0,
-                    br: 0,
-                    bl: 0
-                }
+                x: edgeRect.x,
+                y: edgeRect.y,
+                width: edgeRect.width,
+                height: edgeRect.height,
+                corners: { tl: 0, tr: 0, br: 0, bl: 0 }
             })
         }
         return shapes
