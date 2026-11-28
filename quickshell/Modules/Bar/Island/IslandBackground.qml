@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Modules.Bar
+import qs.Modules.UnifiedShell
 
 // Dynamic Island background renderer (pill and notch modes):
 // Directly hosted inside DynamicIsland at z: 0 to layer above bar content
@@ -28,7 +29,7 @@ Item {
     readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
     readonly property real islandRadius: roundedCornerRadius
     readonly property real compactRadius: root.height / 2
-    readonly property real effectiveRadius: root.expanded ? islandRadius : compactRadius
+    readonly property real effectiveRadius: root.expanded || root.isNotch ? islandRadius : compactRadius
     readonly property int shadowMargin: Theming.shellShadowBlurMax
 
     anchors.fill: parent
@@ -72,32 +73,65 @@ Item {
             }
         }
 
-        // Notch mode: the blob field owns the notch silhouette (IslandConnectedBackground
-        // feeds it in every mode — frame union when connected, screen-edge strip melt on a
-        // float bar). This local card renders only for transparent islands, whose fade the
-        // field cannot express; without the field behind it reads as a half-capsule
-        // (Qt Rectangle has no per-corner radii).
-        Rectangle {
-            id: notchShape
+        // Independent notches keep the SDF silhouette but bypass shell-wide opacity.
+        BlobField {
+            id: notchField
 
-            visible: root.isNotch && MatusConfig.bar.island.transparent
-            x: (parent.width - width) / 2
-            y: (parent.height - root.height) / 2
-            width: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
-            height: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
-            radius: root.effectiveRadius
-            color: Theming.connectedSurface
-            opacity: MatusConfig.bar.island.transparent ? Theming.connectedSurfaceOpacity : 1.0
-            // needs own layer to avoid shadow bleed overlap
-            layer.enabled: opacity < 1.0
-            layer.smooth: true
-
-            Behavior on radius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
+            anchors.fill: parent
+            visible: root.isNotch && MatusConfig.bar.mode !== "connected"
+            tint: Theming.connectedSurface
+            floatTint: Theming.connectedSurface
+            floatAlpha: MatusConfig.bar.island.transparent ? MatusConfig.appearance.baseTransparency : 1.0
+            smoothing: 14
+            shapes: {
+                const islandWidth = root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
+                const islandHeight = root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
+                if (islandWidth <= 0 || islandHeight <= 0)
+                    return []
+                const radius = root.roundedCornerRadius
+                const islandAtTop = root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
+                const x = (shadowHost.width - islandWidth) / 2
+                const y = (shadowHost.height - islandHeight) / 2
+                const corners = islandAtTop ? {
+                    tl: 0,
+                    tr: 0,
+                    br: root.effectiveRadius,
+                    bl: root.effectiveRadius
+                } : {
+                    tl: root.effectiveRadius,
+                    tr: root.effectiveRadius,
+                    br: 0,
+                    bl: 0
                 }
+                const shapes = [
+                    {
+                        id: "island",
+                        x: x,
+                        y: y,
+                        width: islandWidth,
+                        height: islandHeight,
+                        corners: corners,
+                        joins: "islandEdge",
+                        fuse: radius,
+                        material: 1
+                    }
+                ]
+                if (radius > 0)
+                    shapes.push({
+                        id: "islandEdge",
+                        x: x - radius,
+                        y: islandAtTop ? y - radius : y + islandHeight,
+                        width: islandWidth + 2 * radius,
+                        height: radius,
+                        corners: {
+                            tl: 0,
+                            tr: 0,
+                            br: 0,
+                            bl: 0
+                        },
+                        material: 1
+                    })
+                return shapes
             }
         }
     }

@@ -20,7 +20,7 @@ The animated shell chrome solves this with the **blob field** (one SDF shader, n
 
 ## Pattern 0: Blob Field (the shell silhouettes — current engine)
 
-Every animated, frame-fused silhouette in the unified shell (frame ring, bar waterdrop/section islands, drawers, dock preview, bar popouts, sidebar, dynamic-island notch) renders through **one `ShaderEffect` SDF field** (`quickshell/Modules/UnifiedShell/BlobField.qml` + `blobfield.frag`), hosted inside the `shellBackground` layer.
+Every animated, frame-fused silhouette in the unified shell (frame ring, bar waterdrop/section islands, drawers, dock preview, bar popouts, sidebar, connected dynamic-island notch) renders through the shared `ShaderEffect` SDF field (`quickshell/Modules/UnifiedShell/BlobField.qml` + `blobfield.frag`), hosted inside the `shellBackground` layer. An independent island notch uses the same `BlobField` locally under `IslandBackground`'s bounded shadow host, so its opacity override bypasses the shell group's global fade without splitting its silhouette.
 
 ### Contract
 
@@ -34,7 +34,7 @@ Every animated, frame-fused silhouette in the unified shell (frame ring, bar wat
 
 ### Rules the field makes obsolete (and where they still apply)
 
-- **No connect bleeds, no melt-clip containers, no concave-fillet Repeaters, no mask FBO** for shell chrome — the union has no inter-shape seams to bleed and no clip to allocate. The legacy clip/concaved trees were deleted with the migration; `MatusConcavedRect` + `RoundCorner` remain for **static chrome** (Hub, `WallpaperFloatingBar`) only.
+- **No connect bleeds, no melt-clip containers, no concave-fillet Repeaters, no mask FBO** for connected shell chrome — the union has no inter-shape seams to bleed and no clip to allocate. `MatusConcavedRect` + `RoundCorner` remain for static chrome only.
 - **Field under bodies:** never subtract a body's interior from the union; painting bodies stay opaque. A hole punched on close is not a morph (iRiS' documented bug).
 - **Quantize bbox growth** to the reach margin (`floor`/`ceil` in `_bounds`) so a morph doesn't resize the shader quad every pixel.
 - **Float material:** connected-*styled* chrome on a float bar (popout/sidebar/preview have their own mode settings) emits `material: 1` and paints `floatTint` (`Theming.surface`) at `floatAlpha` — replacing the old `chromeColor`/`chromeOpacity` switches on the deleted concaved trees.

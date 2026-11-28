@@ -190,6 +190,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        visible: !root.isBarConnected
         first: true
         last: false
         iconName: "lens_blur"

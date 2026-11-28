@@ -320,7 +320,7 @@ Item {
         }
     }
 
-    // Island background shape (pill / notch) — rendered behind content when not in connected mode
+    // Island background shape (pill / notch) — rendered locally for independent modes
     IslandBackground {
         bar: root.bar
         expanded: root.isExpanded
