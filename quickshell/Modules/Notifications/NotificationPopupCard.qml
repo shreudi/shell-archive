@@ -19,7 +19,6 @@ Item {
     required property int index
     readonly property var notifData: modelData || null
     readonly property bool isCritical: notifData ? notifData.isCritical : false
-    readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property int cardWidth: 380
     readonly property real swipeThreshold: cardWidth * 0.35
     readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered
@@ -243,7 +242,6 @@ Item {
             height: root.targetCardHeight
             topFree: root.topFree
             bottomFree: root.bottomFree
-            isCritical: root.isCritical
             animatedCorners: !root.dragActive
             color: Theming.surface // purposely not transparent
             opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
@@ -302,7 +300,7 @@ Item {
 
                             MatusText {
                                 text: root.notifData ? root.notifData.displayAppName : ""
-                                color: root.isCritical ? Theming.error : Theming.primary
+                                color: Theming.primary
                                 size: Theming.fontSizeSmall
                                 weight: MatusText.Weight.DemiBold
                                 elide: Text.ElideRight
@@ -310,14 +308,14 @@ Item {
 
                             MatusText {
                                 text: "\u00B7"
-                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 size: Theming.fontSizeSmall
                                 weight: MatusText.Weight.Bold
                             }
 
                             MatusText {
                                 text: root._relativeTime
-                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 size: Theming.fontSizeSmall
                             }
                         }
@@ -326,7 +324,7 @@ Item {
                         MatusText {
                             Layout.fillWidth: true
                             text: root.notifData ? root.notifData.summary : ""
-                            color: root.contentColor
+                            color: Theming.surfaceOn
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.DemiBold
                             elide: Text.ElideRight
@@ -341,8 +339,8 @@ Item {
                         Layout.alignment: Qt.AlignTop
                         visible: root.hasExpandableContent && root.isInteractive
                         iconName: "expand_more"
-                        iconColor: root.isCritical ? Theming.error : root.contentColor
-                        bgColor: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : Theming.surfaceContainer
+                        iconColor: Theming.surfaceOn
+                        bgColor: Theming.surfaceContainer
                         rotation: root._expanded ? 180 : 0
                         restShape: MaterialShape.Shape.Circle
                         morphShape: MaterialShape.Shape.Circle
@@ -384,7 +382,7 @@ Item {
                             width: parent.width
                             visible: root.hasBody
                             text: root.notifData ? root.notifData.body : ""
-                            color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             size: Theming.fontSizeSmall
                             wrapMode: Text.WordWrap
                             maximumLineCount: 10

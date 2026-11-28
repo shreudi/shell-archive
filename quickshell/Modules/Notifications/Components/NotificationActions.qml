@@ -12,10 +12,6 @@ RowLayout {
 
     property var notifData: null
 
-    // !!: history snapshots carry no isCritical (undefined must not hit the bool property)
-    readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
-    readonly property color actionColor: root.isCritical ? Theming.error : Theming.primary
-
     signal invoked
 
     visible: notifData && notifData.actions && notifData.actions.length > 0
@@ -59,7 +55,7 @@ RowLayout {
 
                 anchors.fill: parent
                 cornerRadius: Math.round(4 * Theming.radiusMultiplier)
-                rippleColor: root.actionColor
+                rippleColor: Theming.primary
             }
 
             MatusText {
@@ -73,7 +69,7 @@ RowLayout {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: actionChip.modelData ? actionChip.modelData.text : ""
-                color: actionArea.containsPress ? Theming.withAlpha(root.actionColor, Theming.opacitySecondary) : actionArea.containsMouse ? root.actionColor : Theming.withAlpha(root.actionColor, Theming.opacityNearFull)
+                color: actionArea.containsPress ? Theming.withAlpha(Theming.primary, Theming.opacitySecondary) : actionArea.containsMouse ? Theming.primary : Theming.withAlpha(Theming.primary, Theming.opacityNearFull)
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.DemiBold
 

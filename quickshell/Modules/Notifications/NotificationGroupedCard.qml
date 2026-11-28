@@ -20,7 +20,6 @@ Item {
     readonly property int notificationCount: notifications.length
     readonly property var latestNotif: notificationCount > 0 ? notifications[0] : null
     readonly property bool isCritical: groupData ? !!groupData.isCritical : false
-    readonly property color contentColor: isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property real latestTime: groupData ? (groupData.latestTime ?? 0) : 0
 
     // Bumped by the panel every 30s so relative timestamps re-render
@@ -189,7 +188,7 @@ Item {
 
                             MatusText {
                                 text: root.groupData ? root.groupData.appName : ""
-                                color: root.isCritical ? Theming.error : Theming.primary
+                                color: Theming.primary
                                 size: Theming.fontSizeNormal
                                 weight: MatusText.Weight.DemiBold
                                 elide: Text.ElideRight
@@ -197,7 +196,7 @@ Item {
 
                             MatusText {
                                 text: "\u00B7"
-                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 size: Theming.fontSizeSmall
                             }
 
@@ -206,7 +205,7 @@ Item {
                                     root.timeTick
                                     return MatusNotificationService.relativeTime(root.latestTime)
                                 }
-                                color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 size: Theming.fontSizeSmall
                             }
                         }
@@ -268,7 +267,6 @@ Item {
                         notifData: modelData
                         itemIndex: index
                         isSingle: root.notificationCount === 1
-                        contentColor: root.contentColor
                         timeTick: root.timeTick
                         onDismissClicked: function (data) {
                             root.dismissNotificationClicked(data)
@@ -290,7 +288,6 @@ Item {
                 topFree: root.visibleCount > 0 ? 1 - root._itemPresence(root.visibleCount - 1) : 1
                 bottomFree: 1.0
                 customColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                isCritical: root.isCritical
                 scale: footerArea.containsPress ? 0.98 : (footerArea.containsMouse ? 1.015 : 1.0)
                 transformOrigin: Item.Center
 
@@ -334,7 +331,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "expand_more"
                         font.pixelSize: Theming.iconSizeSm
-                        color: footerArea.containsMouse ? root.contentColor : Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        color: footerArea.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         fill: footerArea.containsMouse ? 1.0 : 0.0
                         rotation: root._expanded ? 180 : 0
 
@@ -360,7 +357,7 @@ Item {
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root._expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
-                        color: footerArea.containsMouse ? root.contentColor : Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                        color: footerArea.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
 
@@ -560,10 +557,9 @@ Item {
             width: itemRoot.width
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
             height: implicitHeight
-            customColor: Theming.withAlpha(itemRoot.isCritical ? Theming.errorContainer : (innerHover.hovered ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh), MatusConfig.appearance.layerTransparency)
+            customColor: Theming.withAlpha(innerHover.hovered ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
             topFree: itemRoot.topFree
             bottomFree: itemRoot.bottomFree
-            isCritical: itemRoot.isCritical
             animatedCorners: !itemSwipeHandler.active
             scale: itemSwipeHandler.active ? 1.0 : (innerHover.hovered ? 1.010 : 1.0)
             transformOrigin: Item.Center

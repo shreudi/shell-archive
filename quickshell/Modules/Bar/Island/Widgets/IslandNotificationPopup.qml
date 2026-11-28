@@ -21,7 +21,6 @@ Item {
     readonly property var notifData: (MatusNotificationService.popups && MatusNotificationService.popups.length > 0) ? MatusNotificationService.popups[0] : null
     readonly property int popupCount: MatusNotificationService.popups ? MatusNotificationService.popups.length : 0
     readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
-    readonly property color contentColor: root.isCritical ? Theming.errorContainerOn : Theming.surfaceOn
     readonly property bool isHovered: hoverTracker.hovered
     readonly property bool hasBody: !!(root.notifData && root.notifData.body && root.notifData.body !== "")
     readonly property bool hasActions: !!(root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
@@ -152,7 +151,7 @@ Item {
 
                         MatusText {
                             text: root.notifData ? root.notifData.displayAppName : ""
-                            color: root.isCritical ? Theming.error : Theming.primary
+                            color: Theming.primary
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.DemiBold
                             elide: Text.ElideRight
@@ -161,14 +160,14 @@ Item {
 
                         MatusText {
                             text: "\u00B7"
-                            color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.Bold
                         }
 
                         MatusText {
                             text: root.relativeTime
-                            color: Theming.withAlpha(root.contentColor, Theming.opacityHint)
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                             size: Theming.fontSizeSmall
                         }
 
@@ -236,7 +235,7 @@ Item {
 
                         Layout.fillWidth: true
                         text: root.notifData ? root.notifData.summary : ""
-                        color: root.contentColor
+                        color: Theming.surfaceOn
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
@@ -271,7 +270,7 @@ Item {
                                 width: parent.width
                                 visible: root.hasBody
                                 text: root.notifData ? root.notifData.body : ""
-                                color: Theming.withAlpha(root.contentColor, Theming.opacitySecondary)
+                                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                                 size: Theming.fontSizeSmall
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: 10
@@ -309,8 +308,8 @@ Item {
                 Layout.bottomMargin: Math.round(6 * Theming.paddingMultiplier)
                 visible: root.notifData && root.notifData.effectiveTimeout > 0
                 progress: root.notifData ? root.notifData.timeoutProgress : 1.0
-                progressColor: root.isCritical ? Theming.error : Theming.primary
-                trackColor: root.isCritical ? Theming.errorContainer : Theming.secondaryContainer
+                progressColor: Theming.primary
+                trackColor: Theming.secondaryContainer
                 thickness: Math.round(3 * Theming.paddingMultiplier)
                 showStopIndicator: false
             }
