@@ -45,12 +45,16 @@ Item {
         const filletSize = p.filletSize
         const material = root.barConnected ? 0 : 1
         const shapes = []
-        if (root.isHugging)
+        if (root.isHugging) {
+            // Track the content's sliding edge exactly (same progress source) so the
+            // melting card always contains the content; the union flare paints beyond it.
+            const contentNear = root.isLeft ? 0 : root.targetScreen.width - (p.sidebarWidth + p.rightMargin) * p.revealProgress
+            const contentFar = root.isLeft ? (p.sidebarWidth + p.leftMargin) * p.revealProgress : root.targetScreen.width
             shapes.push({
                 id: "sidebar",
-                x: root.x + (root.isLeft ? 0 : filletSize),
+                x: contentNear,
                 y: root.y,
-                width: Math.max(0, root.width - filletSize),
+                width: Math.max(0, contentFar - contentNear),
                 height: root.height,
                 corners: {
                     tl: 0,
@@ -62,7 +66,7 @@ Item {
                 fuse: filletSize,
                 material: material
             })
-        else if (root.isWaterdrop) {
+        } else if (root.isWaterdrop) {
             shapes.push({
                 id: "sidebar",
                 x: root.x,
