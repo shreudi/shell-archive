@@ -94,7 +94,7 @@ Bar-anchored popouts (Control Center, Dashboard, Notifications, Media Player, Po
 ### Geometry Contract
 `BarPopout` calculates and exports geometry properties read directly by `BarPopoutBackground`:
 - `bgX`, `bgY`, `bgWidth`, `bgHeight`
-- Corner styling: `isRight`, `isLeft`, `doubleRoundedCorners`, `tuckLeft`, `tuckRight`, `bottomCornerSize`, `contentSpatialProgress`.
+- Corner styling: `isRight`, `isLeft`, `doubleRoundedCorners`, `bottomCornerSize`, `contentSpatialProgress`.
 
 The background half is **field-fed**: `BarPopoutBackground.fieldShapes` turns the body rect into one blob-field shape (docked-edge corners 0, open corners `Theming.radiusLg`, joins `[bar section, frame]`, float material on a non-connected bar) whose union with the bar/ring replaces the concave flare fillets and hugging `RoundCorner` extras. The two-part contract (content at z3, background at z1 sharing the blur layer) is unchanged; float popouts still draw the plain self-fading `Rectangle`.
 

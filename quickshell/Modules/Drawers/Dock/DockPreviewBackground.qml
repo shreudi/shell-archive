@@ -32,7 +32,7 @@ Item {
         if (root.isFloat || root.contentWidth <= 0)
             return []
         const r = root.cornerRadius
-        const across = (root.contentHeight + 1) * root._reveal
+        const across = root.contentHeight * root._reveal
         if (across <= 0)
             return []
         const lg = Theming.radiusLg
@@ -42,7 +42,7 @@ Item {
                 // Footprint is the old visible body (the content rect); the ±r strips
                 // only gave the concave fillets room to paint, which the union does not need.
                 x: Math.round(root.contentX),
-                y: root.dockAtTop ? Math.round(root.contentY - 1) : Math.round(root.contentY + root.contentHeight + 1 - across),
+                y: root.dockAtTop ? Math.round(root.contentY) : Math.round(root.contentY + root.contentHeight - across),
                 width: root.contentWidth,
                 height: across,
                 corners: root.dockAtTop ? {

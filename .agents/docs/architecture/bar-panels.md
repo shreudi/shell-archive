@@ -116,13 +116,14 @@ During initial `dynamicIslandLoader` incubation, mode switching, or unmount, `dy
 
 ### 1.4 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
 
-The connected bar, drawer, popouts, dock previews, and frame ring form **one visual silhouette** whose pieces deliberately overlap by 1–2px: the `MatusConcavedRect` connect bleeds (`connectTop` = 2px vertical, `connectLeft/Right` = 1px horizontal), the waterdrop fillets' `y: topThickness - 1` frame overlap, the drawer's `bottomMargin: frameInset - 1` tuck, and the popout's `connectTop` bleed onto the bar. Those overlaps are seamless **only if every piece composites at full local opacity inside the single `shellBackground` FBO and the user fade is applied exactly once to the whole layer**.
+The connected bar, drawer, popouts, dock previews, sidebar, island notch, and frame ring form **one visual silhouette** in the shared `BlobField` SDF union. Field members meet at their exact geometry; no connect bleeds or pixel tucks are needed because the shader unions their distances before applying one anti-aliasing pass. The user fade is applied exactly once to the whole `shellBackground` layer.
 
 | Chrome                                                              | Opacity binding                   | Why                                                                                                             |
 | :------------------------------------------------------------------ | :-------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| `shellBackground` layer (`ShellBackgrounds.qml`)                    | `Theming.connectedSurfaceOpacity` | The ONE fade for the whole connected silhouette.                                                                |
-| `waterdropBarBgContainer`, `connectedIsolatedBarBg`, `huggingBarBg` | _(none — local `1`)_              | Their bleeds overlap the frame ring; a local fade would double-blend those pixels into dark 1px junction lines. |
-| `floatBarBg`, `isolatedBarBg`                                       | `Theming.floatSurfaceOpacity`     | Detached pieces with no bleeds — nothing ever overlaps them, so they self-fade.                                 |
+| `shellBackground` layer (`ShellBackgrounds.qml`) | `Theming.connectedSurfaceOpacity` | The ONE fade for the whole connected silhouette.                                       |
+| `BlobField` connected material                 | Local alpha `1`                   | The group fade applies once after the SDF union is rendered.                           |
+| `BlobField` float material                     | `Theming.floatSurfaceOpacity`     | Float-styled field members keep the user's fade in bezel mode.                         |
+| `floatBarBg`, `isolatedBarBg`                  | `Theming.floatSurfaceOpacity`     | Detached rectangles self-fade with no field overlap padding.                           |
 
 > ### ⚠️ MANDATORY RULE: Never fade connected chrome containers individually
 >
@@ -134,7 +135,7 @@ The connected bar, drawer, popouts, dock previews, and frame ring form **one vis
 - `connectedSurfaceOpacity` (`1` when bezel is active, else `baseTransparency`): the single layer fade. Kept as Item opacity, not color alpha, so Hyprland `blur`/`ignore_alpha` rules keep working.
 - `floatSurfaceOpacity` (`baseTransparency` when bezel is active, else `1`): self-fade for detached chrome — it must stay user-faded in bezel mode while the connected silhouette goes opaque.
 
-**Residual caveat (accepted):** bezel active via the dock while the _bar_ is float and a connected-styled popout hangs off it — the popout follows its float parent's translucency, and a faint junction band appears at the 2px overlap. Translucent-over-translucent overlap cannot composite seamlessly without restructuring both pieces into a shared fade subgroup; not worth it for one config.
+**Residual caveat (accepted):** bezel active via the dock while the _bar_ is float and a connected-styled popout hangs off it — the popout follows its float parent's translucency, and a faint junction band can remain because the float bar rectangle is outside the SDF field's material blend.
 
 ---
 

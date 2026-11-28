@@ -45,7 +45,7 @@ Item {
             {
                 id: "drawer",
                 x: (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0),
-                y: root.dockAtTop ? (root.frameInset - 1) : (root.height - across - root.frameInset + 1),
+                y: root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset),
                 width: width,
                 height: across,
                 corners: root.dockAtTop ? {
@@ -106,10 +106,9 @@ Item {
 
         width: pillWidth + 2 * root.roundedCornerRadius
         height: root.panelShapeHeight
-        // Float self-fades (keeps the user fade in bezel mode); connected is faded
-        // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
+        // Float self-fades in bezel mode; connected fades once at shellBackground.
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
-        y: !root.dockAtTop ? (parent.height - height - (root.isFloat ? root.frameInset : root.frameInset - 1)) : (root.isFloat ? root.frameInset : root.frameInset - 1)
+        y: !root.dockAtTop ? (parent.height - height - root.frameInset) : root.frameInset
         anchors.horizontalCenter: parent.horizontalCenter
 
         transform: Translate {

@@ -62,10 +62,7 @@ Item {
         const bodyY = orientation === 1 ? (flareTop ? filletSize : 0) : (edge === 1 ? bottomInset : 0)
         const bodyWidth = orientation === 1 ? (width - bodyX - (edge === 0 ? p.sideCornerSize : 0)) : (width - bodyX - (flareRight ? filletSize : 0))
         const bodyHeight = orientation === 1 ? Math.max(0, height - bodyY - (flareBottom ? filletSize : 0)) : Math.max(0, height - bottomInset)
-        // The connected 1px tuck must not keep the join bulb alive after the body collapses.
-        const fuseWidth = Math.max(0, bodyWidth - (p.isConnected ? 1 : 0))
-        const fuseHeight = Math.max(0, bodyHeight - (p.isConnected ? 1 : 0))
-        const fuseScale = Math.min(1, Math.min(fuseWidth, fuseHeight) / Math.max(1, filletSize / 2))
+        const fuseScale = Math.min(1, Math.min(bodyWidth, bodyHeight) / Math.max(1, filletSize / 2))
         // Melt into the bar section it grew from; the frame is the always-valid
         // fallback (hugging mode has no bar shapes — the bar IS the ring).
         const joins = p.isLeft ? ["barLeft", "frame"] : p.isRight ? ["barRight", "frame"] : ["barMiddle", "frame"]

@@ -99,7 +99,6 @@ Item {
         return shapes
     }
 
-    clip: true
     visible: hasOverlay && activeOverlay.revealProgress > 0
     opacity: root.chromeOpacity
     x: hasOverlay ? activeOverlay.bgX : 0

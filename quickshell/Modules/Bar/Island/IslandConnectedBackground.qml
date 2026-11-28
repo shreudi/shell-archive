@@ -30,7 +30,7 @@ Item {
         if (rect.width <= 0 || rect.height <= 0)
             return []
         const islandAtTop = g.isVertical || g.edge === BarGeometry.Edge.Start
-        const across = Math.min(rect.height, (rect.height + root.cornerSize + 2) * root.revealProgress)
+        const across = Math.min(rect.height, (rect.height + root.cornerSize) * root.revealProgress)
         if (across <= 0)
             return []
         const islandCorners = islandAtTop ? {
