@@ -149,6 +149,7 @@ Item {
 
         HoverHandler {
             id: cardHoverHandler
+
             enabled: root.progress > 0.9 && !root._isAnySelected && !root.isClosing
         }
 
@@ -327,6 +328,7 @@ Item {
 
         Image {
             id: appIconImg
+
             anchors.fill: parent
             source: root._appIconUrl
             sourceSize: Qt.size(parent.width, parent.height)

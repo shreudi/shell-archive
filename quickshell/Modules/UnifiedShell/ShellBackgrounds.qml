@@ -168,6 +168,8 @@ Item {
         }
 
         // === 1. Shell Frame ===
+        // Old inverted-mask frame; the blob field replaces it behind blobChrome
+        // (deleted with the flag at Phase 7).
         Rectangle {
             id: frameFill
 
@@ -314,10 +316,15 @@ Item {
             frameThickness: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness
         }
 
-        // Blob-field dev harness (Phase 1 acceptance): test pill + satellite fusing against the
-        // real frame ring. Remove once the feeders absorb the frame and the flag flips.
+        // === 1b. Blob Field Frame ===
+        // The SDF field's frame member replaces frameFill/frameMask behind blobChrome:
+        // thicknesses and inner radius come from the same single-source root bindings
+        // (hugging-bar blend and fullscreen hover fade included), and the waterdrop /
+        // island notch cutouts become unions once their feeders arrive (Phases 3/6).
+        // The test pill + satellite are the Phase 1/2 dev harness — removed when the
+        // bar feeder lands.
         BlobField {
-            id: blobHarness
+            id: shellField
 
             property bool _blobOut: true
             readonly property real _pillTl: _blobOut ? 28 : 0
@@ -373,10 +380,10 @@ Item {
             }
 
             Timer {
-                running: blobHarness.visible
+                running: shellField.visible
                 interval: 1800
                 repeat: true
-                onTriggered: blobHarness._blobOut = !blobHarness._blobOut
+                onTriggered: shellField._blobOut = !shellField._blobOut
             }
         }
     }
