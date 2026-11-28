@@ -19,10 +19,15 @@ Item {
     property string currentTheme: "dark"
     readonly property bool isDark: currentTheme === "dark"
 
-    // OLED mode — replaces the old bezel mode. The daemon's matugen pipeline
-    // forces the surface role to #000000 in every mode, the shell locks to dark
-    // theme, and the shell surface gate below overrides transparency off.
+    // OLED mode — replaces the old bezel mode. Surfaces render pure black, the
+    // shell locks to dark theme, and the shell surface gate below overrides
+    // transparency off.
     readonly property bool oledMode: MatusConfig.appearance.oledMode
+
+    // Whether the OLED surface override is additionally baked into the daemon's
+    // matugen generation (scope "matugen") or applied purely shell-side
+    // (scope "shell").
+    readonly property bool oledMatugenScope: oledMode && MatusConfig.appearance.oledScope === "matugen"
 
     // The mode matugen actually runs with: OLED forces dark; otherwise session
     // override if active, else the persisted colorScheme preference.
@@ -59,7 +64,10 @@ Item {
     readonly property color onTertiaryFixed: colors.on_tertiary_fixed
     readonly property color onTertiaryFixedVariant: colors.on_tertiary_fixed_variant
 
-    readonly property color surface: colors.surface
+    // OLED mode forces the surface role itself to pure black shell-side, so the
+    // override is instant and independent of the matugen scope; scope "matugen"
+    // additionally bakes it into the generated palette (daemon --import-json).
+    readonly property color surface: oledMode ? "#000000" : colors.surface
     readonly property color surfaceOn: colors.on_surface
     readonly property color surfaceVariant: colors.surface_variant
     readonly property color surfaceVariantOn: colors.on_surface_variant
@@ -699,14 +707,21 @@ Item {
     }
     onCurrentColorChanged: updateAutoTheme()
 
-    // OLED toggle re-runs the palette generation so matugen lands the black
-    // surface, and refreshes the Hyprland blur/ignore_alpha rules (no longer
-    // transparent).
+    // OLED toggle: only regenerate the palette when the matugen scope is (or
+    // was) baking the override into generation; shell-scope black lands instantly
+    // through the surface override above. Also refreshes the Hyprland
+    // blur/ignore_alpha rules (no longer transparent).
     onOledModeChanged: {
         MatusLogger.log("Theme", "OLED mode: " + oledMode)
-        recolorRequested()
+        if (!oledMode || oledMatugenScope)
+            recolorRequested()
         MatusConfig.updateHyprlandLayerRules()
     }
+
+    // Scope flip while OLED is on changes whether generation carries the
+    // override — regenerate the palette to match.
+    onOledMatugenScopeChanged: if (oledMode)
+        recolorRequested()
 
     // --- Palette Persistence ---
 

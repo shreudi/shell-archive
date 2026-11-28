@@ -146,7 +146,7 @@ Item {
             "mode": Theming.effectiveMode,
             "type": MatusConfig.wallpaper.matugenType,
             "sourceIndex": root.sourceIndex,
-            "oled": Theming.oledMode
+            "oled": Theming.oledMatugenScope
         })
     }
 
@@ -184,7 +184,7 @@ Item {
             "mode": Theming.effectiveMode,
             "type": MatusConfig.wallpaper.matugenType,
             "sourceIndex": idx,
-            "oled": Theming.oledMode
+            "oled": Theming.oledMatugenScope
         })
     }
 

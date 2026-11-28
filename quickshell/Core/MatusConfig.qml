@@ -623,6 +623,10 @@ Item {
                 property bool blurEnabled: false
                 property bool shadowsEnabled: true
                 property bool oledMode: false
+                // Where the OLED surface override applies: "shell" patches the
+                // shell tokens only; "matugen" also bakes it into the daemon's
+                // palette generation.
+                property string oledScope: "matugen"
                 property bool notifFullscreenPopups: true
                 property string notifPosition: "bottom-right"
                 property bool osdFullscreenPopups: true
