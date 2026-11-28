@@ -485,6 +485,11 @@ Item {
     // connects to show instant feedback.
     signal themeModeChanged
 
+    // Emitted when a theme mode change is rejected (OLED dark-lock). The shared
+    // OSD connects once, so every caller (launcher, Hub, shortcuts, widget)
+    // gets the same blocked feedback; IPC additionally surfaces the reason.
+    signal themeChangeBlocked(string reason)
+
     // --- Theme Mode Functions ---
 
     // Re-derive the displayed theme from matugen's `current` output (the source of
@@ -517,13 +522,16 @@ Item {
     // User-requested mode change: persist + flip currentTheme immediately + trigger a
     // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
     // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
-    function setThemeMode(mode) {
+    // Returns "" on success, or the rejection reason (OLED dark-lock).
+    function setThemeMode(mode): string {
         if (oledMode) {
-            MatusLogger.log("Theme", "OLED mode locks the shell to dark theme")
-            return
+            const reason = "Blocked by OLED mode (dark theme locked)"
+            MatusLogger.warn("Theme", reason)
+            themeChangeBlocked(reason)
+            return reason
         }
         if (MatusConfig.wallpaper.colorScheme === mode && overrideMode.length === 0)
-            return
+            return ""
         overrideMode = ""
         MatusConfig.wallpaper.colorScheme = mode
         if (mode !== "smart")
@@ -533,15 +541,19 @@ Item {
             recolorRequested()
         if (mode !== "smart")
             themeModeChanged()
+        return ""
     }
 
     // ThemeToggle (bar): session-only override — does NOT persist to colorScheme.
     // If the user set "smart" in Settings, that preference survives; the override
     // is cleared on the next applyWallpaper() call.
-    function toggleTheme() {
+    // Returns "" on success, or the rejection reason (OLED dark-lock).
+    function toggleTheme(): string {
         if (oledMode) {
-            MatusLogger.log("Theme", "OLED mode locks the shell to dark theme")
-            return
+            const reason = "Blocked by OLED mode (dark theme locked)"
+            MatusLogger.warn("Theme", reason)
+            themeChangeBlocked(reason)
+            return reason
         }
         var mode = currentTheme === "dark" ? "light" : "dark"
         overrideMode = mode
@@ -550,6 +562,7 @@ Item {
         if (MatusConfig.wallpaper.enabled)
             recolorRequested()
         themeModeChanged()
+        return ""
     }
 
     // Drops any session override so the persisted colorScheme applies again.

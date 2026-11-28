@@ -346,6 +346,16 @@ Item {
         target: Theming
     }
 
+    // Theme change rejected (OLED dark-lock) — shared feedback for every
+    // caller: launcher commands, Hub theme tiles, shortcuts, widget, IPC.
+    Connections {
+        function onThemeChangeBlocked(reason) {
+            root.showTextOsd("block", reason)
+        }
+
+        target: Theming
+    }
+
     // External config reload OSD.
     Connections {
         function onConfigReloadedExternally() {
