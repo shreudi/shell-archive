@@ -132,7 +132,8 @@ Item {
     // --- Dynamic Hyprland Layer Rules ---
 
     function updateHyprlandLayerRules() {
-        var isTransparent = appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0
+        // OLED mode forces every surface opaque, so no blur/ignore_alpha rules.
+        var isTransparent = !appearance.oledMode && appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0
         var effectiveBlur = appearance.blurEnabled && isTransparent
         var ignoreVal = Math.max(0, appearance.baseTransparency - 0.03).toFixed(2)
         var luaScript = "hl.layer_rule({ name = 'matushell-blur', match = { namespace = '^matushell:.*' }, blur = " + (effectiveBlur ? "true" : "false") + " }); "
@@ -177,6 +178,12 @@ Item {
             if (root.configLoaded)
                 root.updateHyprlandLayerRules()
         }
+
+        function onOledModeChanged() {
+            if (root.configLoaded)
+                root.updateHyprlandLayerRules()
+        }
+
         function onBlurEnabledChanged() {
             if (root.configLoaded)
                 root.updateHyprlandLayerRules()
@@ -615,7 +622,7 @@ Item {
                 property bool dndEnabled: false
                 property bool blurEnabled: false
                 property bool shadowsEnabled: true
-                property bool bezelMode: false
+                property bool oledMode: false
                 property bool notifFullscreenPopups: true
                 property string notifPosition: "bottom-right"
                 property bool osdFullscreenPopups: true

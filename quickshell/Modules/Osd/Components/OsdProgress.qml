@@ -21,7 +21,7 @@ Rectangle {
     implicitWidth: Math.round(360 * Theming.paddingMultiplier)
     implicitHeight: Theming.barHeight
     radius: height / 2
-    color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.baseTransparency)
+    color: Theming.shellSurface
 
     RowLayout {
         anchors.fill: parent

@@ -61,10 +61,9 @@ The popout renders as an independent floating card detached from the bar:
 
 `BarPopoutBackground` never decides its own look; both bindings follow the bar so a connected-styled popout hanging off a float bar keeps its parent's translucency and color instead of becoming a foreign opaque card:
 
-- **Color:** `chromeColor = barConnected ? Theming.connectedSurface : Theming.surface` — bezel black only when the bar itself is connected (and `Theming.bezelActive`, which also requires a connected bar or dock).
-- **Opacity:** `chromeOpacity = (overlay is connected && barConnected) ? 1 : Theming.floatSurfaceOpacity`. Connected popouts join the bar/frame in the shared blob field, whose union is composited under the single `shellBackground` fade. `Theming.floatSurfaceOpacity` self-fades float popouts and keeps the user fade in bezel mode.
-- **Content mirrors the background:** popout content chrome that must visually match the card (`MediaPlayer.qml`, `Dashboard/Music/MusicBackdrop.qml` blurred-art backdrops) is *not* inside the `shellBackground` layer, so it cannot inherit the layer fade — it self-fades to the card's effective look: `chromeOpacity = barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency` with `chromeColor = barConnected ? Theming.connectedSurface : Theming.surface`. Never bind content chrome to `Theming.connectedSurfaceOpacity` — that token is the single layer fade and would double-apply the user fade here.
-- **Residual caveat:** bezel active via the dock while the bar is float → the connected-styled popout follows its float parent's translucency and can show a faint junction band against the separately rendered float bar. Accepted; see [bar-panels.md](bar-panels.md) §1.4.
+- **Color:** `chromeColor = Theming.shellSurface` — the shell surface gate (surface × baseTransparency; opaque black in OLED mode).
+- **Opacity:** background containers keep local opacity `1` — connected popouts join the bar/frame in the shared blob field, whose union is composited under the single `shellBackground` fade (`Theming.shellSurfaceOpacity`).
+- **Content mirrors the background:** popout content chrome that must visually match the card (`MediaPlayer.qml`, `Dashboard/Music/MusicBackdrop.qml` blurred-art backdrops) is *not* inside the `shellBackground` layer, so it cannot inherit the layer fade — it self-fades with the same gate: `chromeColor = Theming.shellSurface`, art fade factor `chromeOpacity = Theming.shellSurfaceOpacity`, scrim `Theming.transparentize(chromeColor, 0.30)`. Never bind content chrome to the layer fade twice — the alpha is already baked into `shellSurface`.
 
 ---
 

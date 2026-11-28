@@ -1,6 +1,7 @@
 package matugen
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -76,6 +77,44 @@ func TestParseMatugenRaw(t *testing.T) {
 	}
 	if palette.Base16["base00"] != "#150b09" {
 		t.Errorf("base00 = %q; want #150b09", palette.Base16["base00"])
+	}
+}
+
+func TestOledImportJSON(t *testing.T) {
+	// Shape contract with matugen --import-json-string: per-mode color overrides
+	// merge into the generated scheme before the JSON dump (see matugen example
+	// custom.json). Surface must land as pure black in every mode.
+	var parsed struct {
+		Colors map[string]struct {
+			Dark struct {
+				Color string `json:"color"`
+			} `json:"dark"`
+			Default struct {
+				Color string `json:"color"`
+			} `json:"default"`
+			Light struct {
+				Color string `json:"color"`
+			} `json:"light"`
+		} `json:"colors"`
+	}
+	if err := json.Unmarshal([]byte(oledImportJSON), &parsed); err != nil {
+		t.Fatalf("oledImportJSON is not valid JSON: %v", err)
+	}
+	surface, ok := parsed.Colors["surface"]
+	if !ok {
+		t.Fatal("oledImportJSON missing surface role")
+	}
+	for _, tc := range []struct {
+		name string
+		got  string
+	}{
+		{"dark", surface.Dark.Color},
+		{"default", surface.Default.Color},
+		{"light", surface.Light.Color},
+	} {
+		if tc.got != "#000000" {
+			t.Errorf("surface %s = %q; want #000000", tc.name, tc.got)
+		}
 	}
 }
 

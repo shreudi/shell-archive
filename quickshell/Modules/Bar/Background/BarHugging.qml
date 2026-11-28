@@ -26,9 +26,9 @@ Item {
         y: root.offsetDelta.y
     }
 
-    // Fused frame strip; caller owns the single connected fade.
+    // Fused frame strip; the shellBackground layer owns the single fade.
     Rectangle {
         anchors.fill: parent
-        color: Theming.connectedSurface
+        color: Theming.surface
     }
 }

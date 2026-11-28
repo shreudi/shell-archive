@@ -38,7 +38,7 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 - **Content (`DrawersContent.qml`):** Renders on `matushell:shell` at z4 (stacked above the status bar at z2 to give launcher search and outside-click scrim priority).
 - **Background (`DrawerBackground.qml`):** Rendered inside `ShellBackgrounds.qml` at z1, sharing the single blur/shadow pass with the frame ring and bar. The connected drawer and the dock hover preview feed blob-field shapes (`DrawerBackground.fieldShapes`, `DockPreviewBackground.fieldShapes`) — the union with the frame ring / dock body replaces the curtain clip and the concaved card; the legacy trees were deleted.
 
-**Drawer chrome fade (`DrawerBackground`):** follows the dock mode, per the shell-wide chrome fade model (canonical doc: [bar-panels.md](bar-panels.md) §1.4). Connected mode (`dock.mode = "connected"`) is drawn as a blob-field member and stays at local opacity `1` so the shared `shellBackground` layer applies the user fade once. Float mode self-fades with `Theming.floatSurfaceOpacity`, keeping the user fade even when bezel is active.
+**Drawer chrome fade (`DrawerBackground`):** follows the shell-wide chrome fade model (canonical doc: [bar-panels.md](bar-panels.md) §1.4). Every drawer style is drawn inside the shared `shellBackground` layer and stays at local opacity `1` — the layer applies the user fade (`Theming.shellSurfaceOpacity`) once for the whole silhouette; OLED mode resolves it to `1` (opaque black).
 
 **Dock icon styles (`DockContent.qml`):** Hub-selectable via `MatusConfig.dock.style`, clamped to `simple`/`material` in `MatusConfig`. `simple` renders plain icons with a hover highlight and running dots. `material` (`Theming.dockMaterial`) wraps each icon in an M3 shape container (`MaterialShape`) that morphs on activation, hides the running dots, and monochrome-tints icons through `MatusIconThemeService` — a lazily instantiated singleton that indexes the `yet-another-monochrome-icon-set` theme (AUR: `yamis-icon-theme-git`) on first material-mode use, falling back to `Quickshell.iconPath` for unknown icons. In simple mode, icon tint/saturation/contrast/brightness are Hub sliders clamped in `MatusConfig`.
 
@@ -68,7 +68,7 @@ The Dock is driven by `quickshell/Services/MatusTaskbarService.qml`, which inter
 
 Hovering over a running application icon in the dock summons a live window preview card:
 - **`DockPreview.qml`:** Anchors directly above the target app icon.
-- **`DockPreviewBackground.qml`:** Provides an M3 elevation card with drop shadow and rounded corners. Its chrome follows the dock, mirroring the popout contract (see [bar-popouts.md](bar-popouts.md) §2.3): `chromeColor = dockConnected ? Theming.connectedSurface : Theming.surface` and `chromeOpacity = (previewMode = "float" || !dockConnected) ? Theming.floatSurfaceOpacity : 1`. Connected-styled previews stay at local `1` so their connect bleeds composite opaquely under the single layer fade; float-styled previews self-fade and keep the user fade in bezel mode.
+- **`DockPreviewBackground.qml`:** Provides an M3 elevation card with drop shadow and rounded corners. Its chrome mirrors the popout contract (see [bar-popouts.md](bar-popouts.md) §2.3): `color = Theming.surface` with local opacity `1` — the shared `shellBackground` layer fade (`Theming.shellSurfaceOpacity`) applies once for the whole silhouette; OLED mode resolves it to `1` (opaque black).
 - Displays window title, close button, and activation on click.
 
 ---

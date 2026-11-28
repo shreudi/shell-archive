@@ -79,8 +79,6 @@ Item {
 
         width: pillWidth + 2 * root.roundedCornerRadius
         height: root.panelShapeHeight
-        // Float self-fades in bezel mode; connected fades once at shellBackground.
-        opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
         y: !root.dockAtTop ? (parent.height - height - root.frameInset) : root.frameInset
         anchors.horizontalCenter: parent.horizontalCenter
 

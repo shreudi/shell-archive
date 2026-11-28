@@ -35,7 +35,6 @@ Item {
         id: floatBarBg
 
         visible: root.hasBar && root.isFloatFree
-        opacity: Theming.floatSurfaceOpacity
         bar: root.bar
     }
 
@@ -44,7 +43,6 @@ Item {
         id: isolatedBarBg
 
         visible: root.hasBar && root.isFloatIsolated
-        opacity: Theming.floatSurfaceOpacity
         bar: root.bar
     }
 

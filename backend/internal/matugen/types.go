@@ -65,6 +65,7 @@ type RecolorRequest struct {
 	Mode        string `json:"mode"`
 	Type        string `json:"type"`
 	SourceIndex int    `json:"sourceIndex"`
+	Oled        bool   `json:"oled,omitempty"`
 }
 
 // PreviewRecolorRequest describes an incoming live preview recolor command.
@@ -73,4 +74,5 @@ type PreviewRecolorRequest struct {
 	Mode        string `json:"mode"`
 	Type        string `json:"type"`
 	SourceIndex int    `json:"sourceIndex"`
+	Oled        bool   `json:"oled,omitempty"`
 }

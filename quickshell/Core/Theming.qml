@@ -15,13 +15,18 @@ Item {
 
     // Active mode ("dark"/"light"), re-derived from the palette's `current`
     // entry on every palette swap — recolors and wallpaper previews alike
-    // (see updateAutoTheme).
+    // (see updateAutoTheme). Locked to "dark" in OLED mode.
     property string currentTheme: "dark"
     readonly property bool isDark: currentTheme === "dark"
 
-    // The mode matugen actually runs with: session override if active, else
-    // the persisted colorScheme preference.
-    readonly property string effectiveMode: overrideMode.length > 0 ? overrideMode : MatusConfig.wallpaper.colorScheme
+    // OLED mode — replaces the old bezel mode. The daemon's matugen pipeline
+    // forces the surface role to #000000 in every mode, the shell locks to dark
+    // theme, and the shell surface gate below overrides transparency off.
+    readonly property bool oledMode: MatusConfig.appearance.oledMode
+
+    // The mode matugen actually runs with: OLED forces dark; otherwise session
+    // override if active, else the persisted colorScheme preference.
+    readonly property string effectiveMode: oledMode ? "dark" : (overrideMode.length > 0 ? overrideMode : MatusConfig.wallpaper.colorScheme)
 
     // --- Public API: Color Roles ---
     // 1:1 mapping of the internal palette JSON (M3 roles per mode) to Theming
@@ -91,20 +96,19 @@ Item {
     // layer transparency like every other bar layer.
     readonly property color barGroupColor: resolveBarGroupColor(MatusConfig.bar.groupColor)
 
-    // --- Public API: Chrome Fade & Bezel ---
+    // --- Public API: Shell Surface Gate (single surface token) ---
 
-    // Chrome fade & bezel model — canonical doc: .agents/docs/architecture/bar-panels.md §1.4.
-    readonly property bool bezelActive: MatusConfig.appearance.bezelMode && (MatusConfig.bar.mode === "connected" || (MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle === "notch") || MatusConfig.dock.mode === "connected")
-
-    // Silhouette color of connected chrome — opaque black bezel when active.
-    readonly property color connectedSurface: bezelActive ? "#000000" : surface
-
-    // The ONE user fade for the connected silhouette, applied at the shellBackground
-    // layer (never per container — junction bleed double-blend). Item opacity, not
-    // color alpha, so Hyprland blur/ignore_alpha rules keep working. Detached chrome
-    // self-fades with floatSurfaceOpacity instead.
-    readonly property real connectedSurfaceOpacity: bezelActive ? 1 : MatusConfig.appearance.baseTransparency
-    readonly property real floatSurfaceOpacity: bezelActive ? MatusConfig.appearance.baseTransparency : 1
+    // THE one gate for every shell root surface: the themed surface combined
+    // with the user's base transparency. Two forms of the same gate — OLED mode
+    // forces both opaque (the palette surface itself is generated #000000):
+    // - shellSurfaceOpacity: Item-opacity form, consumed ONCE by the unified
+    //   shell's shared shellBackground layer (never per container — junction
+    //   bleed double-blend; Item opacity keeps Hyprland blur/ignore_alpha
+    //   rules working). Canonical doc: .agents/docs/architecture/bar-panels.md §1.4.
+    // - shellSurface: color-alpha form for surfaces painted outside that layer
+    //   (OSD, modals, Hub window, island, popout content chrome).
+    readonly property real shellSurfaceOpacity: oledMode ? 1.0 : MatusConfig.appearance.baseTransparency
+    readonly property color shellSurface: withAlpha(surface, shellSurfaceOpacity)
 
     // --- Public API: Typography ---
 
@@ -481,7 +485,8 @@ Item {
     // mode differs, sync currentTheme. colorScheme is also synced — except when set
     // to "smart", which is a user preference that must survive auto-detection.
     function updateAutoTheme() {
-        var detected = Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark"
+        // OLED mode is dark-locked; the palette is always generated dark there.
+        var detected = oledMode ? "dark" : (Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark")
         if (currentTheme !== detected) {
             currentTheme = detected
             MatusLogger.log("Theme", "Synced to " + detected + " (from palette output)")
@@ -505,6 +510,10 @@ Item {
     // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
     // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
     function setThemeMode(mode) {
+        if (oledMode) {
+            MatusLogger.log("Theme", "OLED mode locks the shell to dark theme")
+            return
+        }
         if (MatusConfig.wallpaper.colorScheme === mode && overrideMode.length === 0)
             return
         overrideMode = ""
@@ -522,6 +531,10 @@ Item {
     // If the user set "smart" in Settings, that preference survives; the override
     // is cleared on the next applyWallpaper() call.
     function toggleTheme() {
+        if (oledMode) {
+            MatusLogger.log("Theme", "OLED mode locks the shell to dark theme")
+            return
+        }
         var mode = currentTheme === "dark" ? "light" : "dark"
         overrideMode = mode
         currentTheme = mode
@@ -685,6 +698,15 @@ Item {
         updateAutoTheme()
     }
     onCurrentColorChanged: updateAutoTheme()
+
+    // OLED toggle re-runs the palette generation so matugen lands the black
+    // surface, and refreshes the Hyprland blur/ignore_alpha rules (no longer
+    // transparent).
+    onOledModeChanged: {
+        MatusLogger.log("Theme", "OLED mode: " + oledMode)
+        recolorRequested()
+        MatusConfig.updateHyprlandLayerRules()
+    }
 
     // --- Palette Persistence ---
 

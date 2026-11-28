@@ -30,7 +30,7 @@ Every animated, frame-fused silhouette in the unified shell (frame ring, bar wat
 - **Frame member:** the ring is the complement of the window's inner rounded rect (4 independent thicknesses + inner radius), fed from the same single-source `ShellBackgrounds` bindings that drove the old mask (hugging blend + fullscreen hover fade included). Notch cutouts are gone — bodies union with the ring instead.
 - **Growth melts:** reveals animate the shape's across extent with the existing `revealProgress` sources; bezel-side corners stay `0` while attached. Flares at junctions come from the smooth-union `fuse` depth, not fillet Repeaters.
 - **Edge strips:** shapes docked to a screen edge melt into the frame ring when it exists; without one (float bar) the feeder adds a synthetic strip just off the screen edge (`islandEdge`, `drawerEdge`, `sidebarEdge` — fully off-screen, so only the union flare shows) and the hide flattens toward the edge instead of the ring.
-- **Materials:** `material: 0` = connected chrome (local opacity 1, the single `shellBackground` group fade applies once); `material: 1` = float chrome (self-fades with `Theming.floatSurfaceOpacity`, blended per-pixel by nearness). Never bake alpha into shape uniforms.
+- **Materials:** `material: 0` = connected chrome; `material: 1` = float chrome (blended per-pixel by nearness). Both stay at local opacity/alpha `1` — the single `shellBackground` group fade (`Theming.shellSurfaceOpacity`) applies once. Never bake alpha into shape uniforms.
 - **Perf contract:** one pass over the union bbox (fullscreen only while framed), bounded shape walk with 2-comparison cull, `fwidth` AA at top level (derivatives in a per-pixel branch are undefined), premultiplied output, uniforms packed once per frame via the `Window.afterAnimating` dirty-flush in `BlobField` (never per-property uniform writes).
 
 ### Rules the field makes obsolete (and where they still apply)
@@ -51,14 +51,14 @@ Used by the unified shell background group (`shellBackground` in `quickshell/Mod
 1. **Draw all shapes fully opaque** (`Theming.surfaceContainer` / `Theming.surface`). Never `Theming.withAlpha` on the shapes themselves — semi-transparent edges destroy the anti-aliasing gradient when the FBO is later composited (see `gotchas.md`).
 2. **Group them under one `Item` with `layer.enabled: true`.** This flattens every child shape into a single FBO, eliminating double-blend seams at shared edges in one GPU pass.
 3. **Apply a shadow-only `MultiEffect` as `layer.effect`** — no `maskEnabled`, no `maskSource`. The flattened FBO's own alpha silhouette is what the shadow is cast from.
-4. **Apply the connected-chrome user fade once at the group `Item`** (`shellBackground` binds `opacity: Theming.connectedSurfaceOpacity`, which resolves to `baseTransparency`, or `1` in bezel mode) — *not* per chrome container and *not* to the individual shapes. Float/detached chrome outside the single silhouette self-fades with `Theming.floatSurfaceOpacity` (inside the field this is `material: 1`, not item opacity).
+4. **Apply the chrome user fade once at the group `Item`** (`shellBackground` binds `opacity: Theming.shellSurfaceOpacity` — `baseTransparency`, or `1` in OLED mode) — *not* per chrome container and *not* to the individual shapes. Surfaces painted outside the single silhouette use the color-alpha form of the same gate (`Theming.shellSurface`); inside the field this is `material`-level alpha `1`.
 
 ```qml
 Item {
     id: shellBackground
 
-    // One fade for the whole connected silhouette (step 4) — never per hosted background
-    opacity: Theming.connectedSurfaceOpacity
+    // One fade for the whole silhouette (step 4) — never per hosted background
+    opacity: Theming.shellSurfaceOpacity
     anchors.fill: parent
     layer.enabled: true
     layer.smooth: true

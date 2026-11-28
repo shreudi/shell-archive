@@ -131,30 +131,30 @@ HubPageBase {
             }
         }
 
-        // Bezel Mode Card
+        // OLED Mode Card
         HubToggleCard {
             Layout.fillWidth: true
             Layout.columnSpan: 2
             tone: root.tone
-            iconName: "fullscreen"
+            iconName: "dark_mode"
             restShape: MaterialShape.Shape.Cookie4Sided
             morphShape: MaterialShape.Shape.Cookie9Sided
-            title: "Bezel mode"
-            subtitle: "Connected frame ring, bar, drawer, and popouts render as pure black bezel"
-            checked: MatusConfig.appearance.bezelMode
+            title: "OLED mode"
+            subtitle: "All-black surfaces with no transparency, locked to dark theme"
+            checked: MatusConfig.appearance.oledMode
             onToggled: function (checked) {
-                MatusConfig.appearance.bezelMode = checked
-                MatusLogger.log("Set", "Bezel mode: " + checked)
+                MatusConfig.appearance.oledMode = checked
+                MatusLogger.log("Set", "OLED mode: " + checked)
             }
 
-            // Rect pill illustrator: turns pure black when bezel mode is on
+            // Rect pill illustrator: turns pure black when OLED mode is on
             Rectangle {
-                id: bezelPill
+                id: oledPill
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
                 radius: height / 2
-                color: MatusConfig.appearance.bezelMode ? Theming.scrim : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                color: MatusConfig.appearance.oledMode ? Theming.shellSurface : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
                 Behavior on color {
                     MatusColorAnim {}
@@ -165,10 +165,10 @@ HubPageBase {
                     spacing: Math.round(6 * Theming.spacingMultiplier)
 
                     MatusText {
-                        text: MatusConfig.appearance.bezelMode ? "Pure Black Bezel" : "Theme Surface Color"
+                        text: MatusConfig.appearance.oledMode ? "Pure Black Surface" : "Theme Surface Color"
                         size: Theming.fontSizeSmallest
                         weight: MatusText.Weight.Medium
-                        color: MatusConfig.appearance.bezelMode ? (Theming.isDark ? Theming.surfaceOn : Theming.inverseOnSurface) : Theming.surfaceOn
+                        color: Theming.surfaceOn
                     }
                 }
             }

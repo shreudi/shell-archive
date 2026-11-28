@@ -87,8 +87,8 @@ Item {
                 return "blur_on"
             if (key.indexOf("shadow") !== -1)
                 return "shadow"
-            if (key.indexOf("bezel") !== -1)
-                return "fullscreen"
+            if (key.indexOf("oled") !== -1)
+                return "dark_mode"
             if (key.indexOf("baseTransparency") !== -1)
                 return "dashboard"
             if (key.indexOf("layerTransparency") !== -1)

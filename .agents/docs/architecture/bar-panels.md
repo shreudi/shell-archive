@@ -110,30 +110,28 @@ During initial `dynamicIslandLoader` incubation, mode switching, or unmount, `dy
 
 **Keyboard focus.** The `HyprlandFocusGrab` engages only after a click (island pill or widget toggle). Hover-open deliberately does not grab — a pointer crossing the top-center must not silently steal keyboard focus from the focused app.
 
-**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes isolated and transparent bars; connected popout mode is disabled in the Hub). In notch style, `Theming.bezelActive` engages (opaque bezel chrome) — but `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders bezel-black chrome _without_ a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted). `Theming.dockConnected` is also connected-only: transparent/isolated modes never draw a bottom frame ring, so a connected dock follows float sizing there (full height, centered icons, no dot-strip overhang).
+**Chrome coupling.** Popouts always float (`BarPopout.isConnected` excludes isolated and transparent bars; connected popout mode is disabled in the Hub). In notch style the island keeps its standalone silhouette — `ShellBackgrounds.frameRingVisible` stays connected-only, so the notch renders flush _without_ a frame ring (accepted standalone-notch look; extend `frameRingVisible` if a fused ring is ever wanted). In OLED mode the notch, like every surface, goes pure black through the shell surface gate (§1.4). `Theming.dockConnected` is also connected-only: transparent/isolated modes never draw a bottom frame ring, so a connected dock follows float sizing there (full height, centered icons, no dot-strip overhang).
 
-### 1.4 Chrome Fade & Bezel Model (`BarBackground` + `Theming`)
+### 1.4 Chrome Fade & Shell Surface Gate (`BarBackground` + `Theming`)
 
 The connected bar, drawer, popouts, dock previews, sidebar, island notch, and frame ring form **one visual silhouette** in the shared `BlobField` SDF union. Field members meet at their exact geometry; no connect bleeds or pixel tucks are needed because the shader unions their distances before applying one anti-aliasing pass. The user fade is applied exactly once to the whole `shellBackground` layer.
 
-| Chrome                                                              | Opacity binding                   | Why                                                                                                             |
-| :------------------------------------------------------------------ | :-------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| `shellBackground` layer (`ShellBackgrounds.qml`) | `Theming.connectedSurfaceOpacity` | The ONE fade for the whole connected silhouette.                                       |
-| `BlobField` connected material                 | Local alpha `1`                   | The group fade applies once after the SDF union is rendered.                           |
-| `BlobField` float material                     | `Theming.floatSurfaceOpacity`     | Float-styled field members keep the user's fade in bezel mode.                         |
-| `floatBarBg`, `isolatedBarBg`                  | `Theming.floatSurfaceOpacity`     | Detached rectangles self-fade with no field overlap padding.                           |
+| Chrome                                                              | Opacity binding                   | Why                                                                 |
+| :------------------------------------------------------------------ | :-------------------------------- | :------------------------------------------------------------------ |
+| `shellBackground` layer (`ShellBackgrounds.qml`) | `Theming.shellSurfaceOpacity` | The ONE fade for the whole silhouette (opaque in OLED mode).        |
+| `BlobField` connected + float materials        | Local alpha `1`                   | The group fade applies once after the SDF union is rendered.        |
+| `floatBarBg`, `isolatedBarBg`                  | `1` (layer fade applies)          | Inside the `shellBackground` layer — never self-fade.               |
 
-> ### ⚠️ MANDATORY RULE: Never fade connected chrome containers individually
+> ### ⚠️ MANDATORY RULE: Never fade chrome containers individually
 >
 > A translucent shape drawn over another translucent shape always double-blends (alpha `1-(1-α)²`), so per-container fades produce a darker 1–2px band at every junction (the PR #201 regression: the fade moved from the `shellBackground` layer onto each background container and every connection point grew a 1px dark line). Masks are unaffected by the layer-level fade: `ShaderEffectSource` captures local opacity, so children stay at local `1` and `MultiEffect` still cuts clean silhouettes. Full pattern: [advanced-masking.md](../ui/advanced-masking.md) Pattern 1, [gotchas.md](../constraints/gotchas.md) §7.
 
-**Bezel gating (`Theming.bezelActive`):** bezel styling requires the parent chain to actually be connected — `appearance.bezelMode && (bar.mode === "connected" || (bar.island.enabled && bar.islandStyle === "notch") || dock.mode === "connected")`. Without this gate, mixed setups (bezel on, float bar, connected-styled popout) rendered the popout as a surprise opaque black card instead of following its float parent. When `bezelActive` is false every token resolves to plain-mode values (`connectedSurface = surface`, `connectedSurfaceOpacity = baseTransparency`, `floatSurfaceOpacity = 1`), so the whole shell renders as one layer-faded silhouette regardless of the bezel preference.
+**The shell surface gate (`Theming.shellSurface` / `Theming.shellSurfaceOpacity`):** every shell root surface composes from exactly two ingredients — the themed `surface` role and the user's `baseTransparency` — gated through one token pair in `Theming`:
 
-- `connectedSurface` (`#000000` when bezel is active, else `surface`): silhouette color of connected chrome.
-- `connectedSurfaceOpacity` (`1` when bezel is active, else `baseTransparency`): the single layer fade. Kept as Item opacity, not color alpha, so Hyprland `blur`/`ignore_alpha` rules keep working.
-- `floatSurfaceOpacity` (`baseTransparency` when bezel is active, else `1`): self-fade for detached chrome — it must stay user-faded in bezel mode while the connected silhouette goes opaque.
+- `shellSurfaceOpacity` (`1` in OLED mode, else `baseTransparency`): Item-opacity form, consumed ONCE by the shared `shellBackground` layer. Kept as Item opacity, not color alpha, so Hyprland `blur`/`ignore_alpha` rules keep working.
+- `shellSurface` (`surface` at `shellSurfaceOpacity` alpha): color-alpha form for surfaces painted outside that layer — OSD cards, centered modals, the Hub window, the transparent island, popout content chrome (media/music backdrops).
 
-**Residual caveat (accepted):** bezel active via the dock while the _bar_ is float and a connected-styled popout hangs off it — the popout follows its float parent's translucency, and a faint junction band can remain because the float bar rectangle is outside the SDF field's material blend.
+**OLED mode (`appearance.oledMode`) — replaced the removed bezel mode:** the daemon's matugen pipeline merges `"colors": {"surface": {"#000000" per mode}}` into the generated scheme (`--import-json-string`), so `Theming.surface` itself is pure black in every mode; `shellSurfaceOpacity` forces `1` (no transparency; `MatusConfig.updateHyprlandLayerRules` drops the blur/ignore_alpha rules to match); and the shell is dark-locked (`Theming.effectiveMode`, `updateAutoTheme`, and the `setThemeMode`/`toggleTheme` guards). No per-chrome branching remains — OLED surfaces are just the normal surfaces with a black, opaque palette.
 
 ---
 

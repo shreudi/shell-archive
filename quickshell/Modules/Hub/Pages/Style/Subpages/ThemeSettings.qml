@@ -105,7 +105,7 @@ HubPageBase {
         interactive: false
         iconName: "palette"
         title: "Theme mode"
-        subtitle: MatusConfig.wallpaper.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.wallpaper.colorScheme === "light" ? "Light" : "Dark"
+        subtitle: Theming.oledMode ? "OLED · Dark" : MatusConfig.wallpaper.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.wallpaper.colorScheme === "light" ? "Light" : "Dark"
     }
 
     // Theme Mode Selector — expressive visual preview tiles
@@ -113,7 +113,7 @@ HubPageBase {
         tone: root.tone
         Layout.fillWidth: true
         implicitHeight: Math.round(165 * Theming.paddingMultiplier)
-        enabled: MatusConfig.wallpaper.enabled
+        enabled: MatusConfig.wallpaper.enabled && !Theming.oledMode
         first: false
         last: false
 

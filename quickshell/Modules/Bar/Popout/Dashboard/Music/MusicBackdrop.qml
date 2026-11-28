@@ -23,9 +23,9 @@ Item {
     // --- Local State ---
     readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
     readonly property bool hasArt: root.artUrl.length > 0
-    readonly property bool barConnected: MatusConfig.bar.mode === "connected"
-    readonly property color chromeColor: root.barConnected ? Theming.connectedSurface : Theming.surface
-    readonly property real chromeOpacity: root.barConnected && Theming.bezelActive ? 1 : MatusConfig.appearance.baseTransparency
+    // Chrome mirrors the popout card's shell surface gate (opaque black in OLED mode)
+    readonly property color chromeColor: Theming.shellSurface
+    readonly property real chromeOpacity: Theming.shellSurfaceOpacity
     readonly property int deckY: root.topRowHeight + Theming.spacingMd
     readonly property int tabX: root.leftColWidth + Theming.spacingMd
 
@@ -108,7 +108,7 @@ Item {
     // Tinted scrim above the art for legible foreground content (popout pattern)
     Rectangle {
         anchors.fill: parent
-        color: Theming.withAlpha(root.chromeColor, root.chromeOpacity * 0.70)
+        color: Theming.transparentize(root.chromeColor, 0.30)
         visible: root.hasArt
     }
 
