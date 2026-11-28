@@ -280,6 +280,8 @@ Item {
 
         // === 2. Bar Background ===
         BarBackgrounds.BarBackground {
+            id: barBg
+
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
@@ -316,19 +318,14 @@ Item {
             frameThickness: (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? root.bottomThickness : root.topThickness
         }
 
-        // === 1b. Blob Field Frame ===
-        // The SDF field's frame member replaces frameFill/frameMask behind blobChrome:
-        // thicknesses and inner radius come from the same single-source root bindings
-        // (hugging-bar blend and fullscreen hover fade included), and the waterdrop /
-        // island notch cutouts become unions once their feeders arrive (Phases 3/6).
-        // The test pill + satellite are the Phase 1/2 dev harness — removed when the
-        // bar feeder lands.
+        // === 1b. Blob Field ===
+        // The SDF field replaces the frame ring and every connected silhouette behind
+        // blobChrome: thicknesses and inner radius come from the same single-source root
+        // bindings (hugging-bar blend and fullscreen hover fade included), and the
+        // waterdrop / island notch cutouts become unions. Feeders assign their shape
+        // descriptors phase by phase (bar done, drawers/popouts/sidebar/island follow).
         BlobField {
             id: shellField
-
-            property bool _blobOut: true
-            readonly property real _pillTl: _blobOut ? 28 : 0
-            readonly property real _satX: _blobOut ? 500 : 380
 
             visible: MatusConfig.appearance.blobChrome
             anchors.fill: parent
@@ -341,50 +338,7 @@ Item {
             frameRight: root.rightThickness
             frameBottom: root.bottomThickness
             frameRadius: root.innerRadius
-            shapes: [
-                {
-                    id: "pill",
-                    x: 120,
-                    y: 200,
-                    width: 280,
-                    height: 56,
-                    corners: {
-                        tl: _pillTl,
-                        tr: 28,
-                        br: 28,
-                        bl: 28
-                    },
-                    joins: "frame"
-                },
-                {
-                    id: "satellite",
-                    x: _satX,
-                    y: 214,
-                    width: 90,
-                    height: 28,
-                    radius: 14,
-                    joins: "pill"
-                }
-            ]
-
-            Behavior on _pillTl {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
-
-            Behavior on _satX {
-                MatusAnim {
-                    type: MatusAnim.DefaultSpatial
-                }
-            }
-
-            Timer {
-                running: shellField.visible
-                interval: 1800
-                repeat: true
-                onTriggered: shellField._blobOut = !shellField._blobOut
-            }
+            shapes: barBg.fieldShapes
         }
     }
 }

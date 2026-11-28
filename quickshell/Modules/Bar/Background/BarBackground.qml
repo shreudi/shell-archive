@@ -30,6 +30,8 @@ Item {
     readonly property bool isWaterdrop: bar && bar.geometry.isWaterdrop
     readonly property bool isHugging: bar && bar.geometry.isHugging
     readonly property bool isConnectedIsolated: bar && bar.geometry.isConnectedIsolated
+    // Blob-field descriptors for the connected silhouettes (consumed by ShellBackgrounds)
+    readonly property var fieldShapes: barFieldShapes.shapes
 
     anchors.fill: parent
 
@@ -52,20 +54,22 @@ Item {
         bar: root.bar
     }
 
-    // Waterdrop mode: centered pill merging into the frame ring.
+    // Waterdrop mode: centered pill merging into the frame ring (clip melt kept
+    // as the !blobChrome rollback path).
     BarWaterdrop {
         id: waterdropBarBgContainer
 
-        visible: root.hasBar && root.isWaterdrop
+        visible: root.hasBar && root.isWaterdrop && !MatusConfig.appearance.blobChrome
         bar: root.bar
         frameThickness: root.frameThickness
     }
 
-    // Connected isolated mode: three islands flush to the frame ring.
+    // Connected isolated mode: three islands flush to the frame ring (clip melt
+    // kept as the !blobChrome rollback path).
     BarConnectedIsolated {
         id: connectedIsolatedBarBg
 
-        visible: root.hasBar && root.isConnectedIsolated
+        visible: root.hasBar && root.isConnectedIsolated && !MatusConfig.appearance.blobChrome
         bar: root.bar
         frameThickness: root.frameThickness
     }
@@ -76,5 +80,13 @@ Item {
 
         visible: root.hasBar && root.isHugging && !root.frameRingVisible
         bar: root.bar
+    }
+
+    // Blob-field feeder: connected silhouettes behind blobChrome
+    BarFieldShapes {
+        id: barFieldShapes
+
+        bar: root.bar
+        hasBar: root.hasBar
     }
 }
