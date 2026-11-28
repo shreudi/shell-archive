@@ -625,7 +625,7 @@ Item {
                 property real baseTransparency: 1.0
                 property real layerTransparency: 1.0
                 property string popoutMode: "connected"
-                property bool blobChrome: false
+                property bool blobChrome: true
             }
 
             property JsonObject animation: JsonObject {
