@@ -17,16 +17,13 @@ import qs.Modules.Drawers.Dock
 Item {
     id: root
 
-    // --- Public API ---
     property var targetScreen: null
     property var bar: null
     property var drawers: null
 
-    // --- Screen & Monitor State ---
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
 
-    // --- Frame Ring Geometry ---
     readonly property int baseThickness: MatusConfig.bar.connectedFrameThickness
     readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && !fullscreen
 
@@ -79,12 +76,10 @@ Item {
         return MatusConfig.appearance.screenCornerRadius
     }
 
-    // --- Bar Geometry Mappings ---
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
     readonly property bool barHovered: bar && bar.state.barReveal
     readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
-    readonly property real dynamicIslandRevealProgress: (bar && root.barOrientation === BarGeometry.Orientation.Vertical && bar.geometry.isDynamicIslandActive && bar.state.dynamicIslandRevealProgress !== undefined) ? bar.state.dynamicIslandRevealProgress : barRevealProgress
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -95,60 +90,10 @@ Item {
         return bar.screen === targetScreen
     }
     readonly property real barContentHeight: bar ? bar.geometry.thickness : 0
-    readonly property bool isWaterdrop: bar && bar.geometry.isWaterdrop
     readonly property bool isHugging: bar && bar.geometry.isHugging
-    readonly property bool isConnectedIsolated: bar ? bar.geometry.isConnectedIsolated : false
-
-    // --- Frame Cutout Geometry ---
-    // Side frame cutouts are written once in along/across space and projected
-    // through BarGeometry; the island notch stays top-centered by design.
-    readonly property bool isStartEdge: barEdge === BarGeometry.Edge.Start
-    readonly property real windowAlong: bar && bar.geometry ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
-    readonly property real windowAcross: bar && bar.geometry ? (root.barOrientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
-    readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0
-    readonly property bool waterdropActive: hasBar && isWaterdrop && frameRingVisible
-    readonly property bool leftCutActive: hasBar && isConnectedIsolated && frameRingVisible
-    readonly property bool middleCutActive: hasBar && isConnectedIsolated && (!bar.geometry.isDynamicIslandActive || root.barOrientation === BarGeometry.Orientation.Vertical) && frameRingVisible
-    readonly property bool rightCutActive: hasBar && isConnectedIsolated && frameRingVisible
-    readonly property real waterdropCutAlongSize: waterdropActive && bar && bar.geometry ? bar.geometry.length : 0
-    readonly property real waterdropCutAcrossSize: waterdropActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real leftCutAlongSize: leftCutActive && bar ? bar.leftSectionAlongSize : 0
-    readonly property real leftCutAcrossSize: leftCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real middleCutAlongSize: middleCutActive && bar ? bar.middleSectionAlongSize : 0
-    readonly property real middleCutAcrossSize: middleCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property real rightCutAlongSize: rightCutActive && bar ? bar.rightSectionAlongSize : 0
-    readonly property real rightCutAcrossSize: rightCutActive && bar && bar.geometry ? (bar.geometry.thickness * barRevealProgress) : 0
-    readonly property var waterdropNotchRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: (root.windowAlong - root.waterdropCutAlongSize) / 2,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.waterdropCutAcrossSize),
-        alongSize: root.waterdropCutAlongSize,
-        acrossSize: root.waterdropCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var leftCutRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: root.sideMargin,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.leftCutAcrossSize),
-        alongSize: root.leftCutAlongSize,
-        acrossSize: root.leftCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var middleCutRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: (root.windowAlong - root.middleCutAlongSize) / 2,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.middleCutAcrossSize),
-        alongSize: root.middleCutAlongSize,
-        acrossSize: root.middleCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var rightCutRect: bar && bar.geometry ? bar.geometry.project({
-        alongPos: root.windowAlong - root.rightCutAlongSize - root.sideMargin,
-        acrossPos: root.isStartEdge ? 0 : (root.windowAcross - root.rightCutAcrossSize),
-        alongSize: root.rightCutAlongSize,
-        acrossSize: root.rightCutAcrossSize
-    }) : Qt.rect(0, 0, 0, 0)
-    readonly property var offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
-
-    // --- Drawer Geometry Mappings ---
     readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
-    // --- Child Objects ---
     Item {
         id: shellBackground
 
@@ -167,7 +112,6 @@ Item {
             shadowOpacity: Theming.shellShadowOpacity
         }
 
-        // === 2. Bar Background ===
         BarBackgrounds.BarBackground {
             id: barBg
 
@@ -176,7 +120,6 @@ Item {
             frameRingVisible: root.frameRingVisible
         }
 
-        // === 3. Drawer Background ===
         DrawerBackground {
             id: drawerBg
 
@@ -184,14 +127,12 @@ Item {
             frameActive: root.frameRingVisible
         }
 
-        // === 4. Bar Popout Background ===
         BarPopoutBackground {
             id: popoutBg
 
             hasBar: root.hasBar
         }
 
-        // === 4b. Sidebar Background ===
         BarSidebar.SidebarBackground {
             id: sidebarBg
 
@@ -200,14 +141,12 @@ Item {
             frameThickness: (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End) ? root.leftThickness : root.rightThickness
         }
 
-        // === 5. Dock Preview Background ===
         DockPreviewBackground {
             id: dockPreviewBg
 
             drawers: root.drawers
         }
 
-        // === 6. Dynamic Island Connected Background ===
         IslandConnectedBackground {
             id: islandBg
 
@@ -215,7 +154,6 @@ Item {
             frameActive: root.frameRingVisible
         }
 
-        // === 1. Shell Frame & Blob Field ===
         // One SDF field draws the frame ring (thicknesses and inner radius from the
         // same single-source root bindings — hugging-bar blend and fullscreen hover
         // fade included) and every connected silhouette from the feeder descriptors:

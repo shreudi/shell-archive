@@ -4,12 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Modules.Bar
 
-// Blob-field feeder for the connected bar silhouettes: the waterdrop pill and
-// the connected-isolated section islands as shape descriptors. Each shape grows
-// across from the bezel with the bar reveal progress, keeps bezel-side corners
-// at 0 while attached, and joins the frame ring — the union replaces the old
-// clip melt and concave fillets. Geometry speaks along/across through
-// BarGeometry.project exactly like the clip-based backgrounds.
+// Feeds bar waterdrop and isolated-section silhouettes to the blob field.
 Item {
     id: root
 
@@ -27,7 +22,6 @@ Item {
         return []
     }
 
-    // Along-across mirrors of the clip-based backgrounds' geometry
     readonly property real cornerSize: MatusConfig.bar.roundCornerSize
     readonly property bool _isStartEdge: bar && bar.geometry ? bar.geometry.edge === BarGeometry.Edge.Start : true
     readonly property real _windowAlong: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0

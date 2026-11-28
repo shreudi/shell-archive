@@ -4,17 +4,13 @@ import QtQuick
 import qs.Core
 import qs.Modules.Bar
 
-// Connected Dynamic Island background renderer (M3-hug notch mode):
-// Rendered inside ShellBackgrounds at z: 1 so it fuses into the screen frame ring
-// with single-FBO compositing, zero double-blending seams, and shared shell blur.
+// Feeds the connected dynamic-island notch to the blob field.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property bool frameActive: false
 
-    // --- Local State ---
     readonly property var dynamicIsland: bar ? bar.dynamicIsland : null
     // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)

@@ -7,7 +7,6 @@ import qs.Core
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property var targetScreen: null
     property real frameThickness: 0
@@ -20,7 +19,6 @@ Item {
         return bar.screen === targetScreen
     }
 
-    // --- Active Overlay State ---
     readonly property var activeOverlay: MatusOverlays.activeOverlay
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isSidebar === true
     readonly property bool isBarRight: (root.bar && root.bar.geometry) ? root.bar.geometry.isRight : (MatusConfig.bar.position === "right")

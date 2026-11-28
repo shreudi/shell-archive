@@ -8,7 +8,6 @@ import qs.Components.Animations
 Item {
     id: root
 
-    // --- Public API ---
     property var drawers: null
 
     readonly property bool isBottom: drawers ? drawers.isBottom : (MatusConfig.bar.position === "bottom")
@@ -21,7 +20,6 @@ Item {
     // Chrome fade follows the dock: bezel-opaque only when the dock itself is
     // connected (local 1 = fade applied once by the shellBackground layer)
     readonly property real chromeOpacity: (root.isFloat || !root.dockConnected) ? Theming.floatSurfaceOpacity : 1
-    // --- Contract Mappings ---
     readonly property real contentX: drawers ? drawers.previewBgX : 0
     readonly property real contentY: drawers ? drawers.previewBgY : 0
     readonly property real contentWidth: drawers ? drawers.previewBgWidth : 0

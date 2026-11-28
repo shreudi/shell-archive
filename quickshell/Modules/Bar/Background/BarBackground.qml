@@ -9,12 +9,10 @@ import qs.Core
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property var targetScreen: null
     property bool frameRingVisible: false
 
-    // --- Bar Geometry Mappings ---
     readonly property bool hasBar: {
         if (!bar)
             return false
@@ -32,7 +30,6 @@ Item {
 
     anchors.fill: parent
 
-    // === Bar Backgrounds ===
     // Float free mode: centered floating capsule.
     BarFloatPill {
         id: floatBarBg

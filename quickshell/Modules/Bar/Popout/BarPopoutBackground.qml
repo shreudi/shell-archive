@@ -8,10 +8,8 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Public API ---
     property bool hasBar: false
 
-    // --- Active Overlay State ---
     // Popouts only load on the primary screen (overlaysLoader gate);
     readonly property var activeOverlay: MatusOverlays.activeOverlay
     readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isPopout === true

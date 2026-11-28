@@ -7,11 +7,9 @@ import qs.Components.Animations
 Item {
     id: root
 
-    // --- Public API ---
     property var drawers: null
     property bool frameActive: false
 
-    // --- Drawer Geometry Mappings ---
     readonly property bool isBottom: drawers ? drawers.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool dockAtTop: isBottom
     readonly property int frameInset: drawers ? drawers.frameInset : 0
@@ -19,18 +17,14 @@ Item {
     readonly property real drawerRadius: Theming.radiusLg
     readonly property real floatRadius: MatusConfig.dock.floatRadius
     readonly property bool isFloat: MatusConfig.dock.mode === "float"
-    // Motion comes from DrawerMotion (latched at open); shape stays
-    // config-driven (isFloat), no radii are animated. Curtain/rigid
-    // rendering follows the bar shape config, not the latched motion.
+    // Motion comes from DrawerMotion (latched at open); shape stays config-driven.
     readonly property bool isSlide: drawers ? drawers.isSlide : false
-    readonly property bool useCurtain: !isFloat
-    readonly property bool useRigidSlide: isFloat
     readonly property real panelShapeHeight: Math.max(drawerRadius + roundedCornerRadius, panelHeight)
     property real panelWidth: drawers ? drawers.panelWidth : 0
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
 
-    // Blob-field feeder (connected curtain drawer): the drawer body grows across
+    // Blob-field feeder (connected drawer): the drawer body grows across
     // from the dock edge with the reveal progress — the union with the frame ring
     // replaces the curtain clip and the concave fillets. Without a frame (float
     // bar) a synthetic strip just off the screen edge keeps the flare look, and
@@ -87,7 +81,6 @@ Item {
 
     anchors.fill: parent
 
-    // --- Animations ---
     // Slide motions skip size width animations
     Behavior on panelWidth {
         enabled: !root.isSlide || root.panelRevealProgress >= 1
@@ -105,29 +98,22 @@ Item {
         }
     }
 
-    // Drawer visuals
     Item {
         id: drawerVisuals
 
         readonly property real pillWidth: root.panelWidth + 2
 
         width: pillWidth + 2 * root.roundedCornerRadius
-        // Curtain keeps the shape static and clips it by reveal progress;
-        // float keeps full height and translates rigidly.
-        height: root.useCurtain ? (root.panelShapeHeight + root.roundedCornerRadius) * root.panelRevealProgress : root.panelShapeHeight
+        height: root.panelShapeHeight
         // Float self-fades (keeps the user fade in bezel mode); connected is faded
         // once by the shellBackground layer so its 1px edge bleed doesn't double-blend
         opacity: root.isFloat ? Theming.floatSurfaceOpacity : 1
         y: !root.dockAtTop ? (parent.height - height - (root.isFloat ? root.frameInset : root.frameInset - 1)) : (root.isFloat ? root.frameInset : root.frameInset - 1)
         anchors.horizontalCenter: parent.horizontalCenter
 
-        // use clipping to hide on the curtain (connected fused chrome only —
-        // float capsule hides by translating off-screen)
-        clip: root.useCurtain
-
         transform: Translate {
             x: root.drawers ? root.drawers.orientationOffsetX : 0
-            y: root.useRigidSlide ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.panelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
+            y: root.isFloat ? ((root.dockAtTop ? -1 : 1) * (1 - root.panelRevealProgress) * (root.panelHeight + root.frameInset + Math.round(10 * Theming.paddingMultiplier))) : 0
         }
 
         Item {

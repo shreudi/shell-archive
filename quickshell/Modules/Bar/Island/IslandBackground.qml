@@ -12,14 +12,12 @@ import qs.Modules.UnifiedShell
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property bool expanded: false
     property real maxWidth: 0
     property real maxHeight: 0
     property var morphCurve: MatusMotion.curveStandard
 
-    // --- Island Geometry Mappings ---
     readonly property bool isIsland: bar && bar.geometry.isDynamicIslandActive
     // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)

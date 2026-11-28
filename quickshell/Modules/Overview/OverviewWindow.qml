@@ -173,8 +173,6 @@ PanelWindow {
             ScriptModel {
                 id: windowLayoutModel
 
-                objectProp: "address"
-
                 readonly property int canvasMargin: Math.round(96 * Theming.paddingMultiplier)
 
                 readonly property int canvasPadding: Math.round(32 * Theming.paddingMultiplier)
@@ -194,6 +192,8 @@ PanelWindow {
                 function requestRefresh() {
                     topRev += 1
                 }
+
+                objectProp: "address"
 
                 values: {
                     topRev

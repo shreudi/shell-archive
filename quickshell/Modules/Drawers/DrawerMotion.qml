@@ -8,10 +8,7 @@ import qs.Core
 // Two motions, latched at open so a session never flips mid-slide:
 //   Morph (isSlide false) — dock present: the panel morphs between dock
 //                  strip and launcher view, sizes animated.
-//   Slide (isSlide true)  — no dock: the drawer slides in/out at frozen
-//                  size. Slide rendering follows the live isFloat config
-//                  (useCurtain = !isFloat, useRigidSlide = isFloat in
-//                  DrawerBackground)
+//   Slide (isSlide true)  — no dock: the drawer slides in/out at frozen size.
 Item {
     id: root
 
