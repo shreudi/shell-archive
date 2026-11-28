@@ -6,7 +6,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// Bottom integrated dock illustration with concave fillets and M3 shapes.
+// Bottom integrated dock illustration with M3 shapes.
 Item {
     id: root
 
@@ -45,53 +45,33 @@ Item {
     implicitWidth: root.dockBodyWidth + 2 * root.filletSize
     implicitHeight: root.dockHeight
 
-    // Single flattened silhouette so the 1px fillet overlap prevents subpixel
-    // gaps on hover scale without double-blending when layerTransparency < 1.
-    Item {
+    // Concave dock silhouette
+    MatusConcavedRect {
         id: dockSilhouette
 
         anchors.fill: parent
         opacity: MatusConfig.appearance.layerTransparency
-        layer.enabled: MatusConfig.appearance.layerTransparency < 1.0
-
-        // Left Concave Fillet (transitions from card bottom edge up to dock body left wall)
-        RoundCorner {
-            id: leftFillet
-
-            anchors.bottom: parent.bottom
-            anchors.right: dockBody.left
-            anchors.rightMargin: -1
-            implicitSize: Math.round(root.filletSize)
-            corner: RoundCorner.CornerEnum.BottomRight
-            color: root.dockBgColor
-        }
-
-        // Main Dock Body Rectangle (with rounded top corners)
-        Rectangle {
-            id: dockBody
-
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: root.dockBodyWidth
-            height: root.dockHeight
-            color: root.dockBgColor
-            topLeftRadius: root.dockRadius
-            topRightRadius: root.dockRadius
-            bottomLeftRadius: 0
-            bottomRightRadius: 0
-        }
-
-        // Right Concave Fillet (transitions from dock body right wall down to card bottom edge)
-        RoundCorner {
-            id: rightFillet
-
-            anchors.bottom: parent.bottom
-            anchors.left: dockBody.right
-            anchors.leftMargin: -1
-            implicitSize: Math.round(root.filletSize)
-            corner: RoundCorner.CornerEnum.BottomLeft
-            color: root.dockBgColor
-        }
+        color: root.dockBgColor
+        bodyX: root.filletSize
+        bodyY: 0
+        bodyWidth: root.dockBodyWidth
+        bodyHeight: root.dockHeight
+        topLeftRadius: root.dockRadius
+        topRightRadius: root.dockRadius
+        fillets: root.filletSize <= 0 ? [] : [
+            {
+                "x": 0,
+                "y": root.dockHeight - root.filletSize,
+                "size": root.filletSize,
+                "corner": MatusConcavedRect.CornerEnum.BottomRight
+            },
+            {
+                "x": root.filletSize + root.dockBodyWidth,
+                "y": root.dockHeight - root.filletSize,
+                "size": root.filletSize,
+                "corner": MatusConcavedRect.CornerEnum.BottomLeft
+            }
+        ]
     }
 
     // Centered Row of Dock Items (kept outside silhouette layer so icons stay crisp)

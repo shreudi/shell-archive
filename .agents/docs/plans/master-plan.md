@@ -62,7 +62,7 @@ This document is Matushell's consolidated strategic engineering roadmap. It aggr
   - **Gain:** Reclaims two full-screen RGBA8 FBOs per monitor (~28MB at 1440p, ~66MB at 4K) and eliminates per-frame texture re-captures during bar reveals.
 
 #### 1.2 `MatusConcavedRect` Static-Only Scope
-- **Current State:** Keep `MatusConcavedRect` as a `ClippingRectangle` body with `RoundCorner` fillets for static Hub chrome. `WallpaperFloatingBar.qml` is its current direct consumer; `HubDockIllustrator.qml` composes a similar static silhouette from `Rectangle` and `RoundCorner`.
+- **Current State:** `MatusConcavedRect` renders the rounded body and concave fillets as one `ShapePath`, for static Hub chrome only. Both `WallpaperFloatingBar.qml` and `HubDockIllustrator.qml` use it; `HubBentoGrid` hover scaling transforms the complete path.
 - **Rule:** Do not convert it to an SDF or use it for animated shell backgrounds. Those silhouettes use the shared `BlobField` SDF union.
 
 #### 1.3 `SdfMaskEffect` Reusable Popout Mask Wrapper

@@ -10,7 +10,7 @@ Agent Navigation Card:
 # Control Center Revamp: Sidebar Surface & Android-Style Dashboard Plan
 
 > **Status: Complete — All phases 1-6 implemented and verified clean.**
-> **Current chrome note:** Sidebar backgrounds now feed the shared `BlobField`; the `MatusConcavedRect` sidebar instructions below describe the pre-migration design. That component is retained only for static Hub chrome: `WallpaperFloatingBar.qml` uses it directly, while `HubDockIllustrator.qml` builds its similar illustration from `Rectangle` + `RoundCorner`.
+> **Current chrome note:** Sidebar backgrounds now feed the shared `BlobField`; the `MatusConcavedRect` sidebar instructions below describe the pre-migration design. That component is retained only for static Hub chrome, and both `WallpaperFloatingBar.qml` and `HubDockIllustrator.qml` use its single-path silhouette, which remains continuous during `HubBentoGrid` hover scaling.
 > **Goal:** Transform the Control Center from a `BarPopout` anchored to the top/bottom bar into an independent, edge-docked **Sidebar** sliding in from the right edge of the screen inside the unified `matushell:shell` surface. Simultaneously, replace the legacy Control Center content tree with a faithful port of `ii-p3drovfx`'s **Android-Style Right Sidebar Dashboard** (fixed sliders, bin-packed 4-column flickable grid, live drag-to-reorder, interactive corner resize handles, unused toggle tray, and in-sidebar detail dialogs), omitting notifications, calendar, and pomodoro.
 
 ---

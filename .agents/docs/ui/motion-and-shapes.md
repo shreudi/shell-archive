@@ -127,6 +127,6 @@ When collapsing an item inside a `Column` (`height → 0`), **never use an overs
 
 ## 6. Static Concave Shapes (`MatusConcavedRect`)
 
-`MatusConcavedRect` is reserved for static Hub chrome and illustrations. It composes a `ClippingRectangle` body with concave `RoundCorner` fillets; its `connect*` properties provide pixel overlaps for those static compositions. Do not use it for animated shell backgrounds: connected bar, drawer, popout, sidebar, and island silhouettes are field-fed through the shared `BlobField` SDF union.
+`MatusConcavedRect` is reserved for static Hub chrome and illustrations. One `ShapePath` describes its rounded body and concave fillets, so the complete silhouette is rasterized as one fill with no separate-piece tucks or alpha overlap. Its parent can scale it for Hub hover feedback without opening seams. Do not use it for animated shell backgrounds: connected bar, drawer, popout, sidebar, and island silhouettes are field-fed through the shared `BlobField` SDF union.
 
-`WallpaperFloatingBar.qml` directly uses `MatusConcavedRect`. `HubDockIllustrator.qml` builds its static dock illustration from a `Rectangle` and `RoundCorner` directly.
+`WallpaperFloatingBar.qml` and `HubDockIllustrator.qml` both use `MatusConcavedRect`.
