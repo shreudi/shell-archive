@@ -65,19 +65,11 @@ Item {
         // Melt into the bar section it grew from; the frame is the always-valid
         // fallback (hugging mode has no bar shapes — the bar IS the ring).
         const joins = p.isLeft ? ["barLeft", "frame"] : p.isRight ? ["barRight", "frame"] : ["barMiddle", "frame"]
-        return [
-            {
-                id: "popout",
-                x: root.x + bodyX,
-                y: root.y + bodyY,
-                width: Math.max(0, bodyWidth),
-                height: Math.max(0, bodyHeight),
-                corners: corners,
+        return [BlobFieldShapes.bodyShape("popout", Qt.rect(root.x + bodyX, root.y + bodyY, Math.max(0, bodyWidth), Math.max(0, bodyHeight)), corners, {
                 joins: joins,
                 fuse: filletSize * fuseScale,
                 material: root.barConnected ? 0 : 1
-            }
-        ]
+            })]
     }
 
     visible: hasOverlay

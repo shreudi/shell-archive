@@ -92,19 +92,11 @@ Item {
                 const x = (shadowHost.width - islandWidth) / 2
                 const y = (shadowHost.height - islandHeight) / 2
                 const corners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius)
-                const shapes = [
-                    {
-                        id: "island",
-                        x: x,
-                        y: y,
-                        width: islandWidth,
-                        height: islandHeight,
-                        corners: corners,
+                const shapes = [BlobFieldShapes.bodyShape("island", Qt.rect(x, y, islandWidth, islandHeight), corners, {
                         joins: "islandEdge",
                         fuse: radius,
                         material: 1
-                    }
-                ]
+                    })]
                 if (radius > 0)
                     shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(x - radius, islandAtTop ? y - radius : y + islandHeight, islandWidth + 2 * radius, radius), 1))
                 return shapes

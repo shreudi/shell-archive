@@ -35,19 +35,12 @@ Item {
         if (across <= 0)
             return []
         const islandCorners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius)
-        const shapes = [
-            {
-                id: "island",
-                x: rect.x + root.islandOffset.x,
-                y: (islandAtTop ? 0 : g.windowHeight - across) + root.islandOffset.y,
-                width: rect.width,
-                height: across,
-                corners: islandCorners,
+        const islandY = (islandAtTop ? 0 : g.windowHeight - across) + root.islandOffset.y
+        const shapes = [BlobFieldShapes.bodyShape("island", Qt.rect(rect.x + root.islandOffset.x, islandY, rect.width, across), islandCorners, {
                 joins: root.frameActive ? "frame" : "islandEdge",
                 fuse: root._cornerSize,
                 material: 0
-            }
-        ]
+            })]
         if (!root.frameActive) {
             const k = root._cornerSize
             shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(-k, islandAtTop ? -k : g.windowHeight, g.windowWidth + 2 * k, k)))

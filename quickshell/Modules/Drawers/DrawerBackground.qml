@@ -42,18 +42,12 @@ Item {
         // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
         // strips only gave the concave fillets room to paint, which the union does not need.
         const width = root.panelWidth + 2
-        const shapes = [
-            {
-                id: "drawer",
-                x: (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0),
-                y: root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset),
-                width: width,
-                height: across,
-                corners: BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius),
+        const bodyX = (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0)
+        const bodyY = root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset)
+        const shapes = [BlobFieldShapes.bodyShape("drawer", Qt.rect(bodyX, bodyY, width, across), BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius), {
                 joins: root.frameActive ? "frame" : "drawerEdge",
                 fuse: r * fuseScale
-            }
-        ]
+            })]
         if (!root.frameActive)
             shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r : root.height, root.width + 2 * r, r)))
         return shapes

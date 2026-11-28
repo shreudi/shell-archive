@@ -84,16 +84,10 @@ Item {
             alongSize: alongSize,
             acrossSize: across
         })
-        return {
-            id: "barMiddle",
-            x: rect.x + root._offsetDelta.x,
-            y: rect.y + root._offsetDelta.y,
-            width: rect.width,
-            height: rect.height,
-            corners: root._corners(g),
+        return BlobFieldShapes.bodyShape("barMiddle", Qt.rect(rect.x + root._offsetDelta.x, rect.y + root._offsetDelta.y, rect.width, rect.height), root._corners(g), {
             joins: "frame",
             fuse: fuse * fuseScale
-        }
+        })
     }
 
     function _isolatedShapes() {
@@ -141,16 +135,10 @@ Item {
                 alongSize: s.alongSize,
                 acrossSize: across
             })
-            shapes.push({
-                id: s.id,
-                x: rect.x + root._offsetDelta.x,
-                y: rect.y + root._offsetDelta.y,
-                width: rect.width,
-                height: rect.height,
-                corners: root._isolatedCorners(g, s.id),
+            shapes.push(BlobFieldShapes.bodyShape(s.id, Qt.rect(rect.x + root._offsetDelta.x, rect.y + root._offsetDelta.y, rect.width, rect.height), root._isolatedCorners(g, s.id), {
                 joins: "frame",
                 fuse: root._cornerSize * fuseScale
-            })
+            }))
         }
         return shapes
     }

@@ -37,21 +37,14 @@ Item {
         if (across <= 0)
             return []
         const lg = Theming.radiusLg
-        return [
-            {
-                id: "preview",
-                // Footprint is the old visible body (the content rect); the ±r strips
-                // only gave the concave fillets room to paint, which the union does not need.
-                x: Math.round(root.contentX),
-                y: root.dockAtTop ? Math.round(root.contentY) : Math.round(root.contentY + root.contentHeight - across),
-                width: root.contentWidth,
-                height: across,
-                corners: BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, lg),
+        // Footprint is the old visible body (the content rect); the ±r strips
+        // only gave the concave fillets room to paint, which the union does not need.
+        const bodyY = root.dockAtTop ? Math.round(root.contentY) : Math.round(root.contentY + root.contentHeight - across)
+        return [BlobFieldShapes.bodyShape("preview", Qt.rect(Math.round(root.contentX), bodyY, root.contentWidth, across), BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, lg), {
                 joins: ["drawer", "frame"],
                 fuse: r * 2,
                 material: root.dockConnected ? 0 : 1
-            }
-        ]
+            })]
     }
 
     // Grow/retract progress for the field shape (the old path fades via opacity)

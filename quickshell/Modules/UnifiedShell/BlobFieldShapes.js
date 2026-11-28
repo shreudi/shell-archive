@@ -32,6 +32,15 @@ function edgeCorners(orientation, atStart, radius) {
     }
 }
 
+function zeroCorners() {
+    return {
+        tl: 0,
+        tr: 0,
+        br: 0,
+        bl: 0
+    }
+}
+
 function edgeShape(id, rect, material) {
     return {
         id: id,
@@ -39,12 +48,22 @@ function edgeShape(id, rect, material) {
         y: rect.y,
         width: rect.width,
         height: rect.height,
-        corners: {
-            tl: 0,
-            tr: 0,
-            br: 0,
-            bl: 0
-        },
+        corners: zeroCorners(),
         material: material ?? 0
+    }
+}
+
+// Main body descriptor for a feeder's silhouette rect. props: joins/fuse/material.
+function bodyShape(id, rect, corners, props) {
+    return {
+        id: id,
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        corners: corners,
+        joins: props?.joins,
+        fuse: props?.fuse,
+        material: props?.material ?? 0
     }
 }

@@ -50,39 +50,22 @@ Item {
             // melting card always contains the content; the union flare paints beyond it.
             const contentNear = root.isLeft ? 0 : root.targetScreen.width - (p.sidebarWidth + p.rightMargin) * p.revealProgress
             const contentFar = root.isLeft ? (p.sidebarWidth + p.leftMargin) * p.revealProgress : root.targetScreen.width
-            shapes.push({
-                id: "sidebar",
-                x: contentNear,
-                y: root.y,
-                width: Math.max(0, contentFar - contentNear),
-                height: root.height,
-                corners: {
-                    tl: 0,
-                    tr: 0,
-                    br: 0,
-                    bl: 0
-                },
+            shapes.push(BlobFieldShapes.bodyShape("sidebar", Qt.rect(contentNear, root.y, Math.max(0, contentFar - contentNear), root.height), BlobFieldShapes.zeroCorners(), {
                 joins: root.barConnected ? "frame" : "sidebarEdge",
                 fuse: filletSize,
                 material: material
-            })
+            }))
         } else if (root.isWaterdrop) {
-            shapes.push({
-                id: "sidebar",
-                x: root.x,
-                y: root.y + filletSize,
-                width: root.width,
-                height: Math.max(0, root.height - 2 * filletSize),
-                corners: {
-                    tl: root.isLeft ? 0 : Theming.radiusLg,
-                    tr: root.isLeft ? Theming.radiusLg : 0,
-                    br: root.isLeft ? Theming.radiusLg : 0,
-                    bl: root.isLeft ? 0 : Theming.radiusLg
-                },
+            shapes.push(BlobFieldShapes.bodyShape("sidebar", Qt.rect(root.x, root.y + filletSize, root.width, Math.max(0, root.height - 2 * filletSize)), {
+                tl: root.isLeft ? 0 : Theming.radiusLg,
+                tr: root.isLeft ? Theming.radiusLg : 0,
+                br: root.isLeft ? Theming.radiusLg : 0,
+                bl: root.isLeft ? 0 : Theming.radiusLg
+            }, {
                 joins: root.barConnected ? "frame" : "sidebarEdge",
                 fuse: filletSize,
                 material: material
-            })
+            }))
         } else
             return []
         if (!root.barConnected)
