@@ -301,7 +301,7 @@ func seedMatushellConfig(t *testing.T, wallpaper string) {
 func TestWalldEnv(t *testing.T) {
 	t.Parallel()
 	ac := walldEnv(false)
-	for _, want := range []string{"SKWD_VK_LAYER=background", "SKWD_VK_DEVICE=discrete", "SKWD_VK_SCENE_SHM=1"} {
+	for _, want := range []string{"SKWD_VK_LAYER=background", "SKWD_VK_DEVICE=discrete", "SKWD_VK_SCENE_SHM=1", "SKWD_VK_PRESENT=shm"} {
 		found := false
 		for _, kv := range ac {
 			if kv == want {
@@ -328,6 +328,53 @@ func TestWalldEnv(t *testing.T) {
 		if !joined[want] {
 			t.Errorf("battery env missing %s: %v", want, battery)
 		}
+	}
+}
+
+func TestEnsureRunningAdoptedWalld(t *testing.T) {
+	binDir := t.TempDir()
+	fake := filepath.Join(binDir, "skwd-walld")
+	if err := os.WriteFile(fake, []byte("#!/bin/sh\nexec sleep 30\n"), 0755); err != nil {
+		t.Fatalf("failed to write fake walld: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	seedMatushellConfig(t, `{"wallpaper":{"path":"file:///home/u/wall.mp4","enabled":true,"parallaxEnabled":false}}`)
+
+	s := NewSupervisor()
+	defer s.Stop()
+
+	// An already-connected walld we never spawned must be left alone (never
+	// spawned over) and trip the one-time GPU-pin warning latch.
+	if err := s.EnsureRunning(true); err != nil {
+		t.Fatalf("EnsureRunning adoption: %v", err)
+	}
+	s.mu.Lock()
+	warned, spawned := s.adoptWarned, s.cmd != nil
+	s.mu.Unlock()
+	if !warned {
+		t.Fatal("adoption should latch the GPU-pin warning")
+	}
+	if spawned {
+		t.Fatal("adopted walld must not be replaced by a spawn")
+	}
+
+	// An owned spawn clears the latch: subsequent connections are ours.
+	if err := s.EnsureRunning(false); err != nil {
+		t.Fatalf("EnsureRunning spawn: %v", err)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for s.cmd == nil && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	s.mu.Lock()
+	warned, spawned = s.adoptWarned, s.cmd != nil
+	s.mu.Unlock()
+	if warned {
+		t.Fatal("latch should clear after an owned spawn")
+	}
+	if !spawned {
+		t.Fatal("EnsureRunning should spawn after adoption")
 	}
 }
 

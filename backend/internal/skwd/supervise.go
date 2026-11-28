@@ -33,6 +33,10 @@ type Supervisor struct {
 	spawnedClamp    bool
 	reportedBattery bool
 
+	// adoptWarned latches the one-time warning for an adopted (not spawned
+	// by us) walld running without matushell's renderer env
+	adoptWarned bool
+
 	// postSpawnHook is a test seam
 	postSpawnHook func(pid int)
 }
@@ -76,6 +80,10 @@ func (s *Supervisor) IsRunning() bool {
 //     to automatic selection (iGPU) when the dGPU is gone on battery.
 //   - SKWD_VK_SCENE_SHM=1: scenes present via shared-memory buffers instead
 //     of the DMA-BUF path.
+//   - SKWD_VK_PRESENT=shm: videos and transition overlays read their own shm
+//     switch (SKWD_VK_SCENE_SHM covers scenes only). Cross-GPU dmabufs from
+//     wall-vk abort Hyprland's Mesa fence path on hybrid, so every wall-vk
+//     presenter is forced onto shared-memory buffers.
 //   - When the battery scene policy is active (on battery + matushell toggle
 //     on), clamp the scene policy the way skwd-paper-v2's manifest
 //     policy.scene would: max_dimension 1280, effect chains/passes 4. The
@@ -85,6 +93,7 @@ func walldEnv(sceneClamps bool) []string {
 		"SKWD_VK_LAYER=background",
 		"SKWD_VK_DEVICE=discrete",
 		"SKWD_VK_SCENE_SHM=1",
+		"SKWD_VK_PRESENT=shm",
 	}
 	if sceneClamps {
 		env = append(env,
@@ -366,6 +375,13 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	}
 
 	if alreadyConnected || s.running.Load() {
+		// A walld we did not spawn runs with whatever env its parent gave it
+		// (no GPU pins) and killChild cannot touch it (cmd == nil); the only
+		// remedy is letting it exit so the respawn path takes over.
+		if alreadyConnected && !s.running.Load() && !s.adoptWarned && walldWantedByConfig() {
+			s.adoptWarned = true
+			logger.Warnf("SKWD", "Adopted external skwd-walld without matushell renderer env (GPU pins missing); pkill skwd-walld so matus respawns it with pins")
+		}
 		return nil
 	}
 
@@ -376,6 +392,7 @@ func (s *Supervisor) EnsureRunning(alreadyConnected bool) error {
 	}
 
 	s.lastSpawn = now
+	s.adoptWarned = false
 	sceneClamps := s.reportedBattery && sceneOptimizeEnabled()
 	cmd := exec.Command(s.walldPath, "--wait-for-session")
 	cmd.Env = append(os.Environ(), walldEnv(sceneClamps)...)
