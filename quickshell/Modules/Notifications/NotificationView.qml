@@ -11,37 +11,32 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared notification center view: hosts the animated header (icon badge, tab title, live count,
-// clear action, tab cycle) and the tab stack (active vs history) with empty state MaterialStateCookie.
+// Shared notification center view: animated header + active/history tab stack with empty state.
 FocusScope {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
-    // --- Model State ---
-    property var notifModel: []
-    property int activeTab: 0
-    property int timeTick: 0
+    property var _notifModel: []
+    property int _activeTab: 0
+    property int _timeTick: 0
 
-    // --- Signals ---
     signal closeRequested
 
-    // --- Functions ---
-    function syncModel() {
+    function _syncModel() {
         var active = []
         var src = MatusNotificationService.notifications
         for (let i = 0; i < src.length; i++) {
             if (!src[i].closed)
                 active.push(src[i])
         }
-        root.notifModel = active
+        root._notifModel = active
     }
 
-    function setTab(idx) {
-        if (idx === root.activeTab || tabStack.busy)
+    function _setTab(idx) {
+        if (idx === root._activeTab || tabStack.busy)
             return
-        root.activeTab = idx
+        root._activeTab = idx
         if (idx === 1)
             tabStack.push(historyTab)
         else
@@ -49,39 +44,39 @@ FocusScope {
     }
 
     function resetTab() {
-        if (root.activeTab === 0)
+        if (root._activeTab === 0)
             return
-        root.activeTab = 0
+        root._activeTab = 0
         tabStack.pop(StackView.Immediate)
     }
 
-    function resetEntrance() {
+    function _resetEntrance() {
         headerTextAnim.reset()
     }
 
-    function startEntrance() {
+    function _startEntrance() {
         headerTextAnim.start()
     }
 
-    function refresh() {
-        syncModel()
-        timeTick++
+    function _refresh() {
+        _syncModel()
+        _timeTick++
     }
 
     onIsOpenChanged: {
         if (!isOpen)
             return
-        refresh()
-        resetEntrance()
-        Qt.callLater(startEntrance)
+        _refresh()
+        _resetEntrance()
+        Qt.callLater(_startEntrance)
     }
 
-    onActiveTabChanged: headerBadge.triggerLeap()
+    on_ActiveTabChanged: headerBadge.triggerLeap()
 
     Component.onCompleted: {
         if (isOpen) {
-            refresh()
-            Qt.callLater(startEntrance)
+            _refresh()
+            Qt.callLater(_startEntrance)
         }
     }
 
@@ -99,7 +94,7 @@ FocusScope {
         interval: 30000
         repeat: true
         running: root.isOpen
-        onTriggered: root.timeTick++
+        onTriggered: root._timeTick++
     }
 
     Connections {
@@ -109,21 +104,21 @@ FocusScope {
 
         function onNotificationAdded(notifData) {
             if (!notifData.closed)
-                root.notifModel = [notifData].concat(root.notifModel)
+                root._notifModel = [notifData].concat(root._notifModel)
         }
 
         function onNotificationRemoved(notifData) {
-            var idx = root.notifModel.indexOf(notifData)
+            var idx = root._notifModel.indexOf(notifData)
             if (idx >= 0) {
-                const newList = root.notifModel.slice()
+                const newList = root._notifModel.slice()
                 newList.splice(idx, 1)
-                root.notifModel = newList
+                root._notifModel = newList
             }
         }
 
         function onNotificationsChanged() {
             if (MatusNotificationService.notifications.length === 0)
-                root.notifModel = []
+                root._notifModel = []
         }
 
         target: MatusNotificationService
@@ -146,7 +141,7 @@ FocusScope {
                 clickable: false
                 buttonSize: Math.round(48 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeLg
-                iconName: root.activeTab === 0 ? "notifications" : "history"
+                iconName: root._activeTab === 0 ? "notifications" : "history"
                 bgColor: Theming.primaryContainer
                 iconColor: Theming.primaryContainerOn
                 restShape: MaterialShape.Shape.Cookie7Sided
@@ -159,7 +154,7 @@ FocusScope {
                 MatusText {
                     id: headerTitle
 
-                    text: root.activeTab === 0 ? "Notifications" : "History"
+                    text: root._activeTab === 0 ? "Notifications" : "History"
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     color: Theming.surfaceOn
@@ -201,7 +196,7 @@ FocusScope {
                 }
 
                 MatusText {
-                    text: root.activeTab === 0 ? MatusNotificationService.notificationCount + " active" : MatusNotificationService.historyCount + " entries"
+                    text: root._activeTab === 0 ? MatusNotificationService.notificationCount + " active" : MatusNotificationService.historyCount + " entries"
                     size: Theming.fontSizeSmall
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 }
@@ -223,12 +218,12 @@ FocusScope {
                 engage: MatusIconButton.Engage.Morph
                 bgColor: Theming.primaryContainer
                 iconColor: Theming.primaryContainerOn
-                enabled: !tabStack.busy && (root.activeTab === 0 ? MatusNotificationService.notificationCount > 0 : MatusNotificationService.historyCount > 0)
+                enabled: !tabStack.busy && (root._activeTab === 0 ? MatusNotificationService.notificationCount > 0 : MatusNotificationService.historyCount > 0)
                 onClicked: {
-                    if (root.activeTab === 1) {
+                    if (root._activeTab === 1) {
                         MatusNotificationService.clearHistory()
                     } else {
-                        root.notifModel = []
+                        root._notifModel = []
                         MatusNotificationService.clearAll()
                     }
                 }
@@ -239,14 +234,14 @@ FocusScope {
                 Layout.alignment: Qt.AlignVCenter
                 buttonSize: Math.round(34 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeLg
-                iconName: root.activeTab === 0 ? "history" : "arrow_back"
+                iconName: root._activeTab === 0 ? "history" : "arrow_back"
                 restShape: MaterialShape.Shape.Circle
                 morphShape: MaterialShape.Shape.Cookie6Sided
                 engage: MatusIconButton.Engage.Morph
                 bgColor: Theming.primaryContainer
                 iconColor: Theming.primaryContainerOn
                 enabled: !tabStack.busy
-                onClicked: root.setTab(root.activeTab === 0 ? 1 : 0)
+                onClicked: root._setTab(root._activeTab === 0 ? 1 : 0)
             }
         }
 
@@ -254,7 +249,6 @@ FocusScope {
         StackView {
             id: tabStack
 
-            // --- Local State ---
             readonly property real tabSlideOffset: Theming.spacingXl * 2
 
             Layout.fillWidth: true
@@ -342,9 +336,9 @@ FocusScope {
             NotificationTab {
                 id: liveTab
 
-                listModel: root.notifModel
+                listModel: root._notifModel
                 panelOpen: root.isOpen
-                timeTick: root.timeTick
+                timeTick: root._timeTick
             }
 
             // History tab hidden until pushed
@@ -352,10 +346,10 @@ FocusScope {
                 id: historyTab
 
                 visible: false
-                listModel: root.isOpen ? MatusNotificationService.historyList : []
+                listModel: (root.isOpen && root._activeTab === 1) ? MatusNotificationService.historyList : []
                 isHistory: true
                 panelOpen: root.isOpen
-                timeTick: root.timeTick
+                timeTick: root._timeTick
             }
         }
     }
@@ -364,19 +358,16 @@ FocusScope {
     component NotificationTab: Rectangle {
         id: tab
 
-        // --- Public API ---
         property var listModel: []
         property bool isHistory: false
         property bool panelOpen: false
         property int timeTick: 0
         readonly property alias slideTransform: tabSlide
 
-        // --- Local State ---
-        readonly property var groupedModel: tab.groupList(tab.listModel)
+        readonly property var groupedModel: tab._groupList(tab.listModel)
         readonly property bool empty: tab.groupedModel.length === 0
 
-        // --- Functions ---
-        function groupList(items) {
+        function _groupList(items) {
             if (!items || items.length === 0)
                 return []
 
@@ -417,12 +408,12 @@ FocusScope {
             return order
         }
 
-        function resetEntrance() {
+        function _resetEntrance() {
             emptyTitleAnim.reset()
             emptyCaptionAnim.reset()
         }
 
-        function startEntrance() {
+        function _startEntrance() {
             emptyTitleAnim.start()
             emptyCaptionAnim.start()
         }
@@ -435,8 +426,8 @@ FocusScope {
         onVisibleChanged: {
             if (visible && panelOpen && empty) {
                 emptyCookie.triggerLeap()
-                resetEntrance()
-                Qt.callLater(startEntrance)
+                _resetEntrance()
+                Qt.callLater(_startEntrance)
             }
         }
 
@@ -448,8 +439,8 @@ FocusScope {
         onEmptyChanged: {
             if (empty && visible && panelOpen) {
                 emptyCookie.triggerLeap()
-                resetEntrance()
-                Qt.callLater(startEntrance)
+                _resetEntrance()
+                Qt.callLater(_startEntrance)
             }
         }
 
@@ -617,8 +608,8 @@ FocusScope {
             onTriggered: {
                 if (tab.visible && tab.panelOpen && tab.empty) {
                     emptyCookie.triggerLeap()
-                    tab.resetEntrance()
-                    Qt.callLater(tab.startEntrance)
+                    tab._resetEntrance()
+                    Qt.callLater(tab._startEntrance)
                 }
             }
         }

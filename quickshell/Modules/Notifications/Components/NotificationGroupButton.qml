@@ -10,7 +10,6 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string iconName: ""
     property string text: ""
     property bool rotated: false
@@ -23,11 +22,9 @@ Rectangle {
     property real pressScale: 0.94
     property real nudgeY: Math.round(-1.2 * Theming.paddingMultiplier)
 
-    // --- Local State ---
     readonly property real pressedRadius: Math.round(4 * Theming.radiusMultiplier)
     readonly property alias hovered: ma.containsMouse
 
-    // --- Signals ---
     signal clicked
 
     implicitHeight: root.buttonHeight

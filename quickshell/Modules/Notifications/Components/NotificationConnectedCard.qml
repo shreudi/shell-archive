@@ -10,7 +10,6 @@ import qs.Components.Animations
 Rectangle {
     id: root
 
-    // --- Public API ---
     property real topFree: 1.0
     property real bottomFree: 1.0
     property bool isCritical: false

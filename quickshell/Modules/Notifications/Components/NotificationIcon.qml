@@ -3,25 +3,24 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Components.Shapes
 import qs.Components.Visual
 
-// Notification icon supporting squircle/circular presentation, image previews, smart symbols, and fallbacks
-Rectangle {
+// Notification icon: calm circle at rest, SoftBurst shape signals critical; image preview, smart symbol, app icon, and letter fallbacks
+Item {
     id: root
 
-    // --- Public API ---
     property var notifData: null
     property bool isCritical: false
     property bool squircle: false
 
-    // --- Icon Resolution ---
-    readonly property string symbol: resolveSymbol(root.notifData ? root.notifData.appIcon : "", root.notifData ? root.notifData.appName : "")
+    readonly property string symbol: _resolveSymbol(root.notifData ? root.notifData.appIcon : "", root.notifData ? root.notifData.appName : "")
     readonly property bool usesSymbol: symbol !== ""
     readonly property string rawSource: {
         if (!notifData)
             return ""
         var src = notifData.resolvedImage || notifData.cachedImagePath || notifData.rawImage || notifData.image || ""
-        return root.normalizeImageSource(src)
+        return root._normalizeImageSource(src)
     }
     readonly property string iconSource: {
         if (!rawSource)
@@ -36,7 +35,7 @@ Rectangle {
     readonly property string resolvedAppIcon: isIconName ? Quickshell.iconPath(iconCandidate, true) : ""
     readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
 
-    function resolveSymbol(appIcon, appName) {
+    function _resolveSymbol(appIcon, appName) {
         const ic = (appIcon || "").toString().toLowerCase()
         const ap = (appName || "").toString().toLowerCase()
         if (ic.includes("camera-photo") || ap.includes("screenshot") || ap.includes("snip"))
@@ -60,7 +59,7 @@ Rectangle {
         return ""
     }
 
-    function normalizeImageSource(src) {
+    function _normalizeImageSource(src) {
         if (!src)
             return ""
         var s = src.toString()
@@ -74,65 +73,69 @@ Rectangle {
 
     implicitWidth: Theming.iconCircleSize
     implicitHeight: Theming.iconCircleSize
-    radius: root.squircle ? Theming.radiusMd : Math.round(width / 2)
-    clip: true
-    color: root.isCritical ? Theming.withAlpha(Theming.error, 0.18) : (usesSymbol ? Theming.withAlpha(Theming.primary, 0.18) : Theming.withAlpha(Theming.primary, 0.12))
 
-    // Notification image preview (highest priority)
-    MatusMaskedImage {
+    // Shape carries urgency: SoftBurst for critical, calm circle otherwise
+    ClippingMaterialShape {
         anchors.fill: parent
-        anchors.margins: 2
-        visible: root.hasImage
-        source: root.iconSource
-        sourceSize: Qt.size(Math.round(64 * Theming.paddingMultiplier), Math.round(64 * Theming.paddingMultiplier))
-        radius: root.radius
-        cache: false
+        shape: root.isCritical ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Circle
+        color: root.usesSymbol ? Theming.withAlpha(Theming.primary, 0.18) : Theming.withAlpha(Theming.primary, 0.12)
+
+        // Notification image preview (highest priority)
+        MatusMaskedImage {
+            anchors.fill: parent
+            anchors.margins: 2
+            visible: root.hasImage
+            source: root.iconSource
+            sourceSize: Qt.size(Math.round(64 * Theming.paddingMultiplier), Math.round(64 * Theming.paddingMultiplier))
+            radius: Math.round(width / 2)
+            cache: false
+        }
+
+        // Smart symbol icon
+        MatusIcon {
+            anchors.centerIn: parent
+            text: root.symbol
+            font.pixelSize: Theming.iconSize
+            color: Theming.primary
+            visible: root.usesSymbol && !root.hasImage
+        }
+
+        // App icon fallback
+        Image {
+            id: appIconImage
+
+            anchors.fill: parent
+            anchors.margins: 5
+            visible: !root.usesSymbol && !root.hasImage && status === Image.Ready
+            source: root.resolvedAppIcon || (root.notifData ? root.notifData.appIcon : "")
+            sourceSize: Qt.size(Math.round(26 * Theming.paddingMultiplier), Math.round(26 * Theming.paddingMultiplier))
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            cache: false
+        }
+
+        // Fallback: Material symbols icon for squircle cards, initial-letter for circular panel items
+        MatusIcon {
+            anchors.centerIn: parent
+            text: "notifications"
+            font.pixelSize: Theming.iconSize
+            color: Theming.primary
+            visible: root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
+        }
+
+        MatusText {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: Math.round(Theming.fontSizeSmall * 0.10)
+            horizontalAlignment: Text.AlignHCenter
+            visible: !root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
+            text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
+            color: Theming.primary
+            size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
+        }
     }
 
-    // Smart symbol icon
-    MatusIcon {
-        anchors.centerIn: parent
-        text: root.symbol
-        font.pixelSize: Theming.iconSize
-        color: root.isCritical ? Theming.error : Theming.primary
-        visible: root.usesSymbol && !root.hasImage
-    }
-
-    // App icon fallback
-    Image {
-        id: appIconImage
-
-        anchors.fill: parent
-        anchors.margins: 5
-        visible: !root.usesSymbol && !root.hasImage && status === Image.Ready
-        source: root.resolvedAppIcon || (root.notifData ? root.notifData.appIcon : "")
-        sourceSize: Qt.size(Math.round(26 * Theming.paddingMultiplier), Math.round(26 * Theming.paddingMultiplier))
-        fillMode: Image.PreserveAspectFit
-        asynchronous: true
-        cache: false
-    }
-
-    // Fallback: Material symbols icon for squircle cards, initial-letter for circular panel items
-    MatusIcon {
-        anchors.centerIn: parent
-        text: "notifications"
-        font.pixelSize: Theming.iconSize
-        color: root.isCritical ? Theming.error : Theming.primary
-        visible: root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
-    }
-
-    MatusText {
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: Math.round(Theming.fontSizeSmall * 0.10)
-        horizontalAlignment: Text.AlignHCenter
-        visible: !root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
-        text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
-        color: root.isCritical ? Theming.error : Theming.primary
-        size: Theming.fontSizeSmall
-        weight: MatusText.Weight.Medium
-    }
-
-    // App icon badge overlay (shown when image preview exists alongside app icon in circular mode)
+    // App icon badge overlay (outside the shape clip so it can hug the icon edge)
     Rectangle {
         visible: !root.squircle && root.hasImage && root.resolvedAppIcon !== ""
         width: root.width * 0.5

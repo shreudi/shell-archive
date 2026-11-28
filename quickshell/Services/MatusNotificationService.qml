@@ -13,44 +13,42 @@ import qs.Core
 Item {
     id: root
 
-    // --- Public API ---
     property var notifications: []
     property var popups: []
     property bool popupsPaused: false
     // Deck cap shared with the popup UI: popups beyond this index have no
     // card, so their expiry must be handled here instead of by the card
     readonly property int maxPopupCount: 3
-    readonly property int maxActiveCount: historyMaxEntries
     // Closed notifications are always spliced out of the list, so the active count is the list length
     readonly property int notificationCount: notifications.length
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
     readonly property bool fullscreenActive: MatusHyprlandState.isMonitorFullscreen(Hyprland.focusedMonitor)
-
-    // --- Local State ---
-    property bool _addGateBusy: false
-    property var _pendingQueue: []
-    property real lastPopupTick: 0
-    property int actionProcessCount: 0
-
-    // --- History State ---
     // Persisted mirror of received notifications (plain JSON snapshots, newest first).
     // Live list and history are independent stores: dismissal/clear never touches history.
     property var historyList: []
     readonly property int historyCount: historyList.length
-    readonly property int historyMaxEntries: 50
-    readonly property string imageCacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
-    property bool historyLoaded: false
+
+    // Live (undismissed) cap, deliberately independent of _historyMaxEntries: history
+    // depth is a persistence concern, not a reason to hold thousands of live fdo handles
+    readonly property int _maxActiveCount: 50
+    // Grouped UI collapses per-app so a deep history stays browsable; images are
+    // disk-cached per entry and swept only when their history entry is removed
+    readonly property int _historyMaxEntries: 3000
+    property bool _addGateBusy: false
+    property var _pendingQueue: []
+    property real _lastPopupTick: 0
+    property int _actionProcessCount: 0
+    property bool _historyLoaded: false
     property var _pendingHistory: []
     property int _historySeq: 0
-
-    // --- Image Cache State ---
     // Serialized jobs rendering image://qsimage URLs to PNG (see cacheProviderImage)
-    property var imageCacheQueue: []
-    property bool imageCacheBusy: false
-    property string grabTargetPath: ""
-    property var grabSavedCallback: null
-    property int imageCacheJobId: 0
+    readonly property string _imageCacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
+    property var _imageCacheQueue: []
+    property bool _imageCacheBusy: false
+    property string _grabTargetPath: ""
+    property var _grabSavedCallback: null
+    property int _imageCacheJobId: 0
 
     signal notificationAdded(var notifData)
     signal notificationRemoved(var notifData)
@@ -78,7 +76,7 @@ Item {
         // Cap concurrent -A clients: each pins a notify-send process for up to
         // the 1h watchdog window, so un-actioned interactive notifications
         // would otherwise pile up processes indefinitely
-        if (actionProcessCount >= 3) {
+        if (_actionProcessCount >= 3) {
             MatusLogger.warn("Notif", "Interactive notification cap hit, sending without actions")
             sendNotification(icon, title, body, critical, appName, 10000)
             return
@@ -100,14 +98,14 @@ Item {
             sendNotification(icon, title, body, critical, appName, 10000)
             return
         }
-        actionProcessCount++
+        _actionProcessCount++
         proc.finished.connect(function () {
-            root.actionProcessCount--
+            root._actionProcessCount--
         })
         proc.actionTriggered.connect(onAction)
     }
 
-    function shouldShowPopup(urgency) {
+    function _shouldShowPopup(urgency) {
         if (urgency === NotificationUrgency.Critical && MatusConfig.appearance.showCriticalAlways)
             return true
         if (_internal.dndEnabled)
@@ -174,7 +172,7 @@ Item {
         historyList = newList
         MatusLogger.log("Notif", "History entry removed: " + notifId)
         _saveHistory()
-        cleanupOrphanImages()
+        _cleanupOrphanImages()
     }
 
     function removeFromHistoryBatch(notifIds) {
@@ -193,14 +191,14 @@ Item {
         historyList = newList
         MatusLogger.log("Notif", "History entries removed in batch: " + notifIds.length)
         _saveHistory()
-        cleanupOrphanImages()
+        _cleanupOrphanImages()
     }
 
     function clearHistory() {
         MatusLogger.log("Notif", "Clearing notification history")
         historyList = []
         _saveHistory()
-        cleanupOrphanImages()
+        _cleanupOrphanImages()
     }
 
     function dismissPopup(notifData) {
@@ -213,7 +211,7 @@ Item {
 
     function setPopupsPaused(paused) {
         popupsPaused = paused
-        lastPopupTick = 0
+        _lastPopupTick = 0
         _updatePopupTimers()
     }
 
@@ -281,7 +279,7 @@ Item {
         }
 
         notifData.popup = true
-        lastPopupTick = 0
+        _lastPopupTick = 0
         notifData.popupExpired.connect(function () {
             root.dismissPopup(notifData)
         })
@@ -332,7 +330,7 @@ Item {
     }
 
     function _enforceActiveCap() {
-        while (notifications.length > maxActiveCount) {
+        while (notifications.length > _maxActiveCount) {
             var removed = false
             for (var i = notifications.length - 1; i >= 0; i--) {
                 var candidate = notifications[i]
@@ -403,21 +401,21 @@ Item {
         // Notifications can arrive during scene (re)build before the async
         // FileView load completes — buffer them or the first save would
         // overwrite the file with an empty base.
-        if (!historyLoaded) {
+        if (!_historyLoaded) {
             _pendingHistory = [snap].concat(_pendingHistory)
             return
         }
-        var pruned = historyList.length >= historyMaxEntries
-        historyList = [snap].concat(historyList).slice(0, historyMaxEntries)
+        var pruned = historyList.length >= _historyMaxEntries
+        historyList = [snap].concat(historyList).slice(0, _historyMaxEntries)
         _saveHistory()
         if (pruned)
-            cleanupOrphanImages()
+            _cleanupOrphanImages()
     }
 
     function _flushPendingHistory() {
-        if (!historyLoaded || _pendingHistory.length === 0)
+        if (!_historyLoaded || _pendingHistory.length === 0)
             return
-        historyList = _pendingHistory.concat(historyList).slice(0, historyMaxEntries)
+        historyList = _pendingHistory.concat(historyList).slice(0, _historyMaxEntries)
         _pendingHistory = []
         _saveHistory()
     }
@@ -434,10 +432,10 @@ Item {
                 })
             return entry
         })
-        historyLoaded = true
+        _historyLoaded = true
         MatusLogger.log("Notif", "History loaded: " + historyList.length + " entries")
         _flushPendingHistory()
-        cleanupOrphanImages()
+        _cleanupOrphanImages()
     }
 
     // Renders a provider image URL (image://qsimage/...)
@@ -446,45 +444,45 @@ Item {
     function cacheProviderImage(sourceUrl, targetPath, onSaved) {
         if (!sourceUrl || !targetPath)
             return
-        for (var i = 0; i < imageCacheQueue.length; i++) {
-            if (imageCacheQueue[i].source === sourceUrl || imageCacheQueue[i].target === targetPath)
+        for (var i = 0; i < _imageCacheQueue.length; i++) {
+            if (_imageCacheQueue[i].source === sourceUrl || _imageCacheQueue[i].target === targetPath)
                 return
         }
-        if (imageCacheBusy && (grabTargetPath === targetPath || (grabImage.source && grabImage.source.toString() === sourceUrl)))
+        if (_imageCacheBusy && (_grabTargetPath === targetPath || (grabImage.source && grabImage.source.toString() === sourceUrl)))
             return
-        imageCacheQueue.push({
+        _imageCacheQueue.push({
             "source": sourceUrl,
             "target": targetPath,
             "onSaved": onSaved
         })
-        processImageCacheQueue()
+        _processImageCacheQueue()
     }
 
-    function processImageCacheQueue() {
-        if (imageCacheBusy || imageCacheQueue.length === 0)
+    function _processImageCacheQueue() {
+        if (_imageCacheBusy || _imageCacheQueue.length === 0)
             return
-        var job = imageCacheQueue.shift()
-        imageCacheBusy = true
-        imageCacheJobId++
-        grabTargetPath = job.target
-        grabSavedCallback = job.onSaved
+        var job = _imageCacheQueue.shift()
+        _imageCacheBusy = true
+        _imageCacheJobId++
+        _grabTargetPath = job.target
+        _grabSavedCallback = job.onSaved
         grabWatchdog.restart()
         grabImage.source = job.source
     }
 
-    function finishImageCache(ok, jobId) {
-        if (!imageCacheBusy || (jobId !== undefined && jobId !== imageCacheJobId))
+    function _finishImageCache(ok, jobId) {
+        if (!_imageCacheBusy || (jobId !== undefined && jobId !== _imageCacheJobId))
             return
         grabWatchdog.stop()
-        var saved = ok ? grabTargetPath : ""
-        var callback = grabSavedCallback
-        imageCacheBusy = false
-        grabTargetPath = ""
-        grabSavedCallback = null
+        var saved = ok ? _grabTargetPath : ""
+        var callback = _grabSavedCallback
+        _imageCacheBusy = false
+        _grabTargetPath = ""
+        _grabSavedCallback = null
         grabImage.source = ""
         if (callback)
             callback(saved)
-        processImageCacheQueue()
+        _processImageCacheQueue()
     }
 
     // Swap a history entry's dead image://qsimage reference for the freshly cached file.
@@ -507,15 +505,15 @@ Item {
         historyList = newHistory
         _pendingHistory = newPending
         MatusLogger.log("Notif", "History image cached: " + cachedFileUrl)
-        if (historyLoaded)
+        if (_historyLoaded)
             _saveHistory()
-        cleanupOrphanImages()
+        _cleanupOrphanImages()
     }
 
     // Cache files exist only to back history image previews, anything not
     // mapped in notification_history.json is garbage. Runs after every history
     // write (prune/remove/clear) and once after boot load.
-    function cleanupOrphanImages() {
+    function _cleanupOrphanImages() {
         var keepMap = {}
         var sources = [historyList, _pendingHistory, popups, notifications]
         for (var s = 0; s < sources.length; s++) {
@@ -527,8 +525,8 @@ Item {
                 var img = (entry.cachedImagePath || entry.image || "").toString()
                 if (img.startsWith("file://"))
                     img = img.substring(7)
-                if (img.startsWith(imageCacheDir + "/")) {
-                    var filename = img.substring(imageCacheDir.length + 1)
+                if (img.startsWith(_imageCacheDir + "/")) {
+                    var filename = img.substring(_imageCacheDir.length + 1)
                     if (filename)
                         keepMap[filename] = true
                 }
@@ -536,9 +534,9 @@ Item {
         }
         var keep = Object.keys(keepMap)
         // Never sweep the file currently being written by an in-flight cache job
-        if (imageCacheBusy && grabTargetPath)
-            keep.push(grabTargetPath.substring(imageCacheDir.length + 1))
-        var args = ["find", imageCacheDir, "-type", "f"]
+        if (_imageCacheBusy && _grabTargetPath)
+            keep.push(_grabTargetPath.substring(_imageCacheDir.length + 1))
+        var args = ["find", _imageCacheDir, "-type", "f"]
         for (var j = 0; j < keep.length; j++)
             args.push("!", "-name", keep[j])
         args.push("-delete")
@@ -573,7 +571,7 @@ Item {
     }
 
     Component.onCompleted: {
-        Quickshell.execDetached(["mkdir", "-p", imageCacheDir])
+        Quickshell.execDetached(["mkdir", "-p", _imageCacheDir])
         MatusLogger.log("Notif", "Notification service started")
     }
 
@@ -593,8 +591,8 @@ Item {
         running: root.popups.length > 0 && !root.popupsPaused
         onTriggered: {
             var now = Date.now()
-            var delta = root.lastPopupTick > 0 ? (now - root.lastPopupTick) : interval
-            root.lastPopupTick = now
+            var delta = root._lastPopupTick > 0 ? (now - root._lastPopupTick) : interval
+            root._lastPopupTick = now
 
             var count = Math.min(root.popups.length, root.maxPopupCount)
             for (var i = 0; i < count; i++) {
@@ -617,7 +615,7 @@ Item {
 
         interval: 200
         onTriggered: {
-            if (!root.historyLoaded)
+            if (!root._historyLoaded)
                 return
             historyAdapter.notifications = root.historyList
             historyFileView.writeAdapter()
@@ -635,7 +633,7 @@ Item {
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound)
                 historyFileView.writeAdapter()
-            root.historyLoaded = true
+            root._historyLoaded = true
             root._flushPendingHistory()
         }
 
@@ -682,24 +680,12 @@ Item {
             if (!notifData.isTransient)
                 _addToHistory(notifData)
 
-            if (!notifData.isTransient && root.shouldShowPopup(notifData.urgency)) {
+            if (!notifData.isTransient && root._shouldShowPopup(notifData.urgency)) {
                 root._addPopup(notifData)
             } else if (!notifData.isTransient) {
                 root._dedupInList(notifData)
             }
         }
-    }
-
-    Component {
-        id: notifDataComp
-
-        NotifData {}
-    }
-
-    Component {
-        id: actionProcessComp
-
-        NotifActionProcess {}
     }
 
     // Pixel-invisible grab surface for provider image caching: mapped so grabToImage has a
@@ -728,21 +714,21 @@ Item {
 
             onStatusChanged: {
                 if (status === Image.Error) {
-                    MatusLogger.warn("Notif", "Image grab failed for " + root.grabTargetPath)
-                    root.finishImageCache(false, root.imageCacheJobId)
+                    MatusLogger.warn("Notif", "Image grab failed for " + root._grabTargetPath)
+                    root._finishImageCache(false, root._imageCacheJobId)
                     return
                 }
                 if (status !== Image.Ready)
                     return
-                var jobId = root.imageCacheJobId
-                var target = root.grabTargetPath
+                var jobId = root._imageCacheJobId
+                var target = root._grabTargetPath
                 grabImage.grabToImage(function (result) {
-                    if (jobId !== root.imageCacheJobId || !root.imageCacheBusy)
+                    if (jobId !== root._imageCacheJobId || !root._imageCacheBusy)
                         return
                     var ok = result !== null && result.saveToFile(target)
                     if (!ok)
                         MatusLogger.warn("Notif", "Failed to save cached image " + target)
-                    root.finishImageCache(ok, jobId)
+                    root._finishImageCache(ok, jobId)
                 })
             }
         }
@@ -755,8 +741,8 @@ Item {
 
         interval: 5000
         onTriggered: {
-            MatusLogger.warn("Notif", "Image cache timed out for " + root.grabTargetPath)
-            root.finishImageCache(false, root.imageCacheJobId)
+            MatusLogger.warn("Notif", "Image cache timed out for " + root._grabTargetPath)
+            root._finishImageCache(false, root._imageCacheJobId)
         }
     }
 
@@ -766,5 +752,17 @@ Item {
         }
 
         target: MatusConfig.appearance
+    }
+
+    Component {
+        id: notifDataComp
+
+        NotifData {}
+    }
+
+    Component {
+        id: actionProcessComp
+
+        NotifActionProcess {}
     }
 }
