@@ -62,7 +62,7 @@ Item {
                 fuse: filletSize,
                 material: material
             })
-        else if (root.isWaterdrop)
+        else if (root.isWaterdrop) {
             shapes.push({
                 id: "sidebar",
                 x: root.x,
@@ -79,7 +79,7 @@ Item {
                 fuse: filletSize,
                 material: material
             })
-        else
+        } else
             return []
         if (!root.barConnected)
             shapes.push({

@@ -98,6 +98,8 @@ Item {
         const t = g.thickness
         const across = Math.min(t, (t + root.cornerSize) * progress)
         const alongSize = g.length + 2
+        const fuse = root.cornerSize * 2
+        const fuseScale = Math.min(1, across / Math.max(1, fuse / 2))
         const rect = g.project({
             alongPos: (root._windowAlong - alongSize) / 2,
             acrossPos: root._isStartEdge ? 0 : (root._windowAcross - across),
@@ -112,7 +114,7 @@ Item {
             height: rect.height,
             corners: root._corners(g),
             joins: "frame",
-            fuse: root.cornerSize * 2
+            fuse: fuse * fuseScale
         }
     }
 
@@ -125,6 +127,7 @@ Item {
         // vertical card's extra cornerSize strip only gave the fillets room to paint.
         const acrossFull = t
         const across = Math.min(acrossFull, (t + root.cornerSize + 2) * progress)
+        const fuseScale = Math.min(1, across / Math.max(1, root.cornerSize / 2))
         const sideMargin = g.frameInset + g.sectionIslandSideMargin
         const shapes = []
         // Section footprints are the old visible bodies (card strips dropped — the
@@ -168,7 +171,7 @@ Item {
                 height: rect.height,
                 corners: root._isolatedCorners(g, s.id),
                 joins: "frame",
-                fuse: root.cornerSize
+                fuse: root.cornerSize * fuseScale
             })
         }
         return shapes

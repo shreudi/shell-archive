@@ -37,6 +37,7 @@ Item {
         const across = Math.min(root.panelShapeHeight, (root.panelShapeHeight + r) * root.panelRevealProgress)
         if (across <= 0)
             return []
+        const fuseScale = Math.min(1, across / Math.max(1, r / 2))
         // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
         // strips only gave the concave fillets room to paint, which the union does not need.
         const width = root.panelWidth + 2
@@ -59,7 +60,7 @@ Item {
                     bl: 0
                 },
                 joins: root.frameActive ? "frame" : "drawerEdge",
-                fuse: r
+                fuse: r * fuseScale
             }
         ]
         if (!root.frameActive)
