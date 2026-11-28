@@ -54,8 +54,19 @@ Item {
     // Presence of an inner card as an edge neighbor: 1 = firmly sharing an
     // edge, 0 = gone or still growing in after a removal reflow
     function _itemPresence(idx) {
-        var n = itemsColumn.children[idx]
-        return n && n.presence !== undefined ? n.presence : 0
+        // Resolve delegates by their `presence` marker instead of raw children
+        // indexing: the Repeater's own slot in itemsColumn.children shifts around
+        // depending on how the engine stacked model inserts
+        var seen = -1
+        for (var i = 0; i < itemsColumn.children.length; i++) {
+            var n = itemsColumn.children[i]
+            if (n && n.presence !== undefined) {
+                seen++
+                if (seen === idx)
+                    return n.presence
+            }
+        }
+        return 0
     }
 
     width: parent ? parent.width : 0
