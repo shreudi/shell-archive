@@ -181,6 +181,7 @@ Item {
             id: drawerBg
 
             drawers: root.drawers
+            frameActive: root.frameRingVisible
         }
 
         // === 4. Bar Popout Background ===
@@ -211,6 +212,7 @@ Item {
             id: islandBg
 
             bar: root.bar
+            frameActive: root.frameRingVisible
         }
 
         // === 1. Shell Frame & Blob Field ===

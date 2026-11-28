@@ -72,13 +72,15 @@ Item {
             }
         }
 
-        // Notch mode: card fused to screen bezel. Plain Rectangle — the bezel flare
-        // look belongs to the z1 field silhouette now; in the standalone notch style
-        // the card reads as a half-capsule (Qt Rectangle has no per-corner radii).
+        // Notch mode: the blob field owns the notch silhouette (IslandConnectedBackground
+        // feeds it in every mode — frame union when connected, screen-edge strip melt on a
+        // float bar). This local card renders only for transparent islands, whose fade the
+        // field cannot express; without the field behind it reads as a half-capsule
+        // (Qt Rectangle has no per-corner radii).
         Rectangle {
             id: notchShape
 
-            visible: root.isNotch
+            visible: root.isNotch && MatusConfig.bar.island.transparent
             x: (parent.width - width) / 2
             y: (parent.height - root.height) / 2
             width: root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)

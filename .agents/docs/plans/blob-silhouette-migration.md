@@ -18,6 +18,7 @@ Agent Navigation Card:
 > - The dock hover preview grows/retracts via an animated across-extent (`_reveal`, `MatusAnim.DefaultSpatial`) instead of the old opacity fade — the field has no per-shape alpha, and growing out of the dock reads better than fading in place.
 > - `IslandBackground` notch converts to a plain `Rectangle` with uniform `radius` — Qt's `Rectangle` has no per-corner radii (the plan assumed otherwise). The z1 field silhouette covers the bezel junction in connected modes; in the standalone notch style the card reads as a half-capsule. The conditional `layer.enabled` shadow-bleed hack is kept pending visual verification.
 > - The float-material path is live: connected-*styled* chrome on a float bar (popout/sidebar/preview own mode settings) emits `material: 1` and paints a new `floatTint` uniform (`Theming.surface` at `floatAlpha`), replacing the deleted trees' `chromeColor`/`chromeOpacity` switches.
+> - Notch/waterdrop dock-target independence: the island feeds its shape in every notch mode (float included) and, when no frame exists, island/drawer/sidebar feeders melt into synthetic off-screen edge strips so the flare look survives and hide flattens toward the screen edge. The transparent-island notch keeps the local `IslandBackground` card (the field cannot express per-shape alpha).
 >
 > Remaining steps: none — user approved the full replace in the same session (acceptance matrix §6 is the standing visual checklist).
 

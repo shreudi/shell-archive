@@ -9,6 +9,7 @@ Item {
 
     // --- Public API ---
     property var drawers: null
+    property bool frameActive: false
 
     // --- Drawer Geometry Mappings ---
     readonly property bool isBottom: drawers ? drawers.isBottom : (MatusConfig.bar.position === "bottom")
@@ -31,7 +32,9 @@ Item {
 
     // Blob-field feeder (connected curtain drawer): the drawer body grows across
     // from the dock edge with the reveal progress — the union with the frame ring
-    // replaces the curtain clip and the concave fillets. Float mode stays on the
+    // replaces the curtain clip and the concave fillets. Without a frame (float
+    // bar) a synthetic strip just off the screen edge keeps the flare look, and
+    // hide flattens toward the edge instead of the ring. Float mode stays on the
     // plain capsule.
     readonly property var fieldShapes: {
         if (root.isFloat || !root.drawers || root.panelWidth <= 0 || root.panelRevealProgress <= 0)
@@ -43,7 +46,7 @@ Item {
         // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
         // strips only gave the concave fillets room to paint, which the union does not need.
         const width = root.panelWidth + 2
-        return [
+        const shapes = [
             {
                 id: "drawer",
                 x: (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0),
@@ -61,10 +64,25 @@ Item {
                     br: 0,
                     bl: 0
                 },
-                joins: "frame",
+                joins: root.frameActive ? "frame" : "drawerEdge",
                 fuse: r
             }
         ]
+        if (!root.frameActive)
+            shapes.push({
+                id: "drawerEdge",
+                x: -r,
+                y: root.dockAtTop ? -r : root.height,
+                width: root.width + 2 * r,
+                height: r,
+                corners: {
+                    tl: 0,
+                    tr: 0,
+                    br: 0,
+                    bl: 0
+                }
+            })
+        return shapes
     }
 
     anchors.fill: parent
