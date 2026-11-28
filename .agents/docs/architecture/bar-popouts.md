@@ -33,7 +33,8 @@ To maintain seamless compositor blur under Wayland while allowing interactive co
 │     │ Connected Background Blur (BarPopoutBackground.qml)                │  │
 │     │ • Rendered inside ShellBackgrounds.qml                             │  │
 │     │ • Shares the single GPU blur & drop-shadow pass with frame ring    │  │
-│     │ • Draws MatusConcavedRect with concave flare fillets & 1px tucks   │  │
+│     │ • blobChrome: one blob-field shape from the geometry contract      │
+│     │ • !blobChrome: MatusConcavedRect + flare fillets + 1px tucks │  │
 │     └────────────────────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -48,7 +49,8 @@ Popouts support two primary presentation modes controlled by `MatusConfig.appear
 
 ### 2.1 Connected Mode (`popoutMode = "connected"`)
 The popout physically emerges from the bottom edge of the status bar, creating an organic single-silhouette extension:
-- **Concave Flare Fillets:** Uses `MatusConcavedRect` to draw concave flare corners (`TopLeft` and `TopRight`) that smoothly bridge the status bar into the popout body.
+- **Blob field (behind `blobChrome`):** `BarPopoutBackground.fieldShapes` feeds the body rect as one blob-field shape — docked-edge corners `0`, open corners `Theming.radiusLg`, hugging extras folded into the corner table, `joins: [bar section, frame]`. The union's smooth-`fuse` neck bridges the popout into the bar/ring with no fillets and no seams.
+- **Concave Flare Fillets (`!blobChrome` rollback):** Uses `MatusConcavedRect` to draw concave flare corners (`TopLeft` and `TopRight`) that smoothly bridge the status bar into the popout body.
 - **1px Frame Tuck (`tuckLeft` / `tuckRight`):** In hugging bar mode, side-anchored panels tuck 1px under the screen frame ring's inner edge to prevent anti-aliasing subpixel seams.
 - **Sliding Curtain Reveal:** The content uses a sliding curtain viewport (`clip: true`) where inner content translates dynamically along `y: (contentHeight * (1 - contentSpatialProgress))` in lockstep with the background shape.
 

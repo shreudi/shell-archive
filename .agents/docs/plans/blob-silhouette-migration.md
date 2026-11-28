@@ -9,7 +9,21 @@ Agent Navigation Card:
 
 # Blob Silhouette Migration — Unified Shell Chrome
 
-> **Status: Approved plan, not started.** Target branch: `feat/revampBlobs` (already the checked-out branch; clean tree at `a4fe209e`).
+> **Status: Phases 1–6 implemented on `feat/revampBlobs` (commits ab5c9723..572a3f60); Phase 7 docs done, flag flip pending user sign-off.** This file is the as-built record now, not a pre-code proposal.
+>
+> As-built deviations from the original proposal:
+> - GLSL header is `#version 450` (all existing `.frag` files are 450; the plan said 440 — code wins).
+> - `BlobField` packs uniforms as 36 individual `vector4d` properties (shape0..11 / corners0..11 / link0..11), iRiS-style — Qt's `ShaderEffect` maps no uniform arrays; the central dirty-flush lives in `BlobField` (`onShapesChanged` → `Window.afterAnimating` → revision bump), feeders stay plain bindings.
+> - The waterdrop pill shape id is `barMiddle` so popout joins (`["barMiddle", "frame"]`) resolve in every connected mode; joining a missing shape id is a safe no-op in the shader (`joinedAt` returns FAR).
+> - The dock hover preview grows/retracts via an animated across-extent (`_reveal`, `MatusAnim.DefaultSpatial`) instead of the old opacity fade — the field has no per-shape alpha, and growing out of the dock reads better than fading in place.
+> - `IslandBackground` notch converts to a plain `Rectangle` with uniform `radius` — Qt's `Rectangle` has no per-corner radii (the plan assumed otherwise). The z1 field silhouette covers the bezel junction in connected modes; in the standalone notch style the card reads as a half-capsule. The conditional `layer.enabled` shadow-bleed hack is kept pending visual verification.
+> - Old silhouettes stay behind `!blobChrome` (per-flag rollback, §4) instead of being deleted per-phase — deletion happens when the flag is removed after a week of flag-on use.
+>
+> Remaining steps (blocked on visual sign-off of the acceptance matrix §6 with `blobChrome: true`):
+> 1. Flip `MatusConfig.appearance.blobChrome` default to `true`.
+> 2. After a week-equivalent of use: delete the flag + all `!blobChrome` rollback trees (`frameFill`/`frameMask`, `BarWaterdrop.qml`, `BarConnectedIsolated.qml`, the gated `MatusConcavedRect`/`RoundCorner` branches) and re-run the §7.3 grep.
+
+> **Original plan (pre-code) below — trusted for intent, superseded by the as-built notes above where they disagree.**
 > **Decision locked (2026-11-28, user-approved): pure ShaderEffect SDF blob field — NO C++ QML plugin.** Both reference shells agree on the pixels (metaball smooth-union); iNiR proves the QML/ShaderEffect path scales to an entire shell family. If this plan and the code disagree, **trust the code**, then update this plan.
 
 ## 0. How to use this plan — mandatory pre-flight, every phase

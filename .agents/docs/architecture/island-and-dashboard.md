@@ -17,7 +17,7 @@ On `bar.position: "left" | "right"`, neither the Dashboard popout nor the Island
 
 - `island.enabled` picks the Island (`DynamicIsland`); the Dashboard popout loader early-returns, and `ShellOverlays.onToggleDashboard` early-returns (swallows the toggle) when the island is active — `toggleWithView` is only requested on the non-island path.
 - Without the Island, Dashboard opens as `BarPopout.PositionMode.EdgeAnchoredTop` (vertical curtain from the top edge). Horizontal keeps `Centered`.
-- Connected mode forces the Island to **notch** (fused to the top bezel, with `IslandConnectedBackground` at z: 1 and the frame-mask cutout). Float/transparent get a floating pill (pill/notch `islandStyle`, default transparent-aware).
+- Connected mode forces the Island to **notch** (fused to the top bezel, with `IslandConnectedBackground` at z: 1). Behind `MatusConfig.appearance.blobChrome` it feeds one blob-field shape joining the frame ring (the mask cutout and melt-clip container are the `!blobChrome` rollback); the above-content notch card in `IslandBackground` is a plain `Rectangle`. Float/transparent get a floating pill (pill/notch `islandStyle`, default transparent-aware).
 
 ## 2. Rest vs expanded
 
@@ -33,7 +33,7 @@ The vertical Island hides on its own setting, independent of the side bar.
 
 - `MatusConfig.bar.island.autoHide: "off" | "always" | "smart"` (default `"off"`). Hub: IslandSettings → Shape → Auto-hide island (visible only on left/right).
 - `BarState.dynamicIslandEffectiveAutoHide` mirrors bar math off `island.autoHide` (`fullscreen || always || smart&&hasWindows`). Horizontal islands still follow the bar.
-- `dynamicIslandReveal`/`dynamicIslandRevealProgress` own the Island clock; `dynamicIslandRevealTranslateY` slides by `dynamicIslandFarEdge + 10 * Theming.paddingMultiplier`. Backgrounds follow the same clock in vertical: `IslandConnectedBackground` and the `ShellBackgrounds` island cutout both read `dynamicIslandRevealProgress` (bar progress is the horizontal owner). Before this split the notch background stayed on the bar clock, which read as "still tied to the bar" even after the content split.
+- `dynamicIslandReveal`/`dynamicIslandRevealProgress` own the Island clock; `dynamicIslandRevealTranslateY` slides by `dynamicIslandFarEdge + 10 * Theming.paddingMultiplier`. Backgrounds follow the same clock in vertical: `IslandConnectedBackground` reads `dynamicIslandRevealProgress` in both its field shape and its rollback clip container (bar progress is the horizontal owner). Before this split the notch background stayed on the bar clock, which read as "still tied to the bar" even after the content split.
 - Notch islands are covered (not pill-only) — connected vertical is always notch, so gating to pill made the split a no-op there.
 
 ## 4. Hover contract

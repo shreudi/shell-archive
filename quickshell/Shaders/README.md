@@ -20,6 +20,7 @@ GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*
 | `lockripple.frag` | `quickshell/Modules/Lockscreen/Components/LockRippleEffect.qml` | Expanding unlock ripple wavefront over the lock surface |
 | `lockvignette.frag` | `quickshell/Modules/Lockscreen/LockscreenSurface.qml` | Radial vignette behind the lock screen content |
 | `ripple.frag` | `quickshell/Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
+| `blobfield.frag` | `quickshell/Modules/UnifiedShell/BlobField.qml` | One-pass SDF blob field for the shell chrome silhouettes (frame ring, bar, drawers, popouts, sidebar, island): per-corner rounded-box shapes, smooth-union through selective joins, inverted-rect frame member, `fwidth` AA, premultiplied out |
 | `snipdim.frag` | `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
 | `waveslider.frag` | `quickshell/Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |
 | `liquidshape.frag` | `quickshell/Components/Visual/LiquidShape.qml` | Liquid level inside an M3 expressive shape mask |
