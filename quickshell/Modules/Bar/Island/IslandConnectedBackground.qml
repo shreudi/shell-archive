@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Modules.Bar
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 
 // Feeds the connected dynamic-island notch to the blob field.
 Item {
@@ -59,20 +60,7 @@ Item {
         ]
         if (!root.frameActive) {
             const k = root.cornerSize
-            shapes.push({
-                id: "islandEdge",
-                x: -k,
-                y: islandAtTop ? -k : g.windowHeight,
-                width: g.windowWidth + 2 * k,
-                height: k,
-                corners: {
-                    tl: 0,
-                    tr: 0,
-                    br: 0,
-                    bl: 0
-                },
-                material: 0
-            })
+            shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(-k, islandAtTop ? -k : g.windowHeight, g.windowWidth + 2 * k, k)))
         }
         return shapes
     }

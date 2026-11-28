@@ -5,6 +5,7 @@ import QtQuick.Effects
 import qs.Core
 import qs.Modules.Bar
 import qs.Modules.UnifiedShell
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 
 // Dynamic Island background renderer (pill and notch modes):
 // Directly hosted inside DynamicIsland at z: 0 to layer above bar content
@@ -115,20 +116,7 @@ Item {
                     }
                 ]
                 if (radius > 0)
-                    shapes.push({
-                        id: "islandEdge",
-                        x: x - radius,
-                        y: islandAtTop ? y - radius : y + islandHeight,
-                        width: islandWidth + 2 * radius,
-                        height: radius,
-                        corners: {
-                            tl: 0,
-                            tr: 0,
-                            br: 0,
-                            bl: 0
-                        },
-                        material: 1
-                    })
+                    shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(x - radius, islandAtTop ? y - radius : y + islandHeight, islandWidth + 2 * radius, radius), 1))
                 return shapes
             }
         }

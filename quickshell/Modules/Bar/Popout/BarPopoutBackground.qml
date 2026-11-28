@@ -81,8 +81,6 @@ Item {
         ]
     }
 
-    // Clip so the rounded corners also clip during the close animation
-    clip: true
     visible: hasOverlay
     opacity: root.chromeOpacity
     x: hasOverlay ? activeOverlay.bgX : 0

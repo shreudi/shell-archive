@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 
 // Background silhouette for the Sidebar (right-edge by default, left-edge when bar is on the right)
 Item {
@@ -82,20 +83,7 @@ Item {
         } else
             return []
         if (!root.barConnected)
-            shapes.push({
-                id: "sidebarEdge",
-                x: root.isLeft ? root.x - filletSize : root.x + root.width,
-                y: root.y - filletSize,
-                width: filletSize,
-                height: root.height + 2 * filletSize,
-                corners: {
-                    tl: 0,
-                    tr: 0,
-                    br: 0,
-                    bl: 0
-                },
-                material: material
-            })
+            shapes.push(BlobFieldShapes.edgeShape("sidebarEdge", Qt.rect(root.isLeft ? root.x - filletSize : root.x + root.width, root.y - filletSize, filletSize, root.height + 2 * filletSize), material))
         return shapes
     }
 

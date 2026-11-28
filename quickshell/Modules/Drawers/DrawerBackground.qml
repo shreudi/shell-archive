@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
+import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 
 Item {
     id: root
@@ -64,19 +65,7 @@ Item {
             }
         ]
         if (!root.frameActive)
-            shapes.push({
-                id: "drawerEdge",
-                x: -r,
-                y: root.dockAtTop ? -r : root.height,
-                width: root.width + 2 * r,
-                height: r,
-                corners: {
-                    tl: 0,
-                    tr: 0,
-                    br: 0,
-                    bl: 0
-                }
-            })
+            shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r : root.height, root.width + 2 * r, r)))
         return shapes
     }
 
