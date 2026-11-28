@@ -178,7 +178,7 @@ PanelWindow {
                     anchors.margins: root.borderWidth
                     radius: Math.max(0, Theming.radiusLg - root.borderWidth)
                     color: Theming.surfaceContainer
-                    opacity: MatusConfig.appearance.baseTransparency
+                    opacity: Theming.shellSurfaceOpacity
                 }
 
                 // Masked screenshot crop
@@ -224,7 +224,7 @@ PanelWindow {
                     anchors.fill: parent
                     radius: height / 2
                     color: Theming.surfaceContainer
-                    opacity: MatusConfig.appearance.baseTransparency
+                    opacity: Theming.shellSurfaceOpacity
                 }
 
                 RowLayout {
