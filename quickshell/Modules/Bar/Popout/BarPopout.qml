@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import Quickshell
 import qs.Core
@@ -31,9 +32,9 @@ Item {
     property int popupHeight: 500
     property int contentHeight: 400
     property bool connectedMode: MatusConfig.appearance.popoutMode === "connected"
-    property bool fastOpen: false
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
+    property bool _teardownPending: false
 
     // --- Anchoring & Layout State ---
     property string anchorSection: "right"
@@ -63,6 +64,9 @@ Item {
     // Canonical positionMode projections (like geometry.isVertical for orientation): vertical bars are side-open by default.
     readonly property bool isEdgeAnchored: positionMode === BarPopout.PositionMode.EdgeAnchoredTop
     readonly property bool isSideOpen: positionMode === BarPopout.PositionMode.SideOpen || (barOrientation === BarGeometry.Orientation.Vertical && !isEdgeAnchored)
+    // Resolved blob growth edge — the docked edge the popout pins to. Derived
+    // here so the background geometry and the resize matrix share one source.
+    readonly property int growthEdge: isSideOpen ? ((barOrientation === BarGeometry.Orientation.Vertical && barEdge === BarGeometry.Edge.Start) ? BarGeometry.Edge.Start : BarGeometry.Edge.End) : ((barOrientation === BarGeometry.Orientation.Horizontal && barEdge === BarGeometry.Edge.End) ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
     readonly property bool isDockedLeft: !isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar && bar.geometry ? bar.geometry.frameInset : 0) - shadowMargin) : effectiveAnchorSection === "left")
     readonly property bool isDockedRight: !isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.geometry.frameInset - shadowMargin - popupWidth - roundedCornerRadius) : effectiveAnchorSection === "right")
     readonly property bool isDockedTop: isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.y <= (bar && bar.geometry ? bar.geometry.frameInset : 0) - shadowMargin) : effectiveAnchorSection === "left")
@@ -83,9 +87,29 @@ Item {
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animation.overshootEnabled) ? MatusMotion.panelOvershootBuffer : 0
     readonly property int shadowMargin: 20
 
-    // --- Animation State ---
+    // Per-axis resize wobble: the Behaviour-driven width/height changes
+    // (dashboard views, tray menus) ride their own springs. Springs live
+    // per-popout, so switching popouts or closed-state snaps never show one.
+    readonly property var _resizeMatrix: {
+        if (resizeWidthJelly.stretch === 1 && resizeHeightJelly.stretch === 1)
+            return Qt.matrix4x4()
+        const atStart = root.growthEdge === BarGeometry.Edge.Start
+        return resizeHeightJelly.matrixFor(root.popupWidth, root.popupHeight, true, atStart, root.isSideOpen).times(resizeWidthJelly.matrixFor(root.popupWidth, root.popupHeight, false, atStart))
+    }
     property real contentSpatialProgress: 0
     property var contentDuration: MatusMotion.durationDefaultSpatial
+    // Close-jelly drive: ramps 0 → −1 over the final stretch of the close;
+    // the surface's springs read it, gated outputs keep opens clean.
+    // Jelly outputs, read by BarPopoutBackground (blob squash + band slap) and
+    // by the close teardown (the slap must settle before closeFinished fires).
+    readonly property real stretch: closeSurface.stretch
+    readonly property var dent: closeSurface.dent
+    readonly property var deformMatrix: {
+        if (root.stretch !== 1)
+            return closeSurface.matrixFor(root.popupWidth, root.contentHeight, !root.isSideOpen, root.growthEdge === BarGeometry.Edge.Start, root.isSideOpen)
+        // Resize wobble rides while open; identity when closed or at rest.
+        return root.isOpen ? root._resizeMatrix : Qt.matrix4x4()
+    }
 
     // --- Local State ---
     property bool isPendingBarReveal: false
@@ -278,6 +302,7 @@ Item {
             unregisterPopup()
             return
         }
+        MatusOverlays.closingPopout = root
         isOpen = false
     }
 
@@ -299,16 +324,31 @@ Item {
             clickScrim.visible = false
             unregisterPopup()
         }
+        root._teardownPending = true
+        root.completeCloseTeardown()
+    }
+
+    function completeCloseTeardown() {
+        if (!root._teardownPending || closeSurface.active)
+            return
+        root._clearClosingPopout()
         if (MatusOverlays.activeOverlay === root) {
             MatusOverlays.activeOverlay = null
         }
+        root._teardownPending = false
         root.closeFinished()
+    }
+
+    function _clearClosingPopout() {
+        if (MatusOverlays.closingPopout === root)
+            MatusOverlays.closingPopout = null
     }
 
     Component.onDestruction: {
         if (isPendingBarReveal)
             MatusOverlays.pendingBarReveals = Math.max(0, MatusOverlays.pendingBarReveals - 1)
         unregisterPopup()
+        root._clearClosingPopout()
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
     }
@@ -321,8 +361,10 @@ Item {
 
     onIsOpenChanged: {
         if (isOpen) {
-            // Anchored panels (tray popup, power profile) use faster duration open
-            root.contentDuration = root.fastOpen ? MatusMotion.durationFastSpatial : MatusMotion.durationDefaultSpatial
+            root._teardownPending = false
+            root._clearClosingPopout()
+            // Restores the default the close path overrode with durationFastSpatial
+            root.contentDuration = MatusMotion.durationDefaultSpatial
             root.contentSpatialProgress = 1
             // Mutual exclusion: only one overlay open at a time. The outgoing
             // overlay animates closed while this one opens.
@@ -363,6 +405,42 @@ Item {
     }
 
     // --- Child Objects ---
+
+    // Close jelly: gentle blob squash + hot band slap (close-biased — opens
+    // stay clean); the dent junction sits on the band edge the popout docks to.
+    MatusJellySurface {
+        id: closeSurface
+
+        source: BlobJelly.closeDrive(root.isOpen, root.contentSpatialProgress)
+        driveGated: true
+        dentEnabled: MatusConfig.bar.mode === "connected" && root.isConnected && !root.isOpen
+        dentX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? root.bgX : root.bgX + root.bgWidth) : root.bgX + root.bgWidth / 2
+        dentY: root.isSideOpen ? root.bgY + root.bgHeight / 2 : (root.barEdge === BarGeometry.Edge.Start ? root.bgY : root.bgY + root.bgHeight)
+        dentReach: root.isSideOpen ? root.contentHeight / 2 : root.popupWidth / 2
+        dentThickness: MatusConfig.bar.connectedFrameThickness * ((root.bar && root.bar.geometry ? root.bar.geometry.isWaterdrop : false) ? 2 : 1)
+        separateDentSpring: true
+
+        onActiveChanged: {
+            if (root._teardownPending && !closeSurface.active)
+                root.completeCloseTeardown()
+        }
+    }
+
+    // Resize springs: gentle preview-class gain — the sizes animate via the
+    // Behaviour tweens, the springs only add the settle wobble on top.
+    MatusJelly {
+        id: resizeWidthJelly
+
+        source: root.popupWidth
+        gain: 0.01
+    }
+
+    MatusJelly {
+        id: resizeHeightJelly
+
+        source: root.popupHeight
+        gain: 0.01
+    }
 
     // Background scrim: for click-outside catcher
     Item {
@@ -447,6 +525,10 @@ Item {
                     FrostMorph {
                         id: contentSlot
 
+                        transform: Matrix4x4 {
+                            matrix: root.deformMatrix
+                        }
+
                         progress: root.contentSpatialProgress
                         blurMax: 12
 
@@ -505,9 +587,9 @@ Item {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 
         NumberAnimation {
-            duration: MatusMotion.durationFastSpatial
+            duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveStandard
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
     }
 

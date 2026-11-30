@@ -12,6 +12,10 @@ Item {
     property var bar: null
     property var targetScreen: null
     property bool frameRingVisible: false
+    // Connected popout motion descriptor ({ across, anchor, compress }),
+    // forwarded to BarFieldShapes so the anchored section bounces when the
+    // popout closes.
+    property var popoutMotion: null
 
     readonly property bool hasBar: {
         if (!bar)
@@ -27,6 +31,8 @@ Item {
     readonly property bool isHugging: bar && bar.geometry.isHugging
     // Blob-field descriptors for the connected silhouettes (consumed by ShellBackgrounds)
     readonly property var fieldShapes: barFieldShapes.shapes
+    // Close-slap descriptor for the frame band (consumed by ShellBackgrounds)
+    readonly property var dent: barFieldShapes.dent
 
     anchors.fill: parent
 
@@ -61,5 +67,6 @@ Item {
         bar: root.bar
         hasBar: root.hasBar
         frameActive: root.frameRingVisible
+        popoutMotion: root.popoutMotion
     }
 }

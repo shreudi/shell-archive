@@ -14,6 +14,8 @@ Item {
     // --- Public API ---
     property var app: null
     property real maxWidth: 0
+    // Applied to the clip contents, not this ShellMask hitbox (gotchas §32).
+    property var deforms: null
     readonly property bool shown: app !== null && app.toplevelCount > 0
     readonly property bool hovered: previewHover.hovered
 
@@ -76,6 +78,10 @@ Item {
         topRightRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? 0 : Theming.radiusLg)
         bottomLeftRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? Theming.radiusLg : 0)
         bottomRightRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? Theming.radiusLg : 0)
+
+        transform: Matrix4x4 {
+            matrix: root.deforms ? root.deforms.dockPreview : Qt.matrix4x4()
+        }
 
         // uses flickable for each of the cards
         // so can scroll through the cards if there are more than 1

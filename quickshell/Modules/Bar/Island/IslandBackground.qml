@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
+import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.UnifiedShell
 
@@ -30,8 +32,32 @@ Item {
     readonly property real compactRadius: root.height / 2
     readonly property real effectiveRadius: root.expanded || root.isNotch ? islandRadius : compactRadius
     readonly property int shadowMargin: Theming.shellShadowBlurMax
+    // Jelly motion source: the morphing island's height in px (the drop axis).
+    readonly property real _islandHeight: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
+    readonly property real _revealProgress: root.bar ? root.bar.state.dynamicIslandSilhouetteProgress : 1
+    // Free corners flatten into the screen edge as the island retracts (full radius once 30% revealed).
+    readonly property real _cornerFlatten: BlobJelly.cornerFlatten(root._revealProgress)
+    // Pair the notch viewport with the same spring driving its blob — consumed
+    // directly by DynamicIsland (independent modes only; connected islands are
+    // driven by IslandConnectedBackground).
+    readonly property var deformMatrix: {
+        if (!(root.bar && root.isNotch && MatusConfig.bar.mode !== "connected"))
+            return Qt.matrix4x4()
+        const islandAtTop = root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
+        return notchJelly.matrixFor(root.width, root._islandHeight, true, islandAtTop)
+    }
 
     anchors.fill: parent
+
+    // Feed the height directly (no notch gate): growing morphs read as opening
+    // (subtle openGain), shrinking morphs as closing (full gain) — gating on
+    // isNotch snaps the source 0↔height and inverts the bias on expand.
+    MatusJelly {
+        id: notchJelly
+
+        source: root._islandHeight
+        gain: 0.012
+    }
 
     // Shadow host container: fixed max-bounding-box (island max footprint plus
     // blur margin) allocated once, with the morphing shape centered inside it.
@@ -83,15 +109,16 @@ Item {
             smoothing: 14
             shapes: {
                 const islandWidth = root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
-                const islandHeight = root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
+                const islandHeight = root._islandHeight
                 if (islandWidth <= 0 || islandHeight <= 0)
                     return []
                 const radius = root.roundedCornerRadius
                 const islandAtTop = root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
                 const x = (shadowHost.width - islandWidth) / 2
                 const y = (shadowHost.height - islandHeight) / 2
-                const corners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius)
-                const shapes = [BlobFieldShapes.bodyShape("island", Qt.rect(x, y, islandWidth, islandHeight), corners, {
+                const corners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius * root._cornerFlatten)
+                const body = notchJelly.rectFor(Qt.rect(x, y, islandWidth, islandHeight), true, islandAtTop)
+                const shapes = [BlobFieldShapes.bodyShape("island", body, corners, {
                         joins: "islandEdge",
                         fuse: radius,
                         material: 1

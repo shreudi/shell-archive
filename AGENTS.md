@@ -122,7 +122,9 @@ Matushell/
 │   │   │   ├── SlideAnim              # Opacity fade + Translate slide-in
 │   │   │   ├── ShapeSettleAnim        # Long expressive shape scale + rotate settle
 │   │   │   ├── FadeAnim               # Opacity-only fade-in
-│   │   │   └── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
+│   │   │   ├── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
+│   │   │   ├── MatusJelly             # Velocity-driven squash/stretch spring for blob feeders (close-biased)
+│   │   │   └── MatusSlapJelly         # Slap-class MatusJelly preset for frame-band close slaps
 │   │   ├── Buttons/              # Clickable primitives
 │   │   │   ├── MatusButton           # Icon + text button with active state
 │   │   │   ├── MatusChip             # Compact pill chip (preserves stadium pill when active, morphs on press)

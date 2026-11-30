@@ -24,6 +24,7 @@ Item {
     readonly property alias dynamicIslandHitbox: dynamicIslandHitbox
     readonly property alias contentArea: contentArea
     readonly property alias dynamicIsland: dynamicIslandLoader.item
+    property var deforms: null
 
     // --- Local State ---
     readonly property bool dynamicIslandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
@@ -240,6 +241,9 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
+                transform: Matrix4x4 {
+                    matrix: root.deforms ? root.deforms.barLeft : Qt.matrix4x4()
+                }
             }
 
             MatusBarSection {
@@ -263,6 +267,9 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
+                transform: Matrix4x4 {
+                    matrix: root.deforms ? root.deforms.barMiddle : Qt.matrix4x4()
+                }
             }
 
             MatusBarSection {
@@ -284,6 +291,9 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
+                transform: Matrix4x4 {
+                    matrix: root.deforms ? root.deforms.barRight : Qt.matrix4x4()
+                }
             }
         }
     }
@@ -314,6 +324,7 @@ Item {
 
         sourceComponent: DynamicIsland {
             bar: root
+            deforms: root.deforms
 
             transform: Translate {
                 x: dynamicIslandHitbox.offsetDelta.x

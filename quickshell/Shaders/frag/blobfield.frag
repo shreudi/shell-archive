@@ -45,6 +45,10 @@ layout(std140, binding = 0) uniform buf {
     vec4 blend;
     // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels.
     vec4 extent;
+    // Jelly slap dents on the band, up to three: xy centre (window px), z radius, w depth (px — positive dents the band inward, negative lets it bulge back out).
+    vec4 dent0;
+    vec4 dent1;
+    vec4 dent2;
     vec4 shape0; vec4 shape1; vec4 shape2; vec4 shape3;
     vec4 shape4; vec4 shape5; vec4 shape6; vec4 shape7;
     vec4 shape8; vec4 shape9; vec4 shape10; vec4 shape11;
@@ -105,6 +109,10 @@ vec4 linkAt(int i) {
     return i == 8 ? u.link8 : i == 9 ? u.link9 : i == 10 ? u.link10 : u.link11;
 }
 
+vec4 dentAt(int i) {
+    return i == 0 ? u.dent0 : i == 1 ? u.dent1 : u.dent2;
+}
+
 // What a join names at p: the frame, or the shape at `name - 1`; FAR when it isn't there.
 float joinedAt(float name, vec2 p, float frame) {
     if (name < -0.5)
@@ -126,6 +134,11 @@ void main() {
 
     // The frame is the complement of the window's inner rounded rectangle, so the ring
     // and its concentric inner corners come out of the same formula the shapes use.
+    // The complement has no outer boundary — it already covers every pixel outside the
+    // hole, so a closing shape's stretch bulge past the inner edge is swallowed into
+    // the band (Caelestia reaches the same with a -50 margin on their band rect). The
+    // band never scales as a whole, but closing panels slap it locally: see the dent
+    // pass below.
     float frameDistance = FAR * 10.0;
     if (u.field.y > 0.5) {
         vec2 lo = vec2(u.frameT.x, u.frameT.y);
@@ -133,6 +146,16 @@ void main() {
         vec2 frameCentre = (lo + hi) * 0.5;
         vec2 frameHalf = max((hi - lo) * 0.5, vec2(0.0));
         frameDistance = -roundedBox(p, frameCentre, frameHalf, u.field.w);
+        // Jelly slap: a closing panel flattening into the band pushes it inward
+        // at the junction (depth from the panel's own spring), then the spring's
+        // settle wobble lets it back out — the dented edge springs like jelly.
+        for (int i = 0; i < 3; ++i) {
+            vec4 dent = dentAt(i);
+            if (dent.z <= 0.0 || abs(dent.w) <= 0.01)
+                continue;
+            float f = clamp(1.0 - length(p - dent.xy) / dent.z, 0.0, 1.0);
+            frameDistance += dent.w * f * f * (3.0 - 2.0 * f);
+        }
         united = frameDistance;
     }
 

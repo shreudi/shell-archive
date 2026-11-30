@@ -53,6 +53,11 @@ Item {
 
     property int morphDuration: MatusMotion.durationFastSpatial
     property var morphCurve: MatusMotion.curveStandard
+    // Content deform of the morphing viewport: connected islands are driven by
+    // IslandConnectedBackground's notch spring (wired through ShellBackgrounds),
+    // independent islands by the hosted IslandBackground spring.
+    property var deforms: null
+    readonly property var morphDeformMatrix: MatusConfig.bar.mode === "connected" ? (root.deforms ? root.deforms.island : Qt.matrix4x4()) : islandBackground.deformMatrix
 
     function registerPopup() {
         if (!popupRegistered) {
@@ -317,6 +322,8 @@ Item {
 
     // Island background shape (pill / notch) — rendered locally for independent modes
     IslandBackground {
+        id: islandBackground
+
         bar: root.bar
         expanded: root.isExpanded
         maxWidth: Math.max(Math.round(640 * Theming.paddingMultiplier), root.compactWidth)
@@ -329,6 +336,10 @@ Item {
     // Clipped viewport container: frosted during rest ↔ expand and view crossfades
     FrostMorph {
         id: islandViewport
+
+        transform: Matrix4x4 {
+            matrix: root.morphDeformMatrix
+        }
 
         progress: Math.max(restState.opacity, root.isExpanded ? expandedState.activeViewProgress : expandedState.opacity)
         anchors.fill: parent

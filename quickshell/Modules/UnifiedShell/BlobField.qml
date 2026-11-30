@@ -8,6 +8,10 @@ Item {
     id: root
 
     property var shapes: []
+    // Jelly slap dents on the frame band: { x, y, radius, depth } junction
+    // descriptors from the feeders' closing springs, up to three — see
+    // blobfield.frag. Snapshot+flushed with the shapes.
+    property var dents: []
     property color tint
     property color floatTint
     property bool framed: false
@@ -24,6 +28,7 @@ Item {
     // Snapshot taken by the per-frame flush: uniforms and bounds pack from one
     // consistent frame of shapes, never per property notify.
     property var _shapeSnapshot: []
+    property var _dentSnapshot: []
     property bool _shapesDirty: false
     property int _shapeRevision: 0
     readonly property var _packed: {
@@ -70,7 +75,11 @@ Item {
             count: n,
             geometry: geometry,
             corners: corners,
-            link: link
+            link: link,
+            dents: [0, 1, 2].map(i => {
+                const d = root._dentSnapshot[i]
+                return d ? Qt.vector4d(d.x, d.y, d.radius, d.depth) : zero
+            })
         }
     }
 
@@ -106,12 +115,20 @@ Item {
             return
         root._shapesDirty = false
         root._shapeSnapshot = root.shapes ?? []
+        root._dentSnapshot = root.dents ?? []
         root._shapeRevision++
     }
 
     onShapesChanged: {
         root._shapesDirty = true
         // Hidden windows skip frame requests; exposure renders the dirty state anyway.
+        const win = root.Window.window
+        if (win?.visible)
+            win.update()
+    }
+
+    onDentsChanged: {
+        root._shapesDirty = true
         const win = root.Window.window
         if (win?.visible)
             win.update()
@@ -137,6 +154,9 @@ Item {
         property vector4d floatTint: Qt.vector4d(root.floatTint.r, root.floatTint.g, root.floatTint.b, 1)
         property vector4d blend: Qt.vector4d(root.floatAlpha, 0, 0, 0)
         property vector4d extent: Qt.vector4d(root._packed.count, root.reach, 0, 0)
+        property vector4d dent0: root._packed.dents[0]
+        property vector4d dent1: root._packed.dents[1]
+        property vector4d dent2: root._packed.dents[2]
         property vector4d shape0: root._packed.geometry[0]
         property vector4d shape1: root._packed.geometry[1]
         property vector4d shape2: root._packed.geometry[2]

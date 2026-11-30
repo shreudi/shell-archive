@@ -49,12 +49,22 @@ Item {
         return root.baseThickness * root.hoverProgress
     }
     readonly property real leftThickness: {
+        // Connected-hugging sidebar: the band on its edge swells with the reveal —
+        // the sidebar IS the frame fill, same blend as the hugging bar edge.
+        if (sidebarBg.frameFillActive && sidebarBg.frameFillLeft && root.frameRingVisible)
+            return sidebarBg.frameFillWidth + root.baseThickness * root.hoverProgress * (1 - sidebarBg.frameFillProgress)
+
         if (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
         return root.baseThickness * root.hoverProgress
     }
     readonly property real rightThickness: {
+        // Connected-hugging sidebar: the band on its edge swells with the reveal —
+        // the sidebar IS the frame fill, same blend as the hugging bar edge.
+        if (sidebarBg.frameFillActive && !sidebarBg.frameFillLeft && root.frameRingVisible)
+            return sidebarBg.frameFillWidth + root.baseThickness * root.hoverProgress * (1 - sidebarBg.frameFillProgress)
+
         if (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End && root.isHugging && root.frameRingVisible)
             return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
 
@@ -94,6 +104,40 @@ Item {
     readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
+    readonly property var deforms: deformOutputs
+
+    function _strongestDents() {
+        const sources = [barBg.dent, popoutBg.dent, drawerBg.dent, sidebarBg.dent, islandBg.dent]
+        const strongest = []
+        for (let i = 0; i < sources.length; i++) {
+            const dent = sources[i]
+            if (!dent)
+                continue
+            let insertAt = strongest.length
+            for (let j = 0; j < strongest.length; j++) {
+                if (Math.abs(dent.depth) > Math.abs(strongest[j].depth)) {
+                    insertAt = j
+                    break
+                }
+            }
+            strongest.splice(insertAt, 0, dent)
+            if (strongest.length > 3)
+                strongest.pop()
+        }
+        return strongest
+    }
+
+    QtObject {
+        id: deformOutputs
+
+        property var barLeft: barBg.leftDeformMatrix
+        property var barMiddle: barBg.middleDeformMatrix
+        property var barRight: barBg.rightDeformMatrix
+        property var island: islandBg.deformMatrix
+        property var drawer: drawerBg.contentDeformMatrix
+        property var dockPreview: dockPreviewBg.deformMatrix
+    }
+
     Item {
         id: shellBackground
 
@@ -118,6 +162,7 @@ Item {
             bar: root.bar
             targetScreen: root.targetScreen
             frameRingVisible: root.frameRingVisible
+            popoutMotion: popoutBg.barMotion
         }
 
         DrawerBackground {
@@ -138,6 +183,7 @@ Item {
 
             bar: root.bar
             targetScreen: root.targetScreen
+            frameActive: root.frameRingVisible
         }
 
         DockPreviewBackground {
@@ -171,6 +217,8 @@ Item {
             frameRight: root.rightThickness
             frameBottom: root.bottomThickness
             frameRadius: root.innerRadius
+            // Strongest three wobbles win — the field exposes three dent slots.
+            dents: root._strongestDents()
             shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes, ...drawerBg.fieldShapes, ...dockPreviewBg.fieldShapes, ...sidebarBg.fieldShapes, ...islandBg.fieldShapes]
         }
     }
