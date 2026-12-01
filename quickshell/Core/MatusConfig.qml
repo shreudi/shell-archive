@@ -642,6 +642,7 @@ Item {
                 property bool overshootEnabled: true
                 property int speedScale: 100
                 property int overshootStrength: 100
+                property int jellyStrength: 100
             }
 
             property JsonObject wallpaper: JsonObject {

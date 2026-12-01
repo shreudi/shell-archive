@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "./BlobJelly.js" as BlobJelly
 import QtQuick
+import qs.Core
 
 // Velocity-driven squash/stretch spring for blob-field feeders.
 Item {
@@ -19,8 +20,9 @@ Item {
     property real _stiffness: 200
     property real _damping: 16
 
-    readonly property real stretch: _deform
-    readonly property bool active: _alive
+    readonly property real _deformScale: Math.max(0, Math.min(200, MatusConfig.animation.jellyStrength)) / 100
+    readonly property real stretch: 1 + (root._deform - 1) * root._deformScale
+    readonly property bool active: root._alive && root._deformScale > 0
 
     property real _deform: 1
     property real _vel: 0
@@ -30,7 +32,7 @@ Item {
 
     function stretchFor(intensity) {
         const amount = intensity === undefined ? 1 : Math.max(0, Math.min(1, intensity))
-        return 1 + (root._deform - 1) * amount
+        return 1 + (root._deform - 1) * amount * root._deformScale
     }
 
     // Two projections of one deform, implemented together in BlobJelly.
@@ -45,7 +47,7 @@ Item {
     }
 
     function _wake() {
-        if (root._alive)
+        if (root._alive || root._deformScale === 0)
             return
         root._alive = true
         // Keep _last across re-wakes: the first integration frame must see the
@@ -60,9 +62,21 @@ Item {
             win.update()
     }
 
+    function _reset() {
+        root._deform = 1
+        root._vel = 0
+        root._last = root.source
+        root._alive = false
+    }
+
     Component.onCompleted: root._last = root.source
 
-    onSourceChanged: root._wake()
+    onSourceChanged: {
+        if (root._deformScale > 0)
+            root._wake()
+        else
+            root._last = root.source
+    }
 
     Connections {
         function onAfterAnimating() {
@@ -94,5 +108,14 @@ Item {
         }
 
         target: root.Window.window
+    }
+
+    Connections {
+        function onJellyStrengthChanged() {
+            if (root._deformScale === 0)
+                root._reset()
+        }
+
+        target: MatusConfig.animation
     }
 }
