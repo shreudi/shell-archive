@@ -97,6 +97,9 @@ Item {
 
     // --- Animation State ---
     property real revealProgress: 0
+    // Keep connected geometry within bounds; the spatial curve can overshoot.
+    readonly property real visualRevealProgress: isOpen ? revealProgress : Math.max(0, Math.min(1, revealProgress))
+    readonly property real _panelRevealProgress: isFloat ? revealProgress : visualRevealProgress
     property bool popupRegistered: false
     property var pendingActionCallback: null
 
@@ -107,7 +110,7 @@ Item {
         if (isHugging)
             return sidebarWidth + filletSize
         // waterdrop
-        return sidebarWidth * revealProgress
+        return sidebarWidth * visualRevealProgress
     }
     readonly property real bgHeight: isWaterdrop ? (panelHeight + 2 * filletSize) : panelHeight
     readonly property real bgY: isWaterdrop ? (panelY - filletSize) : panelY
@@ -129,14 +132,14 @@ Item {
     // Connected hugging: the content viewport grows out of the frame band with
     // the reveal — ShellBackgrounds swells the band on this edge to the same
     // width, so the sheet's interior edge stays glued to the band's edge.
-    readonly property real contentRevealWidth: isHugging ? (root.frameInset + (root.sidebarWidth - root.frameInset) * root.revealProgress) : root.sidebarWidth
+    readonly property real contentRevealWidth: isHugging ? (root.frameInset + (root.sidebarWidth - root.frameInset) * root.visualRevealProgress) : root.sidebarWidth
     readonly property real _deformExtent: isWaterdrop ? bgWidth : (isHugging ? contentRevealWidth : 0)
     readonly property var _activeJelly: root.isWaterdrop ? sidebarJellyBlob : sidebarJellyCalm
     // Full stretch — same reveal recipe as the bar pill and the drawer notch
     // (slap-class spring on the own extent); content stays at quarter below.
     readonly property real deformStretch: root._activeJelly.stretch
     readonly property var dent: {
-        if (!root.isWaterdrop || root.isOpen || root.revealProgress > 0.35)
+        if ((!root.isWaterdrop && !root.isHugging) || root.isOpen || root.revealProgress > 0.35)
             return null
         return BlobJelly.dent(root.isLeft ? 0 : root.screenWidth, root.panelY + root.panelHeight / 2, root.panelHeight / 2, MatusConfig.bar.connectedFrameThickness, sidebarJellySlap.stretch)
     }
@@ -267,11 +270,11 @@ Item {
         _damping: 11
     }
 
-    // Hot slap class for the waterdrop band dent (matches the bar's dent).
+    // Hot slap class for the waterdrop and hugging frame dents.
     MatusSlapJelly {
         id: sidebarJellySlap
 
-        source: root.isWaterdrop ? root._deformExtent : 0
+        source: (root.isWaterdrop || root.isHugging) ? root._deformExtent : 0
     }
 
     // Hugging rides the gentle default class.
@@ -305,7 +308,7 @@ Item {
         id: contentHost
 
         enabled: root.isOpen || root.revealProgress > 0
-        x: root.isHugging ? (root.isLeft ? 0 : (root.screenWidth - root.contentRevealWidth)) : (root.isLeft ? ((root.sidebarWidth + root.leftMargin) * (root.revealProgress - 1)) : (root.screenWidth - (root.sidebarWidth + root.rightMargin) * root.revealProgress))
+        x: root.isHugging ? (root.isLeft ? 0 : (root.screenWidth - root.contentRevealWidth)) : (root.isLeft ? ((root.sidebarWidth + root.leftMargin) * (root._panelRevealProgress - 1)) : (root.screenWidth - (root.sidebarWidth + root.rightMargin) * root._panelRevealProgress))
         y: root.panelY
         width: root.isHugging ? root.contentRevealWidth : root.sidebarWidth
         height: root.panelHeight

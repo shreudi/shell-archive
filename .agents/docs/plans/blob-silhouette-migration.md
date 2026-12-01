@@ -74,7 +74,7 @@ Every phase starts with this, in order:
 - No change to the two-part popout render contract (`BarPopout` exports `bgX/bgY/bgWidth/bgHeight/...`; the background half keeps consuming them — only how it is *drawn* changes).
 - No new surfaces/windows: everything stays inside `matushell:shell` (single surface, single blur sample — already aligned with both references).
 
-**Follow-up approval:** Content deformation was initially out of scope. It is now approved for the bar in hugging/waterdrop modes, popouts, launcher drawer, dock preview, island viewport, and sidebar in waterdrop/hugging modes, paired with their blob springs; `ShellMask` hitbox items remain transform-free. The connected launcher drawer and waterdrop sidebar also contribute close slaps to the frame band. See [motion-and-shapes.md](../ui/motion-and-shapes.md) §7.
+**Follow-up approval:** Content deformation was initially out of scope. It is now approved for the bar in hugging/waterdrop modes, popouts, launcher drawer, dock preview, island viewport, and sidebar in waterdrop/hugging modes, paired with their blob springs; `ShellMask` hitbox items remain transform-free. The connected launcher drawer and sidebar in waterdrop/hugging modes also contribute close slaps to the frame band. See [motion-and-shapes.md](../ui/motion-and-shapes.md) §7.
 
 ## 2. Pre-migration baseline (verified 2026-11-28 @ a4fe209e)
 

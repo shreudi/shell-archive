@@ -35,7 +35,7 @@ Item {
     // follows the side-pinned jelly matrix.
     readonly property bool frameFillActive: root.barConnected && root.isHugging && root._overlay
     readonly property bool frameFillLeft: root.isLeft
-    readonly property real frameFillProgress: (root.frameFillActive && root._overlay) ? root._overlay.revealProgress : 0
+    readonly property real frameFillProgress: (root.frameFillActive && root._overlay) ? root._overlay.visualRevealProgress : 0
     readonly property real frameFillWidth: (root.frameFillActive && root._overlay) ? root._overlay.sidebarWidth * root.frameFillProgress : 0
     readonly property var dent: {
         const p = root._overlay
@@ -55,7 +55,7 @@ Item {
         const shapes = []
         if (root.isHugging) {
             if (!root.frameActive) {
-                const rect = Qt.rect(root.isLeft ? 0 : root.targetScreen.width - Math.max(0, p.sidebarWidth * p.revealProgress), root.y, Math.max(0, p.sidebarWidth * p.revealProgress), root.height)
+                const rect = Qt.rect(root.isLeft ? 0 : root.targetScreen.width - p.sidebarWidth * p.visualRevealProgress, root.y, p.sidebarWidth * p.visualRevealProgress, root.height)
                 const body = BlobJelly.rectFor(rect, false, p.deformStretch, root.isLeft)
                 shapes.push(BlobFieldShapes.bodyShape("sidebar", body, BlobFieldShapes.zeroCorners(), {
                     joins: "frame",
