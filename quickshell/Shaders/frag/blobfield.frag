@@ -143,6 +143,11 @@ void main() {
     if (u.field.y > 0.5) {
         vec2 lo = vec2(u.frameT.x, u.frameT.y);
         vec2 hi = u.screen.xy - vec2(u.frameT.z, u.frameT.w);
+        // Keep zero-thickness edges outside the viewport so antialiasing cannot draw a fringe.
+        if (u.frameT.x <= 0.0) lo.x = -2.0;
+        if (u.frameT.y <= 0.0) lo.y = -2.0;
+        if (u.frameT.z <= 0.0) hi.x = u.screen.x + 2.0;
+        if (u.frameT.w <= 0.0) hi.y = u.screen.y + 2.0;
         vec2 frameCentre = (lo + hi) * 0.5;
         vec2 frameHalf = max((hi - lo) * 0.5, vec2(0.0));
         frameDistance = -roundedBox(p, frameCentre, frameHalf, u.field.w);
