@@ -4,8 +4,7 @@ import "./BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
 
-// Close-surface jelly: a blob spring plus an optional hotter dent spring behind
-// one source — the unit the blob field consumes (stretch, dent, matrix).
+// Blob spring and optional dent spring for one closing surface.
 Item {
     id: root
 

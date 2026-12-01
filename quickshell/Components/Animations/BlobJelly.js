@@ -1,8 +1,6 @@
 .pragma library
 
-// Motion math for the blob-field jelly: extent landing, close drives, band
-// dents, and junction flattening — the vocabulary the springs consume.
-// (Geometry tables live in Modules/UnifiedShell/BlobFieldShapes.js.)
+// Motion math for the blob-field jelly.
 
 // Grow-across extent: the historical front-loaded clamp — the fuse bleed lands
 // the blob full before the driver settles and opens stay clean (no poke-past).

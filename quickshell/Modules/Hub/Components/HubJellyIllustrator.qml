@@ -20,7 +20,6 @@ MatusConnectedRect {
     property bool _demoOpen: false
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
-    readonly property var _hubTone: effTone
     readonly property bool _isPageShown: pageShown && root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
     readonly property real _illustratorRadius: Theming.radiusLg
     readonly property real _edgeRadius: MatusConfig.dock.roundCornerRadius
@@ -119,7 +118,7 @@ MatusConnectedRect {
             Rectangle {
                 anchors.fill: parent
                 radius: Math.round(12 * Theming.radiusMultiplier)
-                color: Theming.withAlpha(root.effTone.frame, 0.60)
+                color: Theming.withAlpha(root.effTone.frame, Theming.opacityHint)
             }
 
             BlobField {
