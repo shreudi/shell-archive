@@ -104,23 +104,20 @@ Item {
     readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
-    // Blob-field feeders. Contract: each exposes fieldShapes (blob descriptor
-    // list), dent (nullable), and deformMatrices (string → matrix4x4 map for
-    // the jelly consumers). Adding a feeder = host it below and append it
-    // here; the dents, shapes and deforms unions pick it up on their own.
-    readonly property var feeders: [barBg, popoutBg, drawerBg, dockPreviewBg, sidebarBg, islandBg]
+    // Each field feed groups its shapes, optional dent, and deformation map.
+    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, drawerBg.fieldFeed, dockPreviewBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
 
     readonly property var deforms: {
         const merged = {}
-        for (let i = 0; i < root.feeders.length; i++)
-            Object.assign(merged, root.feeders[i].deformMatrices)
+        for (let i = 0; i < root._feeders.length; i++)
+            Object.assign(merged, root._feeders[i].deforms)
         return merged
     }
 
     function _strongestDents() {
         const strongest = []
-        for (let i = 0; i < root.feeders.length; i++) {
-            const dent = root.feeders[i].dent
+        for (let i = 0; i < root._feeders.length; i++) {
+            const dent = root._feeders[i].dent
             if (!dent)
                 continue
             let insertAt = strongest.length
@@ -218,7 +215,7 @@ Item {
             frameRadius: root.innerRadius
             // Strongest three wobbles win — the field exposes three dent slots.
             dents: root._strongestDents()
-            shapes: root.feeders.reduce((acc, feeder) => acc.concat(feeder.fieldShapes), [])
+            shapes: root._feeders.reduce((acc, feeder) => acc.concat(feeder.shapes), [])
         }
     }
 }

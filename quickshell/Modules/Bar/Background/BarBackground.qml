@@ -29,15 +29,15 @@ Item {
     readonly property bool isFloatFree: bar && bar.geometry.isFloatFree
     readonly property bool isFloatIsolated: bar && bar.geometry.isFloatIsolated
     readonly property bool isHugging: bar && bar.geometry.isHugging
-    // Blob-field descriptors for the connected silhouettes (consumed by ShellBackgrounds)
-    readonly property var fieldShapes: barFieldShapes.shapes
-    // Close-slap descriptor for the frame band (consumed by ShellBackgrounds)
-    readonly property var dent: barFieldShapes.dent
-    // Jelly matrices for the bar section blobs, keyed for the shared deforms map
-    readonly property var deformMatrices: ({
-            barLeft: barFieldShapes.leftDeformMatrix,
-            barMiddle: barFieldShapes.middleDeformMatrix,
-            barRight: barFieldShapes.rightDeformMatrix
+    // Blob-field descriptors and deformation outputs consumed by ShellBackgrounds.
+    readonly property var fieldFeed: ({
+            shapes: barFieldShapes.shapes,
+            dent: barFieldShapes.dent,
+            deforms: ({
+                    barLeft: barFieldShapes.leftDeformMatrix,
+                    barMiddle: barFieldShapes.middleDeformMatrix,
+                    barRight: barFieldShapes.rightDeformMatrix
+                })
         })
 
     anchors.fill: parent

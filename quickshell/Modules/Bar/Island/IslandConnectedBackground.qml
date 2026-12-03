@@ -24,10 +24,6 @@ Item {
     readonly property real revealProgress: bar ? bar.state.dynamicIslandSilhouetteProgress : 1
     // Jelly slap dent on the band at the notch's bezel junction (connected mode):
     // the collapsing notch pushes the band inward, the spring wobble lets it out.
-    readonly property var dent: notchJelly.dent
-    readonly property var deformMatrices: ({
-            island: deformMatrix
-        })
     readonly property var islandOffset: bar && bar.dynamicIslandHitbox ? bar.dynamicIslandHitbox.offsetDelta : Qt.rect(0, 0, 0, 0)
     // Jelly across extent in px (notch always grows vertically from its screen edge).
     readonly property real _across: {
@@ -50,25 +46,31 @@ Item {
 
     // The island stays top-centered on vertical bars; its own hitbox is the
     // screen-space source of truth, independent of the bar's orientation.
-    readonly property var fieldShapes: {
-        if (!root.active || !root.bar || MatusConfig.bar.mode !== "connected" || root._across <= 0)
-            return []
-        const g = root.bar.geometry
-        const rect = root.bar.dynamicIslandHitbox.hitboxRect
-        const islandCorners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.islandAtTop, root.effectiveRadius * root._cornerFlatten)
-        const islandY = (root.islandAtTop ? 0 : g.windowHeight - root._across) + root.islandOffset.y
-        const body = notchJelly.rectFor(Qt.rect(rect.x + root.islandOffset.x, islandY, rect.width, root._across), true, root.islandAtTop)
-        const shapes = [BlobFieldShapes.bodyShape("island", body, islandCorners, {
-                joins: root.frameActive ? "frame" : "islandEdge",
-                fuse: root._cornerSize,
-                material: 0
-            })]
-        if (!root.frameActive) {
-            const k = root._cornerSize
-            shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(-k, root.islandAtTop ? -k : g.windowHeight, g.windowWidth + 2 * k, k)))
-        }
-        return shapes
-    }
+    readonly property var fieldFeed: ({
+            shapes: (() => {
+                    if (!root.active || !root.bar || MatusConfig.bar.mode !== "connected" || root._across <= 0)
+                        return []
+                    const g = root.bar.geometry
+                    const rect = root.bar.dynamicIslandHitbox.hitboxRect
+                    const islandCorners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.islandAtTop, root.effectiveRadius * root._cornerFlatten)
+                    const islandY = (root.islandAtTop ? 0 : g.windowHeight - root._across) + root.islandOffset.y
+                    const body = notchJelly.rectFor(Qt.rect(rect.x + root.islandOffset.x, islandY, rect.width, root._across), true, root.islandAtTop)
+                    const shapes = [BlobFieldShapes.bodyShape("island", body, islandCorners, {
+                            joins: root.frameActive ? "frame" : "islandEdge",
+                            fuse: root._cornerSize,
+                            material: 0
+                        })]
+                    if (!root.frameActive) {
+                        const k = root._cornerSize
+                        shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(-k, root.islandAtTop ? -k : g.windowHeight, g.windowWidth + 2 * k, k)))
+                    }
+                    return shapes
+                })(),
+            dent: notchJelly.dent,
+            deforms: ({
+                    island: deformMatrix
+                })
+        })
 
     anchors.fill: parent
     visible: root.active

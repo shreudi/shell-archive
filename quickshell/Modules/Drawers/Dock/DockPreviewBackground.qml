@@ -26,24 +26,30 @@ Item {
     // Blob-field feeder (connected-styled preview): the preview card grows out of
     // the dock body with a deep fuse instead of fading in place. On a float dock
     // it rides the field's float material (surface + fade).
-    readonly property var fieldShapes: {
-        if (root.isFloat || root.contentWidth <= 0)
-            return []
-        const r = root.cornerRadius
-        const across = root.contentHeight * root._reveal
-        if (across <= 0)
-            return []
-        const lg = Theming.radiusLg
-        // Footprint is the old visible body (the content rect); the ±r strips
-        // only gave the concave fillets room to paint, which the union does not need.
-        const bodyY = root.dockAtTop ? Math.round(root.contentY) : Math.round(root.contentY + root.contentHeight - across)
-        const body = previewJelly.rectFor(Qt.rect(Math.round(root.contentX), bodyY, root.contentWidth, across), true, root.dockAtTop, true)
-        return [BlobFieldShapes.bodyShape("preview", body, BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, lg), {
-                joins: ["drawer", "frame"],
-                fuse: r * 2,
-                material: root.dockConnected ? 0 : 1
-            })]
-    }
+    readonly property var fieldFeed: ({
+            shapes: (() => {
+                    if (root.isFloat || root.contentWidth <= 0)
+                        return []
+                    const r = root.cornerRadius
+                    const across = root.contentHeight * root._reveal
+                    if (across <= 0)
+                        return []
+                    const lg = Theming.radiusLg
+                    // Footprint is the old visible body (the content rect); the ±r strips
+                    // only gave the concave fillets room to paint, which the union does not need.
+                    const bodyY = root.dockAtTop ? Math.round(root.contentY) : Math.round(root.contentY + root.contentHeight - across)
+                    const body = previewJelly.rectFor(Qt.rect(Math.round(root.contentX), bodyY, root.contentWidth, across), true, root.dockAtTop, true)
+                    return [BlobFieldShapes.bodyShape("preview", body, BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, lg), {
+                            joins: ["drawer", "frame"],
+                            fuse: r * 2,
+                            material: root.dockConnected ? 0 : 1
+                        })]
+                })(),
+            dent: null,
+            deforms: ({
+                    dockPreview: deformMatrix
+                })
+        })
 
     // Grow/retract progress for the field shape (the old path fades via opacity)
     property real _reveal: root.previewVisible ? 1 : 0
@@ -51,9 +57,6 @@ Item {
     readonly property real _acrossSource: (!root.isFloat && root.contentWidth > 0) ? root.contentHeight * root._reveal : 0
     // Consumed by DrawersContent (dock preview card) through the shell wiring.
     readonly property var deformMatrix: previewJelly.matrixFor(root.contentWidth, root.contentHeight, true, root.dockAtTop)
-    readonly property var deformMatrices: ({
-            dockPreview: deformMatrix
-        })
 
     anchors.fill: parent
     visible: opacity > 0.01
