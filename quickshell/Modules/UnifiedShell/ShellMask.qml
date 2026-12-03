@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 
 // Input mask for the unified shell surface: a union of the nullable mask
 // items exposed by BarContent and DrawersContent (null item = region off).
