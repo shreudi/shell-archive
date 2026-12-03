@@ -67,7 +67,7 @@ HubPageBase {
     }
 
     BarSectionLayout {
-        first: false
+        first: true
         last: false
         sectionTitle: root.isVerticalBar ? "Top Section" : "Left Section"
         layout: MatusConfig.bar.leftLayout

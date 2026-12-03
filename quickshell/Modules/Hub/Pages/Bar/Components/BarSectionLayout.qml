@@ -8,6 +8,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Pages.Bar.Components
@@ -24,7 +25,7 @@ MatusConnectedRect {
     property HubState hubState: null
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
     property bool isRemoving: false
     readonly property bool dropdownOpen: root.expandedSection === root.sectionTitle
@@ -34,28 +35,26 @@ MatusConnectedRect {
     readonly property int sectionGap: Math.round(10 * Theming.spacingMultiplier)
     readonly property real pickerTrailingSlack: 1 + root.sectionGap * (1 - pickerHost.height / Math.max(1, pickerHost.effectiveDetailHeight))
 
+    // Drag-to-reorder state (mirrors Dashboard TodoList rows)
+    property string _draggingUid: ""
+    property int _dragFromIdx: -1
+    property int _dragTargetIdx: -1
+    readonly property bool _dragActive: root._draggingUid !== ""
+
     signal toggleRequest
 
     function toggleDropdown() {
         root.toggleRequest()
     }
 
-    function moveUp(idx) {
-        if (idx <= 0)
+    function moveTo(idx, target) {
+        if (idx === target || idx < 0 || target < 0 || idx >= root.widgetCount || target >= root.widgetCount)
             return
         let list = root.layout ? root.layout.slice() : []
-        const item = list.splice(idx, 1)[0]
-        list.splice(idx - 1, 0, item)
+        const moved = list.splice(idx, 1)[0]
+        list.splice(target, 0, moved)
         root.onUpdate(list)
-    }
-
-    function moveDown(idx) {
-        if (idx >= root.widgetCount - 1)
-            return
-        let list = root.layout ? root.layout.slice() : []
-        const item = list.splice(idx, 1)[0]
-        list.splice(idx + 1, 0, item)
-        root.onUpdate(list)
+        MatusLogger.log("Bar", "Reordered " + root.sectionTitle + ": " + idx + " → " + target)
     }
 
     function removeWidget(idx) {
@@ -84,28 +83,44 @@ MatusConnectedRect {
         RowLayout {
             width: parent.width
             height: Math.round(36 * Theming.paddingMultiplier)
-            spacing: Theming.spacingSm
+            spacing: Theming.spacingMd
 
-            MatusText {
-                text: root.sectionTitle
-                color: Theming.surfaceOn
-                size: Theming.fontSizeSmall
-                weight: MatusText.Weight.Medium
-            }
-
-            MatusText {
-                text: "•"
-                size: Theming.fontSizeSmall
-                color: Theming.surfaceOn
-                weight: MatusText.Weight.Medium
+            MaterialShapeIcon {
+                iconName: "widgets"
+                iconSize: Theming.iconSizeSm
+                padding: Math.round(3 * Theming.paddingMultiplier)
+                containerColor: root.effTone.acc
+                iconColor: root.effTone.accOn
+                Layout.preferredWidth: Math.round(32 * Theming.paddingMultiplier)
+                Layout.preferredHeight: Math.round(32 * Theming.paddingMultiplier)
                 Layout.alignment: Qt.AlignVCenter
             }
 
-            MatusText {
-                text: root.widgetCount + (root.widgetCount === 1 ? " widget" : " widgets")
-                size: Theming.fontSizeSmall
-                color: Theming.surfaceOn
-                weight: MatusText.Weight.Medium
+            RowLayout {
+                spacing: Theming.spacingSm
+                Layout.alignment: Qt.AlignVCenter
+
+                MatusText {
+                    text: root.sectionTitle
+                    color: root.effTone.acc
+                    size: Theming.fontSizeSmall
+                    weight: MatusText.Weight.Medium
+                }
+
+                MatusText {
+                    text: "•"
+                    size: Theming.fontSizeSmall
+                    color: Theming.surfaceOn
+                    weight: MatusText.Weight.Medium
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                MatusText {
+                    text: root.widgetCount + (root.widgetCount === 1 ? " widget" : " widgets")
+                    size: Theming.fontSizeSmall
+                    color: root.effTone.acc
+                    weight: MatusText.Weight.Medium
+                }
             }
 
             Item {
@@ -116,6 +131,10 @@ MatusConnectedRect {
                 iconName: root.dropdownOpen ? "close" : "add"
                 buttonSize: Math.round(32 * Theming.paddingMultiplier)
                 iconSize: Theming.iconSizeSm
+                bgColor: root.dropdownOpen ? root.effTone.acc : root.effTone.bg
+                iconColor: root.dropdownOpen ? root.effTone.accOn : root.effTone.on
+                hoverColor: root.effTone.acc
+                hoverIconColor: root.effTone.accOn
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.toggleDropdown()
             }
@@ -149,6 +168,8 @@ MatusConnectedRect {
 
         // Placed widgets list
         Column {
+            id: rowsCol
+
             visible: root.widgetCount > 0
             width: parent.width
             spacing: Math.round(4 * Theming.spacingMultiplier)
@@ -156,9 +177,9 @@ MatusConnectedRect {
             move: Transition {
                 NumberAnimation {
                     property: "y"
-                    duration: MatusMotion.durationMedium2
+                    duration: root._dragActive ? 0 : MatusMotion.durationFastSpatial
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveStandard
+                    easing.bezierCurve: MatusMotion.curveFastSpatial
                 }
             }
 
@@ -166,11 +187,20 @@ MatusConnectedRect {
                 id: widgetRepeater
 
                 model: ScriptModel {
-                    objectProp: "key"
-                    values: root.layout ? root.layout.map((id, i) => ({
+                    objectProp: "uid"
+                    values: {
+                        const ids = root.layout ?? []
+                        const seen = {}
+                        // Occurrence-ordinal uids stay stable under reorder so the
+                        // ScriptModel diff sees moves, not recreate-all (repeatable widgets)
+                        return ids.map(id => {
+                            seen[id] = (seen[id] ?? 0) + 1
+                            return {
                                 id: id,
-                                key: i
-                            })) : []
+                                uid: id + "#" + (seen[id] - 1)
+                            }
+                        })
+                    }
                 }
 
                 delegate: MatusConnectedRect {
@@ -179,13 +209,36 @@ MatusConnectedRect {
                     required property var modelData
                     required property int index
 
+                    readonly property string uid: rowCard.modelData.uid
                     readonly property string glanceId: rowCard.modelData.id
                     readonly property var widgetInfo: root.registry.getWidget(rowCard.glanceId)
                     readonly property string icon: rowCard.widgetInfo.icon
                     readonly property string name: rowCard.widgetInfo.name
                     readonly property bool hasStyleOptions: rowCard.widgetInfo.styleOptions && rowCard.widgetInfo.styleOptions.length > 0
                     readonly property bool hasSubPage: rowCard.widgetInfo.subPageIdx !== undefined && rowCard.widgetInfo.subPageIdx >= 0
+                    readonly property real rowStep: rowCard.height + Math.round(4 * Theming.spacingMultiplier)
 
+                    // Drag-to-reorder state (mirrors Dashboard TodoList rows)
+                    readonly property bool isDragging: root._draggingUid === rowCard.uid
+                    property real visualOffset: {
+                        if (!root._dragActive || rowCard.isDragging)
+                            return 0
+                        const from = root._dragFromIdx
+                        const target = root._dragTargetIdx
+                        if (from === -1 || target === -1 || from === target)
+                            return 0
+                        if (from < target) {
+                            if (rowCard.index > from && rowCard.index <= target)
+                                return -rowCard.rowStep
+                        } else if (from > target) {
+                            if (rowCard.index >= target && rowCard.index < from)
+                                return rowCard.rowStep
+                        }
+                        return 0
+                    }
+
+                    property real dragY: 0
+                    property real grabOffsetY: 0
                     property int exitingIndex: -1
 
                     function remove() {
@@ -196,6 +249,14 @@ MatusConnectedRect {
                         exitAnim.start()
                     }
 
+                    function updateDragFromSceneY(sceneY) {
+                        const cursorY = rowsCol.mapFromItem(null, 0, sceneY).y
+                        const desiredTop = cursorY - rowCard.grabOffsetY
+                        rowCard.dragY = desiredTop - rowCard.y
+                        const rawTarget = Math.floor((desiredTop + rowCard.rowStep * 0.5) / rowCard.rowStep)
+                        root._dragTargetIdx = Math.max(0, Math.min(root.widgetCount - 1, rawTarget))
+                    }
+
                     onModelDataChanged: {
                         rowCard.x = 0
                         rowCard.opacity = 1
@@ -203,9 +264,23 @@ MatusConnectedRect {
 
                     width: parent ? parent.width : 0
                     height: Theming.rowHeight
-                    first: rowCard.index === 0
-                    last: rowCard.index === root.widgetCount - 1
-                    color: rowMa.containsMouse ? Theming.withAlpha(Theming.surfaceContainerHighest, 0.6) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.3)
+                    z: rowCard.isDragging ? 100 : 1
+                    // Dragged row morphs to a full pill (outer corners) while floating
+                    first: rowCard.index === 0 || rowCard.isDragging
+                    last: rowCard.index === root.widgetCount - 1 || rowCard.isDragging
+                    color: rowCard.isDragging ? root.effTone.pill : (rowMa.containsMouse ? Theming.withAlpha(Theming.mix(root.effTone.on, root.effTone.well, Theming.opacityHover), MatusConfig.appearance.layerTransparency) : root.effTone.well)
+
+                    transform: Translate {
+                        y: rowCard.isDragging ? rowCard.dragY : rowCard.visualOffset
+                    }
+
+                    Behavior on visualOffset {
+                        NumberAnimation {
+                            duration: root._dragActive ? 0 : MatusMotion.durationFastSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: MatusMotion.curveFastSpatial
+                        }
+                    }
 
                     Behavior on color {
                         MatusColorAnim {
@@ -223,54 +298,82 @@ MatusConnectedRect {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Theming.spacingMd
+                        anchors.leftMargin: Theming.spacingSm
                         anchors.rightMargin: Theming.spacingMd
                         spacing: Theming.spacingSm
 
-                        // Move up button
-                        MatusIconButton {
-                            enabled: !root.isRemoving && rowCard.index > 0
-                            opacity: enabled ? 1 : 0.2
-                            iconName: "keyboard_arrow_up"
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Theming.iconSize
-                            Layout.alignment: Qt.AlignVCenter
-                            onClicked: root.moveUp(rowCard.index)
-                        }
-
-                        // Move down button
-                        MatusIconButton {
-                            enabled: !root.isRemoving && rowCard.index < root.widgetCount - 1
-                            opacity: enabled ? 1 : 0.2
-                            iconName: "keyboard_arrow_down"
-                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
-                            iconSize: Theming.iconSize
-                            Layout.alignment: Qt.AlignVCenter
-                            onClicked: root.moveDown(rowCard.index)
-                        }
-
-                        // Widget icon bubble
-                        Rectangle {
-                            width: Theming.iconCircleSize
-                            height: width
-                            radius: width / 2
-                            color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, 0.12)
+                        // Drag grip handle
+                        Item {
+                            Layout.preferredWidth: Math.round(28 * Theming.paddingMultiplier)
+                            Layout.preferredHeight: Math.round(28 * Theming.paddingMultiplier)
                             Layout.alignment: Qt.AlignVCenter
 
-                            MatusIcon {
-                                anchors.centerIn: parent
-                                text: rowCard.icon
-                                color: root.effTone ? root.effTone.acc : Theming.primary
-                                font.pixelSize: Theming.iconSizeMd
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: width / 2
+                                color: gripMa.pressed || rowCard.isDragging ? Theming.withAlpha(root.effTone.acc, 0.20) : (gripMa.containsMouse ? Theming.withAlpha(root.effTone.on, 0.12) : "transparent")
+
+                                MatusIcon {
+                                    anchors.centerIn: parent
+                                    text: "drag_indicator"
+                                    color: gripMa.pressed || rowCard.isDragging ? root.effTone.acc : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                    font.pixelSize: Theming.iconSizeSm
+                                }
+                            }
+
+                            MouseArea {
+                                id: gripMa
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                enabled: !root.isRemoving
+                                preventStealing: true
+                                cursorShape: gripMa.pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+
+                                onPressed: mouse => {
+                                    mouse.accepted = true
+                                    root._draggingUid = rowCard.uid
+                                    root._dragFromIdx = rowCard.index
+                                    root._dragTargetIdx = rowCard.index
+                                    rowCard.grabOffsetY = gripMa.mapToItem(rowCard, 0, mouse.y).y
+                                    rowCard.dragY = 0
+                                    rowCard.updateDragFromSceneY(gripMa.mapToItem(null, 0, mouse.y).y)
+                                }
+
+                                onPositionChanged: mouse => {
+                                    if (!rowCard.isDragging)
+                                        return
+                                    rowCard.updateDragFromSceneY(gripMa.mapToItem(null, 0, mouse.y).y)
+                                }
+
+                                onReleased: {
+                                    if (!rowCard.isDragging)
+                                        return
+                                    const offset = root._dragTargetIdx - root._dragFromIdx
+                                    root._draggingUid = ""
+                                    root._dragFromIdx = -1
+                                    root._dragTargetIdx = -1
+                                    rowCard.dragY = 0
+                                    if (offset !== 0)
+                                        root.moveTo(rowCard.index, rowCard.index + offset)
+                                }
+
+                                onCanceled: {
+                                    root._draggingUid = ""
+                                    root._dragFromIdx = -1
+                                    root._dragTargetIdx = -1
+                                    rowCard.dragY = 0
+                                }
                             }
                         }
 
-                        // Widget title
-                        MatusText {
+                        // Widget identity chip
+                        MatusChip {
+                            iconName: rowCard.icon
                             text: rowCard.name
-                            size: Theming.fontSizeSmall
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            size: MatusChip.Size.S
+                            clickable: false
+                            tone: root.effTone
                             Layout.alignment: Qt.AlignVCenter
                         }
 
@@ -303,6 +406,10 @@ MatusConnectedRect {
                             iconName: "settings"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSize
+                            bgColor: root.effTone.bg
+                            iconColor: root.effTone.on
+                            hoverColor: Theming.mix(root.effTone.on, root.effTone.bg, Theming.opacityHover)
+                            hoverIconColor: root.effTone.on
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: {
                                 if (root.hubState && rowCard.widgetInfo.subPageIdx >= 0)
@@ -314,11 +421,10 @@ MatusConnectedRect {
                         MatusIconButton {
                             enabled: !root.isRemoving
                             iconName: "delete"
-                            iconColor: Theming.error
-                            hoverColor: Theming.withAlpha(Theming.error, 0.12)
-                            rippleColor: Theming.withAlpha(Theming.error, 0.25)
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSize
+                            bgColor: Theming.errorContainer
+                            iconColor: Theming.errorContainerOn
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: rowCard.remove()
                         }
