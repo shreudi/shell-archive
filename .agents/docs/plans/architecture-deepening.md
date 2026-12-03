@@ -8,7 +8,7 @@ Agent Navigation Card:
 
 # Deferred Architecture Deepening Candidates
 
-From the 2026-12-03 review (report: `/tmp/architecture-review-*.html`, explorer findings). Three candidates landed already: doc-drift repair, ShellMask region predicates (commit `436fddca`), blob-field feeder contract (commit `92990705`). Each feeder now exposes one `fieldFeed` grouping shapes, optional dent, and deformation matrices. The five below are **planned, not done** — each with a current-state check (run the greps before acting; if they come back empty, the work may already be done) and a revisit path.
+From the 2026-12-03 review (report: `/tmp/architecture-review-*.html`, explorer findings). A second batch of candidates from the 2026-12-04 review lives in [architecture-deepening-2026-12.md](architecture-deepening-2026-12.md). Three candidates landed already: doc-drift repair, ShellMask region predicates (commit `436fddca`), blob-field feeder contract (commit `92990705`). Each feeder now exposes one `fieldFeed` grouping shapes, optional dent, and deformation matrices. The five below are **planned, not done** — each with a current-state check (run the greps before acting; if they come back empty, the work may already be done) and a revisit path.
 
 ## 1. Semantic overlay-open queries — *Strong, smallest diff*
 
