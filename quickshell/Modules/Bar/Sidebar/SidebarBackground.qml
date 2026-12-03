@@ -37,53 +37,56 @@ Item {
     readonly property bool frameFillLeft: root.isLeft
     readonly property real frameFillProgress: (root.frameFillActive && root._overlay) ? root._overlay.visualRevealProgress : 0
     readonly property real frameFillWidth: (root.frameFillActive && root._overlay) ? root._overlay.sidebarWidth * root.frameFillProgress : 0
-    readonly property var dent: {
-        const p = root._overlay
-        return root.frameActive && p ? p.dent : null
-    }
-
     // Blob-field feeder (waterdrop sidebar): the body rect with the old corner
     // table — the union with the frame ring replaces the concave flare fillets.
     // Connected hugging feeds nothing (the swollen band is the silhouette); a
     // plain strip feeds only when the frame ring is dropped (fullscreen).
-    readonly property var fieldShapes: {
-        const p = root.hasOverlay ? root.activeOverlay : null
-        if (!p || root.isFloat)
-            return []
-        const filletSize = p.filletSize
-        const material = root.barConnected ? 0 : 1
-        const shapes = []
-        if (root.isHugging) {
-            if (!root.frameActive) {
-                const rect = Qt.rect(root.isLeft ? 0 : root.targetScreen.width - p.sidebarWidth * p.visualRevealProgress, root.y, p.sidebarWidth * p.visualRevealProgress, root.height)
-                const body = BlobJelly.rectFor(rect, false, p.deformStretch, root.isLeft)
-                shapes.push(BlobFieldShapes.bodyShape("sidebar", body, BlobFieldShapes.zeroCorners(), {
-                    joins: "frame",
-                    fuse: filletSize,
-                    material: material
-                }))
-            }
-        } else if (root.isWaterdrop) {
-            const rect = Qt.rect(root.x, root.y + filletSize, root.width, Math.max(0, root.height - 2 * filletSize))
-            const body = BlobJelly.rectFor(rect, false, p.deformStretch, root.isLeft)
-            const fuse = MatusConfig.bar.roundCornerSize * 2
-            const fuseScale = BlobJelly.fuseScale(root.width, fuse)
-            shapes.push(BlobFieldShapes.bodyShape("sidebar", body, {
-                tl: root.isLeft ? 0 : Theming.radiusLg,
-                tr: root.isLeft ? Theming.radiusLg : 0,
-                br: root.isLeft ? Theming.radiusLg : 0,
-                bl: root.isLeft ? 0 : Theming.radiusLg
-            }, {
-                joins: root.barConnected ? "frame" : "sidebarEdge",
-                fuse: fuse * fuseScale,
-                material: material
-            }))
-        } else
-            return []
-        if (!root.barConnected)
-            shapes.push(BlobFieldShapes.edgeShape("sidebarEdge", Qt.rect(root.isLeft ? root.x - filletSize : root.x + root.width, root.y - filletSize, filletSize, root.height + 2 * filletSize), material))
-        return shapes
-    }
+    readonly property var fieldFeed: ({
+            shapes: (() => {
+                    const p = root.hasOverlay ? root.activeOverlay : null
+                    if (!p || root.isFloat)
+                        return []
+                    const filletSize = p.filletSize
+                    const material = root.barConnected ? 0 : 1
+                    const shapes = []
+                    if (root.isHugging) {
+                        if (!root.frameActive) {
+                            const rect = Qt.rect(root.isLeft ? 0 : root.targetScreen.width - p.sidebarWidth * p.visualRevealProgress, root.y, p.sidebarWidth * p.visualRevealProgress, root.height)
+                            const body = BlobJelly.rectFor(rect, false, p.deformStretch, root.isLeft)
+                            shapes.push(BlobFieldShapes.bodyShape("sidebar", body, BlobFieldShapes.zeroCorners(), {
+                                joins: "frame",
+                                fuse: filletSize,
+                                material: material
+                            }))
+                        }
+                    } else if (root.isWaterdrop) {
+                        const rect = Qt.rect(root.x, root.y + filletSize, root.width, Math.max(0, root.height - 2 * filletSize))
+                        const body = BlobJelly.rectFor(rect, false, p.deformStretch, root.isLeft)
+                        const fuse = MatusConfig.bar.roundCornerSize * 2
+                        const fuseScale = BlobJelly.fuseScale(root.width, fuse)
+                        shapes.push(BlobFieldShapes.bodyShape("sidebar", body, {
+                            tl: root.isLeft ? 0 : Theming.radiusLg,
+                            tr: root.isLeft ? Theming.radiusLg : 0,
+                            br: root.isLeft ? Theming.radiusLg : 0,
+                            bl: root.isLeft ? 0 : Theming.radiusLg
+                        }, {
+                            joins: root.barConnected ? "frame" : "sidebarEdge",
+                            fuse: fuse * fuseScale,
+                            material: material
+                        }))
+                    } else {
+                        return []
+                    }
+                    if (!root.barConnected)
+                        shapes.push(BlobFieldShapes.edgeShape("sidebarEdge", Qt.rect(root.isLeft ? root.x - filletSize : root.x + root.width, root.y - filletSize, filletSize, root.height + 2 * filletSize), material))
+                    return shapes
+                })(),
+            dent: (() => {
+                    const p = root._overlay
+                    return root.frameActive && p ? p.dent : null
+                })(),
+            deforms: ({})
+        })
 
     visible: hasOverlay && activeOverlay.revealProgress > 0
     x: hasOverlay ? activeOverlay.bgX : 0

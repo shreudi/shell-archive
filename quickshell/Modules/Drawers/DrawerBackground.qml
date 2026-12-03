@@ -35,34 +35,38 @@ Item {
     // Content close deform — consumed by DrawersContent through the shell
     // wiring (ShellBackgrounds → ShellWindow), no background-side writes.
     readonly property var contentDeformMatrix: closeSurface.stretch === 1 ? Qt.matrix4x4() : closeSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
-    readonly property var dent: closeSurface.dent
-
     // Blob-field feeder (connected drawer): the drawer body grows across
     // from the dock edge with the reveal progress — the union with the frame ring
     // replaces the curtain clip and the concave fillets. Without a frame (float
     // bar) a synthetic strip just off the screen edge keeps the flare look, and
     // hide flattens toward the edge instead of the ring. Float mode stays on the
     // plain capsule.
-    readonly property var fieldShapes: {
-        if (root._across <= 0)
-            return []
-        const r = root.roundedCornerRadius
-        const across = root._across
-        const fuseScale = BlobJelly.fuseScale(across, r)
-        // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
-        // strips only gave the concave fillets room to paint, which the union does not need.
-        const width = root.panelWidth + 2
-        const bodyX = (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0)
-        const bodyY = root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset)
-        const body = closeSurface.rectFor(Qt.rect(bodyX, bodyY, width, across), true, root.dockAtTop, true, root._blobStretch)
-        const shapes = [BlobFieldShapes.bodyShape("drawer", body, BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius), {
-                joins: root.frameActive ? "frame" : "drawerEdge",
-                fuse: r * fuseScale
-            })]
-        if (!root.frameActive)
-            shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r : root.height, root.width + 2 * r, r)))
-        return shapes
-    }
+    readonly property var fieldFeed: ({
+            shapes: (() => {
+                    if (root._across <= 0)
+                        return []
+                    const r = root.roundedCornerRadius
+                    const across = root._across
+                    const fuseScale = BlobJelly.fuseScale(across, r)
+                    // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
+                    // strips only gave the concave fillets room to paint, which the union does not need.
+                    const width = root.panelWidth + 2
+                    const bodyX = (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0)
+                    const bodyY = root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset)
+                    const body = closeSurface.rectFor(Qt.rect(bodyX, bodyY, width, across), true, root.dockAtTop, true, root._blobStretch)
+                    const shapes = [BlobFieldShapes.bodyShape("drawer", body, BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius), {
+                            joins: root.frameActive ? "frame" : "drawerEdge",
+                            fuse: r * fuseScale
+                        })]
+                    if (!root.frameActive)
+                        shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r : root.height, root.width + 2 * r, r)))
+                    return shapes
+                })(),
+            dent: closeSurface.dent,
+            deforms: ({
+                    drawer: contentDeformMatrix
+                })
+        })
 
     // Width the dent reach holds onto: the widest the panel got while revealing.
     function _trackOpenWidth() {

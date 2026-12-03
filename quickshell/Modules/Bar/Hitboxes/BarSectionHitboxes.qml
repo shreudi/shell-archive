@@ -22,6 +22,14 @@ Item {
     property alias middleHitbox: middleSectionHitbox
     property alias rightHitbox: rightSectionHitbox
 
+    // Mask items consumed by ShellMask: null while the bar is hidden or the
+    // mode is not isolated, so the active-time predicate lives here beside
+    // the state it reads.
+    readonly property bool _revealed: root.state && (!root.state.effectiveAutoHide || root.state.barReveal)
+    readonly property Item leftMaskItem: _revealed && root.geometry.isIsolated && root.hasLeft ? leftSectionHitbox : null
+    readonly property Item middleMaskItem: _revealed && root.geometry.isIsolated && root.hasMiddle ? middleSectionHitbox : null
+    readonly property Item rightMaskItem: _revealed && root.geometry.isIsolated && root.hasRight ? rightSectionHitbox : null
+
     anchors.fill: parent
 
     BarSectionHitbox {

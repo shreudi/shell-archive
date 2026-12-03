@@ -24,6 +24,14 @@ Item {
     property alias dynamicIslandEdgeHitbox: dynamicIslandEdgeHoverArea
     property alias dashboardTopHitbox: dashboardTopHoverArea
 
+    // Mask items consumed by ShellMask: null while the zone is inactive, so
+    // the active-time predicates live here beside the state they read.
+    readonly property Item topMaskItem: root.state.hoverZoneActive && MatusOverlays.activePopups === 0 ? topHoverArea : null
+    readonly property Item bottomMaskItem: root.state.hoverZoneActive && root.state.barReveal && MatusOverlays.activePopups === 0 ? bottomHoverArea : null
+    readonly property Item dynamicIslandBridgeMaskItem: root.state.hoverZoneActive && root.state.barReveal && MatusOverlays.activePopups === 0 && !root.geometry.isVertical ? dynamicIslandHoverBridge : null
+    readonly property Item dynamicIslandEdgeMaskItem: root.state.dynamicIslandHoverZoneActive && root.geometry.isVertical && root.geometry.isDynamicIslandActive && MatusOverlays.activePopups === 0 ? dynamicIslandEdgeHoverArea : null
+    readonly property Item dashboardTopMaskItem: root.geometry.isVertical && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0 ? dashboardTopHoverArea : null
+
     readonly property bool topHovered: topHoverZone.hovered
     readonly property bool bottomHovered: bottomHoverZone.hovered
     readonly property bool dynamicIslandBridgeHovered: dynamicIslandBridgeHoverZone.hovered

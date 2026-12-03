@@ -104,13 +104,20 @@ Item {
     readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
-    readonly property var deforms: deformOutputs
+    // Each field feed groups its shapes, optional dent, and deformation map.
+    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, drawerBg.fieldFeed, dockPreviewBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
+
+    readonly property var deforms: {
+        const merged = {}
+        for (let i = 0; i < root._feeders.length; i++)
+            Object.assign(merged, root._feeders[i].deforms)
+        return merged
+    }
 
     function _strongestDents() {
-        const sources = [barBg.dent, popoutBg.dent, drawerBg.dent, sidebarBg.dent, islandBg.dent]
         const strongest = []
-        for (let i = 0; i < sources.length; i++) {
-            const dent = sources[i]
+        for (let i = 0; i < root._feeders.length; i++) {
+            const dent = root._feeders[i].dent
             if (!dent)
                 continue
             let insertAt = strongest.length
@@ -125,17 +132,6 @@ Item {
                 strongest.pop()
         }
         return strongest
-    }
-
-    QtObject {
-        id: deformOutputs
-
-        property var barLeft: barBg.leftDeformMatrix
-        property var barMiddle: barBg.middleDeformMatrix
-        property var barRight: barBg.rightDeformMatrix
-        property var island: islandBg.deformMatrix
-        property var drawer: drawerBg.contentDeformMatrix
-        property var dockPreview: dockPreviewBg.deformMatrix
     }
 
     Item {
@@ -219,7 +215,7 @@ Item {
             frameRadius: root.innerRadius
             // Strongest three wobbles win — the field exposes three dent slots.
             dents: root._strongestDents()
-            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes, ...drawerBg.fieldShapes, ...dockPreviewBg.fieldShapes, ...sidebarBg.fieldShapes, ...islandBg.fieldShapes]
+            shapes: root._feeders.reduce((acc, feeder) => acc.concat(feeder.shapes), [])
         }
     }
 }

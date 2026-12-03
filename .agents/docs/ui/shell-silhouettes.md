@@ -26,7 +26,7 @@ Never rebuild animated-chrome joins from `RoundCorner` fillet primitives, clip-m
 
 **Host:** `Modules/UnifiedShell/BlobField.qml` — one `ShaderEffect` running `blobfield.frag`: per-corner rounded-box shapes, polynomial smooth-union through selective `joins`, an inverted-rect frame member (4 independent thicknesses + inner radius; rigid by design — junction wobble comes from the shapes' own springs, see motion-and-shapes §7), `fwidth` AA, premultiplied output. Uniforms pack once per frame via the `Window.afterAnimating` dirty-flush; the quad sizes to the quantized union bbox + reach margin. Capacity is 12 shapes — extras are silently dropped, so keep the concatenated feeder list well under the cap.
 
-**Feeders** emit plain descriptor objects from their `fieldShapes` bindings; `ShellBackgrounds` concatenates them into one `BlobField.shapes` array:
+**Feeders** expose a `fieldFeed` containing shape descriptors, an optional dent, and keyed deformation matrices; `ShellBackgrounds` concatenates the shapes into one `BlobField.shapes` array and unions the other outputs:
 
 - `BarFieldShapes` — waterdrop pill + connected-isolated section islands (from `BarGeometry.project()` along/across math)
 - `BarPopoutBackground`, `DrawerBackground`, `DockPreviewBackground` — body rects growing across from their dock edge with reveal progress; waterdrop and fullscreen hugging `SidebarBackground` use the same side-docked silhouette

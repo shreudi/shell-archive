@@ -27,6 +27,11 @@ Item {
     readonly property alias dynamicIsland: dynamicIslandLoader.item
     property var deforms: null
 
+    // Mask item consumed by ShellMask: null while the bar is hidden or split
+    // into per-island hitboxes. Active-time predicates live beside the state
+    // they read (here and in the Hitboxes/ owners), not in ShellMask.
+    readonly property Item contentMaskItem: (!state.effectiveAutoHide || state.barReveal) && !geometry.isIsolated ? contentArea : null
+
     // --- Local State ---
     readonly property bool dynamicIslandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
     readonly property bool needsKeyboardFocus: geometry.isDynamicIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged

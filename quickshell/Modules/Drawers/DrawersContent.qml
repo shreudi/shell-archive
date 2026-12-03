@@ -27,6 +27,14 @@ Item {
     readonly property alias dockWidget: dockInstance
     readonly property alias isSlide: drawerMotion.isSlide
 
+    // Mask items consumed by ShellMask: null while inactive, so the
+    // active-time predicates live here beside the reveal state they read.
+    readonly property Item launcherMaskItem: launcherActive ? outsideClickCatcher : null
+    readonly property Item dockEdgeMaskItem: dockHoverZoneActive ? bottomEdgeArea : null
+    readonly property Item dockContentMaskItem: reveal ? drawerViewport : null
+    readonly property Item dockBufferMaskItem: dockHoverZoneActive && reveal ? topBufferArea : null
+    readonly property Item dockPreviewMaskItem: previewBgVisible ? dockPreview : null
+
     // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
     // DrawersContent fills the window, so these coordinates are window
     // coordinates

@@ -24,6 +24,11 @@ Item {
     readonly property var hitboxRect: dynamicIslandHitbox.hitboxRect
     readonly property var offsetDelta: dynamicIslandHitbox.offsetDelta
 
+    // Mask items consumed by ShellMask: null while inactive, so the
+    // active-time predicates live here beside the state they read.
+    readonly property Item hitboxMaskItem: root.geometry.isDynamicIslandActive && (!(root.geometry.isVertical ? root.state.dynamicIslandEffectiveAutoHide : root.state.effectiveAutoHide) || (root.geometry.isVertical ? root.state.dynamicIslandReveal : root.state.barReveal)) ? dynamicIslandHitbox : null
+    readonly property Item outsideCatcherMaskItem: root.geometry.isDynamicIslandActive && root.expanded ? islandOutsideClickCatcher : null
+
     anchors.fill: parent
 
     // Fullscreen click-outside catcher for Dynamic Island
