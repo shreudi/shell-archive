@@ -51,6 +51,9 @@ Item {
     readonly property real _acrossSource: (!root.isFloat && root.contentWidth > 0) ? root.contentHeight * root._reveal : 0
     // Consumed by DrawersContent (dock preview card) through the shell wiring.
     readonly property var deformMatrix: previewJelly.matrixFor(root.contentWidth, root.contentHeight, true, root.dockAtTop)
+    readonly property var deformMatrices: ({
+            dockPreview: deformMatrix
+        })
 
     anchors.fill: parent
     visible: opacity > 0.01

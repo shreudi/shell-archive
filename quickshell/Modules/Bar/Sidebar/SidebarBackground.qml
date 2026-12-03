@@ -41,6 +41,8 @@ Item {
         const p = root._overlay
         return root.frameActive && p ? p.dent : null
     }
+    // No jelly deforms — the sidebar morphs through frame fill, not matrices.
+    readonly property var deformMatrices: ({})
 
     // Blob-field feeder (waterdrop sidebar): the body rect with the old corner
     // table — the union with the frame ring replaces the concave flare fillets.

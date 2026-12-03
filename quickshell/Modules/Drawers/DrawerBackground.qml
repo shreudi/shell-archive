@@ -36,6 +36,9 @@ Item {
     // wiring (ShellBackgrounds → ShellWindow), no background-side writes.
     readonly property var contentDeformMatrix: closeSurface.stretch === 1 ? Qt.matrix4x4() : closeSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
     readonly property var dent: closeSurface.dent
+    readonly property var deformMatrices: ({
+            drawer: contentDeformMatrix
+        })
 
     // Blob-field feeder (connected drawer): the drawer body grows across
     // from the dock edge with the reveal progress — the union with the frame ring

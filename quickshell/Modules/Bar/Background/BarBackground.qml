@@ -33,6 +33,12 @@ Item {
     readonly property var fieldShapes: barFieldShapes.shapes
     // Close-slap descriptor for the frame band (consumed by ShellBackgrounds)
     readonly property var dent: barFieldShapes.dent
+    // Jelly matrices for the bar section blobs, keyed for the shared deforms map
+    readonly property var deformMatrices: ({
+            barLeft: barFieldShapes.leftDeformMatrix,
+            barMiddle: barFieldShapes.middleDeformMatrix,
+            barRight: barFieldShapes.rightDeformMatrix
+        })
 
     anchors.fill: parent
 

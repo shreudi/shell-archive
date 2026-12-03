@@ -104,13 +104,23 @@ Item {
     readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
-    readonly property var deforms: deformOutputs
+    // Blob-field feeders. Contract: each exposes fieldShapes (blob descriptor
+    // list), dent (nullable), and deformMatrices (string → matrix4x4 map for
+    // the jelly consumers). Adding a feeder = host it below and append it
+    // here; the dents, shapes and deforms unions pick it up on their own.
+    readonly property var feeders: [barBg, popoutBg, drawerBg, dockPreviewBg, sidebarBg, islandBg]
+
+    readonly property var deforms: {
+        const merged = {}
+        for (let i = 0; i < root.feeders.length; i++)
+            Object.assign(merged, root.feeders[i].deformMatrices)
+        return merged
+    }
 
     function _strongestDents() {
-        const sources = [barBg.dent, popoutBg.dent, drawerBg.dent, sidebarBg.dent, islandBg.dent]
         const strongest = []
-        for (let i = 0; i < sources.length; i++) {
-            const dent = sources[i]
+        for (let i = 0; i < root.feeders.length; i++) {
+            const dent = root.feeders[i].dent
             if (!dent)
                 continue
             let insertAt = strongest.length
@@ -125,17 +135,6 @@ Item {
                 strongest.pop()
         }
         return strongest
-    }
-
-    QtObject {
-        id: deformOutputs
-
-        property var barLeft: barBg.leftDeformMatrix
-        property var barMiddle: barBg.middleDeformMatrix
-        property var barRight: barBg.rightDeformMatrix
-        property var island: islandBg.deformMatrix
-        property var drawer: drawerBg.contentDeformMatrix
-        property var dockPreview: dockPreviewBg.deformMatrix
     }
 
     Item {
@@ -219,7 +218,7 @@ Item {
             frameRadius: root.innerRadius
             // Strongest three wobbles win — the field exposes three dent slots.
             dents: root._strongestDents()
-            shapes: [...barBg.fieldShapes, ...popoutBg.fieldShapes, ...drawerBg.fieldShapes, ...dockPreviewBg.fieldShapes, ...sidebarBg.fieldShapes, ...islandBg.fieldShapes]
+            shapes: root.feeders.reduce((acc, feeder) => acc.concat(feeder.fieldShapes), [])
         }
     }
 }

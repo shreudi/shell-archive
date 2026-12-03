@@ -50,6 +50,8 @@ Item {
     // depth base: the short pill absorbs less of the bend, so the same
     // amplitude reads weaker there than along a full-width hugging band.
     readonly property var dent: root._dentPopout ? root._dentPopout.dent : null
+    // No jelly deforms — popouts morph through fieldShapes geometry.
+    readonly property var deformMatrices: ({})
 
     // Blob-field feeder (connected popouts): the body rect with docked-edge
     // corners at 0 and open corners at radiusLg — the union with the bar shape /

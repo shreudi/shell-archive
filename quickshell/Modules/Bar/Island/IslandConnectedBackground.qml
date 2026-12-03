@@ -25,6 +25,9 @@ Item {
     // Jelly slap dent on the band at the notch's bezel junction (connected mode):
     // the collapsing notch pushes the band inward, the spring wobble lets it out.
     readonly property var dent: notchJelly.dent
+    readonly property var deformMatrices: ({
+            island: deformMatrix
+        })
     readonly property var islandOffset: bar && bar.dynamicIslandHitbox ? bar.dynamicIslandHitbox.offsetDelta : Qt.rect(0, 0, 0, 0)
     // Jelly across extent in px (notch always grows vertically from its screen edge).
     readonly property real _across: {
