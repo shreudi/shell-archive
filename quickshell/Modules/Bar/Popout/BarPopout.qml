@@ -12,7 +12,6 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Public API ---
     enum PositionMode {
         Anchored,
         Sectioned,
@@ -36,7 +35,6 @@ Item {
     default property alias contentData: contentSlot.data
     property bool _teardownPending: false
 
-    // --- Anchoring & Layout State ---
     property string anchorSection: "right"
     readonly property Item effectiveAnchorWidget: {
         if (root.anchorWidget !== null)
@@ -111,11 +109,10 @@ Item {
         return root.isOpen ? root._resizeMatrix : Qt.matrix4x4()
     }
 
-    // --- Local State ---
     property bool isPendingBarReveal: false
     property bool popupRegistered: false
 
-    // --- Background Geometry (exposed for unified shellBackground) ---
+    // Background geometry, consumed by the unified shell background.
     // Field geometry meets the bar and frame exactly; the SDF union handles their join.
     readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin)
     readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (bar ? (root.isConnected ? (bar.geometry.startPos - bgHeight) : (bar.geometry.startPos - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? 0 : root.shadowMargin)))
@@ -133,7 +130,6 @@ Item {
     signal closeRequested
     signal closeFinished
 
-    // --- Functions ---
     function registerPopup() {
         if (!popupRegistered) {
             popupRegistered = true
@@ -403,8 +399,6 @@ Item {
 
         target: root.bar && root.bar.state ? root.bar.state : null
     }
-
-    // --- Child Objects ---
 
     // Close jelly: gentle blob squash + hot band slap (close-biased — opens
     // stay clean); the dent junction sits on the band edge the popout docks to.

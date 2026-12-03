@@ -67,7 +67,7 @@ Item {
             const rect = Qt.rect(root.x, root.y + filletSize, root.width, Math.max(0, root.height - 2 * filletSize))
             const body = BlobJelly.rectFor(rect, false, p.deformStretch, root.isLeft)
             const fuse = MatusConfig.bar.roundCornerSize * 2
-            const fuseScale = Math.min(1, root.width / Math.max(1, fuse / 2))
+            const fuseScale = BlobJelly.fuseScale(root.width, fuse)
             shapes.push(BlobFieldShapes.bodyShape("sidebar", body, {
                 tl: root.isLeft ? 0 : Theming.radiusLg,
                 tr: root.isLeft ? Theming.radiusLg : 0,

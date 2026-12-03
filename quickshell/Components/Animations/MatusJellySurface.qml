@@ -21,8 +21,11 @@ Item {
     property real blobDamping: 16
     // Emit a dent descriptor only while the surface-specific geometry is live.
     property bool dentEnabled: false
-    property real dentGain: 0.04
-    property real dentMaxStretch: 0.2
+    property real dentGain: BlobJelly.slapGain
+    property real dentMaxStretch: BlobJelly.slapMaxStretch
+    // Deep-slap dent preset: hotter dent tuning with its own spring (implies
+    // separateDentSpring) — the drawer and Hub miniature close slaps.
+    property bool dentSlap: false
     // Use the blob spring for the dent when both motions share one tuning.
     property bool separateDentSpring: false
     // Junction the dent slaps, in the background field's coordinates. The depth
@@ -33,8 +36,9 @@ Item {
     property real dentThickness: MatusConfig.bar.connectedFrameThickness
 
     readonly property real stretch: root.driveGated && root.source === 0 ? 1 : blobSpring.stretch
-    readonly property real dentStretch: root.separateDentSpring ? dentSpring.stretch : blobSpring.stretch
-    readonly property bool active: root.separateDentSpring ? dentSpring.active : blobSpring.active
+    readonly property bool _dentSpringLive: root.separateDentSpring || root.dentSlap
+    readonly property real dentStretch: root._dentSpringLive ? dentSpring.stretch : blobSpring.stretch
+    readonly property bool active: root._dentSpringLive ? dentSpring.active : blobSpring.active
     readonly property var dent: root.dentEnabled && root.dentReach > 0 ? BlobJelly.dent(root.dentX, root.dentY, root.dentReach, root.dentThickness, root.dentStretch) : null
 
     function matrixFor(width, height, motionVertical, atStart, compressPerpendicular, intensity) {
@@ -49,8 +53,8 @@ Item {
         id: blobSpring
 
         source: root.source
-        gain: root.blobSlap ? 0.04 : root.blobGain
-        maxStretch: root.blobSlap ? 0.2 : root.blobMaxStretch
+        gain: root.blobSlap ? BlobJelly.slapGain : root.blobGain
+        maxStretch: root.blobSlap ? BlobJelly.slapMaxStretch : root.blobMaxStretch
         stiffness: root.blobStiffness
         damping: root.blobDamping
     }
@@ -59,8 +63,8 @@ Item {
         id: dentSpring
 
         // Always connected so the dent can be ready when its output gate opens.
-        source: root.separateDentSpring ? root.source : 0
-        gain: root.dentGain
-        maxStretch: root.dentMaxStretch
+        source: root._dentSpringLive ? root.source : 0
+        gain: root.dentSlap ? BlobJelly.deepSlapGain : root.dentGain
+        maxStretch: root.dentSlap ? BlobJelly.deepSlapMaxStretch : root.dentMaxStretch
     }
 }

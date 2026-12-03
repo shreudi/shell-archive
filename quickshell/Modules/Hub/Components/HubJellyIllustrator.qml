@@ -30,7 +30,7 @@ MatusConnectedRect {
     readonly property var _previewShapes: {
         if (root._across <= 0 || stage.width <= 0 || stage.height <= 0)
             return []
-        const fuseScale = Math.min(1, root._across / Math.max(1, root._edgeRadius / 2))
+        const fuseScale = BlobJelly.fuseScale(root._across, root._edgeRadius)
         const width = stage.width * 0.72
         const rect = Qt.rect((stage.width - width) / 2, stage.height - root._across, width, root._across)
         const body = closeSurface.rectFor(rect, true, false, true, root._blobStretch)
@@ -91,17 +91,13 @@ MatusConnectedRect {
         dentY: stage.height
         dentReach: stage.width * 0.36
         dentThickness: root._bandThickness
-        dentGain: 0.08
-        dentMaxStretch: 0.35
-        separateDentSpring: true
+        dentSlap: true
     }
 
-    MatusSlapJelly {
+    MatusNotchJelly {
         id: revealJelly
 
         source: root._demoOpen && root._demoProgress < 1 ? root._across : 0
-        stiffness: 100
-        damping: 11
     }
 
     ColumnLayout {

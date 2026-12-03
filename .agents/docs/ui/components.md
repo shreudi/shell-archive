@@ -692,7 +692,7 @@ Velocity-driven squash/stretch spring for blob-field feeders (Caelestia `BlobRec
 *   **Reference wiring:** the bar (hugging + waterdrop), popouts, launcher drawer, dock preview, island viewport, and waterdrop/hugging sidebar pair content transforms with their close-biased springs; mask hitboxes stay transform-free. The sidebar's connected hugging frame-fill band itself stays rigid.
 
 ### 8.7 `MatusSlapJelly`
-Slap-class `MatusJelly` preset (`gain: 0.04`, `maxStretch: 0.2` — ~7x the launcher-class gain so a small across extent still reaches a visible wobble; clamped from 0.08/35% after user testing). Use it for springs that also drive a frame-band slap; blob-only springs stay on the `MatusJelly` defaults unless a surface needs its own tuning.
+Slap-class `MatusJelly` preset (`gain: 0.04`, `maxStretch: 0.2` — ~7x the launcher-class gain so a small across extent still reaches a visible wobble; clamped from 0.08/35% after user testing). Use it for springs that also drive a frame-band slap; blob-only springs stay on the `MatusJelly` defaults unless a surface needs its own tuning. Both tuning pairs live in `BlobJelly.js` (`slapGain`/`slapMaxStretch`, `deepSlapGain`/`deepSlapMaxStretch` — the deep pair is preset via `MatusJellySurface.dentSlap`, which also implies `separateDentSpring`). Slap-class springs running at reduced speed (the shared blob reveal recipe: bar pill, drawer reveal, sidebar sheet, Hub preview) use the `MatusNotchJelly` preset.
 *   **Reference wiring:** `BarFieldShapes` section springs, `BarPopout`'s dent spring, and the waterdrop sidebar spring.
 
 ---

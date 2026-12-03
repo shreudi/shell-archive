@@ -126,6 +126,7 @@ Matushell/
 │   │   │   ├── MatusJelly             # Velocity-driven squash/stretch spring for blob feeders (close-biased)
 │   │   │   ├── MatusJellySurface      # Blob + optional dent spring pair driving one closing surface's outputs
 │   │   │   ├── MatusSlapJelly         # Slap-class MatusJelly preset for frame-band close slaps
+│   │   │   ├── MatusNotchJelly        # Notch-reveal MatusSlapJelly preset (reduced speed — shared blob reveal recipe)
 │   │   │   └── BlobJelly.js           # Shared blob-field jelly motion math (extents, rects, dents, matrices)
 │   │   ├── Buttons/              # Clickable primitives
 │   │   │   ├── MatusButton           # Icon + text button with active state

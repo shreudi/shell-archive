@@ -6,6 +6,16 @@
 // it the surface is nearly settled and a slap would fight the collapse.
 var closeSlapGate = 0.35
 
+// Slap-class tuning: ~7x the launcher gain so a small across extent still
+// reaches a visible wobble; clamped from 0.08/35% after user testing (too strong).
+var slapGain = 0.04
+var slapMaxStretch = 0.2
+
+// Deep-slap dent tuning: deliberately hotter than the slap class — the drawer
+// and Hub miniature close slaps.
+var deepSlapGain = 0.08
+var deepSlapMaxStretch = 0.35
+
 // Grow-across extent: the historical front-loaded clamp — the fuse bleed lands
 // the blob full before the driver settles and opens stay clean (no poke-past).
 // The close jelly lives in the MatusJelly spring (stretch fights the collapse)
@@ -13,6 +23,12 @@ var closeSlapGate = 0.35
 function jellyExtent(extent, fuse, progress) {
     const p = Math.max(0, progress)
     return Math.min(extent, (extent + fuse) * p)
+}
+
+// Fuse ramp: the union flare reaches full blend once the across extent covers
+// half the fuse bleed.
+function fuseScale(extent, fuse) {
+    return Math.min(1, extent / Math.max(1, fuse / 2))
 }
 
 // Free island corners flatten into the frame near the bezel (Caelestia junction

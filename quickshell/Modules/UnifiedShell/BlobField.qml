@@ -153,7 +153,7 @@ Item {
         property vector4d tint: Qt.vector4d(root.tint.r, root.tint.g, root.tint.b, 1)
         property vector4d floatTint: Qt.vector4d(root.floatTint.r, root.floatTint.g, root.floatTint.b, 1)
         property vector4d blend: Qt.vector4d(root.floatAlpha, 0, 0, 0)
-        property vector4d extent: Qt.vector4d(root._packed.count, root.reach, 0, 0)
+        property vector4d extent: Qt.vector4d(root._packed.count, root.reach, root.smoothing, 0)
         property vector4d dent0: root._packed.dents[0]
         property vector4d dent1: root._packed.dents[1]
         property vector4d dent2: root._packed.dents[2]

@@ -643,6 +643,15 @@ Item {
                 property int speedScale: 100
                 property int overshootStrength: 100
                 property int jellyStrength: 100
+
+                // Gate deform scale to (0-200) range with logging if out of range
+                onJellyStrengthChanged: {
+                    const clamped = Math.max(0, Math.min(200, jellyStrength))
+                    if (clamped !== jellyStrength) {
+                        MatusLogger.error("Cfg", "animation.jellyStrength " + jellyStrength + " out of range (0-200), clamped to " + clamped)
+                        jellyStrength = clamped
+                    }
+                }
             }
 
             property JsonObject wallpaper: JsonObject {

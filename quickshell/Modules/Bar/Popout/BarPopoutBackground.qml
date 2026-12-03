@@ -92,7 +92,7 @@ Item {
         const bodyY = orientation === BlobFieldShapes.Vertical ? (flareTop ? filletSize : 0) : (edge === BarGeometry.Edge.End ? Math.max(0, height - acrossHeight) : 0)
         const bodyWidth = orientation === BlobFieldShapes.Vertical ? acrossWidth : (width - bodyX - (flareRight ? filletSize : 0))
         const bodyHeight = orientation === BlobFieldShapes.Vertical ? Math.max(0, height - bodyY - (flareBottom ? filletSize : 0)) : acrossHeight
-        const fuseScale = Math.min(1, Math.min(bodyWidth, bodyHeight) / Math.max(1, filletSize / 2))
+        const fuseScale = BlobJelly.fuseScale(Math.min(bodyWidth, bodyHeight), filletSize)
         // Edge-anchored top/bottom popouts keep their FULL width through the
         // whole close (user-approved): no perpendicular area-preserve squash on
         // blob or content — only the across axis collapses toward the edge.

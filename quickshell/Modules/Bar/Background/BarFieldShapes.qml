@@ -199,7 +199,7 @@ Item {
         const g = bar.geometry
         const across = root._acrossExtent(g)
         const fuse = root._cornerSize * 2
-        const fuseScale = Math.min(1, across / Math.max(1, fuse / 2))
+        const fuseScale = BlobJelly.fuseScale(across, fuse)
         const body = pillJelly.rectFor(root._sectionBody(root._specs[0], across, g), !g.isVertical, root._isStartEdge, true)
         return BlobFieldShapes.bodyShape("barMiddle", body, root._corners(g), {
             joins: "frame",
@@ -213,7 +213,7 @@ Item {
         // Across extent is the old visible body (t) in every orientation — the legacy
         // vertical card's extra cornerSize strip only gave the fillets room to paint.
         const across = BlobJelly.jellyExtent(g.thickness, root._cornerSize + 2, bar.state.revealProgress)
-        const fuseScale = Math.min(1, across / Math.max(1, root._cornerSize / 2))
+        const fuseScale = BlobJelly.fuseScale(across, root._cornerSize)
         const shapes = []
         const specs = root._specs
         for (let i = 0; i < specs.length; i++) {
@@ -272,13 +272,10 @@ Item {
 
     // Waterdrop pill blob spring — own extent only (no popout coupling),
     // matching the sidebar's blob spring; jellyMiddle stays on the dent and
-    // the popout content coupling. Reduced spring speed: same bounce, slower
-    // ring-down, deform still peaks at the extent landing (not after it).
-    MatusSlapJelly {
+    // the popout content coupling.
+    MatusNotchJelly {
         id: pillJelly
 
         source: root._extentSource()
-        stiffness: 100
-        damping: 11
     }
 }

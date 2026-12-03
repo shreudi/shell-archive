@@ -48,7 +48,7 @@ Item {
             return []
         const r = root.roundedCornerRadius
         const across = root._across
-        const fuseScale = Math.min(1, across / Math.max(1, r / 2))
+        const fuseScale = BlobJelly.fuseScale(across, r)
         // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
         // strips only gave the concave fillets room to paint, which the union does not need.
         const width = root.panelWidth + 2
@@ -113,20 +113,15 @@ Item {
         dentX: root.width / 2 + (root.drawers ? (root.drawers.orientationOffsetX || 0) : 0)
         dentY: root.dockAtTop ? 0 : root.height
         dentReach: Math.max(root.panelWidth, root._lastOpenWidth) / 2
-        dentGain: 0.08
-        dentMaxStretch: 0.35
-        separateDentSpring: true
+        dentSlap: true
     }
 
     // use blob spring only on reveal, hide and first open, once height fills dont play blob spring on reflow
     // because when searching in launcher the results reflow and too much springing looks bad
-    // Reduced-speed constants — the shared notch-reveal recipe (bar pill + sidebar sheet).
-    MatusSlapJelly {
+    MatusNotchJelly {
         id: drawerRevealJelly
 
         source: root.drawers && !root.isFloat && root.drawers.reveal && root.panelRevealProgress < 1 ? root._across : 0
-        stiffness: 100
-        damping: 11
     }
 
     Connections {

@@ -15,7 +15,6 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: MatusOverlays.barContent
     property var hubToggleFn: null
     property bool settingsOpen: false
@@ -31,7 +30,6 @@ Item {
     readonly property int sidebarWidth: Math.min(Math.round(configuredWidth * Theming.paddingMultiplier), screenWidth - Math.round(60 * Theming.paddingMultiplier))
     readonly property int filletSize: Theming.bulgeSize
 
-    // --- Screen & Geometry State ---
     readonly property var screen: bar && bar.screen ? bar.screen : null
     readonly property int screenWidth: screen ? screen.width : 1920
     readonly property int screenHeight: screen ? screen.height : 1080
@@ -95,7 +93,6 @@ Item {
 
     readonly property real panelY: isWaterdrop ? Math.round((screenHeight - panelHeight) / 2) : topClearance
 
-    // --- Animation State ---
     property real revealProgress: 0
     // Keep connected geometry within bounds; the spatial curve can overshoot.
     readonly property real visualRevealProgress: isOpen ? revealProgress : Math.max(0, Math.min(1, revealProgress))
@@ -103,7 +100,7 @@ Item {
     property bool popupRegistered: false
     property var pendingActionCallback: null
 
-    // --- Background Geometry (exposed for SidebarBackground in ShellBackgrounds) ---
+    // Background geometry, consumed by SidebarBackground in ShellBackgrounds
     readonly property real bgWidth: {
         if (isFloat)
             return sidebarWidth
@@ -145,11 +142,9 @@ Item {
     }
     readonly property var _deformMatrix: (isWaterdrop || isHugging) ? root._activeJelly.matrixFor(sidebarWidth, panelHeight, false, isLeft, true, 0.25) : Qt.matrix4x4()
 
-    // --- Signals ---
     signal closeRequested
     signal closeFinished
 
-    // --- Functions ---
     function registerPopup() {
         if (!popupRegistered) {
             popupRegistered = true
@@ -260,14 +255,12 @@ Item {
         }
     }
 
-    // Waterdrop blob spring — the slowed notch-reveal class (reduced-speed
-    // constants, same recipe as the bar pill and the drawer notch).
-    MatusSlapJelly {
+    // Waterdrop blob spring — the notch-reveal class (same recipe as the bar
+    // pill and the drawer notch).
+    MatusNotchJelly {
         id: sidebarJellyBlob
 
         source: root.isWaterdrop ? root._deformExtent : 0
-        stiffness: 100
-        damping: 11
     }
 
     // Hot slap class for the waterdrop and hugging frame dents.
@@ -283,8 +276,6 @@ Item {
 
         source: root.isWaterdrop ? 0 : root._deformExtent
     }
-
-    // --- Child Objects ---
 
     // Click-outside catcher
     Item {

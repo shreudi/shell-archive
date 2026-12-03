@@ -43,7 +43,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 floatTint;
     // x: float material's self-fade alpha. Padded to vec4.
     vec4 blend;
-    // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels.
+    // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels. z: the SDF smoothing in px.
     vec4 extent;
     // Jelly slap dents on the band, up to three: xy centre (window px), z radius, w depth (px — positive dents the band inward, negative lets it bulge back out).
     vec4 dent0;
@@ -122,10 +122,11 @@ float joinedAt(float name, vec2 p, float frame) {
     return s.z > 0.0 && s.w > 0.0 ? bodyBox(p, s.xy, s.zw, cornersAt(j)) : FAR * 10.0;
 }
 
-// A shape's say in the material blend, by how near it is: falls by e every 12 px, so one
-// 60 px further off than the nearest is nothing.
+// A shape's say in the material blend, by how near it is: falls by e every
+// `smoothing` px (u.extent.z, BlobField's smoothing), so one 60 px further off
+// than the nearest is nothing.
 float nearnessOf(float d) {
-    return exp(-clamp(d, -700.0, 700.0) / 12.0);
+    return exp(-clamp(d, -700.0, 700.0) / max(u.extent.z, 1.0));
 }
 
 void main() {
