@@ -166,87 +166,104 @@ Singleton {
                 {
                     title: "Bar look & style",
                     iconName: "design_services",
-                    pageCompId: 1
+                    pageCompId: 1,
+                    group: "Look & layout"
                 },
                 {
                     title: "Widget grouping & styling",
                     iconName: "dashboard_customize",
-                    pageCompId: 2
+                    pageCompId: 2,
+                    group: "Look & layout"
                 },
                 {
                     title: "Dynamic island",
                     iconName: "crop_16_9",
-                    pageCompId: 3
+                    pageCompId: 3,
+                    group: "Look & layout"
                 },
                 {
                     title: "Workspaces",
                     iconName: "workspaces",
-                    pageCompId: 4
+                    pageCompId: 4,
+                    group: "Widgets"
                 },
                 {
                     title: "System tray",
                     iconName: "shelf_auto_hide",
-                    pageCompId: 5
+                    pageCompId: 5,
+                    group: "Widgets"
                 },
                 {
                     title: "Clock & date",
                     iconName: "schedule",
-                    pageCompId: 6
+                    pageCompId: 6,
+                    group: "Widgets"
                 },
                 {
                     title: "Weather",
                     iconName: "partly_cloudy_day",
-                    pageCompId: 7
+                    pageCompId: 7,
+                    group: "Widgets"
                 },
                 {
                     title: "System monitor",
                     iconName: "speed",
-                    pageCompId: 8
+                    pageCompId: 8,
+                    group: "Widgets"
                 },
                 {
                     title: "Active window",
                     iconName: "desktop_windows",
-                    pageCompId: 9
+                    pageCompId: 9,
+                    group: "Widgets"
                 },
                 {
                     title: "Audio visualiser",
                     iconName: "graphic_eq",
-                    pageCompId: 10
+                    pageCompId: 10,
+                    group: "Widgets"
                 },
                 {
                     title: "Media player",
                     iconName: "music_note",
-                    pageCompId: 11
+                    pageCompId: 11,
+                    group: "Widgets"
                 },
                 {
                     title: "Power profile",
                     iconName: "battery_charging_full",
-                    pageCompId: 12
+                    pageCompId: 12,
+                    group: "Widgets"
                 },
                 {
                     title: "Power menu",
                     iconName: "power_settings_new",
-                    pageCompId: 13
+                    pageCompId: 13,
+                    group: "Widgets"
                 },
                 {
                     title: "Control center",
                     iconName: "tune",
-                    pageCompId: 14
+                    pageCompId: 14,
+                    group: "Widgets"
                 },
                 {
                     title: "OS icon",
                     iconName: "dvr",
-                    pageCompId: 15
+                    pageCompId: 15,
+                    group: "Widgets"
                 },
                 {
                     title: "Clock tools",
                     iconName: "alarm",
-                    pageCompId: 16
+                    pageCompId: 16,
+                    group: "Widgets"
                 },
                 {
                     title: "Dashboard",
                     iconName: "dashboard",
-                    pageCompId: 17
+                    pageCompId: 17,
+                    group: "Widgets"
                 }
             ]
         },

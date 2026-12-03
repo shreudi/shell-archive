@@ -10,7 +10,8 @@ import qs.Modules.Hub
 
 // HubChapterSidebar — Left hero sidebar for the opened Chapter view.
 // Shows giant chapter number, M3 shape badge, title, multi-line description,
-// and "In this chapter" subpage navigation pills.
+// and "In this chapter" subpage navigation pills (collapsible categories when
+// subpages carry `group` tags).
 ColumnLayout {
     id: root
 
@@ -19,6 +20,45 @@ ColumnLayout {
 
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
     readonly property var tone: HubChapters.toneFor(root.chapterIdx)
+
+    // Collapsible category buckets — derived from optional `group` tags on subpages.
+    // Chapters without tags get one implicit unlabelled group and render exactly as before.
+    readonly property var _groups: {
+        const subs = root.ch.subpages ?? []
+        let tagged = false
+        for (let i = 0; i < subs.length; i++) {
+            if (subs[i].group) {
+                tagged = true
+                break
+            }
+        }
+        if (!tagged)
+            return [
+                {
+                    name: "",
+                    items: subs
+                }
+            ]
+        const out = []
+        const byName = {}
+        for (let i = 0; i < subs.length; i++) {
+            const g = subs[i].group ?? ""
+            if (!(g in byName)) {
+                byName[g] = {
+                    name: g,
+                    start: i,
+                    items: []
+                }
+                out.push(byName[g])
+            }
+            byName[g].items.push(subs[i])
+        }
+        return out
+    }
+
+    property var _collapsedIds: ({})
+
+    onChapterIdxChanged: root._collapsedIds = ({})
 
     Layout.fillHeight: true
     Layout.fillWidth: false
@@ -109,9 +149,7 @@ ColumnLayout {
         Column {
             id: subpagesCol
 
-            property int pressedVisualIndex: -1
-            readonly property int totalCount: 1 + (root.ch.subpages ? root.ch.subpages.length : 0)
-            readonly property int activeVisualIndex: root.hubState.currentSubPageIdx + 1
+            property int pressedSubIdx: -1
 
             x: Math.round(6 * Theming.paddingMultiplier)
             width: subpagesFlickable.width - (x * 2)
@@ -121,60 +159,179 @@ ColumnLayout {
 
             // Overview pill
             ChapterNavPill {
-                visualIndex: 0
+                subIdx: -1
                 isFirst: true
-                isLast: subpagesCol.totalCount === 1
-                isActive: subpagesCol.activeVisualIndex === 0
+                isLast: true
+                isActive: root.hubState.currentSubPageIdx === -1
                 prevIsActive: false
-                nextIsActive: subpagesCol.activeVisualIndex === 1
+                nextIsActive: false
                 prevIsPressed: false
-                nextIsPressed: subpagesCol.pressedVisualIndex === 1
+                nextIsPressed: false
 
                 iconName: root.ch.iconName ?? "dashboard"
                 title: "Overview"
 
-                onIsPressedChanged: {
-                    if (isPressed) {
-                        subpagesCol.pressedVisualIndex = 0
-                    } else if (subpagesCol.pressedVisualIndex === 0) {
-                        subpagesCol.pressedVisualIndex = -1
-                    }
-                }
                 onClicked: root.hubState.openChapter(root.chapterIdx, -1)
             }
 
-            // Subpages list
+            // Collapsible category groups
             Repeater {
-                id: subpageRepeater
+                id: groupRepeater
 
-                model: root.ch.subpages ?? []
+                model: root._groups
 
-                delegate: ChapterNavPill {
+                delegate: Column {
+                    id: groupDelegate
+
                     required property var modelData
-                    required property int index
 
-                    readonly property int vIdx: index + 1
+                    readonly property string groupId: modelData.name ?? ""
+                    readonly property bool collapsible: groupId !== ""
+                    readonly property bool expanded: !collapsible || !(root._collapsedIds[groupId] === true)
+                    readonly property int _startSubIdx: modelData.start ?? 0
+                    readonly property int _itemCount: modelData.items ? modelData.items.length : 0
+                    readonly property bool containsActive: root.hubState.currentSubPageIdx >= _startSubIdx && root.hubState.currentSubPageIdx < _startSubIdx + _itemCount
 
-                    visualIndex: vIdx
-                    isFirst: false
-                    isLast: index === (subpageRepeater.count - 1)
-                    isActive: subpagesCol.activeVisualIndex === vIdx
-                    prevIsActive: subpagesCol.activeVisualIndex === (vIdx - 1)
-                    nextIsActive: subpagesCol.activeVisualIndex === (vIdx + 1)
-                    prevIsPressed: subpagesCol.pressedVisualIndex === (vIdx - 1)
-                    nextIsPressed: subpagesCol.pressedVisualIndex === (vIdx + 1)
+                    function setCollapsed(collapsed) {
+                        if (!groupDelegate.collapsible)
+                            return
+                        const next = Object.assign({}, root._collapsedIds)
+                        if (collapsed)
+                            next[groupDelegate.groupId] = true
+                        else
+                            delete next[groupDelegate.groupId]
+                        root._collapsedIds = next
+                    }
 
-                    iconName: modelData.iconName ?? "folder"
-                    title: modelData.title ?? ""
+                    width: subpagesCol.width
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
 
-                    onIsPressedChanged: {
-                        if (isPressed) {
-                            subpagesCol.pressedVisualIndex = vIdx
-                        } else if (subpagesCol.pressedVisualIndex === vIdx) {
-                            subpagesCol.pressedVisualIndex = -1
+                    // Navigating into a page of this group always reveals it
+                    onContainsActiveChanged: {
+                        if (containsActive)
+                            groupDelegate.setCollapsed(false)
+                    }
+                    Component.onCompleted: {
+                        if (containsActive)
+                            groupDelegate.setCollapsed(false)
+                    }
+
+                    // Group header — click to collapse/expand
+                    Item {
+                        id: groupHeader
+
+                        readonly property real _hoverOpacity: headerMouse.containsMouse ? 0.85 : 0.55
+
+                        visible: groupDelegate.collapsible
+                        width: parent.width
+                        height: visible ? Math.round(30 * Theming.paddingMultiplier) : 0
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Math.round(10 * Theming.paddingMultiplier)
+                            anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
+                            spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                            MatusText {
+                                Layout.fillWidth: true
+                                text: groupDelegate.groupId
+                                color: root.tone.on
+                                opacity: groupHeader._hoverOpacity
+                                size: Math.round(12 * Theming.fontMultiplier)
+                                weight: MatusText.Weight.DemiBold
+                                elide: Text.ElideRight
+
+                                Behavior on opacity {
+                                    MatusAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+                            }
+
+                            MatusIcon {
+                                text: "keyboard_arrow_down"
+                                color: root.tone.on
+                                opacity: groupHeader._hoverOpacity
+                                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                                rotation: groupDelegate.expanded ? 0 : -90
+
+                                Behavior on rotation {
+                                    MatusAnim {
+                                        type: MatusAnim.FastSpatial
+                                    }
+                                }
+
+                                Behavior on opacity {
+                                    MatusAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: headerMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: groupDelegate.setCollapsed(groupDelegate.expanded)
                         }
                     }
-                    onClicked: root.hubState.openChapter(root.chapterIdx, index)
+
+                    // Collapsed groups clip their pills away; pills stay instantiated
+                    Item {
+                        width: parent.width
+                        height: groupDelegate.expanded ? groupPillsCol.implicitHeight : 0
+                        clip: !groupDelegate.expanded || height < groupPillsCol.implicitHeight
+
+                        Behavior on height {
+                            MatusAnim {
+                                type: MatusAnim.Standard
+                            }
+                        }
+
+                        Column {
+                            id: groupPillsCol
+
+                            anchors.top: parent.top
+                            width: parent.width
+                            spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                            Repeater {
+                                id: groupPillRepeater
+
+                                model: groupDelegate.modelData.items ?? []
+
+                                delegate: ChapterNavPill {
+                                    required property var modelData
+                                    required property int index
+
+                                    subIdx: groupDelegate._startSubIdx + index
+
+                                    isFirst: index === 0
+                                    isLast: index === (groupDelegate._itemCount - 1)
+                                    isActive: root.hubState.currentSubPageIdx === subIdx
+                                    prevIsActive: index > 0 && root.hubState.currentSubPageIdx === (subIdx - 1)
+                                    nextIsActive: index < (groupDelegate._itemCount - 1) && root.hubState.currentSubPageIdx === (subIdx + 1)
+                                    prevIsPressed: index > 0 && subpagesCol.pressedSubIdx === (subIdx - 1)
+                                    nextIsPressed: index < (groupDelegate._itemCount - 1) && subpagesCol.pressedSubIdx === (subIdx + 1)
+
+                                    iconName: modelData.iconName ?? "folder"
+                                    title: modelData.title ?? ""
+
+                                    onIsPressedChanged: {
+                                        if (isPressed) {
+                                            subpagesCol.pressedSubIdx = subIdx
+                                        } else if (subpagesCol.pressedSubIdx === subIdx) {
+                                            subpagesCol.pressedSubIdx = -1
+                                        }
+                                    }
+                                    onClicked: root.hubState.openChapter(root.chapterIdx, subIdx)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -189,7 +346,7 @@ ColumnLayout {
     component ChapterNavPill: Item {
         id: pillRoot
 
-        required property int visualIndex
+        required property int subIdx
         required property bool isFirst
         required property bool isLast
         required property bool isActive
