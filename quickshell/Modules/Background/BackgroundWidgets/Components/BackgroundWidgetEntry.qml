@@ -1,0 +1,41 @@
+import QtQuick
+import qs.Core
+
+// Adapter binding one backgroundWidgets config node to its wrapper: position/scale/mode persistence and defaults live here
+BackgroundWidgetWrapper {
+    id: entryRoot
+
+    // Config node driving this widget (x/y/scale, optional sizeMode) — array entries use posXKey/posYKey
+    required property var cfg
+    property string logTag: ""
+    property real defaultX: 100
+    property real defaultY: 100
+    property string posXKey: "x"
+    property string posYKey: "y"
+    property string modeKey: "sizeMode"
+    property string defaultMode: ""
+
+    widgetScale: entryRoot.cfg && entryRoot.cfg.scale > 0 ? entryRoot.cfg.scale : 1.0
+    initialX: entryRoot.cfg && entryRoot.cfg[posXKey] >= 0 ? entryRoot.cfg[posXKey] : entryRoot.defaultX
+    initialY: entryRoot.cfg && entryRoot.cfg[posYKey] >= 0 ? entryRoot.cfg[posYKey] : entryRoot.defaultY
+    currentMode: entryRoot.defaultMode !== "" ? (entryRoot.cfg[entryRoot.modeKey] || entryRoot.defaultMode) : ""
+
+    onPositionCommitted: (newX, newY) => {
+        entryRoot.cfg[entryRoot.posXKey] = newX
+        entryRoot.cfg[entryRoot.posYKey] = newY
+        MatusLogger.log("BgW", entryRoot.logTag + " position committed: " + newX + ", " + newY)
+    }
+
+    // Non-resizable widgets (lyrics) never persist scale — matches their previous no-handler behaviour
+    onScaleCommitted: newScale => {
+        if (!entryRoot.resizable)
+            return
+        entryRoot.cfg.scale = newScale
+        MatusLogger.log("BgW", entryRoot.logTag + " scale committed: " + newScale)
+    }
+
+    onModeChanged: newMode => {
+        entryRoot.cfg[entryRoot.modeKey] = newMode
+        MatusLogger.log("BgW", entryRoot.logTag + " mode changed: " + newMode)
+    }
+}
