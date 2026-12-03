@@ -423,8 +423,10 @@ MatusConnectedRect {
                             iconName: "delete"
                             buttonSize: Math.round(28 * Theming.paddingMultiplier)
                             iconSize: Theming.iconSize
-                            bgColor: Theming.errorContainer
-                            iconColor: Theming.errorContainerOn
+                            bgColor: root.effTone.bg
+                            iconColor: root.effTone.on
+                            hoverColor: Theming.errorContainer
+                            hoverIconColor: Theming.errorContainerOn
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: rowCard.remove()
                         }
