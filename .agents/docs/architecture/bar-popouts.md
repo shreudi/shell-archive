@@ -5,14 +5,14 @@ Agent Navigation Card:
 - Domain: Bar Popout Panel System, Two-Part Render Contract, Anchoring Geometry, and Lifecycle
 - Primary Surface: `matushell:shell` (Interactive Content at z3, Connected Background Blur at z1)
 - Primary Code Locations: `quickshell/Modules/Bar/Popout/BarPopout.qml`, `quickshell/Modules/Bar/Popout/BarPopoutBackground.qml`, `quickshell/Modules/UnifiedShell/ShellOverlays.qml`
-- Key Symbols: `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
+- Key Symbols: `BarPopout`, `BarPopoutBackground`, `Sidebar`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
 - Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/island-and-dashboard.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
 - Relevant Skills: code-structure, frontend-design
 -->
 
 ## 1. Overview & Two-Part Render Contract
 
-The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Control Center, Dashboard, Media Player, Power Profile, System Monitor, System Tray, Active Window). The notification panel is not a popout — it renders as the sidebar's second view (see §6.4).
+The Bar Popout system powers all drop-down and pop-out panels anchored to the status bar (Dashboard, Media Player, Power Profile, System Monitor, System Tray, Active Window). The Control Center is not a popout — it renders as the edge-docked sidebar's first view (§6.1); the notification panel is the sidebar's second view (see §6.4).
 
 **Vertical bars.** Popouts slide out sideways from the left/right edge: the unified `targetAcross()` pins the across axis to the bar edge (`BarGeometry` `startPos`/`endPos`) and `targetAlong()` anchors along the bar via `BarGeometry.anchorFor()`, with a lateral curtain (`popupWidth * progress`); on connected bars the silhouette fuses via blob-field `joins` into the bar section shapes / frame ring (see [../ui/shell-silhouettes.md](../ui/shell-silhouettes.md)). Dashboard instead anchors screen top-center via `BarPopout.PositionMode.EdgeAnchoredTop` when the bar is vertical (otherwise `Centered`), with the unchanged vertical curtain. Without an island, hovering the top edge opens it (`dashboardTopHoverArea`, open-only on enter; see [island-and-dashboard.md](island-and-dashboard.md) §4).
 
@@ -128,20 +128,21 @@ Popouts follow explicit lifecycle tiers managed by the centralized `MatusOverlay
 | Lifecycle Tier | Popout Panels | Loader Strategy | Memory Behavior |
 | :--- | :--- | :--- | :--- |
 | **On-Demand Popups** | Notification Toasts | `Loader { active: popups.length > 0 }` | Instantiated dynamically when incoming notifications arrive; automatically unloaded when all toasts dismiss. |
-| **Warm Retained** | Control Center | `Loader { asynchronous: true }` (`warm: true`) | Instantiated on first toggle, kept warm in RAM for 0ms subsequent opens. Automatically evicted on 5-minute idle inactivity or flushed on system sleep/lock/screen-off via `MatusOverlays.flushWarmOverlays()`. |
-| **Destroy on Close** | Dashboard, Media Player, Power Profile, Notification Panel, System Monitor, Active Window, System Tray Menu | `Loader { asynchronous: true }` (`warm: false`) | Instantiated on demand; reset `active = false` on `closeFinished` to minimize steady-state memory footprint. |
+| **Warm Retained** | Control Center (Sidebar) | `Loader { asynchronous: true }` (`warm: true`) | The sidebar host (`Sidebar.qml`) is the warm-retained panel: instantiated on first toggle, kept warm in RAM for 0ms subsequent opens (CC = page 0, notifications = page 1). Automatically evicted on 5-minute idle inactivity or flushed on system sleep/lock/screen-off via `MatusOverlays.flushWarmOverlays()`. |
+| **Destroy on Close** | Dashboard, Media Player, Power Profile, System Monitor, Active Window, System Tray Menu | `Loader { asynchronous: true }` (`warm: false`) | Instantiated on demand; reset `active = false` on `closeFinished` to minimize steady-state memory footprint. |
 
 ### Detail Viewport Host (`MatusDetailHost`)
-Expandable detail rows inside popouts (e.g. Network and Bluetooth sub-views in Control Center) wrap their heavy sub-views inside `MatusDetailHost`. The detail sub-view remains warm while the parent popout is open, and automatically flushes its memory after 5 minutes of inactivity or immediately when the hosting panel flushes.
+Expandable detail rows inside panels (Network/Bluetooth/Audio sub-views) wrap their heavy sub-views inside a warm detail host — the sidebar hosts them through `Sidebar/Dialogs/SidebarDialogHost.qml` (`Dialogs/Details/`), popout detail rows use `MatusDetailHost`. The detail sub-view remains warm while the parent panel is open, and automatically flushes its memory after 5 minutes of inactivity or immediately when the hosting panel flushes.
 
 ---
 
 ## 6. Popout Catalog & Specific Architectures
 
-### 6.1 Control Center (`quickshell/Modules/Bar/Popout/ControlCenter/`)
-- **Structure:** `ControlCenter.qml` with modular sections (`UserSection.qml`, `ConnectivitySection.qml`, `MediaSection.qml`, `QuickActions.qml`, `RecordingSection.qml`).
-- **Expandable Detail Rows:** `ControlRow` toggles inline sub-pages (`NetworkDetail.qml`, `BluetoothDetail.qml`) via `MatusDetailHost`.
-- **Audio/Brightness Sliders:** Compact sliders with `suppressOsd()` integration to prevent redundant OSD popups.
+### 6.1 Control Center (`quickshell/Modules/Bar/Sidebar/ControlCenter/` — sidebar page 0)
+- **Structure:** `ControlCenter.qml` + `ControlCenterHeader.qml` (host page) with a `QuickToggleGrid` of user-editable quick toggles (`QuickToggles/` — see [quick-toggles.md](quick-toggles.md) for the face/presentation/state-adapter taxonomy) and `Components/RecordingSection.qml`.
+- **Expandable Detail Dialogs:** expand chevrons open warm detail dialogs (`NetworkDetail.qml`, `BluetoothDetail.qml`, `AudioInputDetail.qml`/`AudioOutputDetail.qml`) through `../Dialogs/SidebarDialogHost.qml`.
+- **Audio/Brightness Sliders:** `QuickToggleSlider` with `suppressOsd()` integration to prevent redundant OSD popups.
+- **Toggle routing:** `MatusOverlays.toggleControlCenter` opens the sidebar on page 0; `toggleToPage` routes notification toggles to page 1 of the same warm host.
 
 ### 6.2 Multi-View Dashboard (`quickshell/Modules/Bar/Popout/Dashboard/`)
 - **Structure:** Tabbed navigation (`DashboardNav.qml`) as a vertical rail on the right of the active view: a subset in `DashboardContent.viewMap` order (Home, Weather, Music, Clock, Notes; Notifications/Battery/Control Center hidden). Home shows the full quick-actions column in both hosts; the island hides the rail (`showNav:false`).

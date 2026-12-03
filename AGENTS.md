@@ -42,7 +42,9 @@ Agent skills (`.agents/skills/`) provide specialized workflows. Load the relevan
 | `.agents/docs/backend/cli-reference.md`             | Modifying CLI commands, flags, environment variables, or Quickshell IPC forwarding                                                                        |
 | `.agents/docs/architecture/unified-shell.md`        | Modifying the unified shell surface, z-stack, input mask, overlays hosting, popout render contract, or reservation windows                                |
 | `.agents/docs/architecture/bar-panels.md`           | Modifying status bar layout, widget engine, grouping chrome (`MatusBarGroup`/`MatusBarChrome`), or auto-hide                                              |
-| `.agents/docs/architecture/bar-popouts.md`          | Modifying or adding bar popouts (Control Center, Dashboard, Media, Tray), two-part render contract, or anchoring math                                     |
+| `.agents/docs/architecture/bar-popouts.md`          | Modifying or adding bar popouts (Dashboard, Media, Tray), two-part render contract, or anchoring math                                                      |
+| `.agents/docs/architecture/island-and-dashboard.md` | Modifying the Dynamic Island (rest/expanded faces, morph), dashboard top-edge hosting, or island backgrounds                                               |
+| `.agents/docs/architecture/quick-toggles.md`        | Modifying the Control Center quick-toggles grid (`Sidebar/ControlCenter/QuickToggles/`), toggle faces, or the state adapter                                |
 | `.agents/docs/architecture/drawers.md`              | Modifying Dock, app launcher, launcher views, taskbar tracking (`MatusTaskbarService`), command registry, or drawer morph transitions                     |
 | `.agents/docs/architecture/settings-hub.md`         | Modifying Settings Hub window, page/component registries, subpages navigation, or settings rows                                                           |
 | `.agents/docs/architecture/hub-tones.md`            | Understanding or creating Hub color tones, chapter palettes, surface tiering (row vs well vs frame), and illustrator theming                               |
@@ -185,18 +187,17 @@ Matushell/
 │   │   │   ├── Hitboxes/             # Bar hover zones + section/island input hitboxes
 │   │   │   ├── Components/         # Bar widget shells (MatusBarChrome, MatusBarGroup, MatusBarPillWidget, MatusBarIconWidget, MatusBarSection, MatusBarColorAnimation)
 │   │   │   ├── Modal/              # Centered-modal panels (PowerMenu: hold-to-confirm power options)
-│   │   │   ├── Sidebar/            # Edge-docked sidebar host: multi-view pages (ControlCenter/, Notifications/, placeholder)
+│   │   │   ├── Sidebar/            # Edge-docked sidebar host: multi-view pages (ControlCenter/ with QuickToggles, Notifications/, placeholder), detail dialogs (Dialogs/), background
 │   │   │   ├── Popout/             # Bar popout system
 │   │   │   │   ├── BarPopout.qml           # Popout host: content part of bar-widget panels (z3 in unified shell)
 │   │   │   │   ├── BarPopoutBackground.qml # Connected-mode background of the active popout (rendered inside ShellBackgrounds)
 │   │   │   │   ├── ActiveWindow/   # Active window details popout
-│   │   │   │   ├── ControlCenter/  # Control center (ControlRow/SliderRow rows, detail rows + detail panels)
 │   │   │   │   ├── Dashboard/      # Dashboard popout (home, clock/timer, music, notes, weather views)
 │   │   │   │   ├── MediaPlayer/    # Media player controller and lyrics viewer
-│   │   │   │   ├── Notifications/  # Dashboard notifications view
 │   │   │   │   ├── PowerProfile/   # CPU governor and power profiles manager
 │   │   │   │   ├── SystemMonitor/  # Resource monitor popout (liquid + ring metric cards)
 │   │   │   │   └── SystemTray/     # System tray popup
+│   │   │   ├── Island/             # Dynamic Island capsule (rest/expanded faces, workspaces flash, power menu, polkit card, backgrounds)
 │   │   │   └── Widgets/            # Bar-specific widgets (Clock, Date, Workspaces, etc.)
 │   │   ├── Drawers/          # Dock + launcher drawer
 │   │   │   ├── DrawersContent.qml  # Drawer host: reveal geometry + hitboxes (z4 in unified shell)
@@ -212,6 +213,7 @@ Matushell/
 │   │   │   └── Components/         # OSD content cards (OsdProgress, OsdText)
 │   │   ├── Polkit/           # Polkit authentication dialog (wraps Quickshell PolkitAgent)
 │   │   ├── ScreenCorners/    # Screen corner rounding overlay (laptop bezel simulation)
+│   │   ├── Overview/         # Workspace overview (overview window + workspace grid + thumbnails)
 │   │   ├── AreaPicker/       # Area selection & capture tools
 │   │   │   ├── Common/         # Shared area selection overlay, mode picker, and visual indicators
 │   │   │   ├── ScreenSnip/     # Screen snipper (freeze-frame region/window/fullscreen picker + preview thumbnail)
@@ -223,7 +225,7 @@ Matushell/
 │   │       ├── ShellBackgrounds.qml   # Frame ring + hosts BarBackground/DrawerBackground/BarPopoutBackground (one blur layer)
 │   │       ├── BlobField.qml          # SDF blob field: one-pass smooth-union silhouette shader (frame ring + all connected chrome)
 │   │       ├── BlobFieldShapes.js     # Shared field descriptor helpers (edgeCorners dock-edge corner table, edgeShape strips)
-│   │       ├── ShellOverlays.qml      # Hosted overlay panels (CC, notifications, media, tray, power menu, Hub)
+│   │       ├── ShellOverlays.qml      # Hosted overlay panels (sidebar CC/notifications, media, tray, power menu, Hub)
 │   │       ├── ShellShortcuts.qml     # All global shortcuts
 │   │       └── ReservationWindows.qml # Invisible edge-space reservation windows
 │   └── shell.qml             # Entry point (run via `qs -p <repo>/quickshell/shell.qml`)
@@ -401,7 +403,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Wallpaper                                                       | `matushell:wallpaper`                                             |
 | Background Widgets & Visualiser                                 | `matushell:bgwidgets`                                             |
 
-> Control Center, Media Player, Notification Panel, Power Profile, and System Tray are no longer separate `PanelWindow` surfaces — they render as `Item` children inside the unified `matushell:shell` surface via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
+> Control Center and the notification panel render as `Item` children inside the unified `matushell:shell` surface via `Sidebar` (`quickshell/Modules/Bar/Sidebar/`, CC = page 0, notifications = page 1). Media Player, Dashboard, Power Profile, System Monitor, System Tray, and Active Window render via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 
 Layer rules are defined in `dots/hypr/shell/matus.lua` (static rules) and dynamically injected by `MatusConfig.updateHyprlandLayerRules` (blur/ignore_alpha per user config, plus `no_anim` pins for the skwd wallpaper renderers — walld remaps their layers on every wallpaper change). Both target the `^matushell:.*` pattern plus explicit `^skwd-paper.*`/`^skwd-wall.*` pins for the skwd renderers. When adding a new `PanelWindow`, always:
 

@@ -23,7 +23,8 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 │  z4 ├────────────────────────────────────────────────────────────────────┤  │
 │     │ DrawersContent (Dock + Launcher dynamic drawer & hitboxes)         │  │
 │  z3 ├────────────────────────────────────────────────────────────────────┤  │
-│     │ ShellOverlays (CC, Dashboard, Notifications, Media, PowerProfile)  │  │
+│     │ ShellOverlays (Sidebar (CC/Notifications), Dashboard, Media,   │  │
+│     │ PowerProfile, SystemMonitor, Tray, toast window)               │  │
 │  z2 ├────────────────────────────────────────────────────────────────────┤  │
 │     │ BarContent (Widgets, dynamic sections, auto-hide geometry)         │  │
 │  z1 ├────────────────────────────────────────────────────────────────────┤  │
@@ -50,7 +51,7 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 | `ShellWindow.qml` | `quickshell/Modules/UnifiedShell/` | The `PanelWindow` definition: Sets `matushell:shell` namespace, `WlrLayer.Overlay`, `ExclusionMode.Ignore`, keyboard-focus escalation, dynamic input mask, and the z-stack of sub-loaders. |
 | `ShellMask.qml` | `quickshell/Modules/UnifiedShell/` | Dynamic `Region` input mask: Union of interactive hitboxes exposed by `BarContent` and `DrawersContent` (including the vertical island top-edge trigger and the non-island dashboard top-edge trigger). When popups are closed, all other screen regions pass through to desktop windows. When popups open, mask drops to `null` to capture click-outside dismissal scrim. |
 | `ShellBackgrounds.qml` | `quickshell/Modules/UnifiedShell/` | All visual background geometry in one multi-effect blurred layer: the **blob field** (`BlobField.qml` — one SDF ShaderEffect unioning frame ring, bar waterdrop/section islands, drawers, dock preview, connected popouts, sidebar, and the dynamic-island notch from feeder descriptors; the mask frame ring, clip melts, and concaved-card trees were deleted). See [../ui/advanced-masking.md](../ui/advanced-masking.md) Pattern 0 and the Island pair in [island-and-dashboard.md](island-and-dashboard.md) §3. |
-| `ShellOverlays.qml` | `quickshell/Modules/UnifiedShell/` | Hosts overlay panels behind native `Loader` instances registered in `MatusOverlays` (warm: CC; destroy-on-close: Dashboard, Media, PowerProfile, SystemMonitor, ActiveWindow, Tray, PowerMenu, Hub) and connects to `MatusOverlays` toggle signals. |
+| `ShellOverlays.qml` | `quickshell/Modules/UnifiedShell/` | Hosts overlay panels behind native `Loader` instances registered in `MatusOverlays` (warm: Sidebar hosting CC + notifications view; destroy-on-close: Dashboard, Media, PowerProfile, SystemMonitor, ActiveWindow, Tray, PowerMenu, Hub) and connects to `MatusOverlays` toggle signals. The notification toast window (`Modules/Notifications/Notifications.qml`, `matushell:notifpopup`) is a persistent direct child that self-unmaps while empty. |
 | `ShellShortcuts.qml` | `quickshell/Modules/UnifiedShell/` | Global Hyprland shortcuts router (`appid: matushell`); triggers overlay toggles via `MatusOverlays`. |
 | `ReservationWindows.qml`| `quickshell/Modules/UnifiedShell/` | 4 invisible `PanelWindow` strips per screen (`matushell:reservation`, `ExclusionMode.Normal`) reserving space for window tiling. |
 
@@ -86,7 +87,7 @@ A Qt Quick `Loader` does **not** automatically resize loaded items to its parent
 
 ## 5. Two-Part Popout Render Contract (`BarPopout`)
 
-Bar-anchored popouts (Control Center, Dashboard, Notifications, Media Player, Power Profile, System Monitor) utilize `quickshell/Modules/Bar/Popout/BarPopout.qml`:
+Bar-anchored panels (Dashboard, Media Player, Power Profile, System Monitor, System Tray, Active Window) utilize `quickshell/Modules/Bar/Popout/BarPopout.qml`. The Control Center and notification panel instead render via the edge-docked sidebar (`quickshell/Modules/Bar/Sidebar/Sidebar.qml` + `SidebarBackground.qml`) — same two-part contract, own host:
 
 - **Interactive Content Slot (z3):** Houses the interactive UI, lists, buttons, and sliders.
 - **Connected Background Blur (z1):** Rendered by `BarPopoutBackground.qml` inside `ShellBackgrounds.qml` to share the unified blur layer.

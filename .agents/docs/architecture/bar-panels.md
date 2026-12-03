@@ -4,8 +4,8 @@
 Agent Navigation Card:
 - Domain: Top Status Bar Layout, Dynamic Widget Engine, Grouping Chrome, and Auto-Hide
 - Primary Surfaces: `matushell:shell` (BarContent at z2, BarBackground at z1)
-- Primary Code Locations: `quickshell/Modules/Bar/BarContent.qml`, `quickshell/Modules/Bar/BarGeometry.qml`, `quickshell/Modules/Bar/BarState.qml`, `quickshell/Modules/Bar/Background/`, `quickshell/Modules/Bar/Hitboxes/`, `quickshell/Modules/Bar/Components/`, `quickshell/Modules/Bar/Widgets/`
-- Key Symbols: `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarSection`
+- Primary Code Locations: `quickshell/Modules/Bar/BarContent.qml`, `quickshell/Modules/Bar/BarGeometry.qml`, `quickshell/Modules/Bar/BarState.qml`, `quickshell/Modules/Bar/Background/`, `quickshell/Modules/Bar/Hitboxes/`, `quickshell/Modules/Bar/Components/`, `quickshell/Modules/Bar/Widgets/`, `quickshell/Modules/Bar/Sidebar/`, `quickshell/Modules/Bar/Island/`
+- Key Symbols: `BarContent`, `BarBackground`, `Sidebar`, `DynamicIsland`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarSection`
 - Related Docs: .agents/docs/architecture/bar-popouts.md, .agents/docs/architecture/unified-shell.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md, .agents/docs/plans/vertical-bar-refactor.md, .agents/docs/plans/vertical-bar-widget-orientation.md
 - Relevant Skills: code-structure, frontend-design
 -->
@@ -216,7 +216,7 @@ function getWidgetUrl(widgetId) {
 
 ## 4. Bar Popout Integration
 
-All drop-down panels, control center, dashboards, and popouts anchored to the status bar are governed by the **Bar Popout Architecture**.
+All drop-down panels anchored to the status bar are governed by the **Bar Popout Architecture**. The Control Center and notification panel are the exception: since the sidebar revamp (#273) they render as the **edge-docked sidebar's** multi-view pages (`quickshell/Modules/Bar/Sidebar/` — `Sidebar.qml` host, `SidebarContent.qml` pages: ControlCenter = page 0, `SidebarNotification` = page 1, `SidebarPlaceholder` = page 2; `SidebarBackground.qml` feeds the blob field; `Dialogs/SidebarDialogHost.qml` hosts the expandable detail dialogs). They share the same two-part render contract (content z3 / background z1) but with their own mode/reveal math (`float`/`waterdrop`/`hugging` sidebar modes in `Sidebar.qml`), not `BarPopout` geometry.
 
 **For the complete Bar Popout specification, see [bar-popouts.md](bar-popouts.md)** covering:
 
