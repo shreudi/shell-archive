@@ -5,13 +5,13 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Bar.Components as BarComponents
 
 HubPageBase {
     id: root
 
     // --- Local State ---
     readonly property bool isVertical: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
-    readonly property bool islandSupported: root.isVertical || MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     readonly property bool barHeightStepperLast: !barWidthStepper.visible && !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
     readonly property bool barWidthStepperLast: !barEdgeMarginStepper.visible && !barSideMarginStepper.visible && !barFloatRadiusStepper.visible && !barRoundCornerSizeStepper.visible && !barAdaptiveShadowToggle.visible && !barShadowStrengthStepper.visible
 
@@ -25,27 +25,15 @@ HubPageBase {
         text: "Bar Behavior"
     }
 
-    MatusConnectedRow {
+    BarComponents.BarPositionOption {
         first: true
         last: false
-        interactive: false
-        iconName: "vertical_align_center"
-        title: "Bar position"
-        active: true
-        subtitle: MatusConfig.bar.position === "bottom" ? "Placed at the bottom of the screen (dock moves to top)" : MatusConfig.bar.position === "left" ? "Placed at the left of the screen" : MatusConfig.bar.position === "right" ? "Placed at the right of the screen" : "Placed at the top of the screen (dock at bottom)"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Top", "Bottom", "Left", "Right"]
-                currentIndex: MatusConfig.bar.position === "bottom" ? 1 : MatusConfig.bar.position === "left" ? 2 : MatusConfig.bar.position === "right" ? 3 : 0
-                onSelected: function (index) {
-                    const pos = ["top", "bottom", "left", "right"][index]
-                    MatusConfig.bar.position = pos
-                    MatusLogger.log("Set", "Bar position: " + pos)
-                }
-            }
-        ]
+        tone: root.tone
+        position: MatusConfig.bar.position
+        onPositionSelected: function (position) {
+            MatusConfig.bar.position = position
+            MatusLogger.log("Set", "Bar position: " + position)
+        }
     }
 
     MatusConnectedRow {
@@ -88,8 +76,21 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Float", "Connected", "Transparent"]
+                mode: MatusConnectedButton.Mode.TextAndIcon
+                model: [
+                    {
+                        "text": "Float",
+                        "icon": "crop_16_9"
+                    },
+                    {
+                        "text": "Connected",
+                        "icon": "line_curve"
+                    },
+                    {
+                        "text": "Transparent",
+                        "icon": "layers_clear"
+                    }
+                ]
                 currentIndex: MatusConfig.bar.mode === "connected" ? 1 : MatusConfig.bar.mode === "transparent" ? 2 : 0
                 onSelected: function (index) {
                     const mode = index === 0 ? "float" : index === 1 ? "connected" : "transparent"
@@ -100,52 +101,29 @@ HubPageBase {
         ]
     }
 
-    MatusConnectedRow {
-        visible: MatusConfig.bar.mode === "float"
+    BarComponents.BarFloatStyleIllustrator {
+        visible: MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent"
         first: false
         last: false
-        interactive: false
-        iconName: "category"
-        title: "Float style"
-        active: true
-        subtitle: MatusConfig.bar.floatStyle === "isolated" ? "Independent island per section" : "Single continuous floating pill"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Free", "Isolated"]
-                currentIndex: MatusConfig.bar.floatStyle === "isolated" ? 1 : 0
-                onSelected: function (index) {
-                    const style = index === 0 ? "free" : "isolated"
-                    MatusConfig.bar.floatStyle = style
-                    MatusLogger.log("Set", "Bar float style: " + style)
-                }
-            }
-        ]
+        tone: root.tone
+        style: MatusConfig.bar.mode === "transparent" ? "free" : MatusConfig.bar.floatStyle
+        transparentPreview: MatusConfig.bar.mode === "transparent"
+        onStyleSelected: function (style) {
+            MatusConfig.bar.floatStyle = style
+            MatusLogger.log("Set", "Bar float style: " + style)
+        }
     }
 
-    MatusConnectedRow {
+    BarComponents.BarConnectedStyleIllustrator {
         visible: MatusConfig.bar.mode === "connected"
         first: false
         last: false
-        interactive: false
-        iconName: "category"
-        title: "Connected style"
-        active: true
-        subtitle: MatusConfig.bar.connectedShape === "waterdrop" ? "Flush with top bezel" : MatusConfig.bar.connectedShape === "isolated" ? "M3 hug islands flush with the bezel" : "Merged with frame edges"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Hugging", "Waterdrop", "Isolated"]
-                currentIndex: MatusConfig.bar.connectedShape === "waterdrop" ? 1 : MatusConfig.bar.connectedShape === "isolated" ? 2 : 0
-                onSelected: function (index) {
-                    const shape = index === 0 ? "hugging" : index === 1 ? "waterdrop" : "isolated"
-                    MatusConfig.bar.connectedShape = shape
-                    MatusLogger.log("Set", "Bar connected shape: " + shape)
-                }
-            }
-        ]
+        tone: root.tone
+        shape: MatusConfig.bar.connectedShape
+        onShapeSelected: function (shape) {
+            MatusConfig.bar.connectedShape = shape
+            MatusLogger.log("Set", "Bar connected shape: " + shape)
+        }
     }
 
     MatusStepperRow {
@@ -324,46 +302,16 @@ HubPageBase {
         }
     }
 
-    // --- Section: Dynamic Island ---
+    // --- Section: Dashboard ---
     HubSectionHeader {
         first: false
-        text: "Dynamic Island"
-    }
-
-    MatusToggleRow {
-        id: islandEnableToggle
-
-        first: true
-        last: false
-        iconName: "pill"
-        title: "Enable Dynamic Island"
-        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Top-center Dynamic Island (replaces Dashboard)" : "Replaces the bar middle section with Dynamic Island") : "Disabled (middle section is shown)"
-        active: root.islandSupported && MatusConfig.bar.island.enabled
-        checked: MatusConfig.bar.island.enabled
-        interactive: root.islandSupported
-        onToggled: {
-            if (root.islandSupported) {
-                MatusConfig.bar.island.enabled = !MatusConfig.bar.island.enabled
-                MatusLogger.log("Set", "Bar island enabled: " + MatusConfig.bar.island.enabled)
-            }
-        }
-    }
-
-    HubNavRow {
-        id: dynamicIslandNavRow
-
-        first: false
-        last: false
-        iconName: "settings"
-        title: "Dynamic Island Settings"
-        subtitle: "Configure dynamic island widget addons, media, workspaces, power, and lockscreen integration"
-        onClicked: root.hubState.openSubPage(3)
+        text: "Dashboard"
     }
 
     HubNavRow {
         id: dashboardNavRow
 
-        first: false
+        first: true
         last: true
         iconName: "dashboard"
         title: "Dashboard Settings"
