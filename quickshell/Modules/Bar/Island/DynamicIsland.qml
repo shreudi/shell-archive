@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -57,7 +58,7 @@ Item {
     // IslandConnectedBackground's notch spring (wired through ShellBackgrounds),
     // independent islands by the hosted IslandBackground spring.
     property var deforms: null
-    readonly property var morphDeformMatrix: MatusConfig.bar.mode === "connected" ? (root.deforms ? root.deforms.island : Qt.matrix4x4()) : islandBackground.deformMatrix
+    readonly property var morphDeformMatrix: MatusConfig.bar.mode === "connected" ? BlobJelly.deform(root.deforms, "island") : islandBackground.deformMatrix
 
     function registerPopup() {
         if (!popupRegistered) {

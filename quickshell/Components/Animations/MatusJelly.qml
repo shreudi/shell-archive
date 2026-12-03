@@ -17,8 +17,8 @@ Item {
     property real maxStretch: 0.35
     // Spring constants (Caelestia BlobRect defaults). Instance-overridable for
     // slower variants — keep damping ≈ 1.13 × √stiffness for the same bounce.
-    property real _stiffness: 200
-    property real _damping: 16
+    property real stiffness: 200
+    property real damping: 16
 
     readonly property real _deformScale: Math.max(0, Math.min(200, MatusConfig.animation.jellyStrength)) / 100
     readonly property real stretch: 1 + (root._deform - 1) * root._deformScale
@@ -91,8 +91,8 @@ Item {
                 root._last = root.source
                 const g = delta < 0 ? root.gain : root.openGain
                 const target = 1 + Math.min(speed / Math.max(1, Math.abs(root.source)) * g, root.maxStretch)
-                const invDamp = 1 / (1 + root._damping * dt)
-                root._vel = (root._vel - root._stiffness * (root._deform - target) * dt) * invDamp
+                const invDamp = 1 / (1 + root.damping * dt)
+                root._vel = (root._vel - root.stiffness * (root._deform - target) * dt) * invDamp
                 root._deform += root._vel * dt
                 if (Math.abs(root._deform - 1) < 0.001 && Math.abs(root._vel) < 0.01 && speed < 5) {
                     root._deform = 1

@@ -139,7 +139,7 @@ Item {
     // (slap-class spring on the own extent); content stays at quarter below.
     readonly property real deformStretch: root._activeJelly.stretch
     readonly property var dent: {
-        if ((!root.isWaterdrop && !root.isHugging) || root.isOpen || root.revealProgress > 0.35)
+        if ((!root.isWaterdrop && !root.isHugging) || root.isOpen || root.revealProgress > BlobJelly.closeSlapGate)
             return null
         return BlobJelly.dent(root.isLeft ? 0 : root.screenWidth, root.panelY + root.panelHeight / 2, root.panelHeight / 2, MatusConfig.bar.connectedFrameThickness, sidebarJellySlap.stretch)
     }
@@ -266,8 +266,8 @@ Item {
         id: sidebarJellyBlob
 
         source: root.isWaterdrop ? root._deformExtent : 0
-        _stiffness: 100
-        _damping: 11
+        stiffness: 100
+        damping: 11
     }
 
     // Hot slap class for the waterdrop and hugging frame dents.

@@ -113,7 +113,6 @@ Item {
         dentX: root.width / 2 + (root.drawers ? (root.drawers.orientationOffsetX || 0) : 0)
         dentY: root.dockAtTop ? 0 : root.height
         dentReach: Math.max(root.panelWidth, root._lastOpenWidth) / 2
-        dentThickness: MatusConfig.bar.connectedFrameThickness
         dentGain: 0.08
         dentMaxStretch: 0.35
         separateDentSpring: true
@@ -126,8 +125,8 @@ Item {
         id: drawerRevealJelly
 
         source: root.drawers && !root.isFloat && root.drawers.reveal && root.panelRevealProgress < 1 ? root._across : 0
-        _stiffness: 100
-        _damping: 11
+        stiffness: 100
+        damping: 11
     }
 
     Connections {

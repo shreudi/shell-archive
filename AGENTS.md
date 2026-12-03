@@ -124,7 +124,9 @@ Matushell/
 │   │   │   ├── FadeAnim               # Opacity-only fade-in
 │   │   │   ├── RevealAnim             # Trigger-driven fade + slide reveal (auto replay on flip)
 │   │   │   ├── MatusJelly             # Velocity-driven squash/stretch spring for blob feeders (close-biased)
-│   │   │   └── MatusSlapJelly         # Slap-class MatusJelly preset for frame-band close slaps
+│   │   │   ├── MatusJellySurface      # Blob + optional dent spring pair driving one closing surface's outputs
+│   │   │   ├── MatusSlapJelly         # Slap-class MatusJelly preset for frame-band close slaps
+│   │   │   └── BlobJelly.js           # Shared blob-field jelly motion math (extents, rects, dents, matrices)
 │   │   ├── Buttons/              # Clickable primitives
 │   │   │   ├── MatusButton           # Icon + text button with active state
 │   │   │   ├── MatusChip             # Compact pill chip (preserves stadium pill when active, morphs on press)

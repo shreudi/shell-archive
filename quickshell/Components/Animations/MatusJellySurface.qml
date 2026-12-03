@@ -51,8 +51,8 @@ Item {
         source: root.source
         gain: root.blobSlap ? 0.04 : root.blobGain
         maxStretch: root.blobSlap ? 0.2 : root.blobMaxStretch
-        _stiffness: root.blobStiffness
-        _damping: root.blobDamping
+        stiffness: root.blobStiffness
+        damping: root.blobDamping
     }
 
     MatusJelly {

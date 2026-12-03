@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -80,7 +81,7 @@ Item {
         bottomRightRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? Theming.radiusLg : 0)
 
         transform: Matrix4x4 {
-            matrix: root.deforms ? root.deforms.dockPreview : Qt.matrix4x4()
+            matrix: BlobJelly.deform(root.deforms, "dockPreview")
         }
 
         // uses flickable for each of the cards

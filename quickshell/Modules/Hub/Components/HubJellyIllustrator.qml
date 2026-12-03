@@ -100,8 +100,8 @@ MatusConnectedRect {
         id: revealJelly
 
         source: root._demoOpen && root._demoProgress < 1 ? root._across : 0
-        _stiffness: 100
-        _damping: 11
+        stiffness: 100
+        damping: 11
     }
 
     ColumnLayout {

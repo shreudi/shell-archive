@@ -244,7 +244,7 @@ Item {
         source: root._sectionSource("barMiddle")
         blobSlap: true
         dentEnabled: {
-            if (!root.frameActive || !root.bar || !root.bar.geometry || root.popoutMotion?.anchor || root.bar.state.barReveal || root.bar.state.revealProgress > 0.35)
+            if (!root.frameActive || !root.bar || !root.bar.geometry || root.popoutMotion?.anchor || root.bar.state.barReveal || root.bar.state.revealProgress > BlobJelly.closeSlapGate)
                 return false
             return root.bar.geometry.isWaterdrop || root.bar.geometry.isHugging
         }
@@ -261,8 +261,6 @@ Item {
             return (!g.isVertical ? (root._isStartEdge ? 0 : root._windowAcross) : root._windowAlong / 2) + root._offsetDelta.y
         }
         dentReach: root.bar && root.bar.geometry ? (root.bar.geometry.isWaterdrop ? (root.bar.geometry.length + 2) / 2 : root._windowAlong / 2) : 0
-        dentThickness: MatusConfig.bar.connectedFrameThickness
-        separateDentSpring: false
     }
 
     MatusJellySurface {
@@ -280,7 +278,7 @@ Item {
         id: pillJelly
 
         source: root._extentSource()
-        _stiffness: 100
-        _damping: 11
+        stiffness: 100
+        damping: 11
     }
 }

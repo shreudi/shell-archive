@@ -1,3 +1,4 @@
+import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
@@ -242,7 +243,7 @@ Item {
 
             // Keep the viewport itself transform-free; ShellMask tracks its geometry.
             transform: Matrix4x4 {
-                matrix: root.deforms ? root.deforms.drawer : Qt.matrix4x4()
+                matrix: BlobJelly.deform(root.deforms, "drawer")
             }
 
             x: 0

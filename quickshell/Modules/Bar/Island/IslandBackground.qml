@@ -25,6 +25,8 @@ Item {
     // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
+    // The island hugs the screen's top edge (start-edge horizontal bars and every vertical bar).
+    readonly property bool islandAtTop: root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
     readonly property bool isPill: isIsland && bar.geometry.isDynamicIslandPill
     readonly property bool isNotch: isIsland && bar.geometry.isDynamicIslandNotch
     readonly property real roundedCornerRadius: MatusConfig.bar.island.roundCornerSize
@@ -43,8 +45,7 @@ Item {
     readonly property var deformMatrix: {
         if (!(root.bar && root.isNotch && MatusConfig.bar.mode !== "connected"))
             return Qt.matrix4x4()
-        const islandAtTop = root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
-        return notchJelly.matrixFor(root.width, root._islandHeight, true, islandAtTop)
+        return notchJelly.matrixFor(root.width, root._islandHeight, true, root.islandAtTop)
     }
 
     anchors.fill: parent
@@ -113,18 +114,17 @@ Item {
                 if (islandWidth <= 0 || islandHeight <= 0)
                     return []
                 const radius = root.roundedCornerRadius
-                const islandAtTop = root.barOrientation === BarGeometry.Orientation.Vertical || root.barEdge === BarGeometry.Edge.Start
                 const x = (shadowHost.width - islandWidth) / 2
                 const y = (shadowHost.height - islandHeight) / 2
-                const corners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, islandAtTop, root.effectiveRadius * root._cornerFlatten)
-                const body = notchJelly.rectFor(Qt.rect(x, y, islandWidth, islandHeight), true, islandAtTop)
+                const corners = BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.islandAtTop, root.effectiveRadius * root._cornerFlatten)
+                const body = notchJelly.rectFor(Qt.rect(x, y, islandWidth, islandHeight), true, root.islandAtTop)
                 const shapes = [BlobFieldShapes.bodyShape("island", body, corners, {
                         joins: "islandEdge",
                         fuse: radius,
                         material: 1
                     })]
                 if (radius > 0)
-                    shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(x - radius, islandAtTop ? y - radius : y + islandHeight, islandWidth + 2 * radius, radius), 1))
+                    shapes.push(BlobFieldShapes.edgeShape("islandEdge", Qt.rect(x - radius, root.islandAtTop ? y - radius : y + islandHeight, islandWidth + 2 * radius, radius), 1))
                 return shapes
             }
         }

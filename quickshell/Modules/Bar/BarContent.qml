@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
 import qs.Services
@@ -242,7 +243,7 @@ Item {
                 x: sectionRect.x
                 y: sectionRect.y
                 transform: Matrix4x4 {
-                    matrix: root.deforms ? root.deforms.barLeft : Qt.matrix4x4()
+                    matrix: BlobJelly.deform(root.deforms, "barLeft")
                 }
             }
 
@@ -268,7 +269,7 @@ Item {
                 x: sectionRect.x
                 y: sectionRect.y
                 transform: Matrix4x4 {
-                    matrix: root.deforms ? root.deforms.barMiddle : Qt.matrix4x4()
+                    matrix: BlobJelly.deform(root.deforms, "barMiddle")
                 }
             }
 
@@ -292,7 +293,7 @@ Item {
                 x: sectionRect.x
                 y: sectionRect.y
                 transform: Matrix4x4 {
-                    matrix: root.deforms ? root.deforms.barRight : Qt.matrix4x4()
+                    matrix: BlobJelly.deform(root.deforms, "barRight")
                 }
             }
         }

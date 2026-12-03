@@ -2,6 +2,10 @@
 
 // Motion math for the blob-field jelly.
 
+// Close-slap gate: slap springs arm only while the close is this early — past
+// it the surface is nearly settled and a slap would fight the collapse.
+var closeSlapGate = 0.35
+
 // Grow-across extent: the historical front-loaded clamp — the fuse bleed lands
 // the blob full before the driver settles and opens stay clean (no poke-past).
 // The close jelly lives in the MatusJelly spring (stretch fights the collapse)
@@ -39,6 +43,12 @@ function dent(cx, cy, reach, bandThickness, stretch) {
         radius: reach,
         depth: depth
     }
+}
+
+// Deform-map lookup with identity fallback: the shell wiring hands surfaces a
+// possibly-null map of per-item matrices.
+function deform(deforms, key) {
+    return deforms ? deforms[key] : Qt.matrix4x4()
 }
 
 // Squash/stretch a silhouette rect along its motion axis, pinning the bezel
