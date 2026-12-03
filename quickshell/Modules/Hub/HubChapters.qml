@@ -177,7 +177,7 @@ Singleton {
                 },
                 {
                     title: "Dynamic island",
-                    iconName: "crop_16_9",
+                    iconName: "sliders",
                     pageCompId: 3,
                     group: "Look & layout"
                 },
