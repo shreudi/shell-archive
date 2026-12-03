@@ -69,7 +69,6 @@ Item {
         popupWidth: root.popupWidth
         popupHeight: root.sessionMaxHeight
         contentHeight: contentInner.implicitHeight + Theming.panelPadding * 2
-        fastOpen: true
         onCloseRequested: root.close()
         onCloseFinished: {
             overlay.anchorWidget = null

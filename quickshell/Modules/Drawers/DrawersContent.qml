@@ -1,3 +1,4 @@
+import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
@@ -15,6 +16,7 @@ Item {
     // --- Public API ---
     property var shellPanel: null
     property var screen: null
+    property var deforms: null
 
     // --- Hitbox Aliases (consumed by ShellMask) ---
     readonly property alias launcherHitbox: outsideClickCatcher
@@ -239,6 +241,11 @@ Item {
         Item {
             id: drawerContent
 
+            // Keep the viewport itself transform-free; ShellMask tracks its geometry.
+            transform: Matrix4x4 {
+                matrix: BlobJelly.deform(root.deforms, "drawer")
+            }
+
             x: 0
             y: root.isFloat ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
             width: parent.width
@@ -324,6 +331,8 @@ Item {
         id: dockPreview
 
         z: 10001
+        deforms: root.deforms
+
         // Float preview mode lifts the card off the dock edge by one spacing
         y: {
             const gap = MatusConfig.dock.previewMode === "float" ? Theming.spacing : 0
@@ -391,7 +400,7 @@ Item {
         enabled: MatusOverlays.shellReady
 
         MatusAnim {
-            type: drawerMotion.isSlide ? MatusAnim.DefaultSpatial : MatusAnim.SlowEffects
+            type: MatusAnim.DefaultSpatial
         }
     }
 }

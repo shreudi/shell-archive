@@ -455,11 +455,11 @@ Item {
                     property string mode: "connected"
                 }
 
-                // Gate connected frame thickness to (2-10) range with logging if out of range
+                // Gate connected frame thickness to (2-12) range with logging if out of range
                 onConnectedFrameThicknessChanged: {
-                    const clamped = Math.max(2, Math.min(10, connectedFrameThickness))
+                    const clamped = Math.max(2, Math.min(12, connectedFrameThickness))
                     if (clamped !== connectedFrameThickness) {
-                        MatusLogger.error("Cfg", "bar.connectedFrameThickness " + connectedFrameThickness + " out of range (2-10), clamped to " + clamped)
+                        MatusLogger.error("Cfg", "bar.connectedFrameThickness " + connectedFrameThickness + " out of range (2-12), clamped to " + clamped)
                         connectedFrameThickness = clamped
                     }
                 }
@@ -642,6 +642,16 @@ Item {
                 property bool overshootEnabled: true
                 property int speedScale: 100
                 property int overshootStrength: 100
+                property int jellyStrength: 100
+
+                // Gate deform scale to (0-200) range with logging if out of range
+                onJellyStrengthChanged: {
+                    const clamped = Math.max(0, Math.min(200, jellyStrength))
+                    if (clamped !== jellyStrength) {
+                        MatusLogger.error("Cfg", "animation.jellyStrength " + jellyStrength + " out of range (0-200), clamped to " + clamped)
+                        jellyStrength = clamped
+                    }
+                }
             }
 
             property JsonObject wallpaper: JsonObject {

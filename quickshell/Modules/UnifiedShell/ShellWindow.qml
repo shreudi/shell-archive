@@ -100,6 +100,8 @@ PanelWindow {
 
     // z1: shell backgrounds (frame ring + bar/dock/popout surfaces)
     ShellBackgrounds {
+        id: shellBackgrounds
+
         anchors.fill: parent
         z: 1
         opacity: shellWindow.revealOpacity
@@ -123,6 +125,7 @@ PanelWindow {
         sourceComponent: BarContent {
             anchors.fill: parent
             screen: shellWindow.shellScreen
+            deforms: shellBackgrounds.deforms
         }
     }
 
@@ -156,6 +159,7 @@ PanelWindow {
         sourceComponent: DrawersContent {
             anchors.fill: parent
             screen: shellWindow.shellScreen
+            deforms: shellBackgrounds.deforms
         }
     }
 

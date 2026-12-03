@@ -159,7 +159,7 @@ HubPageBase {
         iconName: "height"
         value: MatusConfig.bar.connectedFrameThickness
         from: 2
-        to: 10
+        to: 12
         stepSize: 1
         suffix: " px"
         onValueModified: function (newValue) {

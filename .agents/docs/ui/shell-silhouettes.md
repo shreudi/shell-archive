@@ -24,13 +24,16 @@ Never rebuild animated-chrome joins from `RoundCorner` fillet primitives, clip-m
 
 ## Blob field (animated shell chrome)
 
-**Host:** `Modules/UnifiedShell/BlobField.qml` — one `ShaderEffect` running `blobfield.frag`: per-corner rounded-box shapes, polynomial smooth-union through selective `joins`, an inverted-rect frame member (4 independent thicknesses + inner radius), `fwidth` AA, premultiplied output. Uniforms pack once per frame via the `Window.afterAnimating` dirty-flush; the quad sizes to the quantized union bbox + reach margin. Capacity is 12 shapes — extras are silently dropped, so keep the concatenated feeder list well under the cap.
+**Host:** `Modules/UnifiedShell/BlobField.qml` — one `ShaderEffect` running `blobfield.frag`: per-corner rounded-box shapes, polynomial smooth-union through selective `joins`, an inverted-rect frame member (4 independent thicknesses + inner radius; rigid by design — junction wobble comes from the shapes' own springs, see motion-and-shapes §7), `fwidth` AA, premultiplied output. Uniforms pack once per frame via the `Window.afterAnimating` dirty-flush; the quad sizes to the quantized union bbox + reach margin. Capacity is 12 shapes — extras are silently dropped, so keep the concatenated feeder list well under the cap.
 
 **Feeders** emit plain descriptor objects from their `fieldShapes` bindings; `ShellBackgrounds` concatenates them into one `BlobField.shapes` array:
 
 - `BarFieldShapes` — waterdrop pill + connected-isolated section islands (from `BarGeometry.project()` along/across math)
-- `BarPopoutBackground`, `DrawerBackground`, `DockPreviewBackground`, `SidebarBackground` — body rects growing across from their dock edge with reveal progress
+- `BarPopoutBackground`, `DrawerBackground`, `DockPreviewBackground` — body rects growing across from their dock edge with reveal progress; waterdrop and fullscreen hugging `SidebarBackground` use the same side-docked silhouette
+- `SidebarBackground` connected-hugging feeds nothing — the sidebar IS the frame band, swollen by the ShellBackgrounds thickness bindings (same blend as the hugging bar edge); a plain strip feeds only when the ring is dropped in fullscreen
 - `IslandConnectedBackground` — the connected notch, growing across from the bezel
+
+Grow-across extents go through `BlobJelly.jellyExtent` (bar, drawer, popout, island; the dock preview grows plain-linear) — front-loaded landing, opens clean, rects through `BlobJelly.rectFor` (squash/stretch), and the bar, drawer, dock-preview, and island feeders host a `MatusJelly` close-biased velocity spring; the popout's springs live on `BarPopout` and the sidebar's on `Sidebar` — the background halves only read their stretch outputs. Selected blob/content pairs also share its `matrixFor()` deformation (bar content only in hugging/waterdrop; sidebar content in waterdrop/hugging); springs shared with frame-band dents retain their slap tuning, and the hugging sidebar's frame-fill band never jellies. Island feeders flatten their free corners into the frame with reveal progress (`min(1, progress / 0.3)`) — see [motion-and-shapes.md](motion-and-shapes.md) §7.
 
 The transparent-island notch is the one independent instance: `IslandBackground` hosts its own small `BlobField` under its bounded shadow host because the field has no per-shape alpha — the notch must bypass the shell group's global fade to honor `bar.island.transparent`.
 

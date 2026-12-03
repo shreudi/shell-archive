@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
+import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
 import qs.Components.Animations
@@ -24,6 +25,17 @@ Item {
     property real panelWidth: drawers ? drawers.panelWidth : 0
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
+    property real _lastOpenWidth: 0
+    // Blob stretch: the close squash when closing, else the reveal wobble while
+    // revealing. The content stays on the close stretch only — reveal wobbles
+    // the blob drop, never the content.
+    readonly property real _blobStretch: closeSurface.stretch !== 1 ? closeSurface.stretch : (root.drawers && root.drawers.reveal ? drawerRevealJelly.stretch : 1)
+    // Jelly across extent in px, shared by the field shapes and the spring.
+    readonly property real _across: (!root.isFloat && root.drawers && root.panelWidth > 0 && root.panelRevealProgress > 0) ? BlobJelly.jellyExtent(root.panelShapeHeight, root.roundedCornerRadius, root.panelRevealProgress) : 0
+    // Content close deform — consumed by DrawersContent through the shell
+    // wiring (ShellBackgrounds → ShellWindow), no background-side writes.
+    readonly property var contentDeformMatrix: closeSurface.stretch === 1 ? Qt.matrix4x4() : closeSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
+    readonly property var dent: closeSurface.dent
 
     // Blob-field feeder (connected drawer): the drawer body grows across
     // from the dock edge with the reveal progress — the union with the frame ring
@@ -32,25 +44,44 @@ Item {
     // hide flattens toward the edge instead of the ring. Float mode stays on the
     // plain capsule.
     readonly property var fieldShapes: {
-        if (root.isFloat || !root.drawers || root.panelWidth <= 0 || root.panelRevealProgress <= 0)
+        if (root._across <= 0)
             return []
         const r = root.roundedCornerRadius
-        const across = Math.min(root.panelShapeHeight, (root.panelShapeHeight + r) * root.panelRevealProgress)
-        if (across <= 0)
-            return []
-        const fuseScale = Math.min(1, across / Math.max(1, r / 2))
+        const across = root._across
+        const fuseScale = BlobJelly.fuseScale(across, r)
         // Footprint is the old visible body (panelWidth + 2); the card's cornerSize
         // strips only gave the concave fillets room to paint, which the union does not need.
         const width = root.panelWidth + 2
         const bodyX = (root.width - width) / 2 + (root.drawers.orientationOffsetX || 0)
         const bodyY = root.dockAtTop ? root.frameInset : (root.height - across - root.frameInset)
-        const shapes = [BlobFieldShapes.bodyShape("drawer", Qt.rect(bodyX, bodyY, width, across), BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius), {
+        const body = closeSurface.rectFor(Qt.rect(bodyX, bodyY, width, across), true, root.dockAtTop, true, root._blobStretch)
+        const shapes = [BlobFieldShapes.bodyShape("drawer", body, BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, root.dockAtTop, root.drawerRadius), {
                 joins: root.frameActive ? "frame" : "drawerEdge",
                 fuse: r * fuseScale
             })]
         if (!root.frameActive)
             shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r : root.height, root.width + 2 * r, r)))
         return shapes
+    }
+
+    // Width the dent reach holds onto: the widest the panel got while revealing.
+    function _trackOpenWidth() {
+        if (root.panelRevealProgress > 0)
+            root._lastOpenWidth = Math.max(root._lastOpenWidth, root.panelWidth)
+    }
+
+    // Reset only once the dent spring settled, so the reach survives the wobble.
+    function _clearOpenWidthIfSettled() {
+        if (root.panelRevealProgress <= 0 && Math.abs(closeSurface.dentStretch - 1) < 0.001)
+            root._lastOpenWidth = 0
+    }
+
+    onPanelWidthChanged: root._trackOpenWidth()
+
+    onPanelRevealProgressChanged: {
+        root._trackOpenWidth()
+        if (root.panelRevealProgress <= 0)
+            root._clearOpenWidthIfSettled()
     }
 
     anchors.fill: parent
@@ -70,6 +101,36 @@ Item {
         MatusAnim {
             type: MatusAnim.DefaultSpatial
         }
+    }
+
+    // Track reveal only so launcher result reflows don't trigger extra wobble.
+    MatusJellySurface {
+        id: closeSurface
+
+        source: root.drawers ? BlobJelly.closeDrive(root.drawers.reveal, root.panelRevealProgress) : 0
+        driveGated: true
+        dentEnabled: root.frameActive && root.drawers && !root.isFloat && !root.drawers.reveal && root._across <= 0
+        dentX: root.width / 2 + (root.drawers ? (root.drawers.orientationOffsetX || 0) : 0)
+        dentY: root.dockAtTop ? 0 : root.height
+        dentReach: Math.max(root.panelWidth, root._lastOpenWidth) / 2
+        dentSlap: true
+    }
+
+    // use blob spring only on reveal, hide and first open, once height fills dont play blob spring on reflow
+    // because when searching in launcher the results reflow and too much springing looks bad
+    MatusNotchJelly {
+        id: drawerRevealJelly
+
+        source: root.drawers && !root.isFloat && root.drawers.reveal && root.panelRevealProgress < 1 ? root._across : 0
+    }
+
+    Connections {
+        // Distant target: the spring's settle releases the held reach.
+        function onDentStretchChanged() {
+            root._clearOpenWidthIfSettled()
+        }
+
+        target: closeSurface
     }
 
     Item {

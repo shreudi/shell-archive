@@ -69,11 +69,12 @@ Every phase starts with this, in order:
 
 **Non-goals (do not build):**
 - No C++ QML plugin (locked decision).
-- No content deform matrices (Caelestia squashes content with the blob via `Matrix4x4` — skip; revisit only if the user asks).
 - No glow/leak/streak field variants (iRiS has four `.qsb` variants; we need Plain only).
 - Static Hub consumers were intentionally outside this migration: `WallpaperFloatingBar.qml` kept using `MatusConcavedRect`; `HubDockIllustrator.qml` was subsequently moved from direct primitives to the same single-path component. The component stays in the catalog for static use.
 - No change to the two-part popout render contract (`BarPopout` exports `bgX/bgY/bgWidth/bgHeight/...`; the background half keeps consuming them — only how it is *drawn* changes).
 - No new surfaces/windows: everything stays inside `matushell:shell` (single surface, single blur sample — already aligned with both references).
+
+**Follow-up approval:** Content deformation was initially out of scope. It is now approved for the bar in hugging/waterdrop modes, popouts, launcher drawer, dock preview, island viewport, and sidebar in waterdrop/hugging modes, paired with their blob springs; `ShellMask` hitbox items remain transform-free. The connected launcher drawer and sidebar in waterdrop/hugging modes also contribute close slaps to the frame band. See [motion-and-shapes.md](../ui/motion-and-shapes.md) §7.
 
 ## 2. Pre-migration baseline (verified 2026-11-28 @ a4fe209e)
 
@@ -241,4 +242,4 @@ Bar modes: `connected+waterdrop`, `connected+isolated`, `float`, `hugging`, vert
 
 ## 8. Out-of-scope backpressure
 
-If during implementation a phase uncovers scope creep (content deform, glass field variants, second field consumer), **stop and ask the user** — do not expand the plan silently. The ponytail rule holds: shortest working diff that completes the phase wins.
+If during implementation a phase uncovers scope beyond this plan and the follow-up approval above (glass field variants, a new field consumer, or additional content surfaces), **stop and ask the user** — do not expand the plan silently. The ponytail rule holds: shortest working diff that completes the phase wins.

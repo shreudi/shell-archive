@@ -73,6 +73,7 @@ Item {
     // --- Animation State ---
     property real revealProgress: barReveal ? 1 : 0
     property real dynamicIslandRevealProgress: dynamicIslandReveal ? 1 : 0
+    readonly property real dynamicIslandSilhouetteProgress: orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive ? dynamicIslandRevealProgress : revealProgress
     property real orientationOffsetX: 0
     property real orientationOffsetY: 0
 

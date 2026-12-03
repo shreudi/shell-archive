@@ -1,10 +1,12 @@
 pragma ComponentBehavior: Bound
 
+import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Modules.Bar
 
 // Edge-docked Sidebar host: renders the Control Center as a panel docked to the
@@ -13,12 +15,10 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: MatusOverlays.barContent
     property var hubToggleFn: null
     property bool settingsOpen: false
     property bool isOpen: false
-
     // Marker for MatusOverlays
     readonly property bool isSidebar: true
     readonly property bool isOverlay: true
@@ -30,7 +30,6 @@ Item {
     readonly property int sidebarWidth: Math.min(Math.round(configuredWidth * Theming.paddingMultiplier), screenWidth - Math.round(60 * Theming.paddingMultiplier))
     readonly property int filletSize: Theming.bulgeSize
 
-    // --- Screen & Geometry State ---
     readonly property var screen: bar && bar.screen ? bar.screen : null
     readonly property int screenWidth: screen ? screen.width : 1920
     readonly property int screenHeight: screen ? screen.height : 1080
@@ -94,19 +93,21 @@ Item {
 
     readonly property real panelY: isWaterdrop ? Math.round((screenHeight - panelHeight) / 2) : topClearance
 
-    // --- Animation State ---
     property real revealProgress: 0
+    // Keep connected geometry within bounds; the spatial curve can overshoot.
+    readonly property real visualRevealProgress: isOpen ? revealProgress : Math.max(0, Math.min(1, revealProgress))
+    readonly property real _panelRevealProgress: isFloat ? revealProgress : visualRevealProgress
     property bool popupRegistered: false
     property var pendingActionCallback: null
 
-    // --- Background Geometry (exposed for SidebarBackground in ShellBackgrounds) ---
+    // Background geometry, consumed by SidebarBackground in ShellBackgrounds
     readonly property real bgWidth: {
         if (isFloat)
             return sidebarWidth
         if (isHugging)
-            return (sidebarWidth + filletSize) * revealProgress
+            return sidebarWidth + filletSize
         // waterdrop
-        return sidebarWidth * revealProgress
+        return sidebarWidth * visualRevealProgress
     }
     readonly property real bgHeight: isWaterdrop ? (panelHeight + 2 * filletSize) : panelHeight
     readonly property real bgY: isWaterdrop ? (panelY - filletSize) : panelY
@@ -125,11 +126,25 @@ Item {
     readonly property bool fixedMiddlePan: false
     readonly property real parallaxPanX: isLeft ? ((sidebarWidth + leftMargin) / 2) : (screenWidth - (sidebarWidth + rightMargin) / 2)
 
-    // --- Signals ---
+    // Connected hugging: the content viewport grows out of the frame band with
+    // the reveal — ShellBackgrounds swells the band on this edge to the same
+    // width, so the sheet's interior edge stays glued to the band's edge.
+    readonly property real contentRevealWidth: isHugging ? (root.frameInset + (root.sidebarWidth - root.frameInset) * root.visualRevealProgress) : root.sidebarWidth
+    readonly property real _deformExtent: isWaterdrop ? bgWidth : (isHugging ? contentRevealWidth : 0)
+    readonly property var _activeJelly: root.isWaterdrop ? sidebarJellyBlob : sidebarJellyCalm
+    // Full stretch — same reveal recipe as the bar pill and the drawer notch
+    // (slap-class spring on the own extent); content stays at quarter below.
+    readonly property real deformStretch: root._activeJelly.stretch
+    readonly property var dent: {
+        if ((!root.isWaterdrop && !root.isHugging) || root.isOpen || root.revealProgress > BlobJelly.closeSlapGate)
+            return null
+        return BlobJelly.dent(root.isLeft ? 0 : root.screenWidth, root.panelY + root.panelHeight / 2, root.panelHeight / 2, MatusConfig.bar.connectedFrameThickness, sidebarJellySlap.stretch)
+    }
+    readonly property var _deformMatrix: (isWaterdrop || isHugging) ? root._activeJelly.matrixFor(sidebarWidth, panelHeight, false, isLeft, true, 0.25) : Qt.matrix4x4()
+
     signal closeRequested
     signal closeFinished
 
-    // --- Functions ---
     function registerPopup() {
         if (!popupRegistered) {
             popupRegistered = true
@@ -156,7 +171,6 @@ Item {
         registerPopup()
 
         clickScrim.visible = true
-        contentHost.visible = true
         isOpen = true
         revealProgress = 1
 
@@ -206,7 +220,6 @@ Item {
     function finishClose() {
         if (isOpen)
             return
-        contentHost.visible = false
         clickScrim.visible = false
         unregisterPopup()
         if (MatusOverlays.activeOverlay === root)
@@ -233,10 +246,8 @@ Item {
     onCloseRequested: root.close()
 
     Behavior on revealProgress {
-        NumberAnimation {
-            duration: !root.isOpen ? MatusMotion.durationNormal : MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: !root.isOpen ? MatusMotion.curveStandardDecel : MatusMotion.curveDefaultSpatial
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
             onRunningChanged: {
                 if (!running && !root.isOpen)
                     root.finishClose()
@@ -244,7 +255,27 @@ Item {
         }
     }
 
-    // --- Child Objects ---
+    // Waterdrop blob spring — the notch-reveal class (same recipe as the bar
+    // pill and the drawer notch).
+    MatusNotchJelly {
+        id: sidebarJellyBlob
+
+        source: root.isWaterdrop ? root._deformExtent : 0
+    }
+
+    // Hot slap class for the waterdrop and hugging frame dents.
+    MatusSlapJelly {
+        id: sidebarJellySlap
+
+        source: (root.isWaterdrop || root.isHugging) ? root._deformExtent : 0
+    }
+
+    // Hugging rides the gentle default class.
+    MatusJelly {
+        id: sidebarJellyCalm
+
+        source: root.isWaterdrop ? 0 : root._deformExtent
+    }
 
     // Click-outside catcher
     Item {
@@ -259,14 +290,18 @@ Item {
         }
     }
 
-    // Interactive content container
+    // Interactive content container — connected hugging is a popout-style
+    // curtain: the viewport grows out of the frame band (ShellBackgrounds
+    // swells the band to the same width) and the full-size content sheet rides
+    // its leading edge, gliding out from under the band. Float/waterdrop slide
+    // the whole container in from off-screen with their margins.
     Item {
         id: contentHost
 
-        visible: false
-        x: root.isLeft ? (-root.sidebarWidth + (root.sidebarWidth + root.leftMargin) * root.revealProgress) : (root.screenWidth - (root.sidebarWidth + root.rightMargin) * root.revealProgress)
+        enabled: root.isOpen || root.revealProgress > 0
+        x: root.isHugging ? (root.isLeft ? 0 : (root.screenWidth - root.contentRevealWidth)) : (root.isLeft ? ((root.sidebarWidth + root.leftMargin) * (root._panelRevealProgress - 1)) : (root.screenWidth - (root.sidebarWidth + root.rightMargin) * root._panelRevealProgress))
         y: root.panelY
-        width: root.sidebarWidth
+        width: root.isHugging ? root.contentRevealWidth : root.sidebarWidth
         height: root.panelHeight
         clip: !root.isFloat
 
@@ -283,14 +318,19 @@ Item {
         ClippingRectangle {
             id: contentSlot
 
-            anchors.fill: parent
+            // Keep the FBO-backed clip's parent visible; hidden parents can leave its texture stale.
+            x: root.isHugging && root.isLeft ? (root.contentRevealWidth - root.sidebarWidth) : 0
+            y: 0
+            width: root.isOpen || root.revealProgress > 0 ? root.sidebarWidth : 0
+            height: root.isOpen || root.revealProgress > 0 ? root.panelHeight : 0
             color: "transparent"
-            clip: true
             topLeftRadius: root.cornerRadiusTL
             topRightRadius: root.cornerRadiusTR
             bottomLeftRadius: root.cornerRadiusBL
             bottomRightRadius: root.cornerRadiusBR
 
+            // Hugging glides the full-size sheet with the viewport's leading
+            // edge (left-edge sidebars pin it to the growing inner edge)
             SidebarContent {
                 id: mainContent
 
@@ -303,6 +343,10 @@ Item {
                 isOpen: root.isOpen
                 onCloseRequested: root.closeRequested()
                 onDispatchAfterCloseRequested: fn => root.dispatchAfterClose(fn)
+
+                transform: Matrix4x4 {
+                    matrix: root._deformMatrix
+                }
             }
         }
     }

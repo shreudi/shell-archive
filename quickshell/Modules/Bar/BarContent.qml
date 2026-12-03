@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
 import qs.Services
@@ -24,6 +25,7 @@ Item {
     readonly property alias dynamicIslandHitbox: dynamicIslandHitbox
     readonly property alias contentArea: contentArea
     readonly property alias dynamicIsland: dynamicIslandLoader.item
+    property var deforms: null
 
     // --- Local State ---
     readonly property bool dynamicIslandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
@@ -240,6 +242,9 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
+                transform: Matrix4x4 {
+                    matrix: BlobJelly.deform(root.deforms, "barLeft")
+                }
             }
 
             MatusBarSection {
@@ -263,6 +268,9 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
+                transform: Matrix4x4 {
+                    matrix: BlobJelly.deform(root.deforms, "barMiddle")
+                }
             }
 
             MatusBarSection {
@@ -284,6 +292,9 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
+                transform: Matrix4x4 {
+                    matrix: BlobJelly.deform(root.deforms, "barRight")
+                }
             }
         }
     }
@@ -314,6 +325,7 @@ Item {
 
         sourceComponent: DynamicIsland {
             bar: root
+            deforms: root.deforms
 
             transform: Translate {
                 x: dynamicIslandHitbox.offsetDelta.x

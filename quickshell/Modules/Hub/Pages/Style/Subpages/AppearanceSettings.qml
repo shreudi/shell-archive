@@ -370,10 +370,10 @@ HubPageBase {
         }
     }
 
-    // Section 5: Motion & Animation
+    // Section 5: Animation
     HubSectionHeader {
         first: false
-        text: "Motion & Animation"
+        text: "Animation"
     }
 
     // Animation Illustrator with fast continuous MaterialShape morphing
@@ -454,7 +454,45 @@ HubPageBase {
         }
     }
 
-    // Section 6: Scaling & Metrics
+    // Section 6: Motion
+    HubSectionHeader {
+        first: false
+        text: "Motion"
+    }
+
+    HubJellyIllustrator {
+        first: true
+        last: false
+        tone: root.tone
+        pageShown: root.revealActive
+    }
+
+    MatusSliderRow {
+        first: false
+        last: true
+        connected: true
+        Layout.fillWidth: true
+        title: "Deform scale"
+        subtitle: "How bouncy the blob jelly effect feels"
+        iconName: "waves"
+        sliderVariant: MatusSlider.Variant.XXS
+        revealActive: root.revealActive
+        value: MatusConfig.animation.jellyStrength
+        minValue: 0
+        maxValue: 200
+        unit: " %"
+        defaultValue: 100
+        onSliderValueChanged: function (newValue) {
+            MatusConfig.animation.jellyStrength = newValue
+            MatusLogger.log("Set", "Blob jelly deform strength: " + newValue + "%")
+        }
+        onResetClicked: {
+            MatusConfig.animation.jellyStrength = 100
+            MatusLogger.log("Set", "Blob jelly deform strength reset to 100%")
+        }
+    }
+
+    // Section 7: Scaling & Metrics
     HubSectionHeader {
         first: false
         text: "Scaling & Metrics"

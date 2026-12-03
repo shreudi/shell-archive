@@ -21,6 +21,9 @@ Singleton {
     property var drawersContent: null
     property var systemTrayPopup: null
     property var activeOverlay: null
+    // Popout animating closed — its slap can outlive activeOverlay; read by
+    // BarPopoutBackground for the band slap.
+    property var closingPopout: null
 
     // Composite readiness gate.
     readonly property bool shellReady: MatusConfig.configLoaded === true && barContent !== null && drawersContent !== null

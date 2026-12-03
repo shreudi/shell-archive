@@ -37,6 +37,7 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 
 - **Content (`DrawersContent.qml`):** Renders on `matushell:shell` at z4 (stacked above the status bar at z2 to give launcher search and outside-click scrim priority).
 - **Background (`DrawerBackground.qml`):** Rendered inside `ShellBackgrounds.qml` at z1, sharing the single blur/shadow pass with the frame ring and bar. The connected drawer and the dock hover preview feed blob-field shapes (`DrawerBackground.fieldShapes`, `DockPreviewBackground.fieldShapes`) — the union with the frame ring / dock body replaces the curtain clip and the concaved card; the legacy trees were deleted.
+- **Close slap:** When connected, `DrawerBackground.dent` sends the drawer's close-biased spring into the frame band, including launcher-only slide sessions when the dock is disabled. Its hot dent spring is separate from the gentler body/content spring.
 
 **Drawer chrome fade (`DrawerBackground`):** follows the shell-wide chrome fade model (canonical doc: [bar-panels.md](bar-panels.md) §1.4). Every drawer style is drawn inside the shared `shellBackground` layer and stays at local opacity `1` — the layer applies the user fade (`Theming.shellSurfaceOpacity`) once for the whole silhouette; OLED mode resolves it to `1` (opaque black).
 
