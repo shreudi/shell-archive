@@ -152,16 +152,14 @@ T.Slider {
     readonly property real _indicatorGap: Math.round(6 * Theming.spacingMultiplier)
     readonly property real _indicatorHeight: Math.round(38 * Theming.paddingMultiplier)
     readonly property real _requiredIndicatorClearance: root._indicatorHeight + root._indicatorGap
-    readonly property real _verticalHandleHalfWidth: root.handle ? root.handle.width / 2 : 0
     property real _containerTopY: 0
     property bool _insufficientTopClearance: false
-    readonly property bool _effectiveFlipBelow: root.flipIndicator || root.isTopRow || root._insufficientTopClearance
+    readonly property bool _effectiveFlipBelow: !root.isVertical && (root.flipIndicator || root.isTopRow || root._insufficientTopClearance)
     readonly property real _handleTrackCenter: root.handle ? root.handle.x + (root.handle.width / 2) : 0
     readonly property real _indicatorWidth: Math.max(root._indicatorHeight, indicatorText.implicitWidth + Math.round(28 * Theming.spacingMultiplier))
-    readonly property real _indicatorNormalAboveY: root.isVertical ? Math.round(root.width - root._handleTrackCenter - root._verticalHandleHalfWidth - root._indicatorHeight - root._indicatorGap) : ((root.handle ? root.handle.y : 0) - root._indicatorHeight - root._indicatorGap)
-    readonly property real _indicatorFlippedBelowY: root.isVertical ? Math.round(root.width - root._handleTrackCenter + root._verticalHandleHalfWidth + root._indicatorGap) : root.height + root._indicatorGap
-    readonly property bool _verticalFlipBelow: root.isVertical && (root._indicatorNormalAboveY < 0 || (root._containerTopY + root._indicatorNormalAboveY < 0))
-    readonly property bool _indicatorIsFlipped: root.isVertical ? root._verticalFlipBelow : root._effectiveFlipBelow
+    readonly property real _indicatorNormalAboveY: (root.handle ? root.handle.y : 0) - root._indicatorHeight - root._indicatorGap
+    readonly property real _indicatorFlippedBelowY: root.height + root._indicatorGap
+    readonly property bool _indicatorIsFlipped: root._effectiveFlipBelow
 
     readonly property color _activeColor: root.active ? (root.effTone ? root.effTone.acc : Theming.primary) : Theming.outlineVariant
 
@@ -185,17 +183,8 @@ T.Slider {
         }
 
         var topY = 0
-        if (typeof root.mapToItem === "function") {
-            if (root.isVertical) {
-                var topLeft = root.mapToItem(clipAncestor, 0, 0)
-                var topRight = root.mapToItem(clipAncestor, root.width, 0)
-                var bottomLeft = root.mapToItem(clipAncestor, 0, root.height)
-                var bottomRight = root.mapToItem(clipAncestor, root.width, root.height)
-                topY = Math.min(topLeft.y, topRight.y, bottomLeft.y, bottomRight.y)
-            } else {
-                topY = root.mapToItem(clipAncestor, 0, 0).y
-            }
-        }
+        if (typeof root.mapToItem === "function")
+            topY = root.mapToItem(clipAncestor, 0, 0).y
 
         root._containerTopY = topY
         root._insufficientTopClearance = topY < root._requiredIndicatorClearance
@@ -353,7 +342,8 @@ T.Slider {
             if (!root.isVertical)
                 return root.width > width ? Math.max(0, Math.min(root.width - width, root._handleTrackCenter - (width / 2))) : root._handleTrackCenter - (width / 2)
 
-            return root._indicatorIsFlipped ? root._handleTrackCenter - root._verticalHandleHalfWidth - root._indicatorGap - (height / 2) - (width / 2) : root._handleTrackCenter + root._verticalHandleHalfWidth + (height / 2) + root._indicatorGap - (width / 2)
+            const center = Math.max(height / 2, Math.min(root.width - (height / 2), root._handleTrackCenter + (height / 2) + root._indicatorGap))
+            return center - (width / 2)
         }
         y: {
             if (root.isVertical)
@@ -361,7 +351,7 @@ T.Slider {
             return root._indicatorIsFlipped ? root._indicatorFlippedBelowY : root._indicatorNormalAboveY
         }
 
-        transformOrigin: root._indicatorIsFlipped ? Item.Top : Item.Bottom
+        transformOrigin: root.isVertical ? Item.Center : (root._indicatorIsFlipped ? Item.Top : Item.Bottom)
         scale: isIndicatorActive ? 1 : 0
         opacity: isIndicatorActive ? 1 : 0
         visible: opacity > 0
