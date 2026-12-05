@@ -15,7 +15,6 @@ MatusConnectedRect {
     property var tone: null
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
-    // Connected notches take the bar's fillet size; independent ones the island's own.
     readonly property bool _connected: MatusConfig.bar.mode === "connected"
     readonly property real _cornerSize: root._connected ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize
 
@@ -29,9 +28,9 @@ MatusConnectedRect {
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
         BarIllustratorHeader {
-            icon: "vertical_align_top"
+            icon: "line_curve"
             title: "Island notch"
-            subtitle: root._connected ? "Notch fused into the connected bar frame" : "Flush with the top screen bezel"
+            subtitle: root._connected ? "Notch fused into the connected bar frame" : "Notch pinned the top screen bezel"
             tone: root.effTone
         }
 
@@ -59,8 +58,6 @@ MatusConnectedRect {
                     return [
                         {
                             "id": "islandEdge",
-                            // Fully above the stage edge — its blob-union still carves
-                            // the concave bezel fillets (IslandBackground notchField trick)
                             "x": x - r,
                             "y": -r,
                             "width": islandW + 2 * r,

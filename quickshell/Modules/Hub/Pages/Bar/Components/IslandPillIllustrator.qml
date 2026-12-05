@@ -29,7 +29,7 @@ MatusConnectedRect {
         BarIllustratorHeader {
             icon: "pill"
             title: "Island pill"
-            subtitle: "Capsule floating beside the screen edge"
+            subtitle: "Capsule pill floating"
             tone: root.effTone
         }
 

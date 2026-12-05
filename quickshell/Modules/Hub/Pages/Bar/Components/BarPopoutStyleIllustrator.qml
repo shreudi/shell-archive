@@ -132,12 +132,12 @@ MatusConnectedRect {
                 {
                     "label": "Floating",
                     "value": "float",
-                    "icon": "open_in_new"
+                    "icon": "crop_3_2"
                 },
                 {
                     "label": "Connected",
                     "value": "connected",
-                    "icon": "join_full"
+                    "icon": "line_curve"
                 }
             ]
             onSelected: function (value) {

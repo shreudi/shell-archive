@@ -54,7 +54,7 @@ HubPageBase {
         last: !(MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right")
         iconName: "pill"
         title: "Enable Dynamic Island"
-        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Top-center Dynamic Island (replaces Dashboard)" : "Replaces the bar middle section with Dynamic Island") : "Disabled (middle section is shown)"
+        subtitle: !root.islandSupported ? "Only supported on Isolated and Transparent bar styles" : MatusConfig.bar.island.enabled ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Dynamic Island (replaces Dashboard)" : "Replaces the bar middle section with Dynamic Island") : "Disabled (middle section is shown)"
         active: root.islandSupported && MatusConfig.bar.island.enabled
         checked: MatusConfig.bar.island.enabled
         interactive: root.islandSupported
@@ -103,7 +103,7 @@ HubPageBase {
         iconName: "dock_to_bottom"
         title: "Island style"
         active: true
-        subtitle: root.isBarConnected ? "Locked to Notch in connected bar mode" : (MatusConfig.bar.islandStyle === "notch" ? "Flush with top screen bezel notch" : "Floating dynamic island pill")
+        subtitle: root.isBarConnected ? "Notch fused into connected bar mode" : (MatusConfig.bar.islandStyle === "notch" ? "Notch pin to top" : "Floating pill")
 
         rightChildren: [
             MatusConnectedButton {
@@ -141,7 +141,7 @@ HubPageBase {
         first: false
         last: false
         title: "Round corner size"
-        subtitle: "Rounding size of the concaved fillets joining the screen bezel"
+        subtitle: "Rounding size of the concaved fillets"
         iconName: "rounded_corner"
         value: root.isBarConnected ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize
         from: 0
@@ -164,7 +164,7 @@ HubPageBase {
         first: false
         last: false
         title: "Edge margin"
-        subtitle: "Gap between the floating island and its screen edge"
+        subtitle: "Gap between the island and its screen edge"
         iconName: "swap_vert"
         value: MatusConfig.bar.island.edgeMargin
         from: 0
@@ -181,7 +181,7 @@ HubPageBase {
         first: false
         last: false
         title: "Island height"
-        subtitle: "Height of the compact dynamic island capsule"
+        subtitle: "Height of the dynamic island"
         iconName: "height"
         value: MatusConfig.bar.island.height
         from: 20

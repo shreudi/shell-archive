@@ -33,7 +33,7 @@ MatusConnectedRect {
         BarIllustratorHeader {
             icon: "vertical_align_center"
             title: "Bar position"
-            subtitle: "Choose an edge; the preview follows your selection"
+            subtitle: "Choose bar position on the screen"
             tone: root.effTone
         }
 
