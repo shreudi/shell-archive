@@ -262,10 +262,9 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
     *   `iconClicked()`: Fired when the icon area is clicked (only if `iconClickable`).
 
 ### 4.2 `MatusTextInputRow`
-Settings row extending `MatusConnectedRow` in non-interactive mode (`interactive: false`, fixed `rowHeightTall`): icon + title/subtitle with a styled text input box and optional reset button in the right slot. The input has border-on-focus styling and supports validation.
+Settings card with a title and optional reset action at the top, then a full-width inset `StyledTextInput` below. The input has an outlined floating label, border-on-focus styling, and supports validation.
 *   **Properties:**
     *   `inputText` (`string`): Bound text value (re-established on reset).
-    *   `inputWidth` (`int`, Default: `80`): Input box width.
     *   `inputEnabled` (`bool`, Default: `true`): Disables the input field.
     *   `inputValidator` (`var`, Default: `null`): Optional `QValidator` for input validation.
     *   `commitOnFocusLoss` (`bool`, Default: `false`): If `true`, submits text when focus is lost; otherwise invalid input is reverted on blur.

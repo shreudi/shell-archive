@@ -373,7 +373,6 @@ HubPageBase {
         title: "Pinned applications"
         subtitle: "Comma-separated list of application desktop IDs"
         active: true
-        inputWidth: 300
         placeholderText: "Applications"
         inputText: MatusConfig.dock.pinnedApps.join(", ")
         isModified: JSON.stringify(MatusConfig.dock.pinnedApps) !== JSON.stringify(["firefox", "kitty", "thunar"])

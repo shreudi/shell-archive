@@ -56,6 +56,7 @@ Item {
     readonly property bool isBarBottom: bar && bar.geometry ? bar.geometry.isBottom : (MatusConfig.bar.position === "bottom")
     readonly property bool isBarRight: bar && bar.geometry ? bar.geometry.isRight : (MatusConfig.bar.position === "right")
     readonly property bool isLeft: isBarRight
+    readonly property real _waterdropPanelHeight: Math.min(screenHeight - 120, Math.round(screenHeight * 0.88))
 
     readonly property real leftCornerRadius: (isFloat || (isWaterdrop && !isLeft)) ? Theming.radiusLg : 0
     readonly property real rightCornerRadius: (isFloat || (isWaterdrop && isLeft)) ? Theming.radiusLg : 0
@@ -70,7 +71,7 @@ Item {
         if (isHugging)
             return isBarTop ? (bar && bar.geometry ? bar.geometry.endPos : 0) : frameInset
         // waterdrop: centered vertically
-        return Math.round((screenHeight - panelHeight) / 2)
+        return Math.round((screenHeight - _waterdropPanelHeight) / 2)
     }
 
     readonly property real bottomClearance: {
@@ -87,7 +88,7 @@ Item {
 
     readonly property real panelHeight: {
         if (isWaterdrop)
-            return Math.min(screenHeight - 120, Math.round(screenHeight * 0.88))
+            return _waterdropPanelHeight
         return Math.max(300, screenHeight - topClearance - bottomClearance)
     }
 

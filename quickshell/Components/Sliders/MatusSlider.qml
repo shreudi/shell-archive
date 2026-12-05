@@ -49,6 +49,7 @@ T.Slider {
     property string unit: ""
     property bool isTopRow: false
     property bool flipIndicator: false
+    readonly property bool isIndicatorVisible: valueIndicator.visible
 
     property color inactiveColor: Theming.withAlpha(root.effTone ? root.effTone.bg : Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 

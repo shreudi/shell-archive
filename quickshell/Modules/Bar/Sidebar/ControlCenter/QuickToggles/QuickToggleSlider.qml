@@ -44,6 +44,7 @@ Item {
     readonly property bool vertical: root.effectiveSizeW <= 1 && root.effectiveSizeH > 1
     readonly property bool isHovered: (menuArea.containsMouse || slider.hovered) && !slider.pressed && root.enabled && root.sliderEnabled && !root.editMode
     readonly property bool isPressed: slider.pressed && root.enabled && root.sliderEnabled && !root.editMode
+    readonly property bool isIndicatorVisible: slider.isIndicatorVisible
 
     // --- Signals ---
     signal moved(real value)

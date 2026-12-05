@@ -54,7 +54,6 @@ ColumnLayout {
         subtitle: "Leave empty to auto-detect, or enter a city name"
         placeholderText: "City name"
         active: isModified
-        inputWidth: 140
         inputText: MatusConfig.services.weather.location
         commitOnFocusLoss: true
         isModified: MatusConfig.services.weather.location !== ""

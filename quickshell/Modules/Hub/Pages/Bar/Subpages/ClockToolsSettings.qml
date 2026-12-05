@@ -43,7 +43,6 @@ HubPageBase {
         title: "Idle label"
         subtitle: "Leave empty to show Clock tools"
         active: MatusConfig.bar.widgets.clockTools.idleText !== ""
-        inputWidth: 140
         inputText: MatusConfig.bar.widgets.clockTools.idleText
         placeholderText: "Clock tools"
         commitOnFocusLoss: true
