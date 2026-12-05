@@ -30,8 +30,8 @@ MatusConnectedRect {
     signal resetClicked
 
     enabled: root.inputEnabled
-    width: parent ? parent.width : 200
-    implicitWidth: parent ? parent.width : 200
+    // Live width hint for ColumnLayout parents (no fallback-hint capture).
+    implicitWidth: parent ? parent.width : 0
     height: contentColumn.implicitHeight + (root._verticalInset * 2)
     implicitHeight: height
 
@@ -62,7 +62,6 @@ MatusConnectedRect {
                     MatusResetButton {
                         tone: root.effTone
                         isModified: root.isModified && root.showReset
-                        enabled: root.inputEnabled
                         onClicked: {
                             root.resetClicked()
                             inputField.text = Qt.binding(function () {

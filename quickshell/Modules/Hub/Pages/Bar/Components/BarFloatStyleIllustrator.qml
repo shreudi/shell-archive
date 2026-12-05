@@ -172,7 +172,7 @@ MatusConnectedRect {
                     visible: opacity > 0
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    // Hugs the bar's edge like AdaptiveShadow; y binding instead of
+                    // Hugs the bar's top edge like AdaptiveShadow; fixed y instead of
                     // opposing anchors (gotchas §27)
                     y: 0
                     height: Math.min(parent.height, MatusConfig.bar.floatEdgeMargin + floatEdgePreview._barThickness + Math.round(48 * Theming.paddingMultiplier))

@@ -36,7 +36,6 @@ Item {
     property real pressScale: 0.98
     property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
     property bool isTopRow: false
-    property bool flipIndicator: false
 
     // --- Local State ---
     // Square-width (0) or one column wide, and multiple cells tall, renders as
@@ -127,8 +126,7 @@ Item {
             stepSize: root.stepSize
             showValueIndicator: root.showValueIndicator
             unit: root.unit
-            isTopRow: root.isTopRow
-            flipIndicator: root.flipIndicator
+            flipIndicator: root.isTopRow
             enabled: root.sliderEnabled && root.enabled && !root.editMode
             active: root.active
             icon: root.trackIcon

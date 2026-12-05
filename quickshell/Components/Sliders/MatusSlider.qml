@@ -47,7 +47,6 @@ T.Slider {
     property var tone: null
     property bool showValueIndicator: true
     property string unit: ""
-    property bool isTopRow: false
     property bool flipIndicator: false
     readonly property bool isIndicatorVisible: valueIndicator.visible
 
@@ -155,7 +154,7 @@ T.Slider {
     readonly property real _requiredIndicatorClearance: root._indicatorHeight + root._indicatorGap
     property real _containerTopY: 0
     property bool _insufficientTopClearance: false
-    readonly property bool _effectiveFlipBelow: !root.isVertical && (root.flipIndicator || root.isTopRow || root._insufficientTopClearance)
+    readonly property bool _effectiveFlipBelow: !root.isVertical && (root.flipIndicator || root._insufficientTopClearance)
     readonly property real _handleTrackCenter: root.handle ? root.handle.x + (root.handle.width / 2) : 0
     readonly property real _indicatorWidth: Math.max(root._indicatorHeight, indicatorText.implicitWidth + Math.round(28 * Theming.spacingMultiplier))
     readonly property real _indicatorNormalAboveY: (root.handle ? root.handle.y : 0) - root._indicatorHeight - root._indicatorGap
@@ -183,9 +182,7 @@ T.Slider {
             item = item.parent
         }
 
-        var topY = 0
-        if (typeof root.mapToItem === "function")
-            topY = root.mapToItem(clipAncestor, 0, 0).y
+        var topY = root.mapToItem(clipAncestor, 0, 0).y
 
         root._containerTopY = topY
         root._insufficientTopClearance = topY < root._requiredIndicatorClearance
@@ -202,13 +199,10 @@ T.Slider {
     implicitWidth: 200
     z: root.showValueIndicator && root.pressed ? 2 : 0
 
-    onIsTopRowChanged: root._updateIndicatorPlacement()
+    // Placement only matters while the indicator can be visible (press-gated),
+    // so recompute on press and rare structural changes — not on geometry ticks.
     onIsVerticalChanged: root._updateIndicatorPlacement()
     onParentChanged: root._updateIndicatorPlacement()
-    onXChanged: root._updateIndicatorPlacement()
-    onYChanged: root._updateIndicatorPlacement()
-    onWidthChanged: root._updateIndicatorPlacement()
-    onHeightChanged: root._updateIndicatorPlacement()
     onPressedChanged: {
         if (root.pressed)
             root._updateIndicatorPlacement()

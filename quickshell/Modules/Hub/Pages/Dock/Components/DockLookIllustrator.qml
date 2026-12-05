@@ -269,12 +269,6 @@ MatusConnectedRect {
                                 font.pixelSize: root._iconPixel
                                 color: tile._active ? (root._material ? root.effTone.accOn : root.effTone.acc) : (root._material ? root.effTone.acc : root.effTone.on)
 
-                                Behavior on font.pixelSize {
-                                    MatusAnim {
-                                        type: MatusAnim.DefaultSpatial
-                                    }
-                                }
-
                                 Behavior on color {
                                     MatusColorAnim {
                                         type: MatusAnim.FastEffects
@@ -409,12 +403,6 @@ MatusConnectedRect {
             text: glyph
             font.pixelSize: root._iconPixel
             color: iconColor
-
-            Behavior on font.pixelSize {
-                MatusAnim {
-                    type: MatusAnim.DefaultSpatial
-                }
-            }
 
             Behavior on color {
                 MatusColorAnim {

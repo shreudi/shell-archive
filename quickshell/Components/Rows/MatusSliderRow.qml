@@ -31,7 +31,6 @@ MatusConnectedRect {
     readonly property bool _hasTitle: root.title !== ""
     readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
     readonly property real _horizontalInset: Math.round(8 * Theming.paddingMultiplier)
-    readonly property real _sliderInset: Math.round(8 * Theming.paddingMultiplier)
     readonly property real _verticalInset: Math.round(6 * Theming.paddingMultiplier)
     readonly property real _bottomInset: Math.round(10 * Theming.paddingMultiplier)
 
@@ -106,8 +105,8 @@ MatusConnectedRect {
         MatusSlider {
             id: slider
 
-            x: root._sliderInset
-            width: parent.width - (root._sliderInset * 2)
+            x: root._horizontalInset
+            width: parent.width - (root._horizontalInset * 2)
             tone: root.effTone
             variant: root.sliderVariant
             revealActive: root.revealActive
