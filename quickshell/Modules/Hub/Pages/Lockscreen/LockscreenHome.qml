@@ -1,11 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Lockscreen.Components as LockComponents
 
 HubPageBase {
     id: root
@@ -18,13 +21,20 @@ HubPageBase {
         text: "Background & Effects"
     }
 
+    // Live background illustrator (wallpaper blur / tint / vignette preview)
+    LockComponents.LockEffectsIllustrator {
+        first: true
+        last: false
+        tone: root.tone
+    }
+
     MatusSliderRow {
         id: blurSlider
 
-        first: true
+        first: false
         last: false
         connected: true
-        width: parent.width
+        Layout.fillWidth: true
         title: "Blur strength"
         subtitle: "Lockscreen wallpaper blur amount"
         iconName: "blur_on"
@@ -55,7 +65,7 @@ HubPageBase {
         first: false
         last: false
         connected: true
-        width: parent.width
+        Layout.fillWidth: true
         title: "Blur tint opacity"
         subtitle: "Color wash opacity over wallpaper blur"
         iconName: "opacity"
@@ -109,7 +119,7 @@ HubPageBase {
         first: false
         last: false
         connected: true
-        width: parent.width
+        Layout.fillWidth: true
         title: "Vignette strength"
         subtitle: "Radial edge vignette falloff"
         iconName: "gradient"
@@ -171,19 +181,25 @@ HubPageBase {
         }
     }
 
-    // Lockscreen Elements Section
+    // Element Transparency Section
     HubSectionHeader {
-        first: false
-        text: "Lockscreen Elements"
+        text: "Element Transparency"
+    }
+
+    // Live elements illustrator (visibility + transparency preview)
+    LockComponents.LockElementsIllustrator {
+        first: true
+        last: false
+        tone: root.tone
     }
 
     MatusSliderRow {
         id: elementTransparencySlider
 
-        first: true
-        last: false
+        first: false
+        last: true
         connected: true
-        width: parent.width
+        Layout.fillWidth: true
         title: "Element transparency"
         subtitle: "Password field, tools, power menu, toast, and notification background opacity"
         iconName: "layers"
@@ -208,87 +224,118 @@ HubPageBase {
         }
     }
 
-    MatusToggleRow {
-        first: false
-        last: false
-        active: MatusConfig.lockscreen.showClock
-        iconName: "schedule"
-        title: "Clock & Date"
-        subtitle: MatusConfig.lockscreen.showClock ? "Digital clock, date, and weather shown" : "Hidden"
-        checked: MatusConfig.lockscreen.showClock
-        onToggled: {
-            MatusConfig.lockscreen.showClock = !MatusConfig.lockscreen.showClock
-            MatusLogger.log("Set", "Lockscreen show clock: " + MatusConfig.lockscreen.showClock)
-        }
+    // Element Visibility Section
+    HubSectionHeader {
+        text: "Element Visibility"
     }
 
-    MatusToggleRow {
-        first: false
-        last: false
-        active: MatusConfig.lockscreen.showAtAGlance
-        iconName: "auto_awesome"
-        title: "At a Glance"
-        subtitle: MatusConfig.lockscreen.showAtAGlance ? "Media playback status and quotes shown" : "Hidden"
-        checked: MatusConfig.lockscreen.showAtAGlance
-        onToggled: {
-            MatusConfig.lockscreen.showAtAGlance = !MatusConfig.lockscreen.showAtAGlance
-            MatusLogger.log("Set", "Lockscreen show at a glance: " + MatusConfig.lockscreen.showAtAGlance)
-        }
-    }
+    // Element visibility cards
+    GridLayout {
+        Layout.fillWidth: true
+        columns: 2
+        columnSpacing: Math.round(10 * Theming.spacingMultiplier)
+        rowSpacing: Math.round(10 * Theming.spacingMultiplier)
 
-    MatusToggleRow {
-        first: false
-        last: false
-        active: MatusConfig.lockscreen.showNotifications
-        iconName: "notifications"
-        title: "Notifications"
-        subtitle: MatusConfig.lockscreen.showNotifications ? "Notification deck shown on lockscreen" : "Hidden"
-        checked: MatusConfig.lockscreen.showNotifications
-        onToggled: {
-            MatusConfig.lockscreen.showNotifications = !MatusConfig.lockscreen.showNotifications
-            MatusLogger.log("Set", "Lockscreen show notifications: " + MatusConfig.lockscreen.showNotifications)
+        // Clock & Date Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            tone: root.tone
+            iconName: "schedule"
+            restShape: MaterialShape.Shape.Cookie9Sided
+            morphShape: MaterialShape.Shape.SoftBurst
+            title: "Clock & Date"
+            subtitle: checked ? "Digital clock, date, and weather shown" : "Hidden"
+            checked: MatusConfig.lockscreen.showClock
+            onToggled: function (nextChecked) {
+                MatusConfig.lockscreen.showClock = nextChecked
+                MatusLogger.log("Set", "Lockscreen show clock: " + nextChecked)
+            }
         }
-    }
 
-    MatusToggleRow {
-        first: false
-        last: false
-        active: MatusConfig.lockscreen.showAvatar
-        iconName: "account_circle"
-        title: "User avatar"
-        subtitle: MatusConfig.lockscreen.showAvatar ? "Profile picture shown above username" : "Hidden"
-        checked: MatusConfig.lockscreen.showAvatar
-        onToggled: {
-            MatusConfig.lockscreen.showAvatar = !MatusConfig.lockscreen.showAvatar
-            MatusLogger.log("Set", "Lockscreen show avatar: " + MatusConfig.lockscreen.showAvatar)
+        // At a Glance Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            tone: root.tone
+            iconName: "auto_awesome"
+            restShape: MaterialShape.Shape.Cookie6Sided
+            morphShape: MaterialShape.Shape.Sunny
+            title: "At a Glance"
+            subtitle: checked ? "Media playback status and quotes shown" : "Hidden"
+            checked: MatusConfig.lockscreen.showAtAGlance
+            onToggled: function (nextChecked) {
+                MatusConfig.lockscreen.showAtAGlance = nextChecked
+                MatusLogger.log("Set", "Lockscreen show at a glance: " + nextChecked)
+            }
         }
-    }
 
-    MatusToggleRow {
-        first: false
-        last: false
-        active: MatusConfig.lockscreen.showQuickTools
-        iconName: "widgets"
-        title: "Quick tools menu"
-        subtitle: MatusConfig.lockscreen.showQuickTools ? "Bottom-left quick toggles (DND, Night Light, etc.) shown" : "Hidden"
-        checked: MatusConfig.lockscreen.showQuickTools
-        onToggled: {
-            MatusConfig.lockscreen.showQuickTools = !MatusConfig.lockscreen.showQuickTools
-            MatusLogger.log("Set", "Lockscreen show quick tools: " + MatusConfig.lockscreen.showQuickTools)
+        // Notifications Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            tone: root.tone
+            iconName: "notifications"
+            restShape: MaterialShape.Shape.Circle
+            morphShape: MaterialShape.Shape.SoftBurst
+            title: "Notifications"
+            subtitle: checked ? "Notification deck shown on lockscreen" : "Hidden"
+            checked: MatusConfig.lockscreen.showNotifications
+            onToggled: function (nextChecked) {
+                MatusConfig.lockscreen.showNotifications = nextChecked
+                MatusLogger.log("Set", "Lockscreen show notifications: " + nextChecked)
+            }
         }
-    }
 
-    MatusToggleRow {
-        first: false
-        last: true
-        active: MatusConfig.lockscreen.showPowerMenu
-        iconName: "power_settings_new"
-        title: "Power menu"
-        subtitle: MatusConfig.lockscreen.showPowerMenu ? "Bottom-right power actions (Poweroff, Reboot, Suspend) shown" : "Hidden"
-        checked: MatusConfig.lockscreen.showPowerMenu
-        onToggled: {
-            MatusConfig.lockscreen.showPowerMenu = !MatusConfig.lockscreen.showPowerMenu
-            MatusLogger.log("Set", "Lockscreen show power menu: " + MatusConfig.lockscreen.showPowerMenu)
+        // User Avatar Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            tone: root.tone
+            iconName: "account_circle"
+            restShape: MaterialShape.Shape.Cookie7Sided
+            morphShape: MaterialShape.Shape.Clover8Leaf
+            title: "User avatar"
+            subtitle: checked ? "Profile picture shown above username" : "Hidden"
+            checked: MatusConfig.lockscreen.showAvatar
+            onToggled: function (nextChecked) {
+                MatusConfig.lockscreen.showAvatar = nextChecked
+                MatusLogger.log("Set", "Lockscreen show avatar: " + nextChecked)
+            }
+        }
+
+        // Quick Tools Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            tone: root.tone
+            iconName: "widgets"
+            restShape: MaterialShape.Shape.Cookie12Sided
+            morphShape: MaterialShape.Shape.Sunny
+            title: "Quick tools menu"
+            subtitle: checked ? "Bottom-left quick toggles (DND, Night Light, etc.) shown" : "Hidden"
+            checked: MatusConfig.lockscreen.showQuickTools
+            onToggled: function (nextChecked) {
+                MatusConfig.lockscreen.showQuickTools = nextChecked
+                MatusLogger.log("Set", "Lockscreen show quick tools: " + nextChecked)
+            }
+        }
+
+        // Power Menu Card
+        HubToggleCard {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            tone: root.tone
+            iconName: "power_settings_new"
+            restShape: MaterialShape.Shape.Cookie6Sided
+            morphShape: MaterialShape.Shape.SoftBurst
+            title: "Power menu"
+            subtitle: checked ? "Poweroff, Reboot and Suspend actions shown" : "Hidden"
+            checked: MatusConfig.lockscreen.showPowerMenu
+            onToggled: function (nextChecked) {
+                MatusConfig.lockscreen.showPowerMenu = nextChecked
+                MatusLogger.log("Set", "Lockscreen show power menu: " + nextChecked)
+            }
         }
     }
 }
