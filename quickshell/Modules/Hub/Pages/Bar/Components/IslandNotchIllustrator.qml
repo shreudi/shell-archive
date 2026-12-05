@@ -88,6 +88,12 @@ MatusConnectedRect {
                     ]
                 }
             }
+
+            BarIllustratorMarks {
+                x: (notchStage.width - width) / 2
+                y: (MatusConfig.bar.island.height - height) / 2
+                tone: root.effTone
+            }
         }
     }
 }

@@ -52,8 +52,7 @@ MatusConnectedRect {
                 // Real bar geometry thickness, same as the connected preview.
                 readonly property real _barThickness: Theming.barHeight + Theming.barPadding
                 // Float bars hug their screen edge (BarGeometry padAlong) instead of centering
-                readonly property bool _topEdge: MatusConfig.bar.position !== "bottom"
-                readonly property real _barY: _topEdge ? MatusConfig.bar.floatEdgeMargin : height - MatusConfig.bar.floatEdgeMargin - _barThickness
+                readonly property real _barY: MatusConfig.bar.floatEdgeMargin
 
                 width: parent.width
                 height: parent.height
@@ -107,7 +106,7 @@ MatusConnectedRect {
                     anchors.right: parent.right
                     // Hugs the bar's edge like AdaptiveShadow; y binding instead of
                     // opposing anchors (gotchas §27)
-                    y: floatEdgePreview._topEdge ? 0 : parent.height - height
+                    y: 0
                     height: Math.min(parent.height, MatusConfig.bar.floatEdgeMargin + floatEdgePreview._barThickness + Math.round(48 * Theming.paddingMultiplier))
 
                     gradient: Gradient {

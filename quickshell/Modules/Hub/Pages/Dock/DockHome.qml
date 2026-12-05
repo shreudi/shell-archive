@@ -317,6 +317,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        visible: MatusConfig.dock.enabled
         first: true
         last: !previewStyleRow.visible
         iconName: "visibility"

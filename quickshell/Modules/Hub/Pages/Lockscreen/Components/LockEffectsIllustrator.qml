@@ -4,10 +4,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
-import qs.Modules.Hub.Pages.Lockscreen.Components
 
 // Live preview of the lockscreen background: wallpaper blur, tint wash and
 // vignette render in real time from the sliders below.
@@ -36,7 +36,7 @@ MatusConnectedRect {
         HubIllustratorHeader {
             icon: "blur_on"
             title: "Background & Effects"
-            subtitle: "Live wallpaper preview — blur, tint wash and vignette follow the sliders below"
+            subtitle: "Live wallpaper preview (blur, tint wash and vignette follow the sliders below)"
             tone: root.effTone
         }
 
@@ -57,25 +57,31 @@ MatusConnectedRect {
                 anchors.margins: Math.round(10 * Theming.paddingMultiplier)
                 spacing: Math.round(6 * Theming.spacingMultiplier)
 
-                LockBadgePill {
+                MatusChip {
                     tone: root.effTone
-                    icon: "blur_on"
-                    label: "Blur"
-                    value: (MatusConfig.configLoaded ? MatusConfig.lockscreen.blurStrength : 100) + "%"
+                    clickable: false
+                    nudgeOnHover: false
+                    size: MatusChip.Size.XXS
+                    iconName: "blur_on"
+                    text: "Blur " + (MatusConfig.configLoaded ? MatusConfig.lockscreen.blurStrength : 100) + "%"
                 }
 
-                LockBadgePill {
+                MatusChip {
                     tone: root.effTone
-                    icon: "opacity"
-                    label: "Tint"
-                    value: (MatusConfig.configLoaded ? MatusConfig.lockscreen.tintStrength : 0) + "%"
+                    clickable: false
+                    nudgeOnHover: false
+                    size: MatusChip.Size.XXS
+                    iconName: "opacity"
+                    text: "Tint " + (MatusConfig.configLoaded ? MatusConfig.lockscreen.tintStrength : 0) + "%"
                 }
 
-                LockBadgePill {
+                MatusChip {
                     tone: root.effTone
-                    icon: "gradient"
-                    label: "Vignette"
-                    value: (MatusConfig.configLoaded ? MatusConfig.lockscreen.vignetteStrength : 65) + "%"
+                    clickable: false
+                    nudgeOnHover: false
+                    size: MatusChip.Size.XXS
+                    iconName: "gradient"
+                    text: "Vignette " + (MatusConfig.configLoaded ? MatusConfig.lockscreen.vignetteStrength : 65) + "%"
                 }
             }
         }
