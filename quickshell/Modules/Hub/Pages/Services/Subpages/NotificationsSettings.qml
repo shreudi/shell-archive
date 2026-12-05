@@ -1,42 +1,34 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Services.Components
 
-// fillWidth sizes the section from the layout column — a plain width binding
-// would circularize against the positioner's implicit-width computation.
-ColumnLayout {
-    Layout.fillWidth: true
-    spacing: Math.round(2 * Theming.spacingMultiplier)
+HubPageBase {
+    id: root
 
+    title: "Notification Settings"
+    isSubPage: true
+
+    // Settings
     HubSectionHeader {
-        first: false
-        text: "Notifications"
+        first: true
+        text: "Settings"
     }
 
-    MatusConnectedRow {
+    // Popup behavior
+    NotifPositionOption {
         first: true
         last: false
-        interactive: false
-        iconName: "open_with"
-        title: "Popup position"
-        active: true
-        subtitle: "Popups stack in the " + MatusConfig.appearance.notifPosition.replace("-", " ") + " screen corner"
-
-        rightChildren: [
-            MatusSplitButton {
-                model: ["Top Right", "Top Left", "Bottom Right", "Bottom Left"]
-                currentIndex: MatusConfig.appearance.notifPosition === "top-right" ? 0 : MatusConfig.appearance.notifPosition === "top-left" ? 1 : MatusConfig.appearance.notifPosition === "bottom-left" ? 3 : 2
-                onSelected: function (index) {
-                    const pos = index === 0 ? "top-right" : index === 1 ? "top-left" : index === 3 ? "bottom-left" : "bottom-right"
-                    MatusConfig.appearance.notifPosition = pos
-                    MatusLogger.log("Set", "Notification popup position: " + pos)
-                }
-            }
-        ]
+        tone: root.tone
+        position: MatusConfig.appearance.notifPosition
+        onPositionSelected: function (position) {
+            MatusConfig.appearance.notifPosition = position
+            MatusLogger.log("Set", "Notification popup position: " + position)
+        }
     }
 
     MatusToggleRow {
@@ -57,6 +49,18 @@ ColumnLayout {
     MatusToggleRow {
         first: false
         last: false
+        iconName: "notifications_off"
+        iconActiveName: "notifications"
+        title: "Do Not Disturb"
+        subtitle: MatusNotificationService.dndEnabled ? "Popups silenced (notifications still be saved in history)" : "Popups appear as they arrive"
+        active: MatusNotificationService.dndEnabled
+        checked: MatusNotificationService.dndEnabled
+        onToggled: MatusNotificationService.toggleDnd()
+    }
+
+    MatusToggleRow {
+        first: false
+        last: true
         iconName: "priority"
         title: "Always show critical"
         subtitle: checked ? "Critical popups bypass DND and fullscreen" : "Critical popups follow DND and fullscreen rules"
@@ -68,8 +72,13 @@ ColumnLayout {
         }
     }
 
+    // Sound Effects
+    HubSectionHeader {
+        text: "Sound Effects"
+    }
+
     MatusSliderRow {
-        first: false
+        first: true
         last: true
         updateOnRelease: true
         iconName: value === 0 ? "volume_off" : "volume_up"

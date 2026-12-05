@@ -1,6 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.Core
+import qs.Services
+import qs.Components.Rows
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Services.Components
 
@@ -14,13 +17,10 @@ HubPageBase {
     WeatherSettings {}
 
     HubSectionHeader {
-        first: false
         text: "System Services"
     }
 
     HubNavRow {
-        id: nightLightRow
-
         first: true
         last: false
         iconName: "bedtime"
@@ -30,8 +30,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        id: idleRow
-
         first: false
         last: false
         iconName: "schedule"
@@ -41,8 +39,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        id: gamemodeRow
-
         first: false
         last: false
         iconName: "sports_esports"
@@ -52,8 +48,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        id: recordingsRow
-
         first: false
         last: true
         iconName: "videocam"
@@ -62,7 +56,32 @@ HubPageBase {
         onClicked: root.hubState.openSubPage(4)
     }
 
-    NotificationSettings {}
+    HubSectionHeader {
+        text: "Notifications & OSD"
+    }
 
-    OsdSettings {}
+    HubNavRow {
+        first: true
+        last: false
+        iconName: "notifications"
+        title: "Notification Settings"
+        subtitle: "Popup position, do not disturb, fullscreen behavior, and sound effects"
+        onClicked: root.hubState.openSubPage(5)
+    }
+
+    // OSD fullscreen toggle
+    MatusToggleRow {
+        first: false
+        last: true
+        iconName: "fullscreen"
+        title: "Show OSD in fullscreen"
+        subtitle: !enabled ? "Unavailable while Game Mode hides shell on fullscreen" : (checked ? "OSD appears in fullscreen" : "OSD hidden while in fullscreen")
+        active: checked
+        checked: MatusConfig.appearance.osdFullscreenPopups
+        enabled: !MatusGamemodeService.isLocked("fullscreen")
+        onToggled: {
+            MatusConfig.appearance.osdFullscreenPopups = !MatusConfig.appearance.osdFullscreenPopups
+            MatusLogger.log("Set", "Fullscreen OSD " + (MatusConfig.appearance.osdFullscreenPopups ? "enabled" : "disabled"))
+        }
+    }
 }

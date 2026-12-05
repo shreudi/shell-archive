@@ -6,6 +6,14 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
+    // Humanized idle durations for subtitles (e.g. 300 → "5 minutes")
+    function formatIdleDuration(seconds) {
+        if (seconds < 60)
+            return seconds + " seconds"
+        const minutes = Math.round(seconds / 60)
+        return minutes + " minute" + (minutes === 1 ? "" : "s")
+    }
+
     title: "Idle Settings"
     isSubPage: true
 
@@ -20,7 +28,7 @@ HubPageBase {
         last: false
         iconName: "lock"
         title: "Auto Lock"
-        subtitle: MatusConfig.services.idle.lockEnabled ? "After " + MatusConfig.services.idle.lockTimeout + " seconds idle" : "Disabled"
+        subtitle: MatusConfig.services.idle.lockEnabled ? "After " + root.formatIdleDuration(MatusConfig.services.idle.lockTimeout) + " idle" : "Disabled"
         active: MatusConfig.services.idle.lockEnabled
         checked: MatusConfig.services.idle.lockEnabled
         onToggled: {
@@ -72,7 +80,7 @@ HubPageBase {
         last: false
         iconName: "bedtime"
         title: "Screen Off"
-        subtitle: MatusConfig.services.idle.screenOffEnabled ? "After " + MatusConfig.services.idle.screenOffTimeout + " seconds idle" : "Disabled"
+        subtitle: MatusConfig.services.idle.screenOffEnabled ? "After " + root.formatIdleDuration(MatusConfig.services.idle.screenOffTimeout) + " idle" : "Disabled"
         active: MatusConfig.services.idle.screenOffEnabled
         checked: MatusConfig.services.idle.screenOffEnabled
         onToggled: {
@@ -111,7 +119,7 @@ HubPageBase {
         iconName: "power_settings_new"
         iconActiveName: "bedtime"
         title: "Auto Suspend"
-        subtitle: MatusConfig.services.idle.suspendEnabled ? "After " + MatusConfig.services.idle.suspendTimeout + " seconds idle" : "Disabled"
+        subtitle: MatusConfig.services.idle.suspendEnabled ? "After " + root.formatIdleDuration(MatusConfig.services.idle.suspendTimeout) + " idle" : "Disabled"
         active: MatusConfig.services.idle.suspendEnabled
         checked: MatusConfig.services.idle.suspendEnabled
         onToggled: {

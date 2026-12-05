@@ -296,6 +296,11 @@ Singleton {
                 Component {
                     RecordingsSettings {}
                 }
+
+                // id: 5
+                Component {
+                    NotificationsSettings {}
+                }
             }
         },
         // 6 — System & Devices

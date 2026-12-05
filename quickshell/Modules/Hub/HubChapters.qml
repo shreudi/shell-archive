@@ -315,6 +315,11 @@ Singleton {
                     title: "Screen recording",
                     iconName: "videocam",
                     pageCompId: 4
+                },
+                {
+                    title: "Notifications",
+                    iconName: "notifications",
+                    pageCompId: 5
                 }
             ]
         },
