@@ -33,13 +33,14 @@ MatusConnectedRect {
     readonly property real _horizontalInset: Math.round(8 * Theming.paddingMultiplier)
     readonly property real _sliderInset: Math.round(8 * Theming.paddingMultiplier)
     readonly property real _verticalInset: Math.round(6 * Theming.paddingMultiplier)
+    readonly property real _bottomInset: Math.round(10 * Theming.paddingMultiplier)
 
     signal sliderValueChanged(int newValue)
     signal resetClicked
 
     // Live width hint for ColumnLayout parents (no fallback-hint capture).
     implicitWidth: parent ? parent.width : 0
-    height: layoutColumn.implicitHeight + (root._verticalInset * 2)
+    height: layoutColumn.implicitHeight + root._verticalInset + root._bottomInset
     implicitHeight: height
     // Participates in group rounding only when part of a connected group.
     connected: root.first || root.last
