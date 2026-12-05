@@ -16,6 +16,7 @@ MatusConnectedRect {
     property bool transparentPreview: false
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property real _shadowFactor: Math.max(0, Math.min(100, MatusConfig.bar.shadowStrength ?? 85)) / 100.0
 
     signal styleSelected(string style)
 
@@ -56,7 +57,7 @@ MatusConnectedRect {
                 anchors.centerIn: parent
 
                 Rectangle {
-                    visible: root.style === "free"
+                    visible: root.style === "free" && !root.transparentPreview
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: (parent.height - height) / 2
                     width: Math.min(parent.width * MatusConfig.bar.width / 100, parent.width * 0.82)
@@ -73,8 +74,7 @@ MatusConnectedRect {
                 // Real float-isolated layout: sections pinned to the side margins
                 // and centered, proportion-wide so they read as rounded rects.
                 Repeater {
-                    visible: root.style === "isolated"
-                    model: 3
+                    model: root.style === "isolated" ? 3 : 0
 
                     delegate: Rectangle {
                         required property int index
@@ -93,6 +93,59 @@ MatusConnectedRect {
                             marks: 2
                             tone: root.effTone
                         }
+                    }
+                }
+
+                // Transparent mode: no bar background, widgets only, with the
+                // adaptive contrast scrim (mirrors AdaptiveShadow.qml) when on
+                Rectangle {
+                    visible: root.transparentPreview && MatusConfig.bar.adaptiveShadow
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: Math.min(parent.height, MatusConfig.bar.floatEdgeMargin + floatEdgePreview._barThickness + Math.round(48 * Theming.paddingMultiplier))
+
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0.0
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, root._shadowFactor)
+                        }
+                        GradientStop {
+                            position: 0.25
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root._shadowFactor)
+                        }
+                        GradientStop {
+                            position: 0.50
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root._shadowFactor)
+                        }
+                        GradientStop {
+                            position: 0.72
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root._shadowFactor)
+                        }
+                        GradientStop {
+                            position: 0.88
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root._shadowFactor)
+                        }
+                        GradientStop {
+                            position: 1.0
+                            color: "transparent"
+                        }
+                    }
+                }
+
+                // Widgets spread across the bar footprint (sections, no capsule)
+                Repeater {
+                    model: root.transparentPreview ? 3 : 0
+
+                    delegate: BarIllustratorMarks {
+                        required property int index
+
+                        readonly property real _footprint: Math.min(parent.width * MatusConfig.bar.width / 100, parent.width * 0.82)
+                        readonly property real _footX: (parent.width - _footprint) / 2
+
+                        x: _footX + (index === 0 ? _footprint * 0.08 : index === 1 ? (_footprint - width) / 2 : _footprint * 0.92 - width)
+                        y: MatusConfig.bar.floatEdgeMargin + (floatEdgePreview._barThickness - height) / 2
+                        tone: root.effTone
                     }
                 }
             }
