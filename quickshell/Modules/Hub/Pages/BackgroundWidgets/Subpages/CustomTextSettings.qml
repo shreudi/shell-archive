@@ -90,7 +90,6 @@ HubPageBase {
         iconName: "edit"
         active: isModified
         inputText: MatusConfig.backgroundWidgets.customText.content
-        inputWidth: 340
         placeholderText: "Your text"
         isModified: MatusConfig.backgroundWidgets.customText.content !== ""
         onTextSubmitted: function (text) {

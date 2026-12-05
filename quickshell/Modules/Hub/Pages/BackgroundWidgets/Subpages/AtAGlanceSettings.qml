@@ -169,7 +169,6 @@ HubPageBase {
         title: "Base size"
         subtitle: "Pixel size of the date line; greeting and content scale off it"
         iconName: "format_size"
-        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.backgroundWidgets.atAGlance.fontSize
         minValue: 12
         maxValue: 60

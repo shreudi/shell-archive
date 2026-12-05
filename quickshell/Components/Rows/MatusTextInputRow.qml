@@ -1,20 +1,20 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Inputs
 
-// Settings row with a styled text input box and optional reset button.
-// Non-interactive MatusConnectedRow: icon + title/subtitle + right content,
-// no hover/ripple. The input box has border-on-focus styling. On reset, the
-// text binding is automatically re-established from inputText.
-MatusConnectedRow {
+// Settings row with a title and reset action above a full-width text field.
+MatusConnectedRect {
     id: root
 
-    // --- Public API ---
+    property alias title: rowLayout.title
+    property alias subtitle: rowLayout.subtitle
+    property alias iconName: rowLayout.iconName
+    property alias iconActiveName: rowLayout.iconActiveName
+    property alias active: rowLayout.active
+    property alias showIconCircle: rowLayout.showIconCircle
     property string inputText: ""
     property string placeholderText: ""
-    property int inputWidth: 80
     property bool inputEnabled: true
     property var inputValidator: null
     property bool commitOnFocusLoss: false
@@ -22,63 +22,100 @@ MatusConnectedRow {
     property bool showReset: true
     property bool showUnfocusedBorder: true
     property alias textInput: inputField
+    property alias rightChildren: rowLayout.rightChildren
+    readonly property real _horizontalInset: Math.round(16 * Theming.paddingMultiplier)
+    readonly property real _verticalInset: Math.round(12 * Theming.paddingMultiplier)
 
-    // --- Signals ---
     signal textSubmitted(string text)
     signal resetClicked
 
-    // --- Layout & Geometry ---
-    interactive: false
     enabled: root.inputEnabled
-    // Fixed tall height — the base's dynamic height would collapse to
-    // rowHeight when no subtitle is set.
-    height: Theming.rowHeightTall
-    implicitHeight: Theming.rowHeightTall
+    // Live width hint for ColumnLayout parents (no fallback-hint capture).
+    implicitWidth: parent ? parent.width : 0
+    height: contentColumn.implicitHeight + (root._verticalInset * 2)
+    implicitHeight: height
 
-    rightChildren: [
-        StyledTextInput {
-            id: inputField
+    Column {
+        id: contentColumn
 
-            tone: root.effTone
-            Layout.alignment: Qt.AlignVCenter
-            Layout.fillWidth: false
-            implicitWidth: root.inputWidth
-            radius: Theming.radiusSm
-            showUnfocusedBorder: root.showUnfocusedBorder
-            horizontalAlignment: Text.AlignHCenter
-            fontAxes: Theming.fontAxesDemiBold
-            validator: root.inputValidator
-            inputEnabled: root.inputEnabled
-            placeholderText: root.placeholderText
-            text: root.inputText
-            onAccepted: {
-                if (!root.inputValidator || acceptableInput)
-                    root.textSubmitted(text.trim())
+        x: root._horizontalInset
+        y: root._verticalInset
+        width: parent.width - (root._horizontalInset * 2)
+        spacing: Theming.spacingLg
 
-                textInput.focus = false
-            }
-            onFocusLost: {
-                if (root.commitOnFocusLoss) {
-                    if (text.trim() !== root.inputText)
-                        root.textSubmitted(text.trim())
-                } else if (root.inputValidator && !acceptableInput) {
-                    text = Qt.binding(function () {
-                        return root.inputText
-                    })
-                }
-            }
-        },
-        MatusResetButton {
-            tone: root.effTone
-            Layout.alignment: Qt.AlignVCenter
-            isModified: root.isModified && root.showReset
-            enabled: root.inputEnabled
-            onClicked: {
-                root.resetClicked()
-                inputField.text = Qt.binding(function () {
-                    return root.inputText
-                })
+        // Header with the title and top-right reset action.
+        Item {
+            id: headerItem
+
+            width: parent.width
+            height: Math.max(Theming.iconCircleSize, rowLayout.implicitHeight)
+            implicitHeight: height
+
+            MatusRowLayout {
+                id: rowLayout
+
+                anchors.fill: parent
+                anchors.leftMargin: 0
+                anchors.rightMargin: 0
+                tone: root.effTone
+                rightChildren: [
+                    MatusResetButton {
+                        tone: root.effTone
+                        isModified: root.isModified && root.showReset
+                        onClicked: {
+                            root.resetClicked()
+                            inputField.text = Qt.binding(function () {
+                                return root.inputText
+                            })
+                        }
+                    }
+                ]
             }
         }
-    ]
+
+        // Inset, full-width text field.
+        Item {
+            id: inputContainer
+
+            width: parent.width
+            height: Theming.rowHeightTall
+
+            Rectangle {
+                anchors.fill: parent
+                radius: Theming.radiusMd
+                color: Theming.withAlpha(Theming.surface, MatusConfig.appearance.layerTransparency)
+            }
+
+            StyledTextInput {
+                id: inputField
+
+                anchors.fill: parent
+                tone: root.effTone
+                radius: Theming.radiusMd
+                showUnfocusedBorder: root.showUnfocusedBorder
+                horizontalAlignment: Text.AlignLeft
+                fontAxes: Theming.fontAxesRegular
+                validator: root.inputValidator
+                inputEnabled: root.inputEnabled
+                placeholderText: root.placeholderText
+                text: root.inputText
+                onAccepted: {
+                    if (!root.inputValidator || acceptableInput)
+                        root.textSubmitted(text.trim())
+
+                    textInput.focus = false
+                }
+                onFocusLost: {
+                    if (root.commitOnFocusLoss) {
+                        if (text.trim() !== root.inputText)
+                            root.textSubmitted(text.trim())
+                    } else if (root.inputValidator && !acceptableInput) {
+                        text = Qt.binding(function () {
+                            return root.inputText
+                        })
+                    }
+                }
+            }
+        }
+    }
 }

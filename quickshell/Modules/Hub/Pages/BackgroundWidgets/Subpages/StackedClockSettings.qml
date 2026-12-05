@@ -242,7 +242,6 @@ HubPageBase {
         title: "Time size"
         subtitle: "Pixel size of the time and day number"
         iconName: "format_size"
-        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.backgroundWidgets.clock.stacked.fontSize
         minValue: 40
         maxValue: 200
@@ -271,7 +270,6 @@ HubPageBase {
         title: "Label size"
         subtitle: "Pixel size of the weekday and meridian text"
         iconName: "format_size"
-        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
         minValue: 20
         maxValue: 100

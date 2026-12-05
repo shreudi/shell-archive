@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
@@ -122,18 +123,12 @@ HubPageBase {
         ]
     }
 
-    IslandPillIllustrator {
-        visible: !root.isBarConnected && MatusConfig.bar.islandStyle === "pill"
+    IslandIllustrator {
+        Layout.fillWidth: true
+        implicitHeight: Math.round(260 * Theming.paddingMultiplier)
+        tone: root.tone
         first: false
         last: false
-        tone: root.tone
-    }
-
-    IslandNotchIllustrator {
-        visible: root.isBarConnected || MatusConfig.bar.islandStyle === "notch"
-        first: false
-        last: false
-        tone: root.tone
     }
 
     MatusStepperRow {
@@ -392,7 +387,7 @@ HubPageBase {
         iconName: "lyrics"
         title: "Show lyrics"
         enabled: MatusConfig.bar.island.media
-        active: MatusConfig.bar.island.media && MatusConfig.bar.island.mediaLyrics
+        active: MatusConfig.bar.island.mediaLyrics
         subtitle: !MatusConfig.bar.island.media ? "Requires media playback to be enabled" : (MatusConfig.bar.island.mediaLyrics ? "Display active lyric line instead of media title" : "Display media title only")
         checked: MatusConfig.bar.island.mediaLyrics
         interactive: MatusConfig.bar.island.media

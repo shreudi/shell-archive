@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -19,7 +20,6 @@ MatusConnectedRect {
 
     readonly property bool _enabled: MatusConfig.dock.enabled
     readonly property bool _material: MatusConfig.dock.style === "material"
-    readonly property bool _dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property real _plateSize: MatusConfig.dock.iconSize + Math.round(10 * Theming.paddingMultiplier)
     readonly property real _dockInnerH: root._material ? root._plateSize : MatusConfig.dock.iconSize
     readonly property real _dockBodyH: root._dockInnerH + 2 * Math.round(9 * Theming.paddingMultiplier)
@@ -96,12 +96,38 @@ MatusConnectedRect {
                 width: root._dockBodyW
                 height: root._dockBodyH
                 x: (stage.width - width) / 2
-                y: root._dockAtTop ? (_float ? _edgeGap : 0) : (_float ? stage.height - height - _edgeGap : stage.height - height)
+                y: _float ? stage.height - height - _edgeGap : stage.height - height
+
+                Behavior on width {
+                    MatusAnim {
+                        type: MatusAnim.DefaultSpatial
+                    }
+                }
+
+                Behavior on height {
+                    MatusAnim {
+                        type: MatusAnim.DefaultSpatial
+                    }
+                }
+
+                Behavior on x {
+                    MatusAnim {
+                        type: MatusAnim.DefaultSpatial
+                    }
+                }
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.DefaultSpatial
+                    }
+                }
 
                 // Concave fillets extend past the body on both sides; the body's
                 // screen-facing corners stay at the fixed drawer radius.
                 MatusConcavedRect {
-                    visible: !dockBody._float
+                    opacity: dockBody._float ? 0 : 1
+                    visible: opacity > 0
+
                     x: -dockBody._fillet
                     width: parent.width + 2 * dockBody._fillet
                     height: parent.height
@@ -110,31 +136,50 @@ MatusConnectedRect {
                     bodyY: 0
                     bodyWidth: parent.width
                     bodyHeight: parent.height
-                    topLeftRadius: root._dockAtTop ? 0 : Theming.radiusLg
-                    topRightRadius: root._dockAtTop ? 0 : Theming.radiusLg
-                    bottomLeftRadius: root._dockAtTop ? Theming.radiusLg : 0
-                    bottomRightRadius: root._dockAtTop ? Theming.radiusLg : 0
+                    topLeftRadius: Theming.radiusLg
+                    topRightRadius: Theming.radiusLg
+                    bottomLeftRadius: 0
+                    bottomRightRadius: 0
                     fillets: [
                         {
                             "x": 0,
-                            "y": root._dockAtTop ? 0 : height - dockBody._fillet,
+                            "y": height - dockBody._fillet,
                             "size": dockBody._fillet,
-                            "corner": root._dockAtTop ? MatusConcavedRect.CornerEnum.TopRight : MatusConcavedRect.CornerEnum.BottomRight
+                            "corner": MatusConcavedRect.CornerEnum.BottomRight
                         },
                         {
                             "x": dockBody._fillet + parent.width,
-                            "y": root._dockAtTop ? 0 : height - dockBody._fillet,
+                            "y": height - dockBody._fillet,
                             "size": dockBody._fillet,
-                            "corner": root._dockAtTop ? MatusConcavedRect.CornerEnum.TopLeft : MatusConcavedRect.CornerEnum.BottomLeft
+                            "corner": MatusConcavedRect.CornerEnum.BottomLeft
                         }
                     ]
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
                 }
 
                 Rectangle {
-                    visible: dockBody._float
+                    opacity: dockBody._float ? 1 : 0
+                    visible: opacity > 0
                     anchors.fill: parent
                     radius: Math.min(MatusConfig.dock.floatRadius, height / 2)
                     color: Theming.surface
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+
+                    Behavior on radius {
+                        MatusAnim {
+                            type: MatusAnim.DefaultSpatial
+                        }
+                    }
                 }
 
                 // Dock icon row — pin button, app tiles, launcher opener
@@ -143,6 +188,12 @@ MatusConnectedRect {
 
                     anchors.centerIn: parent
                     spacing: MatusConfig.dock.iconSpacing
+
+                    Behavior on spacing {
+                        MatusAnim {
+                            type: MatusAnim.DefaultSpatial
+                        }
+                    }
 
                     // Pin button
                     PreviewIconButton {
@@ -171,13 +222,44 @@ MatusConnectedRect {
                             width: root._material ? root._plateSize : MatusConfig.dock.iconSize
                             height: root._dockInnerH
 
+                            Behavior on width {
+                                MatusAnim {
+                                    type: MatusAnim.DefaultSpatial
+                                }
+                            }
+
+                            Behavior on height {
+                                MatusAnim {
+                                    type: MatusAnim.DefaultSpatial
+                                }
+                            }
+
                             // Material shape plate behind the icon
                             MaterialShape {
-                                visible: root._material
+                                opacity: root._material ? 1 : 0
+                                visible: opacity > 0
                                 anchors.centerIn: parent
                                 implicitSize: tile._active ? root._plateSize : root._plateSize - Math.round(4 * Theming.paddingMultiplier)
                                 shape: tile._active ? MaterialShape.Shape.Cookie9Sided : MaterialShape.Shape.Square
                                 color: tile._active ? root.effTone.acc : Theming.withAlpha(root.effTone.acc, 0.30)
+
+                                Behavior on opacity {
+                                    MatusAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
+
+                                Behavior on implicitSize {
+                                    MatusAnim {
+                                        type: MatusAnim.DefaultSpatial
+                                    }
+                                }
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
                             }
 
                             MatusIcon {
@@ -186,6 +268,12 @@ MatusConnectedRect {
                                 text: tile.modelData
                                 font.pixelSize: root._iconPixel
                                 color: tile._active ? (root._material ? root.effTone.accOn : root.effTone.acc) : (root._material ? root.effTone.acc : root.effTone.on)
+
+                                Behavior on color {
+                                    MatusColorAnim {
+                                        type: MatusAnim.FastEffects
+                                    }
+                                }
                             }
                         }
                     }
@@ -270,12 +358,43 @@ MatusConnectedRect {
         width: root._material ? root._plateSize : MatusConfig.dock.iconSize
         height: root._dockInnerH
 
+        Behavior on width {
+            MatusAnim {
+                type: MatusAnim.DefaultSpatial
+            }
+        }
+
+        Behavior on height {
+            MatusAnim {
+                type: MatusAnim.DefaultSpatial
+            }
+        }
+
         MaterialShape {
-            visible: root._material
+            opacity: root._material ? 1 : 0
+            visible: opacity > 0
             anchors.centerIn: parent
             implicitSize: root._plateSize
             shape: MaterialShape.Shape.Cookie6Sided
             color: plateColor
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on implicitSize {
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
+                }
+            }
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
 
         MatusIcon {
@@ -284,6 +403,12 @@ MatusConnectedRect {
             text: glyph
             font.pixelSize: root._iconPixel
             color: iconColor
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
         }
     }
 

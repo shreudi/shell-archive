@@ -45,6 +45,10 @@ T.Slider {
     property bool iconClickable: false
 
     property var tone: null
+    property bool showValueIndicator: true
+    property string unit: ""
+    property bool flipIndicator: false
+    readonly property bool isIndicatorVisible: valueIndicator.visible
 
     property color inactiveColor: Theming.withAlpha(root.effTone ? root.effTone.bg : Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
 
@@ -145,6 +149,18 @@ T.Slider {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
 
+    readonly property real _indicatorGap: Math.round(6 * Theming.spacingMultiplier)
+    readonly property real _indicatorHeight: Math.round(38 * Theming.paddingMultiplier)
+    readonly property real _requiredIndicatorClearance: root._indicatorHeight + root._indicatorGap
+    property real _containerTopY: 0
+    property bool _insufficientTopClearance: false
+    readonly property bool _effectiveFlipBelow: !root.isVertical && (root.flipIndicator || root._insufficientTopClearance)
+    readonly property real _handleTrackCenter: root.handle ? root.handle.x + (root.handle.width / 2) : 0
+    readonly property real _indicatorWidth: Math.max(root._indicatorHeight, indicatorText.implicitWidth + Math.round(28 * Theming.spacingMultiplier))
+    readonly property real _indicatorNormalAboveY: (root.handle ? root.handle.y : 0) - root._indicatorHeight - root._indicatorGap
+    readonly property real _indicatorFlippedBelowY: root.height + root._indicatorGap
+    readonly property bool _indicatorIsFlipped: root._effectiveFlipBelow
+
     readonly property color _activeColor: root.active ? (root.effTone ? root.effTone.acc : Theming.primary) : Theming.outlineVariant
 
     readonly property color _inactiveColor: root.inactiveColor
@@ -152,6 +168,25 @@ T.Slider {
     readonly property color _disabledColor: Theming.outlineVariant
 
     signal iconClicked
+
+    function _updateIndicatorPlacement() {
+        var item = root.parent
+        var clipAncestor = null
+        while (item) {
+            if (item.flickableDirection === Flickable.VerticalFlick || (item.clip && item.height !== undefined && item.contentY !== undefined)) {
+                clipAncestor = item
+                break
+            } else if (item.clip && !clipAncestor) {
+                clipAncestor = item
+            }
+            item = item.parent
+        }
+
+        var topY = root.mapToItem(clipAncestor, 0, 0).y
+
+        root._containerTopY = topY
+        root._insufficientTopClearance = topY < root._requiredIndicatorClearance
+    }
 
     leftPadding: 0
     rightPadding: 0
@@ -162,6 +197,17 @@ T.Slider {
 
     implicitHeight: _handleSize
     implicitWidth: 200
+    z: root.showValueIndicator && root.pressed ? 2 : 0
+
+    // Placement only matters while the indicator can be visible (press-gated),
+    // so recompute on press and rare structural changes — not on geometry ticks.
+    onIsVerticalChanged: root._updateIndicatorPlacement()
+    onParentChanged: root._updateIndicatorPlacement()
+    onPressedChanged: {
+        if (root.pressed)
+            root._updateIndicatorPlacement()
+    }
+    Component.onCompleted: root._updateIndicatorPlacement()
 
     background: Item {
         width: root.availableWidth
@@ -272,6 +318,63 @@ T.Slider {
             MatusAnim {
                 type: MatusAnim.DefaultSpatial
             }
+        }
+    }
+
+    Rectangle {
+        id: valueIndicator
+
+        readonly property bool isIndicatorActive: root.showValueIndicator && root.pressed
+
+        width: root._indicatorWidth
+        height: root._indicatorHeight
+        radius: height / 2
+        color: Theming.surfaceContainerHigh
+        z: 99
+        rotation: root.isVertical ? 90 : 0
+
+        x: {
+            if (!root.isVertical)
+                return root.width > width ? Math.max(0, Math.min(root.width - width, root._handleTrackCenter - (width / 2))) : root._handleTrackCenter - (width / 2)
+
+            const center = Math.max(height / 2, Math.min(root.width - (height / 2), root._handleTrackCenter + (height / 2) + root._indicatorGap))
+            return center - (width / 2)
+        }
+        y: {
+            if (root.isVertical)
+                return (root.height - height) / 2
+            return root._indicatorIsFlipped ? root._indicatorFlippedBelowY : root._indicatorNormalAboveY
+        }
+
+        transformOrigin: root.isVertical ? Item.Center : (root._indicatorIsFlipped ? Item.Top : Item.Bottom)
+        scale: isIndicatorActive ? 1 : 0
+        opacity: isIndicatorActive ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on scale {
+            NumberAnimation {
+                duration: valueIndicator.isIndicatorActive ? MatusMotion.durationFastSpatial : MatusMotion.durationShort2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: valueIndicator.isIndicatorActive ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveEmphasizedAccel
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: valueIndicator.isIndicatorActive ? MatusMotion.durationFastEffects : MatusMotion.durationShort2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: valueIndicator.isIndicatorActive ? MatusMotion.curveFastEffects : MatusMotion.curveFastSpatial
+            }
+        }
+
+        MatusText {
+            id: indicatorText
+
+            anchors.centerIn: parent
+            text: Math.round(root.value) + root.unit
+            color: Theming.surfaceOn
+            size: Theming.fontSizeNormal
+            weight: MatusText.Weight.Medium
         }
     }
 

@@ -38,7 +38,6 @@ HubPageBase {
         title: "Blur strength"
         subtitle: "Lockscreen wallpaper blur amount"
         iconName: "blur_on"
-        sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
         value: MatusConfig.lockscreen.blurStrength
@@ -69,7 +68,6 @@ HubPageBase {
         title: "Blur tint opacity"
         subtitle: "Color wash opacity over wallpaper blur"
         iconName: "opacity"
-        sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
         value: MatusConfig.lockscreen.tintStrength
@@ -123,7 +121,6 @@ HubPageBase {
         title: "Vignette strength"
         subtitle: "Radial edge vignette falloff"
         iconName: "gradient"
-        sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
         value: MatusConfig.lockscreen.vignetteStrength
@@ -203,7 +200,6 @@ HubPageBase {
         title: "Element transparency"
         subtitle: "Password field, tools, power menu, toast, and notification background opacity"
         iconName: "layers"
-        sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
         value: MatusConfig.lockscreen.elementTransparency

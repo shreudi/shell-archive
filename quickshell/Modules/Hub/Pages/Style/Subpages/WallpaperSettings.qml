@@ -394,7 +394,6 @@ HubPageBase {
         iconName: "zoom_in_map"
         title: "Launcher zoom amount"
         subtitle: "How far the wallpaper zooms in for the launcher"
-        sliderVariant: MatusSlider.Variant.XXS
         value: Math.round((MatusConfig.wallpaper.launcherZoomAmount - 1.0) * 100)
         minValue: 1
         maxValue: 10
@@ -426,7 +425,6 @@ HubPageBase {
         iconName: "zoom_in"
         title: "Parallax zoom depth"
         subtitle: "Overall wallpaper overscan and 3D depth margin"
-        sliderVariant: MatusSlider.Variant.XXS
         value: Math.round((MatusConfig.wallpaper.parallaxZoom - 1.0) * 100)
         minValue: 0
         maxValue: 10
