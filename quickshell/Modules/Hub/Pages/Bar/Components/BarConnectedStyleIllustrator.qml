@@ -127,7 +127,7 @@ MatusConnectedRect {
                 delegate: BarIllustratorMarks {
                     required property int index
 
-                    x: root.shape === "waterdrop" ? (parent.width - width) / 2 : index === 0 ? parent.width * 0.10 : index === 1 ? (parent.width - width) / 2 : parent.width * 0.90 - width
+                    x: root.shape === "waterdrop" ? (connectedPreview.width - width) / 2 : index === 0 ? connectedPreview.width * 0.10 : index === 1 ? (connectedPreview.width - width) / 2 : connectedPreview.width * 0.90 - width
                     y: (connectedPreview._thickness - height) / 2
                     marks: 3
                     markWidth: Math.round(8 * Theming.paddingMultiplier)

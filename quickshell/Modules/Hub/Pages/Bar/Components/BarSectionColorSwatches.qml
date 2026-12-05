@@ -1,19 +1,16 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import qs.Core
 
-// Compact per-section color picker row — dots preview the resolved role
-// color, the active one wears the chapter accent ring.
+// Compact per-section color picker row — dots preview the resolved theme
+// role color, the active one wears the theme accent ring. Binds Theming
+// directly (no Hub tone system) since it previews global theme roles.
 Row {
     id: swatches
 
-    property var tone: null
     property string sectionColor: "surfaceContainer"
     property var roles: []
-
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? null
 
     signal colorPicked(string role)
 
@@ -32,7 +29,7 @@ Row {
             radius: height / 2
             color: Theming.resolveBarGroupColor(modelData.value)
             border.width: swatches.sectionColor === modelData.value ? Math.round(2 * Theming.paddingMultiplier) : 0
-            border.color: swatches.effTone ? swatches.effTone.acc : Theming.primary
+            border.color: Theming.primary
 
             MouseArea {
                 anchors.fill: parent

@@ -43,10 +43,6 @@ MatusConnectedRect {
 
     signal toggleRequest
 
-    function toggleDropdown() {
-        root.toggleRequest()
-    }
-
     function moveTo(idx, target) {
         if (idx === target || idx < 0 || target < 0 || idx >= root.widgetCount || target >= root.widgetCount)
             return
@@ -136,7 +132,7 @@ MatusConnectedRect {
                 hoverColor: root.effTone.acc
                 hoverIconColor: root.effTone.accOn
                 Layout.alignment: Qt.AlignVCenter
-                onClicked: root.toggleDropdown()
+                onClicked: root.toggleRequest()
             }
         }
 
@@ -175,12 +171,7 @@ MatusConnectedRect {
             spacing: Math.round(4 * Theming.spacingMultiplier)
 
             move: Transition {
-                NumberAnimation {
-                    property: "y"
-                    duration: root._dragActive ? 0 : MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveFastSpatial
-                }
+                DragShiftAnim {}
             }
 
             Repeater {
@@ -275,11 +266,7 @@ MatusConnectedRect {
                     }
 
                     Behavior on visualOffset {
-                        NumberAnimation {
-                            duration: root._dragActive ? 0 : MatusMotion.durationFastSpatial
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveFastSpatial
-                        }
+                        DragShiftAnim {}
                     }
 
                     Behavior on color {
@@ -311,7 +298,7 @@ MatusConnectedRect {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: width / 2
-                                color: gripMa.pressed || rowCard.isDragging ? Theming.withAlpha(root.effTone.acc, 0.20) : (gripMa.containsMouse ? Theming.withAlpha(root.effTone.on, 0.12) : "transparent")
+                                color: gripMa.pressed || rowCard.isDragging ? Theming.withAlpha(root.effTone.acc, Theming.opacityPress) : (gripMa.containsMouse ? Theming.withAlpha(root.effTone.on, Theming.opacityHover) : "transparent")
 
                                 MatusIcon {
                                     anchors.centerIn: parent
@@ -505,5 +492,13 @@ MatusConnectedRect {
             ignoreUnknownSignals: true
             target: pickerHost.item
         }
+    }
+
+    // One shared FastSpatial animation for the list move Transition and the
+    // visualOffset Behavior — they must stay identical so the drag-room
+    // offsets cancel exactly against the model move on release
+    component DragShiftAnim: MatusAnim {
+        type: MatusAnim.FastSpatial
+        duration: root._dragActive ? 0 : MatusMotion.durationFastSpatial
     }
 }

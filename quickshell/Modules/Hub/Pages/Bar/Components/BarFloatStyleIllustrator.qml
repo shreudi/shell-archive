@@ -51,6 +51,9 @@ MatusConnectedRect {
 
                 // Real bar geometry thickness, same as the connected preview.
                 readonly property real _barThickness: Theming.barHeight + Theming.barPadding
+                // Float bars hug their screen edge (BarGeometry padAlong) instead of centering
+                readonly property bool _topEdge: MatusConfig.bar.position !== "bottom"
+                readonly property real _barY: _topEdge ? MatusConfig.bar.floatEdgeMargin : height - MatusConfig.bar.floatEdgeMargin - _barThickness
 
                 width: parent.width
                 height: parent.height
@@ -59,8 +62,8 @@ MatusConnectedRect {
                 Rectangle {
                     visible: root.style === "free" && !root.transparentPreview
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: (parent.height - height) / 2
-                    width: Math.min(parent.width * MatusConfig.bar.width / 100, parent.width * 0.82)
+                    y: floatEdgePreview._barY
+                    width: parent.width * MatusConfig.bar.width / 100
                     height: floatEdgePreview._barThickness
                     radius: Math.min(MatusConfig.bar.floatRadius, height / 2)
                     color: root.transparentPreview ? "transparent" : Theming.surface
@@ -79,10 +82,10 @@ MatusConnectedRect {
                     delegate: Rectangle {
                         required property int index
 
-                        readonly property real _width: parent.width * (index === 1 ? 0.22 : 0.29)
+                        readonly property real _width: floatEdgePreview.width * (index === 1 ? 0.22 : 0.29)
 
-                        x: index === 1 ? (parent.width - _width) / 2 : index === 0 ? MatusConfig.bar.floatSideMargin : parent.width - _width - MatusConfig.bar.floatSideMargin
-                        y: (parent.height - height) / 2
+                        x: index === 1 ? (floatEdgePreview.width - _width) / 2 : index === 0 ? MatusConfig.bar.floatSideMargin : floatEdgePreview.width - _width - MatusConfig.bar.floatSideMargin
+                        y: floatEdgePreview._barY
                         width: _width
                         height: floatEdgePreview._barThickness
                         radius: Math.min(MatusConfig.bar.floatRadius, height / 2)
@@ -102,7 +105,9 @@ MatusConnectedRect {
                     visible: root.transparentPreview && MatusConfig.bar.adaptiveShadow
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.top: parent.top
+                    // Hugs the bar's edge like AdaptiveShadow; y binding instead of
+                    // opposing anchors (gotchas §27)
+                    y: floatEdgePreview._topEdge ? 0 : parent.height - height
                     height: Math.min(parent.height, MatusConfig.bar.floatEdgeMargin + floatEdgePreview._barThickness + Math.round(48 * Theming.paddingMultiplier))
 
                     gradient: Gradient {
@@ -112,19 +117,19 @@ MatusConnectedRect {
                         }
                         GradientStop {
                             position: 0.25
-                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root._shadowFactor)
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaNear * root._shadowFactor)
                         }
                         GradientStop {
                             position: 0.50
-                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root._shadowFactor)
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaMid * root._shadowFactor)
                         }
                         GradientStop {
                             position: 0.72
-                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root._shadowFactor)
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaSoft * root._shadowFactor)
                         }
                         GradientStop {
                             position: 0.88
-                            color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root._shadowFactor)
+                            color: Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaFade * root._shadowFactor)
                         }
                         GradientStop {
                             position: 1.0
@@ -140,11 +145,11 @@ MatusConnectedRect {
                     delegate: BarIllustratorMarks {
                         required property int index
 
-                        readonly property real _footprint: Math.min(parent.width * MatusConfig.bar.width / 100, parent.width * 0.82)
-                        readonly property real _footX: (parent.width - _footprint) / 2
+                        readonly property real _footprint: floatEdgePreview.width * MatusConfig.bar.width / 100
+                        readonly property real _footX: (floatEdgePreview.width - _footprint) / 2
 
                         x: _footX + (index === 0 ? _footprint * 0.08 : index === 1 ? (_footprint - width) / 2 : _footprint * 0.92 - width)
-                        y: MatusConfig.bar.floatEdgeMargin + (floatEdgePreview._barThickness - height) / 2
+                        y: floatEdgePreview._barY + (floatEdgePreview._barThickness - height) / 2
                         tone: root.effTone
                     }
                 }

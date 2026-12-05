@@ -52,7 +52,7 @@ MatusConnectedRect {
 
             radius: Math.round(12 * Theming.radiusMultiplier)
             color: root.effTone.bg
-            opacity: root._available ? 1 : 0.45
+            opacity: root._available ? 1 : Theming.opacityDisabled
 
             Behavior on opacity {
                 MatusAnim {

@@ -9,6 +9,7 @@ import qs.Components.Rows
 import qs.Modules.Hub
 import qs.Modules.Bar.Components
 import qs.Modules.Hub.Components
+import "../groupstyles.js" as GroupStyles
 
 MatusConnectedRect {
     id: root
@@ -35,7 +36,7 @@ MatusConnectedRect {
         BarIllustratorHeader {
             icon: "widgets"
             title: "Group style"
-            subtitle: MatusConfig.bar.unifyGroupStyle ? (root._leftStyle === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : root._leftStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill") : "Mixed styles across sections"
+            subtitle: MatusConfig.bar.unifyGroupStyle ? GroupStyles.subtitle(root._leftStyle) : "Mixed styles across sections"
             tone: root.effTone
         }
 

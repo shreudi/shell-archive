@@ -223,7 +223,7 @@ ColumnLayout {
                     Item {
                         id: groupHeader
 
-                        readonly property real _hoverOpacity: headerMouse.containsMouse ? 0.85 : 0.55
+                        readonly property real _hoverOpacity: headerMouse.containsMouse ? Theming.opacityNearFull : Theming.opacityHint
 
                         visible: groupDelegate._collapsible
                         width: parent.width

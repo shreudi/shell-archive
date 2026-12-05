@@ -302,7 +302,6 @@ HubPageBase {
         }
     }
 
-    // --- Section: Dashboard ---
     HubSectionHeader {
         first: false
         text: "Dashboard"

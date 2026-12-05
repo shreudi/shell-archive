@@ -6,6 +6,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Bar.Components as BarComponents
+import "../groupstyles.js" as GroupStyles
 
 HubPageBase {
     id: root
@@ -53,10 +54,6 @@ HubPageBase {
     ]
 
     // --- Functions ---
-    function groupStyleSubtitle(style) {
-        return style === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : style === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
-    }
-
     function groupStyleIndex(style) {
         return style === "segmented" ? 1 : style === "none" ? 2 : 0
     }
@@ -113,7 +110,7 @@ HubPageBase {
         iconName: "align_horizontal_left"
         title: root.isVerticalBar ? "Top section widget grouping" : "Left section widget grouping"
         active: true
-        subtitle: root.groupStyleSubtitle(MatusConfig.bar.leftGroupStyle)
+        subtitle: GroupStyles.subtitle(MatusConfig.bar.leftGroupStyle)
 
         rightChildren: [
             MatusConnectedButton {
@@ -136,7 +133,7 @@ HubPageBase {
         iconName: "align_horizontal_center"
         title: "Middle section widget grouping"
         active: true
-        subtitle: root.groupStyleSubtitle(MatusConfig.bar.middleGroupStyle)
+        subtitle: GroupStyles.subtitle(MatusConfig.bar.middleGroupStyle)
 
         rightChildren: [
             MatusConnectedButton {
@@ -159,7 +156,7 @@ HubPageBase {
         iconName: "align_horizontal_right"
         title: root.isVerticalBar ? "Bottom section widget grouping" : "Right section widget grouping"
         active: true
-        subtitle: root.groupStyleSubtitle(MatusConfig.bar.rightGroupStyle)
+        subtitle: GroupStyles.subtitle(MatusConfig.bar.rightGroupStyle)
 
         rightChildren: [
             MatusConnectedButton {
@@ -216,7 +213,6 @@ HubPageBase {
 
         rightChildren: [
             BarComponents.BarSectionColorSwatches {
-                tone: root.tone
                 roles: root.groupColorRoles
                 sectionColor: MatusConfig.bar.leftGroupColor
                 onColorPicked: function (role) {
@@ -239,7 +235,6 @@ HubPageBase {
 
         rightChildren: [
             BarComponents.BarSectionColorSwatches {
-                tone: root.tone
                 roles: root.groupColorRoles
                 sectionColor: MatusConfig.bar.middleGroupColor
                 onColorPicked: function (role) {
@@ -262,7 +257,6 @@ HubPageBase {
 
         rightChildren: [
             BarComponents.BarSectionColorSwatches {
-                tone: root.tone
                 roles: root.groupColorRoles
                 sectionColor: MatusConfig.bar.rightGroupColor
                 onColorPicked: function (role) {
@@ -273,7 +267,6 @@ HubPageBase {
         ]
     }
 
-    // --- Section: Popout Mode ---
     HubSectionHeader {
         first: false
         text: "Popouts"
