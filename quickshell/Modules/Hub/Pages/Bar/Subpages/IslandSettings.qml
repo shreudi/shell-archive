@@ -123,31 +123,12 @@ HubPageBase {
         ]
     }
 
-    Item {
-        id: islandIllustrator
-
-        readonly property bool _showNotch: root.isBarConnected || MatusConfig.bar.islandStyle === "notch"
-
+    IslandIllustrator {
         Layout.fillWidth: true
         implicitHeight: Math.round(260 * Theming.paddingMultiplier)
-
-        IslandPillIllustrator {
-            width: parent.width
-            height: parent.height
-            visible: !islandIllustrator._showNotch
-            first: false
-            last: false
-            tone: root.tone
-        }
-
-        IslandNotchIllustrator {
-            width: parent.width
-            height: parent.height
-            visible: islandIllustrator._showNotch
-            first: false
-            last: false
-            tone: root.tone
-        }
+        tone: root.tone
+        first: false
+        last: false
     }
 
     MatusStepperRow {
