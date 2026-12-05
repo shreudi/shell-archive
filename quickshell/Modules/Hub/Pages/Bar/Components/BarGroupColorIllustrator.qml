@@ -6,7 +6,6 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Rows
-import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
@@ -18,7 +17,7 @@ MatusConnectedRect {
     // Color roles offered for bar widget-group chrome ({ text, value }).
     property var roles: []
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(2)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     signal colorSelected(string role)
 
@@ -31,36 +30,11 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            MaterialShapeIcon {
-                iconName: "palette"
-                iconSize: Theming.iconSize
-                padding: Math.round(6 * Theming.paddingMultiplier)
-                containerColor: root.effTone.acc
-                iconColor: root.effTone.accOn
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingXs
-
-                MatusText {
-                    text: "Group color"
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: root.effTone.on
-                }
-
-                MatusText {
-                    text: root.roles.find(role => role.value === MatusConfig.bar.groupColor)?.text ?? "Surface"
-                    size: Theming.fontSizeSmallie
-                    color: root.effTone.onVariant
-                }
-            }
+        BarIllustratorHeader {
+            icon: "palette"
+            title: "Group color"
+            subtitle: root.roles.find(role => role.value === MatusConfig.bar.groupColor)?.text ?? "Surface"
+            tone: root.effTone
         }
 
         // Swatch option grid — every role tile previews its real resolved color

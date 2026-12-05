@@ -6,8 +6,6 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Components.Rows
-import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Bar.Components
 import qs.Modules.Hub.Components
@@ -17,24 +15,13 @@ MatusConnectedRect {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(2)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     // Effective per-section styles — unified sections share the master style.
     readonly property string _leftStyle: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle : MatusConfig.bar.leftGroupStyle
     readonly property string _middleStyle: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle : MatusConfig.bar.middleGroupStyle
     readonly property string _rightStyle: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle : MatusConfig.bar.rightGroupStyle
 
     signal styleSelected(string style)
-
-    // Marks ride on the resolved group color; container roles use their on-color.
-    function _markColorFor(role) {
-        if (role === "primaryContainer")
-            return Theming.primaryContainerOn
-        if (role === "secondaryContainer")
-            return Theming.secondaryContainerOn
-        if (role === "tertiaryContainer")
-            return Theming.tertiaryContainerOn
-        return Theming.surfaceOn
-    }
 
     Layout.fillWidth: true
     implicitHeight: Math.round(360 * Theming.paddingMultiplier)
@@ -45,36 +32,11 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            MaterialShapeIcon {
-                iconName: "widgets"
-                iconSize: Theming.iconSize
-                padding: Math.round(6 * Theming.paddingMultiplier)
-                containerColor: root.effTone.acc
-                iconColor: root.effTone.accOn
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingXs
-
-                MatusText {
-                    text: "Group style"
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: root.effTone.on
-                }
-
-                MatusText {
-                    text: MatusConfig.bar.unifyGroupStyle ? (root._leftStyle === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : root._leftStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill") : "Mixed styles across sections"
-                    size: Theming.fontSizeSmallie
-                    color: root.effTone.onVariant
-                }
-            }
+        BarIllustratorHeader {
+            icon: "widgets"
+            title: "Group style"
+            subtitle: MatusConfig.bar.unifyGroupStyle ? (root._leftStyle === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : root._leftStyle === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill") : "Mixed styles across sections"
+            tone: root.effTone
         }
 
         // Group chrome preview rendered with the real MatusBarGroup slots, so
@@ -213,7 +175,7 @@ MatusConnectedRect {
                         width: slotRoot._circle ? Math.round(parent.height * 0.32) : Math.round(parent.height * 0.55)
                         height: slotRoot._circle ? width : Math.round(parent.height * 0.16)
                         radius: height / 2
-                        color: groupRow.groupStyle === "none" ? root.effTone.acc : root._markColorFor(groupRow.colorRole)
+                        color: groupRow.groupStyle === "none" ? root.effTone.acc : Theming.resolveBarGroupOnColor(groupRow.colorRole)
                     }
                 }
             }

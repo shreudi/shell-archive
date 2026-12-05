@@ -5,8 +5,6 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Rows
-import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
@@ -17,7 +15,7 @@ MatusConnectedRect {
     property string style: "free"
     property bool transparentPreview: false
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(2)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     signal styleSelected(string style)
 
@@ -30,36 +28,11 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            MaterialShapeIcon {
-                iconName: root.transparentPreview ? "layers_clear" : "category"
-                iconSize: Theming.iconSize
-                padding: Math.round(6 * Theming.paddingMultiplier)
-                containerColor: root.effTone.acc
-                iconColor: root.effTone.accOn
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingXs
-
-                MatusText {
-                    text: root.transparentPreview ? "Transparent style" : "Float style"
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: root.effTone.on
-                }
-
-                MatusText {
-                    text: root.transparentPreview ? "Widget groups float directly over the wallpaper" : root.style === "isolated" ? "Independent floating island for each section" : "One continuous floating capsule"
-                    size: Theming.fontSizeSmallie
-                    color: root.effTone.onVariant
-                }
-            }
+        BarIllustratorHeader {
+            icon: root.transparentPreview ? "layers_clear" : "category"
+            title: root.transparentPreview ? "Transparent style" : "Float style"
+            subtitle: root.transparentPreview ? "Widget groups float directly over the wallpaper" : root.style === "isolated" ? "Independent floating island for each section" : "One continuous floating capsule"
+            tone: root.effTone
         }
 
         Rectangle {
@@ -91,22 +64,9 @@ MatusConnectedRect {
                     radius: Math.min(MatusConfig.bar.floatRadius, height / 2)
                     color: root.transparentPreview ? "transparent" : Theming.surface
 
-                    Row {
+                    BarIllustratorMarks {
                         anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        Repeater {
-                            model: 3
-
-                            delegate: Rectangle {
-                                required property int index
-
-                                width: Math.round(16 * Theming.paddingMultiplier)
-                                height: Math.round(4 * Theming.paddingMultiplier)
-                                radius: height / 2
-                                color: root.effTone.acc
-                            }
-                        }
+                        tone: root.effTone
                     }
                 }
 
@@ -128,20 +88,10 @@ MatusConnectedRect {
                         radius: Math.min(MatusConfig.bar.floatRadius, height / 2)
                         color: Theming.surface
 
-                        Row {
+                        BarIllustratorMarks {
                             anchors.centerIn: parent
-                            spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                            Repeater {
-                                model: 2
-
-                                delegate: Rectangle {
-                                    width: Math.round(16 * Theming.paddingMultiplier)
-                                    height: Math.round(4 * Theming.paddingMultiplier)
-                                    radius: height / 2
-                                    color: root.effTone.acc
-                                }
-                            }
+                            marks: 2
+                            tone: root.effTone
                         }
                     }
                 }

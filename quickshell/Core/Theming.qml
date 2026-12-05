@@ -604,6 +604,20 @@ Item {
         return withAlpha(surfaceContainer, MatusConfig.appearance.layerTransparency)
     }
 
+    // On-color counterpart for bar group chrome roles (marks drawn on the group color)
+    function resolveBarGroupOnColor(role) {
+        if (role === "primaryContainer")
+            return primaryContainerOn
+
+        if (role === "secondaryContainer")
+            return secondaryContainerOn
+
+        if (role === "tertiaryContainer")
+            return tertiaryContainerOn
+
+        return surfaceOn
+    }
+
     function withAlpha(baseColor, alpha) {
         return Qt.rgba(baseColor.r, baseColor.g, baseColor.b, alpha)
     }

@@ -5,10 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Rows
-import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.UnifiedShell
 import qs.Modules.Hub.Components
@@ -19,7 +16,7 @@ MatusConnectedRect {
     property var tone: null
     property string shape: "hugging"
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(2)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     signal shapeSelected(string shape)
 
@@ -32,36 +29,11 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            MaterialShapeIcon {
-                iconName: "dock_to_bottom"
-                iconSize: Theming.iconSize
-                padding: Math.round(6 * Theming.paddingMultiplier)
-                containerColor: root.effTone.acc
-                iconColor: root.effTone.accOn
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingXs
-
-                MatusText {
-                    text: "Connected style"
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: root.effTone.on
-                }
-
-                MatusText {
-                    text: root.shape === "waterdrop" ? "A centered capsule joined to the frame" : root.shape === "isolated" ? "Three independent islands attached to the frame" : "A continuous bar merged into the frame"
-                    size: Theming.fontSizeSmallie
-                    color: root.effTone.onVariant
-                }
-            }
+        BarIllustratorHeader {
+            icon: "dock_to_bottom"
+            title: "Connected style"
+            subtitle: root.shape === "waterdrop" ? "A centered capsule joined to the frame" : root.shape === "isolated" ? "Three independent islands attached to the frame" : "A continuous bar merged into the frame"
+            tone: root.effTone
         }
 
         ClippingRectangle {
@@ -152,28 +124,15 @@ MatusConnectedRect {
             Repeater {
                 model: root.shape === "waterdrop" ? 1 : 3
 
-                delegate: Row {
+                delegate: BarIllustratorMarks {
                     required property int index
-
-                    readonly property real _markWidth: Math.round(8 * Theming.paddingMultiplier)
-                    readonly property real _markGap: Math.round(4 * Theming.spacingMultiplier)
 
                     x: root.shape === "waterdrop" ? (parent.width - width) / 2 : index === 0 ? parent.width * 0.10 : index === 1 ? (parent.width - width) / 2 : parent.width * 0.90 - width
                     y: (connectedPreview._thickness - height) / 2
-                    spacing: _markGap
-
-                    Repeater {
-                        model: 3
-
-                        delegate: Rectangle {
-                            required property int index
-
-                            width: parent._markWidth
-                            height: Math.round(4 * Theming.paddingMultiplier)
-                            radius: height / 2
-                            color: root.effTone.acc
-                        }
-                    }
+                    marks: 3
+                    markWidth: Math.round(8 * Theming.paddingMultiplier)
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
+                    tone: root.effTone
                 }
             }
         }

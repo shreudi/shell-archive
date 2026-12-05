@@ -216,7 +216,7 @@ MatusConnectedRect {
                     readonly property string name: rowCard.widgetInfo.name
                     readonly property bool hasStyleOptions: rowCard.widgetInfo.styleOptions && rowCard.widgetInfo.styleOptions.length > 0
                     readonly property bool hasSubPage: rowCard.widgetInfo.subPageIdx !== undefined && rowCard.widgetInfo.subPageIdx >= 0
-                    readonly property real rowStep: rowCard.height + Math.round(4 * Theming.spacingMultiplier)
+                    readonly property real rowStep: rowCard.height + rowsCol.spacing
 
                     // Drag-to-reorder state (mirrors Dashboard TodoList rows)
                     readonly property bool isDragging: root._draggingUid === rowCard.uid
@@ -372,6 +372,7 @@ MatusConnectedRect {
                             iconName: rowCard.icon
                             text: rowCard.name
                             size: MatusChip.Size.S
+                            active: true
                             clickable: false
                             tone: root.effTone
                             Layout.alignment: Qt.AlignVCenter

@@ -57,6 +57,8 @@ ColumnLayout {
     }
 
     property var _collapsedIds: ({})
+    // Chapter uses labelled category groups (vs one implicit untagged list)
+    readonly property bool _grouped: root._groups.length > 0 && root._groups[0].name !== ""
 
     onChapterIdxChanged: root._collapsedIds = ({})
 
@@ -157,16 +159,17 @@ ColumnLayout {
             topPadding: Math.round(4 * Theming.paddingMultiplier)
             bottomPadding: Math.round(8 * Theming.paddingMultiplier)
 
-            // Overview pill
+            // Overview pill — chains into the subpage list when the chapter has
+            // no group tags; standalone above labelled category groups otherwise
             ChapterNavPill {
                 subIdx: -1
                 isFirst: true
-                isLast: true
+                isLast: root._grouped || (root.ch.subpages ?? []).length === 0
                 isActive: root.hubState.currentSubPageIdx === -1
                 prevIsActive: false
-                nextIsActive: false
+                nextIsActive: !root._grouped && root.hubState.currentSubPageIdx === 0
                 prevIsPressed: false
-                nextIsPressed: false
+                nextIsPressed: !root._grouped && subpagesCol.pressedSubIdx === 0
 
                 iconName: root.ch.iconName ?? "dashboard"
                 title: "Overview"
@@ -185,21 +188,21 @@ ColumnLayout {
 
                     required property var modelData
 
-                    readonly property string groupId: modelData.name ?? ""
-                    readonly property bool collapsible: groupId !== ""
-                    readonly property bool expanded: !collapsible || !(root._collapsedIds[groupId] === true)
+                    readonly property string _groupId: modelData.name ?? ""
+                    readonly property bool _collapsible: _groupId !== ""
+                    readonly property bool _expanded: !_collapsible || !(root._collapsedIds[_groupId] === true)
                     readonly property int _startSubIdx: modelData.start ?? 0
                     readonly property int _itemCount: modelData.items ? modelData.items.length : 0
-                    readonly property bool containsActive: root.hubState.currentSubPageIdx >= _startSubIdx && root.hubState.currentSubPageIdx < _startSubIdx + _itemCount
+                    readonly property bool _containsActive: root.hubState.currentSubPageIdx >= _startSubIdx && root.hubState.currentSubPageIdx < _startSubIdx + _itemCount
 
                     function setCollapsed(collapsed) {
-                        if (!groupDelegate.collapsible)
+                        if (!groupDelegate._collapsible)
                             return
                         const next = Object.assign({}, root._collapsedIds)
                         if (collapsed)
-                            next[groupDelegate.groupId] = true
+                            next[groupDelegate._groupId] = true
                         else
-                            delete next[groupDelegate.groupId]
+                            delete next[groupDelegate._groupId]
                         root._collapsedIds = next
                     }
 
@@ -207,12 +210,12 @@ ColumnLayout {
                     spacing: Math.round(4 * Theming.spacingMultiplier)
 
                     // Navigating into a page of this group always reveals it
-                    onContainsActiveChanged: {
-                        if (containsActive)
+                    on_ContainsActiveChanged: {
+                        if (_containsActive)
                             groupDelegate.setCollapsed(false)
                     }
                     Component.onCompleted: {
-                        if (containsActive)
+                        if (_containsActive)
                             groupDelegate.setCollapsed(false)
                     }
 
@@ -222,7 +225,7 @@ ColumnLayout {
 
                         readonly property real _hoverOpacity: headerMouse.containsMouse ? 0.85 : 0.55
 
-                        visible: groupDelegate.collapsible
+                        visible: groupDelegate._collapsible
                         width: parent.width
                         height: visible ? Math.round(30 * Theming.paddingMultiplier) : 0
 
@@ -234,7 +237,7 @@ ColumnLayout {
 
                             MatusText {
                                 Layout.fillWidth: true
-                                text: groupDelegate.groupId
+                                text: groupDelegate._groupId
                                 color: root.tone.on
                                 opacity: groupHeader._hoverOpacity
                                 size: Math.round(12 * Theming.fontMultiplier)
@@ -253,7 +256,7 @@ ColumnLayout {
                                 color: root.tone.on
                                 opacity: groupHeader._hoverOpacity
                                 font.pixelSize: Math.round(18 * Theming.fontMultiplier)
-                                rotation: groupDelegate.expanded ? 0 : -90
+                                rotation: groupDelegate._expanded ? 0 : -90
 
                                 Behavior on rotation {
                                     MatusAnim {
@@ -275,15 +278,15 @@ ColumnLayout {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: groupDelegate.setCollapsed(groupDelegate.expanded)
+                            onClicked: groupDelegate.setCollapsed(groupDelegate._expanded)
                         }
                     }
 
                     // Collapsed groups clip their pills away; pills stay instantiated
                     Item {
                         width: parent.width
-                        height: groupDelegate.expanded ? groupPillsCol.implicitHeight : 0
-                        clip: !groupDelegate.expanded || height < groupPillsCol.implicitHeight
+                        height: groupDelegate._expanded ? groupPillsCol.implicitHeight : 0
+                        clip: !groupDelegate._expanded || height < groupPillsCol.implicitHeight
 
                         Behavior on height {
                             MatusAnim {
@@ -309,7 +312,7 @@ ColumnLayout {
 
                                     subIdx: groupDelegate._startSubIdx + index
 
-                                    isFirst: index === 0
+                                    isFirst: index === 0 && groupDelegate._groupId !== ""
                                     isLast: index === (groupDelegate._itemCount - 1)
                                     isActive: root.hubState.currentSubPageIdx === subIdx
                                     prevIsActive: index > 0 && root.hubState.currentSubPageIdx === (subIdx - 1)

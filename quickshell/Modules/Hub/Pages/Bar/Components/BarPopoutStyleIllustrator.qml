@@ -7,7 +7,6 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Rows
-import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
@@ -17,7 +16,7 @@ MatusConnectedRect {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(2)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     // Docked popouts are impossible on isolated/transparent bar silhouettes.
     readonly property bool _available: MatusConfig.bar.mode !== "transparent" && !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") && !(MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")
     readonly property string _mode: _available ? MatusConfig.appearance.popoutMode : "float"
@@ -33,36 +32,11 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            MaterialShapeIcon {
-                iconName: "picture_in_picture"
-                iconSize: Theming.iconSize
-                padding: Math.round(6 * Theming.paddingMultiplier)
-                containerColor: root.effTone.acc
-                iconColor: root.effTone.accOn
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingXs
-
-                MatusText {
-                    text: "Widget popout mode"
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: root.effTone.on
-                }
-
-                MatusText {
-                    text: !root._available ? "Connected popouts are unavailable on isolated/transparent bars" : root._mode === "connected" ? "Popouts emerge fused from the bar edge" : "Popouts float detached beside the bar"
-                    size: Theming.fontSizeSmallie
-                    color: root.effTone.onVariant
-                }
-            }
+        BarIllustratorHeader {
+            icon: "picture_in_picture"
+            title: "Widget popout mode"
+            subtitle: !root._available ? "Connected popouts are unavailable on isolated/transparent bars" : root._mode === "connected" ? "Popouts emerge fused from the bar edge" : "Popouts float detached beside the bar"
+            tone: root.effTone
         }
 
         // The two BarPopoutBackground renders: connected popouts fuse flush to
@@ -97,22 +71,9 @@ MatusConnectedRect {
                 radius: height / 2
                 color: Theming.surface
 
-                Row {
+                BarIllustratorMarks {
                     anchors.centerIn: parent
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                    Repeater {
-                        model: 3
-
-                        delegate: Rectangle {
-                            required property int index
-
-                            width: Math.round(16 * Theming.paddingMultiplier)
-                            height: Math.round(4 * Theming.paddingMultiplier)
-                            radius: height / 2
-                            color: root.effTone.acc
-                        }
-                    }
+                    tone: root.effTone
                 }
             }
 

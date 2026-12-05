@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Rows
-import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
@@ -16,8 +13,7 @@ MatusConnectedRect {
     property var tone: null
     property string position: "top"
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(2)
-    readonly property bool isVertical: root.position === "left" || root.position === "right"
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     signal positionSelected(string position)
 
@@ -34,36 +30,11 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(10 * Theming.spacingMultiplier)
-
-            MaterialShapeIcon {
-                iconName: "vertical_align_center"
-                iconSize: Theming.iconSize
-                padding: Math.round(6 * Theming.paddingMultiplier)
-                containerColor: root.effTone.acc
-                iconColor: root.effTone.accOn
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: Theming.spacingXs
-
-                MatusText {
-                    text: "Bar position"
-                    size: Theming.fontSizeLarge
-                    weight: MatusText.Weight.DemiBold
-                    color: root.effTone.on
-                }
-
-                MatusText {
-                    text: "Choose an edge; the preview follows your selection"
-                    size: Theming.fontSizeSmallie
-                    color: root.effTone.onVariant
-                }
-            }
+        BarIllustratorHeader {
+            icon: "vertical_align_center"
+            title: "Bar position"
+            subtitle: "Choose an edge; the preview follows your selection"
+            tone: root.effTone
         }
 
         HubOptionGrid {
