@@ -151,7 +151,6 @@ HubPageBase {
         title: "Font size"
         subtitle: "Native font pixel size for crisp, unscaled lyrics text"
         iconName: "format_size"
-        sliderVariant: MatusSlider.Variant.XXS
         value: MatusConfig.backgroundWidgets.lyrics.fontSize || 20
         minValue: 14
         maxValue: 32

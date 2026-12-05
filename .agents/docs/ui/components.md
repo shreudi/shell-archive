@@ -211,6 +211,8 @@ Material 3 Android-style slider component.
     *   `icon` (`string`, Default: `""`): Icon identifier.
     *   `iconMode` (`enum`, Options: `None`, `Inset`): `Inset` pins the icon inside the track start.
     *   `iconClickable` (`bool`, Default: `false`): Toggles click detection on the track icon.
+    *   `showValueIndicator` (`bool`, Default: `true`): Shows the live value chip while dragging.
+    *   `unit` (`string`, Default: `""`): Appended to the drag indicator value.
     *   `from` / `to` / `value` / `stepSize` (`real`): Slider bounds.
     *   `updateOnRelease` (`bool`, Default: `false`): If true, `sliderValueChanged` signal fires ONLY on mouse release. Continuous updates still occur visually during drag.
 *   **Signals:**
@@ -218,11 +220,8 @@ Material 3 Android-style slider component.
     *   `iconClicked()`: Emitted when the track icon is clicked.
 
 ### 3.2 `MatusSliderRow` (`quickshell/Components/Rows/`)
-Hub settings row bundling an icon, title/subtitle, live value label, and reset button around a `MatusSlider`. Owns its background via `MatusConnectedRect` grouping (`first`/`last`/`connected`).
-*   **Layout Heights:**
-    *   `Title` mode: Hardcoded to `Theming.rowHeightSliderTall` (60px).
-    *   `TitleSubtitle` mode: Hardcoded to `Theming.rowHeightSliderXtall` (82px).
-*   **Properties:** Inherits core `MatusSlider` parameters, adding `title`, `subtitle`, `mode`, `unit` (e.g., `"%"`), `defaultValue` (shows reset button when customized), `updateOnRelease`, and `sliderVariant` (default XXS).
+Hub settings row with title/subtitle and an icon on the left, an inert live-value chip and optional reset button at the top right, and a full-width `MatusSlider` beneath. Owns its background via `MatusConnectedRect` grouping (`first`/`last`/`connected`).
+*   **Properties:** Adds `title`, `subtitle`, `mode`, `unit` (e.g., `"%"`), `defaultValue` (shows reset button when customized), `updateOnRelease`, and `sliderVariant` (default S).
 *   **CC note:** The Control Center uses its own module-local `QuickToggleSlider` (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/`) — compact height, inset track icon, fixed 0–100% range. The global row deliberately carries none of that; keep Hub-only features here and CC-only features there.
 
 ### 3.3 `MatusWaveSlider`

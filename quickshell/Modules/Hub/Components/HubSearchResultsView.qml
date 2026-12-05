@@ -497,7 +497,6 @@ Item {
             title: entry?.title ?? ""
             subtitle: entry?.subtitle ?? ""
             iconName: entry?.iconName ?? root.resolveIcon(entry)
-            sliderVariant: MatusSlider.Variant.XXS
             mode: entry?.mode !== undefined ? entry.mode : MatusSliderRow.Mode.Title
             revealActive: true
             updateOnRelease: entry?.updateOnRelease ?? false

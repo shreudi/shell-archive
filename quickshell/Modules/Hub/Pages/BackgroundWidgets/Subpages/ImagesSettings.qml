@@ -291,7 +291,6 @@ HubPageBase {
                     title: "Image size"
                     subtitle: "Dimensions of this photo on the desktop canvas"
                     iconName: "photo_size_select_large"
-                    sliderVariant: MatusSlider.Variant.XXS
                     updateOnRelease: true
                     value: entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
                     minValue: 80
@@ -326,7 +325,6 @@ HubPageBase {
                     title: "Corner radius"
                     subtitle: "Soft corner curvature on the natural shape"
                     iconName: "rounded_corner"
-                    sliderVariant: MatusSlider.Variant.XXS
                     updateOnRelease: true
                     value: entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
                     minValue: 0
@@ -360,7 +358,6 @@ HubPageBase {
                     title: "Scale"
                     subtitle: "Visual scale percentage on desktop canvas"
                     iconName: "aspect_ratio"
-                    sliderVariant: MatusSlider.Variant.XXS
                     updateOnRelease: true
                     value: Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
                     minValue: 50

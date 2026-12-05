@@ -5,9 +5,7 @@ import qs.Components.Buttons
 import qs.Components.Sliders
 import qs.Components.Visual
 
-// Hub settings slider row: icon + title/subtitle, live value readout and an
-// optional reset button, optionally grouped via MatusConnectedRect. CC has
-// its own module-local SliderRow (compact + inset icon + expandable detail).
+// Hub settings row with a full-width slider below its title and value controls.
 MatusConnectedRect {
     id: root
 
@@ -28,17 +26,20 @@ MatusConnectedRect {
     property bool revealActive: true
     property string unit: ""
     property var defaultValue: undefined
-    property int sliderVariant: MatusSlider.Variant.XXS
+    property int sliderVariant: MatusSlider.Variant.S
     property bool updateOnRelease: false
-    readonly property bool hasTitle: root.title !== ""
-    readonly property bool hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
+    readonly property bool _hasTitle: root.title !== ""
+    readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
+    readonly property real _horizontalInset: Math.round(8 * Theming.paddingMultiplier)
+    readonly property real _sliderInset: Math.round(8 * Theming.paddingMultiplier)
+    readonly property real _verticalInset: Math.round(6 * Theming.paddingMultiplier)
 
     signal sliderValueChanged(int newValue)
     signal resetClicked
 
     // Live width hint for ColumnLayout parents (no fallback-hint capture).
     implicitWidth: parent ? parent.width : 0
-    height: layoutColumn.implicitHeight
+    height: layoutColumn.implicitHeight + (root._verticalInset * 2)
     implicitHeight: height
     // Participates in group rounding only when part of a connected group.
     connected: root.first || root.last
@@ -46,57 +47,39 @@ MatusConnectedRect {
     // as one unit; embedded controls must not add their own opacity dimming
     // or it compounds.
     opacity: root.enabled ? 1 : Theming.opacityDisabled
+    z: slider.pressed ? 2 : 0
 
     Column {
         id: layoutColumn
 
-        width: parent.width
-        spacing: 0
+        x: root._horizontalInset
+        y: root._verticalInset
+        width: parent.width - (root._horizontalInset * 2)
+        spacing: Math.round(6 * Theming.spacingMultiplier)
 
-        // Header row containing the slider + value + reset.
+        // Header row with the title, value chip, and reset control.
         Item {
             id: headerItem
 
             width: parent.width
-            height: root.mode === MatusSliderRow.Mode.TitleSubtitle ? Theming.rowHeightSliderXtall : Theming.rowHeightSliderTall
+            height: Math.max(Theming.iconCircleSize, rowLayout.implicitHeight)
+            implicitHeight: height
 
             MatusRowLayout {
+                id: rowLayout
+
+                anchors.fill: parent
+                anchors.leftMargin: Math.round(8 * Theming.paddingMultiplier)
+                anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
                 tone: root.effTone
-                title: root.hasTitle ? root.title : ""
-                subtitle: root.hasSubtitle ? root.subtitle : ""
+                title: root._hasTitle ? root.title : ""
+                subtitle: root._hasSubtitle ? root.subtitle : ""
                 iconName: root.iconName
                 active: root.active
                 showIcon: root.iconName !== ""
                 rightChildren: [
-                    MatusText {
-                        id: maxValMeasure
-
-                        visible: false
-                        text: Math.round(root.maxValue) + root.unit
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                    },
-                    MatusText {
-                        id: minValMeasure
-
-                        visible: false
-                        text: Math.round(root.minValue) + root.unit
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                    },
-                    MatusText {
-                        Layout.alignment: Qt.AlignVCenter
-                        text: Math.round(slider.value) + root.unit
-                        color: Theming.surfaceVariantOn
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        horizontalAlignment: Text.AlignRight
-                        Layout.preferredWidth: Math.max(Math.round(44 * Theming.fontMultiplier), maxValMeasure.implicitWidth, minValMeasure.implicitWidth)
-                        Layout.fillWidth: false
-                    },
                     MatusResetButton {
                         tone: root.effTone
-                        Layout.alignment: Qt.AlignVCenter
                         isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
                         onClicked: root.resetClicked()
 
@@ -105,38 +88,49 @@ MatusConnectedRect {
                         visible: root.defaultValue !== undefined
                         opacity: isModified ? (hovered ? 1 : Theming.opacityHint) : 0
                         enabled: isModified && root.enabled
+                    },
+                    MatusChip {
+                        tone: root.effTone
+                        clickable: false
+                        size: MatusChip.Size.S
+                        customColor: root.effTone ? root.effTone.bg : Theming.primaryContainer
+                        customTextColor: root.effTone ? root.effTone.on : Theming.primaryContainerOn
+                        text: Math.round(slider.value) + root.unit
+                        textAlignment: Text.AlignHCenter
                     }
                 ]
+            }
+        }
 
-                MatusSlider {
-                    id: slider
+        MatusSlider {
+            id: slider
 
-                    tone: root.effTone
-                    Layout.fillWidth: true
-                    variant: root.sliderVariant
-                    revealActive: root.revealActive
-                    from: root.minValue
-                    to: root.maxValue
-                    stepSize: root.stepSize
-                    enabled: root.enabled
-                    active: root.active
-                    onMoved: {
-                        if (!root.updateOnRelease)
-                            root.sliderValueChanged(Math.round(slider.value))
-                    }
-                    onPressedChanged: {
-                        if (!slider.pressed && root.updateOnRelease)
-                            root.sliderValueChanged(Math.round(slider.value))
-                    }
+            x: root._sliderInset
+            width: parent.width - (root._sliderInset * 2)
+            tone: root.effTone
+            variant: root.sliderVariant
+            revealActive: root.revealActive
+            from: root.minValue
+            to: root.maxValue
+            stepSize: root.stepSize
+            unit: root.unit
+            enabled: root.enabled
+            active: root.active
+            onMoved: {
+                if (!root.updateOnRelease)
+                    root.sliderValueChanged(Math.round(slider.value))
+            }
+            onPressedChanged: {
+                if (!slider.pressed && root.updateOnRelease)
+                    root.sliderValueChanged(Math.round(slider.value))
+            }
 
-                    Binding {
-                        target: slider
-                        property: "value"
-                        value: root.value
-                        when: !slider.pressed
-                        delayed: true
-                    }
-                }
+            Binding {
+                target: slider
+                property: "value"
+                value: root.value
+                when: !slider.pressed
+                delayed: true
             }
         }
     }

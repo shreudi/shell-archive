@@ -265,7 +265,6 @@ HubPageBase {
         title: "Corner radius"
         subtitle: "Rounded screen corner size"
         iconName: "rounded_corner"
-        sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
         value: MatusConfig.appearance.screenCornerRadius
@@ -317,7 +316,6 @@ HubPageBase {
         title: "Base transparency"
         subtitle: "Status bar, launcher, and panel backgrounds"
         iconName: "dashboard"
-        sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
         updateOnRelease: true
@@ -349,7 +347,6 @@ HubPageBase {
         title: "Layers transparency"
         subtitle: "Pills, buttons, and row interface backgrounds"
         iconName: "layers"
-        sliderVariant: MatusSlider.Variant.XXS
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
         updateOnRelease: true
@@ -410,7 +407,6 @@ HubPageBase {
         title: "Overshoot strength"
         subtitle: "How bouncy the expressive motion feels"
         iconName: "motion_blur"
-        sliderVariant: MatusSlider.Variant.XXS
         revealActive: root.revealActive
         value: MatusConfig.animation.overshootStrength
         minValue: 0
@@ -437,7 +433,6 @@ HubPageBase {
         title: "Duration scale"
         subtitle: "Lower is faster animation, higher is slower animation"
         iconName: "speed"
-        sliderVariant: MatusSlider.Variant.XXS
         revealActive: root.revealActive
         value: MatusConfig.animation.speedScale
         minValue: 50
@@ -475,7 +470,6 @@ HubPageBase {
         title: "Deform scale"
         subtitle: "How bouncy the blob jelly effect feels"
         iconName: "waves"
-        sliderVariant: MatusSlider.Variant.XXS
         revealActive: root.revealActive
         value: MatusConfig.animation.jellyStrength
         minValue: 0

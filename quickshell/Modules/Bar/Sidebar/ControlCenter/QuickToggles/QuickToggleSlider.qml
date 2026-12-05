@@ -44,13 +44,6 @@ Item {
     readonly property bool vertical: root.effectiveSizeW <= 1 && root.effectiveSizeH > 1
     readonly property bool isHovered: (menuArea.containsMouse || slider.hovered) && !slider.pressed && root.enabled && root.sliderEnabled && !root.editMode
     readonly property bool isPressed: slider.pressed && root.enabled && root.sliderEnabled && !root.editMode
-    readonly property real indicatorGap: Math.round(6 * Theming.spacingMultiplier)
-    readonly property real indicatorHeight: Math.round(38 * Theming.paddingMultiplier)
-    readonly property real requiredClearance: root.indicatorHeight + root.indicatorGap
-    property real containerTopY: 0
-    property bool insufficientTopClearance: false
-    readonly property bool effectiveFlipBelow: root.flipIndicator || root.isTopRow || root.insufficientTopClearance
-    readonly property bool isIndicatorVisible: valueIndicator.visible && valueIndicator.opacity > 0.01
 
     // --- Signals ---
     signal moved(real value)
@@ -70,41 +63,15 @@ Item {
             root.effectiveRevealActive = true
     }
 
-    function updateIndicatorPlacement() {
-        var item = root.parent
-        var clipAncestor = null
-        while (item) {
-            if (item.flickableDirection === Flickable.VerticalFlick || (item.clip && item.height !== undefined && item.contentY !== undefined)) {
-                clipAncestor = item
-                break
-            } else if (item.clip && !clipAncestor) {
-                clipAncestor = item
-            }
-            item = item.parent
-        }
-
-        var topY = 0
-        if (clipAncestor && typeof root.mapToItem === "function") {
-            topY = root.mapToItem(clipAncestor, 0, 0).y
-        } else if (typeof root.mapToItem === "function") {
-            topY = root.mapToItem(null, 0, 0).y
-        }
-
-        root.containerTopY = topY
-        root.insufficientTopClearance = topY < root.requiredClearance
-    }
-
     anchors.fill: parent
     z: (root.isHovered || root.isPressed) ? 2 : 0
     opacity: root.enabled && root.sliderEnabled ? 1 : Theming.opacityDisabled
 
     onRevealActiveChanged: root.updateRevealState()
-    onIsTopRowChanged: root.updateIndicatorPlacement()
 
     Component.onCompleted: {
         if (root.revealActive)
             root.updateRevealState()
-        root.updateIndicatorPlacement()
     }
 
     Timer {
@@ -157,6 +124,10 @@ Item {
             from: root.minValue
             to: root.maxValue
             stepSize: root.stepSize
+            showValueIndicator: root.showValueIndicator
+            unit: root.unit
+            isTopRow: root.isTopRow
+            flipIndicator: root.flipIndicator
             enabled: root.sliderEnabled && root.enabled && !root.editMode
             active: root.active
             icon: root.trackIcon
@@ -165,10 +136,6 @@ Item {
 
             onMoved: root.moved(slider.value)
             onIconClicked: root.iconClicked()
-            onPressedChanged: {
-                if (pressed)
-                    root.updateIndicatorPlacement()
-            }
         }
 
         // Edit mode border outline
@@ -183,63 +150,6 @@ Item {
                 MatusColorAnim {
                     type: MatusAnim.FastEffects
                 }
-            }
-        }
-
-        // Value Indicator Tooltip
-        Rectangle {
-            id: valueIndicator
-
-            // Handle centre along the slider's local track axis.
-            readonly property real handleTrackCenter: slider.handle ? (slider.handle.x + (slider.handle.width / 2)) : 0
-            readonly property real indicatorWidth: Math.max(height, indicatorText.implicitWidth + Math.round(28 * Theming.spacingMultiplier))
-            readonly property bool isIndicatorActive: root.showValueIndicator && slider.pressed
-
-            readonly property real normalAboveY: root.vertical ? Math.round(root.height - handleTrackCenter - height - root.indicatorGap) : ((slider.handle ? slider.handle.y : 0) - height - root.indicatorGap)
-
-            readonly property real flippedBelowY: root.vertical ? Math.round(root.height - handleTrackCenter + (slider.handle ? slider.handle.width : Math.round(4 * Theming.paddingMultiplier)) + root.indicatorGap) : (root.height + root.indicatorGap)
-
-            readonly property bool verticalFlipBelow: root.vertical && (normalAboveY < 0 || (root.containerTopY + normalAboveY < 0))
-            readonly property bool isFlipped: root.vertical ? verticalFlipBelow : root.effectiveFlipBelow
-
-            width: indicatorWidth
-            height: root.indicatorHeight
-            radius: height / 2
-            color: Theming.surfaceContainerHigh
-            z: 99
-
-            x: root.vertical ? Math.round((root.width - width) / 2) : (root.width > width ? Math.max(0, Math.min(root.width - width, handleTrackCenter - (width / 2))) : (handleTrackCenter - (width / 2)))
-            y: isFlipped ? flippedBelowY : normalAboveY
-
-            transformOrigin: isFlipped ? Item.Top : Item.Bottom
-            scale: isIndicatorActive ? 1.0 : 0.0
-            opacity: isIndicatorActive ? 1.0 : 0.0
-            visible: opacity > 0
-
-            Behavior on scale {
-                NumberAnimation {
-                    duration: valueIndicator.isIndicatorActive ? MatusMotion.durationFastSpatial : MatusMotion.durationShort2
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: valueIndicator.isIndicatorActive ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveEmphasizedAccel
-                }
-            }
-
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: valueIndicator.isIndicatorActive ? MatusMotion.durationFastEffects : MatusMotion.durationShort2
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: valueIndicator.isIndicatorActive ? MatusMotion.curveFastEffects : MatusMotion.curveFastSpatial
-                }
-            }
-
-            MatusText {
-                id: indicatorText
-
-                anchors.centerIn: parent
-                text: Math.round(slider.value) + root.unit
-                color: Theming.surfaceOn
-                size: Theming.fontSizeNormal
-                weight: MatusText.Weight.Medium
             }
         }
 
