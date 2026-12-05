@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -6,41 +8,24 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
+// fillWidth sizes the section from the layout column — a plain width binding
+// would circularize against the positioner's implicit-width computation.
 ColumnLayout {
     Layout.fillWidth: true
     spacing: Math.round(2 * Theming.spacingMultiplier)
 
     HubSectionHeader {
-        first: false
         text: "Weather"
     }
 
-    MatusTextInputRow {
+    WeatherFormatIllustrator {
         first: true
         last: false
-        iconName: "location_on"
-        title: "Weather location"
-        subtitle: "Leave empty to auto-detect, or enter a city name"
-        active: isModified
-        inputWidth: 140
-        inputText: MatusConfig.services.weather.location
-        commitOnFocusLoss: true
-        isModified: MatusConfig.services.weather.location !== ""
-        onTextSubmitted: function (text) {
-            MatusConfig.services.weather.location = text
-            MatusWeatherService.fetchWeather()
-            MatusLogger.log("Set", "Weather location: " + MatusConfig.services.weather.location)
-        }
-        onResetClicked: {
-            MatusConfig.services.weather.location = ""
-            MatusWeatherService.fetchWeather()
-            MatusLogger.log("Set", "Reset weather location")
-        }
     }
 
     MatusConnectedRow {
         first: false
-        last: true
+        last: false
         interactive: false
         iconName: "thermostat"
         title: "Temperature units"
@@ -59,5 +44,29 @@ ColumnLayout {
                 }
             }
         ]
+    }
+
+    MatusTextInputRow {
+        first: false
+        last: true
+        iconName: "location_on"
+        title: "Weather location"
+        subtitle: "Leave empty to auto-detect, or enter a city name"
+        placeholderText: "City name"
+        active: isModified
+        inputWidth: 140
+        inputText: MatusConfig.services.weather.location
+        commitOnFocusLoss: true
+        isModified: MatusConfig.services.weather.location !== ""
+        onTextSubmitted: function (text) {
+            MatusConfig.services.weather.location = text
+            MatusWeatherService.fetchWeather()
+            MatusLogger.log("Set", "Weather location: " + MatusConfig.services.weather.location)
+        }
+        onResetClicked: {
+            MatusConfig.services.weather.location = ""
+            MatusWeatherService.fetchWeather()
+            MatusLogger.log("Set", "Reset weather location")
+        }
     }
 }

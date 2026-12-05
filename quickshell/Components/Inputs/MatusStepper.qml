@@ -114,7 +114,8 @@ Item {
     }
 
     implicitHeight: root.baseHeight
-    implicitWidth: Math.round(140 * Theming.paddingMultiplier)
+    // Grow past the default width when the formatted value + suffix needs more room
+    implicitWidth: Math.max(Math.round(140 * Theming.paddingMultiplier), root.baseHeight * 2 + centerBox.implicitWidth + root.buttonSpacing * 2)
 
     Component.onDestruction: root.stopAutoRepeat()
 

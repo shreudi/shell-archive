@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 import qs.Services
@@ -15,6 +17,12 @@ HubPageBase {
         service: MatusNightLightService
     }
 
+    // Status
+    HubSectionHeader {
+        first: true
+        text: "Status"
+    }
+
     MatusToggleRow {
         first: true
         last: false
@@ -29,7 +37,7 @@ HubPageBase {
 
     MatusToggleRow {
         first: false
-        last: false
+        last: true
         iconName: "bedtime"
         title: "Enable Now"
         subtitle: MatusNightLightService.scheduleOverride ? "Returns at next scheduled night" : "Apply night temperature now"
@@ -38,8 +46,13 @@ HubPageBase {
         onToggled: MatusNightLightService.scheduleOverride ? MatusNightLightService.clearOverride() : MatusNightLightService.enableNow()
     }
 
+    // Temperature
+    HubSectionHeader {
+        text: "Temperature"
+    }
+
     MatusStepperRow {
-        first: false
+        first: true
         last: false
         title: "Night Temperature"
         iconName: "bedtime"
@@ -58,7 +71,7 @@ HubPageBase {
 
     MatusStepperRow {
         first: false
-        last: false
+        last: true
         title: "Day Temperature"
         iconName: "light_mode"
         value: MatusConfig.services.nightLight.dayTemp
@@ -74,8 +87,13 @@ HubPageBase {
         }
     }
 
+    // Schedule
+    HubSectionHeader {
+        text: "Schedule"
+    }
+
     MatusToggleRow {
-        first: false
+        first: true
         last: false
         iconName: "wb_twilight"
         title: "Automatic Schedule"
