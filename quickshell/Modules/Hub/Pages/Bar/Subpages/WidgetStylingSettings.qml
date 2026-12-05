@@ -5,6 +5,8 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Bar.Components as BarComponents
+import "../groupstyles.js" as GroupStyles
 
 HubPageBase {
     id: root
@@ -52,10 +54,6 @@ HubPageBase {
     ]
 
     // --- Functions ---
-    function groupStyleSubtitle(style) {
-        return style === "segmented" ? "Neighbouring widgets fuse, ChromeOS style" : style === "none" ? "No widget backgrounds at all" : "Each widget is its own floating pill"
-    }
-
     function groupStyleIndex(style) {
         return style === "segmented" ? 1 : style === "none" ? 2 : 0
     }
@@ -70,27 +68,19 @@ HubPageBase {
         text: "Grouping & Styling"
     }
 
-    MatusConnectedRow {
+    BarComponents.BarGroupStyleIllustrator {
         first: true
         last: false
-        interactive: false
-        iconName: "splitscreen"
-        title: "Widget popout mode"
-        active: true
-        subtitle: (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated")) ? "Floating (Connected Popout Mode is unavailable in isolated/transparent bars)" : (MatusConfig.appearance.popoutMode === "connected" ? ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Popouts emerge from the side edge" : "Popouts emerge from the bar edge") : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? "Popouts float beside the bar" : "Popouts float below the bar"))
-
-        rightChildren: [
-            MatusConnectedButton {
-                enabled: !(MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") && !(MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated") && MatusConfig.bar.mode !== "transparent"
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ((MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated") || MatusConfig.bar.mode === "transparent") ? ["Float"] : ["Float", "Connected"]
-                currentIndex: ((MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated") || (MatusConfig.bar.mode === "connected" && MatusConfig.bar.connectedShape === "isolated") || MatusConfig.bar.mode === "transparent") ? 0 : (MatusConfig.appearance.popoutMode === "connected" ? 1 : 0)
-                onSelected: function (index) {
-                    MatusConfig.appearance.popoutMode = index === 1 ? "connected" : "float"
-                    MatusLogger.log("Set", "Popout mode: " + MatusConfig.appearance.popoutMode)
-                }
+        tone: root.tone
+        onStyleSelected: function (style) {
+            MatusConfig.bar.groupStyle = style
+            if (!MatusConfig.bar.unifyGroupStyle) {
+                MatusConfig.bar.leftGroupStyle = style
+                MatusConfig.bar.middleGroupStyle = style
+                MatusConfig.bar.rightGroupStyle = style
             }
-        ]
+            MatusLogger.log("Set", "Bar group style: " + style)
+        }
     }
 
     MatusToggleRow {
@@ -113,29 +103,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.bar.unifyGroupStyle
-        first: false
-        last: false
-        interactive: false
-        iconName: "workspaces"
-        title: "Widget grouping"
-        active: true
-        subtitle: root.groupStyleSubtitle(MatusConfig.bar.groupStyle)
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Pills", "Segmented", "None"]
-                currentIndex: root.groupStyleIndex(MatusConfig.bar.groupStyle)
-                onSelected: function (index) {
-                    MatusConfig.bar.groupStyle = index === 1 ? "segmented" : index === 2 ? "none" : "pills"
-                    MatusLogger.log("Set", "Bar group style: " + MatusConfig.bar.groupStyle)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupStyle
         first: false
         last: false
@@ -143,7 +110,7 @@ HubPageBase {
         iconName: "align_horizontal_left"
         title: root.isVerticalBar ? "Top section widget grouping" : "Left section widget grouping"
         active: true
-        subtitle: root.groupStyleSubtitle(MatusConfig.bar.leftGroupStyle)
+        subtitle: GroupStyles.subtitle(MatusConfig.bar.leftGroupStyle)
 
         rightChildren: [
             MatusConnectedButton {
@@ -166,7 +133,7 @@ HubPageBase {
         iconName: "align_horizontal_center"
         title: "Middle section widget grouping"
         active: true
-        subtitle: root.groupStyleSubtitle(MatusConfig.bar.middleGroupStyle)
+        subtitle: GroupStyles.subtitle(MatusConfig.bar.middleGroupStyle)
 
         rightChildren: [
             MatusConnectedButton {
@@ -189,7 +156,7 @@ HubPageBase {
         iconName: "align_horizontal_right"
         title: root.isVerticalBar ? "Bottom section widget grouping" : "Right section widget grouping"
         active: true
-        subtitle: root.groupStyleSubtitle(MatusConfig.bar.rightGroupStyle)
+        subtitle: GroupStyles.subtitle(MatusConfig.bar.rightGroupStyle)
 
         rightChildren: [
             MatusConnectedButton {
@@ -202,6 +169,22 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    BarComponents.BarGroupColorIllustrator {
+        first: false
+        last: !MatusConfig.bar.unifyGroupColors
+        tone: root.tone
+        roles: root.groupColorRoles
+        onColorSelected: function (role) {
+            MatusConfig.bar.groupColor = role
+            if (!MatusConfig.bar.unifyGroupColors) {
+                MatusConfig.bar.leftGroupColor = role
+                MatusConfig.bar.middleGroupColor = role
+                MatusConfig.bar.rightGroupColor = role
+            }
+            MatusLogger.log("Set", "Bar group color: " + role)
+        }
     }
 
     MatusToggleRow {
@@ -219,32 +202,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: MatusConfig.bar.unifyGroupColors
-        first: false
-        last: MatusConfig.bar.unifyGroupColors
-        interactive: false
-        iconName: "palette"
-        title: "Group color"
-        active: MatusConfig.bar.groupColor !== "surfaceContainer"
-        subtitle: "Color role behind widget group pills"
-
-        rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: root.groupColorRoles
-                currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.groupColor)
-                    return idx >= 0 ? idx : 0
-                }
-                onSelected: function (index) {
-                    MatusConfig.bar.groupColor = root.groupColorRoles[index].value
-                    MatusLogger.log("Set", "Bar group color: " + MatusConfig.bar.groupColor)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupColors
         first: false
         last: false
@@ -255,16 +212,12 @@ HubPageBase {
         subtitle: root.isVerticalBar ? "Color role behind top section widget group pills" : "Color role behind left section widget group pills"
 
         rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: root.groupColorRoles
-                currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.leftGroupColor)
-                    return idx >= 0 ? idx : 0
-                }
-                onSelected: function (index) {
-                    MatusConfig.bar.leftGroupColor = root.groupColorRoles[index].value
-                    MatusLogger.log("Set", "Left bar group color: " + MatusConfig.bar.leftGroupColor)
+            BarComponents.BarSectionColorSwatches {
+                roles: root.groupColorRoles
+                sectionColor: MatusConfig.bar.leftGroupColor
+                onColorPicked: function (role) {
+                    MatusConfig.bar.leftGroupColor = role
+                    MatusLogger.log("Set", "Left bar group color: " + role)
                 }
             }
         ]
@@ -281,16 +234,12 @@ HubPageBase {
         subtitle: "Color role behind middle section widget group pills"
 
         rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: root.groupColorRoles
-                currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.middleGroupColor)
-                    return idx >= 0 ? idx : 0
-                }
-                onSelected: function (index) {
-                    MatusConfig.bar.middleGroupColor = root.groupColorRoles[index].value
-                    MatusLogger.log("Set", "Middle bar group color: " + MatusConfig.bar.middleGroupColor)
+            BarComponents.BarSectionColorSwatches {
+                roles: root.groupColorRoles
+                sectionColor: MatusConfig.bar.middleGroupColor
+                onColorPicked: function (role) {
+                    MatusConfig.bar.middleGroupColor = role
+                    MatusLogger.log("Set", "Middle bar group color: " + role)
                 }
             }
         ]
@@ -307,19 +256,30 @@ HubPageBase {
         subtitle: root.isVerticalBar ? "Color role behind bottom section widget group pills" : "Color role behind right section widget group pills"
 
         rightChildren: [
-            MatusSplitButton {
-                mode: MatusSplitButton.Mode.TextOnly
-                model: root.groupColorRoles
-                currentIndex: {
-                    const idx = root.groupColorRoles.findIndex(role => role.value === MatusConfig.bar.rightGroupColor)
-                    return idx >= 0 ? idx : 0
-                }
-                onSelected: function (index) {
-                    MatusConfig.bar.rightGroupColor = root.groupColorRoles[index].value
-                    MatusLogger.log("Set", "Right bar group color: " + MatusConfig.bar.rightGroupColor)
+            BarComponents.BarSectionColorSwatches {
+                roles: root.groupColorRoles
+                sectionColor: MatusConfig.bar.rightGroupColor
+                onColorPicked: function (role) {
+                    MatusConfig.bar.rightGroupColor = role
+                    MatusLogger.log("Set", "Right bar group color: " + role)
                 }
             }
         ]
+    }
+
+    HubSectionHeader {
+        first: false
+        text: "Popouts"
+    }
+
+    BarComponents.BarPopoutStyleIllustrator {
+        first: true
+        last: true
+        tone: root.tone
+        onModeSelected: function (mode) {
+            MatusConfig.appearance.popoutMode = mode
+            MatusLogger.log("Set", "Popout mode: " + mode)
+        }
     }
 
     // --- Section: Widget Dimensions ---

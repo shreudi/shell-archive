@@ -97,6 +97,8 @@ readonly property color textColor: effTone.on
 readonly property color textVariantColor: effTone.onVariant ?? effTone.on
 ```
 
+**Domain illustrator exception:** Illustrators whose preview depicts a specific chapter's own domain (`HubBarIllustrator`, `HubDockIllustrator`, `HubServicesIllustrator`, `HubDevicesIllustrator`) deliberately fall back to that chapter's tone (e.g. `HubChapters.cardTone(2)` for the Status Bar) so the preview keeps its domain palette when instantiated outside its chapter (Hub home bento tiles, reuse elsewhere). Generic rows, grids, headers, and layout cards — including all Bar settings-page components under `Pages/Bar/Components/` — use the plain `cardTone(0)` fallback above. The one deliberate non-tone exception is `BarSectionColorSwatches`: it previews global theme roles, so it binds `Theming.*` colors directly instead of the tone system.
+
 ### Scope Boundary: Hub Components vs Global Components
 
 - **Hub-Domain Components (`quickshell/Modules/Hub/Components/*` and Hub Subpages)**:

@@ -26,7 +26,7 @@ HubPageBase {
 
     HubSectionHeader {
         first: true
-        text: "Bar Settings"
+        text: "Look & Layout"
     }
 
     HubNavRow {
@@ -34,9 +34,9 @@ HubPageBase {
 
         first: true
         last: false
-        iconName: "crop_16_9"
-        title: "Bar Look"
-        subtitle: "Bar shape, position, and Dynamic Island settings"
+        iconName: "design_services"
+        title: "Bar look & style"
+        subtitle: "Bar shape, position, margins, and behavior"
         onClicked: root.hubState.openSubPage(1)
     }
 
@@ -46,13 +46,28 @@ HubPageBase {
         first: false
         last: false
         iconName: "dashboard_customize"
-        title: "Widget Grouping & Styling"
+        title: "Widget grouping & styling"
         subtitle: "Widget popout mode, section grouping, group colors, pill sizing, and spacing"
         onClicked: root.hubState.openSubPage(2)
     }
 
-    BarSectionLayout {
+    HubNavRow {
+        id: dynamicIslandNavRow
+
         first: false
+        last: true
+        iconName: "crop_16_9"
+        title: "Dynamic island"
+        subtitle: "Island style, sizing, auto-hide, and glance addons"
+        onClicked: root.hubState.openSubPage(3)
+    }
+
+    HubSectionHeader {
+        text: "Section Layout"
+    }
+
+    BarSectionLayout {
+        first: true
         last: false
         sectionTitle: root.isVerticalBar ? "Top Section" : "Left Section"
         layout: MatusConfig.bar.leftLayout

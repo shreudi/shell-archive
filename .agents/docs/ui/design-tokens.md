@@ -192,6 +192,8 @@ Two shadow recipes, both using the matugen M3 `shadow` color:
 *   `modalShadowOffsetY` (0) / `modalShadowOffsetX` (0): Shadow offsets.
 *   Also gated by `MatusConfig.shadowsEnabled` — both hosts gate `layer.enabled` so the FBO pass is skipped entirely when off.
 
+**Adaptive contrast scrim** (bar-edge shadow, `AdaptiveShadow.qml` + `BarFloatStyleIllustrator` preview): a shared 5-stop gradient recipe over `Theming.surfaceContainerLowest`, alpha stops scaled by the user's `shadowStrength` — `scrimAlphaNear` (0.70), `scrimAlphaMid` (0.35), `scrimAlphaSoft` (0.12), `scrimAlphaFade` (0.03); the edge stop is full `shadowStrength`.
+
 ---
 
 ## 5. Animation Spec Curves

@@ -31,7 +31,7 @@ Dashboard settings (`Bar/Subpages/DashboardSettings`, `bar.dashboard`): `showNav
 
 The vertical Island hides on its own setting, independent of the side bar.
 
-- `MatusConfig.bar.island.autoHide: "off" | "always" | "smart"` (default `"off"`). Hub: IslandSettings → Shape → Auto-hide island (visible only on left/right).
+- `MatusConfig.bar.island.autoHide: "off" | "always" | "smart"` (default `"off"`). Hub: IslandSettings → General → Auto-hide island (visible only on left/right).
 - `BarState.dynamicIslandEffectiveAutoHide` mirrors bar math off `island.autoHide` (`fullscreen || always || smart&&hasWindows`). Horizontal islands still follow the bar.
 - `dynamicIslandReveal`/`dynamicIslandRevealProgress` own the Island clock; `dynamicIslandRevealTranslateY` slides by `dynamicIslandFarEdge + 10 * Theming.paddingMultiplier`. Backgrounds follow the same clock in vertical: `IslandConnectedBackground` reads `dynamicIslandRevealProgress` and uses `BarDynamicIslandHitbox.hitboxRect`/`offsetDelta` for screen-space geometry. The Island stays top-centered even on a vertical bar, so projecting its shape through the bar's orientation would move the background to the side edge. Horizontal bars use the same hitbox source to keep the background aligned with the content during reveal.
 - Notch islands are covered (not pill-only) — connected vertical is always notch, so gating to pill made the split a no-op there.

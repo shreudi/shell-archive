@@ -66,19 +66,19 @@ PanelWindow {
             }
             GradientStop {
                 position: 0.25
-                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaFade * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaNear * root.shadowFactor)
             }
             GradientStop {
                 position: 0.50
-                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaSoft * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaMid * root.shadowFactor)
             }
             GradientStop {
                 position: 0.72
-                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.35 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.12 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaMid * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaSoft * root.shadowFactor)
             }
             GradientStop {
                 position: 0.88
-                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, 0.70 * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, 0.03 * root.shadowFactor)
+                color: !root.strongAtStart ? Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaNear * root.shadowFactor) : Theming.withAlpha(Theming.surfaceContainerLowest, Theming.scrimAlphaFade * root.shadowFactor)
             }
             GradientStop {
                 position: 1.0

@@ -275,6 +275,14 @@ Item {
     readonly property real shellShadowOpacity: 0.7
     readonly property int shellShadowBlurMax: 20
 
+    // Adaptive contrast scrim gradient stops (bar-edge shadow, shared by
+    // AdaptiveShadow.qml and the float illustrator preview), scaled by
+    // bar.shadowStrength in consumers
+    readonly property real scrimAlphaNear: 0.7
+    readonly property real scrimAlphaMid: 0.35
+    readonly property real scrimAlphaSoft: 0.12
+    readonly property real scrimAlphaFade: 0.03
+
     // --- Public API: Pickable Role Colors ---
 
     // One registry of user-pickable role-color
@@ -602,6 +610,20 @@ Item {
             return withAlpha(tertiaryContainer, MatusConfig.appearance.layerTransparency)
 
         return withAlpha(surfaceContainer, MatusConfig.appearance.layerTransparency)
+    }
+
+    // On-color counterpart for bar group chrome roles (marks drawn on the group color)
+    function resolveBarGroupOnColor(role) {
+        if (role === "primaryContainer")
+            return primaryContainerOn
+
+        if (role === "secondaryContainer")
+            return secondaryContainerOn
+
+        if (role === "tertiaryContainer")
+            return tertiaryContainerOn
+
+        return surfaceOn
     }
 
     function withAlpha(baseColor, alpha) {
