@@ -150,7 +150,7 @@ RowLayout {
                     font.pixelSize: Math.round(16 * Theming.fontMultiplier)
                     font.variableAxes: Theming.fontAxesRegular
                     color: Theming.surfaceOn
-                    placeholderText: "Search " + HubSearchRegistry.totalSettingsCount + " settings"
+                    placeholderText: "Search settings and pages"
                     placeholderTextColor: Theming.surfaceVariantOn
                     clip: true
                     text: root.hubState.searchQuery
