@@ -113,6 +113,16 @@ Hub pages compose reusable connected settings rows from `quickshell/Components/R
 | `MatusTextInputRow`| Text input field with reset-to-default | String config (e.g. custom date formats, command lines) |
 | `MatusConnectedRow`| Connected button group styling | Grouped segmented option cards |
 
+### 4.1 Search registry contract (`HubSearchRegistry.qml`)
+
+The search index mirrors every settings row of the actual pages: exact `title`/`subtitle`/`iconName`/section headers and the same config paths the pages bind (rows were extracted page-by-page, so a search hit is the same control the page renders). `controlType` maps to the row rendered by `HubSearchResultsView`:
+
+- `toggle` / `stepper` / `slider` — live-bound via the entry's dot `configKey` (path relative to `MatusConfig`).
+- `option` — cycles a page picker's values on click (`options` array, or `optionsFrom: "singleRoles"/"pairRoles"` to resolve `Theming` role lists exactly like the pages' `ColorPaletteGrid` models).
+- `nav` — deep-link to the page via `chapterIdx` + `subPageIdx` (index into `HubChapters.chapters[].subpages`).
+
+Rows whose page handler does more than a plain config write (service toggles like Game Mode/DND, text inputs, preset appliers, dynamic per-instance editors) must stay `nav` — a search-side write alone would be inert. Never point a `configKey` at a service object; the resolver walks `MatusConfig` only.
+
 ---
 
 ## 5. Tonal Theming & Chapter Tone Architecture

@@ -360,6 +360,8 @@ Item {
                                                 return stepperComp
                                             if (type === "slider")
                                                 return sliderComp
+                                            if (type === "option")
+                                                return optionComp
                                             if (type === "nav")
                                                 return navComp
                                             return null
@@ -517,6 +519,67 @@ Item {
                     root.setConfigValue(entry.configKey, entry.defaultValue)
                 }
             }
+        }
+    }
+
+    Component {
+        id: optionComp
+
+        // Cycles through the page's picker values on click, writing the config directly
+        MatusConnectedRow {
+            id: optionRow
+
+            property var entry: ({})
+            property bool groupFirst: false
+            property bool groupLast: false
+            property var cardTone: HubChapters.cardTone(0)
+
+            readonly property var _values: entry?.options ?? (entry?.optionsFrom ? (Theming[entry.optionsFrom] ?? []).map(r => r.value) : [])
+            readonly property var _current: root.getConfigValue(entry?.configKey)
+            readonly property int _currentIdx: {
+                for (let i = 0; i < _values.length; i++) {
+                    if (_values[i] === _current)
+                        return i
+                }
+                return -1
+            }
+
+            function _label(v) {
+                if (v === undefined || v === null)
+                    return ""
+                if (Array.isArray(v))
+                    return v.length === 0 ? "Default" : "Style " + (_currentIdx + 1)
+                const s = String(v)
+                return s.charAt(0).toUpperCase() + s.slice(1)
+            }
+
+            width: parent ? parent.width : 0
+            first: groupFirst
+            last: groupLast
+            tone: cardTone
+            title: entry?.title ?? ""
+            subtitle: entry?.subtitle ?? ""
+            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            active: true
+            onClicked: {
+                if (_values.length === 0 || !entry?.configKey)
+                    return
+                root.setConfigValue(entry.configKey, _values[(_currentIdx + 1) % _values.length])
+            }
+
+            rightChildren: [
+                MatusText {
+                    text: optionRow._label(optionRow._current)
+                    color: optionRow.cardTone.acc
+                    size: Math.round(13 * Theming.fontMultiplier)
+                    weight: MatusText.Weight.Medium
+                },
+                MatusIcon {
+                    text: "chevron_right"
+                    color: optionRow.cardTone.acc
+                    font.pixelSize: Theming.iconSize
+                }
+            ]
         }
     }
 
