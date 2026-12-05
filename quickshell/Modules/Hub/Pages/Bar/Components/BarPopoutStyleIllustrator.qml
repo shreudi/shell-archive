@@ -32,7 +32,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: "picture_in_picture"
             title: "Widget popout mode"
             subtitle: !root._available ? "Connected popouts are unavailable on isolated/transparent bars" : root._mode === "connected" ? "Popouts emerge fused from the bar edge" : "Popouts float detached beside the bar"

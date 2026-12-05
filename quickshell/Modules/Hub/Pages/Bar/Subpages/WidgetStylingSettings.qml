@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
+import "../groupstyles.js" as GroupStyles
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Bar.Components as BarComponents
-import "../groupstyles.js" as GroupStyles
 
 HubPageBase {
     id: root

@@ -7,7 +7,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// Icon + title/subtitle header shared by the Bar settings illustrators.
+// Icon + title/subtitle header shared by Hub settings illustrators.
 RowLayout {
     id: root
 

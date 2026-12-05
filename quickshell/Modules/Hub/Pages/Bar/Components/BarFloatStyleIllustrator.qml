@@ -29,7 +29,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: root.transparentPreview ? "layers_clear" : "category"
             title: root.transparentPreview ? "Transparent style" : "Float style"
             subtitle: root.transparentPreview ? "Widget groups float directly over the wallpaper" : root.style === "isolated" ? "Independent floating island for each section" : "One continuous floating capsule"

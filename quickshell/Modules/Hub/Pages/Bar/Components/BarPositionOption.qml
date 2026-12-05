@@ -30,7 +30,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: "vertical_align_center"
             title: "Bar position"
             subtitle: "Choose bar position on the screen"

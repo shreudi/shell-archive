@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../groupstyles.js" as GroupStyles
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -9,7 +10,6 @@ import qs.Components.Rows
 import qs.Modules.Hub
 import qs.Modules.Bar.Components
 import qs.Modules.Hub.Components
-import "../groupstyles.js" as GroupStyles
 
 MatusConnectedRect {
     id: root
@@ -33,7 +33,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: "widgets"
             title: "Group style"
             subtitle: MatusConfig.bar.unifyGroupStyle ? GroupStyles.subtitle(root._leftStyle) : "Mixed styles across sections"

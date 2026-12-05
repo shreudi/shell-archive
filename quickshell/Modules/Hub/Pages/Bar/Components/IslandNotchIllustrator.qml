@@ -27,7 +27,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: "line_curve"
             title: "Island notch"
             subtitle: root._connected ? "Notch fused into the connected bar frame" : "Notch pinned the top screen bezel"

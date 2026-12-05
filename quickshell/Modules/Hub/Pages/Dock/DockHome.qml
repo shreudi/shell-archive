@@ -6,20 +6,28 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import qs.Modules.Hub.Pages.Dock.Components
 
 HubPageBase {
     id: root
 
+    // Last-row chain for the look section (illustrator is always visible)
+    readonly property bool _edgeMarginLast: !floatRadiusStepper.visible && !roundCornerStepper.visible
+    readonly property bool _floatRadiusLast: !roundCornerStepper.visible
+    // First-row chain for the icons section (icon style row hides in material style)
+    readonly property bool _iconSizeFirst: !iconStyleRow.visible
+
     title: "Dock & Launcher"
 
+    // Dock behavior
     HubSectionHeader {
         first: true
-        text: "Dock Settings"
+        text: "Dock Behavior"
     }
 
     MatusToggleRow {
         first: true
-        last: !MatusConfig.dock.enabled
+        last: false
         iconName: "bottom_drawer"
         title: "Enable dock"
         subtitle: "Show applications dock at the bottom of the screen"
@@ -32,9 +40,7 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        visible: MatusConfig.dock.enabled
-        first: false
-        last: true
+        last: false
         iconName: "push_pin"
         title: "Pin dock"
         subtitle: "Keep the dock always visible instead of auto-hiding"
@@ -46,62 +52,56 @@ HubPageBase {
         }
     }
 
+    MatusToggleRow {
+        last: false
+        iconName: "keep"
+        title: "Show pin button"
+        subtitle: "Show a quick pin toggle at the start of the dock"
+        active: MatusConfig.dock.showPinButton
+        checked: MatusConfig.dock.showPinButton
+        onToggled: {
+            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton
+            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton)
+        }
+    }
+
+    MatusToggleRow {
+        last: true
+        iconName: "apps"
+        title: "Show launcher button"
+        subtitle: "Show a button that opens the app launcher at the end of the dock"
+        active: MatusConfig.dock.showLauncherButton
+        checked: MatusConfig.dock.showLauncherButton
+        onToggled: {
+            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton
+            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton)
+        }
+    }
+
+    // Live dock preview with mode & style pickers
     HubSectionHeader {
-        visible: MatusConfig.dock.enabled
-        first: false
-        text: "Dock Style"
+        text: "Dock Look"
     }
 
-    MatusConnectedRow {
-        visible: MatusConfig.dock.enabled
+    DockLookIllustrator {
         first: true
-        last: false
-        interactive: false
-        iconName: "widgets"
-        title: "Dock Style"
-        active: true
-        subtitle: MatusConfig.dock.style === "material" ? "Icons sit inside Material shapes, monochrome-tinted" : "Plain icons with hover highlight and running dots"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Simple", "Material"]
-                currentIndex: MatusConfig.dock.style === "material" ? 1 : 0
-                onSelected: function (index) {
-                    MatusConfig.dock.style = index === 1 ? "material" : "simple"
-                    MatusLogger.log("Set", "Dock style: " + MatusConfig.dock.style)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.dock.enabled
-        first: false
-        last: false
-        interactive: false
-        iconName: "waves"
-        title: "Dock Mode"
-        active: true
-        subtitle: MatusConfig.dock.mode === "float" ? "Float above the screen edge with rounded corners" : "Merge into the bottom screen edge"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Connected", "Float"]
-                currentIndex: MatusConfig.dock.mode === "float" ? 1 : 0
-                onSelected: function (index) {
-                    MatusConfig.dock.mode = index === 1 ? "float" : "connected"
-                    MatusLogger.log("Set", "Dock mode: " + MatusConfig.dock.mode)
-                }
-            }
-        ]
+        last: root._edgeMarginLast
+        onModeSelected: function (mode) {
+            MatusConfig.dock.mode = mode
+            MatusLogger.log("Set", "Dock mode: " + mode)
+        }
+        onStyleSelected: function (style) {
+            MatusConfig.dock.style = style
+            MatusLogger.log("Set", "Dock style: " + style)
+        }
     }
 
     MatusStepperRow {
+        id: edgeMarginStepper
+
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
         first: false
-        last: false
+        last: root._edgeMarginLast
         title: "Edge margin"
         subtitle: "Gap between the dock and the screen edge"
         iconName: "swap_vert"
@@ -117,9 +117,11 @@ HubPageBase {
     }
 
     MatusStepperRow {
+        id: floatRadiusStepper
+
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
         first: false
-        last: false
+        last: root._floatRadiusLast
         title: "Corner radius"
         subtitle: "Rounding size of the dock corners"
         iconName: "rounded_corner"
@@ -135,9 +137,11 @@ HubPageBase {
     }
 
     MatusStepperRow {
+        id: roundCornerStepper
+
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "connected"
         first: false
-        last: false
+        last: true
         title: "Round corner size"
         subtitle: "Rounding size of the concaved edge corners"
         iconName: "rounded_corner"
@@ -152,13 +156,21 @@ HubPageBase {
         }
     }
 
+    // Icon rendering & tuning — every change previews in the illustrator above
+    HubSectionHeader {
+        visible: MatusConfig.dock.enabled
+        text: "Dock Icons"
+    }
+
     MatusConnectedRow {
+        id: iconStyleRow
+
         visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple"
-        first: false
+        first: true
         last: false
         interactive: false
         iconName: "palette"
-        title: "Dock Icon Style"
+        title: "Icon color"
         active: true
         subtitle: MatusConfig.dock.iconStyle === 0 ? "Show all dock icons with their original colors" : "Tint dock icons with the primary theme color"
 
@@ -265,7 +277,7 @@ HubPageBase {
 
     MatusStepperRow {
         visible: MatusConfig.dock.enabled
-        first: false
+        first: root._iconSizeFirst
         last: false
         title: "Icon size"
         subtitle: "Size of the application icons"
@@ -283,7 +295,6 @@ HubPageBase {
 
     MatusStepperRow {
         visible: MatusConfig.dock.enabled
-        first: false
         last: true
         title: "Icon spacing"
         subtitle: "Gap between dock icons"
@@ -299,16 +310,15 @@ HubPageBase {
         }
     }
 
+    // Window peek previews
     HubSectionHeader {
         visible: MatusConfig.dock.enabled
-        first: false
-        text: "Dock Features"
+        text: "Window Previews"
     }
 
     MatusToggleRow {
-        visible: MatusConfig.dock.enabled
         first: true
-        last: false
+        last: !previewStyleRow.visible
         iconName: "visibility"
         title: "Window previews"
         subtitle: "Hover a dock icon to peek at its open windows"
@@ -321,12 +331,14 @@ HubPageBase {
     }
 
     MatusConnectedRow {
+        id: previewStyleRow
+
         visible: MatusConfig.dock.enabled && MatusConfig.dock.previewEnabled
         first: false
-        last: false
+        last: true
         interactive: false
         iconName: "picture_in_picture"
-        title: "Preview Style"
+        title: "Preview style"
         active: true
         subtitle: MatusConfig.dock.previewMode === "float" ? "Detached rounded card above the dock" : "Card merges into the dock top edge"
 
@@ -343,41 +355,17 @@ HubPageBase {
         ]
     }
 
-    MatusToggleRow {
+    // Pinned applications
+    HubSectionHeader {
         visible: MatusConfig.dock.enabled
-        first: false
-        last: false
-        iconName: "keep"
-        title: "Show pin button"
-        subtitle: "Show a quick pin toggle at the start of the dock"
-        active: MatusConfig.dock.showPinButton
-        checked: MatusConfig.dock.showPinButton
-        onToggled: {
-            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton
-            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton)
-        }
-    }
-
-    MatusToggleRow {
-        visible: MatusConfig.dock.enabled
-        first: false
-        last: false
-        iconName: "apps"
-        title: "Show launcher button"
-        subtitle: "Show a button that opens the app launcher at the end of the dock"
-        active: MatusConfig.dock.showLauncherButton
-        checked: MatusConfig.dock.showLauncherButton
-        onToggled: {
-            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton
-            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton)
-        }
+        text: "Pinned Apps"
     }
 
     MatusTextInputRow {
         id: pinnedAppsRow
 
         visible: MatusConfig.dock.enabled
-        first: false
+        first: true
         last: true
         Layout.fillWidth: true
         iconName: "apps"

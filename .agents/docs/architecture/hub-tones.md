@@ -76,6 +76,7 @@ A common design pitfall is confusing `effTone.row` with `effTone.well`:
 
 3. **`effTone.frame` is Recessed Inset (Stage Canvases)**:
    - Used for the inner viewport / simulation stage of an illustrator (e.g. `stageFrame` in `HubAnimationIllustrator.qml`). It creates a visual "cutout" into which animated controls or graphics are placed.
+   - Illustrators whose card is a connected `MatusConnectedRect` row (the Bar/Dock illustrator family) recess their simulation stage with `effTone.bg` instead — the base container tier reads as the recessed canvas inside a `row` card. Reserve `frame` for standalone cutout viewports.
 
 ---
 
