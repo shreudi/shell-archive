@@ -29,7 +29,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: "dock_to_bottom"
             title: "Connected style"
             subtitle: root.shape === "waterdrop" ? "A centered capsule joined to the frame" : root.shape === "isolated" ? "Three independent islands attached to the frame" : "A continuous bar merged into the frame"

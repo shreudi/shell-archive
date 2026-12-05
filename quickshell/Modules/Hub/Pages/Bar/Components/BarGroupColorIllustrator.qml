@@ -30,7 +30,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: "palette"
             title: "Group color"
             subtitle: root.roles.find(role => role.value === MatusConfig.bar.groupColor)?.text ?? "Surface"

@@ -26,7 +26,7 @@ MatusConnectedRect {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         spacing: Math.round(10 * Theming.spacingMultiplier)
 
-        BarIllustratorHeader {
+        HubIllustratorHeader {
             icon: "pill"
             title: "Island pill"
             subtitle: "Capsule pill floating"
