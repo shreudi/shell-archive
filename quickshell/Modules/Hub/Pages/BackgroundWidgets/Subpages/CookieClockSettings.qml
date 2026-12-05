@@ -196,23 +196,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.clock.cookie.enabled
+        configKey: "backgroundWidgets.clock.cookie.enabled"
         iconName: "schedule"
         title: "Cookie clock"
         subtitle: "M3 Expressive morphing cookie dial"
         active: MatusConfig.backgroundWidgets.clock.cookie.enabled
         checked: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.clock.cookie.enabled = !MatusConfig.backgroundWidgets.clock.cookie.enabled
-            MatusLogger.log("Set", "Cookie clock enabled: " + MatusConfig.backgroundWidgets.clock.cookie.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -233,8 +226,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "dialpad"
         title: "Dial style"
@@ -255,8 +246,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "schedule"
         title: "Hour hand"
@@ -277,8 +266,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "schedule"
         title: "Minute hand"
@@ -299,8 +286,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "schedule"
         title: "Second hand"
@@ -321,8 +306,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "calendar_today"
         title: "Date style"
@@ -343,8 +326,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "shapes"
         title: "Cookie shape"
@@ -366,38 +347,26 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.clock.cookie.timeIndicators"
         iconName: "more_horiz"
         title: "Time indicators"
         subtitle: "Digital time readout inside the clock dial"
         active: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
         checked: MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
-        onToggled: {
-            MatusConfig.backgroundWidgets.clock.cookie.timeIndicators = !MatusConfig.backgroundWidgets.clock.cookie.timeIndicators
-            MatusLogger.log("Set", "Cookie clock time indicators: " + MatusConfig.backgroundWidgets.clock.cookie.timeIndicators)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.clock.cookie.constantlyRotate"
         iconName: "rotate_right"
         title: "Rotate shape"
         subtitle: "Slow continuous rotation of the outer cookie lobe shape"
         active: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
         checked: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
-        onToggled: {
-            MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate = !MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
-            MatusLogger.log("Set", "Cookie clock rotate: " + MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate)
-        }
     }
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.clock.cookie.scale = newScale

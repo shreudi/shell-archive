@@ -140,22 +140,15 @@ HubPageBase {
 
     // OLED Mode Toggle Row
     MatusToggleRow {
-        first: true
-        last: false
+        configKey: "appearance.oledMode"
         iconName: "dark_mode"
         title: "OLED mode"
         subtitle: "All-black surfaces with no transparency, locked to dark theme"
         checked: MatusConfig.appearance.oledMode
-        onToggled: {
-            MatusConfig.appearance.oledMode = !MatusConfig.appearance.oledMode
-            MatusLogger.log("Set", "OLED mode: " + MatusConfig.appearance.oledMode)
-        }
     }
 
     // Surface pill illustrator: turns pure black when OLED mode is on
     MatusConnectedRect {
-        first: false
-        last: false
         tone: root.tone
         Layout.fillWidth: true
         implicitHeight: Math.round(60 * Theming.paddingMultiplier)
@@ -187,8 +180,6 @@ HubPageBase {
 
     // Surface Override Scope Row
     MatusConnectedRow {
-        first: false
-        last: true
         active: true
         Layout.fillWidth: true
         interactive: false
@@ -217,14 +208,10 @@ HubPageBase {
 
     // Screen Corners Illustrator
     HubScreenCornersIllustrator {
-        first: true
-        last: false
         tone: root.tone
     }
 
     MatusConnectedRow {
-        first: false
-        last: !cornerRadiusSlider.visible
         interactive: false
         iconName: "crop_square"
         title: "Screen corners"
@@ -257,8 +244,6 @@ HubPageBase {
     MatusSliderRow {
         id: cornerRadiusSlider
 
-        first: false
-        last: true
         connected: true
         Layout.fillWidth: true
         visible: MatusConfig.appearance.screenCornerMode !== 0
@@ -267,19 +252,12 @@ HubPageBase {
         iconName: "rounded_corner"
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
+        configKey: "appearance.screenCornerRadius"
         value: MatusConfig.appearance.screenCornerRadius
         minValue: 5
         maxValue: 50
         unit: " px"
         defaultValue: 23
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.appearance.screenCornerRadius = newValue
-            MatusLogger.log("Set", "Screen corner radius: " + newValue + "px")
-        }
-        onResetClicked: {
-            MatusConfig.appearance.screenCornerRadius = 23
-            MatusLogger.log("Set", "Screen corner radius reset to 23px")
-        }
     }
 
     // Section 4: Transparency
@@ -308,8 +286,6 @@ HubPageBase {
     MatusSliderRow {
         id: baseTransparencySlider
 
-        first: true
-        last: false
         connected: true
         Layout.fillWidth: true
         visible: root.isCustomTransparency
@@ -339,8 +315,6 @@ HubPageBase {
     MatusSliderRow {
         id: layerTransparencySlider
 
-        first: false
-        last: true
         connected: true
         Layout.fillWidth: true
         visible: root.isCustomTransparency
@@ -375,31 +349,22 @@ HubPageBase {
 
     // Animation Illustrator with fast continuous MaterialShape morphing
     HubAnimationIllustrator {
-        first: true
-        last: false
         tone: root.tone
         pageShown: root.revealActive
     }
 
     MatusToggleRow {
-        first: false
-        last: false
+        configKey: "animation.overshootEnabled"
         iconName: "animation"
         title: "M3's Expressive motion"
         subtitle: "Bouncy spatial curves with overshoot"
         active: MatusConfig.animation.overshootEnabled
         checked: MatusConfig.animation.overshootEnabled
-        onToggled: {
-            MatusConfig.animation.overshootEnabled = !MatusConfig.animation.overshootEnabled
-            MatusLogger.log("Set", "Expressive motion: " + MatusConfig.animation.overshootEnabled)
-        }
     }
 
     MatusSliderRow {
         id: strengthSlider
 
-        first: false
-        last: false
         connected: true
         Layout.fillWidth: true
         enabled: MatusConfig.animation.overshootEnabled
@@ -408,45 +373,29 @@ HubPageBase {
         subtitle: "How bouncy the expressive motion feels"
         iconName: "motion_blur"
         revealActive: root.revealActive
+        configKey: "animation.overshootStrength"
         value: MatusConfig.animation.overshootStrength
         minValue: 0
         maxValue: 200
         unit: " %"
         defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.animation.overshootStrength = newValue
-            MatusLogger.log("Set", "Overshoot strength: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.animation.overshootStrength = 100
-            MatusLogger.log("Set", "Overshoot strength reset to 100%")
-        }
     }
 
     MatusSliderRow {
         id: durationSlider
 
-        first: false
-        last: true
         connected: true
         Layout.fillWidth: true
         title: "Duration scale"
         subtitle: "Lower is faster animation, higher is slower animation"
         iconName: "speed"
         revealActive: root.revealActive
+        configKey: "animation.speedScale"
         value: MatusConfig.animation.speedScale
         minValue: 50
         maxValue: 200
         unit: " %"
         defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.animation.speedScale = newValue
-            MatusLogger.log("Set", "Duration scale: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.animation.speedScale = 100
-            MatusLogger.log("Set", "Duration scale reset to 100%")
-        }
     }
 
     // Section 6: Motion
@@ -456,34 +405,23 @@ HubPageBase {
     }
 
     HubJellyIllustrator {
-        first: true
-        last: false
         tone: root.tone
         pageShown: root.revealActive
     }
 
     MatusSliderRow {
-        first: false
-        last: true
         connected: true
         Layout.fillWidth: true
         title: "Deform scale"
         subtitle: "How bouncy the blob jelly effect feels"
         iconName: "waves"
         revealActive: root.revealActive
+        configKey: "animation.jellyStrength"
         value: MatusConfig.animation.jellyStrength
         minValue: 0
         maxValue: 200
         unit: " %"
         defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.animation.jellyStrength = newValue
-            MatusLogger.log("Set", "Blob jelly deform strength: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.animation.jellyStrength = 100
-            MatusLogger.log("Set", "Blob jelly deform strength reset to 100%")
-        }
     }
 
     // Section 7: Scaling & Metrics
@@ -493,66 +431,46 @@ HubPageBase {
     }
 
     MatusStepperRow {
-        first: true
-        last: false
         title: "Font size"
         subtitle: "Scale all text sizes"
         iconName: "text_fields"
+        configKey: "appearance.fontScale"
         value: MatusConfig.appearance.fontScale
         from: 0
         to: 10
         stepSize: 1
-        onValueModified: function (newValue) {
-            MatusConfig.appearance.fontScale = newValue
-            MatusLogger.log("Set", "Font scale: " + newValue)
-        }
     }
 
     MatusStepperRow {
-        first: false
-        last: false
         title: "Padding"
         subtitle: "Scale component sizes and heights"
         iconName: "padding"
+        configKey: "appearance.paddingScale"
         value: MatusConfig.appearance.paddingScale
         from: 0
         to: 10
         stepSize: 1
-        onValueModified: function (newValue) {
-            MatusConfig.appearance.paddingScale = newValue
-            MatusLogger.log("Set", "Padding scale: " + newValue)
-        }
     }
 
     MatusStepperRow {
-        first: false
-        last: false
         title: "Spacing"
         subtitle: "Scale gaps and margins"
         iconName: "aspect_ratio"
+        configKey: "appearance.spacingScale"
         value: MatusConfig.appearance.spacingScale
         from: 0
         to: 10
         stepSize: 1
-        onValueModified: function (newValue) {
-            MatusConfig.appearance.spacingScale = newValue
-            MatusLogger.log("Set", "Spacing scale: " + newValue)
-        }
     }
 
     MatusStepperRow {
-        first: false
-        last: true
         title: "Corner roundness"
         subtitle: "Scale border radius (0 = sharp)"
         iconName: "rounded_corner"
+        configKey: "appearance.radiusScale"
         value: MatusConfig.appearance.radiusScale
         from: 0
         to: 10
         stepSize: 1
-        onValueModified: function (newValue) {
-            MatusConfig.appearance.radiusScale = newValue
-            MatusLogger.log("Set", "Radius scale: " + newValue)
-        }
     }
 }

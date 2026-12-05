@@ -111,39 +111,27 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.visualiser.enabled
+        configKey: "visualiser.enabled"
         iconName: "graphic_eq"
         title: "Audio visualiser"
         subtitle: !enabled ? "Unavailable while Game Mode disables CAVA" : "Mountain-wave behind the desktop"
         enabled: !MatusGamemodeService.isLocked("cava")
         active: MatusConfig.visualiser.enabled
         checked: MatusConfig.visualiser.enabled
-        onToggled: {
-            MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled
-            MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.visualiser.enabled
-        first: false
-        last: false
+        configKey: "visualiser.autoHideDock"
         iconName: "layers_clear"
         title: "Auto-hide dock"
         subtitle: "Hide the dock while the visualiser is active"
         active: MatusConfig.visualiser.autoHideDock
         checked: MatusConfig.visualiser.autoHideDock
-        onToggled: {
-            MatusConfig.visualiser.autoHideDock = !MatusConfig.visualiser.autoHideDock
-            MatusLogger.log("Set", "Visualiser auto-hide dock: " + MatusConfig.visualiser.autoHideDock)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.visualiser.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "cadence"
         title: "Style"
@@ -164,40 +152,28 @@ HubPageBase {
 
     MatusStepperRow {
         visible: MatusConfig.visualiser.enabled && MatusConfig.visualiser.style === "bars"
-        first: false
-        last: false
         title: "Corner rounding"
         subtitle: "Rounding of bar top corners"
         iconName: "rounded_corner"
+        configKey: "visualiser.rounding"
         suffix: "px"
         value: MatusConfig.visualiser.rounding
         from: 0
         to: 24
         stepSize: 1
-        onValueModified: function (newValue) {
-            var val = Math.max(0, Math.min(24, Math.round(newValue)))
-            MatusConfig.visualiser.rounding = val
-            MatusLogger.log("Set", "Visualiser rounding: " + val + "px")
-        }
     }
 
     MatusStepperRow {
         visible: MatusConfig.visualiser.enabled && MatusConfig.visualiser.style === "bars"
-        first: false
-        last: false
         title: "Bar spacing"
         subtitle: "Gap between individual frequency bars"
         iconName: "space_bar"
+        configKey: "visualiser.spacing"
         suffix: "px"
         value: MatusConfig.visualiser.spacing
         from: 0
         to: 20
         stepSize: 1
-        onValueModified: function (newValue) {
-            var val = Math.max(0, Math.min(20, Math.round(newValue)))
-            MatusConfig.visualiser.spacing = val
-            MatusLogger.log("Set", "Visualiser spacing: " + val + "px")
-        }
     }
 
     ColorPaletteGrid {
@@ -215,8 +191,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.visualiser.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "speed"
         title: "Frame rate"
@@ -238,8 +212,6 @@ HubPageBase {
 
     MatusStepperRow {
         visible: MatusConfig.visualiser.enabled
-        first: false
-        last: false
         title: "Frequency bars"
         subtitle: "Number of FFT bars sent by cava"
         iconName: "bar_chart"
@@ -256,25 +228,18 @@ HubPageBase {
 
     MatusStepperRow {
         visible: MatusConfig.visualiser.enabled
-        first: false
-        last: false
         title: "Gain"
         subtitle: "Amplitude gain of the visualiser"
         iconName: "bar_chart"
+        configKey: "visualiser.gain"
         value: MatusConfig.visualiser.gain
         from: 0.0
         to: 2.0
         stepSize: 0.10
-        onValueModified: function (newValue) {
-            MatusConfig.visualiser.gain = Math.max(0.0, Math.min(2.0, newValue))
-            MatusLogger.log("Set", "Visualiser gain: " + newValue)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.visualiser.enabled
-        first: false
-        last: true
         interactive: false
         iconName: "speaker"
         title: "Input device"

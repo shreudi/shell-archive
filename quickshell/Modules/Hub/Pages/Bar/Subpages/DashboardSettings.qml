@@ -20,23 +20,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !root.isVertical
         iconName: "segment"
         title: "Show navigation tab"
         subtitle: MatusConfig.bar.dashboard.showNav ? "Dashboard popout shows the vertical rail on the right" : "Hidden; reach views from the Home cards"
         checked: MatusConfig.bar.dashboard.showNav
         active: MatusConfig.bar.dashboard.showNav
-        onToggled: {
-            MatusConfig.bar.dashboard.showNav = !MatusConfig.bar.dashboard.showNav
-            MatusLogger.log("Set", "Dashboard showNav: " + MatusConfig.bar.dashboard.showNav)
-        }
+        configKey: "bar.dashboard.showNav"
     }
 
     MatusConnectedRow {
         visible: root.isVertical
-        first: false
-        last: true
         interactive: false
         iconName: "page_header"
         title: "Dashboard style"

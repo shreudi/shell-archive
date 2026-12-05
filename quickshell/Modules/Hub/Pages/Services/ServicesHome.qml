@@ -21,8 +21,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        first: true
-        last: false
         iconName: "bedtime"
         title: "Night Light Settings"
         subtitle: "Configure night temperature, day temperature, and scheduled starts"
@@ -30,8 +28,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        first: false
-        last: false
         iconName: "schedule"
         title: "Idle Settings"
         subtitle: "Configure auto lock timer, screen off timeout, and auto suspend settings"
@@ -39,8 +35,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        first: false
-        last: false
         iconName: "sports_esports"
         title: "Game Mode Settings"
         subtitle: "Configure shell features, direct scanout, and Hyprland performance overrides"
@@ -48,8 +42,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        first: false
-        last: true
         iconName: "videocam"
         title: "Recording Settings"
         subtitle: "Configure recording framerate, quality, and encoder preset"
@@ -61,8 +53,6 @@ HubPageBase {
     }
 
     HubNavRow {
-        first: true
-        last: false
         iconName: "notifications"
         title: "Notification Settings"
         subtitle: "Popup position, do not disturb, fullscreen behavior, and sound effects"
@@ -71,17 +61,12 @@ HubPageBase {
 
     // OSD fullscreen toggle
     MatusToggleRow {
-        first: false
-        last: true
+        configKey: "appearance.osdFullscreenPopups"
         iconName: "fullscreen"
         title: "Show OSD in fullscreen"
         subtitle: !enabled ? "Unavailable while Game Mode hides shell on fullscreen" : (checked ? "OSD appears in fullscreen" : "OSD hidden while in fullscreen")
         active: checked
         checked: MatusConfig.appearance.osdFullscreenPopups
         enabled: !MatusGamemodeService.isLocked("fullscreen")
-        onToggled: {
-            MatusConfig.appearance.osdFullscreenPopups = !MatusConfig.appearance.osdFullscreenPopups
-            MatusLogger.log("Set", "Fullscreen OSD " + (MatusConfig.appearance.osdFullscreenPopups ? "enabled" : "disabled"))
-        }
     }
 }

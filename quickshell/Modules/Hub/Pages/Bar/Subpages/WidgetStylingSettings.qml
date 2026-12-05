@@ -69,8 +69,6 @@ HubPageBase {
     }
 
     BarComponents.BarGroupStyleIllustrator {
-        first: true
-        last: false
         tone: root.tone
         onStyleSelected: function (style) {
             MatusConfig.bar.groupStyle = style
@@ -84,28 +82,23 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
-        last: false
         iconName: "auto_awesome_mosaic"
         title: "Unify group style"
         active: MatusConfig.bar.unifyGroupStyle
         subtitle: MatusConfig.bar.unifyGroupStyle ? "All sections share one grouping mode" : "Each bar section has its own grouping mode"
         checked: MatusConfig.bar.unifyGroupStyle
+        configKey: "bar.unifyGroupStyle"
         onToggled: {
             if (MatusConfig.bar.unifyGroupStyle) {
                 MatusConfig.bar.leftGroupStyle = MatusConfig.bar.groupStyle
                 MatusConfig.bar.middleGroupStyle = MatusConfig.bar.groupStyle
                 MatusConfig.bar.rightGroupStyle = MatusConfig.bar.groupStyle
             }
-            MatusConfig.bar.unifyGroupStyle = !MatusConfig.bar.unifyGroupStyle
-            MatusLogger.log("Set", "Unify bar group style: " + MatusConfig.bar.unifyGroupStyle)
         }
     }
 
     MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupStyle
-        first: false
-        last: false
         interactive: false
         iconName: "align_horizontal_left"
         title: root.isVerticalBar ? "Top section widget grouping" : "Left section widget grouping"
@@ -127,8 +120,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupStyle
-        first: false
-        last: false
         interactive: false
         iconName: "align_horizontal_center"
         title: "Middle section widget grouping"
@@ -150,8 +141,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupStyle
-        first: false
-        last: false
         interactive: false
         iconName: "align_horizontal_right"
         title: root.isVerticalBar ? "Bottom section widget grouping" : "Right section widget grouping"
@@ -172,8 +161,6 @@ HubPageBase {
     }
 
     BarComponents.BarGroupColorIllustrator {
-        first: false
-        last: !MatusConfig.bar.unifyGroupColors
         tone: root.tone
         roles: root.groupColorRoles
         onColorSelected: function (role) {
@@ -188,23 +175,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
-        last: false
         iconName: "tune"
         title: "Unify group colors"
         active: MatusConfig.bar.unifyGroupColors
         subtitle: MatusConfig.bar.unifyGroupColors ? "All sections share one group color" : "Each bar section has its own group color"
         checked: MatusConfig.bar.unifyGroupColors
-        onToggled: {
-            MatusConfig.bar.unifyGroupColors = !MatusConfig.bar.unifyGroupColors
-            MatusLogger.log("Set", "Unify bar group colors: " + MatusConfig.bar.unifyGroupColors)
-        }
+        configKey: "bar.unifyGroupColors"
     }
 
     MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupColors
-        first: false
-        last: false
         interactive: false
         iconName: "align_horizontal_left"
         title: root.isVerticalBar ? "Top section group color" : "Left section group color"
@@ -225,8 +205,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupColors
-        first: false
-        last: false
         interactive: false
         iconName: "align_horizontal_center"
         title: "Middle section group color"
@@ -247,8 +225,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: !MatusConfig.bar.unifyGroupColors
-        first: false
-        last: true
         interactive: false
         iconName: "align_horizontal_right"
         title: root.isVerticalBar ? "Bottom section group color" : "Right section group color"
@@ -268,13 +244,10 @@ HubPageBase {
     }
 
     HubSectionHeader {
-        first: false
         text: "Popouts"
     }
 
     BarComponents.BarPopoutStyleIllustrator {
-        first: true
-        last: true
         tone: root.tone
         onModeSelected: function (mode) {
             MatusConfig.appearance.popoutMode = mode
@@ -284,85 +257,64 @@ HubPageBase {
 
     // --- Section: Widget Dimensions ---
     HubSectionHeader {
-        first: false
         text: "Dimensions"
     }
 
     MatusStepperRow {
         id: pillHeightStepper
 
-        first: true
-        last: false
         title: root.isVerticalBar ? "Pill width" : "Pill height"
         subtitle: root.isVerticalBar ? "Inner width of widget pills" : "Inner height of widget pills"
         iconName: "height"
+        configKey: "bar.pillHeight"
         value: MatusConfig.bar.pillHeight
         from: 20
         to: 45
         stepSize: 1
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.bar.pillHeight = newValue
-            MatusLogger.log("Set", "Bar pill height: " + newValue + "px")
-        }
     }
 
     MatusStepperRow {
         id: iconButtonSizeStepper
 
-        first: false
-        last: !root.usePillSpacing && !root.useNoneSpacing
         title: "Icon button size"
         subtitle: "Diameter of standalone bar icon buttons"
         iconName: "circle"
+        configKey: "bar.iconButtonSize"
         value: MatusConfig.bar.iconButtonSize
         from: 20
         to: 45
         stepSize: 1
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.bar.iconButtonSize = newValue
-            MatusLogger.log("Set", "Bar icon button size: " + newValue + "px")
-        }
     }
 
     MatusStepperRow {
         id: groupPillSpacingStepper
 
         visible: root.usePillSpacing
-        first: false
-        last: !groupNoneSpacingStepper.visible
         title: "Pill spacing"
         subtitle: "Gap between widget pills"
         iconName: "space_bar"
+        configKey: "bar.groupPillSpacing"
         value: MatusConfig.bar.groupPillSpacing
         from: 0
         to: 20
         stepSize: 1
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.bar.groupPillSpacing = newValue
-            MatusLogger.log("Set", "Bar pill spacing: " + newValue + "px")
-        }
     }
 
     MatusStepperRow {
         id: groupNoneSpacingStepper
 
         visible: root.useNoneSpacing
-        first: false
-        last: true
         title: "Widget spacing"
         subtitle: "Gap between unstyled widgets"
         iconName: "space_bar"
+        configKey: "bar.groupNoneSpacing"
         value: MatusConfig.bar.groupNoneSpacing
         from: 0
         to: 20
         stepSize: 1
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.bar.groupNoneSpacing = newValue
-            MatusLogger.log("Set", "Bar none spacing: " + newValue + "px")
-        }
     }
 }

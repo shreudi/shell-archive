@@ -129,6 +129,42 @@ Item {
     // Emitted after the debounced config write has landed on disk (FileView saved)
     signal configSaved
 
+    // Dot-path access into the config tree ("bar.widgets.clock.style").
+    // Reading configRevision inside pathValue keeps function-based bindings
+    // reactive to internal and external config changes.
+    function pathValue(path: string): var {
+        const rev = configRevision
+        if (!path)
+            return undefined
+        const parts = path.split(".")
+        let curr = root
+        for (let i = 0; i < parts.length; i++) {
+            if (!curr)
+                return undefined
+            curr = curr[parts[i]]
+        }
+        return curr
+    }
+
+    function setPathValue(path: string, value: var): void {
+        if (!path)
+            return
+        const parts = path.split(".")
+        let curr = root
+        for (let i = 0; i < parts.length - 1; i++) {
+            if (!curr) {
+                MatusLogger.warn("Cfg", "Unknown config path: " + path)
+                return
+            }
+            curr = curr[parts[i]]
+        }
+        if (!curr || curr[parts[parts.length - 1]] === undefined) {
+            MatusLogger.warn("Cfg", "Unknown config path: " + path)
+            return
+        }
+        curr[parts[parts.length - 1]] = value
+    }
+
     // --- Dynamic Hyprland Layer Rules ---
 
     function updateHyprlandLayerRules() {

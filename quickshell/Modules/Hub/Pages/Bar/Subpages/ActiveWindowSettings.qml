@@ -9,8 +9,6 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        first: true
-        last: false
         interactive: false
         iconName: "desktop_windows"
         title: "Show"
@@ -32,8 +30,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        first: false
-        last: false
         interactive: false
         iconName: "format_align_left"
         title: "Text alignment"
@@ -55,8 +51,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        first: false
-        last: true
         interactive: false
         iconName: "palette"
         title: "Icon style"

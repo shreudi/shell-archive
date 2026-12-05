@@ -87,23 +87,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.clock.pixel.enabled
+        configKey: "backgroundWidgets.clock.pixel.enabled"
         iconName: "pin"
         title: "Pixel clock"
         subtitle: "Google Pixel-style large digit typography"
         active: MatusConfig.backgroundWidgets.clock.pixel.enabled
         checked: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.clock.pixel.enabled = !MatusConfig.backgroundWidgets.clock.pixel.enabled
-            MatusLogger.log("Set", "Pixel clock enabled: " + MatusConfig.backgroundWidgets.clock.pixel.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -124,8 +117,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "swap_vert"
         title: "Digit layout"
@@ -172,8 +163,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "text_fields"
         title: "Typography"
@@ -194,8 +183,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.clock.pixel.scale = newScale

@@ -47,23 +47,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.imageConverter.enabled
+        configKey: "backgroundWidgets.imageConverter.enabled"
         iconName: "swap_horiz"
         title: "Image converter"
         subtitle: "Drop images to batch-convert formats"
         active: MatusConfig.backgroundWidgets.imageConverter.enabled
         checked: MatusConfig.backgroundWidgets.imageConverter.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled
-            MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.imageConverter.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -84,8 +77,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.imageConverter.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.imageConverter.scale = newScale

@@ -221,7 +221,7 @@ Material 3 Android-style slider component.
 
 ### 3.2 `MatusSliderRow` (`quickshell/Components/Rows/`)
 Hub settings row with title/subtitle and an icon on the left, an inert live-value chip and optional reset button at the top right, and a full-width `MatusSlider` beneath. Owns its background via `MatusConnectedRect` grouping (`first`/`last`/`connected`).
-*   **Properties:** Adds `title`, `subtitle`, `mode`, `unit` (e.g., `"%"`), `defaultValue` (shows reset button when customized), `updateOnRelease`, and `sliderVariant` (default S).
+*   **Properties:** Adds `title`, `subtitle`, `mode`, `unit` (e.g., `"%"`), `defaultValue` (shows reset button when customized), `configKey` (opt-in config ownership — see 4.8), `updateOnRelease`, and `sliderVariant` (default S).
 *   **CC note:** The Control Center uses its own module-local `QuickToggleSlider` (`quickshell/Modules/Bar/Sidebar/ControlCenter/QuickToggles/`) — compact height, inset track icon, fixed 0–100% range. The global row deliberately carries none of that; keep Hub-only features here and CC-only features there.
 
 ### 3.3 `MatusWaveSlider`
@@ -265,6 +265,7 @@ Shared `RowLayout` primitive providing an icon circle (with active/inactive styl
 Settings card with a title and optional reset action at the top, then a full-width inset `StyledTextInput` below. The input has an outlined floating label, border-on-focus styling, and supports validation.
 *   **Properties:**
     *   `inputText` (`string`): Bound text value (re-established on reset).
+    *   `configKey` / `defaultValue` (opt-in config ownership — see 4.8): when `configKey` is set, submitted text writes that config path + logs; when both are set, `isModified` auto-computes against `defaultValue` and reset applies it.
     *   `inputEnabled` (`bool`, Default: `true`): Disables the input field.
     *   `inputValidator` (`var`, Default: `null`): Optional `QValidator` for input validation.
     *   `commitOnFocusLoss` (`bool`, Default: `false`): If `true`, submits text when focus is lost; otherwise invalid input is reverted on blur.
@@ -311,13 +312,15 @@ Basic connected card row button wrapping `MatusConnectedRect` and `MatusRowLayou
 
 ### 4.8 `MatusToggleRow` (`quickshell/Components/Rows/`)
 Connected list card row containing a toggle switch. Clicking anywhere on the row toggles the switch.
-*   **Properties:** `checked` (`bool`).
+*   **Properties:** `checked` (`bool`), `configKey` (`string`, opt-in config ownership: when set, `toggle()` writes `!MatusConfig.pathValue(configKey)` via `MatusConfig.setPathValue` and logs `"Set <path> = <value>"`; the `toggled` signal still fires so pages keep only side-effect handlers).
 *   **Signals:** `toggled`.
 *   **Visual:** Extends `MatusConnectedRow`, embedding a `MatusToggleSwitch` in the `rightChildren` slot.
 
+**Config-owned rows (Hub convention):** rows that bind `checked`/`value` to a plain `MatusConfig` path declare `configKey` (and `defaultValue` where the row supports reset) and let the primitive own the write, the `"Set"` log line, and reset-to-default. Pages bind reads declaratively and keep handlers only for side effects. `MatusConfig.pathValue(path)` / `MatusConfig.setPathValue(path, value)` are the single dot-path seam shared with search; unknown paths log a warning and no-op. Pages must NOT set `first`/`last` on direct children of a `HubPageBase` — the page base derives connected-group edges from visibility; only rows nested inside wrapper items keep manual flags.
+
 ### 4.9 `MatusStepperRow` (`quickshell/Components/Rows/`)
 Connected list card row containing a value stepper.
-*   **Properties:** Stepper properties are forwarded to the internal `MatusStepper` (`value`/`from`/`to`/`stepSize`/`suffix`).
+*   **Properties:** Stepper properties are forwarded to the internal `MatusStepper` (`value`/`from`/`to`/`stepSize`/`suffix`); `configKey` (opt-in config ownership — see 4.8).
 *   **Signals:** `valueModified(real newValue)`.
 *   **Visual:** Extends `MatusConnectedRow` (non-interactive row body), embedding a `MatusStepper` in the `rightChildren` slot.
 

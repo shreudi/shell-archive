@@ -14,8 +14,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        first: true
-        last: true
         interactive: false
         iconName: "palette"
         title: "Style"

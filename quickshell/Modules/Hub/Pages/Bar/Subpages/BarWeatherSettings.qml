@@ -9,8 +9,6 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        first: true
-        last: false
         interactive: false
         iconName: "style"
         title: "Style"
@@ -32,8 +30,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        first: false
-        last: true
         interactive: false
         iconName: "swap_horiz"
         title: "Icon position"

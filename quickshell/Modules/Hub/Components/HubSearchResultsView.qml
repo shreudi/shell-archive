@@ -43,36 +43,13 @@ Item {
         return false
     }
 
-    // Helper functions for dynamic dot-path config access
+    // Dot-path config access lives on MatusConfig (single seam shared with rows)
     function getConfigValue(path: string): var {
-        // Read configRevision so QML bindings reactively update on any internal or external config change
-        const rev = MatusConfig.configRevision
-        if (!path)
-            return undefined
-        const parts = path.split(".")
-        let curr = MatusConfig
-        for (let i = 0; i < parts.length; i++) {
-            if (!curr)
-                return undefined
-            curr = curr[parts[i]]
-        }
-        return curr
+        return MatusConfig.pathValue(path)
     }
 
     function setConfigValue(path: string, value: var): void {
-        if (!path)
-            return
-        const parts = path.split(".")
-        let curr = MatusConfig
-        for (let i = 0; i < parts.length - 1; i++) {
-            if (!curr)
-                return
-            curr = curr[parts[i]]
-        }
-        if (curr && parts.length > 0) {
-            const lastKey = parts[parts.length - 1]
-            curr[lastKey] = value
-        }
+        MatusConfig.setPathValue(path, value)
     }
 
     function resolveIcon(modelData: var): string {

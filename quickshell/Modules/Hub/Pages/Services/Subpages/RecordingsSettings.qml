@@ -22,8 +22,6 @@ HubPageBase {
 
     // Framerate option grid
     MatusConnectedRect {
-        first: true
-        last: false
         tone: root.tone
 
         Layout.fillWidth: true
@@ -87,8 +85,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        first: false
-        last: true
         interactive: false
         active: true
         iconName: "high_quality"
@@ -114,25 +110,18 @@ HubPageBase {
     }
 
     MatusStepperRow {
-        first: true
-        last: false
         iconName: "speed"
         title: "Bitrate"
         subtitle: MatusConfig.services.recording.bitrate > 0 ? "Custom constant bitrate (overrides quality)" : "Auto (follows gsr quality preset)"
+        configKey: "services.recording.bitrate"
         value: MatusConfig.services.recording.bitrate
         from: 0
         to: 200
         stepSize: 10
         suffix: " Mbps"
-        onValueModified: function (v) {
-            MatusConfig.services.recording.bitrate = v
-            MatusLogger.log("Set", "Recording bitrate: " + v + " Mbps")
-        }
     }
 
     MatusConnectedRow {
-        first: false
-        last: true
         interactive: false
         active: true
         iconName: "tune"

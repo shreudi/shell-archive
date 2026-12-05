@@ -75,23 +75,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.notes.enabled
+        configKey: "backgroundWidgets.notes.enabled"
         iconName: "sticky_note_2"
         title: "Sticky notes"
         subtitle: "Notes widget backed by the shared notes store"
         active: MatusConfig.backgroundWidgets.notes.enabled
         checked: MatusConfig.backgroundWidgets.notes.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.notes.enabled = !MatusConfig.backgroundWidgets.notes.enabled
-            MatusLogger.log("Set", "Notes enabled: " + MatusConfig.backgroundWidgets.notes.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.notes.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -112,8 +105,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.notes.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -134,8 +125,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.notes.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.notes.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.notes.scale = newScale

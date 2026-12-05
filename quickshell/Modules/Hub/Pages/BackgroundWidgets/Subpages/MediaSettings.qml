@@ -107,23 +107,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.media.enabled
+        configKey: "backgroundWidgets.media.enabled"
         iconName: "music_note"
         title: "Media player"
         subtitle: "Album-art player widget with synced lyrics"
         active: MatusConfig.backgroundWidgets.media.enabled
         checked: MatusConfig.backgroundWidgets.media.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.media.enabled = !MatusConfig.backgroundWidgets.media.enabled
-            MatusLogger.log("Set", "Media widget enabled: " + MatusConfig.backgroundWidgets.media.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -144,8 +137,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -166,8 +157,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.media.enabled && root.isGlass
-        first: false
-        last: false
         interactive: false
         iconName: "wallpaper"
         title: "Background"
@@ -188,8 +177,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.media.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.media.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.media.scale = newScale

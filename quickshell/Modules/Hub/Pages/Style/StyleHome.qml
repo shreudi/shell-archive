@@ -304,8 +304,6 @@ HubPageBase {
 
     // Wallpaper Settings Card
     HubNavRow {
-        first: true
-        last: false
         tone: root.tone
         iconName: "wallpaper"
         title: "Wallpaper Settings"
@@ -316,8 +314,6 @@ HubPageBase {
     HubNavRow {
         id: themeSettingsRow
 
-        first: false
-        last: true
         tone: root.tone
         iconName: "palette"
         title: "Theme Settings"
@@ -333,8 +329,6 @@ HubPageBase {
 
     // Style & Appearance Card
     HubNavRow {
-        first: true
-        last: true
         tone: root.tone
         iconName: "palette"
         title: "Appearance Settings"
