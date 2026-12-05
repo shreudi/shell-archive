@@ -9,6 +9,13 @@ import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Hub
+import qs.Modules.Hub.Pages.AboutUpdates
+import qs.Modules.Hub.Pages.BackgroundWidgets
+import qs.Modules.Hub.Pages.Bar
+import qs.Modules.Hub.Pages.Dock
+import qs.Modules.Hub.Pages.Lockscreen
+import qs.Modules.Hub.Pages.Services
+import qs.Modules.Hub.Pages.Style
 
 // HubSearchResultsView — Instant grouped search results surface.
 // Displays matches grouped by chapter with direct in-result interactive controls.
@@ -18,7 +25,9 @@ Item {
     required property HubState hubState
 
     readonly property string _trimmedQuery: root.hubState.searchQuery.trim().toLowerCase()
-    readonly property var allResults: HubSearchRegistry.search(root.hubState.searchQuery)
+    // Chapter-colocated search metadata (see Pages/*/SearchMeta.qml singletons)
+    readonly property var _allEntries: [...StyleSearchMeta.entries, ...WidgetsSearchMeta.entries, ...BarSearchMeta.entries, ...DockSearchMeta.entries, ...LockSearchMeta.entries, ...ServicesSearchMeta.entries, ...AboutSearchMeta.entries]
+    readonly property var allResults: root.search(root.hubState.searchQuery)
     readonly property var _resultsByChapter: {
         const groups = []
         for (let i = 0; i < HubChapters.chapters.length; i++)
@@ -43,144 +52,41 @@ Item {
         return false
     }
 
-    // Dot-path config access lives on MatusConfig (single seam shared with rows)
-    function getConfigValue(path: string): var {
-        return MatusConfig.pathValue(path)
+    // Nav entries derive their icon from the chapter registry they deep-link to
+    function navIcon(entry: var): string {
+        const ch = HubChapters.chapters[entry?.chapterIdx]
+        if (!ch)
+            return entry?.iconName ?? ""
+        const sub = entry?.subPageIdx >= 0 ? ch.subpages?.[entry.subPageIdx] : null
+        return sub?.iconName ?? ch.iconName ?? entry?.iconName ?? ""
     }
 
-    function setConfigValue(path: string, value: var): void {
-        MatusConfig.setPathValue(path, value)
-    }
-
-    function resolveIcon(modelData: var): string {
-        if (!modelData)
-            return ""
-        if (modelData.iconName)
-            return modelData.iconName
-
-        const key = modelData.configKey || ""
-        if (key) {
-            if (key.indexOf("blur") !== -1)
-                return "blur_on"
-            if (key.indexOf("shadow") !== -1)
-                return "shadow"
-            if (key.indexOf("oled") !== -1)
-                return "dark_mode"
-            if (key.indexOf("baseTransparency") !== -1)
-                return "dashboard"
-            if (key.indexOf("layerTransparency") !== -1)
-                return "layers"
-            if (key.indexOf("radius") !== -1 || key.indexOf("Corner") !== -1)
-                return "rounded_corner"
-            if (key.indexOf("padding") !== -1)
-                return "padding"
-            if (key.indexOf("font") !== -1)
-                return "text_fields"
-            if (key.indexOf("spacing") !== -1)
-                return "aspect_ratio"
-            if (key.indexOf("speed") !== -1 || key.indexOf("duration") !== -1)
-                return "speed"
-            if (key.indexOf("wallpaper.enabled") !== -1)
-                return "wallpaper"
-            if (key.indexOf("parallaxVertical") !== -1)
-                return "swap_vert"
-            if (key.indexOf("parallax") !== -1)
-                return "zoom_in"
-            if (key.indexOf("globalScale") !== -1)
-                return "photo_size_select_small"
-            if (key.indexOf("cookie") !== -1)
-                return "cookie"
-            if (key.indexOf("pixel") !== -1)
-                return "grid_on"
-            if (key.indexOf("stacked") !== -1)
-                return "view_agenda"
-            if (key.indexOf("smooth") !== -1 || key.indexOf("clock") !== -1)
-                return "schedule"
-            if (key.indexOf("weather.pill") !== -1)
-                return "partly_cloudy_day"
-            if (key.indexOf("weather") !== -1)
-                return "thunderstorm"
-            if (key.indexOf("atAGlance") !== -1)
-                return "assistant"
-            if (key.indexOf("calendar") !== -1)
-                return "calendar_month"
-            if (key.indexOf("todo") !== -1)
-                return "check_box"
-            if (key.indexOf("notes") !== -1)
-                return "edit_note"
-            if (key.indexOf("timer") !== -1)
-                return "timer"
-            if (key.indexOf("resources") !== -1)
-                return "memory"
-            if (key.indexOf("lyrics") !== -1)
-                return "lyrics"
-            if (key.indexOf("media") !== -1)
-                return "music_note"
-            if (key.indexOf("visualiser") !== -1)
-                return "equalizer"
-            if (key.indexOf("usercard") !== -1)
-                return "badge"
-            if (key.indexOf("imageConverter") !== -1)
-                return "transform"
-            if (key.indexOf("bar.height") !== -1)
-                return "height"
-            if (key.indexOf("bar.float") !== -1 || key.indexOf("margin") !== -1)
-                return "margin"
-            if (key.indexOf("autoHide") !== -1)
-                return "keyboard_capslock"
-            if (key.indexOf("island.power") !== -1)
-                return "power_settings_new"
-            if (key.indexOf("island") !== -1)
-                return "smart_button"
-            if (key.indexOf("dock.iconSize") !== -1)
-                return "photo_size_select_large"
-            if (key.indexOf("dock.pinned") !== -1)
-                return "push_pin"
-            if (key.indexOf("dock") !== -1)
-                return "dock"
-            if (key.indexOf("nightLight.nightTemp") !== -1)
-                return "device_thermostat"
-            if (key.indexOf("nightLight") !== -1)
-                return "nightlight"
-            if (key.indexOf("lockTimeout") !== -1)
-                return "timer"
-            if (key.indexOf("idle") !== -1 || key.indexOf("lock") !== -1)
-                return "lock"
-            if (key.indexOf("gamemode") !== -1)
-                return "sports_esports"
+    function itemMatches(item: var, terms: var): bool {
+        const haystack = ((item.title || "") + " " + (item.subtitle || "") + " " + (item.keywords || "") + " " + (item.section || "") + " " + (item.configKey || "")).toLowerCase()
+        for (let t = 0; t < terms.length; t++) {
+            if (haystack.indexOf(terms[t]) === -1)
+                return false
         }
+        return true
+    }
 
-        const title = (modelData.title || "").toLowerCase()
-        if (title.indexOf("wallpaper") !== -1)
-            return "image_search"
-        if (title.indexOf("color") !== -1 || title.indexOf("theme") !== -1)
-            return "palette"
-        if (title.indexOf("workspace") !== -1)
-            return "workspaces"
-        if (title.indexOf("control center") !== -1)
-            return "tune"
-        if (title.indexOf("dashboard") !== -1)
-            return "dashboard"
-        if (title.indexOf("clock") !== -1)
-            return "schedule"
-        if (title.indexOf("recording") !== -1)
-            return "videocam"
-        if (title.indexOf("display") !== -1 || title.indexOf("monitor") !== -1)
-            return "desktop_windows"
-        if (title.indexOf("network") !== -1 || title.indexOf("wi-fi") !== -1)
-            return "wifi"
-        if (title.indexOf("bluetooth") !== -1 || title.indexOf("device") !== -1)
-            return "bluetooth"
-        if (title.indexOf("audio") !== -1 || title.indexOf("sound") !== -1)
-            return "volume_up"
-        if (title.indexOf("plugin") !== -1)
-            return "extension"
-        if (title.indexOf("update") !== -1)
-            return "system_update"
-        if (title.indexOf("lock") !== -1)
-            return "lock"
+    function search(query: string): var {
+        if (!query || query.trim() === "")
+            return []
 
-        return "settings"
+        const q = query.toLowerCase().trim()
+        const terms = q.split(/\s+/).filter(t => t.length > 0)
+        const results = []
+
+        for (let i = 0; i < root._allEntries.length; i++) {
+            const item = root._allEntries[i]
+            if (root.itemMatches(item, terms)) {
+                results.push(item)
+                if (results.length >= 80)
+                    break
+            }
+        }
+        return results
     }
 
     MatusFadeFlickable {
@@ -420,9 +326,9 @@ Item {
             tone: cardTone
             title: entry?.title ?? ""
             subtitle: entry?.subtitle ?? ""
-            iconName: entry?.iconName ?? root.resolveIcon(entry)
-            checked: root.getConfigValue(entry?.configKey) ?? false
-            onToggled: root.setConfigValue(entry?.configKey, !checked)
+            iconName: entry?.iconName ?? root.navIcon(entry)
+            checked: MatusConfig.pathValue(entry?.configKey) ?? false
+            onToggled: MatusConfig.setPathValue(entry?.configKey, !checked)
         }
     }
 
@@ -441,13 +347,13 @@ Item {
             tone: cardTone
             title: entry?.title ?? ""
             subtitle: entry?.subtitle ?? ""
-            iconName: entry?.iconName ?? root.resolveIcon(entry)
-            value: root.getConfigValue(entry?.configKey) ?? entry?.from ?? 0
+            iconName: entry?.iconName ?? root.navIcon(entry)
+            value: MatusConfig.pathValue(entry?.configKey) ?? entry?.from ?? 0
             from: entry?.from ?? 0
             to: entry?.to ?? 100
             stepSize: entry?.step ?? 1
             suffix: entry?.suffix ?? ""
-            onValueModified: v => root.setConfigValue(entry?.configKey, v)
+            onValueModified: v => MatusConfig.setPathValue(entry?.configKey, v)
         }
     }
 
@@ -465,7 +371,7 @@ Item {
             readonly property bool isRatio: (entry?.scale === 100) || (entry?.unit === "%" && (entry?.to === undefined || entry?.to <= 1.0)) || (entry?.step !== undefined && entry?.step < 1.0)
             readonly property real valueScale: isRatio ? (entry?.scale ?? 100) : 1
             readonly property real valueOffset: entry?.offset ?? 0
-            readonly property var rawVal: root.getConfigValue(entry?.configKey)
+            readonly property var rawVal: MatusConfig.pathValue(entry?.configKey)
             readonly property var rawDef: entry?.defaultValue
 
             width: parent ? parent.width : 0
@@ -475,7 +381,7 @@ Item {
             tone: cardTone
             title: entry?.title ?? ""
             subtitle: entry?.subtitle ?? ""
-            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            iconName: entry?.iconName ?? root.navIcon(entry)
             mode: entry?.mode !== undefined ? entry.mode : MatusSliderRow.Mode.Title
             revealActive: true
             updateOnRelease: entry?.updateOnRelease ?? false
@@ -489,11 +395,11 @@ Item {
 
             onSliderValueChanged: function (newValue) {
                 const valToSet = isRatio ? (Math.round(valueOffset * valueScale + newValue) / valueScale) : newValue
-                root.setConfigValue(entry?.configKey, valToSet)
+                MatusConfig.setPathValue(entry?.configKey, valToSet)
             }
             onResetClicked: {
                 if (entry?.defaultValue !== undefined) {
-                    root.setConfigValue(entry.configKey, entry.defaultValue)
+                    MatusConfig.setPathValue(entry.configKey, entry.defaultValue)
                 }
             }
         }
@@ -512,7 +418,7 @@ Item {
             property var cardTone: HubChapters.cardTone(0)
 
             readonly property var _values: entry?.options ?? (entry?.optionsFrom ? (Theming[entry.optionsFrom] ?? []).map(r => r.value) : [])
-            readonly property var _current: root.getConfigValue(entry?.configKey)
+            readonly property var _current: MatusConfig.pathValue(entry?.configKey)
             readonly property int _currentIdx: {
                 for (let i = 0; i < _values.length; i++) {
                     if (_values[i] === _current)
@@ -536,12 +442,12 @@ Item {
             tone: cardTone
             title: entry?.title ?? ""
             subtitle: entry?.subtitle ?? ""
-            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            iconName: entry?.iconName ?? root.navIcon(entry)
             active: true
             onClicked: {
                 if (_values.length === 0 || !entry?.configKey)
                     return
-                root.setConfigValue(entry.configKey, _values[(_currentIdx + 1) % _values.length])
+                MatusConfig.setPathValue(entry.configKey, _values[(_currentIdx + 1) % _values.length])
             }
 
             rightChildren: [
@@ -577,7 +483,7 @@ Item {
             tone: cardTone
             title: entry?.title ?? ""
             subtitle: entry?.subtitle ?? ""
-            iconName: entry?.iconName ?? root.resolveIcon(entry)
+            iconName: entry?.iconName ?? root.navIcon(entry)
             active: true
             onClicked: {
                 if (entry)
