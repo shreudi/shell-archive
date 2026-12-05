@@ -65,6 +65,10 @@ Item {
 
     property var indexes: ({})
 
+    // A recolor requested before the persisted index map lands over the socket;
+    // flushed when it does, or on daemon reconnect.
+    property bool _recolorQueued: false
+
     // index (as string) → {"c": {dark, light}, "s": {dark, light}}
     property var sourceTrios: ({})
     property string sourceTriosType: ""
@@ -139,15 +143,25 @@ Item {
     function recolor() {
         if (!MatusConfig.wallpaper.enabled)
             return false
+        // The persisted index map arrives async after boot/reload — reading
+        // sourceIndex before it lands would recolor with index 0.
+        if (!root.indexesSettled) {
+            root._recolorQueued = true
+            return true
+        }
         var p = MatusWallpaperService.resolvedPath()
         MatusLogger.log("Mat", "Recoloring mode " + Theming.effectiveMode + ": " + p)
-        return MatusDaemonService.send("recolor", {
+        var ok = MatusDaemonService.send("recolor", {
             "path": p,
             "mode": Theming.effectiveMode,
             "type": MatusConfig.wallpaper.matugenType,
             "sourceIndex": root.sourceIndex,
             "oled": Theming.oledMatugenScope
         })
+        // Keep the request alive across a daemon reconnect instead of dropping it
+        if (!ok)
+            root._recolorQueued = true
+        return ok
     }
 
     // Boot recolor waits for config, the daemon, and the persisted source
@@ -246,6 +260,10 @@ Item {
             if (!data)
                 return
             if (type === "preview_palette") {
+                // The daemon outlives shell reloads — an in-flight preview from
+                // the previous session must not become this session's palette.
+                if (root.previewKey === "")
+                    return
                 Theming.setPreviewPalette(data)
                 root.previewDoneKey = root.previewKey
                 return
@@ -272,7 +290,13 @@ Item {
             if (type === "source_indexes") {
                 root.indexes = data.indexes || ({})
                 root.indexesSettled = true
+                var queued = root._recolorQueued
+                root._recolorQueued = false
                 root.maybeStartupRecolor()
+                // Unconditional: an applyWallpaper in the boot window sets
+                // startupRecolorDone, so this must not key off it
+                if (queued)
+                    root.recolor()
                 return
             }
 

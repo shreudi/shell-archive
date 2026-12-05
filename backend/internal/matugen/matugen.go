@@ -60,6 +60,11 @@ type Service struct {
 	previewMu     sync.Mutex
 	previewCancel context.CancelFunc
 
+	// Serializes active recolors: concurrent Recolor requests (rapid theme
+	// toggles, shell reload racing startup) would otherwise finish out of
+	// order and let a stale palette win the colors.json last-write.
+	recolorMu sync.Mutex
+
 	indexesMu sync.RWMutex
 	indexes   map[string]int
 }
@@ -399,6 +404,9 @@ func (s *Service) Recolor(req RecolorRequest) error {
 	if matType == "" {
 		matType = "scheme-smart"
 	}
+
+	s.recolorMu.Lock()
+	defer s.recolorMu.Unlock()
 
 	s.clearMatugenCache(clean)
 	if !s.ensureAnimatedSource(clean) {
