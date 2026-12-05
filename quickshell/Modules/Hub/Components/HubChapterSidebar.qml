@@ -312,7 +312,7 @@ ColumnLayout {
 
                                     subIdx: groupDelegate._startSubIdx + index
 
-                                    isFirst: index === 0 && groupDelegate._groupId !== ""
+                                    isFirst: index === 0 && (groupDelegate._groupId !== "" || root.hubState.currentSubPageIdx === -1)
                                     isLast: index === (groupDelegate._itemCount - 1)
                                     isActive: root.hubState.currentSubPageIdx === subIdx
                                     prevIsActive: index > 0 && root.hubState.currentSubPageIdx === (subIdx - 1)
