@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
@@ -122,18 +123,31 @@ HubPageBase {
         ]
     }
 
-    IslandPillIllustrator {
-        visible: !root.isBarConnected && MatusConfig.bar.islandStyle === "pill"
-        first: false
-        last: false
-        tone: root.tone
-    }
+    Item {
+        id: islandIllustrator
 
-    IslandNotchIllustrator {
-        visible: root.isBarConnected || MatusConfig.bar.islandStyle === "notch"
-        first: false
-        last: false
-        tone: root.tone
+        readonly property bool _showNotch: root.isBarConnected || MatusConfig.bar.islandStyle === "notch"
+
+        Layout.fillWidth: true
+        implicitHeight: Math.round(260 * Theming.paddingMultiplier)
+
+        IslandPillIllustrator {
+            width: parent.width
+            height: parent.height
+            visible: !islandIllustrator._showNotch
+            first: false
+            last: false
+            tone: root.tone
+        }
+
+        IslandNotchIllustrator {
+            width: parent.width
+            height: parent.height
+            visible: islandIllustrator._showNotch
+            first: false
+            last: false
+            tone: root.tone
+        }
     }
 
     MatusStepperRow {

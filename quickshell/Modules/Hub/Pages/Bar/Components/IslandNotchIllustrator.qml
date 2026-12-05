@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Rows
 import qs.Modules.Hub
 import qs.Modules.UnifiedShell
@@ -16,11 +18,17 @@ MatusConnectedRect {
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property bool _connected: MatusConfig.bar.mode === "connected"
-    readonly property real _cornerSize: root._connected ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize
+    property real _cornerSize: root._connected ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize
 
     Layout.fillWidth: true
     implicitHeight: Math.round(260 * Theming.paddingMultiplier)
     color: root.effTone.row
+
+    Behavior on _cornerSize {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent

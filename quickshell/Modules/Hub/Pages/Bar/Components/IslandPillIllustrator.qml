@@ -5,8 +5,10 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Rows
 import qs.Modules.Hub
+import qs.Modules.Bar.Components
 import qs.Modules.Hub.Components
 
 MatusConnectedRect {
@@ -57,42 +59,37 @@ MatusConnectedRect {
 
                 Row {
                     anchors.centerIn: parent
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
+                    spacing: root._groupStyle === "segmented" ? Math.round(2 * Theming.spacingMultiplier) : root._groupStyle === "pills" ? Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier) : Theming.spacing
 
-                    // Separate glance pills
+                    Behavior on spacing {
+                        MatusAnim {
+                            type: MatusAnim.DefaultSpatial
+                        }
+                    }
+
                     Repeater {
-                        model: root._groupStyle === "pills" ? 3 : 0
+                        model: 3
 
-                        delegate: Rectangle {
+                        delegate: MatusBarGroup {
+                            id: groupSlot
+
                             required property int index
 
-                            width: Math.round(24 * Theming.paddingMultiplier)
-                            height: Math.round(10 * Theming.paddingMultiplier)
-                            radius: height / 2
-                            color: root.effTone.pill
+                            groupStyle: root._groupStyle
+                            groupColor: Theming.barGroupColor
+                            positionIndex: index
+                            positionCount: 3
+                            width: Math.round((index === 1 ? 46 : 32) * Theming.paddingMultiplier)
+                            height: Math.min(Math.round(24 * Theming.paddingMultiplier), capsule.height - Math.round(8 * Theming.paddingMultiplier))
+
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: Math.round(groupSlot.height * 0.48)
+                                height: Math.round(3 * Theming.paddingMultiplier)
+                                radius: height / 2
+                                color: root._groupStyle === "none" ? root.effTone.acc : Theming.resolveBarGroupOnColor(MatusConfig.bar.groupColor)
+                            }
                         }
-                    }
-
-                    // Fused glance strip
-                    Rectangle {
-                        visible: root._groupStyle === "segmented"
-                        width: Math.round(84 * Theming.paddingMultiplier)
-                        height: Math.round(10 * Theming.paddingMultiplier)
-                        radius: height / 2
-                        color: root.effTone.pill
-
-                        BarIllustratorMarks {
-                            anchors.centerIn: parent
-                            markWidth: Math.round(6 * Theming.paddingMultiplier)
-                            spacing: Math.round(5 * Theming.spacingMultiplier)
-                            tone: root.effTone
-                        }
-                    }
-
-                    // Bare glance dots
-                    BarIllustratorMarks {
-                        visible: root._groupStyle === "none"
-                        tone: root.effTone
                     }
                 }
             }
