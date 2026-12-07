@@ -31,7 +31,7 @@ Item {
         return rect && rect.height > 0 ? BlobJelly.jellyExtent(rect.height, root._cornerSize, root.revealProgress) : 0
     }
     readonly property real _cornerFlatten: BlobJelly.cornerFlatten(root.revealProgress)
-    readonly property real _cornerSize: MatusConfig.bar.roundCornerSize
+    readonly property real _cornerSize: MatusConfig.bar.island.roundCornerSize
     // Pair connected-island content with the same spring driving its blob —
     // consumed by DynamicIsland through the shell wiring (ShellBackgrounds →
     // ShellWindow → BarContent).

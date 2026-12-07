@@ -108,21 +108,16 @@ HubPageBase {
     MatusStepperRow {
         visible: root.isBarConnected || MatusConfig.bar.islandStyle === "notch"
         title: "Round corner size"
-        subtitle: "Rounding size of the concaved fillets"
+        subtitle: "Island notch rounding, independent of the connected frame"
         iconName: "rounded_corner"
-        value: root.isBarConnected ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize
+        value: MatusConfig.bar.island.roundCornerSize
         from: 0
         to: 40
         stepSize: 2
         suffix: " px"
         onValueModified: function (newValue) {
-            if (root.isBarConnected) {
-                MatusConfig.bar.roundCornerSize = newValue
-                MatusLogger.log("Set", "Bar connected round corner size: " + newValue + "px")
-            } else {
-                MatusConfig.bar.island.roundCornerSize = newValue
-                MatusLogger.log("Set", "Island notch round corner size: " + newValue + "px")
-            }
+            MatusConfig.bar.island.roundCornerSize = newValue
+            MatusLogger.log("Set", "Island round corner size: " + newValue + "px")
         }
     }
 
