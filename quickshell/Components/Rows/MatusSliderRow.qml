@@ -41,18 +41,14 @@ MatusConnectedRect {
     signal resetClicked
 
     function _commitValue(v: int) {
-        if (root.configKey) {
-            MatusConfig.setPathValue(root.configKey, v)
-            MatusLogger.log("Set", root.configKey + " = " + v)
-        }
+        if (root.configKey)
+            MatusConfig.commitPathValue(root.configKey, v)
         root.sliderValueChanged(v)
     }
 
     function _resetToDefault() {
-        if (root.configKey && root.defaultValue !== undefined) {
-            MatusConfig.setPathValue(root.configKey, root.defaultValue)
-            MatusLogger.log("Set", root.configKey + " = " + root.defaultValue + " (reset)")
-        }
+        if (root.configKey && root.defaultValue !== undefined)
+            MatusConfig.commitPathValue(root.configKey, root.defaultValue, true)
         root.resetClicked()
     }
 

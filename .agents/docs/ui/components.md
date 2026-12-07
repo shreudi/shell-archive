@@ -316,7 +316,7 @@ Connected list card row containing a toggle switch. Clicking anywhere on the row
 *   **Signals:** `toggled`.
 *   **Visual:** Extends `MatusConnectedRow`, embedding a `MatusToggleSwitch` in the `rightChildren` slot.
 
-**Config-owned rows (Hub convention):** rows that bind `checked`/`value` to a plain `MatusConfig` path declare `configKey` (and `defaultValue` where the row supports reset) and let the primitive own the write, the `"Set"` log line, and reset-to-default. Pages bind reads declaratively and keep handlers only for side effects. `MatusConfig.pathValue(path)` / `MatusConfig.setPathValue(path, value)` are the single dot-path seam shared with search; unknown paths log a warning and no-op. Pages must NOT set `first`/`last` on direct children of a `HubPageBase` — the page base derives connected-group edges from visibility; only rows nested inside wrapper items keep manual flags.
+**Config-owned rows (Hub convention):** rows that bind `checked`/`value` to a plain `MatusConfig` path declare `configKey` (and `defaultValue` where the row supports reset) and let the primitive own the write, the `"Set"` log line, and reset-to-default. Pages bind reads declaratively and keep handlers only for side effects. Writes and resets go through `MatusConfig.commitPathValue(path, value, reset)`, the single dot-path seam shared with search; it logs the `"Set"` line, and unknown paths warn once (reads via `pathValue` included) and no-op. Pages must NOT set `first`/`last` on direct children of a `HubPageBase` — the page base derives connected-group edges from visibility; only rows nested inside wrapper items keep manual flags.
 
 ### 4.9 `MatusStepperRow` (`quickshell/Components/Rows/`)
 Connected list card row containing a value stepper.

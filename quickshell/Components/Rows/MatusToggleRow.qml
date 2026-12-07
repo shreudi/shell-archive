@@ -18,8 +18,7 @@ MatusConnectedRow {
     function toggle() {
         if (root.configKey) {
             const next = !MatusConfig.pathValue(root.configKey)
-            MatusConfig.setPathValue(root.configKey, next)
-            MatusLogger.log("Set", root.configKey + " = " + next)
+            MatusConfig.commitPathValue(root.configKey, next)
         }
         root.toggled()
     }

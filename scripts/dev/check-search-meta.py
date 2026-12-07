@@ -118,7 +118,7 @@ def parse_entries(text: str):
 
 
 def field(entry: str, name: str):
-    m = re.search(name + r':\s*(?:"((?:[^"\\]|\\.)*)"|([^,\n}]+))', entry)
+    m = re.search(r'(?<![A-Za-z_])' + name + r':\s*(?:"((?:[^"\\]|\\.)*)"|([^,\n}]+))', entry)
     if not m:
         return None
     return m.group(1) if m.group(1) is not None else m.group(2).strip()

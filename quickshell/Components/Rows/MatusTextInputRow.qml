@@ -34,10 +34,8 @@ MatusConnectedRect {
     signal resetClicked
 
     function _commitText(t: string) {
-        if (root.configKey) {
-            MatusConfig.setPathValue(root.configKey, t)
-            MatusLogger.log("Set", root.configKey + " = " + t)
-        }
+        if (root.configKey)
+            MatusConfig.commitPathValue(root.configKey, t)
         root.textSubmitted(t)
     }
 
@@ -75,10 +73,8 @@ MatusConnectedRect {
                         tone: root.effTone
                         isModified: root.isModified && root.showReset
                         onClicked: {
-                            if (root.configKey && root.defaultValue !== undefined) {
-                                MatusConfig.setPathValue(root.configKey, root.defaultValue)
-                                MatusLogger.log("Set", root.configKey + " = " + root.defaultValue + " (reset)")
-                            }
+                            if (root.configKey && root.defaultValue !== undefined)
+                                MatusConfig.commitPathValue(root.configKey, root.defaultValue, true)
                             root.resetClicked()
                             inputField.text = Qt.binding(function () {
                                 return root.inputText

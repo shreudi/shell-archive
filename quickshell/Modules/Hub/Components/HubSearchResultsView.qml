@@ -328,7 +328,7 @@ Item {
             subtitle: entry?.subtitle ?? ""
             iconName: entry?.iconName ?? root.navIcon(entry)
             checked: MatusConfig.pathValue(entry?.configKey) ?? false
-            onToggled: MatusConfig.setPathValue(entry?.configKey, !checked)
+            onToggled: MatusConfig.commitPathValue(entry?.configKey, !checked)
         }
     }
 
@@ -353,7 +353,7 @@ Item {
             to: entry?.to ?? 100
             stepSize: entry?.step ?? 1
             suffix: entry?.suffix ?? ""
-            onValueModified: v => MatusConfig.setPathValue(entry?.configKey, v)
+            onValueModified: v => MatusConfig.commitPathValue(entry?.configKey, v)
         }
     }
 
@@ -395,11 +395,11 @@ Item {
 
             onSliderValueChanged: function (newValue) {
                 const valToSet = isRatio ? (Math.round(valueOffset * valueScale + newValue) / valueScale) : newValue
-                MatusConfig.setPathValue(entry?.configKey, valToSet)
+                MatusConfig.commitPathValue(entry?.configKey, valToSet)
             }
             onResetClicked: {
                 if (entry?.defaultValue !== undefined) {
-                    MatusConfig.setPathValue(entry.configKey, entry.defaultValue)
+                    MatusConfig.commitPathValue(entry.configKey, entry.defaultValue, true)
                 }
             }
         }
@@ -447,7 +447,7 @@ Item {
             onClicked: {
                 if (_values.length === 0 || !entry?.configKey)
                     return
-                MatusConfig.setPathValue(entry.configKey, _values[(_currentIdx + 1) % _values.length])
+                MatusConfig.commitPathValue(entry.configKey, _values[(_currentIdx + 1) % _values.length])
             }
 
             rightChildren: [
