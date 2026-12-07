@@ -58,8 +58,10 @@ Item {
                             joins: root.frameActive ? "frame" : "drawerEdge",
                             fuse: r * fuseScale
                         })]
-                    if (!root.frameActive)
-                        shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r : root.height, root.width + 2 * r, r)))
+                    if (!root.frameActive) {
+                        const edgeGuard = 2
+                        shapes.push(BlobFieldShapes.edgeShape("drawerEdge", Qt.rect(-r, root.dockAtTop ? -r - edgeGuard : root.height + edgeGuard, root.width + 2 * r, r)))
+                    }
                     return shapes
                 })(),
             dent: closeSurface.dent,
