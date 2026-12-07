@@ -9,19 +9,18 @@ DeviceListRow {
     id: root
 
     // --- Model Data ---
-    property string ssid: ""
-    property int signal: 0
-    property bool secured: false
-    property bool enterprise: false
-    property bool saved: false
-    property bool connected: false
     required property int index
+    required property string ssid
+    required property int signal
+    required property bool secured
+    required property bool enterprise
+    required property bool saved
+    required property bool connected
+    required property bool savedSection
 
     // --- State Properties ---
-    property bool isLast: false
     property bool isConnected: false
     property bool isConnectingNetwork: false
-    property bool canConnect: false
 
     // --- Signals ---
     signal connectRequested
@@ -30,9 +29,9 @@ DeviceListRow {
 
     // --- Bindings ---
     active: root.isConnected
-    last: root.isLast
     busy: root.isConnectingNetwork
-    interactable: root.canConnect
+    // Connected/busy rows lock; their disconnect affordance stays active
+    interactive: !root.isConnected && !root.isConnectingNetwork
     iconText: {
         const sig = root.signal
         if (sig >= 66)

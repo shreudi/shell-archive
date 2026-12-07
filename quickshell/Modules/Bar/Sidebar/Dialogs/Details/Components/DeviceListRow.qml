@@ -4,22 +4,24 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Visual
 
 // Shared base for CC detail device-list rows (network, bluetooth, audio).
-// Owns the connected-group geometry (active pill top / last pill bottom),
-// the 3-state row color (active / hover / default), the active-hover
-// overlay, and the row-level MouseArea which sits BEHIND the content (z: -1)
-// so nested action icons receive their own hover/click events.
-Rectangle {
+// Built on MatusConnectedRect so rows compose into Hub-style connected
+// groups (radiusLg group ends, radiusSm inner segments, press-corner morph)
+// with MatusConnectedRow's hover/press feel, while owning the CC row
+// content: icon, title, inline subtitle spans, busy indicator, check state,
+// and the row-level MouseArea which sits BEHIND the content (z: -1) so
+// nested action icons receive their own hover/click events.
+MatusConnectedRect {
     id: root
 
     // --- Public API ---
     property bool active: false
-    property bool last: false
     property bool busy: false
-    property bool interactable: true
+    property bool interactive: true
     property string iconText: ""
     property string title: ""
     property string subtitle: ""
@@ -29,27 +31,18 @@ Rectangle {
 
     signal clicked
 
-    // --- Layout & Geometry ---
+    // --- Bindings ---
     width: parent ? parent.width : 0
     height: 50 * Theming.paddingMultiplier
-    radius: root.active ? height / 2 : Theming.radiusSm
-    bottomLeftRadius: root.last ? height / 2 : radius
-    bottomRightRadius: root.last ? height / 2 : radius
+    isPressed: root.interactive && rowArea.containsPress
     color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+    scale: (root.interactive && root.enabled) ? (root.isPressed ? 0.96 : (rowArea.containsMouse ? 1.01 : 1.0)) : 1.0
+    z: (root.interactive && root.enabled && (rowArea.containsMouse || root.isPressed)) ? 1 : 0
+    transformOrigin: Item.Center
 
-    // Hover overlay (primary on inactive, primaryContainerOn on active)
-    Rectangle {
-        anchors.fill: parent
-        radius: root.radius
-        bottomLeftRadius: root.bottomLeftRadius
-        bottomRightRadius: root.bottomRightRadius
-        visible: rowArea.containsMouse
-        color: Theming.withAlpha(root.active ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHover)
-
-        Behavior on color {
-            MatusColorAnim {
-                type: MatusAnim.FastEffects
-            }
+    Behavior on scale {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 
@@ -58,6 +51,7 @@ Rectangle {
         anchors.leftMargin: Theming.spacingMd
         anchors.rightMargin: Theming.spacingMd
         spacing: Theming.spacingSm
+        z: 1
 
         MatusIcon {
             visible: root.iconText !== ""
@@ -118,6 +112,36 @@ Rectangle {
         }
     }
 
+    // Hover overlay (primary on inactive, primaryContainerOn on active)
+    Rectangle {
+        anchors.fill: parent
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
+        visible: rowArea.containsMouse
+        color: Theming.withAlpha(root.active ? Theming.primaryContainerOn : Theming.primary, Theming.opacityHover)
+
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+    }
+
+    // Click ripple
+    MatusRipple {
+        id: ripple
+
+        anchors.fill: parent
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
+        clip: true
+        enabled: root.interactive
+    }
+
     // Row click handling sits behind the content (z: -1)
     MouseArea {
         id: rowArea
@@ -125,8 +149,11 @@ Rectangle {
         z: -1
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: root.interactable ? Qt.PointingHandCursor : Qt.ArrowCursor
-        enabled: root.interactable
+        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
+        enabled: root.interactive
+        onPressed: function (mouse) {
+            ripple.triggerRipple(mouse.x, mouse.y)
+        }
         onClicked: function (mouse) {
             mouse.accepted = true
             root.clicked()

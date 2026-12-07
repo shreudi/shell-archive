@@ -57,7 +57,7 @@ Desktop / Wallpaper
   │    ├─ Settings Hub Inset Tiles & Wells (GridTile swatches & option tiles, HubBarIllustrator & HubDockIllustrator capsules)
   │    ├─ Notification Grouped Card connected segments & thumbnail
   │    ├─ Inactive Button Base (MatusButton.qml, MatusIconButton.qml default)
-  │    └─ Control Center Device List (DeviceListRow, DeviceListHeader, DeviceListCap)
+  │    └─ Control Center Device List (DeviceListRow on MatusConnectedRect, DeviceListSectionHeader)
   │
   ├─ 5. Elevated Chips & Badges (Theming.surfaceContainerHighest) — Tone 22
   │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperPicker floating badge pills)
