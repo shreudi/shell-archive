@@ -63,6 +63,7 @@ Item {
         anchors.fill: parent
         contentWidth: width
         contentHeight: contentCol.implicitHeight + root.gridTopMargin + root.gridBottomMargin
+        boundsBehavior: Flickable.StopAtBounds
         onVisibleChanged: if (visible)
             contentY = 0
 

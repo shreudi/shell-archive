@@ -168,6 +168,7 @@ ColumnLayout {
                 anchors.fill: parent
                 contentWidth: width
                 contentHeight: contentCol.implicitHeight + contentCol._topPad + contentCol._bottomPad
+                boundsBehavior: Flickable.StopAtBounds
 
                 // Focus-stealer: click on empty body area blurs active text inputs
                 MouseArea {
