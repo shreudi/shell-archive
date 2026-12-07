@@ -199,6 +199,9 @@ Item {
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); "
         }
+        // Frost scrim (delegated wallpapers): uniform-alpha surface, so the chrome
+        // ignore_alpha cutoff must not skip its pixels from compositor blur
+        luaScript += "hl.layer_rule({ name = 'matushell-frost-rules', match = { namespace = '^matushell:frost$' }, ignore_alpha = 0.0 }); "
         luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow|overview)$' }, blur = false }); "
         luaScript += "hl.layer_rule({ name = 'matushell-overview-rules', match = { namespace = '^matushell:overview$' }, blur = false, no_anim = true, ignore_alpha = 0.0 }); "
         luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); "
@@ -734,6 +737,12 @@ Item {
                 property bool pauseOnWindow: false
                 property bool pauseOnBattery: true
                 property bool optimizeScenesOnBattery: true
+
+                property JsonObject windowBlur: JsonObject {
+                    property bool enabled: true
+                    property int radius: 41
+                    property bool dim: true
+                }
             }
 
             property JsonObject visualiser: JsonObject {

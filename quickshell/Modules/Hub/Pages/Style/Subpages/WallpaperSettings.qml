@@ -9,7 +9,6 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
-import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
@@ -519,7 +518,50 @@ HubPageBase {
         }
     }
 
-    // Section 5: Wallpaper Engine
+    // Section 5: Window Blur
+    HubSectionHeader {
+        text: "Window Blur"
+    }
+
+    // Blur When Windows Open
+    MatusToggleRow {
+        configKey: "wallpaper.windowBlur.enabled"
+        iconName: "blur_on"
+        title: "Blur when windows open"
+        subtitle: "Frost the wallpaper and desktop widgets while windows are visible on the workspace"
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.windowBlur.enabled
+        checked: MatusConfig.wallpaper.windowBlur.enabled
+    }
+
+    // Frost Dim Tint
+    MatusToggleRow {
+        configKey: "wallpaper.windowBlur.dim"
+        iconName: "opacity"
+        title: "Dim blurred desktop"
+        subtitle: "Tint the frost toward the theme surface color so open windows feel focused"
+        enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.windowBlur.enabled
+        active: MatusConfig.wallpaper.windowBlur.dim
+        checked: MatusConfig.wallpaper.windowBlur.dim
+    }
+
+    // Blur Strength Slider
+    MatusSliderRow {
+        enabled: MatusConfig.wallpaper.windowBlur.enabled
+        connected: true
+        Layout.fillWidth: true
+        configKey: "wallpaper.windowBlur.radius"
+        iconName: "blur_linear"
+        title: "Blur strength"
+        subtitle: "Frost intensity applied over the blurred desktop"
+        value: MatusConfig.wallpaper.windowBlur.radius
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: 41
+    }
+
+    // Section 6: Wallpaper Engine
     HubSectionHeader {
         text: "Wallpaper Engine"
     }

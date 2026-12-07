@@ -14,4 +14,12 @@ Item {
 
         WallpaperContent {}
     }
+
+    // Compositor frost for delegated wallpapers (QML frost can't capture walld's surface).
+    // Own loader: LazyLoader holds exactly one child component.
+    LazyLoader {
+        activeAsync: MatusConfig.configLoaded && MatusConfig.wallpaper.enabled && MatusWallpaperService.enabled
+
+        WalldScrim {}
+    }
 }

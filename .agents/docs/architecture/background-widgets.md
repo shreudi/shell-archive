@@ -4,8 +4,8 @@
 Agent Navigation Card:
 - Domain: Desktop Background Widgets, Canvas Drag Protocol, and Free-Form Placement & Alignment Grid
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
-- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
-- Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
+- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/WindowBlur.qml`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
+- Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WindowBlur`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
 - Related Docs: .agents/docs/architecture/background-widget-styles.md, .agents/docs/architecture/settings-hub.md, .agents/docs/ui/components.md, .agents/docs/constraints/gotchas.md
 - Relevant Skills: code-structure, frontend-design
 -->
@@ -96,6 +96,16 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 ---
 
-## 6. Multi-Style Widgets (Glass / Material / Blur)
+## 6. Window Frost Overlay (`WindowBlur.qml` — blur when windows open)
+
+Both background surfaces (wallpaper `matushell:wallpaper`, widgets `matushell:bgwidgets`) host a shared `Modules/Background/WindowBlur.qml` frost overlay that blurs their own content whenever windows are visible on that monitor's workspace (ported from ii-p3drovfx):
+
+- **Why inside each surface, not a dedicated layer:** a `ShaderEffectSource` can only capture QML items in its **own window's scene** — a separate fullscreen blur layer surface physically cannot blur the wallpaper beneath it. Each surface therefore captures itself: the wallpaper window captures `staticWallpaperContainer` (with `sourceRect` mapped to the visible region of the oversized parallax plane), and `matushell:bgwidgets` captures its `desktopStack` wrapper (visualiser + widgets; the drag grid lines stay outside the stack, above the frost).
+- **Trigger:** `MatusHyprlandState.monitorHasWindows(monitor)` per screen (same source as `wallpaper.pauseOnWindow`), gated by `MatusConfig.wallpaper.windowBlur.{enabled,radius,dim}`, `!MatusLockService.locked`, and not-fullscreen (invisible under a fullscreen toplevel — pure GPU waste). Non-primary widget canvases only frost while their visualiser is active.
+- **Pipeline (QML path, Quickshell-rendered wallpapers):** half-resolution `textureSize` live capture → `MultiEffect { blurMax: 64, blur: radius/100 }` + a `Theming.withAlpha(Theming.surface, 0.6)` dim tint (toggle: `windowBlur.dim`), all behind a `Loader` gated on the active state (zero idle GPU cost, per [performance.md](../constraints/performance.md)). The effect item overscales ×1.03 to hide the blur fringe at screen edges.
+- **Pipeline (compositor scrim path, skwd-walld wallpapers):** `WalldScrim.qml` (`matushell:frost`, `WlrLayer.Bottom`, hosted in `Wallpaper.qml`) — the delegated renderer's surface cannot be captured from QML, so blur comes from Hyprland's layerrule: the translucent scrim maps only while active and everything beneath it (walld wallpaper + widgets) frosts behind its pixels (same trick as ii's MediaMode video-wallpaper blur). `updateHyprlandLayerRules` pins `matushell-frost-rules` with `ignore_alpha = 0.0` so the chrome alpha cutoff never skips the scrim's uniform-alpha pixels from blur. With compositor blur disabled (blur off / OLED) it degrades to dim-only, and dim-off keeps a 2% carrier alpha — a fully transparent surface gives the compositor no pixels to blur behind, silently killing the frost. The widget QML frost is gated off during `walldRendering` so widgets frost exactly once. Map-order caveat: if bgwidgets remaps (e.g. fullscreen exit) it can land above the scrim until the next frost toggle — widgets show crisp over the frosted wallpaper, self-healing.
+- **Fade-in only, instant hide (deliberate):** fading out would keep re-blurring the fullscreen surface for the transition duration on every workspace switch; hide releases the effect the same frame. On the scrim path the fade animates the dim alpha, which ramps the compositor's blur mix implicitly (low alpha = mostly crisp backdrop).
+
+## 7. Multi-Style Widgets (Glass / Material / Blur)
 
 Styleable widgets (`TodoWidget`, `CalendarWidget`, `TimersWidget`, `NotesWidget`, `MediaWidget`, `UserCardWidget`, `ImageConverterWidget` read `MatusConfig.backgroundWidgets.<widget>.style`) must follow the shared-content + style-token state machine pattern — one content tree per size mode, per-style differences resolved in a single token block, glass-only hairline borders. See [background-widget-styles.md](background-widget-styles.md) before creating or refactoring any of them.
