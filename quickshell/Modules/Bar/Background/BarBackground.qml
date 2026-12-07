@@ -12,9 +12,8 @@ Item {
     property var bar: null
     property var targetScreen: null
     property bool frameRingVisible: false
-    // Connected popout motion descriptor ({ across, anchor, compress }),
-    // forwarded to BarFieldShapes so the anchored section bounces when the
-    // popout closes.
+    // Popout motion descriptor ({ across, anchor, compress }), shared with the
+    // field feeders so the bar silhouette and content deform together.
     property var popoutMotion: null
 
     readonly property bool hasBar: {
@@ -31,7 +30,7 @@ Item {
     readonly property bool isHugging: bar && bar.geometry.isHugging
     // Blob-field descriptors and deformation outputs consumed by ShellBackgrounds.
     readonly property var fieldFeed: ({
-            shapes: barFieldShapes.shapes,
+            shapes: floatBarBg.shape ? barFieldShapes.shapes.concat([floatBarBg.shape]) : barFieldShapes.shapes,
             dent: barFieldShapes.dent,
             deforms: ({
                     barLeft: barFieldShapes.leftDeformMatrix,
@@ -46,7 +45,7 @@ Item {
     BarFloatPill {
         id: floatBarBg
 
-        visible: root.hasBar && root.isFloatFree
+        active: root.hasBar && root.isFloatFree
         bar: root.bar
     }
 

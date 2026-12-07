@@ -106,6 +106,8 @@ Item {
     function _sectionSource(id) {
         if (!root.hasBar || !root.bar || !root.bar.geometry)
             return 0
+        if (root.bar.geometry.isFloatFree)
+            return root.popoutMotion?.anchor === id ? root.popoutMotion.across * 0.01 : 0
         // Small coupling: the bar springs run hot (the slap needs ~7x the
         // launcher-class gain), so the popout close only nudges the section.
         return root._extentSource() + (root.popoutMotion?.anchor === id ? root.popoutMotion.across * 0.01 : 0)
@@ -119,7 +121,7 @@ Item {
         if (!root.bar || !root.bar.geometry)
             return Qt.matrix4x4()
         const g = root.bar.geometry
-        if (!g.isWaterdrop && !g.isHugging)
+        if (!g.isWaterdrop && !g.isHugging && !g.isFloatFree)
             return Qt.matrix4x4()
         return root._sectionDeformMatrix(id, g)
     }

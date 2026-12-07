@@ -1,34 +1,31 @@
 pragma ComponentBehavior: Bound
 
+import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
+import qs.Modules.Bar
 
-// Float free background: centered floating capsule. Opacity owned by caller.
+// Float-free pill descriptor for the shared shell blob field.
 Item {
     id: root
 
-    // --- Public API ---
+    property bool active: false
     property var bar: null
 
-    // --- Along-Across Geometry ---
-    // barRect already projects startPos + centered length; the offset is BarState's centralized axis swap.
-    readonly property var pillRect: bar && bar.geometry ? bar.geometry.barRect : Qt.rect(0, 0, 0, 0)
-    readonly property var offsetDelta: bar && bar.state ? bar.state.offsetDelta : Qt.rect(0, 0, 0, 0)
-
-    x: root.pillRect.x
-    y: root.pillRect.y
-    width: root.pillRect.width
-    height: root.pillRect.height
-
-    transform: Translate {
-        x: root.offsetDelta.x
-        y: root.offsetDelta.y
-    }
-
-    // Sealed capsule; caller owns the float fade.
-    Rectangle {
-        anchors.fill: parent
-        radius: MatusConfig.bar.floatRadius
-        color: Theming.surface
+    readonly property var shape: {
+        if (!root.active || !root.bar || !root.bar.geometry || !root.bar.state)
+            return null
+        const geometry = root.bar.geometry
+        const rect = geometry.barRect
+        const offset = root.bar.state.offsetDelta
+        const radius = MatusConfig.bar.floatRadius
+        return BlobFieldShapes.bodyShape("barMiddle", Qt.rect(rect.x + offset.x, rect.y + offset.y, rect.width, rect.height), {
+            tl: radius,
+            tr: radius,
+            br: radius,
+            bl: radius
+        }, {
+            material: 1
+        })
     }
 }

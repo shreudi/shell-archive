@@ -109,6 +109,14 @@ Item {
             deforms: ({})
         })
 
+    function _motionAnchor(p) {
+        if (p.bar && p.bar.geometry && p.bar.geometry.isFloatFree) {
+            const section = p.effectiveAnchorWidget ? p.bar.getSectionForWidgetItem(p.effectiveAnchorWidget) : p.effectiveAnchorSection
+            return section === "left" ? "barLeft" : section === "right" ? "barRight" : "barMiddle"
+        }
+        return p.isLeft ? "barLeft" : p.isRight ? "barRight" : "barMiddle"
+    }
+
     visible: hasOverlay
     x: hasOverlay ? activeOverlay.bgX : 0
     y: hasOverlay ? activeOverlay.bgY : 0
@@ -119,7 +127,7 @@ Item {
         id: coupling
 
         property real across: root._popout && root._barOriginated ? (root._popout.isSideOpen ? root._acrossWidth : root._acrossHeight) : 0
-        property string anchor: root._popout && root._barOriginated ? (root._popout.isLeft ? "barLeft" : root._popout.isRight ? "barRight" : "barMiddle") : ""
+        property string anchor: root._popout && root._barOriginated ? root._motionAnchor(root._popout) : ""
         property bool compress: root._popout ? root._popout.isSideOpen : true
     }
 
