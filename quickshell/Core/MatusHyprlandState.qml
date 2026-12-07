@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.Services
 
 // Live Hyprland window-state for shell surfaces. Consumed by reservation
 // hiding, shell reveal gating, dock/bar/background widgets.
@@ -37,6 +38,14 @@ Singleton {
 
             return workspace.toplevels.values.length > 0
         })
+    }
+
+    // Shared frost gate: config loaded, windowBlur enabled, windows on the monitor's workspace, nothing covering the desktop.
+    // compositor=true selects the walld-delegated path (compositor-side scrim); false the shell-rendered path (in-shell shader).
+    function windowBlurActive(monitor, fullscreen, compositor = false) {
+        if (!MatusConfig.configLoaded || MatusWallpaperService.walldRendering !== compositor)
+            return false
+        return MatusConfig.wallpaper.windowBlur.enabled && monitorHasWindows(monitor) && !fullscreen && !MatusLockService.locked
     }
 
     // True when any toplevel on this monitor's visible workspace is true

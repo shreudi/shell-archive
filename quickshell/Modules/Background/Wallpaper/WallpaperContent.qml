@@ -2,9 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
+import qs.Modules.Background
 
 // Per-screen wallpaper fallback renderer on the bottommost Wayland layer.
 // skwd-walld renders the applied wallpaper beneath this surface
@@ -35,6 +37,8 @@ Variants {
         readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
         property var currentLayer: null
         property var appliedLayer: null
+        readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
+        readonly property bool fullscreenMonitor: MatusHyprlandState.isMonitorFullscreen(monitor)
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
         readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
@@ -319,6 +323,18 @@ Variants {
                     easing.bezierCurve: MatusMotion.curveStandardDecel
                 }
             }
+        }
+
+        // Frost overlay: blurs the wallpaper while windows are open on this monitor
+        WindowBlur {
+            anchors.fill: parent
+            z: 2
+
+            sourceItem: staticWallpaperContainer
+            // Visible region of the oversized parallax plane, in plane coordinates
+            sourceRect: Qt.rect(-staticWallpaperContainer.x, -staticWallpaperContainer.y, bgRoot.width, bgRoot.height)
+            // walld owns rendering: the delegated surface beneath can't be captured from here
+            blurActive: MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor)
         }
 
         // createObject() wrapper
