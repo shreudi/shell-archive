@@ -51,23 +51,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.timers.enabled
+        configKey: "backgroundWidgets.timers.enabled"
         iconName: "timer"
         title: "Productivity timers"
         subtitle: "Pomodoro, stopwatch and countdown cards"
         active: MatusConfig.backgroundWidgets.timers.enabled
         checked: MatusConfig.backgroundWidgets.timers.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.timers.enabled = !MatusConfig.backgroundWidgets.timers.enabled
-            MatusLogger.log("Set", "Timers enabled: " + MatusConfig.backgroundWidgets.timers.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.timers.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -88,23 +81,16 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.timers.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.timers.vertical"
         iconName: "view_column"
         title: "Vertical layout"
         subtitle: "Stack the three timer cards instead of a row"
         active: MatusConfig.backgroundWidgets.timers.vertical
         checked: MatusConfig.backgroundWidgets.timers.vertical
-        onToggled: {
-            MatusConfig.backgroundWidgets.timers.vertical = !MatusConfig.backgroundWidgets.timers.vertical
-            MatusLogger.log("Set", "Timers vertical: " + MatusConfig.backgroundWidgets.timers.vertical)
-        }
     }
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.timers.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.timers.scale = newScale

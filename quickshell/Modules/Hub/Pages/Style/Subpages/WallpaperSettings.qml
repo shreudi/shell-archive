@@ -298,18 +298,13 @@ HubPageBase {
 
     // Master Toggle
     MatusToggleRow {
-        first: false
-        last: true
+        configKey: "wallpaper.enabled"
         iconName: "wallpaper"
         title: "Wallpaper manager"
         subtitle: !enabled ? "Unavailable while Game Mode disables wallpaper" : "Manage wallpapers, parallax and background layers from Matushell"
         enabled: !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.enabled
         checked: MatusConfig.wallpaper.enabled
-        onToggled: {
-            MatusConfig.wallpaper.enabled = !MatusConfig.wallpaper.enabled
-            MatusLogger.log("Set", "Wallpaper manager: " + MatusConfig.wallpaper.enabled)
-        }
     }
 
     // Section 1: Parallax & Motion
@@ -319,24 +314,17 @@ HubPageBase {
 
     // Parallax Master Toggle Row
     MatusToggleRow {
-        first: true
-        last: false
+        configKey: "wallpaper.parallaxEnabled"
         iconName: "transition_slide"
         title: "Wallpaper parallax (Static images only)"
         subtitle: "Subtly shift wallpaper across workspaces and towards open panels"
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.parallaxEnabled
         checked: MatusConfig.wallpaper.parallaxEnabled
-        onToggled: {
-            MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled
-            MatusLogger.log("Set", "Wallpaper parallax: " + MatusConfig.wallpaper.parallaxEnabled)
-        }
     }
 
     // Parallax Interactive Illustrator
     HubParallaxIllustrator {
-        first: false
-        last: !MatusConfig.wallpaper.parallaxEnabled
         tone: root.tone
         enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.parallaxEnabled
         pageShown: root.revealActive
@@ -353,42 +341,30 @@ HubPageBase {
     MatusToggleRow {
         visible: MatusConfig.wallpaper.parallaxEnabled
         enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.parallaxPanel
-        checked: MatusConfig.wallpaper.parallaxPanel
-        first: false
-        last: false
+        configKey: "wallpaper.parallaxPanel"
         iconName: "web_asset"
         title: "Panel parallax"
         subtitle: "Shift the wallpaper toward open panels, sidebar, and the expanded island"
-        onToggled: {
-            MatusConfig.wallpaper.parallaxPanel = !MatusConfig.wallpaper.parallaxPanel
-            MatusLogger.log("Set", "Wallpaper panel parallax: " + MatusConfig.wallpaper.parallaxPanel)
-        }
+        active: MatusConfig.wallpaper.parallaxPanel
+        checked: MatusConfig.wallpaper.parallaxPanel
     }
 
     // Launcher Zoom Toggle
     MatusToggleRow {
         visible: MatusConfig.wallpaper.parallaxEnabled
         enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.launcherZoom
-        checked: MatusConfig.wallpaper.launcherZoom
-        first: false
-        last: false
+        configKey: "wallpaper.launcherZoom"
         iconName: "zoom_in_map"
         title: "Launcher zoom"
         subtitle: "Zoom the wallpaper further in when the app launcher opens"
-        onToggled: {
-            MatusConfig.wallpaper.launcherZoom = !MatusConfig.wallpaper.launcherZoom
-            MatusLogger.log("Set", "Wallpaper launcher zoom: " + MatusConfig.wallpaper.launcherZoom)
-        }
+        active: MatusConfig.wallpaper.launcherZoom
+        checked: MatusConfig.wallpaper.launcherZoom
     }
 
     // Launcher Zoom Amount Slider
     MatusSliderRow {
         visible: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.launcherZoom
         enabled: MatusConfig.wallpaper.enabled
-        first: false
-        last: false
         connected: true
         Layout.fillWidth: true
         iconName: "zoom_in_map"
@@ -418,8 +394,6 @@ HubPageBase {
     MatusSliderRow {
         visible: MatusConfig.wallpaper.parallaxEnabled
         enabled: MatusConfig.wallpaper.enabled
-        first: false
-        last: true
         connected: true
         Layout.fillWidth: true
         iconName: "zoom_in"
@@ -452,8 +426,6 @@ HubPageBase {
 
     // Transitions Mode Selector GridTiles (Quickshell QML when Parallax is active; skwd GPU when off)
     HubTransitionIllustrator {
-        first: true
-        last: true
         tone: root.tone
         enabled: MatusConfig.wallpaper.enabled
         opacity: enabled ? 1.0 : Theming.opacityDisabled
@@ -473,24 +445,17 @@ HubPageBase {
 
     // Live Preview Master Toggle
     MatusToggleRow {
-        first: true
-        last: false
+        configKey: "wallpaper.livePreview"
         iconName: "visibility"
         title: "Live desktop preview"
         subtitle: "Preview wallpapers directly on the desktop canvas while browsing in launcher"
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.livePreview
         checked: MatusConfig.wallpaper.livePreview
-        onToggled: {
-            MatusConfig.wallpaper.livePreview = !MatusConfig.wallpaper.livePreview
-            MatusLogger.log("Set", "Wallpaper live preview: " + MatusConfig.wallpaper.livePreview)
-        }
     }
 
     // Live Preview Illustrator (Mini render of WallpaperView.qml with auto-playing wallpaper cycle & live background update)
     HubLivePreviewIllustrator {
-        first: false
-        last: true
         tone: root.tone
         enabled: MatusConfig.wallpaper.enabled
         pageShown: root.revealActive
@@ -510,24 +475,18 @@ HubPageBase {
 
     // Pause on Window Appear
     MatusToggleRow {
-        first: true
-        last: false
+        configKey: "wallpaper.pauseOnWindow"
         iconName: "desktop_windows"
         title: "Pause on window appear"
         subtitle: "Pause playback when windows are visible on the workspace to conserve GPU resources"
         enabled: MatusConfig.wallpaper.enabled && !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.pauseOnWindow
         checked: MatusConfig.wallpaper.pauseOnWindow
-        onToggled: {
-            MatusConfig.wallpaper.pauseOnWindow = !MatusConfig.wallpaper.pauseOnWindow
-            MatusLogger.log("Set", "Live wallpaper pause on window: " + MatusConfig.wallpaper.pauseOnWindow)
-        }
     }
 
     // Pause on Battery
     MatusToggleRow {
-        first: false
-        last: false
+        configKey: "wallpaper.pauseOnBattery"
         iconName: "battery_saver"
         title: "Pause on battery power"
         subtitle: {
@@ -540,16 +499,11 @@ HubPageBase {
         enabled: MatusConfig.wallpaper.enabled && MatusBatteryService.isPresent && !MatusGamemodeService.isLocked("wallpaper")
         active: MatusConfig.wallpaper.pauseOnBattery
         checked: MatusConfig.wallpaper.pauseOnBattery
-        onToggled: {
-            MatusConfig.wallpaper.pauseOnBattery = !MatusConfig.wallpaper.pauseOnBattery
-            MatusLogger.log("Set", "Live wallpaper pause on battery: " + MatusConfig.wallpaper.pauseOnBattery)
-        }
     }
 
     // Battery Scene Optimization
     MatusToggleRow {
-        first: false
-        last: true
+        configKey: "wallpaper.optimizeScenesOnBattery"
         iconName: "animation"
         title: "Optimize scenes on battery"
         subtitle: {
@@ -561,8 +515,6 @@ HubPageBase {
         active: MatusConfig.wallpaper.optimizeScenesOnBattery
         checked: MatusConfig.wallpaper.optimizeScenesOnBattery
         onToggled: {
-            MatusConfig.wallpaper.optimizeScenesOnBattery = !MatusConfig.wallpaper.optimizeScenesOnBattery
-            MatusLogger.log("Set", "WE scene optimization on battery: " + MatusConfig.wallpaper.optimizeScenesOnBattery)
             MatusWallpaperService.syncWalldBatteryAfterConfigWrite()
         }
     }
@@ -574,8 +526,6 @@ HubPageBase {
 
     // Workshop Directory Card
     MatusConnectedRow {
-        first: true
-        last: true
         interactive: false
         enabled: MatusConfig.wallpaper.enabled
         active: true

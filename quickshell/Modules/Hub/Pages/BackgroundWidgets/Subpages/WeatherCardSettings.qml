@@ -77,23 +77,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.weather.card.enabled
+        configKey: "backgroundWidgets.weather.card.enabled"
         iconName: "cloud"
         title: "Weather card"
         subtitle: "Detailed multi-metric weather card layout"
         active: MatusConfig.backgroundWidgets.weather.card.enabled
         checked: MatusConfig.backgroundWidgets.weather.card.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.weather.card.enabled = !MatusConfig.backgroundWidgets.weather.card.enabled
-            MatusLogger.log("Set", "Weather card enabled: " + MatusConfig.backgroundWidgets.weather.card.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.weather.card.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "aspect_ratio"
         title: "Card size"
@@ -114,8 +107,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.weather.card.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "blur_on"
         title: "Card backdrop"
@@ -149,7 +140,6 @@ HubPageBase {
 
     ColorPaletteGrid {
         visible: root.cardMaterialMode
-        last: false
         iconName: "palette"
         title: "Card accent"
         subtitle: "Matugen role for temperature, icons and highlights"
@@ -163,8 +153,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.weather.card.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.weather.card.scale = newScale

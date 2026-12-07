@@ -23,16 +23,12 @@ HubPageBase {
 
     // Live background illustrator (wallpaper blur / tint / vignette preview)
     LockComponents.LockEffectsIllustrator {
-        first: true
-        last: false
         tone: root.tone
     }
 
     MatusSliderRow {
         id: blurSlider
 
-        first: false
-        last: false
         connected: true
         Layout.fillWidth: true
         title: "Blur strength"
@@ -40,29 +36,17 @@ HubPageBase {
         iconName: "blur_on"
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
+        configKey: "lockscreen.blurStrength"
         value: MatusConfig.lockscreen.blurStrength
         minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.blurStrength = Math.round(newValue)
-            MatusLogger.log("Set", "Lockscreen blur strength: " + MatusConfig.lockscreen.blurStrength + "%")
-        }
-        onResetClicked: {
-            MatusConfig.lockscreen.blurStrength = 100
-            blurSlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.blurStrength
-            })
-            MatusLogger.log("Set", "Lockscreen blur strength reset to 100%")
-        }
     }
 
     MatusSliderRow {
         id: tintSlider
 
-        first: false
-        last: false
         connected: true
         Layout.fillWidth: true
         title: "Blur tint opacity"
@@ -70,27 +54,15 @@ HubPageBase {
         iconName: "opacity"
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
+        configKey: "lockscreen.tintStrength"
         value: MatusConfig.lockscreen.tintStrength
         minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: 0
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.tintStrength = Math.round(newValue)
-            MatusLogger.log("Set", "Lockscreen tint strength: " + MatusConfig.lockscreen.tintStrength + "%")
-        }
-        onResetClicked: {
-            MatusConfig.lockscreen.tintStrength = 0
-            tintSlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.tintStrength
-            })
-            MatusLogger.log("Set", "Lockscreen tint strength reset to 0%")
-        }
     }
 
     MatusConnectedRow {
-        first: false
-        last: false
         interactive: false
         iconName: "format_color_fill"
         title: "Blur tint color"
@@ -114,8 +86,6 @@ HubPageBase {
     MatusSliderRow {
         id: vignetteSlider
 
-        first: false
-        last: false
         connected: true
         Layout.fillWidth: true
         title: "Vignette strength"
@@ -123,27 +93,15 @@ HubPageBase {
         iconName: "gradient"
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
+        configKey: "lockscreen.vignetteStrength"
         value: MatusConfig.lockscreen.vignetteStrength
         minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: 65
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.vignetteStrength = Math.round(newValue)
-            MatusLogger.log("Set", "Lockscreen vignette strength: " + MatusConfig.lockscreen.vignetteStrength + "%")
-        }
-        onResetClicked: {
-            MatusConfig.lockscreen.vignetteStrength = 65
-            vignetteSlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.vignetteStrength
-            })
-            MatusLogger.log("Set", "Lockscreen vignette strength reset to 65%")
-        }
     }
 
     MatusConnectedRow {
-        first: false
-        last: false
         interactive: false
         iconName: "palette"
         title: "Vignette color"
@@ -165,17 +123,12 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
-        last: true
         active: MatusConfig.lockscreen.parallaxEnabled
         iconName: "wallpaper"
         title: "Match wallpaper parallax"
         subtitle: MatusConfig.lockscreen.parallaxEnabled ? "Lockscreen background matches active workspace wallpaper position" : "Static centered wallpaper"
         checked: MatusConfig.lockscreen.parallaxEnabled
-        onToggled: {
-            MatusConfig.lockscreen.parallaxEnabled = !MatusConfig.lockscreen.parallaxEnabled
-            MatusLogger.log("Set", "Lockscreen parallax enabled: " + MatusConfig.lockscreen.parallaxEnabled)
-        }
+        configKey: "lockscreen.parallaxEnabled"
     }
 
     // Element Transparency Section
@@ -185,16 +138,12 @@ HubPageBase {
 
     // Live elements illustrator (visibility + transparency preview)
     LockComponents.LockElementsIllustrator {
-        first: true
-        last: false
         tone: root.tone
     }
 
     MatusSliderRow {
         id: elementTransparencySlider
 
-        first: false
-        last: true
         connected: true
         Layout.fillWidth: true
         title: "Element transparency"
@@ -202,22 +151,12 @@ HubPageBase {
         iconName: "layers"
         mode: MatusSliderRow.Mode.Title
         revealActive: root.revealActive
+        configKey: "lockscreen.elementTransparency"
         value: MatusConfig.lockscreen.elementTransparency
         minValue: 10
         maxValue: 100
         unit: "%"
         defaultValue: 88
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.lockscreen.elementTransparency = Math.round(newValue)
-            MatusLogger.log("Set", "Lockscreen element transparency: " + MatusConfig.lockscreen.elementTransparency + "%")
-        }
-        onResetClicked: {
-            MatusConfig.lockscreen.elementTransparency = 88
-            elementTransparencySlider.value = Qt.binding(function () {
-                return MatusConfig.lockscreen.elementTransparency
-            })
-            MatusLogger.log("Set", "Lockscreen element transparency reset to 88%")
-        }
     }
 
     // Element Visibility Section

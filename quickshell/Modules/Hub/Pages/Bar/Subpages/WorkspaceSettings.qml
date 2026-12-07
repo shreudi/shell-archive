@@ -35,8 +35,6 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        first: true
-        last: false
         interactive: false
         active: true
         iconName: "palette"
@@ -85,8 +83,6 @@ HubPageBase {
     // Numeral system for the index style (ii's numberMap presets)
     MatusConnectedRow {
         visible: MatusConfig.bar.widgets.workspaces.style === "index"
-        first: false
-        last: false
         interactive: false
         active: true
         iconName: "format_list_numbered"
@@ -112,40 +108,27 @@ HubPageBase {
     // Active numeral opacity, index style only (ii's activeIndicatorOpacity)
     MatusSliderRow {
         visible: MatusConfig.bar.widgets.workspaces.style === "index"
-        first: false
-        last: false
         connected: true
         title: "Active indicator opacity"
         subtitle: "Opacity of the active workspace numeral"
         iconName: "contrast"
+        configKey: "bar.widgets.workspaces.activeOpacity"
         value: MatusConfig.bar.widgets.workspaces.activeOpacity
         minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: 100
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.bar.widgets.workspaces.activeOpacity = newValue
-            MatusLogger.log("Set", "Workspace active indicator opacity: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.bar.widgets.workspaces.activeOpacity = 100
-            MatusLogger.log("Set", "Workspace active indicator opacity reset to 100%")
-        }
     }
 
     MatusStepperRow {
-        first: false
-        last: true
         title: "Minimum workspaces"
         subtitle: MatusConfig.bar.widgets.workspaces.style === "material" ? "Always-visible workspace slots (material style shows at most 6)" : "Always-visible workspace slots"
         iconName: "apps"
+        configKey: "bar.widgets.workspaces.minCount"
+        defaultValue: 6
         value: MatusConfig.bar.widgets.workspaces.minCount
         from: 1
         to: 9
         stepSize: 1
-        onValueModified: function (newValue) {
-            MatusConfig.bar.widgets.workspaces.minCount = newValue
-            MatusLogger.log("Set", "Workspace min count: " + newValue)
-        }
     }
 }

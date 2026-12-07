@@ -21,8 +21,6 @@ HubPageBase {
 
     // Popup behavior
     NotifPositionOption {
-        first: true
-        last: false
         tone: root.tone
         position: MatusConfig.appearance.notifPosition
         onPositionSelected: function (position) {
@@ -32,23 +30,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
-        last: false
+        configKey: "appearance.notifFullscreenPopups"
         iconName: "fullscreen"
         title: "Show in fullscreen"
         subtitle: !enabled ? "Unavailable while Game Mode hides shell on fullscreen" : (checked ? "Popups appear in fullscreen" : "Popups hidden while in fullscreen")
         active: checked
         checked: MatusConfig.appearance.notifFullscreenPopups
         enabled: !MatusGamemodeService.isLocked("fullscreen")
-        onToggled: {
-            MatusConfig.appearance.notifFullscreenPopups = !MatusConfig.appearance.notifFullscreenPopups
-            MatusLogger.log("Set", "Fullscreen popups " + (MatusConfig.appearance.notifFullscreenPopups ? "enabled" : "disabled"))
-        }
     }
 
     MatusToggleRow {
-        first: false
-        last: false
         iconName: "notifications_off"
         iconActiveName: "notifications"
         title: "Do Not Disturb"
@@ -59,17 +50,12 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
-        last: true
+        configKey: "appearance.showCriticalAlways"
         iconName: "priority"
         title: "Always show critical"
         subtitle: checked ? "Critical popups bypass DND and fullscreen" : "Critical popups follow DND and fullscreen rules"
         active: checked
         checked: MatusConfig.appearance.showCriticalAlways
-        onToggled: {
-            MatusConfig.appearance.showCriticalAlways = !MatusConfig.appearance.showCriticalAlways
-            MatusLogger.log("Set", "Critical always popups " + (MatusConfig.appearance.showCriticalAlways ? "enabled" : "disabled"))
-        }
     }
 
     // Sound Effects
@@ -78,22 +64,15 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        first: true
-        last: true
         updateOnRelease: true
         iconName: value === 0 ? "volume_off" : "volume_up"
         title: "Sound effects volume"
         subtitle: value === 0 ? "Sound effects muted" : "System and notification sound level"
+        configKey: "services.sound.volume"
         value: MatusConfig.services.sound.volume
         minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: 100
-        onSliderValueChanged: function (newVal) {
-            MatusConfig.services.sound.volume = newVal
-        }
-        onResetClicked: {
-            MatusConfig.services.sound.volume = 100
-        }
     }
 }

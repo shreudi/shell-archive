@@ -125,10 +125,68 @@ Item {
     property JsonObject backgroundWidgets: adapter.backgroundWidgets
     property JsonObject services: adapter.services
     property int configRevision: 0
+    // Paths already reported by _warnUnknownPath (warn-once guard)
+    property var _warnedUnknownPaths: ({})
 
     signal configReloadedExternally
     // Emitted after the debounced config write has landed on disk (FileView saved)
     signal configSaved
+
+    // Dot-path access into the config tree ("bar.widgets.clock.style").
+    // Reading configRevision inside pathValue keeps function-based bindings
+    // reactive to internal and external config changes.
+    function pathValue(path: string): var {
+        const rev = configRevision
+        if (!path)
+            return undefined
+        const parts = path.split(".")
+        let curr = root
+        for (let i = 0; i < parts.length; i++) {
+            if (!curr || curr[parts[i]] === undefined) {
+                _warnUnknownPath(path)
+                return undefined
+            }
+            curr = curr[parts[i]]
+        }
+        return curr
+    }
+
+    function setPathValue(path: string, value: var): void {
+        if (!path)
+            return
+        const parts = path.split(".")
+        let curr = root
+        for (let i = 0; i < parts.length - 1; i++) {
+            if (!curr) {
+                _warnUnknownPath(path)
+                return
+            }
+            curr = curr[parts[i]]
+        }
+        if (!curr || curr[parts[parts.length - 1]] === undefined) {
+            _warnUnknownPath(path)
+            return
+        }
+        curr[parts[parts.length - 1]] = value
+    }
+
+    // Writes the dot path and logs the "Set" line — the one call for
+    // config-owned rows and search-result writes. reset=true marks resets.
+    function commitPathValue(path: string, value: var, reset: bool): void {
+        if (!path)
+            return
+        setPathValue(path, value)
+        MatusLogger.log("Set", path + " = " + value + (reset ? " (reset)" : ""))
+    }
+
+    function _warnUnknownPath(path: string): void {
+        // Once per path: pathValue runs inside per-frame bindings, so warning
+        // on every evaluation would flood the log on a typo'd configKey.
+        if (_warnedUnknownPaths[path])
+            return
+        _warnedUnknownPaths[path] = true
+        MatusLogger.warn("Cfg", "Unknown config path: " + path)
+    }
 
     // --- Dynamic Hyprland Layer Rules ---
 

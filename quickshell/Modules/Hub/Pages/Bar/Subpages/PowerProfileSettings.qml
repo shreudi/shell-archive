@@ -9,8 +9,6 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        first: true
-        last: false
         interactive: false
         iconName: "interests"
         title: "Widget style"
@@ -32,30 +30,20 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
-        last: false
         iconName: "battery_saver"
         title: "Battery only"
         active: MatusConfig.bar.widgets.powerProfile.batteryOnly
         subtitle: "Hide the power profile chip when a battery is present"
         checked: MatusConfig.bar.widgets.powerProfile.batteryOnly
-        onToggled: {
-            MatusConfig.bar.widgets.powerProfile.batteryOnly = !MatusConfig.bar.widgets.powerProfile.batteryOnly
-            MatusLogger.log("Set", "Power profile battery only: " + MatusConfig.bar.widgets.powerProfile.batteryOnly)
-        }
+        configKey: "bar.widgets.powerProfile.batteryOnly"
     }
 
     MatusToggleRow {
-        first: false
-        last: true
         iconName: "percent"
         title: "Show battery percentage"
         active: MatusConfig.bar.widgets.powerProfile.showPercentage
         subtitle: "Percentage digits next to the battery indicator"
         checked: MatusConfig.bar.widgets.powerProfile.showPercentage
-        onToggled: {
-            MatusConfig.bar.widgets.powerProfile.showPercentage = !MatusConfig.bar.widgets.powerProfile.showPercentage
-            MatusLogger.log("Set", "Battery percentage: " + MatusConfig.bar.widgets.powerProfile.showPercentage)
-        }
+        configKey: "bar.widgets.powerProfile.showPercentage"
     }
 }

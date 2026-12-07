@@ -11,8 +11,6 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        first: true
-        last: MatusConfig.bar.widgets.clock.style === "pixel"
         interactive: false
         iconName: "interests"
         title: "Clock style"
@@ -34,26 +32,19 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: false
-        last: MatusConfig.bar.widgets.clock.style !== "material"
         iconName: "date_range"
         title: "Show date in clock"
         visible: MatusConfig.bar.widgets.clock.style !== "pixel"
         active: MatusConfig.bar.widgets.clock.showDate
         subtitle: MatusConfig.bar.widgets.clock.showDate ? "Date shown before the time" : "Time only"
         checked: MatusConfig.bar.widgets.clock.showDate
-        onToggled: {
-            MatusConfig.bar.widgets.clock.showDate = !MatusConfig.bar.widgets.clock.showDate
-            MatusLogger.log("Set", "Clock show date: " + MatusConfig.bar.widgets.clock.showDate)
-        }
+        configKey: "bar.widgets.clock.showDate"
     }
 
     MatusConnectedRow {
         id: pillSideRow
 
         visible: MatusConfig.bar.widgets.clock.style === "material"
-        first: false
-        last: true
         interactive: false
         iconName: isVerticalBar ? "swap_vert" : "swap_horiz"
         title: "Pill side"

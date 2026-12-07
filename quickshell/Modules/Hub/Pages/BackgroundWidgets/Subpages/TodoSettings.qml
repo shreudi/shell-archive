@@ -79,23 +79,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.todo.enabled
+        configKey: "backgroundWidgets.todo.enabled"
         iconName: "checklist"
         title: "To-do list"
         subtitle: "Checklist widget backed by the shared task store"
         active: MatusConfig.backgroundWidgets.todo.enabled
         checked: MatusConfig.backgroundWidgets.todo.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.todo.enabled = !MatusConfig.backgroundWidgets.todo.enabled
-            MatusLogger.log("Set", "Todo enabled: " + MatusConfig.backgroundWidgets.todo.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.todo.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -116,8 +109,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.todo.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -138,8 +129,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.todo.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.todo.scale = newScale

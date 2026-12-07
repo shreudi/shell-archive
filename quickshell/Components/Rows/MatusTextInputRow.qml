@@ -14,11 +14,15 @@ MatusConnectedRect {
     property alias active: rowLayout.active
     property alias showIconCircle: rowLayout.showIconCircle
     property string inputText: ""
+    // Opt-in: when set, submitted text and reset go to this config path itself.
+    property string configKey: ""
+    property var defaultValue: undefined
     property string placeholderText: ""
     property bool inputEnabled: true
     property var inputValidator: null
     property bool commitOnFocusLoss: false
-    property bool isModified: false
+    // Auto-computed when a defaultValue is provided; pages may still bind it explicitly.
+    property bool isModified: root.defaultValue !== undefined && root.inputText !== root.defaultValue
     property bool showReset: true
     property bool showUnfocusedBorder: true
     property alias textInput: inputField
@@ -28,6 +32,12 @@ MatusConnectedRect {
 
     signal textSubmitted(string text)
     signal resetClicked
+
+    function _commitText(t: string) {
+        if (root.configKey)
+            MatusConfig.commitPathValue(root.configKey, t)
+        root.textSubmitted(t)
+    }
 
     enabled: root.inputEnabled
     // Live width hint for ColumnLayout parents (no fallback-hint capture).
@@ -63,6 +73,8 @@ MatusConnectedRect {
                         tone: root.effTone
                         isModified: root.isModified && root.showReset
                         onClicked: {
+                            if (root.configKey && root.defaultValue !== undefined)
+                                MatusConfig.commitPathValue(root.configKey, root.defaultValue, true)
                             root.resetClicked()
                             inputField.text = Qt.binding(function () {
                                 return root.inputText
@@ -101,14 +113,14 @@ MatusConnectedRect {
                 text: root.inputText
                 onAccepted: {
                     if (!root.inputValidator || acceptableInput)
-                        root.textSubmitted(text.trim())
+                        root._commitText(text.trim())
 
                     textInput.focus = false
                 }
                 onFocusLost: {
                     if (root.commitOnFocusLoss) {
                         if (text.trim() !== root.inputText)
-                            root.textSubmitted(text.trim())
+                            root._commitText(text.trim())
                     } else if (root.inputValidator && !acceptableInput) {
                         text = Qt.binding(function () {
                             return root.inputText

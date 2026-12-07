@@ -38,8 +38,6 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        first: true
-        last: false
         interactive: false
         iconName: "dvr"
         title: "OS icon style"
@@ -60,8 +58,6 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        first: false
-        last: MatusConfig.bar.widgets.osIcon.mode === "auto"
         interactive: false
         iconName: "category"
         title: "OS icon mode"
@@ -83,8 +79,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.bar.widgets.osIcon.mode === "custom"
-        first: false
-        last: MatusConfig.bar.widgets.osIcon.path === ""
         interactive: false
         iconName: "image"
         title: "Icon path"
@@ -104,16 +98,11 @@ HubPageBase {
 
     MatusToggleRow {
         visible: root.osIconIsPreset || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "")
-        first: false
-        last: true
         iconName: "format_color_fill"
         title: "Tint icon"
         active: MatusConfig.bar.widgets.osIcon.tint
         subtitle: MatusConfig.bar.widgets.osIcon.tint ? "Colorized with theme primary color" : "Shown in original colors"
         checked: MatusConfig.bar.widgets.osIcon.tint
-        onToggled: {
-            MatusConfig.bar.widgets.osIcon.tint = !MatusConfig.bar.widgets.osIcon.tint
-            MatusLogger.log("Set", "OS icon tint: " + MatusConfig.bar.widgets.osIcon.tint)
-        }
+        configKey: "bar.widgets.osIcon.tint"
     }
 }

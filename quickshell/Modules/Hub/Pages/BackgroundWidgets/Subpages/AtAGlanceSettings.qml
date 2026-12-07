@@ -49,98 +49,66 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.atAGlance.enabled
+        configKey: "backgroundWidgets.atAGlance.enabled"
         iconName: "widgets"
         title: "At a glance"
         subtitle: "Greeting, date and rotating quote on the desktop"
         active: MatusConfig.backgroundWidgets.atAGlance.enabled
         checked: MatusConfig.backgroundWidgets.atAGlance.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.enabled = !MatusConfig.backgroundWidgets.atAGlance.enabled
-            MatusLogger.log("Set", "At a glance enabled: " + MatusConfig.backgroundWidgets.atAGlance.enabled)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.atAGlance.showGreeting"
         iconName: "waving_hand"
         title: "Greeting line"
         subtitle: "Time-of-day greeting above the date"
         active: MatusConfig.backgroundWidgets.atAGlance.showGreeting
         checked: MatusConfig.backgroundWidgets.atAGlance.showGreeting
-        onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showGreeting = !MatusConfig.backgroundWidgets.atAGlance.showGreeting
-            MatusLogger.log("Set", "At a glance greeting: " + MatusConfig.backgroundWidgets.atAGlance.showGreeting)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.atAGlance.showDate"
         iconName: "calendar_today"
         title: "Date line"
         subtitle: "Full weekday and month-day date"
         active: MatusConfig.backgroundWidgets.atAGlance.showDate
         checked: MatusConfig.backgroundWidgets.atAGlance.showDate
-        onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showDate = !MatusConfig.backgroundWidgets.atAGlance.showDate
-            MatusLogger.log("Set", "At a glance date: " + MatusConfig.backgroundWidgets.atAGlance.showDate)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.atAGlance.showQuote"
         iconName: "format_quote"
         title: "Rotating content"
         subtitle: "Bluetooth battery or a time-of-day quote, shown when weather isn't"
         active: MatusConfig.backgroundWidgets.atAGlance.showQuote
         checked: MatusConfig.backgroundWidgets.atAGlance.showQuote
-        onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showQuote = !MatusConfig.backgroundWidgets.atAGlance.showQuote
-            MatusLogger.log("Set", "At a glance quote: " + MatusConfig.backgroundWidgets.atAGlance.showQuote)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.atAGlance.showWeather"
         iconName: "partly_cloudy_day"
         title: "Weather line"
         subtitle: "Temperature and conditions, Pixel-style ambient line"
         active: MatusConfig.backgroundWidgets.atAGlance.showWeather
         checked: MatusConfig.backgroundWidgets.atAGlance.showWeather
-        onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showWeather = !MatusConfig.backgroundWidgets.atAGlance.showWeather
-            MatusLogger.log("Set", "At a glance weather: " + MatusConfig.backgroundWidgets.atAGlance.showWeather)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.atAGlance.showMedia"
         iconName: "music_note"
         title: "Now Playing"
         subtitle: "Swap to song title and artist while media plays"
         active: MatusConfig.backgroundWidgets.atAGlance.showMedia
         checked: MatusConfig.backgroundWidgets.atAGlance.showMedia
-        onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.showMedia = !MatusConfig.backgroundWidgets.atAGlance.showMedia
-            MatusLogger.log("Set", "At a glance now playing: " + MatusConfig.backgroundWidgets.atAGlance.showMedia)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "format_align_left"
         title: "Alignment"
@@ -163,28 +131,16 @@ HubPageBase {
         id: atAGlanceSizeSlider
 
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
         connected: true
         title: "Base size"
         subtitle: "Pixel size of the date line; greeting and content scale off it"
         iconName: "format_size"
+        configKey: "backgroundWidgets.atAGlance.fontSize"
         value: MatusConfig.backgroundWidgets.atAGlance.fontSize
         minValue: 12
         maxValue: 60
         unit: " px"
         defaultValue: 24
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.atAGlance.fontSize = newValue
-            MatusLogger.log("Set", "At a glance font size: " + newValue + "px")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.atAGlance.fontSize = 24
-            atAGlanceSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.atAGlance.fontSize
-            })
-            MatusLogger.log("Set", "At a glance font size reset to 24px")
-        }
     }
 
     ColorPaletteGrid {
@@ -228,8 +184,6 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: false
         iconName: "open_in_full"
         title: "Reset width"
         subtitle: "Return to hugging content width (drag the corner handle to resize)"
@@ -243,8 +197,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.atAGlance.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.atAGlance.scale = newScale

@@ -11,12 +11,6 @@ import qs.Modules.Hub.Pages.Dock.Components
 HubPageBase {
     id: root
 
-    // Last-row chain for the look section (illustrator is always visible)
-    readonly property bool _edgeMarginLast: !floatRadiusStepper.visible && !roundCornerStepper.visible
-    readonly property bool _floatRadiusLast: !roundCornerStepper.visible
-    // First-row chain for the icons section (icon style row hides in material style)
-    readonly property bool _iconSizeFirst: !iconStyleRow.visible
-
     title: "Dock & Launcher"
 
     // Dock behavior
@@ -26,56 +20,39 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: false
+        configKey: "dock.enabled"
         iconName: "bottom_drawer"
         title: "Enable dock"
         subtitle: "Show applications dock at the bottom of the screen"
         active: MatusConfig.dock.enabled
         checked: MatusConfig.dock.enabled
-        onToggled: {
-            MatusConfig.dock.enabled = !MatusConfig.dock.enabled
-            MatusLogger.log("Set", "Dock enabled: " + MatusConfig.dock.enabled)
-        }
     }
 
     MatusToggleRow {
-        last: false
+        configKey: "dock.pinned"
         iconName: "push_pin"
         title: "Pin dock"
         subtitle: "Keep the dock always visible instead of auto-hiding"
         active: MatusConfig.dock.pinned
         checked: MatusConfig.dock.pinned
-        onToggled: {
-            MatusConfig.dock.pinned = !MatusConfig.dock.pinned
-            MatusLogger.log("Set", "Dock pinned: " + MatusConfig.dock.pinned)
-        }
     }
 
     MatusToggleRow {
-        last: false
+        configKey: "dock.showPinButton"
         iconName: "keep"
         title: "Show pin button"
         subtitle: "Show a quick pin toggle at the start of the dock"
         active: MatusConfig.dock.showPinButton
         checked: MatusConfig.dock.showPinButton
-        onToggled: {
-            MatusConfig.dock.showPinButton = !MatusConfig.dock.showPinButton
-            MatusLogger.log("Set", "Dock pin button: " + MatusConfig.dock.showPinButton)
-        }
     }
 
     MatusToggleRow {
-        last: true
+        configKey: "dock.showLauncherButton"
         iconName: "apps"
         title: "Show launcher button"
         subtitle: "Show a button that opens the app launcher at the end of the dock"
         active: MatusConfig.dock.showLauncherButton
         checked: MatusConfig.dock.showLauncherButton
-        onToggled: {
-            MatusConfig.dock.showLauncherButton = !MatusConfig.dock.showLauncherButton
-            MatusLogger.log("Set", "Dock launcher button: " + MatusConfig.dock.showLauncherButton)
-        }
     }
 
     // Live dock preview with mode & style pickers
@@ -84,8 +61,6 @@ HubPageBase {
     }
 
     DockLookIllustrator {
-        first: true
-        last: root._edgeMarginLast
         onModeSelected: function (mode) {
             MatusConfig.dock.mode = mode
             MatusLogger.log("Set", "Dock mode: " + mode)
@@ -100,60 +75,45 @@ HubPageBase {
         id: edgeMarginStepper
 
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
-        first: false
-        last: root._edgeMarginLast
         title: "Edge margin"
         subtitle: "Gap between the dock and the screen edge"
         iconName: "swap_vert"
+        configKey: "dock.floatEdgeMargin"
         value: MatusConfig.dock.floatEdgeMargin
         from: 0
         to: 30
         stepSize: 2
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.dock.floatEdgeMargin = newValue
-            MatusLogger.log("Set", "Dock edge margin: " + newValue + "px")
-        }
     }
 
     MatusStepperRow {
         id: floatRadiusStepper
 
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "float"
-        first: false
-        last: root._floatRadiusLast
         title: "Corner radius"
         subtitle: "Rounding size of the dock corners"
         iconName: "rounded_corner"
+        configKey: "dock.floatRadius"
         value: MatusConfig.dock.floatRadius
         from: 0
         to: 30
         stepSize: 2
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.dock.floatRadius = newValue
-            MatusLogger.log("Set", "Dock float corner radius: " + newValue + "px")
-        }
     }
 
     MatusStepperRow {
         id: roundCornerStepper
 
         visible: MatusConfig.dock.enabled && MatusConfig.dock.mode === "connected"
-        first: false
-        last: true
         title: "Round corner size"
         subtitle: "Rounding size of the concaved edge corners"
         iconName: "rounded_corner"
+        configKey: "dock.roundCornerRadius"
         value: MatusConfig.dock.roundCornerRadius
         from: 0
         to: 40
         stepSize: 2
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.dock.roundCornerRadius = newValue
-            MatusLogger.log("Set", "Dock connected round corner size: " + newValue + "px")
-        }
     }
 
     // Icon rendering & tuning — every change previews in the illustrator above
@@ -166,8 +126,6 @@ HubPageBase {
         id: iconStyleRow
 
         visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple"
-        first: true
-        last: false
         interactive: false
         iconName: "palette"
         title: "Icon color"
@@ -189,125 +147,82 @@ HubPageBase {
 
     MatusSliderRow {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
-        first: false
-        last: false
         iconName: "format_color_fill"
         title: "Tint strength"
         subtitle: "How strongly icons take the theme color"
+        configKey: "dock.iconTint"
         value: MatusConfig.dock.iconTint
         minValue: 0
         maxValue: 100
         unit: "%"
         defaultValue: 90
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconTint = newValue
-            MatusLogger.log("Set", "Dock icon tint: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.dock.iconTint = 90
-            MatusLogger.log("Set", "Dock icon tint reset")
-        }
     }
 
     MatusSliderRow {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
-        first: false
-        last: false
         iconName: "water_drop"
         title: "Saturation"
         subtitle: "Color intensity — negative desaturates"
+        configKey: "dock.iconSaturation"
         value: MatusConfig.dock.iconSaturation
         minValue: -100
         maxValue: 100
         unit: "%"
         defaultValue: 0
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconSaturation = newValue
-            MatusLogger.log("Set", "Dock icon saturation: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.dock.iconSaturation = 0
-            MatusLogger.log("Set", "Dock icon saturation reset")
-        }
     }
 
     MatusSliderRow {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
-        first: false
-        last: false
         iconName: "contrast"
         title: "Contrast"
         subtitle: "Difference between light and dark areas"
+        configKey: "dock.iconContrast"
         value: MatusConfig.dock.iconContrast
         minValue: -100
         maxValue: 100
         unit: "%"
         defaultValue: 0
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconContrast = newValue
-            MatusLogger.log("Set", "Dock icon contrast: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.dock.iconContrast = 0
-            MatusLogger.log("Set", "Dock icon contrast reset")
-        }
     }
 
     MatusSliderRow {
         visible: MatusConfig.dock.enabled && MatusConfig.dock.style === "simple" && MatusConfig.dock.iconStyle !== 0
-        first: false
-        last: false
         iconName: "brightness_6"
         title: "Brightness"
         subtitle: "Lightness of the tinted icons"
+        configKey: "dock.iconBrightness"
         value: MatusConfig.dock.iconBrightness
         minValue: -100
         maxValue: 100
         unit: "%"
         defaultValue: 25
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.dock.iconBrightness = newValue
-            MatusLogger.log("Set", "Dock icon brightness: " + newValue + "%")
-        }
-        onResetClicked: {
-            MatusConfig.dock.iconBrightness = 25
-            MatusLogger.log("Set", "Dock icon brightness reset")
-        }
     }
 
     MatusStepperRow {
         visible: MatusConfig.dock.enabled
-        first: root._iconSizeFirst
-        last: false
         title: "Icon size"
         subtitle: "Size of the application icons"
         iconName: "photo_size_select_large"
+        configKey: "dock.iconSize"
+        defaultValue: 40
         value: MatusConfig.dock.iconSize
         from: 20
         to: 60
         stepSize: 1
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.dock.iconSize = newValue
-            MatusLogger.log("Set", "Dock icon size: " + newValue + "px")
-        }
     }
 
     MatusStepperRow {
         visible: MatusConfig.dock.enabled
-        last: true
         title: "Icon spacing"
         subtitle: "Gap between dock icons"
         iconName: "format_letter_spacing"
+        configKey: "dock.iconSpacing"
+        defaultValue: 12
         value: MatusConfig.dock.iconSpacing
         from: 0
         to: 24
         stepSize: 2
         suffix: " px"
-        onValueModified: function (newValue) {
-            MatusConfig.dock.iconSpacing = newValue
-            MatusLogger.log("Set", "Dock icon spacing: " + newValue + "px")
-        }
     }
 
     // Window peek previews
@@ -318,25 +233,18 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.dock.enabled
-        first: true
-        last: !previewStyleRow.visible
+        configKey: "dock.previewEnabled"
         iconName: "visibility"
         title: "Window previews"
         subtitle: "Hover a dock icon to peek at its open windows"
         active: MatusConfig.dock.previewEnabled
         checked: MatusConfig.dock.previewEnabled
-        onToggled: {
-            MatusConfig.dock.previewEnabled = !MatusConfig.dock.previewEnabled
-            MatusLogger.log("Set", "Dock previews: " + MatusConfig.dock.previewEnabled)
-        }
     }
 
     MatusConnectedRow {
         id: previewStyleRow
 
         visible: MatusConfig.dock.enabled && MatusConfig.dock.previewEnabled
-        first: false
-        last: true
         interactive: false
         iconName: "picture_in_picture"
         title: "Preview style"
@@ -366,8 +274,6 @@ HubPageBase {
         id: pinnedAppsRow
 
         visible: MatusConfig.dock.enabled
-        first: true
-        last: true
         Layout.fillWidth: true
         iconName: "apps"
         title: "Pinned applications"

@@ -90,23 +90,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.clock.stacked.enabled
+        configKey: "backgroundWidgets.clock.stacked.enabled"
         iconName: "schedule"
         title: "Stacked clock"
         subtitle: "Stacked day and time text layout"
         active: MatusConfig.backgroundWidgets.clock.stacked.enabled
         checked: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.clock.stacked.enabled = !MatusConfig.backgroundWidgets.clock.stacked.enabled
-            MatusLogger.log("Set", "Stacked clock enabled: " + MatusConfig.backgroundWidgets.clock.stacked.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -127,17 +120,12 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.clock.stacked.showDate"
         iconName: "calendar_today"
         title: "Date stack"
         subtitle: "Weekday and ordinal day above the time"
         active: MatusConfig.backgroundWidgets.clock.stacked.showDate
         checked: MatusConfig.backgroundWidgets.clock.stacked.showDate
-        onToggled: {
-            MatusConfig.backgroundWidgets.clock.stacked.showDate = !MatusConfig.backgroundWidgets.clock.stacked.showDate
-            MatusLogger.log("Set", "Stacked clock show date: " + MatusConfig.backgroundWidgets.clock.stacked.showDate)
-        }
     }
 
     ColorPaletteGrid {
@@ -168,8 +156,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "format_align_left"
         title: "Alignment"
@@ -190,8 +176,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "format_bold"
         title: "Time font weight"
@@ -212,8 +196,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "format_bold"
         title: "Label font weight"
@@ -236,62 +218,36 @@ HubPageBase {
         id: timeSizeSlider
 
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
         connected: true
         title: "Time size"
         subtitle: "Pixel size of the time and day number"
         iconName: "format_size"
+        configKey: "backgroundWidgets.clock.stacked.fontSize"
         value: MatusConfig.backgroundWidgets.clock.stacked.fontSize
         minValue: 40
         maxValue: 200
         unit: " px"
         defaultValue: 84
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.clock.stacked.fontSize = newValue
-            MatusLogger.log("Set", "Stacked clock time size: " + newValue + "px")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.clock.stacked.fontSize = 84
-            timeSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.clock.stacked.fontSize
-            })
-            MatusLogger.log("Set", "Stacked clock time size reset to 84px")
-        }
     }
 
     MatusSliderRow {
         id: labelSizeSlider
 
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: false
         connected: true
         title: "Label size"
         subtitle: "Pixel size of the weekday and meridian text"
         iconName: "format_size"
+        configKey: "backgroundWidgets.clock.stacked.labelFontSize"
         value: MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
         minValue: 20
         maxValue: 100
         unit: " px"
         defaultValue: 42
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = newValue
-            MatusLogger.log("Set", "Stacked clock label size: " + newValue + "px")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.clock.stacked.labelFontSize = 42
-            labelSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
-            })
-            MatusLogger.log("Set", "Stacked clock label size reset to 42px")
-        }
     }
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.clock.stacked.scale = newScale

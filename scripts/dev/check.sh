@@ -31,6 +31,12 @@ if ! python3 "$SCRIPT_DIR/qml-lint-conventions.py"; then
 fi
 echo
 
+echo -e "${BOLD}=== Checking Hub search metadata ===${RESET}"
+if ! python3 "$SCRIPT_DIR/check-search-meta.py"; then
+    failed=1
+fi
+echo
+
 if [ $failed -ne 0 ]; then
     echo -e "${BOLD}${RED}Formatting or convention violations found.${RESET}"
     exit 1

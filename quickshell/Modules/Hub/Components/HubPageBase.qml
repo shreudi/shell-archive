@@ -27,6 +27,44 @@ ColumnLayout {
     readonly property var tone: HubChapters.cardTone(root.hubState?.currentChapterIdx ?? 0)
     readonly property bool revealActive: _completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
     property bool _completed: false
+    property var _edgeHooked: new Map()
+
+    // Connected-group edges are derived, not declared: every visible connected
+    // row/illustrator in the content column gets first/last from its run; a
+    // visible non-connected child (section header, standalone card) ends the
+    // run. Pages must not set first/last on direct content children anymore.
+    function _updateEdges() {
+        const kids = contentCol.children
+        let run = []
+        const flush = () => {
+            for (let i = 0; i < run.length; i++) {
+                run[i].first = i === 0
+                run[i].last = i === run.length - 1
+            }
+            run = []
+        }
+        for (let i = 0; i < kids.length; i++) {
+            const c = kids[i]
+            if (c.connected !== undefined) {
+                if (c.visible)
+                    run.push(c)
+            } else if (c.visible && c.height > 0) {
+                flush()
+            }
+        }
+        flush()
+    }
+
+    function _hookEdges() {
+        const kids = contentCol.children
+        for (let i = 0; i < kids.length; i++) {
+            const c = kids[i]
+            if (!root._edgeHooked.get(c)) {
+                root._edgeHooked.set(c, true)
+                c.visibleChanged.connect(root._updateEdges)
+            }
+        }
+    }
 
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
@@ -48,6 +86,8 @@ ColumnLayout {
         }
         Qt.callLater(() => {
             _completed = true
+            root._hookEdges()
+            root._updateEdges()
         })
     }
 
@@ -149,6 +189,10 @@ ColumnLayout {
                     y: _topPad
                     width: Math.max(0, bodyFlickable.width - (_hPad * 2))
                     spacing: Math.round(2 * Theming.spacingMultiplier)
+                    onChildrenChanged: {
+                        root._hookEdges()
+                        Qt.callLater(root._updateEdges)
+                    }
                 }
 
                 ScrollBar.vertical: MatusScrollBar {

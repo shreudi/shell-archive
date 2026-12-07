@@ -79,23 +79,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.usercard.enabled
+        configKey: "backgroundWidgets.usercard.enabled"
         iconName: "account_circle"
         title: "User card"
         subtitle: "Avatar, greeting and session shortcuts"
         active: MatusConfig.backgroundWidgets.usercard.enabled
         checked: MatusConfig.backgroundWidgets.usercard.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.usercard.enabled = !MatusConfig.backgroundWidgets.usercard.enabled
-            MatusLogger.log("Set", "Usercard enabled: " + MatusConfig.backgroundWidgets.usercard.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.usercard.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -116,8 +109,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.usercard.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -138,8 +129,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.usercard.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.usercard.scale = newScale

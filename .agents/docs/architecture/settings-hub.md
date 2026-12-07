@@ -113,9 +113,9 @@ Hub pages compose reusable connected settings rows from `quickshell/Components/R
 | `MatusTextInputRow`| Text input field with reset-to-default | String config (e.g. custom date formats, command lines) |
 | `MatusConnectedRow`| Connected button group styling | Grouped segmented option cards |
 
-### 4.1 Search registry contract (`HubSearchRegistry.qml`)
+### 4.1 Search registry contract (`Pages/*/SearchMeta.qml`)
 
-The search index mirrors every settings row of the actual pages: exact `title`/`subtitle`/`iconName`/section headers and the same config paths the pages bind (rows were extracted page-by-page, so a search hit is the same control the page renders). `controlType` maps to the row rendered by `HubSearchResultsView`:
+The search index lives in **chapter-colocated singletons** next to the pages they describe (`StyleSearchMeta`, `WidgetsSearchMeta`, `BarSearchMeta`, `DockSearchMeta`, `LockSearchMeta`, `ServicesSearchMeta`, `AboutSearchMeta`), each exposing `entries` — one entry per settings row plus one `nav` entry per page. `HubSearchResultsView` concatenates the chapter singletons and runs the query match itself; there is no central registry file. `scripts/dev/check-search-meta.py` (run by `make qml-lint`) validates the seam: required fields, explicit `iconName` on actuable entries, well-formed `configKey` rooted at a known MatusConfig domain, and no duplicates. Exact `title`/`subtitle`/`iconName`/section headers and the same config paths the pages bind (rows were extracted page-by-page, so a search hit is the same control the page renders). `controlType` maps to the row rendered by `HubSearchResultsView`:
 
 - `toggle` / `stepper` / `slider` — live-bound via the entry's dot `configKey` (path relative to `MatusConfig`).
 - `option` — cycles a page picker's values on click (`options` array, or `optionsFrom: "singleRoles"/"pairRoles"` to resolve `Theming` role lists exactly like the pages' `ColorPaletteGrid` models).

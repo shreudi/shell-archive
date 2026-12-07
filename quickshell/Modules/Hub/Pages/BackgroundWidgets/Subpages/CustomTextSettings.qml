@@ -69,43 +69,27 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.customText.enabled
+        configKey: "backgroundWidgets.customText.enabled"
         iconName: "text_fields"
         title: "Custom text"
         subtitle: "Free text on the desktop, edited here"
         active: MatusConfig.backgroundWidgets.customText.enabled
         checked: MatusConfig.backgroundWidgets.customText.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.customText.enabled = !MatusConfig.backgroundWidgets.customText.enabled
-            MatusLogger.log("Set", "Custom text enabled: " + MatusConfig.backgroundWidgets.customText.enabled)
-        }
     }
 
     MatusTextInputRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
-        first: false
-        last: false
         title: "Content"
         iconName: "edit"
         active: isModified
         inputText: MatusConfig.backgroundWidgets.customText.content
         placeholderText: "Your text"
-        isModified: MatusConfig.backgroundWidgets.customText.content !== ""
-        onTextSubmitted: function (text) {
-            MatusConfig.backgroundWidgets.customText.content = text
-            MatusLogger.log("Set", "Custom text content updated")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.customText.content = ""
-            MatusLogger.log("Set", "Custom text content cleared")
-        }
+        configKey: "backgroundWidgets.customText.content"
+        defaultValue: ""
     }
 
     MatusStepperRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
-        first: false
-        last: false
         title: "Font size"
         subtitle: "Pixel size of the free text"
         iconName: "format_size"
@@ -123,8 +107,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "font_download"
         title: "Font style"
@@ -145,8 +127,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "format_align_left"
         title: "Alignment"
@@ -167,8 +147,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.customText.scale = newScale

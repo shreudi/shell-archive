@@ -100,8 +100,6 @@ HubPageBase {
     MatusConnectedRow {
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.enabled
-        first: true
-        last: false
         interactive: false
         iconName: "palette"
         title: "Theme mode"
@@ -114,8 +112,6 @@ HubPageBase {
         Layout.fillWidth: true
         implicitHeight: Math.round(165 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaper.enabled && !Theming.oledMode
-        first: false
-        last: false
 
         GridLayout {
             anchors.fill: parent
@@ -377,8 +373,6 @@ HubPageBase {
         tone: root.tone
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "colorize"
         title: "Source color"
@@ -390,8 +384,6 @@ HubPageBase {
         Layout.fillWidth: true
         implicitHeight: Math.round(122 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaper.enabled
-        first: false
-        last: false
 
         Component.onCompleted: MatusMatugenService.ensureSourceColors()
 

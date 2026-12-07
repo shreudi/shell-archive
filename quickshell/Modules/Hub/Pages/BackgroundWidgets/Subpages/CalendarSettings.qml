@@ -79,23 +79,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.calendar.enabled
+        configKey: "backgroundWidgets.calendar.enabled"
         iconName: "calendar_month"
         title: "Calendar"
         subtitle: "Month grid widget on the desktop"
         active: MatusConfig.backgroundWidgets.calendar.enabled
         checked: MatusConfig.backgroundWidgets.calendar.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.calendar.enabled = !MatusConfig.backgroundWidgets.calendar.enabled
-            MatusLogger.log("Set", "Calendar enabled: " + MatusConfig.backgroundWidgets.calendar.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.calendar.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -116,8 +109,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.calendar.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "dashboard"
         title: "Card size"
@@ -138,8 +129,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.calendar.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.calendar.scale = newScale

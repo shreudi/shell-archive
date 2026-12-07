@@ -105,22 +105,15 @@ HubPageBase {
     title: "Background Widgets"
 
     MatusToggleRow {
-        first: true
-        last: false
+        configKey: "backgroundWidgets.enabled"
         iconName: "widgets"
         title: "Enable background widgets"
         subtitle: MatusConfig.backgroundWidgets.enabled ? "Load background widgets on the desktop" : "All background widgets disabled"
         active: MatusConfig.backgroundWidgets.enabled
         checked: MatusConfig.backgroundWidgets.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.enabled = !MatusConfig.backgroundWidgets.enabled
-            MatusLogger.log("Set", "Background widgets enabled: " + MatusConfig.backgroundWidgets.enabled)
-        }
     }
 
     MatusConnectedRow {
-        first: false
-        last: false
         interactive: false
         active: true
         iconName: "style"
@@ -139,8 +132,6 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        first: false
-        last: true
         iconName: "photo_size_select_large"
         title: "Global widget scale"
         subtitle: "Master scale multiplier for all desktop background widgets"
@@ -161,14 +152,11 @@ HubPageBase {
 
     // Widget Categories section
     HubSectionHeader {
-        first: false
         text: "Widget Categories"
     }
 
     // Clocks
     MatusDetailConnectedRow {
-        first: true
-        last: false
         iconName: "schedule"
         title: "Clocks"
 
@@ -236,8 +224,6 @@ HubPageBase {
 
     // Weather
     MatusDetailConnectedRow {
-        first: false
-        last: false
         iconName: "partly_cloudy_day"
         title: "Weather"
 
@@ -287,8 +273,6 @@ HubPageBase {
 
     // Productivity
     MatusDetailConnectedRow {
-        first: false
-        last: false
         iconName: "checklist"
         title: "Productivity"
 
@@ -364,8 +348,6 @@ HubPageBase {
 
     // System & Media
     MatusDetailConnectedRow {
-        first: false
-        last: false
         iconName: "memory"
         title: "System & Media"
 
@@ -452,8 +434,6 @@ HubPageBase {
 
     // Custom & Personal
     MatusDetailConnectedRow {
-        first: false
-        last: false
         iconName: "palette"
         title: "Custom & Personal"
 
@@ -569,8 +549,6 @@ HubPageBase {
 
     // Remove All Widgets
     MatusConnectedRow {
-        first: false
-        last: true
         interactive: false
         active: true
         iconName: "layers_clear"

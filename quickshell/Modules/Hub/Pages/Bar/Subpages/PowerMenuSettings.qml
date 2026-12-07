@@ -9,8 +9,6 @@ HubPageBase {
     isSubPage: true
 
     MatusConnectedRow {
-        first: true
-        last: true
         interactive: false
         active: true
         iconName: "power_settings_new"

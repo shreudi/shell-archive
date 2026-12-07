@@ -26,6 +26,9 @@ MatusConnectedRect {
     property bool revealActive: true
     property string unit: ""
     property var defaultValue: undefined
+    // Opt-in: when set, value commits and reset apply to this config path itself.
+    // Pages keep only side-effect handlers on sliderValueChanged/resetClicked.
+    property string configKey: ""
     property int sliderVariant: MatusSlider.Variant.S
     property bool updateOnRelease: false
     readonly property bool _hasTitle: root.title !== ""
@@ -36,6 +39,18 @@ MatusConnectedRect {
 
     signal sliderValueChanged(int newValue)
     signal resetClicked
+
+    function _commitValue(v: int) {
+        if (root.configKey)
+            MatusConfig.commitPathValue(root.configKey, v)
+        root.sliderValueChanged(v)
+    }
+
+    function _resetToDefault() {
+        if (root.configKey && root.defaultValue !== undefined)
+            MatusConfig.commitPathValue(root.configKey, root.defaultValue, true)
+        root.resetClicked()
+    }
 
     // Live width hint for ColumnLayout parents (no fallback-hint capture).
     implicitWidth: parent ? parent.width : 0
@@ -81,7 +96,7 @@ MatusConnectedRect {
                     MatusResetButton {
                         tone: root.effTone
                         isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
-                        onClicked: root.resetClicked()
+                        onClicked: root._resetToDefault()
 
                         // Override to prevent layout jump:
                         // Keep visible as long as reset exists for this row, but fade it/disable it.
@@ -118,11 +133,11 @@ MatusConnectedRect {
             active: root.active
             onMoved: {
                 if (!root.updateOnRelease)
-                    root.sliderValueChanged(Math.round(slider.value))
+                    root._commitValue(Math.round(slider.value))
             }
             onPressedChanged: {
                 if (!slider.pressed && root.updateOnRelease)
-                    root.sliderValueChanged(Math.round(slider.value))
+                    root._commitValue(Math.round(slider.value))
             }
 
             Binding {

@@ -106,23 +106,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.lyrics.enabled
+        configKey: "backgroundWidgets.lyrics.enabled"
         iconName: "lyrics"
         title: "Lyrics widget"
         subtitle: "Desktop synced lyrics with playback follow and karaoke sweep"
         active: MatusConfig.backgroundWidgets.lyrics.enabled
         checked: MatusConfig.backgroundWidgets.lyrics.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.lyrics.enabled = !MatusConfig.backgroundWidgets.lyrics.enabled
-            MatusLogger.log("Set", "Lyrics widget enabled: " + MatusConfig.backgroundWidgets.lyrics.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "format_line_spacing"
         title: "Widget size"
@@ -145,8 +138,6 @@ HubPageBase {
         id: fontSizeSlider
 
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
-        first: false
-        last: false
         connected: true
         title: "Font size"
         subtitle: "Native font pixel size for crisp, unscaled lyrics text"
@@ -171,8 +162,6 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
-        first: false
-        last: false
         iconName: "wallpaper"
         title: "Background card"
         subtitle: "Show background backdrop behind lyrics or float transparently"
@@ -186,8 +175,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled && (MatusConfig.backgroundWidgets.lyrics.showBackground ?? true)
-        first: false
-        last: false
         interactive: false
         iconName: "palette"
         title: "Background style"
@@ -208,8 +195,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "format_align_center"
         title: "Text alignment"
@@ -230,8 +215,6 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
-        first: false
-        last: true
         iconName: "invert_colors"
         title: "Invert colors"
         subtitle: "Invert lyrics colors for better contrast on light wallpapers"

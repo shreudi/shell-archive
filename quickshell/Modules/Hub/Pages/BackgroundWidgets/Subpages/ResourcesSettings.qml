@@ -76,53 +76,36 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.resources.enabled
+        configKey: "backgroundWidgets.resources.enabled"
         iconName: "memory"
         title: "System resources"
         subtitle: "Hardware usage and stat cards"
         active: MatusConfig.backgroundWidgets.resources.enabled
         checked: MatusConfig.backgroundWidgets.resources.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.enabled = !MatusConfig.backgroundWidgets.resources.enabled
-            MatusLogger.log("Set", "Resources enabled: " + MatusConfig.backgroundWidgets.resources.enabled)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.resources.freePositioning"
         iconName: "dashboard_customize"
         title: "Free positioning"
         subtitle: "Drag and position each resource card freely across the desktop"
         active: MatusConfig.backgroundWidgets.resources.freePositioning
         checked: MatusConfig.backgroundWidgets.resources.freePositioning
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.freePositioning = !MatusConfig.backgroundWidgets.resources.freePositioning
-            MatusLogger.log("Set", "Resources free positioning: " + MatusConfig.backgroundWidgets.resources.freePositioning)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
-        first: false
-        last: false
+        configKey: "backgroundWidgets.resources.vertical"
         iconName: "view_column"
         title: "Vertical layout"
         subtitle: "Stack stat cards vertically instead of in a row"
         active: MatusConfig.backgroundWidgets.resources.vertical
         checked: MatusConfig.backgroundWidgets.resources.vertical
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.vertical = !MatusConfig.backgroundWidgets.resources.vertical
-            MatusLogger.log("Set", "Resources vertical: " + MatusConfig.backgroundWidgets.resources.vertical)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "waves"
         title: "Fill style"
@@ -143,8 +126,6 @@ HubPageBase {
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -165,83 +146,56 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.resources.showCpu"
         iconName: "memory"
         title: "Processor (CPU)"
         subtitle: "CPU load percentage and core temperature"
         active: MatusConfig.backgroundWidgets.resources.showCpu
         checked: MatusConfig.backgroundWidgets.resources.showCpu
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.showCpu = !MatusConfig.backgroundWidgets.resources.showCpu
-            MatusLogger.log("Set", "Resources show CPU: " + MatusConfig.backgroundWidgets.resources.showCpu)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.resources.showRam"
         iconName: "memory_alt"
         title: "Memory (RAM)"
         subtitle: "Memory usage and used/total gigabytes"
         active: MatusConfig.backgroundWidgets.resources.showRam
         checked: MatusConfig.backgroundWidgets.resources.showRam
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.showRam = !MatusConfig.backgroundWidgets.resources.showRam
-            MatusLogger.log("Set", "Resources show RAM: " + MatusConfig.backgroundWidgets.resources.showRam)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.resources.showGpu"
         iconName: "developer_board"
         title: "Graphics (GPU)"
         subtitle: "GPU utilization and temperature"
         active: MatusConfig.backgroundWidgets.resources.showGpu
         checked: MatusConfig.backgroundWidgets.resources.showGpu
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.showGpu = !MatusConfig.backgroundWidgets.resources.showGpu
-            MatusLogger.log("Set", "Resources show GPU: " + MatusConfig.backgroundWidgets.resources.showGpu)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.resources.showDisk"
         iconName: "storage"
         title: "Storage (Disk)"
         subtitle: "Primary disk utilization and capacity"
         active: MatusConfig.backgroundWidgets.resources.showDisk
         checked: MatusConfig.backgroundWidgets.resources.showDisk
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.showDisk = !MatusConfig.backgroundWidgets.resources.showDisk
-            MatusLogger.log("Set", "Resources show Disk: " + MatusConfig.backgroundWidgets.resources.showDisk)
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: false
+        configKey: "backgroundWidgets.resources.showBattery"
         iconName: "battery_charging_full"
         title: "Battery"
         subtitle: "Laptop battery percentage and charging state"
         active: MatusConfig.backgroundWidgets.resources.showBattery
         checked: MatusConfig.backgroundWidgets.resources.showBattery
-        onToggled: {
-            MatusConfig.backgroundWidgets.resources.showBattery = !MatusConfig.backgroundWidgets.resources.showBattery
-            MatusLogger.log("Set", "Resources show Battery: " + MatusConfig.backgroundWidgets.resources.showBattery)
-        }
     }
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.resources.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.resources.scale = newScale

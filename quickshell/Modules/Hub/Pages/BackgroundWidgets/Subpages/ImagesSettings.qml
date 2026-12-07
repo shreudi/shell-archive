@@ -89,23 +89,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: root.entries.length === 0
+        configKey: "backgroundWidgets.customImage.enabled"
         iconName: "visibility"
         title: "Custom images on desktop"
         subtitle: "Display pinned photos on your desktop wallpaper"
         active: MatusConfig.backgroundWidgets.customImage.enabled
         checked: MatusConfig.backgroundWidgets.customImage.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.customImage.enabled = !MatusConfig.backgroundWidgets.customImage.enabled
-            MatusLogger.log("Set", "Custom image enabled: " + MatusConfig.backgroundWidgets.customImage.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: root.entries.length > 0
-        first: false
-        last: true
         interactive: false
         iconName: "add_photo_alternate"
         title: "Add pinned image"
@@ -125,7 +118,6 @@ HubPageBase {
 
     // --- Pinned Images List ---
     HubSectionHeader {
-        first: false
         text: "Pinned Images (" + root.entries.length + ")"
     }
 

@@ -49,23 +49,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: !MatusConfig.backgroundWidgets.weather.pill.enabled
+        configKey: "backgroundWidgets.weather.pill.enabled"
         iconName: "partly_cloudy_day"
         title: "Weather pill"
         subtitle: "Compact circular weather pill tile"
         active: MatusConfig.backgroundWidgets.weather.pill.enabled
         checked: MatusConfig.backgroundWidgets.weather.pill.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.weather.pill.enabled = !MatusConfig.backgroundWidgets.weather.pill.enabled
-            MatusLogger.log("Set", "Weather pill enabled: " + MatusConfig.backgroundWidgets.weather.pill.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.weather.pill.enabled
-        first: false
-        last: false
         interactive: false
         iconName: "blur_on"
         title: "Pill backdrop"
@@ -99,7 +92,6 @@ HubPageBase {
 
     ColorPaletteGrid {
         visible: root.pillMaterialMode
-        last: false
         iconName: "palette"
         title: "Pill accent"
         subtitle: "Matugen role for the condition icon and temperature"
@@ -113,8 +105,6 @@ HubPageBase {
 
     WidgetScaleSliderRow {
         visible: MatusConfig.backgroundWidgets.weather.pill.enabled
-        first: false
-        last: true
         scaleValue: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
         onScaleCommitted: function (newScale) {
             MatusConfig.backgroundWidgets.weather.pill.scale = newScale

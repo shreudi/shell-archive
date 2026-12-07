@@ -9,37 +9,25 @@ HubPageBase {
     isSubPage: true
 
     MatusToggleRow {
-        first: true
-        last: false
         iconName: "expand"
         title: "Compact system tray"
         active: MatusConfig.bar.widgets.tray.compact
         subtitle: MatusConfig.bar.widgets.tray.compact ? "Collapse tray icons into an arrow" : "Show all tray icons on the bar"
         checked: MatusConfig.bar.widgets.tray.compact
-        onToggled: {
-            MatusConfig.bar.widgets.tray.compact = !MatusConfig.bar.widgets.tray.compact
-            MatusLogger.log("Set", "Compact tray: " + MatusConfig.bar.widgets.tray.compact)
-        }
+        configKey: "bar.widgets.tray.compact"
     }
 
     MatusToggleRow {
         visible: MatusConfig.bar.widgets.tray.compact
-        first: false
-        last: false
         iconName: "ads_click"
         title: "Click to expand"
         active: MatusConfig.bar.widgets.tray.clickExpand
         subtitle: MatusConfig.bar.widgets.tray.clickExpand ? "Expand tray on click instead of hover" : "Expand tray on hover"
         checked: MatusConfig.bar.widgets.tray.clickExpand
-        onToggled: {
-            MatusConfig.bar.widgets.tray.clickExpand = !MatusConfig.bar.widgets.tray.clickExpand
-            MatusLogger.log("Set", "Tray click expand: " + MatusConfig.bar.widgets.tray.clickExpand)
-        }
+        configKey: "bar.widgets.tray.clickExpand"
     }
 
     MatusConnectedRow {
-        first: false
-        last: true
         interactive: false
         iconName: "palette"
         title: "Tray Icon Style"

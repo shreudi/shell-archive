@@ -88,23 +88,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
-        first: true
-        last: root.entries.length === 0
+        configKey: "backgroundWidgets.sticker.enabled"
         iconName: "visibility"
         title: "Stickers on desktop"
         subtitle: "Display stickers on your desktop wallpaper"
         active: MatusConfig.backgroundWidgets.sticker.enabled
         checked: MatusConfig.backgroundWidgets.sticker.enabled
-        onToggled: {
-            MatusConfig.backgroundWidgets.sticker.enabled = !MatusConfig.backgroundWidgets.sticker.enabled
-            MatusLogger.log("Set", "Stickers enabled: " + MatusConfig.backgroundWidgets.sticker.enabled)
-        }
     }
 
     MatusConnectedRow {
         visible: root.entries.length > 0
-        first: false
-        last: true
         interactive: false
         iconName: "auto_awesome"
         title: "Add sticker"
@@ -124,7 +117,6 @@ HubPageBase {
 
     // --- Stickers List ---
     HubSectionHeader {
-        first: false
         text: "Stickers (" + root.entries.length + ")"
     }
 
