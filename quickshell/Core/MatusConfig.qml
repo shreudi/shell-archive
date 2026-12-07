@@ -45,16 +45,16 @@ Item {
                 "type": "micSlider"
             },
             {
-                "id": "mic",
-                "sizeH": 1,
-                "sizeW": 3,
-                "type": "mic"
-            },
-            {
                 "id": "audio",
                 "sizeH": 1,
                 "sizeW": 3,
                 "type": "audio"
+            },
+            {
+                "id": "mic",
+                "sizeH": 1,
+                "sizeW": 3,
+                "type": "mic"
             },
             {
                 "id": "nightLight",
