@@ -119,7 +119,7 @@ Item {
         if (!root.bar || !root.bar.geometry)
             return Qt.matrix4x4()
         const g = root.bar.geometry
-        if (!g.isWaterdrop && !g.isHugging)
+        if (!g.isWaterdrop && !g.isHugging && !g.isFloatFree)
             return Qt.matrix4x4()
         return root._sectionDeformMatrix(id, g)
     }

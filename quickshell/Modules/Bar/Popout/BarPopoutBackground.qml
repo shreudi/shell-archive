@@ -83,8 +83,8 @@ Item {
                     // and settles back — the Caelestia drop — instead of landing silently.
                     const acrossWidth = root._acrossWidth
                     const acrossHeight = root._acrossHeight
-                    const flareLeft = orientation === BlobFieldShapes.Horizontal && (p.isLeft || p.doubleRoundedCorners)
-                    const flareRight = orientation === BlobFieldShapes.Horizontal && (p.isRight || p.doubleRoundedCorners)
+                    const flareLeft = orientation === BlobFieldShapes.Horizontal && (p.isRight || p.doubleRoundedCorners)
+                    const flareRight = orientation === BlobFieldShapes.Horizontal && (p.isLeft || p.doubleRoundedCorners)
                     const flareTop = orientation === BlobFieldShapes.Vertical && (p.isDockedBottom || p.doubleRoundedCorners)
                     const flareBottom = orientation === BlobFieldShapes.Vertical && (p.isDockedTop || p.doubleRoundedCorners)
                     const bodyX = orientation === BlobFieldShapes.Vertical ? (edge === BarGeometry.Edge.Start ? 0 : Math.max(0, width - acrossWidth)) : (flareLeft ? filletSize : 0)
@@ -106,8 +106,33 @@ Item {
                         })]
                 })(),
             dent: root._dentPopout ? root._dentPopout.dent : null,
+            shapeDent: (() => {
+                    const p = root._popout
+                    const dent = p ? p.dent : null
+                    const geometry = p && p.bar ? p.bar.geometry : null
+                    if (!dent || !geometry || (!geometry.isFloatFree && !geometry.isWaterdrop))
+                        return null
+                    const floatPill = geometry.isFloatFree
+                    const acrossRadius = floatPill ? geometry.thickness : dent.radius
+                    return ({
+                            x: dent.x,
+                            y: dent.y,
+                            radiusX: p.isSideOpen ? acrossRadius : dent.radius,
+                            radiusY: p.isSideOpen ? dent.radius : acrossRadius,
+                            depth: dent.depth,
+                            target: "barMiddle"
+                        })
+                })(),
             deforms: ({})
         })
+
+    function _motionAnchor(p) {
+        if (p.bar && p.bar.geometry && p.bar.geometry.isFloatFree) {
+            const section = p.effectiveAnchorWidget ? p.bar.getSectionForWidgetItem(p.effectiveAnchorWidget) : p.effectiveAnchorSection
+            return section === "left" ? "barLeft" : section === "right" ? "barRight" : "barMiddle"
+        }
+        return p.isLeft ? "barLeft" : p.isRight ? "barRight" : "barMiddle"
+    }
 
     visible: hasOverlay
     x: hasOverlay ? activeOverlay.bgX : 0
@@ -119,7 +144,7 @@ Item {
         id: coupling
 
         property real across: root._popout && root._barOriginated ? (root._popout.isSideOpen ? root._acrossWidth : root._acrossHeight) : 0
-        property string anchor: root._popout && root._barOriginated ? (root._popout.isLeft ? "barLeft" : root._popout.isRight ? "barRight" : "barMiddle") : ""
+        property string anchor: root._popout && root._barOriginated ? root._motionAnchor(root._popout) : ""
         property bool compress: root._popout ? root._popout.isSideOpen : true
     }
 

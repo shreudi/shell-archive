@@ -407,7 +407,7 @@ Item {
 
         source: BlobJelly.closeDrive(root.isOpen, root.contentSpatialProgress)
         driveGated: true
-        dentEnabled: MatusConfig.bar.mode === "connected" && root.isConnected && !root.isOpen
+        dentEnabled: root.isConnected && !root.isOpen && (MatusConfig.bar.mode === "connected" || (root.bar && root.bar.geometry && root.bar.geometry.isFloatFree))
         dentX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? root.bgX : root.bgX + root.bgWidth) : root.bgX + root.bgWidth / 2
         dentY: root.isSideOpen ? root.bgY + root.bgHeight / 2 : (root.barEdge === BarGeometry.Edge.Start ? root.bgY : root.bgY + root.bgHeight)
         dentReach: root.isSideOpen ? root.contentHeight / 2 : root.popupWidth / 2
