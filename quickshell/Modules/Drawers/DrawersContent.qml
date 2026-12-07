@@ -258,7 +258,9 @@ Item {
 
             x: 0
             y: {
-                const progress = Math.max(0, Math.min(1, root.revealProgress))
+                // The clamp hands overshoot expression to the blob deform; at 0%
+                // deform scale no jelly can express it, so keep the raw spatial overshoot.
+                const progress = MatusConfig.animation.jellyStrength > 0 ? Math.max(0, Math.min(1, root.revealProgress)) : root.revealProgress
                 return root.isFloat ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - progress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - progress)))
             }
             width: parent.width
@@ -308,7 +310,7 @@ Item {
                 enabled: !drawerMotion.isSlide || root.revealProgress >= 1
 
                 MatusAnim {
-                    type: root.panelHeight < drawerContent.height ? MatusAnim.Standard : MatusAnim.DefaultSpatial
+                    type: MatusAnim.DefaultSpatial
                 }
             }
         }

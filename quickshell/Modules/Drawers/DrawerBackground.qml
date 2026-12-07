@@ -26,19 +26,16 @@ Item {
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
     property real _lastOpenWidth: 0
-    // Close squash takes priority; the reveal spring only deforms the active reveal.
-    readonly property real _blobStretch: closeSurface.stretch !== 1 ? closeSurface.stretch : (root.drawers && root.drawers.reveal && root.drawers.revealAnimating ? drawerRevealJelly.stretch : 1)
+    // Deform source: close squash takes priority; the reveal spring only deforms
+    // the active reveal (kept through spatial overshoot via revealAnimating).
+    readonly property var _revealSurface: root.drawers && root.drawers.reveal && root.drawers.revealAnimating ? drawerRevealJelly : null
+    readonly property var _deformSurface: closeSurface.stretch !== 1 ? closeSurface : _revealSurface
+    readonly property real _blobStretch: _deformSurface ? _deformSurface.stretch : 1
     // Jelly across extent in px, shared by the field shapes and the spring.
     readonly property real _across: (!root.isFloat && root.drawers && root.panelWidth > 0 && root.panelRevealProgress > 0) ? BlobJelly.jellyExtent(root.panelShapeHeight, root.roundedCornerRadius, root.panelRevealProgress) : 0
     // Content deform — consumed by DrawersContent through the shell
     // wiring (ShellBackgrounds → ShellWindow), no background-side writes.
-    readonly property var contentDeformMatrix: {
-        if (closeSurface.stretch !== 1)
-            return closeSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
-        if (root.drawers && root.drawers.reveal && root.drawers.revealAnimating)
-            return drawerRevealJelly.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
-        return Qt.matrix4x4()
-    }
+    readonly property var contentDeformMatrix: _deformSurface ? _deformSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop) : Qt.matrix4x4()
     // Blob-field feeder (connected drawer): the drawer body grows across
     // from the dock edge with the reveal progress — the union with the frame ring
     // replaces the curtain clip and the concave fillets. Without a frame (float
@@ -109,7 +106,7 @@ Item {
         enabled: !root.isSlide || root.panelRevealProgress >= 1
 
         MatusAnim {
-            type: root.drawers && root.panelHeight > root.drawers.panelHeight ? MatusAnim.Standard : MatusAnim.DefaultSpatial
+            type: MatusAnim.DefaultSpatial
         }
     }
 
