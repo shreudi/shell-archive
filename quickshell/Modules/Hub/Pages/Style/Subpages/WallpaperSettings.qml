@@ -467,7 +467,74 @@ HubPageBase {
         }
     }
 
-    // Section 4: Live & Video Wallpapers
+    // Section 4: Window Blur
+    HubSectionHeader {
+        text: "Window Blur"
+    }
+
+    // Blur When Windows Open
+    MatusToggleRow {
+        configKey: "wallpaper.windowBlur.enabled"
+        iconName: "blur_on"
+        title: "Blur when windows open"
+        subtitle: "Frost the wallpaper and desktop widgets while windows are visible on the workspace"
+        enabled: MatusConfig.wallpaper.enabled
+        active: MatusConfig.wallpaper.windowBlur.enabled
+        checked: MatusConfig.wallpaper.windowBlur.enabled
+    }
+
+    // Frost Dim Strength Slider
+    MatusSliderRow {
+        enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.windowBlur.enabled
+        connected: true
+        Layout.fillWidth: true
+        configKey: "wallpaper.windowBlur.dimStrength"
+        iconName: "opacity"
+        title: "Dim strength"
+        subtitle: "Tint the frost toward the theme surface color · 0% is pure frost"
+        value: MatusConfig.wallpaper.windowBlur.dimStrength
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: 60
+    }
+
+    // Blur Strength Slider — compositor-managed wallpapers use Hyprland's own blur config instead
+    MatusSliderRow {
+        visible: !MatusWallpaperService.walldRendering
+        enabled: MatusConfig.wallpaper.windowBlur.enabled
+        connected: true
+        Layout.fillWidth: true
+        configKey: "wallpaper.windowBlur.radius"
+        iconName: "blur_linear"
+        title: "Blur strength"
+        subtitle: "Frost intensity applied over the blurred desktop"
+        value: MatusConfig.wallpaper.windowBlur.radius
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: 41
+    }
+
+    // Frost Fade Duration Slider — compositor-managed wallpapers fade via Hyprland instead
+    MatusSliderRow {
+        visible: !MatusWallpaperService.walldRendering
+        enabled: MatusConfig.wallpaper.windowBlur.enabled
+        connected: true
+        Layout.fillWidth: true
+        configKey: "wallpaper.windowBlur.fadeMs"
+        iconName: "transition_fade"
+        title: "Fade duration"
+        subtitle: "Frost fade on the shell-managed wallpaper · 0 snaps in instantly"
+        value: MatusConfig.wallpaper.windowBlur.fadeMs
+        minValue: 0
+        maxValue: 500
+        unit: "ms"
+        stepSize: 10
+        defaultValue: 300
+    }
+
+    // Section 5: Live & Video Wallpapers
     HubSectionHeader {
         text: "Live & Video Wallpapers"
     }
@@ -516,71 +583,6 @@ HubPageBase {
         onToggled: {
             MatusWallpaperService.syncWalldBatteryAfterConfigWrite()
         }
-    }
-
-    // Section 5: Window Blur
-    HubSectionHeader {
-        text: "Window Blur"
-    }
-
-    // Blur When Windows Open
-    MatusToggleRow {
-        configKey: "wallpaper.windowBlur.enabled"
-        iconName: "blur_on"
-        title: "Blur when windows open"
-        subtitle: "Frost the wallpaper and desktop widgets while windows are visible on the workspace"
-        enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.windowBlur.enabled
-        checked: MatusConfig.wallpaper.windowBlur.enabled
-    }
-
-    // Frost Dim Strength Slider
-    MatusSliderRow {
-        enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.windowBlur.enabled
-        connected: true
-        Layout.fillWidth: true
-        configKey: "wallpaper.windowBlur.dimStrength"
-        iconName: "opacity"
-        title: "Dim strength"
-        subtitle: "Tint the frost toward the theme surface color · 0% is pure frost"
-        value: MatusConfig.wallpaper.windowBlur.dimStrength
-        minValue: 0
-        maxValue: 100
-        unit: "%"
-        defaultValue: 60
-    }
-
-    // Blur Strength Slider
-    MatusSliderRow {
-        enabled: MatusConfig.wallpaper.windowBlur.enabled
-        connected: true
-        Layout.fillWidth: true
-        configKey: "wallpaper.windowBlur.radius"
-        iconName: "blur_linear"
-        title: "Blur strength"
-        subtitle: "Frost intensity applied over the blurred desktop"
-        value: MatusConfig.wallpaper.windowBlur.radius
-        minValue: 0
-        maxValue: 100
-        unit: "%"
-        defaultValue: 41
-    }
-
-    // Frost Fade Duration Slider
-    MatusSliderRow {
-        enabled: MatusConfig.wallpaper.windowBlur.enabled
-        connected: true
-        Layout.fillWidth: true
-        configKey: "wallpaper.windowBlur.fadeMs"
-        iconName: "transition_fade"
-        title: "Fade duration"
-        subtitle: "Frost fade on shell-managed wallpapers · 0 snaps in instantly (delegated wallpapers fade via Hyprland)"
-        value: MatusConfig.wallpaper.windowBlur.fadeMs
-        minValue: 0
-        maxValue: 500
-        unit: "ms"
-        stepSize: 10
-        defaultValue: 300
     }
 
     // Section 6: Wallpaper Engine
