@@ -22,95 +22,96 @@ Item {
     readonly property var defaultSidebarPages: [[
             {
                 "id": "network",
-                "type": "network",
-                "sizeW": 2,
-                "sizeH": 2
+                "sizeH": 1,
+                "sizeW": 3,
+                "type": "network"
             },
             {
                 "id": "bluetooth",
-                "type": "bluetooth",
-                "sizeW": 2,
-                "sizeH": 2
-            },
-            {
-                "id": "screenSnip",
-                "type": "screenSnip",
-                "sizeW": 1,
-                "sizeH": 1
+                "sizeH": 1,
+                "sizeW": 3,
+                "type": "bluetooth"
             },
             {
                 "id": "volumeSlider",
-                "type": "volumeSlider",
+                "sizeH": 1,
                 "sizeW": 5,
-                "sizeH": 1
+                "type": "volumeSlider"
             },
             {
                 "id": "micSlider",
-                "type": "micSlider",
+                "sizeH": 1,
                 "sizeW": 5,
-                "sizeH": 1
-            },
-            {
-                "id": "brightnessSlider",
-                "type": "brightnessSlider",
-                "sizeW": 5,
-                "sizeH": 1
-            },
-            {
-                "id": "nightLight",
-                "type": "nightLight",
-                "sizeW": 2,
-                "sizeH": 1
-            },
-            {
-                "id": "idleInhibitor",
-                "type": "idleInhibitor",
-                "sizeW": 2,
-                "sizeH": 1
+                "type": "micSlider"
             },
             {
                 "id": "mic",
-                "type": "mic",
-                "sizeW": 1,
-                "sizeH": 6
-            },
-            {
-                "id": "dnd",
-                "type": "dnd",
-                "sizeW": 2,
-                "sizeH": 1
-            },
-            {
-                "id": "screenRecord",
-                "type": "screenRecord",
-                "sizeW": 1,
-                "sizeH": 1
-            },
-            {
-                "id": "gameMode",
-                "type": "gameMode",
-                "sizeW": 1,
-                "sizeH": 1
+                "sizeH": 1,
+                "sizeW": 3,
+                "type": "mic"
             },
             {
                 "id": "audio",
-                "type": "audio",
+                "sizeH": 1,
+                "sizeW": 3,
+                "type": "audio"
+            },
+            {
+                "id": "nightLight",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "nightLight"
+            },
+            {
+                "id": "idleInhibitor",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "idleInhibitor"
+            },
+            {
+                "id": "dnd",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "dnd"
+            },
+            {
+                "id": "gameMode",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "gameMode"
+            },
+            {
+                "id": "brightnessSlider",
+                "sizeH": 1,
+                "sizeW": 5,
+                "type": "brightnessSlider"
+            },
+            {
+                "id": "screenSnip",
+                "sizeH": 1,
                 "sizeW": 1,
-                "sizeH": 6
+                "type": "screenSnip"
+            },
+            {
+                "id": "screenRecord",
+                "sizeH": 1,
+                "sizeW": 3,
+                "type": "screenRecord"
             },
             {
                 "id": "powerProfile",
-                "type": "powerProfile",
-                "sizeW": 3,
-                "sizeH": 5
+                "sizeH": 1,
+                "sizeW": 5,
+                "type": "powerProfile"
             },
             {
                 "id": "colorPicker",
-                "type": "colorPicker",
+                "sizeH": 1,
                 "sizeW": 1,
-                "sizeH": 1
+                "type": "colorPicker"
             }
         ]]
+
     // --- Public API: Domain Objects ---
 
     property JsonObject bar: adapter.bar
