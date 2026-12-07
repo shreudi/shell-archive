@@ -46,9 +46,6 @@ Item {
         sourceComponent: Item {
             anchors.fill: parent
 
-            // Overscale hides the blur fringe at the screen edges
-            scale: 1.03
-
             ShaderEffectSource {
                 id: capture
 
@@ -61,10 +58,13 @@ Item {
                 visible: false
             }
 
+            // autoPaddingEnabled grows the blur quad past the item so the kernel
+            // spread (edge fringe) lands outside the window instead of banding
+            // the screen edges — position-neutral per Qt's padding mechanics
             MultiEffect {
                 anchors.fill: parent
                 source: capture
-                autoPaddingEnabled: false
+                autoPaddingEnabled: true
                 blurEnabled: true
                 blurMax: 64
                 blur: MatusConfig.wallpaper.windowBlur.radius / 100.0
@@ -72,8 +72,8 @@ Item {
                 // Dim tint over the frost
                 Rectangle {
                     anchors.fill: parent
-                    visible: MatusConfig.wallpaper.windowBlur.dim
-                    color: Theming.withAlpha(Theming.surface, 0.6)
+                    visible: MatusConfig.wallpaper.windowBlur.dimStrength > 0
+                    color: Theming.withAlpha(Theming.surface, 0.6 * MatusConfig.wallpaper.windowBlur.dimStrength / 100.0)
                 }
             }
         }

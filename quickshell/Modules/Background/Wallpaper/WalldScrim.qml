@@ -54,14 +54,15 @@ Variants {
         // Dim tint; blur behind it comes from the matushell-blur layer rule.
         // Vertical alpha ramp: the top crosses the frost ignore_alpha threshold
         // before the bottom, so the frost sweeps down over the fade instead of
-        // popping. Dim off keeps a 2% carrier — a fully transparent surface
+        // popping. Values are coupled to the ignore formula in
+        // updateHyprlandLayerRules (ignore = 0.95 × bottom alpha); the carrier
+        // floor keeps real pixels when dim is 0% — a fully transparent surface
         // gives the compositor no pixels to blur behind and the frost dies.
-        // Alphas are coupled to the ignore values in updateHyprlandLayerRules.
         Rectangle {
             id: scrimDim
 
-            readonly property real _topAlpha: MatusConfig.wallpaper.windowBlur.dim ? 0.6 : 0.02
-            readonly property real _bottomAlpha: MatusConfig.wallpaper.windowBlur.dim ? 0.48 : 0.016
+            readonly property real _topAlpha: 0.02 + 0.58 * MatusConfig.wallpaper.windowBlur.dimStrength / 100.0
+            readonly property real _bottomAlpha: 0.016 + 0.464 * MatusConfig.wallpaper.windowBlur.dimStrength / 100.0
 
             anchors.fill: parent
             gradient: Gradient {

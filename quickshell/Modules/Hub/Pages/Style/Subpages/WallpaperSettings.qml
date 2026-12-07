@@ -534,15 +534,20 @@ HubPageBase {
         checked: MatusConfig.wallpaper.windowBlur.enabled
     }
 
-    // Frost Dim Tint
-    MatusToggleRow {
-        configKey: "wallpaper.windowBlur.dim"
-        iconName: "opacity"
-        title: "Dim blurred desktop"
-        subtitle: "Tint the frost toward the theme surface color so open windows feel focused"
+    // Frost Dim Strength Slider
+    MatusSliderRow {
         enabled: MatusConfig.wallpaper.enabled && MatusConfig.wallpaper.windowBlur.enabled
-        active: MatusConfig.wallpaper.windowBlur.dim
-        checked: MatusConfig.wallpaper.windowBlur.dim
+        connected: true
+        Layout.fillWidth: true
+        configKey: "wallpaper.windowBlur.dimStrength"
+        iconName: "opacity"
+        title: "Dim strength"
+        subtitle: "Tint the frost toward the theme surface color · 0% is pure frost"
+        value: MatusConfig.wallpaper.windowBlur.dimStrength
+        minValue: 0
+        maxValue: 100
+        unit: "%"
+        defaultValue: 60
     }
 
     // Blur Strength Slider

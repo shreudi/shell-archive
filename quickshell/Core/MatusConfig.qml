@@ -200,10 +200,10 @@ Item {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); "
         }
         // Frost scrim (delegated wallpapers): the scrim carries a vertical alpha
-        // ramp (top 0.6/bottom 0.48 dimmed, 0.02/0.016 pure frost) so the top
-        // crosses the discard threshold first and the frost sweeps down during
-        // the fade instead of popping. Values are coupled to WalldScrim.qml.
-        var frostIgnore = wallpaper.windowBlur.dim ? 0.45 : 0.014
+        // ramp (top/bottom = 0.02+0.58s / 0.016+0.464s of dimStrength s) so the top
+        // crosses the discard threshold first and the frost sweeps down during the
+        // fade instead of popping. Coupled to WalldScrim.qml.
+        var frostIgnore = 0.95 * (0.016 + 0.464 * wallpaper.windowBlur.dimStrength / 100.0)
         luaScript += "hl.layer_rule({ name = 'matushell-frost-rules', match = { namespace = '^matushell:frost$' }, ignore_alpha = " + frostIgnore + " }); "
         luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow|overview)$' }, blur = false }); "
         luaScript += "hl.layer_rule({ name = 'matushell-overview-rules', match = { namespace = '^matushell:overview$' }, blur = false, no_anim = true, ignore_alpha = 0.0 }); "
@@ -258,7 +258,7 @@ Item {
     }
 
     Connections {
-        function onDimChanged() {
+        function onDimStrengthChanged() {
             if (root.configLoaded)
                 root.updateHyprlandLayerRules()
         }
@@ -753,7 +753,7 @@ Item {
                 property JsonObject windowBlur: JsonObject {
                     property bool enabled: true
                     property int radius: 41
-                    property bool dim: true
+                    property int dimStrength: 60
                     property int fadeMs: 300
                 }
             }
