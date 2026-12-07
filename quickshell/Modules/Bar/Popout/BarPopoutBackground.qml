@@ -83,8 +83,8 @@ Item {
                     // and settles back — the Caelestia drop — instead of landing silently.
                     const acrossWidth = root._acrossWidth
                     const acrossHeight = root._acrossHeight
-                    const flareLeft = orientation === BlobFieldShapes.Horizontal && (p.isLeft || p.doubleRoundedCorners)
-                    const flareRight = orientation === BlobFieldShapes.Horizontal && (p.isRight || p.doubleRoundedCorners)
+                    const flareLeft = orientation === BlobFieldShapes.Horizontal && (p.isRight || p.doubleRoundedCorners)
+                    const flareRight = orientation === BlobFieldShapes.Horizontal && (p.isLeft || p.doubleRoundedCorners)
                     const flareTop = orientation === BlobFieldShapes.Vertical && (p.isDockedBottom || p.doubleRoundedCorners)
                     const flareBottom = orientation === BlobFieldShapes.Vertical && (p.isDockedTop || p.doubleRoundedCorners)
                     const bodyX = orientation === BlobFieldShapes.Vertical ? (edge === BarGeometry.Edge.Start ? 0 : Math.max(0, width - acrossWidth)) : (flareLeft ? filletSize : 0)
