@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.Core
 import qs.Components.Visual
+import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 
 Rectangle {
     id: root
@@ -30,82 +31,124 @@ Rectangle {
     // Main layout container
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: Theming.spacingSm
+        anchors.topMargin: Theming.spacingMd
         anchors.bottomMargin: Theming.spacingMd
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingSm
+        anchors.rightMargin: Theming.spacingSm
         spacing: Theming.spacingSm
 
-        // Header section
-        DeviceListHeader {
-            label: root.title
-        }
-
-        // Device scrollable list
+        // Scrollable section list
         MatusFadeFlickable {
-            id: devicesFlickable
-
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
-            contentHeight: devicesColumn.implicitHeight
+            contentHeight: sectionsColumn.implicitHeight
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
             fadeTop: false
 
+            // Inset so hover-scaled rows stay inside the clip bounds
             Column {
-                id: devicesColumn
+                id: sectionsColumn
 
-                width: parent.width
-                spacing: Theming.spacingSm
+                x: Theming.spacing
+                width: parent.width - 2 * Theming.spacing
+                spacing: Theming.spacingMd
 
-                Repeater {
-                    id: deviceRepeater
+                // Devices section
+                Column {
+                    width: parent.width
+                    spacing: 2 * Theming.spacingXs
 
-                    model: {
-                        if (!Pipewire.ready)
-                            return []
-
-                        const devices = root.filterNodes(Pipewire.nodes.values)
-                        var def = root.defaultNode
-                        if (def) {
-                            var idx = devices.findIndex(n => {
-                                return n === def
-                            })
-                            if (idx > 0) {
-                                devices.splice(idx, 1)
-                                devices.unshift(def)
-                            }
-                        }
-                        return devices
+                    DeviceListSectionHeader {
+                        label: root.title
                     }
 
-                    delegate: DeviceListRow {
-                        id: deviceDelegate
+                    Repeater {
+                        id: deviceRepeater
 
-                        required property var modelData
-                        required property int index
-                        readonly property bool isLast: index === deviceRepeater.count - 1
-                        readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
+                        model: {
+                            if (!Pipewire.ready)
+                                return []
 
-                        active: deviceDelegate.isDefault
-                        last: deviceDelegate.isLast
-                        interactable: !deviceDelegate.isDefault
-                        iconText: root.deviceIcon
-                        title: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
-                        onClicked: {
-                            MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name))
-                            root.setDefault(deviceDelegate.modelData)
+                            const devices = root.filterNodes(Pipewire.nodes.values)
+                            var def = root.defaultNode
+                            if (def) {
+                                var idx = devices.findIndex(n => {
+                                    return n === def
+                                })
+                                if (idx > 0) {
+                                    devices.splice(idx, 1)
+                                    devices.unshift(def)
+                                }
+                            }
+                            return devices
                         }
+
+                        delegate: DeviceListRow {
+                            id: deviceDelegate
+
+                            required property var modelData
+                            required property int index
+                            readonly property bool isDefault: root.defaultNode && root.defaultNode === modelData
+
+                            first: index === 0
+                            last: index === deviceRepeater.count - 1
+                            active: deviceDelegate.isDefault
+                            interactive: !deviceDelegate.isDefault
+                            iconText: root.deviceIcon
+                            title: deviceDelegate.modelData.description || deviceDelegate.modelData.name || "Unknown Device"
+                            onClicked: {
+                                MatusLogger.log(root.logTag, "Selecting device: " + (deviceDelegate.modelData.description || deviceDelegate.modelData.name))
+                                root.setDefault(deviceDelegate.modelData)
+                            }
+                        }
+                    }
+
+                    // Empty hint when no devices exist
+                    MatusText {
+                        visible: deviceRepeater.count === 0
+                        width: parent.width
+                        topPadding: Theming.spacingSm
+                        bottomPadding: Theming.spacing
+                        leftPadding: Theming.spacing
+                        text: root.emptyText
+                        color: Theming.surfaceVariantOn
+                        size: Theming.fontSizeSmaller
+                        opacity: Theming.opacityHint
                     }
                 }
 
-                // Bottom cap: closes the rounded container when the default
-                // device's full-pill radius would float without a bottom closure,
-                // and serves as the "no devices" placeholder when none are found.
-                DeviceListCap {
-                    visible: deviceRepeater.count === 0 || (deviceRepeater.count === 1 && root.defaultNode !== null)
-                    text: deviceRepeater.count === 0 ? root.emptyText : "No other devices found"
+                // Volume mixer section (work in progress)
+                DeviceListSectionHeader {
+                    label: "Volume mixer"
+                }
+
+                // Volume mixer placeholder
+                Item {
+                    width: parent.width
+                    implicitHeight: 44 * Theming.paddingMultiplier
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: Theming.spacing
+
+                        MatusIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "handyman"
+                            color: Theming.surfaceVariantOn
+                            font.pixelSize: Theming.iconSize
+                            opacity: Theming.opacityHint
+                        }
+
+                        MatusText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Work in progress"
+                            color: Theming.surfaceVariantOn
+                            size: Theming.fontSizeSmall
+                            opacity: Theming.opacityHint
+                        }
+                    }
                 }
             }
         }

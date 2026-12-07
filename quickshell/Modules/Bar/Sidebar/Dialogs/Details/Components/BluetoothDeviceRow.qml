@@ -17,11 +17,9 @@ DeviceListRow {
     property string deviceIcon: "bluetooth"
 
     // --- State Properties ---
-    property bool isLast: false
     property bool isConnected: false
     property bool isBusy: false
     property bool isPaired: true
-    property bool canInteract: false
     property string busyStatus: ""
 
     readonly property string subtitleText: {
@@ -45,9 +43,9 @@ DeviceListRow {
 
     // --- Bindings ---
     active: root.isConnected
-    last: root.isLast
     busy: root.isBusy
-    interactable: root.canInteract
+    // Connected/busy rows lock; their disconnect affordance stays active
+    interactive: !root.isConnected && !root.isBusy
     iconText: root.deviceIcon
     title: root.deviceName
     subtitle: root.subtitleText

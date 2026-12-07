@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -20,6 +21,19 @@ Rectangle {
     property string pendingForgetAddress: ""
     property bool progressVisible: false
     property bool manualScan: false
+
+    // Saved split of the paired devices (connected first, per sortDevices).
+    // Reading `connected` here tracks per-device flips even when the
+    // ScriptModel's identity diff reports no row change.
+    readonly property var savedDevices: {
+        const devices = MatusBluetoothService.pairedDevicesModel.values ?? []
+        const out = []
+        for (const dev of devices) {
+            if (dev)
+                out.push(dev)
+        }
+        return out
+    }
 
     readonly property var statusMessages: ({
             "connected": "Connected",
@@ -139,28 +153,14 @@ Rectangle {
     // Main layout container
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: Theming.spacingSm
+        anchors.topMargin: Theming.spacingMd
         anchors.bottomMargin: Theming.spacingMd
-        anchors.leftMargin: Theming.spacingMd
-        anchors.rightMargin: Theming.spacingMd
+        anchors.leftMargin: Theming.spacingSm
+        anchors.rightMargin: Theming.spacingSm
         spacing: Theming.spacingSm
-
-        // Scan header with tap-to-rescan
-        DeviceListHeader {
-            visible: MatusBluetoothService.btEnabled
-            label: "Bluetooth Devices"
-            interactive: true
-            showProgress: root.progressVisible
-            onClicked: {
-                root.manualScan = true
-                MatusBluetoothService.toggleDiscovery()
-            }
-        }
 
         // Scrollable device list
         MatusFadeFlickable {
-            id: devicesFlickable
-
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
@@ -169,36 +169,38 @@ Rectangle {
             boundsBehavior: Flickable.StopAtBounds
             fadeTop: false
 
+            // Inset so hover-scaled rows stay inside the clip bounds
             Column {
                 id: devicesColumn
 
-                width: parent.width
-                spacing: Theming.spacingSm
+                x: Theming.spacing
+                width: parent.width - 2 * Theming.spacing
+                spacing: Theming.spacingMd
 
-                // Paired devices section
+                // Saved devices section — connected device listed first
                 Column {
-                    id: pairedSection
-
-                    visible: MatusBluetoothService.btEnabled && pairedRepeater.count > 0
+                    visible: root.savedDevices.length > 0
                     width: parent.width
-                    spacing: Theming.spacingSm
+                    spacing: 2 * Theming.spacingXs
+
+                    DeviceListSectionHeader {
+                        label: "Saved devices"
+                    }
 
                     Repeater {
-                        id: pairedRepeater
+                        id: savedRepeater
 
-                        model: MatusBluetoothService.pairedDevicesModel
+                        model: root.savedDevices
 
                         delegate: BluetoothDeviceRow {
-                            id: pairedDelegate
-
                             deviceName: modelData.name || modelData.deviceName || modelData.address || "Unknown Device"
                             deviceIcon: MatusBluetoothService.getDeviceIcon(modelData)
-                            isLast: index === pairedRepeater.count - 1 && availableRepeater.count === 0
+                            first: index === 0
+                            last: index === savedRepeater.count - 1
                             isConnected: modelData.connected
                             isBusy: MatusBluetoothService.connectingDeviceAddress === modelData.address
                             busyStatus: isBusy ? MatusBluetoothService.connectionStatus : ""
                             isPaired: true
-                            canInteract: !isConnected && !isBusy
 
                             onConnectRequested: {
                                 MatusLogger.log("BtDetail", "Connect: " + modelData.address)
@@ -209,20 +211,27 @@ Rectangle {
                                 MatusBluetoothService.disconnectDevice(modelData)
                             }
                             onForgetRequested: {
-                                confirmPopup.show("Forget Device?", pairedDelegate.deviceName, "You will need to pair again to use this device.", "Forget")
+                                confirmPopup.show("Forget Device?", deviceName, "You will need to pair again to use this device.", "Forget")
                                 root.pendingForgetAddress = modelData.address
                             }
                         }
                     }
                 }
 
-                // Available (discovered) devices section
+                // Available devices section (nearby, discovery only)
                 Column {
-                    id: availableSection
-
-                    visible: MatusBluetoothService.discovering && availableRepeater.count > 0
+                    visible: MatusBluetoothService.discovering
                     width: parent.width
-                    spacing: Theming.spacingSm
+                    spacing: 2 * Theming.spacingXs
+
+                    DeviceListSectionHeader {
+                        label: "Available devices"
+                        interactive: true
+                        onClicked: {
+                            root.manualScan = true
+                            MatusBluetoothService.toggleDiscovery()
+                        }
+                    }
 
                     Repeater {
                         id: availableRepeater
@@ -232,7 +241,8 @@ Rectangle {
                         delegate: BluetoothDeviceRow {
                             deviceName: modelData.name || modelData.deviceName || modelData.address || "Unknown Device"
                             deviceIcon: MatusBluetoothService.getDeviceIcon(modelData)
-                            isLast: index === availableRepeater.count - 1
+                            first: index === 0
+                            last: index === availableRepeater.count - 1
                             // Unbonded devices can transiently report connected
                             // (implicit-pair attempts) — reflect it so the row
                             // can't be tapped mid-connection
@@ -240,9 +250,11 @@ Rectangle {
                             isBusy: MatusBluetoothService.connectingDeviceAddress === modelData.address
                             busyStatus: isBusy ? MatusBluetoothService.connectionStatus : ""
                             isPaired: false
-                            canInteract: !isConnected && !isBusy
 
-                            onPairRequested: MatusBluetoothService.pairDevice(modelData)
+                            onPairRequested: {
+                                MatusLogger.log("BtDetail", "Pair: " + modelData.address)
+                                MatusBluetoothService.pairDevice(modelData)
+                            }
                             // Unbonded rows can transiently report connected
                             // (implicit-pair attempts) — keep their disconnect
                             // affordance functional too
@@ -251,12 +263,36 @@ Rectangle {
                     }
                 }
 
-                // Bottom cap: closes the rounded container when the connected
-                // device's full-pill radius would float without a bottom closure,
-                // and serves as the "no results" placeholder when no devices found.
-                DeviceListCap {
-                    visible: MatusBluetoothService.btEnabled && ((!MatusBluetoothService.discovering && pairedRepeater.count === 0 && availableRepeater.count === 0) || (pairedRepeater.count === 1 && availableRepeater.count === 0 && MatusBluetoothService.connected))
-                    text: pairedRepeater.count === 0 ? "No devices found" : "No other devices found"
+                // Empty hint when nothing is saved and discovery is off
+                MatusText {
+                    visible: MatusBluetoothService.btEnabled && !MatusBluetoothService.discovering && root.savedDevices.length === 0
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "No devices found"
+                    color: Theming.surfaceVariantOn
+                    size: Theming.fontSizeSmaller
+                    opacity: Theming.opacityHint
+                }
+
+                // Rescan action when nothing was found
+                Item {
+                    visible: MatusBluetoothService.btEnabled && !MatusBluetoothService.discovering && root.savedDevices.length === 0
+                    width: parent.width
+                    height: visible ? rescanButton.height : 0
+
+                    MatusButton {
+                        id: rescanButton
+
+                        anchors.centerIn: parent
+                        size: MatusButton.Size.S
+                        iconName: "refresh"
+                        text: "Rescan"
+                        textAlignment: Text.AlignHCenter
+                        onClicked: {
+                            MatusLogger.log("BtDetail", "Rescan via button")
+                            MatusBluetoothService.startDiscovery()
+                        }
+                    }
                 }
 
                 // BT-off placeholder with cookie animation

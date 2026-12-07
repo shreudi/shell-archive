@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.Dialogs.Details as Details
@@ -178,8 +179,29 @@ Item {
                 }
             }
 
-            MatusDivider {
+            // Header divider doubling as the scan progress rail
+            Item {
                 Layout.fillWidth: true
+                Layout.topMargin: Theming.spacingSm
+                implicitHeight: Math.max(scanRail.barHeight, 1)
+
+                MatusDivider {
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: scanRail.running ? 0 : 1
+
+                    Behavior on opacity {
+                        MatusAnim {
+                            type: MatusAnim.FastEffects
+                        }
+                    }
+                }
+
+                MatusLoadingIndicator {
+                    id: scanRail
+
+                    anchors.fill: parent
+                    running: contentLoader.item?.progressVisible === true
+                }
             }
 
             // Dialog Content Viewport

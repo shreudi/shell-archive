@@ -6,7 +6,7 @@ import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 // Wraps AudioDeviceList to display output (speaker) devices
 AudioDeviceList {
     logTag: "AudOut"
-    title: "Output Devices"
+    title: "Available devices"
     deviceIcon: "volume_up"
     emptyText: "No output devices found"
     defaultNode: Pipewire.defaultAudioSink
