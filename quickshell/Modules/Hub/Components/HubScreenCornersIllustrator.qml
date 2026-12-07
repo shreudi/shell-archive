@@ -111,11 +111,11 @@ MatusConnectedRect {
 
                         required property var modelData
 
-                        anchors.top: modelData.top ? parent.top : undefined
-                        anchors.bottom: !modelData.top ? parent.bottom : undefined
-                        anchors.left: modelData.left ? parent.left : undefined
-                        anchors.right: !modelData.left ? parent.right : undefined
-                        corner: modelData.corner
+                        anchors.top: modelData?.top ? parent.top : undefined
+                        anchors.bottom: modelData && !modelData.top ? parent.bottom : undefined
+                        anchors.left: modelData?.left ? parent.left : undefined
+                        anchors.right: modelData && !modelData.left ? parent.right : undefined
+                        corner: modelData?.corner
                         implicitSize: root.previewCornerSize
                         color: root.bezelColor
                         opacity: root.cornerMode !== 0 ? 1.0 : 0.0

@@ -436,10 +436,10 @@ Item {
                     readonly property real _fitScale: implicitWidth > 0 && lyricsPart.width > 0 ? Math.min(1.0, lyricsPart.width / implicitWidth) : 1.0
 
                     anchors.verticalCenter: parent.verticalCenter
-                    x: lyricsPart.alignment === Text.AlignLeft ? 0 : (lyricsPart.alignment === Text.AlignRight ? row.width - width : (row.width - width) / 2)
-                    layoutDirection: lyricsPart.rtl ? Qt.RightToLeft : Qt.LeftToRight
+                    x: lyricsPart?.alignment === Text.AlignLeft ? 0 : (lyricsPart?.alignment === Text.AlignRight ? row.width - width : (row.width - width) / 2)
+                    layoutDirection: lyricsPart?.rtl ? Qt.RightToLeft : Qt.LeftToRight
                     scale: _fitScale
-                    transformOrigin: lyricsPart.alignment === Text.AlignLeft ? Item.Left : (lyricsPart.alignment === Text.AlignRight ? Item.Right : Item.Center)
+                    transformOrigin: lyricsPart?.alignment === Text.AlignLeft ? Item.Left : (lyricsPart?.alignment === Text.AlignRight ? Item.Right : Item.Center)
                     spacing: 0
 
                     Repeater {
@@ -451,6 +451,8 @@ Item {
                             required property var modelData
 
                             readonly property real _progress: {
+                                if (!lyricsPart)
+                                    return 0.0
                                 if (!lyricsPart.timed)
                                     return lyricsPart.sung ? 1.0 : 0.0
                                 if (root._sweepClock < 0)
@@ -459,7 +461,7 @@ Item {
                                     return 1.0
                                 return LyricsModel.wordProgress(modelData, root._sweepClock)
                             }
-                            readonly property bool _isSweeping: root.sweep && lyricsPart.timed && lyricsPart.lit && _progress > 0.002 && _progress < 0.998
+                            readonly property bool _isSweeping: root.sweep && lyricsPart?.timed && lyricsPart?.lit && _progress > 0.002 && _progress < 0.998
                             readonly property real _liftScale: root.leadFontSize / 20.0
 
                             width: wordText.implicitWidth + modelData.trailingGap
@@ -468,9 +470,9 @@ Item {
                             MatusText {
                                 id: wordText
 
-                                x: lyricsPart.rtl ? wordItem.modelData.trailingGap : 0
+                                x: lyricsPart?.rtl ? wordItem.modelData.trailingGap : 0
                                 y: {
-                                    if (lyricsPart.part.background || !lyricsPart.lit || !root.animationsEnabled)
+                                    if (lyricsPart?.part.background || !lyricsPart?.lit || !root.animationsEnabled)
                                         return 0
                                     if (wordItem._progress <= 0.002)
                                         return 0
@@ -478,17 +480,17 @@ Item {
                                         return -2.8 * wordItem._liftScale
                                     return -1.0 * wordItem._liftScale
                                 }
-                                scale: (!lyricsPart.part.background && wordItem._isSweeping && root.animationsEnabled) ? 1.022 : 1.0
+                                scale: (!lyricsPart?.part.background && wordItem._isSweeping && root.animationsEnabled) ? 1.022 : 1.0
                                 transformOrigin: Item.Center
                                 height: row.height
                                 text: wordItem.modelData.text
-                                size: lyricsPart.partFontSize
-                                weight: lyricsPart.partWeight
-                                font.italic: lyricsPart.part.background
+                                size: lyricsPart?.partFontSize ?? root.fontPixelSize
+                                weight: lyricsPart?.partWeight ?? root.weight
+                                font.italic: lyricsPart?.part.background ?? false
                                 renderType: Text.QtRendering
                                 lineHeight: 1.25
                                 verticalAlignment: Text.AlignVCenter
-                                color: wordItem._isSweeping ? "white" : (wordItem._progress >= 0.998 ? lyricsPart.fillColor : lyricsPart.restColor)
+                                color: wordItem._isSweeping ? "white" : ((wordItem._progress >= 0.998 ? lyricsPart?.fillColor : lyricsPart?.restColor) ?? "transparent")
                                 wrapMode: Text.NoWrap
                                 Accessible.ignored: true
 
@@ -498,10 +500,10 @@ Item {
                                     property var source: null
                                     property real progress: wordItem._progress
                                     property real feather: Math.max(0.06, Math.min(0.24, (14.0 * wordItem._liftScale) / Math.max(24.0, wordText.implicitWidth)))
-                                    property real glowBoost: lyricsPart.part.background ? 0.2 : 0.4
-                                    property real rtl: lyricsPart.rtl ? 1 : 0
-                                    property color activeColor: lyricsPart.fillColor
-                                    property color unsungColor: lyricsPart.restColor
+                                    property real glowBoost: lyricsPart?.part.background ? 0.2 : 0.4
+                                    property real rtl: lyricsPart?.rtl ? 1 : 0
+                                    property color activeColor: lyricsPart?.fillColor ?? "transparent"
+                                    property color unsungColor: lyricsPart?.restColor ?? "transparent"
                                     property color glowColor: root.activeWordColor
 
                                     blending: true
