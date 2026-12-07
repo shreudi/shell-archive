@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
-import qs.Modules.Bar
 
 // Float-free pill descriptor for the shared shell blob field.
 Item {
