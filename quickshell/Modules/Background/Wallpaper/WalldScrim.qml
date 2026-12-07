@@ -6,7 +6,6 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 
 // Compositor-blur scrim for delegated (skwd-walld) wallpapers. The delegated
 // renderer's surface cannot be captured from QML, so blur comes from Hyprland's
@@ -29,13 +28,9 @@ Variants {
 
         visible: scrimActive
 
-        // Hide is instant by design — matches WindowBlur's policy
-        onScrimActiveChanged: {
-            if (scrimActive)
-                scrimFade.restart()
-            else
-                scrimDim.opacity = 0
-        }
+        // Map/unmap animation is owned by Hyprland: the frost layer rule pins
+        // animation = "fade" (fadeLayers leaf), which also ramps the blur mix
+        // since the fade animates the surface's rendered alpha
 
         screen: modelData
         exclusionMode: ExclusionMode.Ignore
@@ -75,18 +70,6 @@ Variants {
                     position: 1
                     color: Theming.withAlpha(Theming.surface, scrimDim._bottomAlpha)
                 }
-            }
-            opacity: 0
-
-            NumberAnimation {
-                id: scrimFade
-
-                target: scrimDim
-                property: "opacity"
-                to: 1
-                duration: MatusMotion.scaledMs(MatusConfig.wallpaper.windowBlur.fadeMs)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveSlowEffects
             }
         }
     }

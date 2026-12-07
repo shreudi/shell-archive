@@ -219,7 +219,7 @@ Singleton {
             subPageIdx: 1,
             section: "WINDOW BLUR",
             title: "Fade duration",
-            subtitle: "How long the frost takes to appear · 0 snaps in instantly",
+            subtitle: "Frost fade on shell-managed wallpapers · 0 snaps in instantly",
             keywords: "fade duration speed frost blur animation",
             controlType: "slider",
             iconName: "transition_fade",

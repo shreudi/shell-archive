@@ -574,7 +574,7 @@ HubPageBase {
         configKey: "wallpaper.windowBlur.fadeMs"
         iconName: "transition_fade"
         title: "Fade duration"
-        subtitle: "How long the frost takes to appear · 0 snaps in instantly"
+        subtitle: "Frost fade on shell-managed wallpapers · 0 snaps in instantly (delegated wallpapers fade via Hyprland)"
         value: MatusConfig.wallpaper.windowBlur.fadeMs
         minValue: 0
         maxValue: 500
