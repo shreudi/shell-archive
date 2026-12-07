@@ -212,7 +212,7 @@ Singleton {
             offset: 0,
             scale: 1,
             unit: "%",
-            defaultValue: 41
+            defaultValue: 100
         },
         {
             chapterIdx: 0,

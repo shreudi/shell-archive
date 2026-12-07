@@ -776,7 +776,7 @@ Item {
 
                 property JsonObject windowBlur: JsonObject {
                     property bool enabled: true
-                    property int radius: 41
+                    property int radius: 100
                     property int dimStrength: 60
                     property int fadeMs: 300
                 }

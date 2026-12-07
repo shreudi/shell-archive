@@ -513,7 +513,7 @@ HubPageBase {
         minValue: 0
         maxValue: 100
         unit: "%"
-        defaultValue: 41
+        defaultValue: 100
     }
 
     // Frost Fade Duration Slider — compositor-managed wallpapers fade via Hyprland instead
