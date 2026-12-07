@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     int barCount;
     float time;
     float beatEnergy;
+    float brightness;
     vec4 colorPrimary;
     vec4 colorSecondary;
     vec4 colorAccent;
@@ -73,5 +74,5 @@ void main() {
     float outAlpha = clamp(intensity * baseA, 0.0, 1.0);
     vec3 col = evalGradient(uFreq, clamp(1.0 - normDist, 0.0, 1.0), energy);
 
-    fragColor = vec4(col * outAlpha, outAlpha) * ubuf.qt_Opacity;
+    fragColor = vec4(col * outAlpha, outAlpha) * ubuf.qt_Opacity * ubuf.brightness;
 }

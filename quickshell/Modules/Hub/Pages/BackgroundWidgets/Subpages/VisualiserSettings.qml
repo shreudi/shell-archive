@@ -246,6 +246,19 @@ HubPageBase {
         stepSize: 0.10
     }
 
+    MatusStepperRow {
+        visible: MatusConfig.visualiser.enabled && MatusConfig.visualiser.style === "glow"
+        title: "Glow brightness"
+        subtitle: "Output brightness of the ambient glow"
+        iconName: "brightness_6"
+        configKey: "visualiser.brightness"
+        defaultValue: 1.0
+        value: MatusConfig.visualiser.brightness
+        from: 0.0
+        to: 2.0
+        stepSize: 0.10
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.visualiser.enabled
         interactive: false
