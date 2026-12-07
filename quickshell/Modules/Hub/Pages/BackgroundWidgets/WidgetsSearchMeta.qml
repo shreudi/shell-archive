@@ -1358,6 +1358,7 @@ Singleton {
             controlType: "stepper",
             iconName: "rounded_corner",
             configKey: "visualiser.rounding",
+            defaultValue: 6,
             from: 0,
             to: 24,
             step: 1,
@@ -1373,6 +1374,7 @@ Singleton {
             controlType: "stepper",
             iconName: "space_bar",
             configKey: "visualiser.spacing",
+            defaultValue: 4,
             from: 0,
             to: 20,
             step: 1,
@@ -1426,6 +1428,7 @@ Singleton {
             controlType: "stepper",
             iconName: "bar_chart",
             configKey: "visualiser.gain",
+            defaultValue: 0.5,
             from: 0,
             to: 2,
             step: 0.1

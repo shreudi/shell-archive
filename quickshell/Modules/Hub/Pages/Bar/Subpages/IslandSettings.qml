@@ -132,6 +132,7 @@ HubPageBase {
         subtitle: "Gap between the island and its screen edge"
         iconName: "swap_vert"
         configKey: "bar.island.edgeMargin"
+        defaultValue: 12
         value: MatusConfig.bar.island.edgeMargin
         from: 0
         to: 100
@@ -144,6 +145,7 @@ HubPageBase {
         subtitle: "Height of the dynamic island"
         iconName: "height"
         configKey: "bar.island.height"
+        defaultValue: 40
         value: MatusConfig.bar.island.height
         from: 20
         to: 60

@@ -267,6 +267,7 @@ HubPageBase {
         subtitle: root.isVerticalBar ? "Inner width of widget pills" : "Inner height of widget pills"
         iconName: "height"
         configKey: "bar.pillHeight"
+        defaultValue: 32
         value: MatusConfig.bar.pillHeight
         from: 20
         to: 45
@@ -281,6 +282,7 @@ HubPageBase {
         subtitle: "Diameter of standalone bar icon buttons"
         iconName: "circle"
         configKey: "bar.iconButtonSize"
+        defaultValue: 30
         value: MatusConfig.bar.iconButtonSize
         from: 20
         to: 45

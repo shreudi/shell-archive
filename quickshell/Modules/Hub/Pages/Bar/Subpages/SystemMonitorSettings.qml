@@ -154,6 +154,7 @@ HubPageBase {
         subtitle: "CPU ring turns red above this usage"
         iconName: "warning"
         configKey: "bar.widgets.monitors.cpuWarningThreshold"
+        defaultValue: 90
         value: MatusConfig.bar.widgets.monitors.cpuWarningThreshold
         from: 50
         to: 100
@@ -166,6 +167,7 @@ HubPageBase {
         subtitle: "Memory ring turns red above this usage"
         iconName: "warning"
         configKey: "bar.widgets.monitors.memoryWarningThreshold"
+        defaultValue: 95
         value: MatusConfig.bar.widgets.monitors.memoryWarningThreshold
         from: 50
         to: 100
@@ -178,6 +180,7 @@ HubPageBase {
         subtitle: "Temperature ring turns red above this CPU temp"
         iconName: "warning"
         configKey: "bar.widgets.monitors.tempWarningThreshold"
+        defaultValue: 80
         value: MatusConfig.bar.widgets.monitors.tempWarningThreshold
         from: 50
         to: 110
@@ -190,6 +193,7 @@ HubPageBase {
         subtitle: "GPU ring turns red above this usage"
         iconName: "warning"
         configKey: "bar.widgets.monitors.gpuWarningThreshold"
+        defaultValue: 90
         value: MatusConfig.bar.widgets.monitors.gpuWarningThreshold
         from: 50
         to: 100
@@ -202,6 +206,7 @@ HubPageBase {
         subtitle: "GPU temperature ring turns red above this temp"
         iconName: "warning"
         configKey: "bar.widgets.monitors.gpuTempWarningThreshold"
+        defaultValue: 80
         value: MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
         from: 50
         to: 110

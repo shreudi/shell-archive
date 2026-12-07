@@ -125,6 +125,7 @@ HubPageBase {
         subtitle: MatusConfig.bar.widgets.workspaces.style === "material" ? "Always-visible workspace slots (material style shows at most 6)" : "Always-visible workspace slots"
         iconName: "apps"
         configKey: "bar.widgets.workspaces.minCount"
+        defaultValue: 6
         value: MatusConfig.bar.widgets.workspaces.minCount
         from: 1
         to: 9

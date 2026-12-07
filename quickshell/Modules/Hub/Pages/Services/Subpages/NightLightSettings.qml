@@ -51,6 +51,7 @@ HubPageBase {
         title: "Night Temperature"
         iconName: "bedtime"
         configKey: "services.nightLight.nightTemp"
+        defaultValue: 4500
         value: MatusConfig.services.nightLight.nightTemp
         from: 2500
         to: 6500
@@ -65,6 +66,7 @@ HubPageBase {
         title: "Day Temperature"
         iconName: "light_mode"
         configKey: "services.nightLight.dayTemp"
+        defaultValue: 6500
         value: MatusConfig.services.nightLight.dayTemp
         from: 2500
         to: 6500

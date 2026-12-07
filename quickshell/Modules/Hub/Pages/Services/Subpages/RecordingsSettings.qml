@@ -114,6 +114,7 @@ HubPageBase {
         title: "Bitrate"
         subtitle: MatusConfig.services.recording.bitrate > 0 ? "Custom constant bitrate (overrides quality)" : "Auto (follows gsr quality preset)"
         configKey: "services.recording.bitrate"
+        defaultValue: 0
         value: MatusConfig.services.recording.bitrate
         from: 0
         to: 200

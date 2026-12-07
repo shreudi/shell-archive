@@ -388,6 +388,7 @@ Singleton {
             controlType: "stepper",
             iconName: "text_fields",
             configKey: "appearance.fontScale",
+            defaultValue: 5,
             from: 0,
             to: 10,
             step: 1
@@ -402,6 +403,7 @@ Singleton {
             controlType: "stepper",
             iconName: "padding",
             configKey: "appearance.paddingScale",
+            defaultValue: 5,
             from: 0,
             to: 10,
             step: 1
@@ -416,6 +418,7 @@ Singleton {
             controlType: "stepper",
             iconName: "aspect_ratio",
             configKey: "appearance.spacingScale",
+            defaultValue: 5,
             from: 0,
             to: 10,
             step: 1
@@ -430,6 +433,7 @@ Singleton {
             controlType: "stepper",
             iconName: "rounded_corner",
             configKey: "appearance.radiusScale",
+            defaultValue: 5,
             from: 0,
             to: 10,
             step: 1

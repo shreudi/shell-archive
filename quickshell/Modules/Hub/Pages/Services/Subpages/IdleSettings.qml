@@ -36,6 +36,7 @@ HubPageBase {
         title: "Lock Timeout"
         iconName: "schedule"
         configKey: "services.idle.lockTimeout"
+        defaultValue: 180
         value: MatusConfig.services.idle.lockTimeout
         from: 10
         to: 3600
@@ -72,6 +73,7 @@ HubPageBase {
         title: "Screen Off Timeout"
         iconName: "schedule"
         configKey: "services.idle.screenOffTimeout"
+        defaultValue: 300
         value: MatusConfig.services.idle.screenOffTimeout
         from: 10
         to: 3600
@@ -100,6 +102,7 @@ HubPageBase {
         title: "Suspend Timeout"
         iconName: "schedule"
         configKey: "services.idle.suspendTimeout"
+        defaultValue: 600
         value: MatusConfig.services.idle.suspendTimeout
         from: 10
         to: 3600

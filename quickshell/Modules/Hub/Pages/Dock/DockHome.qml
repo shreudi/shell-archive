@@ -203,6 +203,7 @@ HubPageBase {
         subtitle: "Size of the application icons"
         iconName: "photo_size_select_large"
         configKey: "dock.iconSize"
+        defaultValue: 40
         value: MatusConfig.dock.iconSize
         from: 20
         to: 60
@@ -216,6 +217,7 @@ HubPageBase {
         subtitle: "Gap between dock icons"
         iconName: "format_letter_spacing"
         configKey: "dock.iconSpacing"
+        defaultValue: 12
         value: MatusConfig.dock.iconSpacing
         from: 0
         to: 24

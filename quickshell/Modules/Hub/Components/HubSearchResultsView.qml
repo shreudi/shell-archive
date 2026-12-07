@@ -353,6 +353,7 @@ Item {
             to: entry?.to ?? 100
             stepSize: entry?.step ?? 1
             suffix: entry?.suffix ?? ""
+            defaultValue: entry?.defaultValue
             onValueModified: v => MatusConfig.commitPathValue(entry?.configKey, v)
         }
     }

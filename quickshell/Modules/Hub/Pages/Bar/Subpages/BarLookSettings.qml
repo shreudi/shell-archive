@@ -135,6 +135,7 @@ HubPageBase {
         subtitle: root.isVertical ? "Inner thickness of the status bar" : "Inner height of the status bar"
         iconName: "height"
         configKey: "bar.height"
+        defaultValue: 40
         value: MatusConfig.bar.height
         from: 20
         to: 50

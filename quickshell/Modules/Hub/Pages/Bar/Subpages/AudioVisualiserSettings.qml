@@ -13,6 +13,7 @@ HubPageBase {
         title: "Pill width"
         subtitle: "Width of the bar audio visualiser pill"
         configKey: "bar.widgets.audioVisualiser.pillWidth"
+        defaultValue: 104
         value: MatusConfig.bar.widgets.audioVisualiser.pillWidth
         from: 60
         to: 300
@@ -25,6 +26,7 @@ HubPageBase {
         title: "Gain"
         subtitle: "Amplitude gain of the bar visualiser"
         configKey: "bar.widgets.audioVisualiser.pillGain"
+        defaultValue: 2.0
         value: MatusConfig.bar.widgets.audioVisualiser.pillGain
         from: 0.2
         to: 3.0

@@ -435,6 +435,7 @@ HubPageBase {
         subtitle: "Scale all text sizes"
         iconName: "text_fields"
         configKey: "appearance.fontScale"
+        defaultValue: 5
         value: MatusConfig.appearance.fontScale
         from: 0
         to: 10
@@ -446,6 +447,7 @@ HubPageBase {
         subtitle: "Scale component sizes and heights"
         iconName: "padding"
         configKey: "appearance.paddingScale"
+        defaultValue: 5
         value: MatusConfig.appearance.paddingScale
         from: 0
         to: 10
@@ -457,6 +459,7 @@ HubPageBase {
         subtitle: "Scale gaps and margins"
         iconName: "aspect_ratio"
         configKey: "appearance.spacingScale"
+        defaultValue: 5
         value: MatusConfig.appearance.spacingScale
         from: 0
         to: 10
@@ -468,6 +471,7 @@ HubPageBase {
         subtitle: "Scale border radius (0 = sharp)"
         iconName: "rounded_corner"
         configKey: "appearance.radiusScale"
+        defaultValue: 5
         value: MatusConfig.appearance.radiusScale
         from: 0
         to: 10

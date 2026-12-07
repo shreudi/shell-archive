@@ -156,6 +156,7 @@ HubPageBase {
         subtitle: "Rounding of bar top corners"
         iconName: "rounded_corner"
         configKey: "visualiser.rounding"
+        defaultValue: 6
         suffix: "px"
         value: MatusConfig.visualiser.rounding
         from: 0
@@ -169,6 +170,7 @@ HubPageBase {
         subtitle: "Gap between individual frequency bars"
         iconName: "space_bar"
         configKey: "visualiser.spacing"
+        defaultValue: 4
         suffix: "px"
         value: MatusConfig.visualiser.spacing
         from: 0
@@ -232,6 +234,7 @@ HubPageBase {
         subtitle: "Amplitude gain of the visualiser"
         iconName: "bar_chart"
         configKey: "visualiser.gain"
+        defaultValue: 0.5
         value: MatusConfig.visualiser.gain
         from: 0.0
         to: 2.0
