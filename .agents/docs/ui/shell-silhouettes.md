@@ -42,7 +42,7 @@ The transparent-island notch is the one independent instance: `IslandBackground`
 **Descriptors** are built through the shared `BlobFieldShapes.js` helpers so the dock-edge geometry vocabulary exists exactly once:
 
 - `edgeCorners(orientation, atStart, radius)` — the one dock-edge corner table (bezel-side corners `0`, free corners `radius`); `zeroCorners()` is the shared flat-corner table; `bodyShape(id, rect, corners, props)` the one body-descriptor builder (`props.joins`/`props.fuse`/`props.material`). `Horizontal`/`Vertical` constants mirror `BarGeometry.Orientation`; popouts add their hugging zeroing on top of the shared table.
-- `edgeShape(id, rect, material)` — synthetic off-screen edge strip. Shapes docked to a screen edge melt into the frame ring when it exists; on a float bar the feeder adds a strip just off the screen edge so the flare look survives and hide flattens toward the edge.
+- `edgeShape(id, rect, material)` — synthetic off-screen edge strip. Shapes docked to a screen edge melt into the frame ring when it exists; without one, the feeder places a strip beyond the screen edge so the flare look survives and hide flattens toward the edge. Keep its AA edge outside the viewport.
 
 **Materials:** `material: 0` connected chrome, `material: 1` float-styled chrome — both at local opacity/alpha `1`; the single `shellBackground` group fade (`Theming.shellSurfaceOpacity`) applies once. Never bake alpha into shape uniforms.
 

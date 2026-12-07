@@ -82,6 +82,8 @@ Item {
     // revealProgress below, so content and background share one clock.
     readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (launcherActive || showDock)
     property real revealProgress: 0
+    // Keep reveal deformation through spatial overshoot, which can cross 1 before settling.
+    readonly property bool revealAnimating: revealAnimation.running
     property real orientationOffsetX: 0
     // Panel size: dock width/height at rest, launcher view size while open
     // or sliding out (clamped to the screen for wide views).
@@ -255,7 +257,12 @@ Item {
             }
 
             x: 0
-            y: root.isFloat ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - root.revealProgress)))
+            y: {
+                // The clamp hands overshoot expression to the blob deform; at 0%
+                // deform scale no jelly can express it, so keep the raw spatial overshoot.
+                const progress = MatusConfig.animation.jellyStrength > 0 ? Math.max(0, Math.min(1, root.revealProgress)) : root.revealProgress
+                return root.isFloat ? 0 : (root.dockAtTop ? (root.dotOverhangBuffer - (drawerContent.height + root.dotOverhangBuffer) * (1 - progress)) : (root.overshootBuffer + (drawerContent.height + root.dotOverhangBuffer) * (1 - progress)))
+            }
             width: parent.width
             height: root.panelHeight
 
@@ -408,6 +415,8 @@ Item {
         enabled: MatusOverlays.shellReady
 
         MatusAnim {
+            id: revealAnimation
+
             type: MatusAnim.DefaultSpatial
         }
     }
