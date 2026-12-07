@@ -76,6 +76,8 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 ### 4.3 Background Visualizer (`Visualiser/`)
 - Renders live audio frequency waveforms directly on the desktop canvas backed by `MatusCavaService`.
+- Four styles selected via `MatusConfig.visualiser.style`: `bars`, `wave_outlined`, `wave` (shared `cava.frag`), plus `glow` (ambient bottom-edge reactive glow, `cava_glow.frag`, ported from vacuited with options baked at vacuited defaults).
+- The animated `glow` style is driven by a `FrameAnimation` time uniform throttled to `visualiser.fps`; bar styles stay idle between cava frames. The animated style additionally runs a vacuited-faithful per-frame smoothing pass (attack/decay exponential, gamma 0.92, sub-bass beat-energy detection) before the data texture upload — raw cava bars flicker instead of flowing.
 - Supports wave interpolation, mirror reflection modes, and dynamic Material You theme tints.
 
 ### 4.4 Lyrics Widget (`Misc/LyricsWidget.qml`)

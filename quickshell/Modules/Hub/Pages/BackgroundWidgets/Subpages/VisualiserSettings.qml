@@ -46,6 +46,10 @@ HubPageBase {
         {
             "text": "Bars",
             "value": "bars"
+        },
+        {
+            "text": "Ambient Glow",
+            "value": "glow"
         }
     ]
 
@@ -135,11 +139,12 @@ HubPageBase {
         interactive: false
         iconName: "cadence"
         title: "Style"
-        subtitle: "Smooth wave or discrete frequency bars"
+        subtitle: "Wave, bars or ambient edge glow"
         active: true
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {

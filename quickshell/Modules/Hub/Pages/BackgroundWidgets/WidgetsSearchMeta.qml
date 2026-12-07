@@ -168,7 +168,7 @@ Singleton {
             subPageIdx: 13,
             section: "WIDGETS",
             title: "Audio Visualiser",
-            keywords: "visualiser visualizer audio cava spectrum bars desktop",
+            keywords: "visualiser visualizer audio cava spectrum bars glow desktop",
             controlType: "nav",
             iconName: "graphic_eq"
         },
