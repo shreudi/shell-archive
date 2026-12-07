@@ -26,15 +26,19 @@ Item {
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
     property real _lastOpenWidth: 0
-    // Blob stretch: the close squash when closing, else the reveal wobble while
-    // revealing. The content stays on the close stretch only — reveal wobbles
-    // the blob drop, never the content.
-    readonly property real _blobStretch: closeSurface.stretch !== 1 ? closeSurface.stretch : (root.drawers && root.drawers.reveal ? drawerRevealJelly.stretch : 1)
+    // Close squash takes priority; the reveal spring only deforms the active reveal.
+    readonly property real _blobStretch: closeSurface.stretch !== 1 ? closeSurface.stretch : (root.drawers && root.drawers.reveal && root.drawers.revealAnimating ? drawerRevealJelly.stretch : 1)
     // Jelly across extent in px, shared by the field shapes and the spring.
     readonly property real _across: (!root.isFloat && root.drawers && root.panelWidth > 0 && root.panelRevealProgress > 0) ? BlobJelly.jellyExtent(root.panelShapeHeight, root.roundedCornerRadius, root.panelRevealProgress) : 0
-    // Content close deform — consumed by DrawersContent through the shell
+    // Content deform — consumed by DrawersContent through the shell
     // wiring (ShellBackgrounds → ShellWindow), no background-side writes.
-    readonly property var contentDeformMatrix: closeSurface.stretch === 1 ? Qt.matrix4x4() : closeSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
+    readonly property var contentDeformMatrix: {
+        if (closeSurface.stretch !== 1)
+            return closeSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
+        if (root.drawers && root.drawers.reveal && root.drawers.revealAnimating)
+            return drawerRevealJelly.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop)
+        return Qt.matrix4x4()
+    }
     // Blob-field feeder (connected drawer): the drawer body grows across
     // from the dock edge with the reveal progress — the union with the frame ring
     // replaces the curtain clip and the concave fillets. Without a frame (float
@@ -105,7 +109,7 @@ Item {
         enabled: !root.isSlide || root.panelRevealProgress >= 1
 
         MatusAnim {
-            type: MatusAnim.DefaultSpatial
+            type: root.drawers && root.panelHeight > root.drawers.panelHeight ? MatusAnim.Standard : MatusAnim.DefaultSpatial
         }
     }
 
@@ -122,12 +126,11 @@ Item {
         dentSlap: true
     }
 
-    // use blob spring only on reveal, hide and first open, once height fills dont play blob spring on reflow
-    // because when searching in launcher the results reflow and too much springing looks bad
-    MatusNotchJelly {
+    // Match the connected island's gentle spring during reveal, then leave reflows clean.
+    MatusJellySurface {
         id: drawerRevealJelly
 
-        source: root.drawers && !root.isFloat && root.drawers.reveal && root.panelRevealProgress < 1 ? root._across : 0
+        source: root.drawers && root.drawers.reveal && root.drawers.revealAnimating ? root._across : 0
     }
 
     Connections {
