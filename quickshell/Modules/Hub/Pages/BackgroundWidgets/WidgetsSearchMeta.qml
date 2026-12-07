@@ -1341,12 +1341,12 @@ Singleton {
             subPageIdx: 13,
             section: "AUDIO VISUALISER",
             title: "Style",
-            subtitle: "Smooth wave or discrete frequency bars",
-            keywords: "visualiser style wave bars frequency",
+            subtitle: "Wave, bars or ambient edge glow",
+            keywords: "visualiser style wave bars glow frequency",
             controlType: "option",
             iconName: "cadence",
             configKey: "visualiser.style",
-            options: ["wave", "wave_outlined", "bars"]
+            options: ["wave", "wave_outlined", "bars", "glow"]
         },
         {
             chapterIdx: 1,
@@ -1429,6 +1429,21 @@ Singleton {
             iconName: "bar_chart",
             configKey: "visualiser.gain",
             defaultValue: 0.5,
+            from: 0,
+            to: 2,
+            step: 0.1
+        },
+        {
+            chapterIdx: 1,
+            subPageIdx: 13,
+            section: "AUDIO VISUALISER",
+            title: "Glow brightness",
+            subtitle: "Output brightness of the ambient glow",
+            keywords: "visualiser glow brightness",
+            controlType: "stepper",
+            iconName: "brightness_6",
+            configKey: "visualiser.brightness",
+            defaultValue: 1.0,
             from: 0,
             to: 2,
             step: 0.1

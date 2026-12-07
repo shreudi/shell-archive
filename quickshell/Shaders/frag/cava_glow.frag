@@ -45,7 +45,7 @@ vec4 sampleSmooth(float uFreq) {
 }
 
 // Tritone gradient across primary/secondary/accent
-vec3 evalGradient(float uFreq, float hNorm, float ampVal) {
+vec3 evalGradient(float uFreq, float hNorm) {
     float t = clamp(mix(uFreq, hNorm, 0.35), 0.0, 1.0);
     return t < 0.5 ? mix(ubuf.colorPrimary.rgb, ubuf.colorSecondary.rgb, t * 2.0) : mix(ubuf.colorSecondary.rgb, ubuf.colorAccent.rgb, (t - 0.5) * 2.0);
 }
@@ -71,8 +71,9 @@ void main() {
     intensity += exp(-normDist * 6.0) * energy * 0.25;
 
     float baseA = max(ubuf.colorPrimary.a, max(ubuf.colorSecondary.a, ubuf.colorAccent.a));
-    float outAlpha = clamp(intensity * baseA, 0.0, 1.0);
-    vec3 col = evalGradient(uFreq, clamp(1.0 - normDist, 0.0, 1.0), energy);
+    // Clamp brightness-scaled alpha so premultiplied rgb never exceeds alpha
+    float outAlpha = min(1.0, clamp(intensity * baseA, 0.0, 1.0) * ubuf.brightness);
+    vec3 col = evalGradient(uFreq, clamp(1.0 - normDist, 0.0, 1.0));
 
-    fragColor = vec4(col * outAlpha, outAlpha) * ubuf.qt_Opacity * ubuf.brightness;
+    fragColor = vec4(col * outAlpha, outAlpha) * ubuf.qt_Opacity;
 }
