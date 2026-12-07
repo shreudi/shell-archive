@@ -23,7 +23,7 @@ Variants {
 
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
         readonly property bool fullscreenMonitor: MatusHyprlandState.isMonitorFullscreen(monitor)
-        readonly property bool scrimActive: MatusConfig.configLoaded && MatusWallpaperService.walldRendering && MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor)
+        readonly property bool scrimActive: MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor, true)
 
         visible: scrimActive
 

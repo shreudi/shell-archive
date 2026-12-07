@@ -40,8 +40,11 @@ Singleton {
         })
     }
 
-    // Shared frost gate: windowBlur enabled, windows on the monitor's workspace, nothing covering the desktop
-    function windowBlurActive(monitor, fullscreen) {
+    // Shared frost gate: config loaded, windowBlur enabled, windows on the monitor's workspace, nothing covering the desktop.
+    // compositor=true selects the walld-delegated path (compositor-side scrim); false the shell-rendered path (in-shell shader).
+    function windowBlurActive(monitor, fullscreen, compositor = false) {
+        if (!MatusConfig.configLoaded || MatusWallpaperService.walldRendering !== compositor)
+            return false
         return MatusConfig.wallpaper.windowBlur.enabled && monitorHasWindows(monitor) && !fullscreen && !MatusLockService.locked
     }
 

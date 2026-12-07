@@ -334,7 +334,7 @@ Variants {
             // Visible region of the oversized parallax plane, in plane coordinates
             sourceRect: Qt.rect(-staticWallpaperContainer.x, -staticWallpaperContainer.y, bgRoot.width, bgRoot.height)
             // walld owns rendering: the delegated surface beneath can't be captured from here
-            blurActive: !walldRendering && MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor)
+            blurActive: MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor)
         }
 
         // createObject() wrapper
