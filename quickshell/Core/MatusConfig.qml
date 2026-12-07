@@ -202,9 +202,11 @@ Item {
         // Frost scrim (delegated wallpapers): the scrim carries a vertical alpha
         // ramp (top/bottom = 0.02+0.58s / 0.016+0.464s of dimStrength s) so the top
         // crosses the discard threshold first and the frost sweeps down during the
-        // fade instead of popping. Coupled to WalldScrim.qml.
+        // fade instead of popping. Coupled to WalldScrim.qml. The frost carries its
+        // own blur flag tied to the feature toggle — chrome transparency edges
+        // (baseTransparency 0/1, OLED) must never dim-only the frost.
         var frostIgnore = 0.95 * (0.016 + 0.464 * wallpaper.windowBlur.dimStrength / 100.0)
-        luaScript += "hl.layer_rule({ name = 'matushell-frost-rules', match = { namespace = '^matushell:frost$' }, ignore_alpha = " + frostIgnore + " }); "
+        luaScript += "hl.layer_rule({ name = 'matushell-frost-rules', match = { namespace = '^matushell:frost$' }, blur = " + (wallpaper.windowBlur.enabled ? "true" : "false") + ", ignore_alpha = " + frostIgnore + " }); "
         luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow|overview)$' }, blur = false }); "
         luaScript += "hl.layer_rule({ name = 'matushell-overview-rules', match = { namespace = '^matushell:overview$' }, blur = false, no_anim = true, ignore_alpha = 0.0 }); "
         luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); "
