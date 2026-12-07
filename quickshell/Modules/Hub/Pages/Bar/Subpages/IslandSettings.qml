@@ -245,6 +245,8 @@ HubPageBase {
     // Weather options
     MatusConnectedRow {
         visible: root.hasWeather
+        first: root.weatherFirst
+        last: false
         interactive: false
         iconName: "swap_horiz"
         title: "Weather icon side"
@@ -263,6 +265,21 @@ HubPageBase {
                 }
             }
         ]
+    }
+
+    MatusToggleRow {
+        visible: root.hasWeather
+        first: false
+        last: root.weatherLast
+        iconName: "visibility"
+        title: "Show weather icon"
+        active: MatusConfig.bar.island.weather.showIcon
+        subtitle: MatusConfig.bar.island.weather.showIcon ? "Icon shown beside the temperature" : "Temperature only"
+        checked: MatusConfig.bar.island.weather.showIcon
+        onToggled: {
+            MatusConfig.bar.island.weather.showIcon = !MatusConfig.bar.island.weather.showIcon
+            MatusLogger.log("Set", "Island weather icon: " + MatusConfig.bar.island.weather.showIcon)
+        }
     }
 
     // Network options

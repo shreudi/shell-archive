@@ -17,6 +17,7 @@ MouseArea {
     property string weatherStyle: MatusConfig.bar.widgets.weather.style
     property string iconSide: MatusConfig.bar.widgets.weather.iconSide
     property bool interactive: true
+    property bool showIcon: true
     property int orientation: 0
     // Vertical temp: number + degree only (no unit letter — narrow bar).
     // Horizontal keeps the full temperature with the unit letter.
@@ -76,10 +77,11 @@ MouseArea {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.vPad
-                spacing: Theming.spacingSm
+                spacing: root.showIcon ? Theming.spacingSm : 0
 
                 MatusIcon {
                     Layout.alignment: Qt.AlignHCenter
+                    visible: root.showIcon
                     text: MatusWeatherService.iconName
                     color: Theming.primary
                     font.pixelSize: Theming.iconSize
@@ -132,11 +134,12 @@ MouseArea {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.padTop
                 columns: 1
-                rowSpacing: Theming.spacingSm
+                rowSpacing: root.showIcon ? Theming.spacingSm : 0
 
                 MaterialShape {
                     Layout.row: colMaterialRoot.iconRight ? 1 : 0
                     Layout.alignment: Qt.AlignHCenter
+                    visible: root.showIcon
                     implicitWidth: colWeatherIcon.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
                     implicitHeight: Math.round(26 * Theming.paddingMultiplier)
                     shape: root.containsMouse ? colMaterialRoot.hoverShape : MaterialShape.Shape.Pill
@@ -166,7 +169,7 @@ MouseArea {
                 MatusText {
                     id: colTempText
 
-                    Layout.row: colMaterialRoot.iconRight ? 0 : 1
+                    Layout.row: root.showIcon && colMaterialRoot.iconRight ? 0 : (root.showIcon ? 1 : 0)
                     Layout.alignment: Qt.AlignHCenter
                     // The degree glyph sits high and narrow — shift right so
                     // the digits optically center.
@@ -219,19 +222,21 @@ MouseArea {
             width: implicitWidth
             height: implicitHeight
 
-            RowLayout {
+            GridLayout {
                 id: weatherRow
 
                 anchors.verticalCenter: parent.verticalCenter
                 x: parent.padLeft
-                spacing: Theming.spacingSm
-                layoutDirection: parent.iconRight ? Qt.RightToLeft : Qt.LeftToRight
+                columns: root.showIcon ? 2 : 1
+                columnSpacing: Theming.spacingSm
 
                 // Icon pill, primary background that blooms on hover into a
                 // condition-themed burst (built-in M3 shape morph, duration
                 // follows the speed scale)
                 MaterialShape {
+                    Layout.column: materialRoot.iconRight ? 1 : 0
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                    visible: root.showIcon
 
                     implicitWidth: weatherIcon.implicitWidth + Math.round(12 * Theming.paddingMultiplier)
                     implicitHeight: Math.round(26 * Theming.paddingMultiplier)
@@ -262,6 +267,7 @@ MouseArea {
                 MatusText {
                     id: tempText
 
+                    Layout.column: root.showIcon ? (materialRoot.iconRight ? 0 : 1) : 0
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
@@ -298,18 +304,21 @@ MouseArea {
             width: implicitWidth
             height: implicitHeight
 
-            RowLayout {
+            GridLayout {
                 id: textRow
 
                 x: parent.hPad
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Theming.spacingSm
-                layoutDirection: parent.iconRight ? Qt.RightToLeft : Qt.LeftToRight
+                anchors.verticalCenterOffset: root.showIcon ? 0 : Math.round(1 * Theming.fontMultiplier)
+                columns: root.showIcon ? 2 : 1
+                columnSpacing: Theming.spacingSm
 
                 MatusIcon {
                     id: textIcon
 
+                    Layout.column: root.iconSide === "right" ? 1 : 0
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                    visible: root.showIcon
                     text: MatusWeatherService.iconName
                     color: Theming.primary
                     font.pixelSize: Theming.iconSize
@@ -318,6 +327,7 @@ MouseArea {
                 MatusText {
                     id: tempText
 
+                    Layout.column: root.showIcon ? (root.iconSide === "right" ? 0 : 1) : 0
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     // The degree glyph sits high and narrow — shift right so
                     // the digits optically center.
@@ -344,7 +354,7 @@ MouseArea {
                 }
 
                 HoverCascade {
-                    pops: [refreshPop, tempPop]
+                    pops: root.showIcon ? [refreshPop, tempPop] : [tempPop]
                 }
             }
 

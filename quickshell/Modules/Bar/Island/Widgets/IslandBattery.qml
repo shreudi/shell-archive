@@ -23,6 +23,7 @@ Item {
 
     // Grouping contract (MatusBarIconWidget style)
     property string groupStyle: MatusConfig.bar.island.groupStyle
+    property color groupColor: Theming.barGroupColor
     readonly property bool grouped: root.groupStyle === "segmented"
     readonly property bool ungrouped: root.groupStyle === "none"
     readonly property bool selfChrome: true
@@ -50,7 +51,7 @@ Item {
     readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
     // Seam clearance while riding the fused pill in segmented mode
     readonly property int padH: Math.round(8 * Theming.paddingMultiplier)
-    readonly property bool chipVisible: !root.isMaterial && !root.grouped && !root.ungrouped
+    readonly property bool chipVisible: !root.grouped && !root.ungrouped
 
     implicitWidth: {
         const content = loader.item ? loader.item.implicitWidth : Math.round(30 * Theming.paddingMultiplier)
@@ -66,7 +67,7 @@ Item {
         visible: root.chipVisible
         anchors.fill: parent
         radius: height / 2
-        color: Theming.withAlpha(Theming.primary, 0.15)
+        color: root.groupColor
     }
 
     Loader {

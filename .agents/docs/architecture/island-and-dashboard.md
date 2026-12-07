@@ -14,6 +14,7 @@ Dynamic Island and the Dashboard popout are mutually exclusive hosts for the sam
 ## 1. Top-center anchoring
 
 On `bar.position: "left" | "right"`, neither the Dashboard popout nor the Island lives inside the side-bar column. Both anchor screen **top-center**, independent of bar side.
+Pill islands use `bar.island.edgeMargin` for their top-edge gap, independently of the vertical bar's `floatEdgeMargin`.
 
 - `island.enabled` picks the Island (`DynamicIsland`); the Dashboard popout loader early-returns, and `ShellOverlays.onToggleDashboard` early-returns (swallows the toggle) when the island is active — `toggleWithView` is only requested on the non-island path.
 - Without the Island, Dashboard opens as `BarPopout.PositionMode.EdgeAnchoredTop` (vertical curtain from the top edge). Horizontal keeps `Centered`.

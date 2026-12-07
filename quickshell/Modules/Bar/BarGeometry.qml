@@ -56,8 +56,8 @@ Item {
     // --- Pads (across axis only, except padAlong which is the along-axis gap for vertical islands) ---
     readonly property real padStart: (edge === BarGeometry.Edge.Start && (isFloat || isTransparent || isDynamicIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
     readonly property real padEnd: (edge === BarGeometry.Edge.End && (isFloat || isTransparent || isDynamicIslandPill)) ? MatusConfig.bar.floatEdgeMargin : 0
-    // Along-axis gap so left/right vertical islands sit the same distance from the top bezel.
-    readonly property real padAlong: (isFloat || isTransparent || isDynamicIslandPill) ? MatusConfig.bar.floatEdgeMargin : 0
+    // Vertical pill islands use their own top-edge margin, independent of the bar's edge margin.
+    readonly property real padAlong: isVertical && isDynamicIslandPill ? MatusConfig.bar.island.edgeMargin : 0
 
     // --- Across positions of the bar's content edges (screen coordinates) ---
     readonly property real startPos: edge === BarGeometry.Edge.Start ? ((mergedWithFrame ? 0 : frameInset) + padStart) : ((isVertical ? windowWidth : windowHeight) - ((mergedWithFrame ? 0 : frameInset) + padEnd + thickness))

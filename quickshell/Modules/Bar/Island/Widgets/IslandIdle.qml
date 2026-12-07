@@ -128,6 +128,7 @@ RowLayout {
         BarWidgets.Weather {
             weatherStyle: MatusConfig.bar.island.weather.style
             iconSide: MatusConfig.bar.island.weather.iconSide
+            showIcon: MatusConfig.bar.island.weather.showIcon
             interactive: false
         }
     }
