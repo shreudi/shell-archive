@@ -215,6 +215,7 @@ Item {
             frameRadius: root.innerRadius
             // Strongest three wobbles win — the field exposes three dent slots.
             dents: root._strongestDents()
+            shapeDent: popoutBg.fieldFeed.shapeDent
             shapes: root._feeders.reduce((acc, feeder) => acc.concat(feeder.shapes), [])
         }
     }

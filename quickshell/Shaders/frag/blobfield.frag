@@ -49,6 +49,10 @@ layout(std140, binding = 0) uniform buf {
     vec4 dent0;
     vec4 dent1;
     vec4 dent2;
+    // Anchor-local body dent: xy centre, z/w elliptical radii; target and depth follow.
+    vec4 shapeDent;
+    float shapeDentDepth;
+    float shapeDentTarget;
     vec4 shape0; vec4 shape1; vec4 shape2; vec4 shape3;
     vec4 shape4; vec4 shape5; vec4 shape6; vec4 shape7;
     vec4 shape8; vec4 shape9; vec4 shape10; vec4 shape11;
@@ -113,13 +117,24 @@ vec4 dentAt(int i) {
     return i == 0 ? u.dent0 : i == 1 ? u.dent1 : u.dent2;
 }
 
+float shapeDistance(int i, vec2 p) {
+    vec4 s = shapeAt(i);
+    float d = bodyBox(p, s.xy, s.zw, cornersAt(i));
+    if (float(i) == u.shapeDentTarget && u.shapeDent.z > 0.0 && u.shapeDent.w > 0.0 && abs(u.shapeDentDepth) > 0.01) {
+        vec2 normalized = (p - u.shapeDent.xy) / u.shapeDent.zw;
+        float f = clamp(1.0 - length(normalized), 0.0, 1.0);
+        d += u.shapeDentDepth * f * f * (3.0 - 2.0 * f);
+    }
+    return d;
+}
+
 // What a join names at p: the frame, or the shape at `name - 1`; FAR when it isn't there.
 float joinedAt(float name, vec2 p, float frame) {
     if (name < -0.5)
         return frame;
     int j = int(name + 0.5) - 1;
     vec4 s = shapeAt(j);
-    return s.z > 0.0 && s.w > 0.0 ? bodyBox(p, s.xy, s.zw, cornersAt(j)) : FAR * 10.0;
+    return s.z > 0.0 && s.w > 0.0 ? shapeDistance(j, p) : FAR * 10.0;
 }
 
 // A shape's say in the material blend, by how near it is: falls by e every
@@ -176,7 +191,7 @@ void main() {
         if (s.z <= 0.0 || s.w <= 0.0 || max(past.x, past.y) > cull)
             continue;
         vec4 link = linkAt(i);
-        float d = bodyBox(p, s.xy, s.zw, cornersAt(i));
+        float d = shapeDistance(i, p);
         united = min(united, d);
         float w = nearnessOf(d);
         matSum += w * link.w;

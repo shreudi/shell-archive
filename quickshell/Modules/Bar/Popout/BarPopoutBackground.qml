@@ -106,6 +106,23 @@ Item {
                         })]
                 })(),
             dent: root._dentPopout ? root._dentPopout.dent : null,
+            shapeDent: (() => {
+                    const p = root._popout
+                    const dent = p ? p.dent : null
+                    const geometry = p && p.bar ? p.bar.geometry : null
+                    if (!dent || !geometry || (!geometry.isFloatFree && !geometry.isWaterdrop))
+                        return null
+                    const floatPill = geometry.isFloatFree
+                    const acrossRadius = floatPill ? geometry.thickness : dent.radius
+                    return ({
+                            x: dent.x,
+                            y: dent.y,
+                            radiusX: p.isSideOpen ? acrossRadius : dent.radius,
+                            radiusY: p.isSideOpen ? dent.radius : acrossRadius,
+                            depth: dent.depth,
+                            target: "barMiddle"
+                        })
+                })(),
             deforms: ({})
         })
 

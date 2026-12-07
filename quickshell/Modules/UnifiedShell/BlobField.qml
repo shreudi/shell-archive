@@ -12,6 +12,8 @@ Item {
     // descriptors from the feeders' closing springs, up to three — see
     // blobfield.frag. Snapshot+flushed with the shapes.
     property var dents: []
+    // One anchor-local dent on a body shape: { x, y, radiusX, radiusY, depth, target }.
+    property var shapeDent: null
     property color tint
     property color floatTint
     property bool framed: false
@@ -71,11 +73,15 @@ Item {
             corners.push(Qt.vector4d(c.tl, c.tr, c.br, c.bl))
             link.push(Qt.vector4d(Number(s.fuse ?? root.smoothing), slot(s, 0), slot(s, 1), s.material ?? 0))
         }
+        const shapeDent = root.shapeDent
         return {
             count: n,
             geometry: geometry,
             corners: corners,
             link: link,
+            shapeDent: shapeDent ? Qt.vector4d(shapeDent.x, shapeDent.y, shapeDent.radiusX, shapeDent.radiusY) : zero,
+            shapeDentDepth: shapeDent ? shapeDent.depth : 0,
+            shapeDentTarget: shapeDent && index[shapeDent.target] !== undefined ? index[shapeDent.target] : -1,
             dents: [0, 1, 2].map(i => {
                 const d = root._dentSnapshot[i]
                 return d ? Qt.vector4d(d.x, d.y, d.radius, d.depth) : zero
@@ -157,6 +163,9 @@ Item {
         property vector4d dent0: root._packed.dents[0]
         property vector4d dent1: root._packed.dents[1]
         property vector4d dent2: root._packed.dents[2]
+        property vector4d shapeDent: root._packed.shapeDent
+        property real shapeDentDepth: root._packed.shapeDentDepth
+        property real shapeDentTarget: root._packed.shapeDentTarget
         property vector4d shape0: root._packed.geometry[0]
         property vector4d shape1: root._packed.geometry[1]
         property vector4d shape2: root._packed.geometry[2]
