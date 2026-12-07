@@ -606,7 +606,7 @@ Variants {
         WindowBlur {
             anchors.fill: parent
             sourceItem: desktopStack
-            blurActive: MatusConfig.configLoaded && MatusConfig.wallpaper.windowBlur.enabled && !MatusWallpaperService.walldRendering && !MatusLockService.locked && !canvasWindow.fullscreen && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.monitorHasWindows(canvasWindow.monitor)
+            blurActive: MatusConfig.configLoaded && !MatusWallpaperService.walldRendering && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
         }
 
         // Alignment tile grid lines, created only while a widget is being dragged

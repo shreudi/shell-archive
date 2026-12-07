@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.Services
 
 // Live Hyprland window-state for shell surfaces. Consumed by reservation
 // hiding, shell reveal gating, dock/bar/background widgets.
@@ -37,6 +38,11 @@ Singleton {
 
             return workspace.toplevels.values.length > 0
         })
+    }
+
+    // Shared frost gate: windowBlur enabled, windows on the monitor's workspace, nothing covering the desktop
+    function windowBlurActive(monitor, fullscreen) {
+        return MatusConfig.wallpaper.windowBlur.enabled && monitorHasWindows(monitor) && !fullscreen && !MatusLockService.locked
     }
 
     // True when any toplevel on this monitor's visible workspace is true

@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
-import qs.Components.Animations
 
 // Fullscreen frost overlay
 Item {

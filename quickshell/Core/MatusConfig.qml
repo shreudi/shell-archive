@@ -190,6 +190,17 @@ Item {
 
     // --- Dynamic Hyprland Layer Rules ---
 
+    // Frost scrim dim ramp (shared with WalldScrim.qml): the top crosses the
+    // compositor discard threshold before the bottom so the frost sweeps down
+    // over the fade instead of popping; ignore_alpha = 0.95 × bottom alpha
+    function frostTopAlpha() {
+        return 0.02 + 0.58 * wallpaper.windowBlur.dimStrength / 100.0
+    }
+
+    function frostBottomAlpha() {
+        return 0.016 + 0.464 * wallpaper.windowBlur.dimStrength / 100.0
+    }
+
     function updateHyprlandLayerRules() {
         // OLED mode forces every surface opaque, so no blur/ignore_alpha rules.
         var isTransparent = !appearance.oledMode && appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0
@@ -199,13 +210,12 @@ Item {
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); "
         }
-        // Frost scrim (delegated wallpapers): the scrim carries a vertical alpha
-        // ramp (top/bottom = 0.02+0.58s / 0.016+0.464s of dimStrength s) so the top
-        // crosses the discard threshold first and the frost sweeps down during the
-        // fade instead of popping. Coupled to WalldScrim.qml. The frost carries its
-        // own blur flag tied to the feature toggle — chrome transparency edges
-        // (baseTransparency 0/1, OLED) must never dim-only the frost.
-        var frostIgnore = 0.95 * (0.016 + 0.464 * wallpaper.windowBlur.dimStrength / 100.0)
+        // Frost scrim (delegated wallpapers): ramp values come from
+        // frostTopAlpha/frostBottomAlpha (shared with WalldScrim.qml). The frost
+        // carries its own blur flag tied to the feature toggle — chrome
+        // transparency edges (baseTransparency 0/1, OLED) must never dim-only
+        // the frost.
+        var frostIgnore = 0.95 * frostBottomAlpha()
         luaScript += "hl.layer_rule({ name = 'matushell-frost-rules', match = { namespace = '^matushell:frost$' }, blur = " + (wallpaper.windowBlur.enabled ? "true" : "false") + ", ignore_alpha = " + frostIgnore + " }); "
         luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow|overview)$' }, blur = false }); "
         luaScript += "hl.layer_rule({ name = 'matushell-overview-rules', match = { namespace = '^matushell:overview$' }, blur = false, no_anim = true, ignore_alpha = 0.0 }); "
@@ -262,10 +272,22 @@ Item {
     Connections {
         function onDimStrengthChanged() {
             if (root.configLoaded)
+                frostRuleDebounce.schedule()
+        }
+
+        function onEnabledChanged() {
+            if (root.configLoaded)
                 root.updateHyprlandLayerRules()
         }
 
         target: wallpaper.windowBlur
+    }
+
+    // One hyprctl eval per dim-strength slider drag, not per step
+    MatusDebounce {
+        id: frostRuleDebounce
+
+        onTriggered: root.updateHyprlandLayerRules()
     }
 
     // --- Persistence & File Synchronization ---

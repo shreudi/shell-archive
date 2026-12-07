@@ -401,6 +401,7 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Screen Snipper (picker overlay, mode picker, preview thumbnail) | `matushell:snip`, `matushell:snippreview`                         |
 | Color Picker (loupe overlay)                                    | `matushell:colorpicker`                                           |
 | Wallpaper                                                       | `matushell:wallpaper`                                             |
+| Frost scrim (delegated-wallpaper compositor blur)               | `matushell:frost`                                                 |
 | Background Widgets & Visualiser                                 | `matushell:bgwidgets`                                             |
 
 > Control Center and the notification panel render as `Item` children inside the unified `matushell:shell` surface via `Sidebar` (`quickshell/Modules/Bar/Sidebar/`, CC = page 0, notifications = page 1). Media Player, Dashboard, Power Profile, System Monitor, System Tray, and Active Window render via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.

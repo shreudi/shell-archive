@@ -23,8 +23,7 @@ Variants {
 
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
         readonly property bool fullscreenMonitor: MatusHyprlandState.isMonitorFullscreen(monitor)
-        readonly property bool monitorHasWindows: MatusHyprlandState.monitorHasWindows(monitor)
-        readonly property bool scrimActive: MatusConfig.configLoaded && MatusConfig.wallpaper.windowBlur.enabled && MatusWallpaperService.walldRendering && monitorHasWindows && !fullscreenMonitor && !MatusLockService.locked
+        readonly property bool scrimActive: MatusConfig.configLoaded && MatusWallpaperService.walldRendering && MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor)
 
         visible: scrimActive
 
@@ -49,15 +48,15 @@ Variants {
         // Dim tint; blur behind it comes from the matushell-blur layer rule.
         // Vertical alpha ramp: the top crosses the frost ignore_alpha threshold
         // before the bottom, so the frost sweeps down over the fade instead of
-        // popping. Values are coupled to the ignore formula in
-        // updateHyprlandLayerRules (ignore = 0.95 × bottom alpha); the carrier
-        // floor keeps real pixels when dim is 0% — a fully transparent surface
-        // gives the compositor no pixels to blur behind and the frost dies.
+        // popping. Values live in MatusConfig.frostTopAlpha/frostBottomAlpha
+        // (ignore = 0.95 × bottom alpha); the carrier floor keeps real pixels
+        // when dim is 0% — a fully transparent surface gives the compositor no
+        // pixels to blur behind and the frost dies.
         Rectangle {
             id: scrimDim
 
-            readonly property real _topAlpha: 0.02 + 0.58 * MatusConfig.wallpaper.windowBlur.dimStrength / 100.0
-            readonly property real _bottomAlpha: 0.016 + 0.464 * MatusConfig.wallpaper.windowBlur.dimStrength / 100.0
+            readonly property real _topAlpha: MatusConfig.frostTopAlpha()
+            readonly property real _bottomAlpha: MatusConfig.frostBottomAlpha()
 
             anchors.fill: parent
             gradient: Gradient {
