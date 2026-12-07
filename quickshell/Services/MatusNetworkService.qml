@@ -193,10 +193,14 @@ Item {
                 // is also 802.1X-based and routed through the same EAP flow.
                 "enterprise": isEnterpriseSecurity(net.security),
                 "connected": net.connected,
-                "saved": net.known
+                "saved": net.known,
+                // Connected networks stay in the top section even if not known.
+                "savedSection": net.known || net.connected
             })
         }
         target.sort((a, b) => {
+            if (a.savedSection !== b.savedSection)
+                return a.savedSection ? -1 : 1
             if (a.connected !== b.connected)
                 return a.connected ? -1 : 1
             return b.signal - a.signal
@@ -213,6 +217,8 @@ Item {
                 wifiListModel.setProperty(index, "connected", targetItem.connected)
             if (currentItem.saved !== targetItem.saved)
                 wifiListModel.setProperty(index, "saved", targetItem.saved)
+            if (currentItem.savedSection !== targetItem.savedSection)
+                wifiListModel.setProperty(index, "savedSection", targetItem.savedSection)
         }
 
         // Sync target array to wifiListModel incrementally

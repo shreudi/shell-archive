@@ -35,7 +35,7 @@ MatusConnectedRect {
     width: parent ? parent.width : 0
     height: 50 * Theming.paddingMultiplier
     isPressed: root.interactive && rowArea.containsPress
-    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+    color: root.active ? Theming.primaryContainer : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
     scale: (root.interactive && root.enabled) ? (root.isPressed ? 0.96 : (rowArea.containsMouse ? 1.01 : 1.0)) : 1.0
     z: (root.interactive && root.enabled && (rowArea.containsMouse || root.isPressed)) ? 1 : 0
     transformOrigin: Item.Center

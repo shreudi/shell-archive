@@ -25,7 +25,7 @@ Rectangle {
     // Saved split of the paired devices (connected first, per sortDevices).
     // Reading `connected` here tracks per-device flips even when the
     // ScriptModel's identity diff reports no row change.
-    readonly property var savedDevices: {
+    readonly property var _savedDevices: {
         const devices = MatusBluetoothService.pairedDevicesModel.values ?? []
         const out = []
         for (const dev of devices) {
@@ -161,6 +161,8 @@ Rectangle {
 
         // Scrollable device list
         MatusFadeFlickable {
+            id: devicesFlickable
+
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: width
@@ -179,7 +181,7 @@ Rectangle {
 
                 // Saved devices section — connected device listed first
                 Column {
-                    visible: root.savedDevices.length > 0
+                    visible: MatusBluetoothService.btEnabled && root._savedDevices.length > 0
                     width: parent.width
                     spacing: 2 * Theming.spacingXs
 
@@ -190,7 +192,7 @@ Rectangle {
                     Repeater {
                         id: savedRepeater
 
-                        model: root.savedDevices
+                        model: root._savedDevices
 
                         delegate: BluetoothDeviceRow {
                             deviceName: modelData.name || modelData.deviceName || modelData.address || "Unknown Device"
@@ -265,7 +267,7 @@ Rectangle {
 
                 // Empty hint when nothing is saved and discovery is off
                 MatusText {
-                    visible: MatusBluetoothService.btEnabled && !MatusBluetoothService.discovering && root.savedDevices.length === 0
+                    visible: MatusBluetoothService.btEnabled && !MatusBluetoothService.discovering && root._savedDevices.length === 0
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: "No devices found"
@@ -276,7 +278,7 @@ Rectangle {
 
                 // Rescan action when nothing was found
                 Item {
-                    visible: MatusBluetoothService.btEnabled && !MatusBluetoothService.discovering && root.savedDevices.length === 0
+                    visible: MatusBluetoothService.btEnabled && !MatusBluetoothService.discovering && root._savedDevices.length === 0
                     width: parent.width
                     height: visible ? rescanButton.height : 0
 

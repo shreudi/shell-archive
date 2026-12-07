@@ -24,8 +24,8 @@ Rectangle {
     property bool progressVisible: false
     property bool manualScan: false
     property bool scanStarted: false
-    property var savedNets: []
-    property var availNets: []
+    property int _savedNetworkCount: 0
+    property int _availableNetworkCount: 0
 
     // Ethernet link status check
     readonly property bool showEthernet: MatusNetworkService.ethernetConnected
@@ -68,16 +68,28 @@ Rectangle {
             MatusNetworkService.scanWifi()
     }
 
-    // Split the synced wifi model into saved (connected first) / nearby
-    // sections. ListModel data changes don't notify bindings, so this runs
-    // from the service's networksUpdated signal instead of a binding.
     function _rebuildSections() {
         const m = MatusNetworkService.wifiNetworks
-        const all = []
-        for (let i = 0; i < m.count; i++)
-            all.push(m.get(i))
-        root.savedNets = all.filter(n => n.connected || n.saved)
-        root.availNets = all.filter(n => !n.saved && !n.connected)
+        let savedCount = 0
+        let availableCount = 0
+        for (let i = 0; i < m.count; i++) {
+            if (m.get(i).savedSection)
+                savedCount++
+            else
+                availableCount++
+        }
+        root._savedNetworkCount = savedCount
+        root._availableNetworkCount = availableCount
+    }
+
+    function _connectNetwork(ssid, enterprise, secured, saved) {
+        MatusLogger.log("NetDetail", "Connect: " + ssid)
+        if (enterprise)
+            root.showEnterprisePopup(ssid)
+        else if (secured && !saved)
+            root.showPasswordPopup(ssid, "")
+        else
+            MatusNetworkService.connectToWifi(ssid)
     }
 
     function showPasswordPopup(targetSsid, targetBssid) {
@@ -138,76 +150,114 @@ Rectangle {
         anchors.rightMargin: Theming.spacingSm
         spacing: Theming.spacingSm
 
-        // Scrollable section list
-        MatusFadeFlickable {
+        // Virtualized Wi-Fi list
+        ListView {
+            id: networkList
+
             visible: !root.showEthernet && MatusNetworkService.wifiEnabled
             Layout.fillWidth: true
             Layout.fillHeight: true
-            contentWidth: width
-            contentHeight: sectionsColumn.implicitHeight
-            interactive: contentHeight > height
+            Layout.leftMargin: Theming.spacing
+            Layout.rightMargin: Theming.spacing
+            model: MatusNetworkService.wifiNetworks
             boundsBehavior: Flickable.StopAtBounds
-            fadeTop: false
+            interactive: contentHeight > height
+            spacing: 2 * Theming.spacingXs
+            clip: true
+            section.property: "savedSection"
+            section.criteria: ViewSection.FullString
+            section.delegate: Item {
+                id: sectionHeader
 
-            // Inset so hover-scaled rows stay inside the clip bounds
-            Column {
-                id: sectionsColumn
+                required property string section
 
-                x: Theming.spacing
-                width: parent.width - 2 * Theming.spacing
-                spacing: Theming.spacingMd
+                readonly property real _topGap: section === "false" && root._savedNetworkCount > 0 ? Theming.spacingMd - networkList.spacing : 0
 
-                // Saved networks section — connected network listed first
-                Column {
-                    visible: root.savedNets.length > 0
-                    width: parent.width
-                    spacing: 2 * Theming.spacingXs
+                implicitHeight: header.implicitHeight + _topGap
 
-                    DeviceListSectionHeader {
-                        label: "Saved networks"
-                    }
+                DeviceListSectionHeader {
+                    id: header
 
-                    Repeater {
-                        id: savedRepeater
-
-                        model: root.savedNets
-
-                        delegate: NetworkDeviceRow {
-                            ssid: modelData.ssid ?? ""
-                            signal: modelData.signal ?? 0
-                            secured: modelData.secured ?? false
-                            enterprise: modelData.enterprise ?? false
-                            saved: modelData.saved ?? false
-                            first: index === 0
-                            last: index === savedRepeater.count - 1
-                            isConnected: modelData.connected ?? false
-                            isConnectingNetwork: MatusNetworkService.isConnecting && ssid === MatusNetworkService.connectingSSID
-                            interactive: !(modelData.connected ?? false) && !MatusNetworkService.isConnecting
-
-                            onConnectRequested: {
-                                MatusLogger.log("NetDetail", "Connect: " + ssid)
-                                if (enterprise)
-                                    root.showEnterprisePopup(ssid)
-                                else if (secured && !saved)
-                                    root.showPasswordPopup(ssid, "")
-                                else
-                                    MatusNetworkService.connectToWifi(ssid)
-                            }
-                            onDisconnectRequested: {
-                                MatusLogger.log("NetDetail", "Disconnect: " + ssid)
-                                MatusNetworkService.disconnectWifi()
-                            }
-                            onForgetRequested: {
-                                confirmPopup.show("Forget Network?", ssid, "This device will not connect to this network automatically.", "Forget")
-                            }
-                        }
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.topMargin: sectionHeader._topGap
+                    label: sectionHeader.section === "true" ? "Saved networks" : "Available networks"
+                    interactive: sectionHeader.section === "false" && !MatusNetworkService.isScanning
+                    onClicked: {
+                        MatusLogger.log("NetDetail", "Rescan via header tap")
+                        root.manualScan = true
+                        MatusNetworkService.scanWifi()
                     }
                 }
+            }
 
-                // Available networks section
+            layer.enabled: true
+            layer.effect: MatusFadeEffect {
+                view: networkList
+                fadeTop: false
+            }
+
+            delegate: Item {
+                id: networkDelegate
+
+                required property int index
+                required property string ssid
+                required property int signal
+                required property bool secured
+                required property bool enterprise
+                required property bool saved
+                required property bool connected
+                required property bool savedSection
+
+                width: networkList.width
+                height: row.height
+
+                NetworkDeviceRow {
+                    id: row
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: Theming.spacingSm
+                    anchors.rightMargin: Theming.spacingSm
+                    index: networkDelegate.index
+                    ssid: networkDelegate.ssid
+                    signal: networkDelegate.signal
+                    secured: networkDelegate.secured
+                    enterprise: networkDelegate.enterprise
+                    saved: networkDelegate.saved
+                    connected: networkDelegate.connected
+                    savedSection: networkDelegate.savedSection
+                    first: networkDelegate.index === 0 || MatusNetworkService.wifiNetworks.get(networkDelegate.index - 1).savedSection !== networkDelegate.savedSection
+                    last: networkDelegate.index === networkList.count - 1 || MatusNetworkService.wifiNetworks.get(networkDelegate.index + 1).savedSection !== networkDelegate.savedSection
+                    isConnected: networkDelegate.connected
+                    isConnectingNetwork: MatusNetworkService.isConnecting && networkDelegate.ssid === MatusNetworkService.connectingSSID
+                    interactive: !networkDelegate.connected && !MatusNetworkService.isConnecting
+
+                    onConnectRequested: root._connectNetwork(ssid, enterprise, secured, saved)
+                    onDisconnectRequested: {
+                        MatusLogger.log("NetDetail", "Disconnect: " + ssid)
+                        MatusNetworkService.disconnectWifi()
+                    }
+                    onForgetRequested: {
+                        confirmPopup.show("Forget Network?", ssid, "This device will not connect to this network automatically.", "Forget")
+                    }
+                }
+            }
+
+            footer: root._availableNetworkCount === 0 ? emptyAvailableNetworks : null
+
+            Component {
+                id: emptyAvailableNetworks
+
                 Column {
-                    width: parent.width
+                    width: networkList.width
                     spacing: 2 * Theming.spacingXs
+
+                    Item {
+                        width: parent.width
+                        height: root._savedNetworkCount > 0 ? Theming.spacingMd - networkList.spacing : 0
+                    }
 
                     DeviceListSectionHeader {
                         label: "Available networks"
@@ -219,41 +269,8 @@ Rectangle {
                         }
                     }
 
-                    Repeater {
-                        id: availRepeater
-
-                        model: root.availNets
-
-                        delegate: NetworkDeviceRow {
-                            ssid: modelData.ssid ?? ""
-                            signal: modelData.signal ?? 0
-                            secured: modelData.secured ?? false
-                            enterprise: modelData.enterprise ?? false
-                            saved: false
-                            first: index === 0
-                            last: index === availRepeater.count - 1
-                            isConnectingNetwork: MatusNetworkService.isConnecting && ssid === MatusNetworkService.connectingSSID
-                            interactive: !MatusNetworkService.isConnecting
-
-                            onConnectRequested: {
-                                MatusLogger.log("NetDetail", "Connect: " + ssid)
-                                if (enterprise)
-                                    root.showEnterprisePopup(ssid)
-                                else if (secured)
-                                    root.showPasswordPopup(ssid, "")
-                                else
-                                    MatusNetworkService.connectToWifi(ssid)
-                            }
-                            onDisconnectRequested: {
-                                MatusLogger.log("NetDetail", "Disconnect: " + ssid)
-                                MatusNetworkService.disconnectWifi()
-                            }
-                        }
-                    }
-
-                    // Empty hint after a finished scan with no results
                     MatusText {
-                        visible: root.availNets.length === 0 && root.scanStarted && !MatusNetworkService.isScanning
+                        visible: root.scanStarted && !MatusNetworkService.isScanning
                         width: parent.width
                         topPadding: Theming.spacingSm
                         bottomPadding: Theming.spacing
@@ -264,20 +281,17 @@ Rectangle {
                         opacity: Theming.opacityHint
                     }
 
-                    // Rescan action when a finished scan found nothing
                     Item {
-                        visible: root.availNets.length === 0 && root.scanStarted && !MatusNetworkService.isScanning
+                        visible: root.scanStarted && !MatusNetworkService.isScanning
                         width: parent.width
                         height: visible ? rescanButton.height : 0
 
-                        MatusButton {
+                        MatusResetButton {
                             id: rescanButton
 
                             anchors.centerIn: parent
-                            size: MatusButton.Size.S
+                            isModified: true
                             iconName: "refresh"
-                            text: "Rescan"
-                            textAlignment: Text.AlignHCenter
                             onClicked: {
                                 MatusLogger.log("NetDetail", "Rescan via button")
                                 root.manualScan = true

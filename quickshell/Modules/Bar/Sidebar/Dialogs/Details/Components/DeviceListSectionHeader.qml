@@ -5,13 +5,10 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Section header for CC device lists ("Saved networks", "Available
-// devices"), styled like the Hub's HubSectionHeader (small uppercase accent
-// label), with optional tap-to-rescan click handling.
+// Section heading for CC device lists, with an optional rescan action.
 Item {
     id: root
 
-    // --- Public API ---
     property string label: ""
     property bool interactive: false
 
@@ -33,7 +30,7 @@ Item {
         color: Theming.primary
         size: Math.round(12 * Theming.fontMultiplier)
         weight: MatusText.Weight.DemiBold
-        opacity: 0.9
+        opacity: Theming.opacityNearFull
         font.capitalization: Font.AllUppercase
     }
 

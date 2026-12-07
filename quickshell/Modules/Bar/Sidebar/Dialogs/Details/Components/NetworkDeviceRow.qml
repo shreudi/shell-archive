@@ -9,13 +9,14 @@ DeviceListRow {
     id: root
 
     // --- Model Data ---
-    required property var modelData
     required property int index
-    property string ssid: ""
-    property int signal: 0
-    property bool secured: false
-    property bool enterprise: false
-    property bool saved: false
+    required property string ssid
+    required property int signal
+    required property bool secured
+    required property bool enterprise
+    required property bool saved
+    required property bool connected
+    required property bool savedSection
 
     // --- State Properties ---
     property bool isConnected: false
