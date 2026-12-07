@@ -8,11 +8,11 @@ local release          = { release = true }
 local locked_repeating = { locked = true, repeating = true }
 
 ---- Layer rules ----
--- custom animation for frost layer (blur above wallpaper and widgets, but below window)
-hl.layer_rule({ match = { namespace = "^matushell:(?!frost$).*" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^matushell:.*" }, no_anim = true })
 hl.layer_rule({
     name = "matushell-frost-anim",
     match = { namespace = "^matushell:frost$" },
+    no_anim = false,
     animation = "fade",
 })
 hl.layer_rule({ match = { namespace = "^skwd-paper.*" }, no_anim = true })
