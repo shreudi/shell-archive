@@ -561,6 +561,23 @@ HubPageBase {
         defaultValue: 41
     }
 
+    // Frost Fade Duration Slider
+    MatusSliderRow {
+        enabled: MatusConfig.wallpaper.windowBlur.enabled
+        connected: true
+        Layout.fillWidth: true
+        configKey: "wallpaper.windowBlur.fadeMs"
+        iconName: "transition_fade"
+        title: "Fade duration"
+        subtitle: "How long the frost takes to appear · 0 snaps in instantly"
+        value: MatusConfig.wallpaper.windowBlur.fadeMs
+        minValue: 0
+        maxValue: 500
+        unit: "ms"
+        stepSize: 10
+        defaultValue: 300
+    }
+
     // Section 6: Wallpaper Engine
     HubSectionHeader {
         text: "Wallpaper Engine"

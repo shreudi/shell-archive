@@ -26,13 +26,16 @@ Item {
             root.opacity = 0
     }
 
-    MatusAnim {
+    // Config-driven duration doesn't fit the MatusAnim preset grid
+    NumberAnimation {
         id: fadeIn
 
         target: root
         property: "opacity"
         to: 1
-        type: MatusAnim.SlowEffects
+        duration: MatusMotion.scaledMs(MatusConfig.wallpaper.windowBlur.fadeMs)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveSlowEffects
     }
 
     // Effect subtree only resident while active (zero idle GPU cost)

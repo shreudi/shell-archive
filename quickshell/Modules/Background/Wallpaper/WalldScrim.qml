@@ -52,22 +52,40 @@ Variants {
         }
 
         // Dim tint; blur behind it comes from the matushell-blur layer rule.
-        // Dim off keeps a 2% carrier — a fully transparent surface gives the
-        // compositor no pixels to blur behind and the frost silently dies.
+        // Vertical alpha ramp: the top crosses the frost ignore_alpha threshold
+        // before the bottom, so the frost sweeps down over the fade instead of
+        // popping. Dim off keeps a 2% carrier — a fully transparent surface
+        // gives the compositor no pixels to blur behind and the frost dies.
+        // Alphas are coupled to the ignore values in updateHyprlandLayerRules.
         Rectangle {
             id: scrimDim
 
+            readonly property real _topAlpha: MatusConfig.wallpaper.windowBlur.dim ? 0.6 : 0.02
+            readonly property real _bottomAlpha: MatusConfig.wallpaper.windowBlur.dim ? 0.48 : 0.016
+
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.surface, MatusConfig.wallpaper.windowBlur.dim ? 0.6 : 0.02)
+            gradient: Gradient {
+                GradientStop {
+                    position: 0
+                    color: Theming.withAlpha(Theming.surface, scrimDim._topAlpha)
+                }
+
+                GradientStop {
+                    position: 1
+                    color: Theming.withAlpha(Theming.surface, scrimDim._bottomAlpha)
+                }
+            }
             opacity: 0
 
-            MatusAnim {
+            NumberAnimation {
                 id: scrimFade
 
                 target: scrimDim
                 property: "opacity"
                 to: 1
-                type: MatusAnim.SlowEffects
+                duration: MatusMotion.scaledMs(MatusConfig.wallpaper.windowBlur.fadeMs)
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveSlowEffects
             }
         }
     }

@@ -199,9 +199,12 @@ Item {
         if (effectiveBlur) {
             luaScript += "hl.layer_rule({ name = 'matushell-ignore-alpha', match = { namespace = '^matushell:.*' }, ignore_alpha = " + ignoreVal + " }); "
         }
-        // Frost scrim (delegated wallpapers): uniform-alpha surface, so the chrome
-        // ignore_alpha cutoff must not skip its pixels from compositor blur
-        luaScript += "hl.layer_rule({ name = 'matushell-frost-rules', match = { namespace = '^matushell:frost$' }, ignore_alpha = 0.0 }); "
+        // Frost scrim (delegated wallpapers): the scrim carries a vertical alpha
+        // ramp (top 0.6/bottom 0.48 dimmed, 0.02/0.016 pure frost) so the top
+        // crosses the discard threshold first and the frost sweeps down during
+        // the fade instead of popping. Values are coupled to WalldScrim.qml.
+        var frostIgnore = wallpaper.windowBlur.dim ? 0.45 : 0.014
+        luaScript += "hl.layer_rule({ name = 'matushell-frost-rules', match = { namespace = '^matushell:frost$' }, ignore_alpha = " + frostIgnore + " }); "
         luaScript += "hl.layer_rule({ name = 'matushell-nonblur', match = { namespace = '^matushell:(reservation|wallpaper|screencorners|bgwidgets|snip|colorpicker|notifimagecache|adaptiveshadow|overview)$' }, blur = false }); "
         luaScript += "hl.layer_rule({ name = 'matushell-overview-rules', match = { namespace = '^matushell:overview$' }, blur = false, no_anim = true, ignore_alpha = 0.0 }); "
         luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); "
@@ -252,6 +255,15 @@ Item {
         }
 
         target: adapter.appearance
+    }
+
+    Connections {
+        function onDimChanged() {
+            if (root.configLoaded)
+                root.updateHyprlandLayerRules()
+        }
+
+        target: wallpaper.windowBlur
     }
 
     // --- Persistence & File Synchronization ---
@@ -742,6 +754,7 @@ Item {
                     property bool enabled: true
                     property int radius: 41
                     property bool dim: true
+                    property int fadeMs: 300
                 }
             }
 
