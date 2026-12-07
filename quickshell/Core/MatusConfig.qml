@@ -747,6 +747,7 @@ Item {
                 property string color: "inverse"
                 property int rounding: 6
                 property int spacing: 4
+                property real brightness: 1.0
                 property string clickAction: "none"
             }
 

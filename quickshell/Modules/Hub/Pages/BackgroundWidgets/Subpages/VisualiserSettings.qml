@@ -46,6 +46,10 @@ HubPageBase {
         {
             "text": "Bars",
             "value": "bars"
+        },
+        {
+            "text": "Ambient Glow",
+            "value": "glow"
         }
     ]
 
@@ -135,11 +139,12 @@ HubPageBase {
         interactive: false
         iconName: "cadence"
         title: "Style"
-        subtitle: "Smooth wave or discrete frequency bars"
+        subtitle: "Wave, bars or ambient edge glow"
         active: true
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
                 model: root.styleModel
                 currentIndex: root.styleIndex()
                 onSelected: function (index) {
@@ -236,6 +241,19 @@ HubPageBase {
         configKey: "visualiser.gain"
         defaultValue: 0.5
         value: MatusConfig.visualiser.gain
+        from: 0.0
+        to: 2.0
+        stepSize: 0.10
+    }
+
+    MatusStepperRow {
+        visible: MatusConfig.visualiser.enabled && MatusConfig.visualiser.style === "glow"
+        title: "Glow brightness"
+        subtitle: "Output brightness of the ambient glow"
+        iconName: "brightness_6"
+        configKey: "visualiser.brightness"
+        defaultValue: 1.0
+        value: MatusConfig.visualiser.brightness
         from: 0.0
         to: 2.0
         stepSize: 0.10
