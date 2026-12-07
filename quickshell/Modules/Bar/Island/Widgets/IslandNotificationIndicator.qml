@@ -19,6 +19,7 @@ Item {
 
     // Grouping contract (MatusBarIconWidget style)
     property string groupStyle: MatusConfig.bar.island.groupStyle
+    property color groupColor: Theming.barGroupColor
     readonly property bool grouped: root.groupStyle === "segmented"
     readonly property bool ungrouped: root.groupStyle === "none"
     readonly property bool selfChrome: true
@@ -38,7 +39,7 @@ Item {
         visible: root.chipVisible
         anchors.fill: parent
         radius: height / 2
-        color: Theming.withAlpha(Theming.primary, 0.15)
+        color: root.groupColor
     }
 
     RowLayout {

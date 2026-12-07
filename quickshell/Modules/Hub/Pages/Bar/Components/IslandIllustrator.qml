@@ -20,7 +20,7 @@ MatusConnectedRect {
     readonly property bool _connected: MatusConfig.bar.mode === "connected"
     readonly property bool _notch: root._connected || MatusConfig.bar.islandStyle === "notch"
     readonly property string _groupStyle: MatusConfig.bar.island.groupStyle
-    property real _cornerSize: root._connected ? MatusConfig.bar.roundCornerSize : MatusConfig.bar.island.roundCornerSize
+    property real _cornerSize: MatusConfig.bar.island.roundCornerSize
     property bool _narrow: root._notch
     property bool _dropped: !root._notch
 

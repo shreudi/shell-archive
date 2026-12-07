@@ -471,6 +471,7 @@ Item {
 
                     property JsonObject weather: JsonObject {
                         property string iconSide: "left"
+                        property bool showIcon: true
                         property string style: "simple"
                     }
 

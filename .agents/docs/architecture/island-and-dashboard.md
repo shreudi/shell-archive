@@ -14,10 +14,11 @@ Dynamic Island and the Dashboard popout are mutually exclusive hosts for the sam
 ## 1. Top-center anchoring
 
 On `bar.position: "left" | "right"`, neither the Dashboard popout nor the Island lives inside the side-bar column. Both anchor screen **top-center**, independent of bar side.
+Pill islands use `bar.island.edgeMargin` for their top-edge gap, independently of the vertical bar's `floatEdgeMargin`.
 
 - `island.enabled` picks the Island (`DynamicIsland`); the Dashboard popout loader early-returns, and `ShellOverlays.onToggleDashboard` early-returns (swallows the toggle) when the island is active — `toggleWithView` is only requested on the non-island path.
 - Without the Island, Dashboard opens as `BarPopout.PositionMode.EdgeAnchoredTop` (vertical curtain from the top edge). Horizontal keeps `Centered`.
-- A connected notch is rendered by `IslandConnectedBackground` in the shared blob field and joins the frame; the shell applies its single base-transparency fade, while the independent transparency option is ignored and hidden in connected mode. Independent notches use a local `BlobField` with a synthetic edge strip, outside the shell background's global fade, so the island's opaque/transparent override works without splitting the silhouette into separate primitives. Its free-edge radius and fuse follow `bar.island.roundCornerSize`. Pills remain local standalone capsules.
+- A connected notch is rendered by `IslandConnectedBackground` in the shared blob field and joins the frame; the shell applies its single base-transparency fade, while the independent transparency option is ignored and hidden in connected mode. The Island's free-edge radius and fuse always follow `bar.island.roundCornerSize`, independently of the connected frame's `bar.roundCornerSize`. Independent notches use a local `BlobField` with a synthetic edge strip, outside the shell background's global fade, so the island's opaque/transparent override works without splitting the silhouette into separate primitives. Pills remain local standalone capsules.
 
 ## 2. Rest vs expanded
 
