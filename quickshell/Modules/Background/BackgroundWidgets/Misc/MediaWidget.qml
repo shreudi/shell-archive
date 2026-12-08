@@ -10,6 +10,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 import qs.Modules.Bar.Popout.Dashboard.Components
 import qs.Modules.Bar.Popout.Dashboard.Music
 
@@ -18,7 +19,7 @@ import qs.Modules.Bar.Popout.Dashboard.Music
 // M3 shape-morph controls, wave seek slider, and graceful empty-state fallbacks across
 // 1x1, 1x2, 2x2, 1x3, and 2x3 size modes.
 // One shared content tree driven by a style state machine.
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -46,58 +47,52 @@ Item {
     readonly property real trackLen: root.player && root.player.length ? root.player.length : 0
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
-    property real widgetScale: MatusConfig.backgroundWidgets.media.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualMarginX: (root.width * root.effectiveScale - root.width) / 2
-    readonly property real visualMarginY: (root.height * root.effectiveScale - root.height) / 2
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
+
     readonly property real singleWidth: 132
+
     readonly property real cardHeight: 128
+
     readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
+
     readonly property real cornerRadius: 26
+
     readonly property real buttonSize: 34
+
     readonly property real buttonIconSize: 18
 
     readonly property real snapWidth1: root.singleWidth
+
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
+
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
 
     // --- Style State Machine ---
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property real dimOpacity: 0.65
 
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color cardBorderColor: Theming.withAlpha(root.onSurface, 0.12)
 
     // Control pills & washes
     readonly property color controlPillBg: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.10) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.75))
+
     readonly property color circleBtnBg: Theming.withAlpha(root.onSurface, 0.08)
+
     readonly property color circleBtnHover: Theming.withAlpha(root.onSurface, 0.14)
+
     readonly property color circleBtnPress: Theming.withAlpha(root.onSurface, 0.22)
+
     readonly property color seekTrackBg: Theming.withAlpha(root.onSurface, 0.15)
+
     readonly property color dividerColor: Theming.withAlpha(root.onSurface, 0.15)
 
     // --- Geometry & Dimensions ---
@@ -114,6 +109,7 @@ Item {
             return root.snapWidth3
         }
     }
+
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
@@ -130,6 +126,7 @@ Item {
     }
 
     property real widgetWidth: targetWidth
+
     property real widgetHeight: targetHeight
 
     // --- Local State ---
@@ -161,6 +158,8 @@ Item {
     }
 
     // --- Layout & Dimensions ---
+    widgetScale: MatusConfig.backgroundWidgets.media.scale ?? 1.0
+
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth

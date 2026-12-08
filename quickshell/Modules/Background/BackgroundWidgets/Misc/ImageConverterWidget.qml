@@ -11,12 +11,13 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Image converter widget, end4 ImageConverterWidget port: drop images to
 // batch-convert them with ffmpeg (PDF via ImageMagick). Raw layout preserved.
 // Ambient blurred wallpaper backdrop (Glass), solid Material surface (Material),
 // or real-time bokeh dither blur (Blur).
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -31,30 +32,10 @@ Item {
     readonly property color contentColor: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
-    property real widgetScale: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualMarginX: (root.width * root.effectiveScale - root.width) / 2
-    readonly property real visualMarginY: (root.height * root.effectiveScale - root.height) / 2
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Local State ---
@@ -88,15 +69,24 @@ Item {
             value: "pdf"
         }
     ]
+
     property string selectedFormat: "webp"
+
     property string dropStatus: "idle"
+
     property string statusMessage: ""
+
     readonly property var acceptedExtensions: ["png", "jpg", "jpeg", "webp", "avif", "bmp", "gif", "tiff", "tif"]
+
     property var fileQueue: []
+
     property int queueTotal: 0
+
     property int queueDone: 0
+
     property var batchPaths: []
     // Card corner radius shared by all three backdrop containers
+
     readonly property real cardRadius: 30
 
     // --- Functions ---
@@ -156,6 +146,8 @@ Item {
     }
 
     // --- Layout & Geometry ---
+
+    widgetScale: MatusConfig.backgroundWidgets.imageConverter.scale ?? 1.0
 
     implicitWidth: 276
     implicitHeight: 200

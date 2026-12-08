@@ -12,6 +12,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Material 3 Expressive Sticky Notes & Ideas Desktop Studio.
 // One shared content tree driven by a style state machine (root tokens):
@@ -19,7 +20,7 @@ import qs.Components.Visual
 // - Material: flat M3 primaryContainer surface
 // - Blur: real-time bokeh dither blur backdrop
 // Sizes: 1x1 glance / 1x2 strip / 2x2 list+editor deck
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -33,39 +34,24 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.notes.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Note State ---
     property string mode: "list" // "list" | "edit"
+
     property string editingId: ""
+
     property string editingTitle: ""
+
     property string editingBody: ""
+
     property string editingColor: ""
+
     property bool isPinned: false
+
     property bool isNewNote: false
+
     property string selectedNoteId: ""
 
     // Active or top note reference for 1x1 and 1x2 hero views
@@ -85,44 +71,63 @@ Item {
     // Single resolution point for every per-style visual difference.
     // Content views and parts below read only these tokens — never branch on style themselves.
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property color dimColor: Theming.withAlpha(root.onSurface, Theming.opacitySecondary)
+
     readonly property color hintColor: Theming.withAlpha(root.onSurface, Theming.opacityHint)
 
     // Hairline card chrome — glass only
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color cardBorderColor: Theming.withAlpha(root.onSurface, 0.12)
 
     // Cookie accent badge (header + 1x2 tile)
     readonly property color badgeFill: root.isMaterial ? Theming.primary : Theming.primaryContainer
+
     readonly property color badgeInk: root.isMaterial ? Theming.primaryOn : Theming.primaryContainerOn
 
     // Note-tinted surface alphas per style
     readonly property real tintedCardAlpha: root.isMaterial ? 0.24 : 0.28
+
     readonly property real tintedItemAlpha: root.isMaterial ? 0.18 : (root.isBlur ? 0.22 : 0.25)
+
     readonly property real tintedSelectedAlpha: root.isMaterial ? 0.30 : (root.isBlur ? 0.35 : 0.38)
+
     readonly property real tintedEditorAlpha: root.isMaterial ? 0.18 : (root.isBlur ? 0.20 : 0.24)
 
     // Fills
     readonly property color plainCardFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.70))
+
     readonly property color sidebarFill: root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : (root.isMaterial ? Theming.withAlpha(root.onSurface, 0.06) : Theming.withAlpha(Theming.surfaceContainer, 0.70))
+
     readonly property color editorFill: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : (root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : Theming.withAlpha(Theming.surfaceContainer, 0.80))
+
     readonly property color fieldFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.08) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+
     readonly property color fieldBorderColor: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.13) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(root.onSurface, 0.10))
 
     // Controls
     readonly property color softButtonFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.10) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.surfaceContainerHighest)
+
     readonly property color idleChipFill: root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(root.onSurface, 0.08)
+
     readonly property color washHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.16) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha(root.onSurface, 0.12))
+
     readonly property color emptySwatchFill: root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHighest
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
+
     readonly property real singleWidth: 132
+
     readonly property real cardHeight: 128
+
     readonly property real doubleCardHeight: 268
+
     readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
+
     readonly property real snapWidth2: 276
 
     // --- Geometry & Dimensions ---
@@ -134,6 +139,7 @@ Item {
             return root.snapWidth2
         }
     }
+
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
@@ -145,6 +151,7 @@ Item {
     }
 
     property real widgetWidth: targetWidth
+
     property real widgetHeight: targetHeight
 
     // --- Functions ---
@@ -219,6 +226,8 @@ Item {
 
     // --- Layout & Dimensions ---
 
+    widgetScale: MatusConfig.backgroundWidgets.notes.scale ?? 1.0
+
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth
@@ -254,21 +263,17 @@ Item {
         sourceComponent: root.isMaterial ? materialBackdrop : (root.isBlur ? blurBackdrop : glassBackdrop)
     }
 
-    // Shared size-mode content, clipped to the widget's corner radius
-    ClippingRectangle {
+    // Shared size-mode content — each view keeps itself inside the corner radius.
+    // No wrapper clip here: a clipping FBO rasterizes the whole widget at base size
+    // and turns blurry when the canvas scale upscales it (see TodoWidget which stays crisp).
+    Loader {
         anchors.fill: parent
-        radius: root.cornerRadius
-        color: "transparent"
-
-        Loader {
-            anchors.fill: parent
-            sourceComponent: {
-                if (root.sizeMode === "1x1")
-                    return oneByOneContent
-                if (root.sizeMode === "1x2")
-                    return oneByTwoContent
-                return twoByTwoContent
-            }
+        sourceComponent: {
+            if (root.sizeMode === "1x1")
+                return oneByOneContent
+            if (root.sizeMode === "1x2")
+                return oneByTwoContent
+            return twoByTwoContent
         }
     }
 

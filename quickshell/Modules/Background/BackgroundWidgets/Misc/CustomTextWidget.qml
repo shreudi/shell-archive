@@ -4,23 +4,23 @@ import QtQuick
 import qs.Core
 import qs.Services
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Free text on the desktop, end4 CustomTextWidget port. Content is edited
 // from the Hub (the bottom-layer canvas never takes keyboard focus, so
 // in-canvas TextEdit editing can't work here); the gear handle deep-links to
 // its settings. Raw sizes preserved — bgwidgets don't use design tokens.
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.customText
     readonly property color textColor: root.cfg.color === "" ? Theming.surfaceOn : Theming.roleColor(root.cfg.color)
     readonly property string fontStyle: root.cfg.fontStyle || "regular"
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
 
     // --- Layout & Geometry ---
+    widgetScale: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
+
     implicitWidth: displayText.implicitWidth
     implicitHeight: displayText.implicitHeight
     width: implicitWidth

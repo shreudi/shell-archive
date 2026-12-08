@@ -1,0 +1,36 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+// Shared root for grid canvas background widgets: per-widget scale, clamped
+// supersampled render scale, and canvas-coordinate tracking shared by every widget.
+Item {
+    id: root
+
+    // Base the scale margin grows around; override when the visual footprint
+    // is not width/height (e.g. fixed layout bases on the clock widgets).
+    property real marginBaseX: width
+    property real marginBaseY: height
+
+    property real widgetScale: 1.0
+    readonly property real effectiveScale: root.widgetScale
+    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
+    readonly property real visualMarginX: root.marginBaseX * (root.effectiveScale - 1.0) / 2.0
+    readonly property real visualMarginY: root.marginBaseY * (root.effectiveScale - 1.0) / 2.0
+    readonly property real canvasX: {
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
+    }
+    readonly property real canvasY: {
+        const p1 = root.parent
+        const p2 = p1 ? p1.parent : null
+        const p3 = p2 ? p2.parent : null
+        const p4 = p3 ? p3.parent : null
+        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
+    }
+    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
+    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+}

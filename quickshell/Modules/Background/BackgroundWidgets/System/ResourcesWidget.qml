@@ -7,12 +7,13 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Material 3 Expressive System Resources widget: CPU, RAM, GPU, Disk, and Battery
 // stat cards with full-card fluid wave fills, smooth linear levels, and integrated
 // bottom-left morphing M3 shape fills with adaptive contrast and per-card Hub visibility toggles.
 // One shared content tree driven by a style state machine (Material / Glass / Blur).
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -27,49 +28,36 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Layout & Dimensions ---
     readonly property real cardSpacing: 12
+
     readonly property real cardHeight: 136
+
     readonly property real cardWidth: (root.vertical && root.cardType === "") ? 140 : 132
+
     readonly property real cornerRadius: 26
 
     // --- Style State Machine ---
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color warningCardBg: root.isMaterial ? Theming.errorContainer : (root.isBlur ? Theming.withAlpha(Theming.errorContainer, 0.35) : Theming.withAlpha(Theming.errorContainer, 0.45))
 
     // --- Warning Thresholds ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold || (MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold && MatusResourceService.cpuTemp > 0)
+
     readonly property bool memWarning: MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold
+
     readonly property bool gpuWarning: MatusGpuService.gpuAvailable && (MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold || (MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold && MatusGpuService.gpuTemp > 0))
 
     // --- Animation State ---
     readonly property bool isWaveMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "wave"
+
     readonly property bool isShapeMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "shape"
+
     property real phase: 0
+
     property bool animationsReady: false
 
     // --- Helper Functions ---
@@ -134,6 +122,8 @@ Item {
     }
 
     // --- Geometry & Bindings ---
+    widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
+
     implicitWidth: root.cardType !== "" ? root.cardWidth : (contentLoader.item ? contentLoader.item.implicitWidth : root.cardWidth)
     implicitHeight: root.cardType !== "" ? root.cardHeight : (contentLoader.item ? contentLoader.item.implicitHeight : root.cardHeight)
     width: implicitWidth

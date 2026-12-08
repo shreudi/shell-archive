@@ -13,6 +13,7 @@ import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // To-Do & Task Studio Desktop Widget.
 // One shared content tree driven by a style state machine
@@ -20,7 +21,7 @@ import qs.Components.Visual
 // - Material: flat M3 primaryContainer surface
 // - Blur: real-time bokeh dither blur backdrop
 // Sizes: 1x1 glance / 1x2 strip / 2x2 task deck / 2x3 split studio deck
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -34,49 +35,36 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Task State & Filters ---
     property string filter: "all" // "all" | "pending" | "done"
+
     property string quickInputText: ""
+
     property bool quickAddOpen: false
 
     // Active drag-to-reorder state (shared across delegates in the active list)
     property string draggingTaskId: ""
+
     property int draggingFromIndex: -1
+
     property int draggingTargetIndex: -1
+
     property bool isReorderingByDrag: false
 
     // Shape pool for checked morphing checkboxes (matching Dashboard TodoList)
     readonly property list<int> morphShapeList: [MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Sunny, MaterialShape.Shape.VerySunny, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish, MaterialShape.Shape.Gem, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Diamond, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Slanted]
 
     readonly property var allTasks: MatusTodoService.tasks || []
+
     readonly property int totalCount: allTasks.length
+
     readonly property int doneCount: allTasks.filter(t => t.done === true).length
+
     readonly property int pendingCount: totalCount - doneCount
+
     readonly property real progressRatio: totalCount > 0 ? doneCount / totalCount : 0
 
     readonly property var filteredTasks: {
@@ -99,47 +87,69 @@ Item {
     // Single resolution point for every per-style visual difference.
     // Content views and parts below read only these tokens — never branch on style themselves.
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property real dimOpacity: 0.65 // unified secondary text/icon strength (material value)
 
     // Hairline card chrome — glass only
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color cardBorderColor: Theming.withAlpha(root.onSurface, 0.12)
 
     // Task card fills per interaction state
     readonly property color cardFillIdle: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.12) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60))
+
     readonly property color cardFillHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.12) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.85))
+
     readonly property color cardFillDone: root.isMaterial ? root.cardFillIdle : (root.isBlur ? Theming.withAlpha("#ffffff", 0.05) : Theming.withAlpha(Theming.surfaceContainer, 0.35))
+
     readonly property color cardFillDragging: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.20) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.28) : Theming.withAlpha(Theming.primaryContainer, 0.90))
+
     readonly property bool dimDoneCard: root.isMaterial // material dims done tasks via opacity instead of a fill swap
 
     // Control washes
     readonly property color washHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha(root.onSurface, 0.12))
+
     readonly property color chipIdle: root.isBlur ? Theming.withAlpha("#ffffff", 0.10) : Theming.withAlpha(root.onSurface, 0.08)
+
     readonly property color chipHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.16) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.withAlpha(root.onSurface, 0.14))
+
     readonly property color catHover: root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(root.onSurface, 0.12)
 
     // Tracks & hero fills
     readonly property color trackColor: root.isBlur ? Theming.withAlpha("#ffffff", 0.15) : Theming.withAlpha(root.onSurface, 0.12)
+
     readonly property color heroPanelFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.45) : Theming.withAlpha(root.onSurface, root.isBlur ? 0.08 : 0.06)
+
     readonly property color innerCardFill: root.isGlass ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.60) : Theming.withAlpha(root.onSurface, root.isBlur ? 0.10 : 0.08)
 
     // Small pills & interaction accents
     readonly property color pillIdle: root.isBlur ? Theming.withAlpha("#ffffff", 0.14) : Theming.withAlpha(root.onSurface, 0.12)
+
     readonly property color pillActive: root.isMaterial ? Theming.primaryOn : Theming.withAlpha("#000000", root.isBlur ? 0.30 : 0.25)
+
     readonly property color pillActiveText: root.isMaterial ? Theming.primary : Theming.primaryOn
+
     readonly property color gripPressFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.20) : Theming.withAlpha(Theming.primary, root.isBlur ? 0.30 : 0.20)
+
     readonly property color deleteHoverFill: root.isMaterial ? Theming.errorContainer : Theming.withAlpha(Theming.error, root.isBlur ? 0.30 : 0.20)
+
     readonly property color deleteHoverIcon: root.isMaterial ? Theming.errorContainerOn : Theming.error
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
+
     readonly property real singleWidth: 132
+
     readonly property real cardHeight: 128
+
     readonly property real doubleCardHeight: 268
+
     readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
+
     readonly property real snapWidth2: 276
+
     readonly property real snapWidth3: 420
 
     // --- Geometry & Dimensions ---
@@ -155,6 +165,7 @@ Item {
             return root.snapWidth3
         }
     }
+
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
@@ -168,6 +179,7 @@ Item {
     }
 
     property real widgetWidth: targetWidth
+
     property real widgetHeight: targetHeight
 
     // --- Signals ---
@@ -232,6 +244,8 @@ Item {
     }
 
     // --- Layout & Dimensions ---
+
+    widgetScale: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
 
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight

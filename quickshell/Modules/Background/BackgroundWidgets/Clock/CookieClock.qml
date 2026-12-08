@@ -9,10 +9,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Cookie clock widget — M3 Expressive morphing cookie clock with configurable dial, hands, and date.
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -28,43 +29,35 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: implicitSize * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: implicitSize * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Colors & Styling ---
     readonly property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
+
     readonly property color colOnBackground: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property color colHourHand: Theming.primary
+
     readonly property color colMinuteHand: Theming.tertiary
+
     readonly property color colSecondHand: Theming.secondary
+
     readonly property color colDateContainer: root.isMaterial ? Theming.secondaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHigh)
+
     readonly property color colOnDateContainer: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
 
     // --- Clock Time & Angles ---
     readonly property int clockHour: clock.date.getHours() % 12
+
     readonly property int clockMinute: clock.date.getMinutes()
+
     readonly property int clockSecond: clock.date.getSeconds()
+
+    widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
+    marginBaseX: root.implicitSize
+
+    marginBaseY: root.implicitSize
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize
@@ -551,7 +544,7 @@ Item {
                             text: String((numRotator.index + 1) * 3)
                             color: Theming.withAlpha(marksRoot.color, 0.22)
                             font.family: Theming.fontFamilyDisplay
-                            font.pixelSize: 52
+                            font.pixelSize: 52 * root.renderScale
                             font.bold: true
                             renderType: Text.QtRendering
                         }
@@ -645,16 +638,17 @@ Item {
         property int minute: 0
         property color color: Theming.primaryContainerOn
 
-        spacing: -15
+        spacing: -15 * root.renderScale
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ("0" + (colRoot.hour === 0 ? 12 : colRoot.hour)).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: 70
+            font.pixelSize: 70 * root.renderScale
             font.weight: Font.Medium
             font.letterSpacing: 4
+            renderType: Text.QtRendering
         }
 
         Text {
@@ -662,9 +656,10 @@ Item {
             text: ("0" + colRoot.minute).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: 70
+            font.pixelSize: 70 * root.renderScale
             font.weight: Font.Medium
             font.letterSpacing: 4
+            renderType: Text.QtRendering
         }
     }
 
@@ -827,10 +822,10 @@ Item {
             // Day bubble
             Item {
                 z: 10
-                width: 52
-                height: 52
-                x: 2
-                y: 2
+                width: 52 * root.renderScale
+                height: 52 * root.renderScale
+                x: 2 * root.renderScale
+                y: 2 * root.renderScale
 
                 MaterialShape {
                     anchors.fill: parent
@@ -844,20 +839,21 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: root.isMaterial ? Theming.tertiaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.primaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: 22
+                    font.pixelSize: 22 * root.renderScale
                     font.bold: true
+                    renderType: Text.QtRendering
                 }
             }
 
             // Month bubble
             Item {
                 z: 10
-                width: 52
-                height: 52
+                width: 52 * root.renderScale
+                height: 52 * root.renderScale
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.rightMargin: 2
-                anchors.bottomMargin: 2
+                anchors.rightMargin: 2 * root.renderScale
+                anchors.bottomMargin: 2 * root.renderScale
 
                 MaterialShape {
                     anchors.fill: parent
@@ -871,8 +867,9 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "MM")
                     color: root.isMaterial ? Theming.secondaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.secondaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: 20
+                    font.pixelSize: 20 * root.renderScale
                     font.bold: true
+                    renderType: Text.QtRendering
                 }
             }
         }
@@ -885,13 +882,13 @@ Item {
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
-                anchors.rightMargin: 16
-                width: 36
-                height: 28
-                radius: 6
+                anchors.rightMargin: 16 * root.renderScale
+                width: 36 * root.renderScale
+                height: 28 * root.renderScale
+                radius: 6 * root.renderScale
                 color: dateRoot.style === "rect" ? dateRoot.color : "transparent"
                 border.color: dateRoot.style === "border" ? dateRoot.color : "transparent"
-                border.width: dateRoot.style === "border" ? 2 : 0
+                border.width: dateRoot.style === "border" ? 2 * root.renderScale : 0
 
                 // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
@@ -899,8 +896,9 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: dateRoot.onColor
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: 14
+                    font.pixelSize: 14 * root.renderScale
                     font.bold: true
+                    renderType: Text.QtRendering
                 }
             }
         }

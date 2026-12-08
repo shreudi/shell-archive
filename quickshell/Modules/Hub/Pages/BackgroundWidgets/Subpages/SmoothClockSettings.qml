@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Rows
@@ -36,14 +35,5 @@ HubPageBase {
         subtitle: "Show date and live weather information alongside time"
         active: MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather
         checked: MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.clock.smooth.enabled
-        scaleValue: MatusConfig.backgroundWidgets.clock.smooth.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.clock.smooth.scale = newScale
-            MatusLogger.log("Set", "Smooth clock scale: " + Math.round(newScale * 100) + "%")
-        }
     }
 }

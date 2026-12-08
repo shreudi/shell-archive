@@ -9,11 +9,12 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Stacked clock widget — day name + ordinal date stacked above a large time
 // line, meridian tag below in 12h mode.
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -25,57 +26,48 @@ Item {
     // --- Screen & Canvas Coordinate Tracking ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout & Padding Tokens ---
     readonly property real padH: 24
+
     readonly property real padV: 18
+
     readonly property real cornerRadius: 24
 
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.clock.stacked
+
     readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
+
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
     // --- Clock Time & Date ---
     readonly property date now: clock.date
+
     readonly property string displayHours: {
         const h = now.getHours()
         if (!root.is12Hour)
             return h.toString().padStart(2, "0")
         return (h % 12 || 12).toString().padStart(2, "0")
     }
+
     readonly property string displayMinutes: now.getMinutes().toString().padStart(2, "0")
+
     readonly property string meridian: now.getHours() >= 12 ? (root.uppercaseMeridiem ? "PM" : "pm") : (root.uppercaseMeridiem ? "AM" : "am")
+
     readonly property string dayName: now.toLocaleDateString(Qt.locale(), "ddd").toLowerCase()
+
     readonly property string dayNumber: root.ordinal(now.getDate())
 
     // --- Colors (matugen roles picked by config key) ---
     readonly property color timeColor: Theming.roleColor(root.cfg.timeColor)
+
     readonly property color labelColor: Theming.roleColor(root.cfg.labelColor)
+
     readonly property real contentWidth: dummyContent.implicitWidth
+
     readonly property real contentHeight: dummyContent.implicitHeight
 
     // Flex is a variable font — weights go through the wght axis, not font.weight
@@ -102,6 +94,8 @@ Item {
         const v = n % 100
         return n.toString().padStart(2, "0") + (s[(v - 20) % 10] || s[v] || s[0])
     }
+
+    widgetScale: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
 
     implicitWidth: contentWidth
     implicitHeight: contentHeight
@@ -302,10 +296,10 @@ Item {
             text: root.dayName
             color: root.labelColor
             opacity: 0.8
-            size: root.cfg.labelFontSize
+            size: root.cfg.labelFontSize * root.renderScale
             axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.labelFontSize * 0.22)
+            Layout.topMargin: -(root.cfg.labelFontSize * 0.22 * root.renderScale)
         }
 
         // Ordinal day number ("08th") — pulled up into the day name
@@ -313,21 +307,21 @@ Item {
             visible: root.cfg.showDate
             text: root.dayNumber
             color: root.labelColor
-            size: root.cfg.fontSize
+            size: root.cfg.fontSize * root.renderScale
             axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.fontSize * 0.2)
+            Layout.topMargin: -(root.cfg.fontSize * 0.2 * root.renderScale)
         }
 
         // Time line
         MatusText {
             text: root.displayHours + ":" + root.displayMinutes
             color: root.timeColor
-            size: root.cfg.fontSize
+            size: root.cfg.fontSize * root.renderScale
             axes: root.weightAxes(root.cfg.fontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.fontSize * 0.22)
-            Layout.bottomMargin: root.is12Hour ? 0 : -(root.cfg.fontSize * 0.15)
+            Layout.topMargin: -(root.cfg.fontSize * 0.22 * root.renderScale)
+            Layout.bottomMargin: root.is12Hour ? 0 : -(root.cfg.fontSize * 0.15 * root.renderScale)
         }
 
         // Meridian tag — 12h only
@@ -336,11 +330,11 @@ Item {
             text: root.meridian
             color: root.labelColor
             opacity: 0.8
-            size: root.cfg.labelFontSize + 6
+            size: (root.cfg.labelFontSize + 6) * root.renderScale
             axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.labelFontSize * 0.3)
-            Layout.bottomMargin: -(root.cfg.labelFontSize * 0.15)
+            Layout.topMargin: -(root.cfg.labelFontSize * 0.3 * root.renderScale)
+            Layout.bottomMargin: -(root.cfg.labelFontSize * 0.15 * root.renderScale)
         }
     }
 }

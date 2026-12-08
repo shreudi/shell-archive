@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -125,14 +124,5 @@ HubPageBase {
                 }
             }
         ]
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.usercard.enabled
-        scaleValue: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.usercard.scale = newScale
-            MatusLogger.log("Set", "Usercard scale: " + Math.round(newScale * 100) + "%")
-        }
     }
 }

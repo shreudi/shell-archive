@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -143,14 +142,5 @@ HubPageBase {
                 }
             }
         ]
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.customText.enabled
-        scaleValue: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.customText.scale = newScale
-            MatusLogger.log("Set", "Custom text scale: " + Math.round(newScale * 100) + "%")
-        }
     }
 }

@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -363,14 +362,5 @@ HubPageBase {
         subtitle: "Slow continuous rotation of the outer cookie lobe shape"
         active: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
         checked: MatusConfig.backgroundWidgets.clock.cookie.constantlyRotate
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        scaleValue: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.clock.cookie.scale = newScale
-            MatusLogger.log("Set", "Cookie clock scale: " + Math.round(newScale * 100) + "%")
-        }
     }
 }

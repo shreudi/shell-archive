@@ -26,7 +26,6 @@ Item {
 
     readonly property real _screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real _screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real _globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
     readonly property real _canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -41,11 +40,6 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
-    readonly property real _visualMarginX: (root.width * root._globalScale - root.width) / 2
-    readonly property real _visualMarginY: (root.height * root._globalScale - root.height) / 2
-    readonly property real _visualCanvasX: root._canvasX - root._visualMarginX
-    readonly property real _visualCanvasY: root._canvasY - root._visualMarginY
-
     readonly property real _cornerRadius: 26
     readonly property real _linePitch: Math.ceil(root.fontSize * 1.25) + 18
     readonly property real _targetWidth: Math.max(380, Math.round(root.fontSize * 21))
@@ -156,11 +150,10 @@ Item {
             MatusDitherBlur {
                 anchors.fill: parent
                 cornerRadius: root._cornerRadius
-                canvasX: root._visualCanvasX
-                canvasY: root._visualCanvasY
+                canvasX: root._canvasX
+                canvasY: root._canvasY
                 screenWidth: root._screenWidth
                 screenHeight: root._screenHeight
-                visualScale: root._globalScale
             }
 
             Rectangle {
