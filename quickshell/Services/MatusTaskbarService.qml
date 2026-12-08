@@ -12,6 +12,10 @@ Item {
     property var pinnedApps: MatusConfig.dock.pinnedApps
     property var apps: []
     property int entriesRevision: 0
+    // Launch feedback: lowercased appIds launched but not showing a window yet
+    // (appId -> wall-clock start). isLaunching() reads this, so bindings calling
+    // it re-evaluate on every reassignment.
+    property var _launching: ({})
     // Cache of TaskbarAppEntry QtObjects keyed by appId. Preserves object identity
     // across updates so delegate bindings track property changes without rebuilds.
     property var _appCache: ({})
@@ -42,6 +46,12 @@ Item {
         return DesktopEntries.heuristicLookup(appId) || null
     }
 
+    function isLaunching(appId) {
+        if (!appId)
+            return false
+        return root._launching[appId.toLowerCase()] !== undefined
+    }
+
     function launchApp(appId) {
         const entry = getDesktopEntry(appId)
         if (entry) {
@@ -60,6 +70,12 @@ Item {
             })
             MatusLogger.log("Taskbar", "Executed detached fallback: " + appId)
         }
+
+        // Dock icons bounce until the window appears (or the sweep drops it).
+        const key = appId.toLowerCase()
+        const next = Object.assign({}, root._launching)
+        next[key] = Date.now()
+        root._launching = next
     }
 
     function _updateApps() {
@@ -155,6 +171,21 @@ Item {
         }
 
         _previousKeys = newKeys
+
+        // Clear launch feedback for apps whose window has appeared.
+        if (Object.keys(root._launching).length > 0) {
+            let settled = null
+            for (const key in root._launching) {
+                const entry = map.get(key)
+                if (entry && entry.toplevels.length > 0) {
+                    if (!settled)
+                        settled = Object.assign({}, root._launching)
+                    delete settled[key]
+                }
+            }
+            if (settled)
+                root._launching = settled
+        }
     }
 
     Component.onCompleted: {
@@ -167,6 +198,26 @@ Item {
         interval: 100
         repeat: false
         onTriggered: root._updateApps()
+    }
+
+    // Backstop: drop launch markers that never produced a window (failed or
+    // single-instance launch) so the dock doesn't bounce forever.
+    Timer {
+        interval: 2000
+        running: Object.keys(root._launching).length > 0
+        onTriggered: {
+            const now = Date.now()
+            let stale = null
+            for (const key in root._launching) {
+                if (now - root._launching[key] > 10000) {
+                    if (!stale)
+                        stale = Object.assign({}, root._launching)
+                    delete stale[key]
+                }
+            }
+            if (stale)
+                root._launching = stale
+        }
     }
 
     Connections {

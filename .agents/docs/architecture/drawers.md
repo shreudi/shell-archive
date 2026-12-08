@@ -63,6 +63,11 @@ The Dock is driven by `quickshell/Services/MatusTaskbarService.qml`, which inter
 - Manages user-configured pinned applications stored in `MatusConfig.dock.pinnedApps`.
 - Unifies pinned apps and running unpinned toplevels into a single reactive list model.
 
+### 2.4 Launch Feedback (Bouncing Dock Icons)
+- `MatusTaskbarService.launchApp()` records a `_launching` marker (lowercased appId → wall-clock start); `DockContent` binds `launching` via `isLaunching()` (property reads inside the call keep the binding reactive).
+- Markers clear when `_updateApps()` finds a matching entry with windows, or a 2s sweep timer drops entries older than 10s (failed / single-instance launches).
+- While launching, the dock icon runs a macOS-style loop on `MatusMotion` tokens: hop away from the dock edge → fall with a landing squash → recover, composed as `transform: [Scale, Translate]` beside the hover `scale`. The transform list ignores `transformOrigin`, so the squash `Scale` pins its `origin` to the dock edge manually (centered x, edge y) to avoid a lateral shift. When the window appears mid-bounce, a `bounceFinish` parallel settles the props to rest instead of snapping.
+
 ---
 
 ## 3. Dock Window Previews (`DockPreview.qml`)
