@@ -143,7 +143,7 @@ BackgroundWidgetRoot {
         // widgets stay inert
         TapHandler {
             enabled: root.imagePath === "" && root.editMode
-            cursorShape: Qt.OpenHandCursor
+            cursorShape: Qt.PointingHandCursor
             onTapped: {
                 MatusYadService.pick({
                     title: "Select Widget Image",
