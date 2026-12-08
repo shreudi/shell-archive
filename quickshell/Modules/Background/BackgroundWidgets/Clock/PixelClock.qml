@@ -57,6 +57,10 @@ Item {
     readonly property real cornerRadius: 24
     readonly property real baseWidth: root.isVertical ? 276 : 420
     readonly property real baseHeight: root.isVertical ? 252 : 150
+    // Glyph layout runs at renderScale inside the supersampled holder (whose counter-scale
+    // restores base-size layout) so digits rasterize at the final on-screen resolution
+    readonly property real layoutWidth: root.baseWidth * root.renderScale
+    readonly property real layoutHeight: root.baseHeight * root.renderScale
 
     // --- Clock Digits ---
     readonly property int hour24: clock.date.getHours()
@@ -72,21 +76,21 @@ Item {
     readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.softColor)
     readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.boldColor)
     readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.pixel.font === "titan"
-    readonly property real fringeSize: root.isVertical ? root.baseWidth * 0.026 : root.baseHeight * 0.03
-    readonly property real tileW: root.isVertical ? root.baseWidth * 0.66 : root.baseWidth * 0.30
-    readonly property real tileH: root.isVertical ? root.baseHeight * 0.66 : root.baseHeight * 0.9
-    readonly property real glyphSize: root.isVertical ? root.baseHeight * 0.66 : root.baseHeight * 0.85
+    readonly property real fringeSize: root.isVertical ? root.layoutWidth * 0.026 : root.layoutHeight * 0.03
+    readonly property real tileW: root.isVertical ? root.layoutWidth * 0.66 : root.layoutWidth * 0.30
+    readonly property real tileH: root.isVertical ? root.layoutHeight * 0.66 : root.layoutHeight * 0.9
+    readonly property real glyphSize: root.isVertical ? root.layoutHeight * 0.66 : root.layoutHeight * 0.85
     readonly property real pos0X: root.isVertical ? 0 : 0
-    readonly property real pos1X: root.isVertical ? root.baseWidth * 0.30 : root.baseWidth * 0.15
-    readonly property real pos2X: root.isVertical ? 0 : root.baseWidth * 0.46
-    readonly property real pos3X: root.isVertical ? root.baseWidth * 0.30 : root.baseWidth * 0.60
-    readonly property real pos0Y: root.isVertical ? root.baseHeight * -0.04 : root.baseHeight * 0.05
+    readonly property real pos1X: root.isVertical ? root.layoutWidth * 0.30 : root.layoutWidth * 0.15
+    readonly property real pos2X: root.isVertical ? 0 : root.layoutWidth * 0.46
+    readonly property real pos3X: root.isVertical ? root.layoutWidth * 0.30 : root.layoutWidth * 0.60
+    readonly property real pos0Y: root.isVertical ? root.layoutHeight * -0.04 : root.layoutHeight * 0.05
     readonly property real pos1Y: root.pos0Y
-    readonly property real pos2Y: root.isVertical ? root.baseHeight * 0.42 : root.baseHeight * 0.05
+    readonly property real pos2Y: root.isVertical ? root.layoutHeight * 0.42 : root.layoutHeight * 0.05
     readonly property real pos3Y: root.pos2Y
-    readonly property real colonX: root.pos1X + root.tileW + (root.pos2X - (root.pos1X + root.tileW)) / 2 - root.baseWidth * 0.03
-    readonly property real colonDotSize: root.baseHeight * 0.2
-    readonly property real colonGap: root.baseHeight * 0.04
+    readonly property real colonX: root.pos1X + root.tileW + (root.pos2X - (root.pos1X + root.tileW)) / 2 - root.layoutWidth * 0.03
+    readonly property real colonDotSize: root.layoutHeight * 0.2
+    readonly property real colonGap: root.layoutHeight * 0.04
     readonly property var fringeSamples: root.ringSamples(16, root.fringeSize)
 
     // Ring of offset points used to punch a rounded fringe notch into earlier digits
@@ -170,9 +174,7 @@ Item {
             GlyphStage {
                 id: clockTextMaskGlass
 
-                width: root.baseWidth
-                height: root.baseHeight
-                anchors.centerIn: parent
+                anchors.fill: parent
                 visible: false
                 layer.enabled: true
                 layer.smooth: true
@@ -256,9 +258,7 @@ Item {
             GlyphStage {
                 id: clockTextMaskBlur
 
-                width: root.baseWidth
-                height: root.baseHeight
-                anchors.centerIn: parent
+                anchors.fill: parent
                 visible: false
                 layer.enabled: true
                 layer.smooth: true
@@ -293,9 +293,6 @@ Item {
     // =========================================================================
     component GlyphStage: Item {
         id: stage
-
-        width: root.baseWidth
-        height: root.baseHeight
 
         // Digit A (hour tens) with notches where B/C/D overlap
         Item {
@@ -521,12 +518,12 @@ Item {
         Text {
             visible: root.is12Hour
             // Vertical: left edge lands at the bold digit's right ink edge (~0.75 of its tile)
-            x: root.isVertical ? root.pos2X + root.tileW * 0.75 : root.pos3X + root.tileW - 6
+            x: root.isVertical ? root.pos2X + root.tileW * 0.75 : root.pos3X + root.tileW - 6 * root.renderScale
             y: root.isVertical ? parent.height : root.pos3Y + root.tileH - height - root.height * 0.05
             text: root.meridian
             color: root.tintSoft
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: root.isVertical ? Math.round(root.baseWidth * 0.20) : Math.round(root.baseHeight * 0.50)
+            font.pixelSize: root.isVertical ? Math.round(root.layoutWidth * 0.20) : Math.round(root.layoutHeight * 0.50)
             renderType: Math.abs(root.widgetScale - 1.0) > 0.001 ? Text.QtRendering : Text.NativeRendering
             z: 4
         }
