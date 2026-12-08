@@ -550,7 +550,7 @@ Item {
                             text: String((numRotator.index + 1) * 3)
                             color: Theming.withAlpha(marksRoot.color, 0.22)
                             font.family: Theming.fontFamilyDisplay
-                            font.pixelSize: 52
+                            font.pixelSize: 52 * root.renderScale
                             font.bold: true
                             renderType: Text.QtRendering
                         }
@@ -644,16 +644,17 @@ Item {
         property int minute: 0
         property color color: Theming.primaryContainerOn
 
-        spacing: -15
+        spacing: -15 * root.renderScale
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ("0" + (colRoot.hour === 0 ? 12 : colRoot.hour)).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: 70
+            font.pixelSize: 70 * root.renderScale
             font.weight: Font.Medium
             font.letterSpacing: 4
+            renderType: Text.QtRendering
         }
 
         Text {
@@ -661,9 +662,10 @@ Item {
             text: ("0" + colRoot.minute).slice(-2)
             color: colRoot.color
             font.family: Theming.fontFamilyDisplay
-            font.pixelSize: 70
+            font.pixelSize: 70 * root.renderScale
             font.weight: Font.Medium
             font.letterSpacing: 4
+            renderType: Text.QtRendering
         }
     }
 
@@ -843,8 +845,9 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: root.isMaterial ? Theming.tertiaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.primaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: 22
+                    font.pixelSize: 22 * root.renderScale
                     font.bold: true
+                    renderType: Text.QtRendering
                 }
             }
 
@@ -870,8 +873,9 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "MM")
                     color: root.isMaterial ? Theming.secondaryContainerOn : (root.isBlur ? Theming.surfaceOn : Theming.secondaryContainerOn)
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: 20
+                    font.pixelSize: 20 * root.renderScale
                     font.bold: true
+                    renderType: Text.QtRendering
                 }
             }
         }
@@ -898,8 +902,9 @@ Item {
                     text: Qt.formatDate(dateRoot.date, "d")
                     color: dateRoot.onColor
                     font.family: Theming.fontFamilyDisplay
-                    font.pixelSize: 14
+                    font.pixelSize: 14 * root.renderScale
                     font.bold: true
+                    renderType: Text.QtRendering
                 }
             }
         }
