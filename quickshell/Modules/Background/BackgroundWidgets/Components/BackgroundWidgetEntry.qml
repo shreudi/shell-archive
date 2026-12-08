@@ -23,6 +23,14 @@ BackgroundWidgetWrapper {
     onPositionCommitted: (newX, newY) => {
         entryRoot.cfg[entryRoot.posXKey] = newX
         entryRoot.cfg[entryRoot.posYKey] = newY
+        if (MatusEditMode.active && entryRoot.registryId !== "")
+            MatusEditMode.patchWidget(entryRoot.registryId, {
+                [entryRoot.posXKey]: newX,
+                [entryRoot.posYKey]: newY
+            }, {
+                [entryRoot.posXKey]: entryRoot.dragStartX,
+                [entryRoot.posYKey]: entryRoot.dragStartY
+            })
         MatusLogger.log("BgW", entryRoot.logTag + " position committed: " + newX + ", " + newY)
     }
 
@@ -31,11 +39,23 @@ BackgroundWidgetWrapper {
         if (!entryRoot.resizable)
             return
         entryRoot.cfg.scale = newScale
+        if (MatusEditMode.active && entryRoot.registryId !== "")
+            MatusEditMode.patchWidget(entryRoot.registryId, {
+                scale: newScale
+            }, {
+                scale: entryRoot.resizeStartScale
+            })
         MatusLogger.log("BgW", entryRoot.logTag + " scale committed: " + newScale)
     }
 
     onModeChanged: newMode => {
         entryRoot.cfg[entryRoot.modeKey] = newMode
         MatusLogger.log("BgW", entryRoot.logTag + " mode changed: " + newMode)
+    }
+
+    // Edit-mode catalog drawer drop
+    onRemoveRequested: {
+        if (entryRoot.registryId !== "")
+            MatusEditMode.removeWidget(entryRoot.registryId)
     }
 }

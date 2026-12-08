@@ -65,6 +65,18 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
+        name: "editModeToggle"
+        description: "Toggle background widget edit mode"
+        onPressed: {
+            if (MatusEditMode.active)
+                MatusEditMode.closeEditMode()
+            else
+                MatusEditMode.openEditMode("")
+        }
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
         name: "powerMenu"
         description: "Toggle power menu"
         onPressed: MatusOverlays.togglePowerMenu()

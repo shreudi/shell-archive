@@ -243,6 +243,7 @@ return {
     kbMediaPlayer = "SUPER + ALT + M",
     kbSystemMonitor = "SUPER + ALT + S",
     kbWallpaperCarousel = "SUPER + SHIFT + W",
+    kbEditMode = "SUPER + ALT + E",
 
     -- Launcher (bound with the release flag so it fires on Super let-go)
     kbLauncher = "SUPER + Super_L",

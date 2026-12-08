@@ -18,6 +18,11 @@ Item {
     property bool resizable: true
     property string resizeMode: "diagonal"
     property int settingsSubPage: -1
+    // MatusWidgetRegistry id — drives edit-mode selection, menu and drawer drops
+    property string registryId: ""
+    // Pre-gesture state for edit-mode undo entries (read by BackgroundWidgetEntry)
+    property real dragStartX: 0
+    property real dragStartY: 0
     property real widgetScale: 1.0
     property var availableModes: []
     property string currentMode: ""
@@ -25,6 +30,8 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property bool dragging: dragArea.drag.active
+    // Edit mode ignores the canvas lock: widgets are always editable there
+    readonly property bool dragLocked: root.locked && !MatusEditMode.active
     readonly property real effectiveScale: root.isResizing ? root.livePreviewScale : root.widgetScale
     readonly property real visualMarginX: width * (root.scale - 1.0) / 2.0
     readonly property real visualMarginY: height * (root.scale - 1.0) / 2.0
@@ -43,8 +50,21 @@ Item {
     signal scaleCommitted(real newScale)
     signal modeChanged(string newMode)
     signal modeCycleRequested
+    signal removeRequested
 
     // --- Functions ---
+
+    // Widget box in scene coords (transform-aware) for menu/panel anchoring
+    function _sceneRect() {
+        var tl = root.mapToItem(null, 0, 0)
+        var br = root.mapToItem(null, root.width, root.height)
+        return {
+            x: tl.x,
+            y: tl.y,
+            width: br.x - tl.x,
+            height: br.y - tl.y
+        }
+    }
 
     function findCanvas(item) {
         var p = item
@@ -109,6 +129,8 @@ Item {
         root.resizeCenter = Qt.point(center.x, center.y)
         root.resizeStartDist = Math.max(1, Math.hypot(cursor.x - center.x, cursor.y - center.y))
         root.resizeStartScale = root.widgetScale
+        root.dragStartX = root.x
+        root.dragStartY = root.y
         root.isResizing = true
         root.livePreviewScale = root.resizeStartScale
     }
@@ -186,8 +208,18 @@ Item {
         if (root.canvas)
             root.canvas.setDragging(root.dragging)
         if (root.dragging) {
+            root.dragStartX = root.x
+            root.dragStartY = root.y
             root.updateCenterHighlight()
             return
+        }
+        // Edit mode: dropping the widget over the catalog drawer removes it
+        if (MatusEditMode.active) {
+            var scene = root.mapToItem(null, root.width / 2, root.height / 2)
+            if (MatusEditMode.pointInDrawer(scene.x, scene.y)) {
+                root.removeRequested()
+                return
+            }
         }
         root.x = root.clampX(root.x)
         root.y = root.clampY(root.y)
@@ -225,23 +257,40 @@ Item {
         target: root.canvas
     }
 
+    // Edit-mode selection ring
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -Math.round(3 / Math.max(0.001, root.scale))
+        radius: Theming.radiusLg
+        color: "transparent"
+        border.width: 2
+        border.color: Theming.primary
+        visible: MatusEditMode.active && root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId
+    }
+
     // Drag interaction surface
     MouseArea {
         id: dragArea
 
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        drag.target: root.locked || root.isResizing ? undefined : root
+        drag.target: root.dragLocked || root.isResizing ? undefined : root
         drag.minimumX: root.canvas ? root.visualMarginX : 0
         drag.minimumY: root.canvas ? root.visualMarginY : 0
         drag.maximumX: root.canvas ? Math.max(root.visualMarginX, root.canvas.width - root.width - root.visualMarginX) : 0
         drag.maximumY: root.canvas ? Math.max(root.visualMarginY, root.canvas.height - root.height - root.visualMarginY) : 0
-        cursorShape: root.locked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
+        cursorShape: root.dragLocked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
 
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton && root.canvas) {
-                root.canvas.locked = !root.canvas.locked
-                MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)
+            if (mouse.button === Qt.RightButton) {
+                if (MatusEditMode.active && root.registryId !== "") {
+                    MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
+                } else if (root.canvas) {
+                    root.canvas.locked = !root.canvas.locked
+                    MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)
+                }
+            } else if (MatusEditMode.active && root.registryId !== "") {
+                MatusEditMode.selectWidget(root.registryId)
             }
         }
 
@@ -316,7 +365,7 @@ Item {
         id: handleCluster
 
         z: 99
-        visible: !root.locked && !root.dragging
+        visible: !root.dragLocked && !root.dragging
         opacity: wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing ? 1.0 : 0.0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -354,9 +403,9 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.locked && !root.dragging
+                    enabled: !root.dragLocked && !root.dragging
                     preventStealing: true
-                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.SizeFDiagCursor
+                    cursorShape: root.dragLocked ? Qt.ArrowCursor : Qt.SizeFDiagCursor
 
                     onPressed: mouse => root.beginResize(mouse)
                     onPositionChanged: mouse => root.updateResize(mouse)
@@ -388,8 +437,8 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.locked && !root.dragging
-                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    enabled: !root.dragLocked && !root.dragging
+                    cursorShape: root.dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
                     onClicked: root.cycleMode()
 
@@ -417,10 +466,15 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.locked && !root.dragging
-                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    enabled: !root.dragLocked && !root.dragging
+                    cursorShape: root.dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
                     onClicked: {
+                        // Edit mode: gear opens the per-widget menu instead of the Hub page
+                        if (MatusEditMode.active && root.registryId !== "") {
+                            MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
+                            return
+                        }
                         MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
                         MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage)
                     }

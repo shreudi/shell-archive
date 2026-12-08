@@ -19,6 +19,8 @@ import qs.Modules.AreaPicker.ColorPicker
 import qs.Modules.AreaPicker.ScreenRecorder
 import qs.Modules.AreaPicker.ScreenSnip
 import qs.Modules.Background.BackgroundWidgets
+import qs.Modules.Background.DesktopMenu
+import qs.Modules.Background.EditMode
 import qs.Modules.Background.Wallpaper
 
 ShellRoot {
@@ -32,6 +34,10 @@ ShellRoot {
     Wallpaper {}
 
     BackgroundWidgets {}
+
+    DesktopMenuWindow {}
+
+    EditModeChrome {}
 
     ReservationWindows {}
 

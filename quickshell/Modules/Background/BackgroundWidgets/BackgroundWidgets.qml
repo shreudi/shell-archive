@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 import qs.Modules.Background
+import qs.Modules.Background.EditMode as EditMode
 import qs.Modules.Background.BackgroundWidgets.AtAGlance as AtAGlanceWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock as ClockWidgets
 import qs.Modules.Background.BackgroundWidgets.Components
@@ -19,11 +20,11 @@ import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
 Variants {
     id: root
 
-    // Skip the per-screen canvas windows entirely until config loads and any
-    // widget is enabled.
+    // Windows always exist once config loads so the canvas stays the desktop
+    // right-click surface; per-widget Loaders stay gated on anyWidgetEnabled.
     readonly property bool anyWidgetEnabled: MatusConfig.backgroundWidgets.enabled && (MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled || MatusConfig.backgroundWidgets.clock.smooth.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.card.enabled || MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.lyrics.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled)
 
-    model: root.anyWidgetEnabled && MatusConfig.configLoaded ? Quickshell.screens : []
+    model: MatusConfig.configLoaded ? Quickshell.screens : []
 
     PanelWindow {
         id: canvasWindow
@@ -35,10 +36,20 @@ Variants {
         readonly property bool isPrimary: modelData === Quickshell.screens[0]
         readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
         readonly property bool shouldLoadWidgets: isPrimary && MatusOverlays.shellReady && MatusConfig.configLoaded && !fullscreen
+        // Edit-mode shrink applies only on the screen being edited
+        readonly property bool isEditScreen: isPrimary && MatusEditMode.monitor === modelData.name
+        readonly property var editTransform: isEditScreen && MatusEditMode.viewport ? EditModeLogic.atProgress(MatusEditMode.viewport, MatusEditMode.progress, MatusEditMode.drawerProgress) : ({
+                scale: 1.0,
+                x: 0.0,
+                y: 0.0
+            })
 
         visible: !fullscreen && (isPrimary || visLoader.active)
         screen: modelData
-        WlrLayershell.layer: WlrLayer.Bottom
+        // Raise to Top (not Overlay) only while edit mode is active so Done drops
+        // the canvas back to Bottom immediately; EditModeChromeWindow on Overlay
+        // stacks above CardPoster and the shrunken desktop stack.
+        WlrLayershell.layer: (canvasWindow.isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
         // OnDemand only while a widget edits text (todo/notes) on primary screen
         WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -59,11 +70,44 @@ Variants {
             hoverEnabled: true
         }
 
+        // Desktop right-click menu capture. Declared below the widget tree so
+        // wrappers receive widget clicks first; empty canvas reaches this.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            enabled: !MatusEditMode.active
+            onClicked: mouse => MatusEditMode.openDesktopMenu(modelData.name, mouse.x, mouse.y)
+        }
+
+        // Edit mode: clicking empty canvas clears the selection and widget menu
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            enabled: MatusEditMode.active
+            onClicked: {
+                MatusEditMode.closeWidgetMenu()
+                MatusEditMode.clearSelection()
+            }
+        }
+
+        // Edit-mode card underlay: wallpaper poster beneath the transformed widgets
+        Loader {
+            active: canvasWindow.isEditScreen && (MatusEditMode.active || MatusEditMode.progress > 0.001)
+            sourceComponent: EditMode.CardPoster {}
+        }
+
         // Widgets + visualiser, captured by the frost overlay below
         Item {
             id: desktopStack
 
-            anchors.fill: parent
+            // Explicit frame (not anchors) so the edit-mode shrink can move and
+            // scale the whole stack into the card rect
+            width: parent.width
+            height: parent.height
+            x: canvasWindow.editTransform.x
+            y: canvasWindow.editTransform.y
+            scale: canvasWindow.editTransform.scale
+            transformOrigin: Item.TopLeft
 
             // Bottom audio frequency visualiser
             Loader {
@@ -129,6 +173,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.clock.cookie
                         settingsSubPage: 1
                         logTag: "Cookie clock"
+                        registryId: "clock.cookie"
                         defaultX: Math.round((canvasWindow.width - 230) / 2)
                         defaultY: Math.round((canvasWindow.height - 230) / 2)
 
@@ -144,6 +189,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.clock.pixel
                         settingsSubPage: 2
                         logTag: "Pixel clock"
+                        registryId: "clock.pixel"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
                         defaultY: Math.round((canvasWindow.height - 252) / 2)
 
@@ -159,6 +205,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.clock.stacked
                         settingsSubPage: 3
                         logTag: "Stacked clock"
+                        registryId: "clock.stacked"
                         defaultX: Math.round((canvasWindow.width - 230) / 2)
                         defaultY: Math.round((canvasWindow.height - 230) / 2)
 
@@ -174,6 +221,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.clock.smooth
                         settingsSubPage: 4
                         logTag: "Smooth clock"
+                        registryId: "clock.smooth"
                         defaultX: Math.round((canvasWindow.width - 400) / 2)
                         defaultY: Math.round((canvasWindow.height - 150) / 2)
 
@@ -189,6 +237,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.atAGlance
                         settingsSubPage: 7
                         logTag: "At a Glance"
+                        registryId: "atAGlance"
                         defaultX: 144
                         defaultY: 168
 
@@ -204,6 +253,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.weather.card
                         settingsSubPage: 6
                         logTag: "Weather"
+                        registryId: "weather.card"
                         defaultMode: "1x3"
                         availableModes: ["1x1", "1x2", "1x3", "2x3"]
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
@@ -221,6 +271,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.weather.pill
                         settingsSubPage: 5
                         logTag: "Weather pill"
+                        registryId: "weather.pill"
                         defaultX: Math.round((canvasWindow.width - 240) / 2)
                         defaultY: 144
 
@@ -236,6 +287,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.customText
                         settingsSubPage: 16
                         logTag: "Custom text"
+                        registryId: "customText"
                         defaultX: 64
                         defaultY: 200
 
@@ -251,6 +303,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.calendar
                         settingsSubPage: 8
                         logTag: "Calendar"
+                        registryId: "calendar"
                         defaultMode: "2x2"
                         availableModes: ["1x1", "1x2", "2x2", "2x3"]
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -270,6 +323,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.todo
                         settingsSubPage: 9
                         logTag: "Todo"
+                        registryId: "todo"
                         defaultMode: "2x2"
                         availableModes: ["1x1", "1x2", "2x2", "2x3"]
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -290,6 +344,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.notes
                         settingsSubPage: 10
                         logTag: "Notes"
+                        registryId: "notes"
                         defaultMode: "2x2"
                         availableModes: ["1x1", "1x2", "2x2"]
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -309,6 +364,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.timers
                         settingsSubPage: 11
                         logTag: "Timers"
+                        registryId: "timers"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
                         defaultY: 560
 
@@ -344,6 +400,7 @@ Variants {
                         settingsSubPage: 12
                         logTag: "CPU card"
                         posXKey: "cpuX"
+                        registryId: "resources"
                         posYKey: "cpuY"
                         defaultX: cfg.x >= 0 ? cfg.x : Math.round((canvasWindow.width - 420) / 2)
                         defaultY: cfg.y >= 0 ? cfg.y : 700
@@ -363,6 +420,7 @@ Variants {
                         settingsSubPage: 12
                         logTag: "RAM card"
                         posXKey: "ramX"
+                        registryId: "resources"
                         posYKey: "ramY"
                         defaultX: (cfg.x >= 0 ? cfg.x : Math.round((canvasWindow.width - 420) / 2)) + 144
                         defaultY: cfg.y >= 0 ? cfg.y : 700
@@ -382,6 +440,7 @@ Variants {
                         settingsSubPage: 12
                         logTag: "GPU card"
                         posXKey: "gpuX"
+                        registryId: "resources"
                         posYKey: "gpuY"
                         defaultX: (cfg.x >= 0 ? cfg.x : Math.round((canvasWindow.width - 420) / 2)) + 288
                         defaultY: cfg.y >= 0 ? cfg.y : 700
@@ -401,6 +460,7 @@ Variants {
                         settingsSubPage: 12
                         logTag: "Disk card"
                         posXKey: "diskX"
+                        registryId: "resources"
                         posYKey: "diskY"
                         defaultX: (cfg.x >= 0 ? cfg.x : Math.round((canvasWindow.width - 420) / 2)) + 432
                         defaultY: cfg.y >= 0 ? cfg.y : 700
@@ -420,6 +480,7 @@ Variants {
                         settingsSubPage: 12
                         logTag: "Battery card"
                         posXKey: "batteryX"
+                        registryId: "resources"
                         posYKey: "batteryY"
                         defaultX: (cfg.x >= 0 ? cfg.x : Math.round((canvasWindow.width - 420) / 2)) + 576
                         defaultY: cfg.y >= 0 ? cfg.y : 700
@@ -438,6 +499,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.usercard
                         settingsSubPage: 17
                         logTag: "Usercard"
+                        registryId: "usercard"
                         defaultMode: "2x2"
                         availableModes: ["1x1", "1x2", "2x2", "2x3"]
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -457,6 +519,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.media
                         settingsSubPage: 13
                         logTag: "Media"
+                        registryId: "media"
                         defaultMode: "1x3"
                         availableModes: ["1x1", "1x2", "2x2", "1x3", "2x3"]
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
@@ -479,6 +542,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.lyrics
                         settingsSubPage: 19
                         logTag: "Lyrics"
+                        registryId: "lyrics"
                         modeKey: "size"
                         defaultMode: "medium"
                         availableModes: ["small", "medium", "large"]
@@ -584,26 +648,29 @@ Variants {
                         }
                     }
                 }
+
+                // Alignment tile grid lines: shown while dragging, or continuously in edit mode when enabled.
+                // Lives inside the stack so edit-mode lines scale with the card.
+                Loader {
+                    anchors.fill: parent
+                    z: -1
+                    active: canvasWindow.isPrimary && (gridCanvas.dragging || (MatusEditMode.active && MatusConfig.backgroundWidgets.alwaysShowGrid))
+                    sourceComponent: WidgetGridLines {
+                        gridSize: gridCanvas.gridSize
+                        centerXActive: gridCanvas.centerXActive
+                        centerYActive: gridCanvas.centerYActive
+                    }
+                }
             }
         }
 
         // Frost overlay: blurs widgets + visualiser while windows are open on this monitor.
-        // Skipped in walld mode: the matushell:frost scrim frosts widgets compositor-side there.
+        // Skipped in walld mode (matushell:frost handles it) and during edit mode/exit
+        // (desktopStack is transformed into CardPoster, so an unscaled capture would duplicate it).
         WindowBlur {
             anchors.fill: parent
             sourceItem: desktopStack
-            blurActive: (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
-        }
-
-        // Alignment tile grid lines, created only while a widget is being dragged
-        Loader {
-            anchors.fill: parent
-            active: canvasWindow.isPrimary && gridCanvas.dragging
-            sourceComponent: WidgetGridLines {
-                gridSize: gridCanvas.gridSize
-                centerXActive: gridCanvas.centerXActive
-                centerYActive: gridCanvas.centerYActive
-            }
+            blurActive: !(canvasWindow.isEditScreen && (MatusEditMode.active || MatusEditMode.progress > 0.001)) && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
         }
     }
 }

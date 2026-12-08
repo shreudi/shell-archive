@@ -42,7 +42,7 @@ ColumnLayout {
         bottomLeftRadius: root.subPageIdx >= 0 ? Theming.radiusTrack : Theming.radiusLg
         bottomRightRadius: root.subPageIdx >= 0 ? Theming.radiusTrack : Theming.radiusLg
 
-        color: root.isAdded ? (root.effTone ? root.effTone.acc : Theming.secondaryContainer) : (root.effTone ? root.effTone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency))
+        color: root.isAdded ? (root.effTone ? root.effTone.acc : Theming.secondaryContainer) : (root.effTone ? root.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
 
         Behavior on color {
             MatusColorAnim {
@@ -153,7 +153,7 @@ ColumnLayout {
         bottomLeftRadius: Theming.radiusLg
         bottomRightRadius: Theming.radiusLg
 
-        color: root.effTone ? root.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+        color: root.effTone ? Theming.withAlpha(root.effTone.pill, MatusConfig.appearance.layerTransparency) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
 
         // Hover scrim
         Rectangle {
