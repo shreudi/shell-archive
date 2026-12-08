@@ -119,7 +119,7 @@ HubPageBase {
         subtitle: "One preset for every widget. Per-widget overrides show as Custom."
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
                 model: root.globalStyleModel
                 currentIndex: root.globalStyleIndex()
                 onSelected: function (index) {
