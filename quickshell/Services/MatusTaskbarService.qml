@@ -173,19 +173,25 @@ Item {
         _previousKeys = newKeys
 
         // Clear launch feedback for apps whose window has appeared.
-        if (Object.keys(root._launching).length > 0) {
-            let settled = null
-            for (const key in root._launching) {
-                const entry = map.get(key)
-                if (entry && entry.toplevels.length > 0) {
-                    if (!settled)
-                        settled = Object.assign({}, root._launching)
-                    delete settled[key]
-                }
+        _pruneLaunching(key => {
+            const entry = map.get(key)
+            return entry && entry.toplevels.length > 0
+        })
+    }
+
+    function _pruneLaunching(shouldDrop) {
+        if (Object.keys(root._launching).length === 0)
+            return
+        let next = null
+        for (const key in root._launching) {
+            if (shouldDrop(key, root._launching[key])) {
+                if (!next)
+                    next = Object.assign({}, root._launching)
+                delete next[key]
             }
-            if (settled)
-                root._launching = settled
         }
+        if (next)
+            root._launching = next
     }
 
     Component.onCompleted: {
@@ -204,19 +210,11 @@ Item {
     // single-instance launch) so the dock doesn't bounce forever.
     Timer {
         interval: 2000
+        repeat: true
         running: Object.keys(root._launching).length > 0
         onTriggered: {
             const now = Date.now()
-            let stale = null
-            for (const key in root._launching) {
-                if (now - root._launching[key] > 10000) {
-                    if (!stale)
-                        stale = Object.assign({}, root._launching)
-                    delete stale[key]
-                }
-            }
-            if (stale)
-                root._launching = stale
+            root._pruneLaunching((key, startedAt) => now - startedAt > 10000)
         }
     }
 
