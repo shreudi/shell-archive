@@ -240,18 +240,6 @@ Singleton {
         {
             chapterIdx: 3,
             subPageIdx: -1,
-            section: "WINDOW PREVIEWS",
-            title: "Preview style",
-            subtitle: "Detached rounded card or frame-connected previews",
-            keywords: "dock preview style connected float card",
-            controlType: "option",
-            iconName: "picture_in_picture",
-            configKey: "dock.previewMode",
-            options: ["connected", "float"]
-        },
-        {
-            chapterIdx: 3,
-            subPageIdx: -1,
             section: "PINNED APPS",
             title: "Pinned applications",
             subtitle: "Comma-separated list of application desktop IDs",

@@ -30,7 +30,7 @@ Never rebuild animated-chrome joins from `RoundCorner` fillet primitives, clip-m
 
 - `BarFloatPill` — the float-free capsule as one rigid pill shape; the bar section at the popout anchor deforms independently
 - `BarFieldShapes` — waterdrop pill + connected-isolated section islands (from `BarGeometry.project()` along/across math)
-- `BarPopoutBackground`, `DrawerBackground`, `DockPreviewBackground` — body rects growing across from their dock edge with reveal progress; waterdrop and fullscreen hugging `SidebarBackground` use the same side-docked silhouette
+- `BarPopoutBackground`, `DrawerBackground` — body rects growing across from their dock edge with reveal progress; waterdrop and fullscreen hugging `SidebarBackground` use the same side-docked silhouette
 - `SidebarBackground` connected-hugging feeds nothing — the sidebar IS the frame band, swollen by the ShellBackgrounds thickness bindings (same blend as the hugging bar edge); a plain strip feeds only when the ring is dropped in fullscreen
 - `IslandConnectedBackground` — the connected notch, growing across from the bezel
 

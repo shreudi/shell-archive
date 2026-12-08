@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -15,8 +14,6 @@ Item {
     // --- Public API ---
     property var app: null
     property real maxWidth: 0
-    // Applied to the clip contents, not this ShellMask hitbox (gotchas §32).
-    property var deforms: null
     readonly property bool shown: app !== null && app.toplevelCount > 0
     readonly property bool hovered: previewHover.hovered
 
@@ -70,19 +67,9 @@ Item {
     ClippingRectangle {
         id: clipContainer
 
-        readonly property bool isFloat: MatusConfig.dock.previewMode === "float"
-        readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-
         anchors.fill: parent
         color: "transparent"
-        topLeftRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? 0 : Theming.radiusLg)
-        topRightRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? 0 : Theming.radiusLg)
-        bottomLeftRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? Theming.radiusLg : 0)
-        bottomRightRadius: isFloat ? MatusConfig.dock.floatRadius : (dockAtTop ? Theming.radiusLg : 0)
-
-        transform: Matrix4x4 {
-            matrix: BlobJelly.deform(root.deforms, "dockPreview")
-        }
+        radius: MatusConfig.dock.floatRadius
 
         // uses flickable for each of the cards
         // so can scroll through the cards if there are more than 1

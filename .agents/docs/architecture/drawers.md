@@ -36,7 +36,7 @@ The **Drawer** is Matushell's bottom-anchored container unifying the **Dock** an
 ```
 
 - **Content (`DrawersContent.qml`):** Renders on `matushell:shell` at z4 (stacked above the status bar at z2 to give launcher search and outside-click scrim priority).
-- **Background (`DrawerBackground.qml`):** Rendered inside `ShellBackgrounds.qml` at z1, sharing the single blur/shadow pass with the frame ring and bar. The connected drawer and the dock hover preview feed blob-field shapes (`DrawerBackground.fieldShapes`, `DockPreviewBackground.fieldShapes`) — the union with the frame ring / dock body replaces the curtain clip and the concaved card; the legacy trees were deleted.
+- **Background (`DrawerBackground.qml`):** Rendered inside `ShellBackgrounds.qml` at z1, sharing the single blur/shadow pass with the frame ring and bar. The connected drawer feeds blob-field shapes (`DrawerBackground.fieldShapes`) — the union with the frame ring / dock body replaces the curtain clip and the concaved card; the legacy trees were deleted.
 - **Reveal/close motion:** Connected drawer reveal uses the same gentle jelly spring as the island, deforming the field shape and content together. On close, `DrawerBackground.dent` sends a separate close-biased spring into the frame band, including launcher-only slide sessions when the dock is disabled.
 
 **Drawer chrome fade (`DrawerBackground`):** follows the shell-wide chrome fade model (canonical doc: [bar-panels.md](bar-panels.md) §1.4). Every drawer style is drawn inside the shared `shellBackground` layer and stays at local opacity `1` — the layer applies the user fade (`Theming.shellSurfaceOpacity`) once for the whole silhouette; OLED mode resolves it to `1` (opaque black).
@@ -68,8 +68,8 @@ The Dock is driven by `quickshell/Services/MatusTaskbarService.qml`, which inter
 ## 3. Dock Window Previews (`DockPreview.qml`)
 
 Hovering over a running application icon in the dock summons a live window preview card:
-- **`DockPreview.qml`:** Anchors directly above the target app icon.
-- **`DockPreviewBackground.qml`:** Provides an M3 elevation card with drop shadow and rounded corners. Its chrome mirrors the popout contract (see [bar-popouts.md](bar-popouts.md) §2.3): `color = Theming.surface` with local opacity `1` — the shared `shellBackground` layer fade (`Theming.shellSurfaceOpacity`) applies once for the whole silhouette; OLED mode resolves it to `1` (opaque black).
+- **`DockPreview.qml`:** A detached card floating above/below the target app icon (clamped to the screen edges), showing live `ScreencopyView` thumbnails, window title, close button, and activation on click.
+- **`DockPreviewBackground.qml`:** Plain rounded rectangle (`Theming.surface`, `MatusConfig.dock.floatRadius`) at the exact content rect, hosted inside `ShellBackgrounds.qml` so the shared shell-wide fade applies once for the whole silhouette (see [bar-popouts.md](bar-popouts.md) §2.3); OLED mode resolves it to `1` (opaque black). No blob-field feeder — the card is intentionally detached from the dock silhouette.
 - Displays window title, close button, and activation on click.
 
 ---
