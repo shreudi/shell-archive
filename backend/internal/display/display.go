@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
-	"fmt"
 	"math"
 	"net"
 	"os"
@@ -345,8 +344,8 @@ func (s *Service) setBacklightBrightness(device string, maxVal, percent int) {
 		return
 	}
 
-	// 3. Tertiary fallback: brightnessctl
-	if err := exec.Command("brightnessctl", "s", fmt.Sprintf("%d%%", percent)).Run(); err != nil {
+	// 3. Tertiary fallback: brightnessctl — pass absolute raw (never %) so its own rounding can't land on 0 and kill the panel
+	if err := exec.Command("brightnessctl", "s", strconv.Itoa(raw)).Run(); err != nil {
 		logger.Warnf("Display", "brightnessctl fallback failed: %v", err)
 	}
 }
@@ -460,8 +459,8 @@ func PercentToRaw(percent, maxBrightness int) int {
 	if maxBrightness <= 0 {
 		return percent
 	}
-	if percent <= 1 {
-		return 1
+	if percent < 1 {
+		percent = 1
 	}
 	if percent >= 100 {
 		return maxBrightness
