@@ -52,6 +52,17 @@ Item {
         return root._launching[appId.toLowerCase()] !== undefined
     }
 
+    function markLaunching(appId) {
+        if (!appId)
+            return
+        // Dock icons bounce until the window appears (or the sweep drops it).
+        const key = appId.toLowerCase()
+        const next = Object.assign({}, root._launching)
+        next[key] = Date.now()
+        root._launching = next
+        root._updateApps()
+    }
+
     function launchApp(appId) {
         const entry = getDesktopEntry(appId)
         if (entry) {
@@ -71,11 +82,7 @@ Item {
             MatusLogger.log("Taskbar", "Executed detached fallback: " + appId)
         }
 
-        // Dock icons bounce until the window appears (or the sweep drops it).
-        const key = appId.toLowerCase()
-        const next = Object.assign({}, root._launching)
-        next[key] = Date.now()
-        root._launching = next
+        root.markLaunching(appId)
     }
 
     function _updateApps() {
@@ -114,6 +121,18 @@ Item {
                 } else {
                     existing.toplevels.push(toplevel)
                 }
+            }
+        }
+
+        // Include unpinned apps that are currently launching (no toplevel yet)
+        // so they appear in the dock and bounce immediately on launch.
+        for (const key in root._launching) {
+            if (!map.has(key) && !unpinnedRunningApps.some(app => app.key === key)) {
+                unpinnedRunningApps.push({
+                    key: key,
+                    appId: key,
+                    toplevels: []
+                })
             }
         }
 
@@ -214,7 +233,10 @@ Item {
         running: Object.keys(root._launching).length > 0
         onTriggered: {
             const now = Date.now()
+            const prevCount = Object.keys(root._launching).length
             root._pruneLaunching((key, startedAt) => now - startedAt > 10000)
+            if (Object.keys(root._launching).length !== prevCount)
+                root._updateApps()
         }
     }
 

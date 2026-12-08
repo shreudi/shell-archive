@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher
@@ -76,6 +77,7 @@ Item {
                 command: entry.command,
                 workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
             })
+            MatusTaskbarService.markLaunching(entry.id)
             MatusLogger.log("Launcher", "Launched: " + entry.name)
             closeRequested()
         }
