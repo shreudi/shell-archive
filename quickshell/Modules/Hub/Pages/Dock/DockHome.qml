@@ -241,29 +241,6 @@ HubPageBase {
         checked: MatusConfig.dock.previewEnabled
     }
 
-    MatusConnectedRow {
-        id: previewStyleRow
-
-        visible: MatusConfig.dock.enabled && MatusConfig.dock.previewEnabled
-        interactive: false
-        iconName: "picture_in_picture"
-        title: "Preview style"
-        active: true
-        subtitle: MatusConfig.dock.previewMode === "float" ? "Detached rounded card above the dock" : "Card merges into the dock top edge"
-
-        rightChildren: [
-            MatusConnectedButton {
-                mode: MatusConnectedButton.Mode.TextOnly
-                model: ["Connected", "Float"]
-                currentIndex: MatusConfig.dock.previewMode === "float" ? 1 : 0
-                onSelected: function (index) {
-                    MatusConfig.dock.previewMode = index === 1 ? "float" : "connected"
-                    MatusLogger.log("Set", "Dock preview mode: " + MatusConfig.dock.previewMode)
-                }
-            }
-        ]
-    }
-
     // Pinned applications
     HubSectionHeader {
         visible: MatusConfig.dock.enabled

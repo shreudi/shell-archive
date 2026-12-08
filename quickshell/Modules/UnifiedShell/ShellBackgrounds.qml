@@ -105,7 +105,7 @@ Item {
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
     // Each field feed groups its shapes, optional dent, and deformation map.
-    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, drawerBg.fieldFeed, dockPreviewBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
+    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, drawerBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
 
     readonly property var deforms: {
         const merged = {}
@@ -198,7 +198,7 @@ Item {
         // One SDF field draws the frame ring (thicknesses and inner radius from the
         // same single-source root bindings — hugging-bar blend and fullscreen hover
         // fade included) and every connected silhouette from the feeder descriptors:
-        // bar waterdrop/section islands, drawers, dock preview, connected popouts,
+        // bar waterdrop/section islands, drawers, connected popouts,
         // sidebar, dynamic-island notch. Cutouts and melts are unions.
         BlobField {
             id: shellField

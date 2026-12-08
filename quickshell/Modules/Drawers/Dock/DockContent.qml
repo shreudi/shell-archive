@@ -21,6 +21,10 @@ Button {
     property int lastFocused: -1
     property real dotSize: Math.round(5 * Theming.paddingMultiplier)
     property int rolledActiveShape: MaterialShape.Shape.Cookie9Sided
+    // Launch-bounce outputs: hop distance from the dock edge (signed) and
+    // squash amount (positive = flattened toward the edge, landing only).
+    property real _hop: 0
+    property real _squash: 0
 
     // --- Derived Entry State ---
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
@@ -37,6 +41,9 @@ Button {
     readonly property bool showIndicators: !isSeparator && appIsRunning
     readonly property bool materialStyle: Theming.dockMaterial
     readonly property int containerSize: Theming.dockContainerSize
+    // Actual painted icon size; material style renders icons smaller inside the shape plate.
+    readonly property int iconDisplaySize: root.materialStyle ? root.materialIconSize : Math.round(root.iconSize)
+    readonly property bool launching: !root.isSeparator && MatusTaskbarService.isLaunching(root.appToplevel ? root.appToplevel.appId : "")
 
     // Inactive shapes sit slightly smaller
     readonly property int inactiveContainerSize: root.containerSize - Math.round(4 * Theming.paddingMultiplier)
@@ -142,6 +149,17 @@ Button {
             rollActiveShape()
     }
 
+    // Snap the bounce props back to rest when the window appeared (or the
+    // sweep dropped a failed launch) — the loop stops mid-flight otherwise.
+    onLaunchingChanged: {
+        if (launching) {
+            bounceFinish.stop()
+        } else if (_hop !== 0 || _squash !== 0) {
+            launchBounce.stop()
+            bounceFinish.restart()
+        }
+    }
+
     implicitWidth: isSeparator ? Theming.spacing : (root.materialStyle ? root.containerSize : root.iconSize + Theming.spacingMd)
     implicitHeight: isSeparator || !root.materialStyle ? root.iconSize + Theming.spacingMd : root.containerSize
     padding: 0
@@ -185,10 +203,26 @@ Button {
         }
 
         Item {
+            id: iconHost
+
             visible: !root.isSeparator
             anchors.fill: parent
             scale: btnHover.hovered ? 1.10 : 1.0
             transformOrigin: root.dockAtTop ? Item.Top : Item.Bottom
+            // Launch bounce: squash on landing, hop away from the dock edge.
+            // The transform list ignores transformOrigin, so the scale origin
+            // is pinned to the dock edge manually (centered x, edge y).
+            transform: [
+                Scale {
+                    origin.x: iconHost.width / 2
+                    origin.y: root.dockAtTop ? 0 : iconHost.height
+                    xScale: 1.0 + root._squash * 0.16
+                    yScale: 1.0 - root._squash * 0.16
+                },
+                Translate {
+                    y: root._hop
+                }
+            ]
 
             Behavior on scale {
                 MatusAnim {
@@ -221,10 +255,13 @@ Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
-                width: root.materialStyle ? root.materialIconSize : root.iconSize
-                height: root.materialStyle ? root.materialIconSize : root.iconSize
+                width: root.iconDisplaySize
+                height: root.iconDisplaySize
                 source: root.iconSource
-                sourceSize: Qt.size(Math.round(root.iconSize * 2), Math.round(root.iconSize * 2))
+                // Raster at 2x the painted size: both styles downscale exactly
+                // one mip step (the old fixed iconSize*2 source over-filtered
+                // the smaller material icon through extra mip levels).
+                sourceSize: Qt.size(root.iconDisplaySize * 2, root.iconDisplaySize * 2)
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 asynchronous: false
@@ -274,6 +311,74 @@ Button {
         const toplevel = appToplevel.toplevels[lastFocused]
         if (toplevel)
             toplevel.activate()
+    }
+
+    // Launch bounce loop: hop away from the dock edge, fall back into a
+    // landing squash, recover. Runs until the window appears.
+    SequentialAnimation {
+        id: launchBounce
+
+        running: root.launching && root.visible
+        loops: Animation.Infinite
+
+        NumberAnimation {
+            target: root
+            property: "_hop"
+            to: (root.dockAtTop ? 1 : -1) * Math.round(root.iconSize * 0.38)
+            duration: MatusMotion.durationMedium2
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveEmphasizedAccel
+        }
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "_hop"
+                to: 0
+                duration: MatusMotion.durationMedium2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveEmphasizedDecel
+            }
+            NumberAnimation {
+                target: root
+                property: "_squash"
+                to: 0.5
+                duration: MatusMotion.durationMedium2
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MatusMotion.curveEmphasizedDecel
+            }
+        }
+
+        NumberAnimation {
+            target: root
+            property: "_squash"
+            to: 0
+            duration: MatusMotion.durationShort3
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveStandard
+        }
+    }
+
+    // Graceful settle when the window appears mid-hop (no snap to rest).
+    ParallelAnimation {
+        id: bounceFinish
+
+        NumberAnimation {
+            target: root
+            property: "_hop"
+            to: 0
+            duration: MatusMotion.durationFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastSpatial
+        }
+        NumberAnimation {
+            target: root
+            property: "_squash"
+            to: 0
+            duration: MatusMotion.durationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveFastEffects
+        }
     }
 
     // Hover to handle hover scale and preview card hover

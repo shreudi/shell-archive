@@ -12,6 +12,10 @@ Item {
     property var pinnedApps: MatusConfig.dock.pinnedApps
     property var apps: []
     property int entriesRevision: 0
+    // Launch feedback: lowercased appIds launched but not showing a window yet
+    // (appId -> wall-clock start). isLaunching() reads this, so bindings calling
+    // it re-evaluate on every reassignment.
+    property var _launching: ({})
     // Cache of TaskbarAppEntry QtObjects keyed by appId. Preserves object identity
     // across updates so delegate bindings track property changes without rebuilds.
     property var _appCache: ({})
@@ -42,6 +46,23 @@ Item {
         return DesktopEntries.heuristicLookup(appId) || null
     }
 
+    function isLaunching(appId) {
+        if (!appId)
+            return false
+        return root._launching[appId.toLowerCase()] !== undefined
+    }
+
+    function markLaunching(appId) {
+        if (!appId)
+            return
+        // Dock icons bounce until the window appears (or the sweep drops it).
+        const key = appId.toLowerCase()
+        const next = Object.assign({}, root._launching)
+        next[key] = Date.now()
+        root._launching = next
+        root._updateApps()
+    }
+
     function launchApp(appId) {
         const entry = getDesktopEntry(appId)
         if (entry) {
@@ -60,6 +81,8 @@ Item {
             })
             MatusLogger.log("Taskbar", "Executed detached fallback: " + appId)
         }
+
+        root.markLaunching(appId)
     }
 
     function _updateApps() {
@@ -98,6 +121,18 @@ Item {
                 } else {
                     existing.toplevels.push(toplevel)
                 }
+            }
+        }
+
+        // Include unpinned apps that are currently launching (no toplevel yet)
+        // so they appear in the dock and bounce immediately on launch.
+        for (const key in root._launching) {
+            if (!map.has(key) && !unpinnedRunningApps.some(app => app.key === key)) {
+                unpinnedRunningApps.push({
+                    key: key,
+                    appId: key,
+                    toplevels: []
+                })
             }
         }
 
@@ -155,6 +190,27 @@ Item {
         }
 
         _previousKeys = newKeys
+
+        // Clear launch feedback for apps whose window has appeared.
+        _pruneLaunching(key => {
+            const entry = map.get(key)
+            return entry && entry.toplevels.length > 0
+        })
+    }
+
+    function _pruneLaunching(shouldDrop) {
+        if (Object.keys(root._launching).length === 0)
+            return
+        let next = null
+        for (const key in root._launching) {
+            if (shouldDrop(key, root._launching[key])) {
+                if (!next)
+                    next = Object.assign({}, root._launching)
+                delete next[key]
+            }
+        }
+        if (next)
+            root._launching = next
     }
 
     Component.onCompleted: {
@@ -167,6 +223,21 @@ Item {
         interval: 100
         repeat: false
         onTriggered: root._updateApps()
+    }
+
+    // Backstop: drop launch markers that never produced a window (failed or
+    // single-instance launch) so the dock doesn't bounce forever.
+    Timer {
+        interval: 2000
+        repeat: true
+        running: Object.keys(root._launching).length > 0
+        onTriggered: {
+            const now = Date.now()
+            const prevCount = Object.keys(root._launching).length
+            root._pruneLaunching((key, startedAt) => now - startedAt > 10000)
+            if (Object.keys(root._launching).length !== prevCount)
+                root._updateApps()
+        }
     }
 
     Connections {

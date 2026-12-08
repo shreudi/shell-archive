@@ -598,7 +598,6 @@ Item {
                 property int floatEdgeMargin: 18
                 property int floatRadius: 30
                 property int roundCornerRadius: 22
-                property string previewMode: "float"
 
                 // Clamp hand-edited values to the Hub stepper ranges with logging if out of range
                 onStyleChanged: {
