@@ -529,6 +529,7 @@ Variants {
                             widgetSize: imageWrapper.modelData.size || 200
                             shapeName: imageWrapper.modelData.shape || "Rounded"
                             cornerRadius: imageWrapper.modelData.cornerRadius !== undefined ? imageWrapper.modelData.cornerRadius : 24
+                            editMode: !gridCanvas.locked
                             onPathDropped: cleanPath => {
                                 gridCanvas.commitImageEntry(imageWrapper.modelData.id, {
                                     path: cleanPath
