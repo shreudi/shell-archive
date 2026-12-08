@@ -253,21 +253,17 @@ Item {
         sourceComponent: root.isMaterial ? materialBackdrop : (root.isBlur ? blurBackdrop : glassBackdrop)
     }
 
-    // Shared size-mode content, clipped to the widget's corner radius
-    ClippingRectangle {
+    // Shared size-mode content — each view keeps itself inside the corner radius.
+    // No wrapper clip here: a clipping FBO rasterizes the whole widget at base size
+    // and turns blurry when the canvas scale upscales it (see TodoWidget which stays crisp).
+    Loader {
         anchors.fill: parent
-        radius: root.cornerRadius
-        color: "transparent"
-
-        Loader {
-            anchors.fill: parent
-            sourceComponent: {
-                if (root.sizeMode === "1x1")
-                    return oneByOneContent
-                if (root.sizeMode === "1x2")
-                    return oneByTwoContent
-                return twoByTwoContent
-            }
+        sourceComponent: {
+            if (root.sizeMode === "1x1")
+                return oneByOneContent
+            if (root.sizeMode === "1x2")
+                return oneByTwoContent
+            return twoByTwoContent
         }
     }
 
