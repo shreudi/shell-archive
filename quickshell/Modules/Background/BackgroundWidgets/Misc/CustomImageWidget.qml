@@ -8,12 +8,13 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Drag-and-drop image widget, end4 CustomImage port: image clipped to a
 // configurable M3 silhouette ("Rounded" renders the natural shape with soft
 // corners instead). Drop a file onto it to set the picture, resize from the
 // wrapper handle. Position, size and path live on the parent's entry.
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -21,9 +22,6 @@ Item {
     property real widgetSize: 200
     property string shapeName: "Rounded"
     property int cornerRadius: 24
-    property real widgetScale: 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
 
     // --- Local State ---
     property bool dropHover: false

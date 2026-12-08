@@ -9,10 +9,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Cookie clock widget — M3 Expressive morphing cookie clock with configurable dial, hands, and date.
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -28,42 +29,35 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: implicitSize * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: implicitSize * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Colors & Styling ---
     readonly property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
+
     readonly property color colOnBackground: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property color colHourHand: Theming.primary
+
     readonly property color colMinuteHand: Theming.tertiary
+
     readonly property color colSecondHand: Theming.secondary
+
     readonly property color colDateContainer: root.isMaterial ? Theming.secondaryContainer : (root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHigh)
+
     readonly property color colOnDateContainer: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
 
     // --- Clock Time & Angles ---
     readonly property int clockHour: clock.date.getHours() % 12
+
     readonly property int clockMinute: clock.date.getMinutes()
+
     readonly property int clockSecond: clock.date.getSeconds()
+
+    widgetScale: MatusConfig.backgroundWidgets.clock.cookie.scale ?? 1.0
+    marginBaseX: root.implicitSize
+
+    marginBaseY: root.implicitSize
 
     implicitWidth: implicitSize
     implicitHeight: implicitSize

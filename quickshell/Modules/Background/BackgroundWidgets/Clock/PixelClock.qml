@@ -8,10 +8,11 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Pixel clock widget
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -23,74 +24,87 @@ Item {
     // --- Screen & Canvas Coordinate Tracking ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: baseWidth * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: baseHeight * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout State ---
     readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.pixel.orientation === "vertical"
+
     readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
+
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
     // --- Padding & Card Dimensions ---
     readonly property real padH: 24
+
     readonly property real padV: 18
+
     readonly property real cornerRadius: 24
+
     readonly property real baseWidth: root.isVertical ? 276 : 420
+
     readonly property real baseHeight: root.isVertical ? 252 : 150
     // Glyph layout runs at renderScale inside the supersampled holder (whose counter-scale
     // restores base-size layout) so digits rasterize at the final on-screen resolution
+
     readonly property real layoutWidth: root.baseWidth * root.renderScale
+
     readonly property real layoutHeight: root.baseHeight * root.renderScale
 
     // --- Clock Digits ---
     readonly property int hour24: clock.date.getHours()
+
     readonly property string hourStr: ((root.is12Hour ? (root.hour24 % 12 === 0 ? 12 : root.hour24 % 12) : root.hour24)).toString().padStart(2, "0")
+
     readonly property string minuteStr: ("0" + clock.date.getMinutes()).slice(-2)
+
     readonly property string meridian: root.hour24 >= 12 ? (root.uppercaseMeridiem ? "PM" : "pm") : (root.uppercaseMeridiem ? "AM" : "am")
+
     readonly property string glyphTopLeft: root.hourStr.charAt(0)
+
     readonly property string glyphTopRight: root.hourStr.charAt(1)
+
     readonly property string glyphBottomLeft: root.minuteStr.charAt(0)
+
     readonly property string glyphBottomRight: root.minuteStr.charAt(1)
 
     // --- Colors & Geometry ---
     readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.softColor)
+
     readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.boldColor)
+
     readonly property bool useTitan: MatusConfig.backgroundWidgets.clock.pixel.font === "titan"
+
     readonly property real fringeSize: root.isVertical ? root.layoutWidth * 0.026 : root.layoutHeight * 0.03
+
     readonly property real tileW: root.isVertical ? root.layoutWidth * 0.66 : root.layoutWidth * 0.30
+
     readonly property real tileH: root.isVertical ? root.layoutHeight * 0.66 : root.layoutHeight * 0.9
+
     readonly property real glyphSize: root.isVertical ? root.layoutHeight * 0.66 : root.layoutHeight * 0.85
+
     readonly property real pos0X: root.isVertical ? 0 : 0
+
     readonly property real pos1X: root.isVertical ? root.layoutWidth * 0.30 : root.layoutWidth * 0.15
+
     readonly property real pos2X: root.isVertical ? 0 : root.layoutWidth * 0.46
+
     readonly property real pos3X: root.isVertical ? root.layoutWidth * 0.30 : root.layoutWidth * 0.60
+
     readonly property real pos0Y: root.isVertical ? root.layoutHeight * -0.04 : root.layoutHeight * 0.05
+
     readonly property real pos1Y: root.pos0Y
+
     readonly property real pos2Y: root.isVertical ? root.layoutHeight * 0.42 : root.layoutHeight * 0.05
+
     readonly property real pos3Y: root.pos2Y
+
     readonly property real colonX: root.pos1X + root.tileW + (root.pos2X - (root.pos1X + root.tileW)) / 2 - root.layoutWidth * 0.03
+
     readonly property real colonDotSize: root.layoutHeight * 0.2
+
     readonly property real colonGap: root.layoutHeight * 0.04
+
     readonly property var fringeSamples: root.ringSamples(16, root.fringeSize)
 
     // Ring of offset points used to punch a rounded fringe notch into earlier digits
@@ -110,6 +124,11 @@ Item {
         }
         return pts
     }
+
+    widgetScale: MatusConfig.backgroundWidgets.clock.pixel.scale ?? 1.0
+    marginBaseX: root.baseWidth
+
+    marginBaseY: root.baseHeight
 
     implicitWidth: baseWidth
     implicitHeight: baseHeight

@@ -12,11 +12,12 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Material 3 Expressive User Profile desktop widget: avatar tile, time-of-day greeting,
 // wallpaper hero profile card, and segmented uptime stats deck across 1x1, 1x2, 2x2, and 2x3 size modes.
 // One shared content tree driven by a style state machine.
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -34,29 +35,9 @@ Item {
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
-    property real widgetScale: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualMarginX: (root.width * root.effectiveScale - root.width) / 2
-    readonly property real visualMarginY: (root.height * root.effectiveScale - root.height) / 2
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Time of Day & Weather State ---
     readonly property string greetingIcon: {
@@ -67,6 +48,7 @@ Item {
             return "wb_twilight"
         return "nights_stay"
     }
+
     readonly property string greetingText: {
         const h = clock.date.getHours()
         if (h >= 5 && h < 12)
@@ -75,7 +57,9 @@ Item {
             return "Good Afternoon"
         return "Good Evening"
     }
+
     readonly property string todayString: "Today • " + clock.date.toLocaleDateString(Qt.locale(), "dddd, d MMM")
+
     readonly property var quip: {
         const desc = (MatusWeatherService.description || "").toLowerCase()
         if (desc.includes("rain") || desc.includes("drizzle") || desc.includes("shower"))
@@ -111,9 +95,13 @@ Item {
 
     // --- Uptime Split Tokens ---
     readonly property int uptimeMinutesTotal: Math.max(0, Math.floor((clock.date.getTime() - MatusSystemService.bootTimeMs) / 60000))
+
     readonly property int uptimeDays: Math.floor(root.uptimeMinutesTotal / 1440)
+
     readonly property int uptimeHours: Math.floor((root.uptimeMinutesTotal % 1440) / 60)
+
     readonly property int uptimeMinutes: root.uptimeMinutesTotal % 60
+
     readonly property string compactUptime: {
         if (root.uptimeDays > 0)
             return root.uptimeDays + "d " + root.uptimeHours + "h"
@@ -124,33 +112,47 @@ Item {
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
+
     readonly property real singleWidth: 132
+
     readonly property real cardHeight: 128
+
     readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
+
     readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
+
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
+
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
 
     // --- Style State Machine ---
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property real dimOpacity: 0.65
 
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color cardBorderColor: Theming.withAlpha(root.onSurface, 0.12)
 
     // Shared surface & chip fills
     readonly property color chipFill: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.75))
+
     readonly property color iconBtnBg: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.10) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.85))
+
     readonly property color iconBtnOn: root.onSurface
+
     readonly property color dividerColor: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(root.onSurface, 0.12)
 
     // Lock pill button tokens
     readonly property color lockBtnFillIdle: root.isMaterial ? Theming.primaryContainerOn : Theming.primary
+
     readonly property color lockBtnFillHover: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.90) : Theming.withAlpha(Theming.primary, 0.90)
+
     readonly property color lockBtnFillPress: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.80) : Theming.mix(Theming.primary, Theming.primaryOn, 0.75)
+
     readonly property color lockBtnOn: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
 
     // --- Geometry & Dimensions ---
@@ -166,6 +168,7 @@ Item {
             return root.snapWidth3
         }
     }
+
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
@@ -179,6 +182,7 @@ Item {
     }
 
     property real widgetWidth: targetWidth
+
     property real widgetHeight: targetHeight
 
     // --- Functions ---
@@ -187,6 +191,8 @@ Item {
     }
 
     // --- Layout & Dimensions ---
+    widgetScale: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
+
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth

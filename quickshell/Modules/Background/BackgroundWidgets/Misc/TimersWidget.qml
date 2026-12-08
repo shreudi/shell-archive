@@ -11,6 +11,7 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Material 3 Expressive Productivity Timers Desktop Widget:
 // - Ambient blurred wallpaper backdrop (Glass), solid Material surface (Material),
@@ -19,7 +20,7 @@ import qs.Components.Visual
 // - High-precision Stopwatch with clean prominent centisecond readout
 // - Countdown Timer with quick +1m / +5m chips and active progress indicator
 // One shared content tree driven by a style state machine.
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -33,63 +34,58 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
+
     readonly property real cardWidth: 132
+
     readonly property real cardHeight: 132
+
     readonly property real cornerRadius: 26
 
     // --- Style State Machine ---
     // Content ink & secondary strength
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property real dimOpacity: 0.65
+
     readonly property real subtitleDimOpacity: root.isMaterial ? 0.6 : 1.0
+
     readonly property bool tintSubtitlesWithAccent: !root.isMaterial
 
     // Per-card ink
     readonly property color pomoContentOn: root.isMaterial ? Theming.tertiaryContainerOn : Theming.surfaceOn
+
     readonly property color stopwContentOn: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
+
     readonly property color timerContentOn: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property color timerSubtitleColor: root.isMaterial ? root.timerContentOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
 
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color cardBorderColor: Theming.withAlpha(Theming.primary, 0.18)
 
     // Shared chip tokens
     readonly property color chipFill: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.16) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.60))
+
     readonly property color chipOn: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
 
     readonly property real targetWidth: root.vertical ? root.cardWidth : (root.cardWidth * 3 + root.cardSpacing * 2)
+
     readonly property real targetHeight: root.vertical ? (root.cardHeight * 3 + root.cardSpacing * 2) : root.cardHeight
 
     property real widgetWidth: targetWidth
+
     property real widgetHeight: targetHeight
 
     // --- Layout & Dimensions ---
+    widgetScale: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
+
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth

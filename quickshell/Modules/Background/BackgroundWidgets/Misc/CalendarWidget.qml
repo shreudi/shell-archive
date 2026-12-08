@@ -10,6 +10,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Material 3 Expressive Month & Week Calendar desktop widget:
 // - Ambient blurred wallpaper backdrop (Glass), solid Material surface (Material),
@@ -19,7 +20,7 @@ import qs.Components.Visual
 // - 2x2: Full interactive month grid with month navigation, "Today" reset chip, and recessed matrix
 // - 2x3: Split hero deck with left hero date showcase and right interactive month grid with controls
 // One shared content tree driven by a style state machine.
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -33,40 +34,26 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // --- Date & Calendar State ---
     property int monthShift: 0
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
+
     readonly property var today: clock.date
+
     readonly property int todayDay: clock.date.getDate()
+
     readonly property int todayMonth: clock.date.getMonth()
+
     readonly property int todayYear: clock.date.getFullYear()
+
     readonly property bool isCurrentMonthViewing: root.monthShift === 0
+
     readonly property real switchSlideDistance: 28
 
     property var viewingDate: new Date(root.todayYear, root.todayMonth + root.monthShift, 1)
+
     property var weeks: root.getMonthMatrix(root.viewingDate, root.todayDay, root.todayMonth, root.todayYear)
 
     readonly property int currentWeekNumber: {
@@ -79,22 +66,30 @@ Item {
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
+
     readonly property real singleWidth: 132
+
     readonly property real cardHeight: 128
+
     readonly property real doubleCardHeight: 268
+
     readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
+
     readonly property real snapWidth2: 276
+
     readonly property real snapWidth3: 420
 
     // --- Style State Machine ---
     // Content ink & secondary strength
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
+
     readonly property real dimOpacity: 0.65
 
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color cardBorderColor: Theming.withAlpha(root.onSurface, 0.12)
 
     // Inner recessed cards & matrices (following TodoWidget tonal hierarchy instead of generic surfaceContainer)
@@ -102,15 +97,22 @@ Item {
 
     // Washes & interactive controls
     readonly property color controlWashIdle: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.14) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.65))
+
     readonly property color controlWashHover: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.15) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.22) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.90))
+
     readonly property color controlWashPress: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.22) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.30) : Theming.withAlpha(Theming.surfaceContainerHigh, 1.0))
 
     // Shared chip & tag tokens
     readonly property color primaryChipFill: root.isMaterial ? Theming.primary : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.85))
+
     readonly property color primaryChipOn: root.isMaterial ? Theming.primaryOn : root.onSurface
+
     readonly property color primaryChipIcon: root.isMaterial ? Theming.primaryOn : Theming.primary
+
     readonly property color pillTagFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.14) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.70))
+
     readonly property color pillTagOn: root.isMaterial ? root.onSurface : Theming.primary
+
     readonly property color dividerColor: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.15) : Theming.withAlpha(root.onSurface, 0.12)
 
     // --- Geometry & Dimensions ---
@@ -126,6 +128,7 @@ Item {
             return root.snapWidth3
         }
     }
+
     readonly property real targetHeight: {
         switch (root.sizeMode) {
         case "1x1":
@@ -139,6 +142,7 @@ Item {
     }
 
     property real widgetWidth: targetWidth
+
     property real widgetHeight: targetHeight
 
     // --- Signals ---
@@ -218,6 +222,8 @@ Item {
     }
 
     // --- Layout & Dimensions ---
+    widgetScale: MatusConfig.backgroundWidgets.calendar.scale ?? 1.0
+
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth

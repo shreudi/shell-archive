@@ -6,12 +6,13 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Sticker widget, end4 StickerWidget port: free-floating image with an
 // outline glow, set by drag-and-drop, resized from the wrapper handle.
 // Interactive rotation has no wrapper equivalent here, so rotation is fixed.
 // Raw geometry preserved.
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -20,9 +21,6 @@ Item {
     property int outlineWidth: 8
     // "black" | "white" | "primary"
     property string glowColor: "white"
-    property real widgetScale: 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
 
     // --- Local State ---
     property bool dropHover: false

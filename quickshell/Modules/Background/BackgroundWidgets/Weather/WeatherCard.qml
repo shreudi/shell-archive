@@ -9,6 +9,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
+import qs.Modules.Background.BackgroundWidgets.Components
 
 // Weather card desktop widget.
 // One shared content tree driven by a style state machine
@@ -16,7 +17,7 @@ import qs.Components.Visual
 // - Material: flat M3 surface with customizable background and accent roles
 // - Blur: real-time bokeh dither blur backdrop
 // Sizes: 1x1 glance / 1x2 strip / 1x3 wide panoramic / 2x3 expanded metric deck
-Item {
+BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
@@ -30,77 +31,76 @@ Item {
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-    readonly property real widgetScale: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale
-    readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
-    readonly property real visualMarginX: width * (root.effectiveScale - 1.0) / 2.0
-    readonly property real visualMarginY: height * (root.effectiveScale - 1.0) / 2.0
-    readonly property real canvasX: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
-    }
-    readonly property real canvasY: {
-        const p1 = root.parent
-        const p2 = p1 ? p1.parent : null
-        const p3 = p2 ? p2.parent : null
-        const p4 = p3 ? p3.parent : null
-        return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
-    }
-    readonly property real visualCanvasX: root.canvasX - root.visualMarginX
-    readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Weather & Theme State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.weather.card
+
     readonly property var wx: MatusWeatherService
 
     // Solid Material mode roles (picked by config; on-colors follow the M3 pairing)
     readonly property color bgColor: Theming.roleColor(root.cfg.backgroundColor)
+
     readonly property color bgColorOn: Theming.roleOnColor(root.cfg.backgroundColor)
 
     // --- Style State Machine ---
     // Single resolution point for every per-style visual difference.
     // Content views and parts below read only these tokens — never branch on style themselves.
     readonly property color onSurface: root.isMaterial ? root.bgColorOn : Theming.surfaceOn
+
     readonly property real dimOpacity: 0.65
+
     readonly property color accentColor: root.isMaterial ? Theming.roleColor(root.cfg.accentColor) : Theming.primary
+
     readonly property color accentColorOn: root.isMaterial ? Theming.roleOnColor(root.cfg.accentColor) : Theming.primaryOn
 
     // Hairline card chrome — glass only
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
+
     readonly property color cardBorderColor: Theming.withAlpha(root.onSurface, 0.12)
 
     // Hero condition panel (1x2 slab)
     readonly property color heroPanelFill: root.isMaterial ? root.accentColor : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha("#000000", 0.30))
+
     readonly property color heroPanelOn: root.isMaterial ? root.accentColorOn : root.accentColor
 
     // Capsule badges & chips
     readonly property color badgeFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.10) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.75))
+
     readonly property color dividerColor: root.isMaterial ? Theming.outline : Theming.withAlpha(root.onSurface, 0.15)
 
     // 2x3 Metric tiles
     readonly property color tileNormalFill: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.08) : (root.isBlur ? Theming.withAlpha("#ffffff", 0.18) : Theming.withAlpha(Theming.surfaceContainerHigh, 0.70))
+
     readonly property color tileHighlightFill: root.isMaterial ? Theming.withAlpha(root.accentColor, 0.25) : (root.isBlur ? Theming.withAlpha(Theming.primary, 0.15) : Theming.withAlpha(Theming.primary, 0.12))
+
     readonly property color tileHighlightBorder: root.isGlass ? Theming.withAlpha(Theming.primary, 0.35) : "transparent"
+
     readonly property real tileHighlightBorderWidth: root.isGlass ? 1 : 0
 
     // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
+
     readonly property real singleWidth: 132
+
     readonly property real cardHeight: 128
+
     readonly property real doubleHeight: 268
+
     readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
+
     readonly property real snapWidth2: 276
+
     readonly property real snapWidth3: 420
+
     readonly property bool isExpanded: root.sizeMode === "2x3"
 
     // --- Layout & Dimensions ---
+    widgetScale: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
+
     implicitWidth: root.snapWidth3
     implicitHeight: root.cardHeight
     width: implicitWidth

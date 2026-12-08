@@ -49,6 +49,10 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 - While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment tile cells (`quickshell/Shaders/qsb/grid.frag.qsb`) with 24px minor cell borders, 144px (6-cell) major division lines, intersection dots, and center crosshairs to assist manual alignment.
 - **Runtime Lock:** Right-clicking any widget toggles the canvas lock state (`gridCanvas.locked`) to prevent accidental movement.
 
+### 2.3 Shared Widget Root (`Components/BackgroundWidgetRoot.qml`)
+- Every scalable widget root inherits `BackgroundWidgetRoot` (an `Item`) instead of re-declaring scale plumbing: `widgetScale` (bind from `MatusConfig.backgroundWidgets.<widget>.scale ?? 1.0` or leave default when bound externally), `effectiveScale`, clamped `renderScale` (1–3×), `visualMarginX/Y` (grown around `marginBaseX/Y`, override when the visual footprint is not `width`/`height`), and the four-level parent-walk `canvasX/Y` + `visualCanvasX/Y` used for real-time blur wallpaper alignment.
+- Do NOT copy-paste these properties into a new widget — inherit the root so the scaling contract stays in one place. Widgets without supersampled content simply don't consume `renderScale`; LyricsWidget and AtAGlance keep no scale at all (see §4.4 scaling exception).
+
 ---
 
 ## 3. Clock Widget Catalog (`Clock/`)
