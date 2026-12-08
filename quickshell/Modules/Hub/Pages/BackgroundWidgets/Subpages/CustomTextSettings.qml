@@ -48,12 +48,23 @@ HubPageBase {
         }
     ]
 
+    // One input row per line; content is stored "\n"-joined
+    readonly property var contentLines: {
+        const c = MatusConfig.backgroundWidgets.customText.content
+        return c.length > 0 ? c.split("\n") : [""]
+    }
+
     function keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
                 return i
         }
         return 0
+    }
+
+    function commitLines(lines) {
+        MatusConfig.commitPathValue("backgroundWidgets.customText.content", lines.join("\n"))
+        MatusLogger.log("Set", "Custom text content updated")
     }
 
     // --- Bindings ---
@@ -76,15 +87,60 @@ HubPageBase {
         checked: MatusConfig.backgroundWidgets.customText.enabled
     }
 
-    MatusTextInputRow {
+    // One input row per content line
+    Repeater {
+        model: root.contentLines.length
+
+        MatusTextInputRow {
+            id: lineRow
+
+            required property int index
+
+            visible: MatusConfig.backgroundWidgets.customText.enabled
+            title: lineRow.index === 0 ? "Content" : "Line " + (lineRow.index + 1)
+            iconName: "edit"
+            active: (root.contentLines[lineRow.index] ?? "") !== ""
+            inputText: root.contentLines[lineRow.index] ?? ""
+            placeholderText: "Your text"
+            showReset: false
+
+            onTextSubmitted: function (text) {
+                const lines = root.contentLines.slice()
+                lines[lineRow.index] = text
+                root.commitLines(lines)
+            }
+
+            rightChildren: [
+                MatusIconButton {
+                    visible: root.contentLines.length > 1
+                    iconName: "close"
+
+                    onClicked: {
+                        const lines = root.contentLines.slice()
+                        lines.splice(lineRow.index, 1)
+                        root.commitLines(lines)
+                    }
+                }
+            ]
+        }
+    }
+
+    MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.customText.enabled
-        title: "Content"
-        iconName: "edit"
-        active: isModified
-        inputText: MatusConfig.backgroundWidgets.customText.content
-        placeholderText: "Your text"
-        configKey: "backgroundWidgets.customText.content"
-        defaultValue: ""
+        interactive: false
+        iconName: "playlist_add"
+        title: "Lines"
+        subtitle: "Each line renders as its own row on the desktop"
+        active: true
+
+        rightChildren: [
+            MatusButton {
+                size: MatusButton.Size.S
+                text: "Add line"
+                iconName: "add"
+                onClicked: root.commitLines(root.contentLines.concat([""]))
+            }
+        ]
     }
 
     MatusStepperRow {
@@ -113,7 +169,7 @@ HubPageBase {
         active: true
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
                 model: root.fontTypeModel
                 currentIndex: root.keyIndex(root.fontTypeModel, MatusConfig.backgroundWidgets.customText.fontStyle || "regular")
                 onSelected: function (index) {
