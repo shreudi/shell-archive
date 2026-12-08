@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -148,15 +147,6 @@ HubPageBase {
         onPicked: function (value) {
             MatusConfig.backgroundWidgets.weather.card.accentColor = value
             MatusLogger.log("Set", "Weather card accent: " + value)
-        }
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.weather.card.enabled
-        scaleValue: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.weather.card.scale = newScale
-            MatusLogger.log("Set", "Weather card scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

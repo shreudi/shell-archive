@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -192,15 +191,6 @@ HubPageBase {
         onToggled: {
             MatusConfig.backgroundWidgets.atAGlance.customWidth = 0
             MatusLogger.log("Set", "At a glance width reset to content")
-        }
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        scaleValue: MatusConfig.backgroundWidgets.atAGlance.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.atAGlance.scale = newScale
-            MatusLogger.log("Set", "At a glance scale: " + Math.round(newScale * 100) + "%")
         }
     }
 }

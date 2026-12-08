@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -244,14 +243,5 @@ HubPageBase {
         maxValue: 100
         unit: " px"
         defaultValue: 42
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        scaleValue: MatusConfig.backgroundWidgets.clock.stacked.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.clock.stacked.scale = newScale
-            MatusLogger.log("Set", "Stacked clock scale: " + Math.round(newScale * 100) + "%")
-        }
     }
 }

@@ -21,8 +21,7 @@ Item {
     // "black" | "white" | "primary"
     property string glowColor: "white"
     property real widgetScale: 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real effectiveScale: root.widgetScale
     readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
 
     // --- Local State ---

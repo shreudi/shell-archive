@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -192,14 +191,5 @@ HubPageBase {
         subtitle: "Laptop battery percentage and charging state"
         active: MatusConfig.backgroundWidgets.resources.showBattery
         checked: MatusConfig.backgroundWidgets.resources.showBattery
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.resources.enabled
-        scaleValue: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.resources.scale = newScale
-            MatusLogger.log("Set", "Resources scale: " + Math.round(newScale * 100) + "%")
-        }
     }
 }

@@ -799,7 +799,6 @@ Item {
 
             property JsonObject backgroundWidgets: JsonObject {
                 property bool enabled: true
-                property real globalScale: 1.0
 
                 property JsonObject clock: JsonObject {
                     property JsonObject cookie: JsonObject {

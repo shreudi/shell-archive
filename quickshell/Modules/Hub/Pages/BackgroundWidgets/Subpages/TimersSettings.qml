@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../Components"
 import QtQuick
 import qs.Core
 import qs.Components.Buttons
@@ -87,14 +86,5 @@ HubPageBase {
         subtitle: "Stack the three timer cards instead of a row"
         active: MatusConfig.backgroundWidgets.timers.vertical
         checked: MatusConfig.backgroundWidgets.timers.vertical
-    }
-
-    WidgetScaleSliderRow {
-        visible: MatusConfig.backgroundWidgets.timers.enabled
-        scaleValue: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
-        onScaleCommitted: function (newScale) {
-            MatusConfig.backgroundWidgets.timers.scale = newScale
-            MatusLogger.log("Set", "Timers scale: " + Math.round(newScale * 100) + "%")
-        }
     }
 }

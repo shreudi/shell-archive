@@ -17,8 +17,7 @@ Item {
     readonly property color textColor: root.cfg.color === "" ? Theming.surfaceOn : Theming.roleColor(root.cfg.color)
     readonly property string fontStyle: root.cfg.fontStyle || "regular"
     readonly property real widgetScale: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
-    readonly property real globalScale: MatusConfig.backgroundWidgets.globalScale ?? 1.0
-    readonly property real effectiveScale: root.widgetScale * root.globalScale
+    readonly property real effectiveScale: root.widgetScale
 
     // --- Layout & Geometry ---
     implicitWidth: displayText.implicitWidth
