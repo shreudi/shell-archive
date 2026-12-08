@@ -828,10 +828,10 @@ Item {
             // Day bubble
             Item {
                 z: 10
-                width: 52
-                height: 52
-                x: 2
-                y: 2
+                width: 52 * root.renderScale
+                height: 52 * root.renderScale
+                x: 2 * root.renderScale
+                y: 2 * root.renderScale
 
                 MaterialShape {
                     anchors.fill: parent
@@ -854,12 +854,12 @@ Item {
             // Month bubble
             Item {
                 z: 10
-                width: 52
-                height: 52
+                width: 52 * root.renderScale
+                height: 52 * root.renderScale
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.rightMargin: 2
-                anchors.bottomMargin: 2
+                anchors.rightMargin: 2 * root.renderScale
+                anchors.bottomMargin: 2 * root.renderScale
 
                 MaterialShape {
                     anchors.fill: parent
@@ -888,13 +888,13 @@ Item {
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: parent.right
-                anchors.rightMargin: 16
-                width: 36
-                height: 28
-                radius: 6
+                anchors.rightMargin: 16 * root.renderScale
+                width: 36 * root.renderScale
+                height: 28 * root.renderScale
+                radius: 6 * root.renderScale
                 color: dateRoot.style === "rect" ? dateRoot.color : "transparent"
                 border.color: dateRoot.style === "border" ? dateRoot.color : "transparent"
-                border.width: dateRoot.style === "border" ? 2 : 0
+                border.width: dateRoot.style === "border" ? 2 * root.renderScale : 0
 
                 // matus-text-keep: Titan One clock numeral (font.bold on display font).
                 Text {
