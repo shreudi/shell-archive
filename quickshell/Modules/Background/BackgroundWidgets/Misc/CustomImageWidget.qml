@@ -26,6 +26,17 @@ BackgroundWidgetRoot {
     // --- Local State ---
     property bool dropHover: false
     readonly property bool isRounded: root.shapeName === "Rounded"
+    // Edit mode = canvas lock off (resolved up the parent chain, same
+    // isWidgetCanvas convention the wrapper uses)
+    readonly property bool _editMode: {
+        var p = root.parent
+        while (p) {
+            if (p.isWidgetCanvas === true)
+                return !p.locked
+            p = p.parent
+        }
+        return false
+    }
 
     signal pathDropped(string cleanPath)
 
@@ -137,11 +148,13 @@ BackgroundWidgetRoot {
             }
         }
 
-        MouseArea {
-            anchors.fill: parent
-            enabled: root.imagePath === ""
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
+        // Empty-state pick: passive grab keeps the wrapper's drag area live
+        // underneath (drag cursor + drag to move); edit mode only so locked
+        // widgets stay inert
+        TapHandler {
+            enabled: root.imagePath === "" && root._editMode
+            cursorShape: Qt.OpenHandCursor
+            onTapped: {
                 MatusYadService.pick({
                     title: "Select Widget Image",
                     fileFilter: "Images | *.png *.jpg *.jpeg *.webp *.avif *.bmp *.gif *.tiff *.tif",
