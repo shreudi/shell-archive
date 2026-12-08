@@ -53,8 +53,8 @@ func TestPercentToRawAndRawToPercent(t *testing.T) {
 		percent int
 		wantRaw int
 	}{
-		{percent: 1, wantRaw: 1},
-		{percent: 0, wantRaw: 1},
+		{percent: 1, wantRaw: 3},
+		{percent: 0, wantRaw: 3},
 		{percent: 100, wantRaw: 255},
 		{percent: 120, wantRaw: 255},
 		{percent: 50, wantRaw: 128},
@@ -82,5 +82,9 @@ func TestPercentToRawAndRawToPercent(t *testing.T) {
 		if pct != tt.wantPercent {
 			t.Errorf("RawToPercent(%d, %d) = %d; want %d", tt.raw, maxBrightness, pct, tt.wantPercent)
 		}
+	}
+
+	if raw := PercentToRaw(1, 19200); raw != 192 {
+		t.Errorf("PercentToRaw(1, 19200) = %d; want 192", raw)
 	}
 }

@@ -459,8 +459,8 @@ func PercentToRaw(percent, maxBrightness int) int {
 	if maxBrightness <= 0 {
 		return percent
 	}
-	if percent <= 1 {
-		return 1
+	if percent < 1 {
+		percent = 1
 	}
 	if percent >= 100 {
 		return maxBrightness
