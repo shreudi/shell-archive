@@ -301,10 +301,10 @@ Item {
             text: root.dayName
             color: root.labelColor
             opacity: 0.8
-            size: root.cfg.labelFontSize
+            size: root.cfg.labelFontSize * root.renderScale
             axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.labelFontSize * 0.22)
+            Layout.topMargin: -(root.cfg.labelFontSize * 0.22 * root.renderScale)
         }
 
         // Ordinal day number ("08th") — pulled up into the day name
@@ -312,21 +312,21 @@ Item {
             visible: root.cfg.showDate
             text: root.dayNumber
             color: root.labelColor
-            size: root.cfg.fontSize
+            size: root.cfg.fontSize * root.renderScale
             axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.fontSize * 0.2)
+            Layout.topMargin: -(root.cfg.fontSize * 0.2 * root.renderScale)
         }
 
         // Time line
         MatusText {
             text: root.displayHours + ":" + root.displayMinutes
             color: root.timeColor
-            size: root.cfg.fontSize
+            size: root.cfg.fontSize * root.renderScale
             axes: root.weightAxes(root.cfg.fontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.fontSize * 0.22)
-            Layout.bottomMargin: root.is12Hour ? 0 : -(root.cfg.fontSize * 0.15)
+            Layout.topMargin: -(root.cfg.fontSize * 0.22 * root.renderScale)
+            Layout.bottomMargin: root.is12Hour ? 0 : -(root.cfg.fontSize * 0.15 * root.renderScale)
         }
 
         // Meridian tag — 12h only
@@ -335,11 +335,11 @@ Item {
             text: root.meridian
             color: root.labelColor
             opacity: 0.8
-            size: root.cfg.labelFontSize + 6
+            size: (root.cfg.labelFontSize + 6) * root.renderScale
             axes: root.weightAxes(root.cfg.labelFontWeight)
             Layout.alignment: root.layoutAlignment()
-            Layout.topMargin: -(root.cfg.labelFontSize * 0.3)
-            Layout.bottomMargin: -(root.cfg.labelFontSize * 0.15)
+            Layout.topMargin: -(root.cfg.labelFontSize * 0.3 * root.renderScale)
+            Layout.bottomMargin: -(root.cfg.labelFontSize * 0.15 * root.renderScale)
         }
     }
 }
