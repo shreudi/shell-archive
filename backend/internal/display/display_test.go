@@ -4,6 +4,29 @@ import (
 	"testing"
 )
 
+func TestPercentToRawSmallMaxPanel(t *testing.T) {
+	// Regression: panels with a small max_brightness are where percent-based
+	// external scaling rounds 1% down to raw 0, which turns the panel off.
+	const maxBrightness = 50
+
+	tests := []struct {
+		percent int
+		wantRaw int
+	}{
+		{percent: 0, wantRaw: 1},
+		{percent: 1, wantRaw: 1},
+		{percent: 2, wantRaw: 1},
+		{percent: 100, wantRaw: 50},
+	}
+
+	for _, tt := range tests {
+		raw := PercentToRaw(tt.percent, maxBrightness)
+		if raw != tt.wantRaw {
+			t.Errorf("PercentToRaw(%d, %d) = %d; want %d", tt.percent, maxBrightness, raw, tt.wantRaw)
+		}
+	}
+}
+
 func TestParseDDCDetectBus(t *testing.T) {
 	sample := []byte(`Display 1
    I2C bus:  /dev/i2c-4
