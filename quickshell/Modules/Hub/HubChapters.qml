@@ -143,14 +143,9 @@ Singleton {
                     pageCompId: 18
                 },
                 {
-                    title: "Image converter",
-                    iconName: "transform",
-                    pageCompId: 19
-                },
-                {
                     title: "Lyrics",
                     iconName: "lyrics",
-                    pageCompId: 20
+                    pageCompId: 19
                 }
             ]
         },

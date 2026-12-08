@@ -113,4 +113,4 @@ Both background surfaces (wallpaper `matushell:wallpaper`, widgets `matushell:bg
 
 ## 7. Multi-Style Widgets (Glass / Material / Blur)
 
-Styleable widgets (`TodoWidget`, `CalendarWidget`, `TimersWidget`, `NotesWidget`, `MediaWidget`, `UserCardWidget`, `ImageConverterWidget` read `MatusConfig.backgroundWidgets.<widget>.style`) must follow the shared-content + style-token state machine pattern — one content tree per size mode, per-style differences resolved in a single token block, glass-only hairline borders. See [background-widget-styles.md](background-widget-styles.md) before creating or refactoring any of them.
+Styleable widgets (`TodoWidget`, `CalendarWidget`, `TimersWidget`, `NotesWidget`, `MediaWidget`, `UserCardWidget` read `MatusConfig.backgroundWidgets.<widget>.style`) must follow the shared-content + style-token state machine pattern — one content tree per size mode, per-style differences resolved in a single token block, glass-only hairline borders. See [background-widget-styles.md](background-widget-styles.md) before creating or refactoring any of them.
