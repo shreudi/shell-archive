@@ -165,7 +165,7 @@ Part conventions:
 7. Apply glass-only hairlines to card surfaces (§3.2 scope rules).
 8. Run `make qml-lint`; manually eyeball all three styles × size modes.
 
-Current status: `TodoWidget.qml` — migrated (reference). `CalendarWidget.qml` (6 triplicated parts), `TimersWidget.qml` (3) — pending. `NotesWidget`, `MediaWidget`, `UserCardWidget`, `ImageConverterWidget` use the style selector; audit for partial duplication before assuming they're clean.
+Current status: `TodoWidget.qml` — migrated (reference). `CalendarWidget.qml` (6 triplicated parts), `TimersWidget.qml` (3) — pending. `NotesWidget`, `MediaWidget`, `UserCardWidget` use the style selector; audit for partial duplication before assuming they're clean.
 
 ---
 

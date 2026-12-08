@@ -148,11 +148,6 @@ Singleton {
 
                 // id: 19
                 Component {
-                    ImageConverterSettings {}
-                }
-
-                // id: 20
-                Component {
                     LyricsSettings {}
                 }
             }

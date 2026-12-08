@@ -9,7 +9,9 @@ import qs.Modules.Background.BackgroundWidgets.Components
 // Free text on the desktop, end4 CustomTextWidget port. Content is edited
 // from the Hub (the bottom-layer canvas never takes keyboard focus, so
 // in-canvas TextEdit editing can't work here); the gear handle deep-links to
-// its settings. Raw sizes preserved — bgwidgets don't use design tokens.
+// its settings — one input row per line there, "\n" separates lines here
+// (Text renders newlines natively, aligned across the widest line).
+// Raw sizes preserved — bgwidgets don't use design tokens.
 BackgroundWidgetRoot {
     id: root
 
@@ -92,6 +94,5 @@ BackgroundWidgetRoot {
             }
         }
         horizontalAlignment: root.cfg.alignment === "left" ? Text.AlignLeft : (root.cfg.alignment === "right" ? Text.AlignRight : Text.AlignHCenter)
-        elide: Text.ElideRight
     }
 }

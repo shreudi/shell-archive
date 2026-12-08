@@ -1337,29 +1337,6 @@ Singleton {
         },
         {
             chapterIdx: 1,
-            subPageIdx: 18,
-            section: "IMAGE CONVERTER",
-            title: "Image converter",
-            subtitle: "Drop images to batch-convert formats",
-            keywords: "image converter enabled drop convert format",
-            controlType: "toggle",
-            iconName: "swap_horiz",
-            configKey: "backgroundWidgets.imageConverter.enabled"
-        },
-        {
-            chapterIdx: 1,
-            subPageIdx: 18,
-            section: "IMAGE CONVERTER",
-            title: "Converter preset",
-            subtitle: "Ambient glass reflection, frosted blur or solid Material surface",
-            keywords: "image converter style preset glass material blur",
-            controlType: "option",
-            iconName: "category",
-            configKey: "backgroundWidgets.imageConverter.style",
-            options: ["glass", "material", "blur"]
-        },
-        {
-            chapterIdx: 1,
             subPageIdx: 19,
             section: "LYRICS WIDGET",
             title: "Lyrics widget",

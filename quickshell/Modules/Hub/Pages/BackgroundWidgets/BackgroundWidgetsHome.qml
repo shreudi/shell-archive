@@ -41,7 +41,7 @@ HubPageBase {
         if (root.applyingGlobalStyle)
             return root.pendingGlobalStyleIndex
         var bw = MatusConfig.backgroundWidgets
-        var styles = [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style, bw.imageConverter.style]
+        var styles = [bw.clock.cookie.style, bw.clock.pixel.style, bw.clock.stacked.style, bw.weather.card.style, bw.weather.pill.style, bw.calendar.style, bw.todo.style, bw.notes.style, bw.timers.style, bw.resources.style, bw.usercard.style, bw.media.style]
         for (var i = 1; i < styles.length; i++) {
             if (styles[i] !== styles[0])
                 return globalStyleModel.length - 1
@@ -72,7 +72,6 @@ HubPageBase {
         MatusConfig.backgroundWidgets.resources.style = style
         MatusConfig.backgroundWidgets.usercard.style = style
         MatusConfig.backgroundWidgets.media.style = style
-        MatusConfig.backgroundWidgets.imageConverter.style = style
         root.applyingGlobalStyle = false
         MatusLogger.log("Set", "Global widget style: " + style)
     }
@@ -98,7 +97,6 @@ HubPageBase {
         MatusConfig.backgroundWidgets.customImage.enabled = false
         MatusConfig.backgroundWidgets.sticker.enabled = false
         MatusConfig.backgroundWidgets.customText.enabled = false
-        MatusConfig.backgroundWidgets.imageConverter.enabled = false
         MatusLogger.log("Set", "Removed all background widgets")
     }
 
@@ -121,7 +119,7 @@ HubPageBase {
         subtitle: "One preset for every widget. Per-widget overrides show as Custom."
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
                 model: root.globalStyleModel
                 currentIndex: root.globalStyleIndex()
                 onSelected: function (index) {
@@ -372,7 +370,7 @@ HubPageBase {
                 BWComponents.BackgroundWidgetTile {
                     name: "Lyrics"
                     isAdded: MatusConfig.backgroundWidgets.lyrics.enabled
-                    subPageIdx: 20
+                    subPageIdx: 19
                     onToggleAdded: {
                         MatusConfig.backgroundWidgets.lyrics.enabled = !MatusConfig.backgroundWidgets.lyrics.enabled
                         MatusLogger.log("Set", "Lyrics enabled: " + MatusConfig.backgroundWidgets.lyrics.enabled)
@@ -387,17 +385,6 @@ HubPageBase {
                     onToggleAdded: {
                         MatusConfig.visualiser.enabled = !MatusConfig.visualiser.enabled
                         MatusLogger.log("Set", "Visualiser enabled: " + MatusConfig.visualiser.enabled)
-                    }
-                    onOpenSettings: root.hubState.openSubPage(subPageIdx)
-                }
-
-                BWComponents.BackgroundWidgetTile {
-                    name: "Image Converter"
-                    isAdded: MatusConfig.backgroundWidgets.imageConverter.enabled
-                    subPageIdx: 19
-                    onToggleAdded: {
-                        MatusConfig.backgroundWidgets.imageConverter.enabled = !MatusConfig.backgroundWidgets.imageConverter.enabled
-                        MatusLogger.log("Set", "Image converter enabled: " + MatusConfig.backgroundWidgets.imageConverter.enabled)
                     }
                     onOpenSettings: root.hubState.openSubPage(subPageIdx)
                 }

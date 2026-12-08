@@ -22,6 +22,7 @@ BackgroundWidgetRoot {
     property real widgetSize: 200
     property string shapeName: "Rounded"
     property int cornerRadius: 24
+    property bool editMode: false
 
     // --- Local State ---
     property bool dropHover: false
@@ -137,11 +138,13 @@ BackgroundWidgetRoot {
             }
         }
 
-        MouseArea {
-            anchors.fill: parent
-            enabled: root.imagePath === ""
+        // Empty-state pick: passive grab keeps the wrapper's drag area live
+        // underneath (drag cursor + drag to move); edit mode only so locked
+        // widgets stay inert
+        TapHandler {
+            enabled: root.imagePath === "" && root.editMode
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
+            onTapped: {
                 MatusYadService.pick({
                     title: "Select Widget Image",
                     fileFilter: "Images | *.png *.jpg *.jpeg *.webp *.avif *.bmp *.gif *.tiff *.tif",

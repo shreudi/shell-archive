@@ -34,7 +34,11 @@ ColumnLayout {
     // visible non-connected child (section header, standalone card) ends the
     // run. Pages must not set first/last on direct content children anymore.
     function _updateEdges() {
-        const kids = contentCol.children
+        // Teardown-queued callLater runs after contentCol is destroyed
+        const col = contentCol
+        if (!col)
+            return
+        const kids = col.children
         let run = []
         const flush = () => {
             for (let i = 0; i < run.length; i++) {
@@ -56,7 +60,10 @@ ColumnLayout {
     }
 
     function _hookEdges() {
-        const kids = contentCol.children
+        const col = contentCol
+        if (!col)
+            return
+        const kids = col.children
         for (let i = 0; i < kids.length; i++) {
             const c = kids[i]
             if (!root._edgeHooked.get(c)) {

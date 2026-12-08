@@ -686,7 +686,6 @@ CORE_PACMAN_PACKAGES=(
   gpu-screen-recorder
   hyprland
   hyprsunset
-  imagemagick
   jq
   libnotify
   libpulse

@@ -1016,14 +1016,6 @@ Item {
                     property int outlineWidth: 8
                     property var stickers: []
                 }
-
-                property JsonObject imageConverter: JsonObject {
-                    property bool enabled: false
-                    property real x: -1
-                    property real y: -1
-                    property real scale: 1.0
-                    property string style: "material"
-                }
             }
 
             property JsonObject services: JsonObject {
