@@ -21,8 +21,16 @@ Item {
     signal exitFinished
 
     function beginEnter() {
+        exitDoneTimer.stop()
+        if (!root.shown) {
+            root.shown = true
+            return
+        }
         root.shown = false
-        root.shown = true
+        Qt.callLater(() => {
+            if (!root.closing)
+                root.shown = true
+        })
     }
 
     implicitWidth: cardBg.width
@@ -37,6 +45,8 @@ Item {
         if (root.closing) {
             root.shown = false
             exitDoneTimer.restart()
+        } else {
+            exitDoneTimer.stop()
         }
     }
 
@@ -84,8 +94,9 @@ Item {
                 iconName: "edit"
                 title: "Edit Desktop"
                 onClicked: {
-                    MatusEditMode.openEditMode(MatusEditMode.desktopMenuScreen)
-                    root.dismissRequested()
+                    var targetScreen = MatusEditMode.desktopMenuScreen
+                    MatusEditMode.finishDesktopMenuClose()
+                    MatusEditMode.openEditMode(targetScreen)
                 }
             }
 
@@ -96,8 +107,8 @@ Item {
                 iconName: "wallpaper"
                 title: "Change Wallpaper"
                 onClicked: {
+                    MatusEditMode.finishDesktopMenuClose()
                     MatusOverlays.toggleWallpaperPicker()
-                    root.dismissRequested()
                 }
             }
 
@@ -108,8 +119,8 @@ Item {
                 iconName: "settings"
                 title: "Settings"
                 onClicked: {
+                    MatusEditMode.finishDesktopMenuClose()
                     MatusOverlays.toggleHub()
-                    root.dismissRequested()
                 }
             }
         }

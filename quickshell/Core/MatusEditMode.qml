@@ -92,7 +92,7 @@ Singleton {
     // Desktop menu state
 
     function openDesktopMenu(screenName, x, y) {
-        if (root.active)
+        if (root.active || root._openPending)
             return
         root.desktopMenuClosing = false
         root.desktopMenuScreen = screenName
@@ -287,7 +287,7 @@ Singleton {
     }
 
     function openEditMode(screenName) {
-        if (root.active || root._openPending)
+        if (root.active || root._openPending || MatusLockService.locked || MatusLockService.lockPending || MatusIdleService.screenIsOff || MatusPolkitService.isActive)
             return
         const primary = Quickshell.screens.length > 0 ? Quickshell.screens[0].name : ""
         if (screenName !== undefined && screenName !== "" && primary !== "" && screenName !== primary) {
@@ -303,7 +303,7 @@ Singleton {
         root._bounceTempWs = 0
         root._bounceReturnWs = 0
         root._bounceMonitor = ""
-        root.closeDesktopMenu()
+        root.finishDesktopMenuClose()
         if (MatusOverlays.activeOverlay)
             MatusOverlays.activeOverlay.close()
         if (MatusOverlays.drawersContent)
@@ -353,6 +353,8 @@ Singleton {
     function openCatalogue(section) {
         if (!root.active)
             return
+        if (root.widgetMenuOpen)
+            root.closeWidgetMenu()
         root.drawerSection = section !== "" ? section : "widgets"
         root.drawerPage = ""
         root.drawerOpen = true
@@ -663,7 +665,7 @@ Singleton {
 
     on_SettlingCloseChanged: {
         if (root._settlingClose && !unmapHoldTimer.running) {
-            root._anchorWorkspace()
+            root._anchorWorkspace(root.monitor)
             unmapHoldTimer.restart()
         }
     }
@@ -766,6 +768,11 @@ Singleton {
                 root.closeEditMode()
         }
 
+        function onLockPendingChanged() {
+            if (MatusLockService.lockPending)
+                root.closeEditMode()
+        }
+
         target: MatusLockService
     }
 
@@ -797,9 +804,12 @@ Singleton {
                 if (root._focusBounceActive && root._bounceTempWs > 0 && wsId === root._bounceTempWs) {
                     root._completeFocusBounce()
                 } else if (!root._focusBounceActive) {
-                    var focusedMon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
-                    if (focusedMon !== "")
-                        root._setStaleSpecial(focusedMon, false)
+                    var wsMon = Hyprland.monitors.values.find(function (m) {
+                        return m.activeWorkspace && m.activeWorkspace.id === wsId
+                    })
+                    var targetMon = wsMon ? wsMon.name : (Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
+                    if (targetMon !== "")
+                        root._setStaleSpecial(targetMon, false)
                 }
             }
         }

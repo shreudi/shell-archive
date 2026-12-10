@@ -12,13 +12,16 @@ import qs.Modules.Background.EditMode as EditMode
 PanelWindow {
     id: chromeWindow
 
+    property int _baseContentChildren: 0
+    readonly property bool _flyoutOpen: chromeWindow.contentItem !== null && chromeWindow._baseContentChildren > 0 && chromeWindow.contentItem.children.length > chromeWindow._baseContentChildren
+
     // v1 edits the primary screen only
     screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
     color: "transparent"
     visible: MatusEditMode.presented
     WlrLayershell.namespace: "matushell:editmode"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: ((MatusEditMode.active || MatusEditMode._focusHeld) && !MatusEditMode.confirmOpen) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: (MatusEditMode.active || MatusEditMode._focusHeld) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors {
         top: true
@@ -27,7 +30,32 @@ PanelWindow {
         right: true
     }
 
-    mask: Region {
+    // Drop the region mask while a MatusSplitButton / MatusSearchDropdown flyout
+    // reparented onto contentItem is open so its dismiss backdrop and menu receive input.
+    mask: chromeWindow._flyoutOpen ? null : chromeMask
+
+    Component.onCompleted: {
+        chromeWindow._baseContentChildren = chromeWindow.contentItem ? chromeWindow.contentItem.children.length : 0
+        chromeFocus.forceActiveFocus()
+    }
+
+    Connections {
+        function onWidgetMenuOpenChanged() {
+            if (!MatusEditMode.widgetMenuOpen)
+                chromeFocus.forceActiveFocus()
+        }
+
+        function onWidgetMenuConfigOpenChanged() {
+            if (!MatusEditMode.widgetMenuConfigOpen)
+                chromeFocus.forceActiveFocus()
+        }
+
+        target: MatusEditMode
+    }
+
+    Region {
+        id: chromeMask
+
         Region {
             item: chromeContent.toolbarItem
         }
@@ -52,8 +80,10 @@ PanelWindow {
         hoverEnabled: true
     }
 
-    // Esc exits through the ladder; Ctrl+Z / Ctrl+Shift+Z walk history
-    Item {
+    // FocusScope lets subpage inputs take focus while keeping Esc / Ctrl+Z alive
+    FocusScope {
+        id: chromeFocus
+
         anchors.fill: parent
         focus: true
         Keys.onPressed: event => {
@@ -69,11 +99,11 @@ PanelWindow {
                     MatusEditMode.undo()
             }
         }
-    }
 
-    EditMode.ChromeContent {
-        id: chromeContent
+        EditMode.ChromeContent {
+            id: chromeContent
 
-        anchors.fill: parent
+            anchors.fill: parent
+        }
     }
 }

@@ -104,6 +104,15 @@ ColumnLayout {
 
     spacing: Math.round(2 * Theming.spacingMultiplier)
 
+    Connections {
+        function onActiveChanged() {
+            if (!MatusEditMode.active && removeAllPopup.isOpen)
+                removeAllPopup.close()
+        }
+
+        target: MatusEditMode
+    }
+
     // Clocks
     MatusDetailConnectedRow {
         first: true

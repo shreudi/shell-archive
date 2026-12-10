@@ -118,7 +118,7 @@ Item {
     function toggleLauncher() {
         // Never toggle over edit mode or an active Polkit prompt: the launcher
         // focus grab would steal keystrokes from edit mode or auth input.
-        if (MatusEditMode.active || MatusPolkitService.isActive)
+        if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
         drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher")
@@ -131,7 +131,7 @@ Item {
 
     // To toggle a launcher command view
     function toggleCommand(name) {
-        if (MatusEditMode.active || MatusPolkitService.isActive)
+        if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
         drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])

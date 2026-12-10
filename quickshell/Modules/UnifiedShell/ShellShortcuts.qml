@@ -70,9 +70,9 @@ Item {
         name: "editModeToggle"
         description: "Toggle background widget edit mode"
         onPressed: {
-            if (MatusEditMode.active)
+            if (MatusEditMode.active || MatusEditMode._openPending)
                 MatusEditMode.closeEditMode()
-            else
+            else if (!MatusLockService.locked && !MatusLockService.lockPending && !MatusPolkitService.isActive)
                 MatusEditMode.openEditMode("")
         }
     }

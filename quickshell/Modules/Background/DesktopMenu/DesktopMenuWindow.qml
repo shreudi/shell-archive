@@ -27,6 +27,12 @@ Variants {
             screen: menuLoader.modelData
             color: "transparent"
             visible: menuLoader.wanted
+            Component.onCompleted: {
+                if (visible) {
+                    dismissGuard.armed = true
+                    menuCard.beginEnter()
+                }
+            }
             onVisibleChanged: {
                 if (!visible)
                     return
@@ -42,6 +48,18 @@ Variants {
                 bottom: true
                 left: true
                 right: true
+            }
+
+            // Re-arm and replay entrance if reopened mid-close on the same screen
+            Connections {
+                function onDesktopMenuClosingChanged() {
+                    if (!MatusEditMode.desktopMenuClosing && MatusEditMode.desktopMenuOpen && menuLoader.screenName === MatusEditMode.desktopMenuScreen) {
+                        dismissGuard.armed = true
+                        menuCard.beginEnter()
+                    }
+                }
+
+                target: MatusEditMode
             }
 
             // Base hover sink — keeps the delivery agent's hoveredLeafItemFound
