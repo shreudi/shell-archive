@@ -5,98 +5,76 @@ description: Design and implementation rules for QML components. Enforces Materi
 
 # Frontend Design Skill (Material 3 Expressive)
 
-This skill governs the creation and styling of QML interfaces and components following **Material Design 3 Expressive**, Matushell's tonal surface colour hierarchy, and the `Theming` / `MatusMotion` token system.
+Governs QML UI design and implementation in Matushell using **Material 3 Expressive**, the 6-tier tonal surface hierarchy, `Theming.*Multiplier` scaling, and `MatusMotion`.
 
----
+## 1. Material 3 Expressive Principles
 
-## 1. Material 3 Expressive Aesthetics & Reference Systems
+- **Task before treatment:** Clarify the user's primary action first; visual expression must support hierarchy and comprehension, never obscure controls.
+- **Semantics before spectacle:** Shape, color, and motion encode meaning (active vs inactive, spatial vs effect, primary vs secondary).
+- **Intentional expression with restraint:** Use bold M3E shapes, connected groups, and springy spatial motion on hero/interactive surfaces; keep dense settings, lists, and data views calm and scannable.
+- **Complete states:** Every interactive surface must handle default, hover (`Theming.opacityHover` 8%), press (`Theming.opacityPress` 12% + `MatusRipple`), selected/active (`primaryContainer` / `primaryContainerOn`), disabled, loading, empty, and error states.
+- **Reference shells:** Study `P3DROVFX/ii-p3drovfx` (M3E layouts, display type), `pctrade/end4-pC` (connected cards, `BarGroup` chrome), and `caelestia-dots/shell` (unified shell, 6-tier tonal hierarchy, wave sliders) via `opensrc` before inventing patterns.
 
-Matushell draws its visual design and interaction patterns from three reference desktop shells:
+## 2. Surface Colour Hierarchy (Zero-Border 6-Tier System)
 
-| Reference Project | Upstream URL | Design Focus & Patterns |
-| :--- | :--- | :--- |
-| **`ii-p3drovfx`** | `P3DROVFX/ii-p3drovfx` | Illogical-impulse M3 Expressive layouts, bold display typography, and weather pills |
-| **`end4-pC`** | `pctrade/end4-pC` | M3 connected cards, `BarGroup` slot chrome ownership, chips, checkboxes, and segmented rows |
-| **`caelestia`** | `caelestia-dots/shell` | Unified single-surface architecture, 6-tier tonal hierarchy, jelly-drop hugging panels, wave sliders |
-
-When designing a new component, fetch and study how `ii-p3drovfx` or `end4-pC` solved the interaction.
-
----
-
-## 2. Surface Colour Language (Caelestia 6-Tier Hierarchy)
-
-Speak Material 3 color role language. Never use raw hex colors or ad-hoc grayscale tints. Consult **`.agents/docs/ui/colours-hierarchy.md`**:
+Never use raw hex codes or ad-hoc grayscale tints. Visual separation comes from tonal tiers — **borders are prohibited except on text inputs** (see [colours-hierarchy.md](../../docs/ui/colours-hierarchy.md)):
 
 | Tier | Token | Standard Usage |
 | :--- | :--- | :--- |
-| **Base Canvas** | `Theming.surface` + `baseTransparency` | Root windows, frame ring, bar/drawer backgrounds, popout body base, OSD, modal backdrops, Hub window |
-| **Lowest Container Tier / Primary Cards** | `Theming.surfaceContainerLow` + `layerTransparency` | Dashboard cards & nav rail, Sidebar/Notifications canvas, lowest container surfaces resting on base canvas |
+| **Base Canvas** | `Theming.surface` + `baseTransparency` | Root windows, frame ring, bar/drawer backgrounds, popout base, OSD, modals, Hub window |
+| **Primary Containers** | `Theming.surfaceContainerLow` + `layerTransparency` | Dashboard cards, nav rail, Sidebar/Notifications canvas |
 | **Nested Inset Rows** | `Theming.surface` + `layerTransparency` | Rows/cards inside a container host (recessed cut-out look) |
-| **Elevated Chips & Badges** | `Theming.surfaceContainerHighest` | Floating badges, interactive tags, and draggable chips |
-| **Active States** | `Theming.primaryContainer` / `primaryContainerOn` | Active buttons, selected tabs, checked states (never colored borders) |
-| **Sliders & Progress** | Active `Theming.primary`, Inactive `Theming.secondaryContainer` | Expressive continuous tracks and indicators |
+| **Elevated Chips & Badges** | `Theming.surfaceContainerHighest` | Floating badges, interactive tags, draggable chips |
+| **Active / Selected** | `Theming.primaryContainer` / `primaryContainerOn` | Active buttons, selected tabs, checked states |
+| **Sliders & Progress** | Active `Theming.primary`, Inactive `Theming.secondaryContainer` | Continuous tracks and indicators |
 
-### State Layer Rules
-- **Hover:** 8% opacity (`Theming.opacityHover`) via `Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)`.
-- **Press:** 12% opacity (`Theming.opacityPress`) with `MatusRipple`.
-- **Content Colors:** Text/icons MUST use matching `on*` roles (`onSurface`, `primaryOn`, `surfaceOn`), never inverted colors.
-- **Zero Borders Rule:** Visual separation is created purely through surface tonal tiers. Borders are prohibited except on text inputs.
+Text and icons must use matching `on*` roles (`surfaceOn`, `primaryOn`, `primaryContainerOn`).
 
----
+## 3. Scaling Multipliers & Typography
 
-## 3. Design Tokens & Scale Multipliers
-
-Always multiply base dimensions by the user's scaling multipliers from `Theming.qml`:
+Always multiply hardcoded base dimensions by `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). Never use raw unscaled numbers or token-addition soup.
 
 ```qml
-// CORRECT: Hardcoded base times dynamic multiplier
 width: 40 * Theming.paddingMultiplier
-height: 32 * Theming.paddingMultiplier
 radius: 16 * Theming.radiusMultiplier
 font.pixelSize: 15 * Theming.fontMultiplier
-
-// FORBIDDEN: Raw unscaled numbers or complex token math
-width: 40                         // WRONG (does not scale)
-width: Theming.pad + Theming.gap  // WRONG (hard to read token soup)
 ```
 
----
+Every UI label uses `MatusText` (never bare `Text` unless `// matus-text-keep: <reason>`). Every Material Symbols glyph uses `MatusIcon`.
 
-## 4. Reuse the Shared Component Catalog
+## 4. M3 Expressive → Matushell Component Map (`qs.Components.*`)
 
-Check `quickshell/Components/` (imported as `qs.Components.<Subfolder>`) before building custom UI:
+Always reuse `quickshell/Components/` before building custom UI:
 
-| Category | Component Modules & Types |
+| M3 Expressive Concept | Matushell (`qs.Components.*`) |
 | :--- | :--- |
-| **Buttons** (`qs.Components.Buttons`) | `MatusButton`, `MatusIconButton`, `MatusResetButton`, `MatusConnectedButton`, `MatusSplitButton`, `MatusToggleSwitch` |
-| **Rows & Settings** (`qs.Components.Rows`) | `MatusRowLayout`, `MatusConnectedRow`, `MatusToggleRow`, `MatusStepperRow`, `MatusSliderRow`, `MatusTextInputRow` |
-| **Inputs** (`qs.Components.Inputs`) | `StyledTextInput`, `MatusStepper` |
-| **Sliders** (`qs.Components.Sliders`) | `MatusSlider`, `MatusWaveSlider` (single-pass GPU fragment shader) |
-| **Overlays** (`qs.Components.Overlays`) | `MatusCenteredModal`, `MatusConfirmPopup`, `MatusDetailHost`, `MatusFloatingWindow` |
-| **Shapes** (`qs.Components.Shapes`) | `MaterialShape` (35 M3 presets via `M3Shapes` plugin), `MaterialStateCookie`, `MaterialLoadingIndicator`, `MaterialWatermark` |
-| **Visuals** (`qs.Components.Visual`) | `MatusText` (standard text primitive — all labels), `MatusCircularProgress`, `MatusConcavedRect` (static Hub chrome/illustrations only), `MatusDivider`, `MatusWavyDivider`, `MatusFadeEffect`, `MatusFadeFlickable`, `MatusIcon` (all icons), `MatusLoadingIndicator`, `MatusProgressIndicator`, `MatusRipple`, `MatusMaskedImage`, `MatusScrollBar`, `MatusSpinner`, `RoundCorner` |
+| **Buttons & FABs** | `MatusButton`, `MatusIconButton`, `MatusResetButton`, `MatusConnectedButton`, `MatusSplitButton`, `MatusFabMenu` |
+| **Chips & Tabs** | `MatusChip`, `MatusTabStrip` |
+| **Switches & Steppers** | `MatusToggleSwitch`, `MatusStepper` |
+| **Search & Inputs** | `StyledTextInput`, `MatusSearchDropdown`, `MatusSearchList` |
+| **Connected Rows & Settings** | `MatusRowLayout`, `MatusConnectedRect`, `MatusConnectedRow`, `MatusDetailConnectedRow`, `MatusToggleRow`, `MatusStepperRow`, `MatusSliderRow`, `MatusTextInputRow` |
+| **Sliders & Progress** | `MatusSlider`, `MatusWaveSlider`, `MatusCircularProgress`, `MatusLoadingIndicator`, `MatusProgressIndicator`, `MatusSpinner` |
+| **Shapes & Containers** | `MaterialShape`, `ClippingMaterialShape`, `MaterialShapeIcon`, `MaterialStateCookie`, `MaterialLoadingIndicator`, `MaterialWatermark`, `LiquidShape`, `MatusConcavedRect` (static Hub only) |
+| **Visuals & Dividers** | `MatusText`, `MatusIcon`, `MatusSwapText`, `MatusDivider`, `MatusWavyDivider`, `MatusRipple`, `MatusSlotRipple`, `MatusMaskedImage`, `MatusFadeEffect`, `MatusFadeFlickable`, `MatusScrollBar`, `MatusColorSwatch`, `MatusDitherBlur`, `MatusSupersampled`, `MatusWallVisual`, `RoundCorner` |
+| **Overlays & Hosts** | `MatusCenteredModal`, `MatusConfirmPopup`, `MatusDetailHost`, `MatusFloatingWindow` |
 
----
+> **Not in `qs.Components/`**: Standalone floating/docked toolbars, snackbar, tooltip, checkbox, and radio are not in `qs.Components/` — do not invent or import nonexistent `Matus*` names for them.
 
 ## 5. Material 3 Motion Ladder
 
-Never use raw millisecond literals or arbitrary `Easing.*` types. Follow the motion ladder in **`.agents/docs/ui/motion-and-shapes.md`**:
+Never use raw millisecond literals or `Easing.*`. Climb this ladder in order (see [motion-and-shapes.md](../../docs/ui/motion-and-shapes.md)):
 
-```
-1. Entrance Presets    → PopAnim, SlideAnim, FadeAnim, RevealAnim, ShapeSettleAnim
-2. MatusAnim Wrapper   → MatusAnim { type: MatusAnim.Type.DefaultSpatial }
-3. MatusColorAnim      → Dedicated M3 color transition wrapper
-4. Raw MatusMotion     → MatusMotion.duration* and MatusMotion.curve*
-```
+1. **Entrance Presets** (`qs.Components.Animations`): `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`
+2. **`MatusAnim`**: `MatusAnim { type: MatusAnim.Type.DefaultSpatial }`
+3. **`MatusColorAnim`**: Dedicated M3 color transition wrapper
+4. **Raw `MatusMotion`**: `MatusMotion.duration*` and `MatusMotion.curve*`
 
-- **Spatial Transitions:** (Size, position, translation) use `MatusMotion.curveFastSpatial` / `curveDefaultSpatial` / `curveSlowSpatial`. May overshoot in Expressive mode.
-- **Effects Transitions:** (Opacity, color, blur) use `MatusMotion.curveFastEffects` / `curveDefaultEffects` / `curveSlowEffects`. NEVER overshoot.
+- **Spatial** (size, position, translation): `curveFastSpatial` / `curveDefaultSpatial` / `curveSlowSpatial` (may overshoot in Expressive mode).
+- **Effects** (opacity, color, blur): `curveFastEffects` / `curveDefaultEffects` / `curveSlowEffects` (**never** overshoot).
 
----
+## 6. Bar Widget Chrome Ownership
 
-## 6. Bar Widget Chrome Ownership (The end4 Model)
-
-When developing or refactoring Status Bar widgets (`quickshell/Modules/Bar/Widgets/`):
-- **Widgets hold NO chrome of their own.** They must never paint their own pill background or hover rectangles.
-- All slot chrome is painted exclusively by `MatusBarGroup` using `MatusBarChrome`.
-- Interactive widget primitives inherit `MatusBarPillWidget` (for text/icon pills) or `MatusBarIconWidget` (for cookie buttons).
+In `quickshell/Modules/Bar/Widgets/`:
+- **Widgets hold NO chrome of their own** — never paint pill backgrounds or hover rectangles inside a widget.
+- All slot chrome is painted by `MatusBarGroup` using `MatusBarChrome`.
+- Interactive widgets inherit `MatusBarPillWidget` or `MatusBarIconWidget`.

@@ -10,8 +10,6 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
-
 ## Process
 
 ### 1. Pin the fixed point
@@ -33,7 +31,40 @@ Look for the originating spec, in this order:
 
 ### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+Search the repo for every file that documents how code should be written. Always include `AGENTS.md`, `.agents/skills/code-convention/SKILL.md`, `.agents/docs/constraints/performance.md`, `.agents/docs/constraints/gotchas.md`, and any domain docs from `.agents/docs/README.md` touched by the diff.
+
+#### Matushell Concrete Review Checklist (Standards Axis)
+
+In addition to the smell baseline below, the Standards sub-agent must check every applicable item:
+
+1. **QML Readability & Conventions (`code-convention`)**:
+   - Internal properties, helpers, and throwaway bindings use `_` prefix; no AI essay headers or decorative section banners (`// --- ... ---`).
+   - Major UI blocks use short, plain greppable comments; no redundant comments on obvious properties.
+   - Standard Qt section ordering: `id` → `property` (public → `_` → animations) → `signal` → JS `functions` → bindings → child objects → inline `component`.
+   - `Connections` blocks place signal handlers BEFORE `target`/`enabled`.
+   - Layout files do not inline heavy popup instantiations, complex input masks, or `GlobalShortcut` bindings.
+2. **Design Tokens & Scaling (`.agents/docs/ui/design-tokens.md`)**:
+   - All dimensions, fonts, padding, spacing, and radii use hardcoded base × `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). No raw unscaled numbers or token-addition soup.
+   - Colors use `Theming.<role>` and `Theming.withAlpha()` — zero hardcoded hex codes.
+3. **Component Catalog Reuse (`quickshell/Components/`)**:
+   - Uses `MatusText` (no bare `Text` unless `// matus-text-keep`), `MatusIcon` (no bare glyph `Text`), and existing `qs.Components.*` primitives rather than reinventing them.
+4. **Performance & Frame Budget (`.agents/docs/constraints/performance.md`)**:
+   - Heavy work (JSON parsing, large file reads, image processing) offloaded from the 8ms QML thread.
+   - `layer.enabled` is NOT permanently enabled on resizing containers; shader effects gate `layer.enabled` to active animation state.
+   - Uses `ClippingRectangle` or `MatusMaskedImage` for rounded clipping instead of full `MultiEffect` mask pairs.
+   - Zero `Process`/shell forks for tasks handled by Quickshell APIs or Go daemon; no high-frequency polling timers on QML thread.
+5. **Wayland & Quickshell Gotchas (`.agents/docs/constraints/gotchas.md`)**:
+   - Layer surfaces with transparent hitboxes provide a dynamic `mask: Region` and gate inactive zones to `null`.
+   - Popout panels increment/decrement `MatusOverlays.activePopups` on open/close.
+   - Bar widgets (`quickshell/Modules/Bar/Widgets/`) hold NO chrome of their own — slot backgrounds are painted by `MatusBarGroup` / `MatusBarChrome`.
+   - `IdleMonitor` timeouts are never mutated on live instances; lockscreen grace periods don't trigger black screen traps.
+6. **Go Backend & IPC (`.agents/docs/backend/`)**:
+   - Socket writes/broadcasts acquire `client.mu.Lock()` with write deadlines.
+   - `backend/internal/` subsystems do not import sibling subsystems directly.
+   - Screencopy/color picking use in-memory POSIX shm (`memfd_create`), not CLI spawns (`grim`/`slurp`/`hyprpicker`).
+   - Logging uses `matus/internal/logger` (never `fmt.Println`); new Go packages have table-driven tests (`make test`).
+
+#### Smell Baseline
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 

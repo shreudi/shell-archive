@@ -8,7 +8,7 @@ Agent Navigation Card:
 - UI: .agents/docs/ui/ (Design Tokens, Colour Hierarchy, Shared Components, Motion & Shapes, Advanced Masking, Font Rendering)
 - Constraints: .agents/docs/constraints/ (Performance Guidelines, Quickshell & Wayland Gotchas)
 - Shaders: quickshell/Shaders/README.md
-- Relevant Skills: prime, docs-writer
+- Relevant Skills: docs-writer
 -->
 
 This directory contains the authoritative developer documentation, architecture specifications, API catalogs, and constraints for Matushell. It is structured for fast semantic navigation by AI coding agents and human developers.
@@ -25,13 +25,16 @@ This directory contains the authoritative developer documentation, architecture 
 | **[bar-panels.md](architecture/bar-panels.md)** | Top status bar layout, widget engine, grouping chrome, auto-hide | `BarContent`, `BarBackground`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, auto-hide modes & hover zones |
 | **[island-and-dashboard.md](architecture/island-and-dashboard.md)** | Dynamic Island dashboard, expanded state, and peripheral widgets | `IslandExpandedState`, `island-and-dashboard` dashboard grid, island auto-hide |
 | **[bar-popouts.md](architecture/bar-popouts.md)** | Bar popout panel system, two-part render contract, lifecycle | `BarPopout`, `BarPopoutBackground`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`, popout modes (connected/float) |
+| **[quick-toggles.md](architecture/quick-toggles.md)** | Control Center quick-toggles grid, toggle faces, state adapter | `QuickToggles/`, `ToggleFace`, `QuickToggleAdapter`, Control Center grid |
 | **[drawers.md](architecture/drawers.md)** | Bottom dock and app launcher drawer container | `DrawersContent`, `DrawerBackground`, `Dock`, `DockPreview`, `Launcher`, `LauncherCommands`, `MatusTaskbarService` |
 | **[settings-hub.md](architecture/settings-hub.md)** | Dedicated xdg toplevel Settings Hub window | `MatusFloatingWindow`, `HubState`, `PageRegistry`, `PageCompRegistry`, `HubPages`, settings rows |
+| **[hub-tones.md](architecture/hub-tones.md)** | Hub color tones, chapter palettes, surface tiering, illustrator theming | `HubTones`, chapter palettes, row vs well vs frame surface tiering |
 | **[capture-and-overlays.md](architecture/capture-and-overlays.md)** | Screen snip, screen recording, loupe color picker, Lockscreen, Polkit | `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `WlSessionLockSurface`, `PolkitDialog`, `MatusCenteredModal` |
 | **[system-services.md](architecture/system-services.md)** | Hybrid service integration (Native C++ vs Go socket) | `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `quickshell/Core/` |
 | **[ipc-and-cli.md](architecture/ipc-and-cli.md)** | Quickshell frontend IPC handlers & CLI routing | `Quickshell.IpcHandler`, `quickshell/Modules/Ipc/`, `WallpaperIpc`, `ThemeIpc`, `CavaIpc`, `DndIpc`, `matus shell` |
 | **[edit-mode.md](architecture/edit-mode.md)** | Desktop right-click menu & background-widget edit mode | `MatusEditMode`, `MatusWidgetRegistry`, `EditModeLogic`, `matushell:desktopmenu`, `matushell:editmode`, shrink-card viewport, undo/redo closures, catalog drawer |
 | **[background-widgets.md](architecture/background-widgets.md)** | Desktop wallpaper canvas & grid snapping | `matushell:bgwidgets`, `BackgroundWidgetWrapper`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill` |
+| **[background-widget-styles.md](architecture/background-widget-styles.md)** | Styleable widgets (glass/material/blur) token state machine | `BackgroundWidgetStyles`, glass-only hairlines, shared content tree (Todo, Calendar, Timers, Notes, Media, UserCard) |
 | **[startup-and-boot.md](architecture/startup-and-boot.md)** | Readiness gating, graceful boot, and service anchoring | `shellReady`, `revealOpacity`, baked defaults (`fallbackPalette`), `MatusStartService` |
 | **[imports-and-vfs.md](architecture/imports-and-vfs.md)** | Quickshell VFS scanner, `qs.*` imports, qmlls resolution | Import-driven scanner, anchor imports (`as` alias), no `qmldir` rule, canonical import ordering |
 
@@ -88,7 +91,9 @@ When starting any task, consult this table to find the required reading:
 | **Creating or styling UI components or buttons** | `.agents/docs/ui/design-tokens.md`, `.agents/docs/ui/colours-hierarchy.md`, `.agents/docs/ui/components.md` |
 | **Implementing animations, transitions, or size morphs** | `.agents/docs/ui/motion-and-shapes.md`, `.agents/docs/constraints/performance.md` |
 | **Modifying status bar, dock, popouts, or unified layer window** | `.agents/docs/architecture/unified-shell.md`, `.agents/docs/architecture/bar-panels.md`, `.agents/docs/architecture/drawers.md` |
-| **Working on Settings Hub, subpages, or settings rows** | `.agents/docs/architecture/settings-hub.md`, `.agents/docs/ui/components.md` |
+| **Working on Settings Hub, subpages, or settings rows** | `.agents/docs/architecture/settings-hub.md`, `.agents/docs/architecture/hub-tones.md`, `.agents/docs/ui/components.md` |
+| **Working on Control Center quick toggles** | `.agents/docs/architecture/quick-toggles.md`, `.agents/docs/ui/components.md` |
+| **Working on desktop background widgets or widget styles** | `.agents/docs/architecture/background-widgets.md`, `.agents/docs/architecture/background-widget-styles.md`, `.agents/docs/architecture/edit-mode.md` |
 | **Working on Snipping, Recording, Color Picker, Lockscreen, Polkit**| `.agents/docs/architecture/capture-and-overlays.md`, `.agents/docs/backend/architecture.md` |
 | **Dealing with Wayland idle monitors, seat grabs, or input masks** | `.agents/docs/constraints/gotchas.md`, `.agents/docs/architecture/unified-shell.md` |
 | **Adding a new dynamic QML folder or resolving import errors** | `.agents/docs/architecture/imports-and-vfs.md` |
