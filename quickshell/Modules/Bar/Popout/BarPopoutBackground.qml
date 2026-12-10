@@ -7,7 +7,9 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar
 
-// Background shell shape of the bar popout.
+// Background shell shape of the bar popout. Top-edge popouts (EdgeAnchoredTop,
+// the vertical-bar Dashboard) are not bar-attached and render through
+// BarPopoutTopBackground instead.
 Item {
     id: root
 
@@ -15,11 +17,11 @@ Item {
 
     // Popouts only load on the primary screen (overlaysLoader gate);
     readonly property var activeOverlay: MatusOverlays.activeOverlay
-    readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isPopout === true
+    readonly property bool hasOverlay: activeOverlay !== null && root.hasBar && activeOverlay.isPopout === true && activeOverlay.isEdgeAnchored !== true
     readonly property var _popout: root.hasOverlay ? root.activeOverlay : null
     readonly property var _dentPopout: {
         const closing = MatusOverlays.closingPopout
-        if (closing && closing.isPopout === true)
+        if (closing && closing.isPopout === true && closing.isEdgeAnchored !== true)
             return closing
         return root._popout
     }
@@ -32,16 +34,6 @@ Item {
     readonly property real _acrossHeight: root._popout ? BlobJelly.jellyExtent(_popout.contentHeight, _popout.roundedCornerRadius, _popout.contentSpatialProgress) : 0
     // Active-axis motion extent + anchor section id, consumed by BarFieldShapes
     // so the bar section this popout grew from bounces when the popout closes.
-    // The coupling only applies when the popout actually grows from the bar's
-    // docked edge: a top-edge popout on a vertical bar (Dashboard,
-    // EdgeAnchoredTop) must not bounce the side bar — the frame-band dent
-    // below still applies there.
-    readonly property bool _barOriginated: {
-        const p = root._popout
-        if (!p)
-            return false
-        return (p.barOrientation === BarGeometry.Orientation.Vertical && p.isSideOpen) || (p.barOrientation === BarGeometry.Orientation.Horizontal && !p.isSideOpen)
-    }
     readonly property var barMotion: coupling
     // The close slap: the popout slams back into the bar — the frame segment
     // under it pushes in and springs back (band-wide reach, band-scaled depth,
@@ -143,8 +135,8 @@ Item {
     QtObject {
         id: coupling
 
-        property real across: root._popout && root._barOriginated ? (root._popout.isSideOpen ? root._acrossWidth : root._acrossHeight) : 0
-        property string anchor: root._popout && root._barOriginated ? root._motionAnchor(root._popout) : ""
+        property real across: root._popout ? (root._popout.isSideOpen ? root._acrossWidth : root._acrossHeight) : 0
+        property string anchor: root._popout ? root._motionAnchor(root._popout) : ""
         property bool compress: root._popout ? root._popout.isSideOpen : true
     }
 
