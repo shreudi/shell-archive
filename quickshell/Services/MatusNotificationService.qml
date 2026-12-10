@@ -46,6 +46,7 @@ Item {
     readonly property string _imageCacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
     property var _imageCacheQueue: []
     property bool _imageCacheBusy: false
+    property string _grabSourceUrl: ""
     property string _grabTargetPath: ""
     property var _grabSavedCallback: null
     property int _imageCacheJobId: 0
@@ -439,8 +440,8 @@ Item {
     }
 
     // Renders a provider image URL (image://qsimage/...)
-    // dummy-image approach: load into a pixel-invisible Image inside
-    // this always-mapped window, grabToImage, saveToFile, then hand the file path back
+    // dummy-image approach: load into a pixel-invisible Image inside a
+    // lazy-loaded grab window, grabToImage, saveToFile, then hand the file path back
     function cacheProviderImage(sourceUrl, targetPath, onSaved) {
         if (!sourceUrl || !targetPath)
             return
@@ -448,26 +449,29 @@ Item {
             if (_imageCacheQueue[i].source === sourceUrl || _imageCacheQueue[i].target === targetPath)
                 return
         }
-        if (_imageCacheBusy && (_grabTargetPath === targetPath || (grabImage.source && grabImage.source.toString() === sourceUrl)))
+        if (_imageCacheBusy && (_grabTargetPath === targetPath || _grabSourceUrl === sourceUrl))
             return
-        _imageCacheQueue.push({
-            "source": sourceUrl,
-            "target": targetPath,
-            "onSaved": onSaved
-        })
+        _imageCacheQueue = _imageCacheQueue.concat([
+            {
+                "source": sourceUrl,
+                "target": targetPath,
+                "onSaved": onSaved
+            }
+        ])
         _processImageCacheQueue()
     }
 
     function _processImageCacheQueue() {
         if (_imageCacheBusy || _imageCacheQueue.length === 0)
             return
-        var job = _imageCacheQueue.shift()
-        _imageCacheBusy = true
+        var job = _imageCacheQueue[0]
+        _imageCacheQueue = _imageCacheQueue.slice(1)
         _imageCacheJobId++
         _grabTargetPath = job.target
         _grabSavedCallback = job.onSaved
+        _grabSourceUrl = job.source
+        _imageCacheBusy = true
         grabWatchdog.restart()
-        grabImage.source = job.source
     }
 
     function _finishImageCache(ok, jobId) {
@@ -476,10 +480,10 @@ Item {
         grabWatchdog.stop()
         var saved = ok ? _grabTargetPath : ""
         var callback = _grabSavedCallback
-        _imageCacheBusy = false
+        _grabSourceUrl = ""
         _grabTargetPath = ""
         _grabSavedCallback = null
-        grabImage.source = ""
+        _imageCacheBusy = false
         if (callback)
             callback(saved)
         _processImageCacheQueue()
@@ -511,9 +515,13 @@ Item {
     }
 
     // Cache files exist only to back history image previews, anything not
-    // mapped in notification_history.json is garbage. Runs after every history
-    // write (prune/remove/clear) and once after boot load.
+    // mapped in notification_history.json is garbage. Debounced so rapid
+    // history mutations coalesce into a single find sweep.
     function _cleanupOrphanImages() {
+        orphanCleanupTimer.restart()
+    }
+
+    function _runOrphanCleanup() {
         var keepMap = {}
         var sources = [historyList, _pendingHistory, popups, notifications]
         for (var s = 0; s < sources.length; s++) {
@@ -613,7 +621,7 @@ Item {
     Timer {
         id: historySaveTimer
 
-        interval: 200
+        interval: 1500
         onTriggered: {
             if (!root._historyLoaded)
                 return
@@ -621,6 +629,14 @@ Item {
             historyFileView.writeAdapter()
             MatusLogger.log("Notif", "History saved: " + root.historyList.length + " entries")
         }
+    }
+
+    // Coalesces orphan image sweeps so history bursts spawn one find process
+    Timer {
+        id: orphanCleanupTimer
+
+        interval: 2000
+        onTriggered: root._runOrphanCleanup()
     }
 
     // Sole writer is this shell no watchChanges, avoiding the hot-reload
@@ -688,48 +704,55 @@ Item {
         }
     }
 
-    // Pixel-invisible grab surface for provider image caching: mapped so grabToImage has a
-    // render context, empty input mask so it never intercepts pointers, transparent content
-    PanelWindow {
-        id: imageGrabWindow
+    // Pixel-invisible grab surface for provider image caching: lazy-loaded only while
+    // caching jobs are active so an idle PanelWindow Wayland surface is never permanently mapped
+    LazyLoader {
+        id: imageGrabLoader
 
-        color: "transparent"
-        implicitWidth: 128
-        implicitHeight: 128
-        mask: Region {}
-        WlrLayershell.namespace: "matushell:notifimagecache"
-        WlrLayershell.layer: WlrLayer.Bottom
-        WlrLayershell.exclusiveZone: -1
+        active: root._imageCacheBusy || root._imageCacheQueue.length > 0
 
-        Image {
-            id: grabImage
+        PanelWindow {
+            id: imageGrabWindow
 
-            x: -9999
-            y: -9999
-            width: 128
-            height: 128
-            cache: false
-            asynchronous: false
-            fillMode: Image.PreserveAspectCrop
+            color: "transparent"
+            implicitWidth: 128
+            implicitHeight: 128
+            mask: Region {}
+            WlrLayershell.namespace: "matushell:notifimagecache"
+            WlrLayershell.layer: WlrLayer.Bottom
+            WlrLayershell.exclusiveZone: -1
 
-            onStatusChanged: {
-                if (status === Image.Error) {
-                    MatusLogger.warn("Notif", "Image grab failed for " + root._grabTargetPath)
-                    root._finishImageCache(false, root._imageCacheJobId)
-                    return
-                }
-                if (status !== Image.Ready)
-                    return
-                var jobId = root._imageCacheJobId
-                var target = root._grabTargetPath
-                grabImage.grabToImage(function (result) {
-                    if (jobId !== root._imageCacheJobId || !root._imageCacheBusy)
+            Image {
+                id: grabImage
+
+                x: -9999
+                y: -9999
+                width: 128
+                height: 128
+                cache: false
+                asynchronous: false
+                fillMode: Image.PreserveAspectCrop
+                source: root._grabSourceUrl
+
+                onStatusChanged: {
+                    if (status === Image.Error) {
+                        MatusLogger.warn("Notif", "Image grab failed for " + root._grabTargetPath)
+                        root._finishImageCache(false, root._imageCacheJobId)
                         return
-                    var ok = result !== null && result.saveToFile(target)
-                    if (!ok)
-                        MatusLogger.warn("Notif", "Failed to save cached image " + target)
-                    root._finishImageCache(ok, jobId)
-                })
+                    }
+                    if (status !== Image.Ready)
+                        return
+                    var jobId = root._imageCacheJobId
+                    var target = root._grabTargetPath
+                    grabImage.grabToImage(function (result) {
+                        if (jobId !== root._imageCacheJobId || !root._imageCacheBusy)
+                            return
+                        var ok = result !== null && result.saveToFile(target)
+                        if (!ok)
+                            MatusLogger.warn("Notif", "Failed to save cached image " + target)
+                        root._finishImageCache(ok, jobId)
+                    })
+                }
             }
         }
     }

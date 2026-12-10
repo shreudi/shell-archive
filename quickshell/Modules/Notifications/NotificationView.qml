@@ -453,77 +453,77 @@ FocusScope {
             anchors.fill: parent
             visible: !tab.empty
 
-            Flickable {
-                id: notifFlickable
+            ListView {
+                id: notifListView
 
                 anchors.fill: parent
                 clip: true
-                contentWidth: width
-                contentHeight: notifColumn.implicitHeight
+                spacing: Theming.spacing
+                cacheBuffer: 400
                 layer.enabled: tab.panelOpen && tab.visible && contentHeight > height
                 layer.effect: MatusFadeEffect {
-                    view: notifFlickable
+                    view: notifListView
                 }
 
-                Column {
-                    id: notifColumn
+                // Slide cards smoothly when a group is dismissed or reordered
+                displaced: Transition {
+                    NumberAnimation {
+                        property: "y"
+                        duration: MatusMotion.durationMedium2
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
+                    }
+                }
 
-                    width: notifFlickable.width
-                    spacing: Theming.spacing
+                move: Transition {
+                    NumberAnimation {
+                        property: "y"
+                        duration: MatusMotion.durationMedium2
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: MatusMotion.curveStandard
+                    }
+                }
 
-                    // Slide cards smoothly when a group is dismissed or reordered
-                    move: Transition {
-                        NumberAnimation {
-                            property: "y"
-                            duration: MatusMotion.durationMedium2
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: MatusMotion.curveStandard
+                model: ScriptModel {
+                    objectProp: "groupKey"
+                    values: tab.groupedModel
+                }
+
+                delegate: NotificationGroupedCard {
+                    width: notifListView.width
+                    panelOpen: tab.panelOpen
+                    timeTick: tab.timeTick
+
+                    onDismissGroupClicked: function (notifs) {
+                        if (tab.isHistory) {
+                            var ids = []
+                            for (var i = 0; i < notifs.length; i++)
+                                ids.push(notifs[i].notifId)
+                            MatusNotificationService.removeFromHistoryBatch(ids)
+                        } else {
+                            for (var j = 0; j < notifs.length; j++)
+                                MatusNotificationService.dismissNotification(notifs[j])
                         }
                     }
 
-                    Repeater {
-                        model: ScriptModel {
-                            objectProp: "groupKey"
-                            values: tab.groupedModel
-                        }
+                    onDismissNotificationClicked: function (notif) {
+                        if (tab.isHistory)
+                            MatusNotificationService.removeFromHistory(notif.notifId)
+                        else
+                            MatusNotificationService.dismissNotification(notif)
+                    }
 
-                        delegate: NotificationGroupedCard {
-                            width: notifColumn.width
-                            panelOpen: tab.panelOpen
-                            timeTick: tab.timeTick
+                    onActionInvoked: {
+                        MatusNotificationService.closeListRequested()
+                    }
 
-                            onDismissGroupClicked: function (notifs) {
-                                if (tab.isHistory) {
-                                    var ids = []
-                                    for (var i = 0; i < notifs.length; i++)
-                                        ids.push(notifs[i].notifId)
-                                    MatusNotificationService.removeFromHistoryBatch(ids)
-                                } else {
-                                    for (var j = 0; j < notifs.length; j++)
-                                        MatusNotificationService.dismissNotification(notifs[j])
-                                }
-                            }
-
-                            onDismissNotificationClicked: function (notif) {
-                                if (tab.isHistory)
-                                    MatusNotificationService.removeFromHistory(notif.notifId)
-                                else
-                                    MatusNotificationService.dismissNotification(notif)
-                            }
-
-                            onActionInvoked: {
-                                MatusNotificationService.closeListRequested()
-                            }
-
-                            onLinkClicked: {
-                                MatusNotificationService.closeListRequested()
-                            }
-                        }
+                    onLinkClicked: {
+                        MatusNotificationService.closeListRequested()
                     }
                 }
 
                 ScrollBar.vertical: MatusScrollBar {
-                    flickable: notifFlickable
+                    flickable: notifListView
                 }
             }
         }

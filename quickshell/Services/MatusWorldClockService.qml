@@ -9,13 +9,14 @@ import qs.Core
 
 // World clock service: the user's city list shown on the Dashboard world
 // clock card (persisted JSON, MatusAlarmService storage pattern), plus a
-// searchable timezone catalog from a one-shot `timedatectl list-timezones`
-// scan with a static fallback list for non-systemd systems.
+// searchable timezone catalog lazily loaded from /usr/share/zoneinfo/zone1970.tab
+// with a static fallback list.
 //
-// City times: Qt's JS engine ignores the Intl `timeZone` option, so offsets
-// come from a one-shot `TZ=<zone> date +%z` sweep (end4-pC's WorldClock
-// pattern) — cached, refreshed on city changes and every 10 min for DST —
-// then applied to the UTC getters.
+// City times: Quickshell's JS engine has no Intl object at all (the
+// `timeZone` option is ignored in older V4 builds), so offsets come from a
+// debounced `TZ=<zone> date +%z` sweep (end4-pC's WorldClock pattern) —
+// cached, refreshed on city changes and every 10 min for DST — then applied
+// to the UTC getters.
 Item {
     id: root
 
@@ -31,7 +32,7 @@ Item {
 
     // --- Local State ---
     property bool canSave: false
-    property var scanResult: []
+    property bool _zonesLoaded: false
 
     // --- Time Anchor ---
     readonly property var now: systemClock.date
@@ -168,8 +169,17 @@ Item {
     // --- Functions ---
     function retain() {
         root.retainedCount++
-        if (root.retainedCount === 1)
+        if (root.retainedCount === 1) {
             root.refreshOffsets()
+            root.ensureZonesLoaded()
+        }
+    }
+
+    function ensureZonesLoaded() {
+        if (root._zonesLoaded)
+            return
+        root._zonesLoaded = true
+        zoneTabFile.path = "/usr/share/zoneinfo/zone1970.tab"
     }
 
     function release() {
@@ -229,6 +239,9 @@ Item {
 
     // Zone offset sweep — one bash process formats all configured cities at
     // once; debounced so bulk city edits cost a single spawn.
+    // (Intl is not a viable in-process path: Quickshell's QJSEngine ships
+    // without the Intl object, so DateTimeFormat throws and every offset
+    // would render as null / "--:--".)
     function refreshOffsets() {
         offsetRefreshDebounce.restart()
     }
@@ -286,6 +299,7 @@ Item {
         }
     }
 
+    // Parsed incrementally per line, assigned once on exit (never inside a binding; performance §5).
     Process {
         id: offsetProc
 
@@ -303,35 +317,47 @@ Item {
         }
     }
 
-    // One-shot zone scan — parsed incrementally per line, assigned once on
-    // exit (never inside a binding; performance §5).
-    Process {
-        id: zoneScan
+    // Lazy timezone catalog from zone1970.tab — loaded only on demand when
+    // ensureZonesLoaded() is called or the service is retained.
+    FileView {
+        id: zoneTabFile
 
-        running: true
-        command: ["timedatectl", "list-timezones"]
-
-        stdout: SplitParser {
-            onRead: data => {
-                const zone = data.trim()
+        path: ""
+        watchChanges: false
+        printErrors: false
+        onLoaded: {
+            const content = zoneTabFile.text()
+            if (!content)
+                return
+            const lines = content.split("\n")
+            const parsed = []
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim()
+                if (line === "" || line.startsWith("#"))
+                    continue
+                const cols = line.split("\t")
+                if (cols.length < 3)
+                    continue
+                const zone = cols[2].trim()
                 const parts = zone.split("/")
                 if (parts.length < 2)
-                    return
-                scanResult.push({
+                    continue
+                parsed.push({
                     "name": parts[parts.length - 1].replace(/_/g, " "),
                     "region": parts[parts.length - 2],
                     "timeZone": zone
                 })
             }
-        }
-
-        onExited: {
-            if (scanResult.length > 0) {
-                root.catalog = scanResult
-                MatusLogger.log("WClock", scanResult.length + " timezones indexed")
+            if (parsed.length > 0) {
+                parsed.sort((a, b) => a.timeZone.localeCompare(b.timeZone))
+                root.catalog = parsed
+                MatusLogger.log("WClock", parsed.length + " timezones indexed")
             } else {
-                MatusLogger.warn("WClock", "timedatectl unavailable — using fallback catalog")
+                MatusLogger.warn("WClock", "zone1970.tab empty — using fallback catalog")
             }
+        }
+        onLoadFailed: {
+            MatusLogger.warn("WClock", "zone1970.tab unavailable — using fallback catalog")
         }
     }
 
@@ -341,7 +367,6 @@ Item {
         path: root.storagePath
         watchChanges: false
         printErrors: false
-        blockWrites: true
         onLoaded: {
             try {
                 const content = cityFile.text()
