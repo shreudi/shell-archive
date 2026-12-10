@@ -8,6 +8,12 @@ Agent Navigation Card:
 - Relevant Skills: code-review, frontend-design, backend-dev
 -->
 
+| Domain | Sections |
+| :--- | :--- |
+| **GPU / Rendering** | §1, §2, §11, §14 |
+| **Services / I/O / Timers** | §3, §4, §5, §6, §13 |
+| **UI / Lifecycle / RAM** | §7, §8, §9, §10, §12, §15 |
+
 The QML event loop is single-threaded. Any operation taking longer than **8ms** drops frames, causing visual jank. Follow these strict performance limits.
 
 ---

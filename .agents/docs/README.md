@@ -71,7 +71,10 @@ This directory contains the authoritative developer documentation, architecture 
 | Document | Primary Focus | Key Constraints & Rules |
 | :--- | :--- | :--- |
 | **[performance.md](constraints/performance.md)** | Strict 8ms frame budget, GPU layer/FBO rules, process costs | 8ms frame budget, single-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle, process limits |
-| **[gotchas.md](constraints/gotchas.md)** | Quickshell, Wayland, and Qt Quick failure modes & workarounds | 30 numbered failure modes: `IdleMonitor` seat grabs, `FileView` JSON parse corruption, input masks, event loops |
+| **[gotchas.md](constraints/gotchas.md)** | Always-check gotchas index & domain routing table | Top rules summary, links to the 33 numbered failure modes by domain |
+| **[gotchas-wayland.md](constraints/gotchas-wayland.md)** | Wayland, Hyprland & input gotchas (§1, §2, §4, §8–§10, §12, §14, §29, §32) | `IdleMonitor`, seat grabs, `mask: Region` & `Translate`, `ExclusionMode.Ignore`, `HoverHandler`, `j/clients` |
+| **[gotchas-qt-ui.md](constraints/gotchas-qt-ui.md)** | Qt Scene Graph, layouts & UI lifecycle (§5–§7, §11, §13, §18–§19, §21, §23, §25–§27, §30–§31) | FBO/`MultiEffect`/blur, `ScriptModel`/`FolderListModel`, `Variants`, anchors, `Loader`/`LazyLoader`, `activePopups` |
+| **[gotchas-services-backend.md](constraints/gotchas-services-backend.md)** | Services, persistence, timers & Go daemon (§3, §15–§17, §20, §22, §24, §28, §33) | `FileView` + `JsonAdapter` races, `wifiEnabled`, `matugen`, monotonic timers, `retain()`, `image://qsimage`, `dbus` |
 
 ---
 

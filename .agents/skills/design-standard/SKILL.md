@@ -27,8 +27,9 @@ Never use raw hex codes or ad-hoc grayscale tints. Visual separation comes from 
 
 | Tier | Token | Standard Usage |
 | :--- | :--- | :--- |
-| **Base Canvas** | `Theming.surface` + `baseTransparency` | Root windows, frame ring, bar/drawer backgrounds, popout base, OSD, modals, Hub window |
+| **Base Canvas** | `Theming.shellSurface` (or `Theming.surface` inside unified `ShellBackgrounds` which applies `shellSurfaceOpacity` once) | Root windows, frame ring, bar/drawer backgrounds, popout base, OSD, modals, Hub window — respects `oledMode` + `baseTransparency` |
 | **Primary Containers** | `Theming.surfaceContainerLow` + `layerTransparency` | Dashboard cards, nav rail, Sidebar/Notifications canvas |
+| **Accented Containers** | `primaryContainer` / `secondaryContainer` / `tertiaryContainer` | Expressive domain-themed surfaces (e.g. Hub chapters — see [hub-tones.md](../../docs/architecture/hub-tones.md)) that intentionally use accent container roles instead of `surfaceContainerLow` |
 | **Nested Inset Rows** | `Theming.surface` + `layerTransparency` | Rows/cards inside a container host (recessed cut-out look) |
 | **Elevated Chips & Badges** | `Theming.surfaceContainerHighest` | Floating badges, interactive tags, draggable chips |
 | **Active / Selected** | `Theming.primaryContainer` / `primaryContainerOn` | Active buttons, selected tabs, checked states |
