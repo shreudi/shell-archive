@@ -280,3 +280,59 @@ func TestStoreHoldReplacesPrevious(t *testing.T) {
 	}
 	_ = first.Close()
 }
+
+func TestParseSlurpGeometry(t *testing.T) {
+	tests := []struct {
+		name    string
+		raw     string
+		want    [4]int
+		wantErr bool
+	}{
+		{name: "valid", raw: "120,45 800x600\n", want: [4]int{120, 45, 800, 600}},
+		{name: "empty", raw: "", wantErr: true},
+		{name: "bad format", raw: "120,45", wantErr: true},
+		{name: "zero size", raw: "10,10 0x100", wantErr: true},
+		{name: "negative size", raw: "10,10 100x-5", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			x, y, w, h, err := ParseSlurpGeometry(tt.raw)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ParseSlurpGeometry(%q) err=%v wantErr=%v", tt.raw, err, tt.wantErr)
+			}
+			if !tt.wantErr && [4]int{x, y, w, h} != tt.want {
+				t.Errorf("got (%d,%d,%d,%d) want %v", x, y, w, h, tt.want)
+			}
+		})
+	}
+}
+
+func TestMapGlobalRegion(t *testing.T) {
+	monitors := []MonitorGeometry{
+		{Name: "DP-1", X: 0, Y: 0, Width: 2560, Height: 1440, Scale: 1.0, Focused: false},
+		{Name: "HDMI-A-1", X: 2560, Y: 0, Width: 3840, Height: 2160, Scale: 1.5, Focused: true},
+	}
+
+	// Single monitor at scale 1.0
+	mon, lx, ly, lw, lh, err := MapGlobalRegion(100, 200, 300, 400, monitors)
+	if err != nil {
+		t.Fatalf("MapGlobalRegion DP-1: %v", err)
+	}
+	if mon != "DP-1" || lx != 100 || ly != 200 || lw != 300 || lh != 400 {
+		t.Errorf("DP-1 got (%s, %d, %d, %d, %d)", mon, lx, ly, lw, lh)
+	}
+
+	// Second monitor at scale 1.5 (logical 2560x1440 starting at x=2560)
+	mon, lx, ly, lw, lh, err = MapGlobalRegion(2660, 100, 200, 100, monitors)
+	if err != nil {
+		t.Fatalf("MapGlobalRegion HDMI-A-1: %v", err)
+	}
+	if mon != "HDMI-A-1" || lx != 150 || ly != 150 || lw != 300 || lh != 150 {
+		t.Errorf("HDMI-A-1 got (%s, %d, %d, %d, %d)", mon, lx, ly, lw, lh)
+	}
+
+	// Focused monitor helper
+	if got := FocusedMonitorName(monitors); got != "HDMI-A-1" {
+		t.Errorf("FocusedMonitorName = %q; want HDMI-A-1", got)
+	}
+}
