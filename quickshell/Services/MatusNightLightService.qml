@@ -16,7 +16,6 @@ Item {
     property int currentTemp: 4500
     property string currentMode: "night"
     property bool scheduleOverride: false
-    property int retainedCount: 0
 
     // --- Internal Functions ---
     function syncAndApply() {
@@ -28,16 +27,12 @@ Item {
     }
 
     // --- Public Functions ---
+    // Kept as no-ops for MatusServiceRef compatibility; scheduleTimer stays
+    // active whenever night light is enabled so scheduled transitions run headless.
     function retain() {
-        root.retainedCount++
-        // Catch up on schedule transitions missed while zero consumers held the timer.
-        if (root.retainedCount === 1 && root.nightLightEnabled)
-            root.applySettings()
     }
 
     function release() {
-        if (root.retainedCount > 0)
-            root.retainedCount--
     }
 
     function toggle() {

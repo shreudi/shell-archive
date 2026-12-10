@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "QuickToggleCatalog.js" as QuickToggleCatalog
 import "QuickToggleLayout.js" as QuickToggleLayout
+import "../../../../../Core/MatusEqual.js" as MatusEqual
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -100,11 +101,13 @@ Item {
     }
 
     readonly property bool isEmpty: !root.positionedPages || root.positionedPages.length === 0 || !root.positionedPages[0] || root.positionedPages[0].length === 0
+    readonly property var _defaultNormalizedPages: QuickToggleCatalog.normalizePages(MatusConfig.defaultSidebarPages, root.columns)
     readonly property bool layoutModified: {
         if (!MatusConfig.configLoaded)
             return false
-        return JSON.stringify(root.pages) !== JSON.stringify(QuickToggleCatalog.normalizePages(MatusConfig.defaultSidebarPages, root.columns))
+        return !MatusEqual.pageListsEqual(root.pages, root._defaultNormalizedPages)
     }
+
     readonly property real emptyHeight: Math.round(180 * Theming.paddingMultiplier)
     readonly property real currentContentHeight: root.isEmpty ? root.emptyHeight : Math.max(root.pageHeight(0), root.editController ? root.editController.resizePreviewBottom : 0)
 

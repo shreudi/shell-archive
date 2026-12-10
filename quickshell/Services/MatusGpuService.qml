@@ -1,6 +1,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import "../Core/MatusEqual.js" as MatusEqual
 import QtQuick
 import qs.Core
 import qs.Services
@@ -72,7 +73,7 @@ Item {
             // Arrays crossing the metricsReceived signal arrive as
             // V4Sequence, for which Array.isArray() is false — a truthiness
             // check is the only guard that lets the list through.
-            if (gpu.list)
+            if (gpu.list && !MatusEqual.objectArrayEqual(root.gpuList, gpu.list))
                 root.gpuList = gpu.list
 
             if (gpu.available)

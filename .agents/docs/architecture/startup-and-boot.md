@@ -53,7 +53,7 @@ In QML, `pragma Singleton` objects are only instantiated when first referenced. 
 4. **Media & System:** `MatusMprisService`, `MatusFaceService`, `MatusSystemService`, `MatusWallpaperService`, `MatusMatugenService`, `MatusLyricsService`, `MatusNotificationService`.
 5. **Productivity Timers:** `MatusAlarmService`, `MatusTimerService`, `MatusStopwatchService`, `MatusPomodoroService` (ensures alarms, timers, and stopwatches continue ticking while Dashboard popout is closed).
 
-Non-anchored services (such as `MatusNightLightService`) are consumer-gated via `MatusServiceRef` (`qs.Core`).
+Non-anchored services are consumer-gated via `MatusServiceRef` (`qs.Core`) — exception: `MatusNightLightService`'s `retain()`/`release()` are documented no-ops; its schedule timer runs whenever night light is enabled (headless transitions).
 
 ---
 

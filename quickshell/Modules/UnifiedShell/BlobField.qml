@@ -75,6 +75,9 @@ Item {
             link.push(Qt.vector4d(Number(s.fuse ?? root.smoothing), slot(s, 0), slot(s, 1), s.material ?? 0))
         }
         const shapeDent = root.shapeDent
+        const d0 = root._dentSnapshot[0]
+        const d1 = root._dentSnapshot[1]
+        const d2 = root._dentSnapshot[2]
         return {
             count: n,
             geometry: geometry,
@@ -83,10 +86,7 @@ Item {
             shapeDent: shapeDent ? Qt.vector4d(shapeDent.x, shapeDent.y, shapeDent.radiusX, shapeDent.radiusY) : zero,
             shapeDentDepth: shapeDent ? shapeDent.depth : 0,
             shapeDentTarget: shapeDent && index[shapeDent.target] !== undefined ? index[shapeDent.target] : -1,
-            dents: [0, 1, 2].map(i => {
-                const d = root._dentSnapshot[i]
-                return d ? Qt.vector4d(d.x, d.y, d.radius, d.depth) : zero
-            })
+            dents: [d0 ? Qt.vector4d(d0.x, d0.y, d0.radius, d0.depth) : zero, d1 ? Qt.vector4d(d1.x, d1.y, d1.radius, d1.depth) : zero, d2 ? Qt.vector4d(d2.x, d2.y, d2.radius, d2.depth) : zero]
         }
     }
 
