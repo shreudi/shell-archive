@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Buttons
+import qs.Modules.Hub.Components
 
 // Right-click desktop menu card. Corner anchors at the cursor; the host window
 // clamps it against the screen edges.
@@ -12,6 +12,9 @@ Item {
 
     property bool closing: false
     property bool shown: false
+
+    readonly property int _rowWidth: Math.round(256 * Theming.paddingMultiplier)
+    readonly property int _cardPad: Math.round(8 * Theming.paddingMultiplier)
 
     signal dismissRequested
     signal exitFinished
@@ -61,8 +64,8 @@ Item {
         id: cardBg
 
         anchors.centerIn: parent
-        width: menuColumn.width + 2 * Math.round(8 * Theming.paddingMultiplier)
-        height: menuColumn.height + 2 * Math.round(8 * Theming.paddingMultiplier)
+        width: menuColumn.width + 2 * root._cardPad
+        height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
 
@@ -70,16 +73,14 @@ Item {
             id: menuColumn
 
             anchors.centerIn: parent
-            spacing: Math.round(4 * Theming.spacingMultiplier)
+            spacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Edit Desktop
-            MatusButton {
-                width: Math.round(220 * Theming.paddingMultiplier)
+            HubNavRow {
+                width: root._rowWidth
+                first: true
                 iconName: "edit"
-                text: "Edit Desktop"
-                textAlignment: Text.AlignLeft
-                size: MatusButton.Size.M
-                nudgeOnHover: false
+                title: "Edit Desktop"
                 onClicked: {
                     MatusEditMode.openEditMode(MatusEditMode.desktopMenuScreen)
                     root.dismissRequested()
@@ -87,13 +88,10 @@ Item {
             }
 
             // Change wallpaper
-            MatusButton {
-                width: Math.round(220 * Theming.paddingMultiplier)
+            HubNavRow {
+                width: root._rowWidth
                 iconName: "wallpaper"
-                text: "Change Wallpaper"
-                textAlignment: Text.AlignLeft
-                size: MatusButton.Size.M
-                nudgeOnHover: false
+                title: "Change Wallpaper"
                 onClicked: {
                     MatusOverlays.toggleWallpaperPicker()
                     root.dismissRequested()
@@ -101,13 +99,11 @@ Item {
             }
 
             // Settings
-            MatusButton {
-                width: Math.round(220 * Theming.paddingMultiplier)
+            HubNavRow {
+                width: root._rowWidth
+                last: true
                 iconName: "settings"
-                text: "Settings"
-                textAlignment: Text.AlignLeft
-                size: MatusButton.Size.M
-                nudgeOnHover: false
+                title: "Settings"
                 onClicked: {
                     MatusOverlays.toggleHub()
                     root.dismissRequested()
