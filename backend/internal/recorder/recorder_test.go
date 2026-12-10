@@ -397,3 +397,39 @@ func TestClosePreservesRecording(t *testing.T) {
 		t.Fatalf("gpu-screen-recorder (pid %d) died on Close(): %v", pid, err)
 	}
 }
+
+func TestFindExternalCommFilterAndLiveness(t *testing.T) {
+	dir := t.TempDir()
+	writeProc := func(pid, comm, cmdline string) {
+		p := filepath.Join(dir, pid)
+		if err := os.MkdirAll(p, 0755); err != nil {
+			t.Fatalf("MkdirAll: %v", err)
+		}
+		if err := os.WriteFile(filepath.Join(p, "comm"), []byte(comm+"\n"), 0644); err != nil {
+			t.Fatalf("WriteFile comm: %v", err)
+		}
+		if err := os.WriteFile(filepath.Join(p, "cmdline"), []byte(cmdline), 0644); err != nil {
+			t.Fatalf("WriteFile cmdline: %v", err)
+		}
+	}
+
+	writeProc("100", "sleep", "sleep\x0010\x00")
+	writeProc("200", "gpu-screen-reco", "gpu-screen-recorder\x00-o\x00/tmp/out.mp4\x00")
+
+	pid, _, out := findExternal(dir)
+	if pid != 200 {
+		t.Fatalf("findExternal pid = %d; want 200", pid)
+	}
+	if out != "/tmp/out.mp4" {
+		t.Fatalf("findExternal output = %q; want /tmp/out.mp4", out)
+	}
+	if !isExternalAlive(dir, 200) {
+		t.Errorf("isExternalAlive(200) = false; want true")
+	}
+	if isExternalAlive(dir, 100) {
+		t.Errorf("isExternalAlive(100) = true; want false")
+	}
+	if isExternalAlive(dir, 999) {
+		t.Errorf("isExternalAlive(999) = true; want false")
+	}
+}

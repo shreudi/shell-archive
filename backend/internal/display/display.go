@@ -53,7 +53,7 @@ func New(srv *server.Server) *Service {
 	}
 
 	var dbusConn *dbus.Conn
-	if conn, err := dbus.SystemBus(); err == nil {
+	if conn, err := dbus.ConnectSystemBus(); err == nil {
 		dbusConn = conn
 	} else {
 		logger.Debugf("Display", "System D-Bus unavailable: %v", err)
@@ -71,10 +71,13 @@ func New(srv *server.Server) *Service {
 	s.registerHandlers()
 	s.startDDCWorker()
 
-	// Probe hardware asynchronously so daemon boot is never delayed
-	go s.probe()
+	// Fast-path sysfs backlight probe first (<1ms, no forks); fall back to
+	// slow external probes (asdbctl / ddcutil) asynchronously.
+	if !s.probeSysfsBacklight() {
+		go s.probeExternal()
+	}
 
-	// Start sysfs inotify and poll watcher for hardware backlight changes
+	// Start sysfs inotify watcher for hardware backlight changes
 	s.wg.Add(1)
 	go s.watchSysfsBacklight()
 
@@ -141,8 +144,8 @@ func (s *Service) broadcast() {
 	}
 }
 
-func (s *Service) probe() {
-	// 1. Try asdbctl (Apple Studio Display)
+func (s *Service) probeExternal() {
+	// Try asdbctl (Apple Studio Display)
 	if out, err := exec.Command("asdbctl", "get").Output(); err == nil {
 		trimmed := strings.TrimSpace(string(out))
 		if val, err := strconv.Atoi(trimmed); err == nil && val >= 0 {
@@ -158,7 +161,7 @@ func (s *Service) probe() {
 		}
 	}
 
-	// 2. Try ddcutil (external DDC/CI monitor)
+	// Try ddcutil (external DDC/CI monitor)
 	if out, err := exec.Command("ddcutil", "detect", "--brief").Output(); err == nil {
 		matches := i2cBusRegex.FindSubmatch(out)
 		if len(matches) > 1 {
@@ -182,11 +185,6 @@ func (s *Service) probe() {
 				}
 			}
 		}
-	}
-
-	// 3. Try sysfs backlight (laptops / internal displays)
-	if s.probeSysfsBacklight() {
-		return
 	}
 
 	s.mu.Lock()
@@ -257,14 +255,29 @@ func (s *Service) startDDCWorker() {
 	go func() {
 		defer s.wg.Done()
 		lastQueued := -1
-		ticker := time.NewTicker(400 * time.Millisecond)
-		defer ticker.Stop()
+		var timer *time.Timer
+		var timerC <-chan time.Time
 
 		for {
 			select {
 			case val := <-s.ddcQueue:
 				lastQueued = val
-			case <-ticker.C:
+				if timer == nil {
+					timer = time.NewTimer(400 * time.Millisecond)
+					timerC = timer.C
+				} else {
+					if !timer.Stop() {
+						select {
+						case <-timer.C:
+						default:
+						}
+					}
+					timer.Reset(400 * time.Millisecond)
+					timerC = timer.C
+				}
+			case <-timerC:
+				timer = nil
+				timerC = nil
 				if lastQueued >= 0 {
 					s.mu.RLock()
 					bus := s.ddcBus
@@ -275,6 +288,9 @@ func (s *Service) startDDCWorker() {
 					lastQueued = -1
 				}
 			case <-s.quit:
+				if timer != nil {
+					timer.Stop()
+				}
 				return
 			}
 		}
@@ -375,20 +391,26 @@ func (s *Service) watchSysfsBacklight() {
 	}
 
 	buf := make([]byte, 4096)
-	ticker := time.NewTicker(500 * time.Millisecond)
-	defer ticker.Stop()
 
 	for {
 		select {
 		case <-s.quit:
 			return
-		case <-ticker.C:
-			s.checkSysfsBrightnessChange()
 		default:
 		}
 
-		// Wait up to 500ms on inotify or stopFd
-		nEvents, err := unix.Poll(pollFds, 500)
+		// Block indefinitely (-1) when not using sysfs backlight (0 idle wakeups/sec).
+		// Only poll at 500ms when a sysfs backlight device is active.
+		s.mu.RLock()
+		isBacklight := s.backend == "backlight"
+		s.mu.RUnlock()
+
+		timeout := -1
+		if isBacklight {
+			timeout = 500
+		}
+
+		nEvents, err := unix.Poll(pollFds, timeout)
 		if err != nil {
 			if err == unix.EINTR {
 				continue
@@ -397,6 +419,9 @@ func (s *Service) watchSysfsBacklight() {
 		}
 
 		if nEvents == 0 {
+			if isBacklight {
+				s.checkSysfsBrightnessChange()
+			}
 			continue
 		}
 

@@ -29,6 +29,9 @@ const (
 	// some delay so it doesnt detect multiple presses from the same physical keypress on multiple devices
 	toggleDedupeWindow = 80 * time.Millisecond
 
+	// sysfsFallbackPollMs is the epoll timeout used only when no evdev devices are open.
+	sysfsFallbackPollMs = 350
+
 	// Linux ioctl constants for evdev
 	ioctlEvBit0      = 0x80044520 // EVIOCGBIT(0, 4)
 	ioctlLedBit      = 0x80014519 // EVIOCGLED(1)
@@ -43,21 +46,28 @@ func ioctl(fd int, req uint, arg unsafe.Pointer) error {
 	return nil
 }
 
-// Service monitors hardware keyboard lock states via evdev and sysfs inotify.
+// Service monitors hardware keyboard lock states via a single epoll loop over evdev/inotify,
+// falling back to cached sysfs LED polling only when no evdev devices are open.
 type Service struct {
-	srv         *server.Server
-	sysfsPath   string
-	available   bool
-	capsLock    bool
-	numLock     bool
-	devices     map[string]*os.File
-	devicePaths map[string]bool
-	lastToggle  map[uint16]time.Time
-	stopFd      int
-	mu          sync.RWMutex
-	quit        chan struct{}
-	closeOnce   sync.Once
-	wg          sync.WaitGroup
+	srv          *server.Server
+	sysfsPath    string
+	available    bool
+	capsLock     bool
+	numLock      bool
+	devices      map[string]*os.File
+	fdToPath     map[int]string
+	devicePaths  map[string]bool
+	lastToggle   map[uint16]time.Time
+	epollFd      int
+	stopFd       int
+	sysfsCacheMu sync.Mutex
+	sysfsCached  bool
+	capsLedPaths []string
+	numLedPaths  []string
+	mu           sync.RWMutex
+	quit         chan struct{}
+	closeOnce    sync.Once
+	wg           sync.WaitGroup
 }
 
 // New creates and starts the Keyboard Lock Service.
@@ -68,12 +78,20 @@ func New(srv *server.Server) *Service {
 		stopFd = -1
 	}
 
+	epollFd, err := unix.EpollCreate1(unix.EPOLL_CLOEXEC)
+	if err != nil {
+		logger.Errorf("Keyboard", "Failed to create epoll fd: %v; keyboard monitoring disabled (no polling fallback)", err)
+		epollFd = -1
+	}
+
 	s := &Service{
 		srv:         srv,
 		sysfsPath:   "/sys/class/leds",
 		devices:     make(map[string]*os.File),
+		fdToPath:    make(map[int]string),
 		devicePaths: make(map[string]bool),
 		lastToggle:  make(map[uint16]time.Time),
+		epollFd:     epollFd,
 		stopFd:      stopFd,
 		quit:        make(chan struct{}),
 	}
@@ -84,12 +102,12 @@ func New(srv *server.Server) *Service {
 	return s
 }
 
-// Close stops all device listeners and inotify watchers cleanly.
+// Close stops the epoll event loop and closes all file descriptors cleanly.
 func (s *Service) Close() {
 	s.closeOnce.Do(func() {
 		close(s.quit)
 
-		// Wake up all polling goroutines via stopFd
+		// Wake up the epoll loop via stopFd
 		if s.stopFd >= 0 {
 			var b [8]byte
 			binary.LittleEndian.PutUint64(b[:], 1)
@@ -100,6 +118,9 @@ func (s *Service) Close() {
 
 		if s.stopFd >= 0 {
 			_ = unix.Close(s.stopFd)
+		}
+		if s.epollFd >= 0 {
+			_ = unix.Close(s.epollFd)
 		}
 	})
 }
@@ -186,12 +207,14 @@ func (s *Service) init() {
 		s.broadcast()
 	}
 
-	// 2. Scan and monitor evdev devices
+	// 2. Scan and register evdev devices on epollFd
 	s.scanAndMonitorEvdev()
 
-	// 3. Start inotify watcher for device hotplug & sysfs fallback poller
-	s.wg.Add(1)
-	go s.watchHotplugAndSysfs()
+	// 3. Start single epoll event loop (evdev + inotify hotplug + sysfs fallback when 0 devices)
+	if s.epollFd >= 0 {
+		s.wg.Add(1)
+		go s.eventLoop()
+	}
 }
 
 // claimToggle admits one optimistic toggle per lock key within the dedupe
@@ -236,38 +259,76 @@ func (s *Service) probeInitialState() (caps, num, ok bool) {
 	return s.probeCurrentState()
 }
 
-func (s *Service) readSysfsState() (caps, num, ok bool) {
+func (s *Service) invalidateSysfsCache() {
+	s.sysfsCacheMu.Lock()
+	s.sysfsCached = false
+	s.capsLedPaths = nil
+	s.numLedPaths = nil
+	s.sysfsCacheMu.Unlock()
+}
+
+func (s *Service) getSysfsLedPaths(forceRefresh bool) (capsPaths, numPaths []string) {
 	basePath := s.sysfsPath
 	if basePath == "" {
 		basePath = "/sys/class/leds"
 	}
-	found := false
-	capsMatches, _ := filepath.Glob(filepath.Join(basePath, "*::capslock/brightness"))
-	for _, p := range capsMatches {
-		if data, err := os.ReadFile(p); err == nil {
-			found = true
-			if strings.TrimSpace(string(data)) == "1" {
-				caps = true
-				break
-			}
+
+	s.sysfsCacheMu.Lock()
+	defer s.sysfsCacheMu.Unlock()
+
+	if !s.sysfsCached || forceRefresh {
+		s.capsLedPaths, _ = filepath.Glob(filepath.Join(basePath, "*::capslock/brightness"))
+		s.numLedPaths, _ = filepath.Glob(filepath.Join(basePath, "*::numlock/brightness"))
+		s.sysfsCached = true
+	}
+	return s.capsLedPaths, s.numLedPaths
+}
+
+func (s *Service) readSysfsState() (caps, num, ok bool) {
+	capsPaths, numPaths := s.getSysfsLedPaths(false)
+	caps, num, ok, hadErr := readSysfsPaths(capsPaths, numPaths)
+	if hadErr {
+		// Re-glob once on read error (e.g., hotplugged/removed LED path).
+		capsPaths, numPaths = s.getSysfsLedPaths(true)
+		caps, num, ok, _ = readSysfsPaths(capsPaths, numPaths)
+	}
+	return caps, num, ok
+}
+
+func readSysfsPaths(capsPaths, numPaths []string) (caps, num, found, hadErr bool) {
+	for _, p := range capsPaths {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			hadErr = true
+			continue
+		}
+		found = true
+		if strings.TrimSpace(string(data)) == "1" {
+			caps = true
+			break
 		}
 	}
 
-	numMatches, _ := filepath.Glob(filepath.Join(basePath, "*::numlock/brightness"))
-	for _, p := range numMatches {
-		if data, err := os.ReadFile(p); err == nil {
-			found = true
-			if strings.TrimSpace(string(data)) == "1" {
-				num = true
-				break
-			}
+	for _, p := range numPaths {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			hadErr = true
+			continue
+		}
+		found = true
+		if strings.TrimSpace(string(data)) == "1" {
+			num = true
+			break
 		}
 	}
 
-	return caps, num, found
+	return caps, num, found, hadErr
 }
 
 func (s *Service) scanAndMonitorEvdev() {
+	if s.epollFd < 0 {
+		return
+	}
 	select {
 	case <-s.quit:
 		return
@@ -329,86 +390,83 @@ func (s *Service) scanAndMonitorEvdev() {
 			continue
 		}
 
+		ev := &unix.EpollEvent{
+			Events: unix.EPOLLIN,
+			Fd:     int32(fd),
+		}
+		if err := unix.EpollCtl(s.epollFd, unix.EPOLL_CTL_ADD, fd, ev); err != nil {
+			_ = f.Close()
+			s.mu.Lock()
+			delete(s.devicePaths, devPath)
+			s.mu.Unlock()
+			continue
+		}
+
 		s.mu.Lock()
 		select {
 		case <-s.quit:
 			s.mu.Unlock()
+			_ = unix.EpollCtl(s.epollFd, unix.EPOLL_CTL_DEL, fd, nil)
 			_ = f.Close()
 			return
 		default:
 		}
 		s.devices[devPath] = f
-		s.wg.Add(1)
+		s.fdToPath[fd] = devPath
 		s.mu.Unlock()
-
-		go s.monitorDevice(devPath, f, fd)
 	}
 }
 
-func (s *Service) monitorDevice(devPath string, f *os.File, fd int) {
-	defer func() {
-		_ = f.Close()
-		s.mu.Lock()
-		delete(s.devices, devPath)
-		delete(s.devicePaths, devPath)
-		s.mu.Unlock()
-		s.wg.Done()
-	}()
+func (s *Service) removeDeviceByFd(fd int) {
+	_ = unix.EpollCtl(s.epollFd, unix.EPOLL_CTL_DEL, fd, nil)
 
-	// Event struct sizing: 24 bytes on 64-bit, 16 bytes on 32-bit
-	var timeVal syscall.Timeval
-	eventSize := int(unsafe.Sizeof(timeVal)) + 2 + 2 + 4
-	buf := make([]byte, eventSize*16)
-
-	pollFds := []unix.PollFd{
-		{Fd: int32(fd), Events: unix.POLLIN},
-	}
-	if s.stopFd >= 0 {
-		pollFds = append(pollFds, unix.PollFd{Fd: int32(s.stopFd), Events: unix.POLLIN})
-	}
-
-	for {
-		select {
-		case <-s.quit:
-			return
-		default:
+	s.mu.Lock()
+	devPath, ok := s.fdToPath[fd]
+	if ok {
+		delete(s.fdToPath, fd)
+		if f, exists := s.devices[devPath]; exists {
+			delete(s.devices, devPath)
+			_ = f.Close()
 		}
+		delete(s.devicePaths, devPath)
+	}
+	s.mu.Unlock()
+}
 
-		nEvents, err := unix.Poll(pollFds, -1)
+func (s *Service) closeAllDevices() {
+	s.mu.Lock()
+	for fd, devPath := range s.fdToPath {
+		_ = unix.EpollCtl(s.epollFd, unix.EPOLL_CTL_DEL, fd, nil)
+		if f, exists := s.devices[devPath]; exists {
+			_ = f.Close()
+			delete(s.devices, devPath)
+		}
+		delete(s.devicePaths, devPath)
+		delete(s.fdToPath, fd)
+	}
+	s.mu.Unlock()
+}
+
+func (s *Service) handleEvdevReadable(fd int, buf []byte, eventSize, timeValSize int) {
+	for {
+		n, err := unix.Read(fd, buf)
 		if err != nil {
+			if err == unix.EAGAIN || err == unix.EWOULDBLOCK {
+				return
+			}
 			if err == unix.EINTR {
 				continue
 			}
+			s.removeDeviceByFd(fd)
 			return
 		}
-
-		if nEvents == 0 {
-			continue
-		}
-
-		// Check stop notification
-		if len(pollFds) > 1 && (pollFds[1].Revents&unix.POLLIN) != 0 {
-			return
-		}
-
-		if (pollFds[0].Revents & (unix.POLLERR | unix.POLLHUP | unix.POLLNVAL)) != 0 {
-			return
-		}
-
-		if (pollFds[0].Revents & unix.POLLIN) == 0 {
-			continue
-		}
-
-		n, err := unix.Read(fd, buf)
-		if err != nil {
-			if err == unix.EAGAIN || err == unix.EWOULDBLOCK || err == unix.EINTR {
-				continue
-			}
+		if n == 0 {
+			s.removeDeviceByFd(fd)
 			return
 		}
 
 		for i := 0; i+eventSize <= n; i += eventSize {
-			offset := i + int(unsafe.Sizeof(timeVal))
+			offset := i + timeValSize
 			evType := binary.LittleEndian.Uint16(buf[offset : offset+2])
 			evCode := binary.LittleEndian.Uint16(buf[offset+2 : offset+4])
 			evVal := int32(binary.LittleEndian.Uint32(buf[offset+4 : offset+8]))
@@ -447,8 +505,18 @@ func (s *Service) monitorDevice(devPath string, f *os.File, fd int) {
 	}
 }
 
-func (s *Service) watchHotplugAndSysfs() {
-	defer s.wg.Done()
+func (s *Service) eventLoop() {
+	defer func() {
+		s.closeAllDevices()
+		s.wg.Done()
+	}()
+
+	if s.stopFd >= 0 {
+		_ = unix.EpollCtl(s.epollFd, unix.EPOLL_CTL_ADD, s.stopFd, &unix.EpollEvent{
+			Events: unix.EPOLLIN,
+			Fd:     int32(s.stopFd),
+		})
+	}
 
 	inotifyFd, err := unix.InotifyInit1(unix.IN_CLOEXEC | unix.IN_NONBLOCK)
 	if err != nil {
@@ -456,44 +524,43 @@ func (s *Service) watchHotplugAndSysfs() {
 		inotifyFd = -1
 	} else {
 		defer func() {
+			_ = unix.EpollCtl(s.epollFd, unix.EPOLL_CTL_DEL, inotifyFd, nil)
 			_ = unix.Close(inotifyFd)
 		}()
-		// Watch /dev/input for hotplug
 		_, _ = unix.InotifyAddWatch(inotifyFd, "/dev/input", unix.IN_CREATE|unix.IN_DELETE)
+		_ = unix.EpollCtl(s.epollFd, unix.EPOLL_CTL_ADD, inotifyFd, &unix.EpollEvent{
+			Events: unix.EPOLLIN,
+			Fd:     int32(inotifyFd),
+		})
 	}
 
-	pollFds := []unix.PollFd{}
-	if inotifyFd >= 0 {
-		pollFds = append(pollFds, unix.PollFd{Fd: int32(inotifyFd), Events: unix.POLLIN})
-	}
-	if s.stopFd >= 0 {
-		pollFds = append(pollFds, unix.PollFd{Fd: int32(s.stopFd), Events: unix.POLLIN})
-	}
-
-	buf := make([]byte, 4096)
-	ticker := time.NewTicker(50 * time.Millisecond)
-	defer ticker.Stop()
+	// Event struct sizing: 24 bytes on 64-bit, 16 bytes on 32-bit
+	var timeVal syscall.Timeval
+	timeValSize := int(unsafe.Sizeof(timeVal))
+	eventSize := timeValSize + 2 + 2 + 4
+	evBuf := make([]byte, eventSize*16)
+	inotifyBuf := make([]byte, 4096)
+	events := make([]unix.EpollEvent, 32)
 
 	for {
 		select {
 		case <-s.quit:
 			return
-		case <-ticker.C:
-			// If no evdev devices are currently open (e.g. unprivileged user), poll sysfs fallback
-			s.mu.RLock()
-			hasDevices := len(s.devices) > 0
-			s.mu.RUnlock()
-
-			if !hasDevices {
-				if caps, num, ok := s.readSysfsState(); ok {
-					s.updateLocks(caps, num)
-				}
-			}
 		default:
 		}
 
-		// Wait up to 50ms on inotify / stopFd
-		nEvents, err := unix.Poll(pollFds, 50)
+		// Block indefinitely (-1) when evdev devices are open (0 idle wakeups/sec).
+		// Fall back to periodic sysfs polling only when no evdev devices are open.
+		s.mu.RLock()
+		hasDevices := len(s.devices) > 0
+		s.mu.RUnlock()
+
+		timeout := -1
+		if !hasDevices {
+			timeout = sysfsFallbackPollMs
+		}
+
+		n, err := unix.EpollWait(s.epollFd, events, timeout)
 		if err != nil {
 			if err == unix.EINTR {
 				continue
@@ -501,30 +568,44 @@ func (s *Service) watchHotplugAndSysfs() {
 			return
 		}
 
-		if nEvents == 0 {
+		if n == 0 {
+			// Timeout reached while in sysfs fallback mode (no evdev devices open).
+			if caps, num, ok := s.readSysfsState(); ok {
+				s.updateLocks(caps, num)
+			}
 			continue
 		}
 
-		// Check stop notification
-		if s.stopFd >= 0 {
-			for _, p := range pollFds {
-				if p.Fd == int32(s.stopFd) && (p.Revents&unix.POLLIN) != 0 {
-					return
-				}
-			}
-		}
+		for i := 0; i < n; i++ {
+			fd := int(events[i].Fd)
+			revents := events[i].Events
 
-		if inotifyFd >= 0 {
-			for _, p := range pollFds {
-				if p.Fd == int32(inotifyFd) && (p.Revents&unix.POLLIN) != 0 {
-					n, err := unix.Read(inotifyFd, buf)
-					if err == nil && n > 0 {
-						s.scanAndMonitorEvdev()
-						if caps, num, ok := s.readSysfsState(); ok {
-							s.updateLocks(caps, num)
-						}
+			if s.stopFd >= 0 && fd == s.stopFd {
+				return
+			}
+
+			if inotifyFd >= 0 && fd == inotifyFd {
+				for {
+					rn, rerr := unix.Read(inotifyFd, inotifyBuf)
+					if rerr != nil || rn <= 0 {
+						break
 					}
 				}
+				s.invalidateSysfsCache()
+				s.scanAndMonitorEvdev()
+				if caps, num, ok := s.readSysfsState(); ok {
+					s.updateLocks(caps, num)
+				}
+				continue
+			}
+
+			if (revents & (unix.EPOLLERR | unix.EPOLLHUP)) != 0 {
+				s.removeDeviceByFd(fd)
+				continue
+			}
+
+			if (revents & unix.EPOLLIN) != 0 {
+				s.handleEvdevReadable(fd, evBuf, eventSize, timeValSize)
 			}
 		}
 	}

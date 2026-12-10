@@ -37,8 +37,12 @@ type Service struct {
 	activeProfile string
 	profiles      []string
 	sysfsPolicy   string
-	mu            sync.RWMutex
-	quit          chan struct{}
+
+	// sysfsSet is injectable for tests; nil uses pkexec+cpupower.
+	sysfsSet func(gov string) *exec.Cmd
+
+	mu   sync.RWMutex
+	quit chan struct{}
 }
 
 // New creates and initializes the Power Service.
@@ -102,8 +106,8 @@ func (s *Service) broadcast() {
 }
 
 func (s *Service) init() {
-	// 1. Try D-Bus connection
-	conn, err := dbus.SystemBus()
+	// 1. Try private D-Bus connection (safe to close in Close() without affecting global singleton)
+	conn, err := dbus.ConnectSystemBus()
 	if err == nil {
 		s.bus = conn
 
@@ -278,15 +282,35 @@ func (s *Service) SetProfile(profile string) error {
 	}
 
 	if backend == "sysfs" {
-		gov := ProfileToGovernor(profile)
-		cmd := exec.Command("pkexec", "cpupower", "frequency-set", "-g", gov)
-		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("sysfs set governor failed: %w", err)
+		// Validate synchronously so the IPC caller sees an immediate error
+		// instead of a success ack for a profile the backend can never apply.
+		s.mu.RLock()
+		offered := contains(s.profiles, profile)
+		s.mu.RUnlock()
+		if !offered {
+			return fmt.Errorf("profile %q not offered by sysfs backend (available: %v)", profile, s.profiles)
 		}
-		s.mu.Lock()
-		s.activeProfile = profile
-		s.mu.Unlock()
-		s.broadcast()
+		gov := ProfileToGovernor(profile)
+		run := func() {
+			set := s.sysfsSet
+			if set == nil {
+				set = defaultSysfsSet
+			}
+			if err := set(gov).Run(); err != nil {
+				logger.Warnf("Power", "sysfs set governor %q failed: %v", gov, err)
+				s.broadcast() // re-sync clients to the unchanged (truthful) state
+				return
+			}
+			s.mu.Lock()
+			s.activeProfile = profile
+			s.mu.Unlock()
+			s.broadcast()
+		}
+		if s.srv != nil {
+			s.srv.Go(run)
+		} else {
+			go run()
+		}
 		return nil
 	}
 
@@ -313,8 +337,18 @@ func ProfileToGovernor(profile string) string {
 	case "performance":
 		return "performance"
 	default:
+		// shortcut: "ondemand" is absent on modern intel_pstate/amd-pstate
+		// (only performance|powersave); balanced normally goes through the
+		// D-Bus power-profiles-daemon path, and sysfs balanced fails the
+		// offered-profile validation unless the kernel offers ondemand.
+		// Revisit if sysfs ever becomes the primary backend.
 		return "ondemand"
 	}
+}
+
+// defaultSysfsSet builds the privileged governor-set command.
+func defaultSysfsSet(gov string) *exec.Cmd {
+	return exec.Command("pkexec", "cpupower", "frequency-set", "-g", gov)
 }
 
 func contains(slice []string, val string) bool {

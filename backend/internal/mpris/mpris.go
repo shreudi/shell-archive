@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"sync"
 	"time"
 
 	"github.com/godbus/dbus/v5"
@@ -43,20 +44,78 @@ type positionReply struct {
 	Serial   uint64  `json:"serial"`
 }
 
-// Service registers the MPRIS socket handlers.
+// Service registers the MPRIS socket handlers and maintains a lazily
+// initialized persistent session D-Bus connection.
 type Service struct {
-	srv *server.Server
+	srv       *server.Server
+	mu        sync.Mutex
+	conn      *dbus.Conn
+	closed    bool
+	connectFn func() (*dbus.Conn, error)
+}
+
+// connectSessionBus is the default connection factory (test seams may override).
+func connectSessionBus() (*dbus.Conn, error) {
+	return dbus.ConnectSessionBus()
 }
 
 // New creates and initializes the MPRIS service.
 func New(srv *server.Server) *Service {
-	s := &Service{srv: srv}
+	s := &Service{
+		srv:       srv,
+		connectFn: connectSessionBus,
+	}
 	s.registerHandlers()
 	return s
 }
 
-// Close releases any resources held by the service.
-func (s *Service) Close() {}
+// Close releases the persistent session D-Bus connection if open.
+func (s *Service) Close() {
+	s.mu.Lock()
+	s.closed = true
+	conn := s.conn
+	s.conn = nil
+	s.mu.Unlock()
+
+	if conn != nil {
+		_ = conn.Close()
+	}
+}
+
+func (s *Service) getConn() (*dbus.Conn, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.closed {
+		return nil, fmt.Errorf("mpris service closed")
+	}
+	if s.conn != nil && s.conn.Connected() {
+		return s.conn, nil
+	}
+	if s.conn != nil {
+		_ = s.conn.Close()
+		s.conn = nil
+	}
+	connect := s.connectFn
+	if connect == nil {
+		connect = connectSessionBus
+	}
+	conn, err := connect()
+	if err != nil {
+		return nil, fmt.Errorf("session bus: %w", err)
+	}
+	s.conn = conn
+	return conn, nil
+}
+
+func (s *Service) resetConn(bad *dbus.Conn) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.conn == bad && bad != nil {
+		_ = bad.Close()
+		s.conn = nil
+	}
+}
 
 func (s *Service) registerHandlers() {
 	if s.srv == nil {
@@ -70,7 +129,7 @@ func (s *Service) registerHandlers() {
 		}
 		s.srv.Go(func() {
 			reply := positionReply{Serial: req.Serial}
-			position, err := probePosition(req.BusName)
+			position, err := s.probePosition(req.BusName)
 			if err != nil {
 				logger.Warnf("Mpris", "Position probe failed for %s: %v", req.BusName, err)
 			} else {
@@ -84,30 +143,40 @@ func (s *Service) registerHandlers() {
 }
 
 // probePosition reads org.mpris.MediaPlayer2.Player.Position (microseconds)
-// over a short-lived session bus connection and converts it to seconds.
-func probePosition(busName string) (float64, error) {
+// over the persistent session bus connection and converts it to seconds.
+// If the underlying connection dropped, it reconnects automatically and retries once.
+func (s *Service) probePosition(busName string) (float64, error) {
 	if busName == "" {
 		return 0, fmt.Errorf("empty busName")
 	}
-	conn, err := dbus.ConnectSessionBus()
-	if err != nil {
-		return 0, fmt.Errorf("session bus: %w", err)
-	}
-	defer conn.Close()
 
-	obj := conn.Object(busName, playerPath)
-	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
-	defer cancel()
+	var lastErr error
+	for attempt := 0; attempt < 2; attempt++ {
+		conn, err := s.getConn()
+		if err != nil {
+			return 0, err
+		}
 
-	position, err := readPosition(ctx, func(ctx context.Context) (dbus.Variant, error) {
-		var value dbus.Variant
-		err := obj.CallWithContext(ctx, propertyCall, 0, playerIface, "Position").Store(&value)
-		return value, err
-	})
-	if err != nil {
-		return 0, fmt.Errorf("get Position: %w", err)
+		obj := conn.Object(busName, playerPath)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
+		position, err := readPosition(ctx, func(ctx context.Context) (dbus.Variant, error) {
+			var value dbus.Variant
+			err := obj.CallWithContext(ctx, propertyCall, 0, playerIface, "Position").Store(&value)
+			return value, err
+		})
+		cancel()
+
+		if err == nil {
+			return position, nil
+		}
+		lastErr = err
+		if !conn.Connected() {
+			s.resetConn(conn)
+			continue
+		}
+		break
 	}
-	return position, nil
+	return 0, fmt.Errorf("get Position: %w", lastErr)
 }
 
 func readPosition(ctx context.Context, fetch func(context.Context) (dbus.Variant, error)) (float64, error) {
