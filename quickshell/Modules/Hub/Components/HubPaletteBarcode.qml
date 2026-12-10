@@ -303,7 +303,7 @@ Item {
 
                         TapHandler {
                             onTapped: {
-                                Quickshell.execDetached(["wl-copy", stripeRect.modelData.color.toString().toUpperCase()])
+                                Quickshell.clipboardText = stripeRect.modelData.color.toString().toUpperCase()
                             }
                         }
                     }

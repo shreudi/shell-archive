@@ -214,7 +214,6 @@ Item {
         path: root.storagePath
         watchChanges: false
         printErrors: false
-        blockWrites: true
         onLoaded: {
             try {
                 const content = alarmFile.text()

@@ -86,7 +86,6 @@ Item {
 
     FileView {
         path: "/proc/uptime"
-        blockLoading: true
 
         onLoaded: {
             var parts = text().trim().split(" ")
@@ -102,14 +101,12 @@ Item {
 
     FileView {
         path: "/etc/os-release"
-        blockLoading: true
 
         onLoaded: root.parseOsRelease(text())
     }
 
     FileView {
         path: "/etc/hostname"
-        blockLoading: true
 
         onLoaded: {
             const h = text().trim()

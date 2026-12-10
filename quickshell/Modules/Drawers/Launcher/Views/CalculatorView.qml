@@ -2,13 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
 // Calculator command view: evaluates expressions via qalc and copies results
-// with wl-copy.
+// to the clipboard.
 Item {
     id: root
 
@@ -35,8 +36,7 @@ Item {
     function activateCurrent() {
         if (busy || hasError || rawResult.length === 0)
             return
-        copyProc.command = ["wl-copy", rawResult]
-        copyProc.running = true
+        Quickshell.clipboardText = rawResult
         MatusLogger.log("Calc", "Copied result: " + rawResult)
         closeRequested()
     }
@@ -165,20 +165,6 @@ Item {
             if (root.queued) {
                 root.queued = false
                 root.queueEvaluation(root.expression)
-            }
-        }
-    }
-
-    // Result copy process — copies the raw result to Wayland clipboard via wl-copy.
-    Process {
-        id: copyProc
-
-        running: false
-
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (text.trim().length > 0)
-                    MatusLogger.warn("Calc", "Copy failed: " + text.trim())
             }
         }
     }

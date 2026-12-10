@@ -97,7 +97,6 @@ Item {
         const full = title.length > 0 ? (body.length > 0 ? title + "\n\n" + body : title) : body
         if (full.length > 0) {
             Quickshell.clipboardText = full
-            Quickshell.execDetached(["wl-copy", full])
             root.copied = true
             copyFeedbackTimer.restart()
         }

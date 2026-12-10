@@ -1347,7 +1347,6 @@ BackgroundWidgetRoot {
                                 const full = t.length > 0 ? (b.length > 0 ? t + "\n\n" + b : t) : b
                                 if (full.length > 0) {
                                     Quickshell.clipboardText = full
-                                    Quickshell.execDetached(["wl-copy", full])
                                     parent.copied = true
                                     copyFeedbackTimer.restart()
                                 }

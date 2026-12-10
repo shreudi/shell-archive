@@ -3,13 +3,13 @@ pragma ComponentBehavior: Bound
 import "../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
+import Quickshell
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Components
 
-// Emoji/symbol search view — copies the selected entry with wl-copy.
+// Emoji/symbol search view — copies the selected entry to the clipboard.
 Item {
     id: root
 
@@ -38,8 +38,7 @@ Item {
             const entry = filteredEmojis[emojiList.currentIndex]
             if (!entry)
                 return
-            copyProc.command = ["wl-copy", entry.u]
-            copyProc.running = true
+            Quickshell.clipboardText = entry.u
             MatusLogger.log("Emoji", "Copied " + entry.n)
             closeRequested()
         }
@@ -87,16 +86,6 @@ Item {
         interval: 60
         repeat: false
         onTriggered: root.updateFilteredEmojis()
-    }
-
-    Process {
-        id: copyProc
-
-        running: false
-        onExited: function (exitCode) {
-            if (exitCode !== 0)
-                MatusLogger.error("Emoji", "wl-copy failed with code " + exitCode)
-        }
     }
 
     // Emoji/symbol results list.

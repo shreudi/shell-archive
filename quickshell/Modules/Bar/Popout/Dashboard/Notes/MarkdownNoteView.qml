@@ -458,7 +458,6 @@ Item {
                         onClicked: {
                             const content = codeBox.blockData ? (codeBox.blockData.content || "") : ""
                             Quickshell.clipboardText = content
-                            Quickshell.execDetached(["wl-copy", content])
                             codeBox.codeCopied = true
                             codeCopyTimer.restart()
                         }
