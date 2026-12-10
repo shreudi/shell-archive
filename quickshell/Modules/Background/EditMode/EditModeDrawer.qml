@@ -6,6 +6,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
@@ -31,6 +32,22 @@ Item {
                 count++
         }
         return count
+    }
+
+    function _openFullSettings(section) {
+        MatusEditMode.closeEditMode()
+        if (section === "wallpaper") {
+            MatusOverlays.toggleWallpaperPicker()
+            return
+        }
+        var chapterIdx = 1
+        if (section === "bar")
+            chapterIdx = 2
+        else if (section === "dock")
+            chapterIdx = 3
+        else if (section === "style")
+            chapterIdx = 0
+        MatusOverlays.toggleHubChapter(chapterIdx, -1)
     }
 
     implicitWidth: root._drawerWidth
@@ -80,7 +97,7 @@ Item {
         visible: MatusEditMode.drawerSection === "widgets"
 
         // Drawer header
-        Row {
+        RowLayout {
             id: drawerHeader
 
             anchors.top: parent.top
@@ -89,14 +106,15 @@ Item {
             spacing: Math.round(10 * Theming.spacingMultiplier)
 
             MatusIcon {
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.alignment: Qt.AlignVCenter
                 text: "widgets"
                 font.pixelSize: Theming.iconSizeLg
                 color: Theming.primary
             }
 
             Column {
-                anchors.verticalCenter: parent.verticalCenter
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
                 spacing: Math.round(1 * Theming.spacingMultiplier)
 
                 MatusText {
@@ -111,6 +129,17 @@ Item {
                     size: Theming.fontSizeSmaller
                     color: Theming.surfaceVariantOn
                 }
+            }
+
+            // Open full Background Widgets chapter in Hub and exit edit mode
+            MatusButton {
+                Layout.alignment: Qt.AlignVCenter
+                size: MatusButton.Size.S
+                iconName: "open_in_new"
+                text: "Full settings"
+                customColor: Theming.primaryContainer
+                customTextColor: Theming.primaryContainerOn
+                onClicked: root._openFullSettings("widgets")
             }
         }
 
@@ -165,5 +194,6 @@ Item {
         anchors.margins: Math.round(14 * Theming.paddingMultiplier)
         visible: MatusEditMode.drawerSection !== "widgets"
         section: MatusEditMode.drawerSection
+        onOpenFullSettings: root._openFullSettings(MatusEditMode.drawerSection)
     }
 }

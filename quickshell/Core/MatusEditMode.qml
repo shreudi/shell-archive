@@ -70,7 +70,7 @@ Singleton {
             insetLeft: 0,
             insetRight: 0,
             toolbarBand: Math.round(54 * Theming.paddingMultiplier),
-            drawerWidth: Math.round(380 * Theming.paddingMultiplier),
+            drawerWidth: Math.round(520 * Theming.paddingMultiplier),
             drawerGap: Math.round(16 * Theming.paddingMultiplier),
             margin: Math.round(24 * Theming.paddingMultiplier)
         })

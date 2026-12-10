@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Buttons
 import qs.Components.Visual
 
 // Work-in-progress placeholder view inside the edit-mode drawer for sections
@@ -18,6 +19,8 @@ Item {
             "wallpaper": "Wallpaper editor",
             "style": "Style editor"
         })
+
+    signal openFullSettings
 
     ColumnLayout {
         anchors.centerIn: parent
@@ -46,6 +49,17 @@ Item {
             text: "This edit section is currently under development."
             color: Theming.surfaceVariantOn
             size: Theming.fontSizeSmall
+        }
+
+        // Open the corresponding Hub chapter and exit edit mode
+        MatusButton {
+            Layout.alignment: Qt.AlignHCenter
+            size: MatusButton.Size.M
+            iconName: "open_in_new"
+            text: "Open full settings"
+            customColor: Theming.primaryContainer
+            customTextColor: Theming.primaryContainerOn
+            onClicked: root.openFullSettings()
         }
     }
 }

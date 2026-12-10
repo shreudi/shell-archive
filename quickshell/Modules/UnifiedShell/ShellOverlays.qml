@@ -234,6 +234,10 @@ Item {
             MatusOverlays.requestOverlay("hub")
         }
 
+        function onToggleHubChapter(chapterIdx, subPageIdx) {
+            MatusOverlays.requestOverlay("hub", "openChapter", [chapterIdx, subPageIdx])
+        }
+
         function onToggleWallpaperPicker() {
             MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
         }
