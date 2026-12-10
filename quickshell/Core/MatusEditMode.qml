@@ -55,7 +55,7 @@ Singleton {
     property bool _replaying: false
     property var _batch: null
 
-    readonly property bool _animatingOut: progress > 0.001 || reveal > 0.001
+    readonly property bool _animatingOut: progressAnim.running || revealAnim.running || Math.abs(progress) > 0.001 || Math.abs(reveal) > 0.001
     readonly property bool _settlingClose: !active && !_animatingOut && _closingHold
     readonly property bool presented: active || _animatingOut || _closingHold
     readonly property real cardRadius: Math.round(24 * Theming.radiusMultiplier)
@@ -294,6 +294,7 @@ Singleton {
             MatusLogger.warn("Edit", "Edit mode supports primary screen only; ignoring " + screenName)
             return
         }
+        const alreadyPresented = root.presented
         focusReleaseTimer.stop()
         unmapHoldTimer.stop()
         bounceFallbackTimer.stop()
@@ -308,7 +309,6 @@ Singleton {
             MatusOverlays.activeOverlay.close()
         if (MatusOverlays.drawersContent)
             MatusOverlays.drawersContent.closeLauncher()
-        const alreadyPresented = root.presented
         root.monitor = primary
         if (!alreadyPresented && root._prepareWorkspace(root.monitor)) {
             root._openPending = true
@@ -740,6 +740,8 @@ Singleton {
 
     Behavior on progress {
         NumberAnimation {
+            id: progressAnim
+
             duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
@@ -748,6 +750,8 @@ Singleton {
 
     Behavior on reveal {
         NumberAnimation {
+            id: revealAnim
+
             duration: root._stageAnimated ? MatusMotion.durationEditRevealIn : MatusMotion.durationEditRevealOut
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveStandard

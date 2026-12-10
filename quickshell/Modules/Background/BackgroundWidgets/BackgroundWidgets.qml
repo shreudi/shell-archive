@@ -130,9 +130,12 @@ Variants {
             Rectangle {
                 id: visClipMask
 
-                width: desktopStack.width
-                height: desktopStack.height
-                radius: visLoader.editCornerRadius
+                width: Math.max(1, visLoader.width)
+                height: Math.max(1, visLoader.height)
+                topLeftRadius: visLoader.height >= desktopStack.height - 1 ? visLoader.editCornerRadius : 0
+                topRightRadius: visLoader.height >= desktopStack.height - 1 ? visLoader.editCornerRadius : 0
+                bottomLeftRadius: visLoader.editCornerRadius
+                bottomRightRadius: visLoader.editCornerRadius
                 color: "#ffffff"
                 visible: false
                 layer.enabled: visLoader.editRoundedClip
@@ -143,7 +146,7 @@ Variants {
             Loader {
                 id: visLoader
 
-                readonly property bool editRoundedClip: canvasWindow.editPresented && MatusEditMode.progress > 0.001
+                readonly property bool editRoundedClip: canvasWindow.editPresented && MatusEditMode.progress > 0.001 && active && height > 0 && (!item || !item.sleeping)
                 readonly property real editCornerRadius: editRoundedClip ? (MatusEditMode.cardRadius * MatusEditMode.progress / Math.max(0.1, canvasWindow.editTransform.scale)) : 0
 
                 anchors {

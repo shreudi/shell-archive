@@ -24,7 +24,7 @@ Item {
     property bool centerXActive: false
     property bool centerYActive: false
     // Retained poster URL: stillImageUrl briefly empties during refresh
-    property string posterUrl: MatusWallpaperService.stillImageUrl !== "" ? MatusWallpaperService.stillImageUrl : root.posterUrl
+    property string _posterUrl: MatusWallpaperService.stillImageUrl
 
     readonly property real _safeScale: Math.max(0.1, root.scale)
     readonly property real cardCornerRadius: MatusEditMode.cardRadius * MatusEditMode.progress / root._safeScale
@@ -55,6 +55,15 @@ Item {
             MatusWallpaperService.ensurePoster(p, 0)
     }
 
+    Connections {
+        function onStillImageUrlChanged() {
+            if (MatusWallpaperService.stillImageUrl !== "")
+                root._posterUrl = MatusWallpaperService.stillImageUrl
+        }
+
+        target: MatusWallpaperService
+    }
+
     // Floating desktop card shadow
     RectangularShadow {
         anchors.fill: parent
@@ -82,7 +91,7 @@ Item {
             height: root._parallaxActive ? (parent.height * root._parallaxZoom) : parent.height
             x: root._parallaxActive ? (-(width - parent.width) * root._parallaxFractionX) : 0
             y: root._parallaxActive ? (-(height - parent.height) * root._parallaxFractionY) : 0
-            source: (!loadFailed && root.posterUrl !== "") ? root.posterUrl : defaultWallpaper
+            source: (!loadFailed && root._posterUrl !== "") ? root._posterUrl : defaultWallpaper
             fillMode: Image.PreserveAspectCrop
             cache: true
             // Synchronous decode hits the already-warmed WallpaperContent/Lockscreen cache key without flicker

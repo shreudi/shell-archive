@@ -90,14 +90,22 @@ void main() {
     float centerMask = clamp(max(max(centerAxisAlpha, rulerAlpha), reticleAlpha), 0.0, 1.0);
 
     // Composite premultiplied layers: minor -> major -> ticks -> center crosshair
-    vec4 minorPx = mix(ubuf.lineCol, ubuf.majorCol, waveBoost * 0.55) * minorMask * sweepT * ubuf.qt_Opacity;
-    vec4 majorPx = ubuf.majorCol * majorMask * sweepT * (1.0 + 0.35 * waveBoost) * ubuf.qt_Opacity;
-    vec4 tickPx = ubuf.centerCol * tickMask * 0.55 * sweepT * (1.0 + 0.4 * waveBoost) * ubuf.qt_Opacity;
-    vec4 centerPxCol = ubuf.centerCol * centerMask * sweepT * (1.0 + 0.25 * waveBoost) * ubuf.qt_Opacity;
+    vec4 minorCol = mix(ubuf.lineCol, ubuf.majorCol, waveBoost * 0.55);
+    float minorA = clamp(minorCol.a * minorMask * sweepT * ubuf.qt_Opacity, 0.0, 1.0);
+    vec4 minorPx = vec4(minorCol.rgb * minorA, minorA);
+
+    float majorA = clamp(ubuf.majorCol.a * majorMask * sweepT * (1.0 + 0.35 * waveBoost) * ubuf.qt_Opacity, 0.0, 1.0);
+    vec4 majorPx = vec4(ubuf.majorCol.rgb * majorA, majorA);
+
+    float tickA = clamp(ubuf.centerCol.a * tickMask * 0.55 * sweepT * (1.0 + 0.4 * waveBoost) * ubuf.qt_Opacity, 0.0, 1.0);
+    vec4 tickPx = vec4(ubuf.centerCol.rgb * tickA, tickA);
+
+    float centerA = clamp(ubuf.centerCol.a * centerMask * sweepT * (1.0 + 0.25 * waveBoost) * ubuf.qt_Opacity, 0.0, 1.0);
+    vec4 centerPxCol = vec4(ubuf.centerCol.rgb * centerA, centerA);
 
     vec4 outCol = minorPx;
-    outCol = majorPx + outCol * (1.0 - clamp(majorPx.a, 0.0, 1.0));
-    outCol = tickPx + outCol * (1.0 - clamp(tickPx.a, 0.0, 1.0));
-    outCol = centerPxCol + outCol * (1.0 - clamp(centerPxCol.a, 0.0, 1.0));
+    outCol = majorPx + outCol * (1.0 - majorPx.a);
+    outCol = tickPx + outCol * (1.0 - tickPx.a);
+    outCol = centerPxCol + outCol * (1.0 - centerPxCol.a);
     fragColor = clamp(outCol, 0.0, 1.0);
 }

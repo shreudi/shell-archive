@@ -8,7 +8,7 @@ import qs.Services
 Item {
     id: root
 
-    property string posterUrl: MatusWallpaperService.stillImageUrl !== "" ? MatusWallpaperService.stillImageUrl : root.posterUrl
+    property string _posterUrl: MatusWallpaperService.stillImageUrl
 
     readonly property size _backdropSize: Qt.size(Math.max(1, Math.round(width / 5)), Math.max(1, Math.round(height / 5)))
 
@@ -19,6 +19,15 @@ Item {
         var p = MatusWallpaperService.resolvedPath()
         if (p && p.length > 0)
             MatusWallpaperService.ensurePoster(p, 0)
+    }
+
+    Connections {
+        function onStillImageUrlChanged() {
+            if (MatusWallpaperService.stillImageUrl !== "")
+                root._posterUrl = MatusWallpaperService.stillImageUrl
+        }
+
+        target: MatusWallpaperService
     }
 
     // Solid fallback behind the blurred wallpaper
@@ -32,12 +41,16 @@ Item {
         id: backdropImage
 
         anchors.fill: parent
-        source: root.posterUrl
+        source: root._posterUrl
         fillMode: Image.PreserveAspectCrop
         cache: true
         asynchronous: true
         sourceSize: root._backdropSize
         visible: false
+        onStatusChanged: {
+            if (status === Image.Ready)
+                backdropSource.scheduleUpdate()
+        }
     }
 
     ShaderEffectSource {
@@ -46,9 +59,13 @@ Item {
         anchors.fill: parent
         sourceItem: backdropImage
         textureSize: root._backdropSize
-        live: true
+        live: false
         smooth: true
         visible: false
+        onTextureSizeChanged: {
+            if (backdropImage.status === Image.Ready)
+                scheduleUpdate()
+        }
     }
 
     MultiEffect {
@@ -58,7 +75,7 @@ Item {
         blurEnabled: true
         blurMax: 48
         blur: 1.0
-        visible: root.posterUrl !== "" && backdropImage.status === Image.Ready
+        visible: root._posterUrl !== "" && backdropImage.status === Image.Ready
     }
 
     // Subtle dim scrim separating the desktop sandbox card from the backdrop
