@@ -223,7 +223,8 @@ Rectangle {
 
                     anchors.fill: parent
                     clip: true
-                    layer.enabled: root.isOpen && visible && contentHeight > height                    layer.effect: MatusFadeEffect {
+                    layer.enabled: root.isOpen && visible && contentHeight > height
+                    layer.effect: MatusFadeEffect {
                         view: activeList
                     }
                     spacing: Theming.spacingSm
