@@ -54,13 +54,16 @@ type Service struct {
 	connectFn func() (*dbus.Conn, error)
 }
 
+// connectSessionBus is the default connection factory (test seams may override).
+func connectSessionBus() (*dbus.Conn, error) {
+	return dbus.ConnectSessionBus()
+}
+
 // New creates and initializes the MPRIS service.
 func New(srv *server.Server) *Service {
 	s := &Service{
-		srv: srv,
-		connectFn: func() (*dbus.Conn, error) {
-			return dbus.ConnectSessionBus()
-		},
+		srv:       srv,
+		connectFn: connectSessionBus,
 	}
 	s.registerHandlers()
 	return s
@@ -95,9 +98,7 @@ func (s *Service) getConn() (*dbus.Conn, error) {
 	}
 	connect := s.connectFn
 	if connect == nil {
-		connect = func() (*dbus.Conn, error) {
-			return dbus.ConnectSessionBus()
-		}
+		connect = connectSessionBus
 	}
 	conn, err := connect()
 	if err != nil {

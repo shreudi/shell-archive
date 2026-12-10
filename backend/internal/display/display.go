@@ -144,16 +144,8 @@ func (s *Service) broadcast() {
 	}
 }
 
-func (s *Service) probe() {
-	// 1. Fast path: sysfs backlight (laptops / internal displays, 0 forks)
-	if s.probeSysfsBacklight() {
-		return
-	}
-	s.probeExternal()
-}
-
 func (s *Service) probeExternal() {
-	// 2. Try asdbctl (Apple Studio Display)
+	// Try asdbctl (Apple Studio Display)
 	if out, err := exec.Command("asdbctl", "get").Output(); err == nil {
 		trimmed := strings.TrimSpace(string(out))
 		if val, err := strconv.Atoi(trimmed); err == nil && val >= 0 {
@@ -169,7 +161,7 @@ func (s *Service) probeExternal() {
 		}
 	}
 
-	// 3. Try ddcutil (external DDC/CI monitor)
+	// Try ddcutil (external DDC/CI monitor)
 	if out, err := exec.Command("ddcutil", "detect", "--brief").Output(); err == nil {
 		matches := i2cBusRegex.FindSubmatch(out)
 		if len(matches) > 1 {

@@ -80,7 +80,7 @@ func New(srv *server.Server) *Service {
 
 	epollFd, err := unix.EpollCreate1(unix.EPOLL_CLOEXEC)
 	if err != nil {
-		logger.Warnf("Keyboard", "Failed to create epoll fd: %v", err)
+		logger.Errorf("Keyboard", "Failed to create epoll fd: %v; keyboard monitoring disabled (no polling fallback)", err)
 		epollFd = -1
 	}
 

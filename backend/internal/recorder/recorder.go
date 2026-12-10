@@ -349,7 +349,7 @@ func isExternalAlive(dir string, pid int) bool {
 		return false
 	}
 	if dir == "/proc" {
-		if err := syscall.Kill(pid, 0); err != nil && err != syscall.EPERM {
+		if err := unix.Kill(pid, 0); err != nil && err != unix.EPERM {
 			return false
 		}
 	}
