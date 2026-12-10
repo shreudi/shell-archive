@@ -5,12 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // ErrCancelled is returned when the user cancels interactive slurp selection.
@@ -177,22 +174,9 @@ func MapGlobalRegion(x, y, w, h int, monitors []MonitorGeometry) (monitor string
 	return best.Name, localX, localY, localW, localH, nil
 }
 
-// DefaultSavePath returns the timestamped PNG destination in ~/Pictures/Screenshots.
-func DefaultSavePath() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		home = os.Getenv("HOME")
-	}
-	name := fmt.Sprintf("screenshot-%s.png", time.Now().Format("2006-01-02_15.04.05"))
-	return filepath.Join(home, "Pictures", "Screenshots", name)
-}
-
 // CaptureFullscreenStandalone captures the focused monitor via wlr_screencopy,
-// saves it to dstPath, copies it to the clipboard, and returns metadata.
+// writes to dstPath (or the snip staging file if empty), and copies it to the clipboard.
 func CaptureFullscreenStandalone(dstPath string) (*SnipDoneData, error) {
-	if dstPath == "" {
-		dstPath = DefaultSavePath()
-	}
 	monitors, err := QueryHyprlandMonitors()
 	monName := ""
 	if err == nil {
@@ -206,17 +190,13 @@ func CaptureFullscreenStandalone(dstPath string) (*SnipDoneData, error) {
 		Monitor: monName,
 		Path:    dstPath,
 		Copy:    true,
-		Save:    true,
 	})
 }
 
 // CaptureRegionStandalone maps a global logical region (from slurp) to the
-// intersecting output, captures and crops via wlr_screencopy, saves it to dstPath,
-// and copies it to the clipboard.
+// intersecting output, captures and crops via wlr_screencopy, writes to dstPath
+// (or the snip staging file if empty), and copies it to the clipboard.
 func CaptureRegionStandalone(x, y, w, h int, dstPath string) (*SnipDoneData, error) {
-	if dstPath == "" {
-		dstPath = DefaultSavePath()
-	}
 	monitors, err := QueryHyprlandMonitors()
 	if err != nil {
 		return nil, err
@@ -237,6 +217,5 @@ func CaptureRegionStandalone(x, y, w, h int, dstPath string) (*SnipDoneData, err
 		Height:  lh,
 		Path:    dstPath,
 		Copy:    true,
-		Save:    true,
 	})
 }

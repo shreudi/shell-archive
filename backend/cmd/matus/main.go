@@ -1283,7 +1283,13 @@ func handleScreenshot(args []string) {
 	}
 
 	fmt.Println(data.Path)
-	_ = exec.Command("notify-send", "-a", "ScreenSnip", "-i", "file://"+data.Path, "-t", "5000", "Screenshot saved", filepath.Base(data.Path)).Start()
+	if swappyBin, err := exec.LookPath("swappy"); err == nil {
+		cmd := exec.Command(swappyBin, "-f", data.Path)
+		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+		_ = cmd.Start()
+	} else {
+		_ = exec.Command("notify-send", "-a", "ScreenSnip", "-i", "file://"+data.Path, "-t", "5000", "Screenshot copied", "Copied to clipboard").Start()
+	}
 }
 
 func handleRecord(args []string) {
