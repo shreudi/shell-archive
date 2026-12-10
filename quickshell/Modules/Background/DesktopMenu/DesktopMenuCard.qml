@@ -22,15 +22,7 @@ Item {
 
     function beginEnter() {
         exitDoneTimer.stop()
-        if (!root.shown) {
-            root.shown = true
-            return
-        }
-        root.shown = false
-        Qt.callLater(() => {
-            if (!root.closing)
-                root.shown = true
-        })
+        root.shown = true
     }
 
     implicitWidth: cardBg.width
@@ -38,8 +30,6 @@ Item {
     width: implicitWidth
     height: implicitHeight
     opacity: root.shown ? 1.0 : 0.0
-    scale: root.shown ? 1.0 : 0.94
-    transformOrigin: Item.TopLeft
 
     onClosingChanged: {
         if (root.closing) {
@@ -56,25 +46,18 @@ Item {
         }
     }
 
-    Behavior on scale {
-        MatusAnim {
-            type: MatusAnim.FastSpatial
-        }
-    }
-
     // Behaviors have no completion callback; the exit duration matches the
-    // slower spatial leg, then the window unmaps.
+    // effects leg, then the window unmaps.
     Timer {
         id: exitDoneTimer
 
-        interval: MatusMotion.durationFastSpatial
+        interval: MatusMotion.durationFastEffects
         onTriggered: root.exitFinished()
     }
 
     Rectangle {
         id: cardBg
 
-        anchors.centerIn: parent
         width: menuColumn.width + 2 * root._cardPad
         height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
