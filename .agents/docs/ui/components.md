@@ -6,12 +6,27 @@ Agent Navigation Card:
 - Primary Locations: `quickshell/Components/`, `quickshell/Modules/Bar/Components/`
 - Key Modules: `qs.Components.Animations`, `qs.Components.Buttons`, `qs.Components.Inputs`, `qs.Components.Sliders`, `qs.Components.Rows`, `qs.Components.Overlays`, `qs.Components.Shapes`, `qs.Components.Visual`
 - Related Docs: .agents/docs/ui/design-tokens.md, .agents/docs/ui/colours-hierarchy.md, .agents/docs/ui/motion-and-shapes.md
-- Relevant Skills: frontend-design, code-structure
+- Relevant Skills: design-standard, code-structure
 -->
 
 All shared components live under `quickshell/Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.
 
 Bar-widget shells (`MatusBarPillWidget` / `MatusBarIconWidget` family) and the bar popout host (`BarPopout`) are module-scoped rather than shared primitives — they live under `quickshell/Modules/Bar/` (see §1 and §5.1) but are documented here because every bar panel uses them.
+
+## Quick Reference / Summary
+
+| Module / Scope | Components | Section |
+|---|---|---|
+| **Bar Shells** (`qs.Modules.Bar.Components`) | `MatusBarChrome`, `MatusBarGroup`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarColorAnimation`, `MatusBarSection`, `OsIcon` | [§1](#1-bar-widget-shells-quickshellmodulesbarcomponents) |
+| **Buttons** (`qs.Components.Buttons`) | `MatusButton`, `MatusChip`, `MatusIconButton`, `MatusResetButton`, `MatusConnectedButton`, `MatusToggleSwitch`, `MatusSplitButton`, `MatusFabMenu`, `MatusSearchDropdown`, `MatusTabStrip` | [§2](#2-buttons-quickshellcomponentsbuttons) |
+| **Inputs** (`qs.Components.Inputs`) | `StyledTextInput`, `MatusSearchList`, `MatusStepper` | [§4.4–4.5](#44-styledtextinput-quickshellcomponentsinputs) |
+| **Sliders** (`qs.Components.Sliders`) | `MatusSlider`, `MatusWaveSlider` (plus `MatusSliderRow` in Rows) | [§3](#3-sliders-quickshellcomponentssliders) |
+| **Rows** (`qs.Components.Rows`) | `MatusRowLayout`, `MatusTextInputRow`, `MatusConnectedRect`, `MatusConnectedRow`, `MatusToggleRow`, `MatusStepperRow`, `MatusDetailConnectedRow` | [§4](#4-rows-quickshellcomponentsrows) |
+| **Overlays** (`qs.Components.Overlays`) | `MatusCenteredModal`, `MatusConfirmPopup`, `MatusDetailHost`, `MatusFloatingWindow` (plus `BarPopout` in `Modules/Bar/Popout/`) | [§5](#5-overlays-quickshellcomponentsoverlays) |
+| **Visual** (`qs.Components.Visual`) | `MatusText`, `MatusIcon`, `RoundCorner`, `MatusRipple`/`MatusSlotRipple`, `MatusCircularProgress`, `MatusLoadingIndicator`, `MatusProgressIndicator`, `MatusSpinner`, `MatusDivider`, `MatusWavyDivider`, `MatusMaskedImage`, `MatusConcavedRect`, `MatusScrollBar`, `MatusFadeEffect`, `MatusFadeFlickable`, `MatusSwapText`, `MatusWallVisual`, `MatusColorSwatch`, `LiquidShape`, `MatusDitherBlur`, `MatusSupersampled` | [§6](#6-visual-quickshellcomponentsvisual) |
+| **Shapes** (`qs.Components.Shapes`) | `MaterialShape`, `MaterialWatermark`, `MaterialStateCookie`, `MaterialLoadingIndicator`, `MaterialShapeIcon`, `ClippingMaterialShape` | [§7](#7-shapes-quickshellcomponentsshapes) |
+| **Animations** (`qs.Components.Animations`) | `PopAnim`, `SlideAnim`, `ShapeSettleAnim`, `FadeAnim`, `RevealAnim`, `MatusJelly`, `MatusSlapJelly`, `MatusNotchJelly`, `MatusJellySurface`, `FrostMorph`, `MatusAnim`, `MatusColorAnim` | [§8](#8-animations-quickshellcomponentsanimations) |
+| **Core Overlay Hub** (`qs.Core`) | `MatusOverlays` singleton (`requestOverlay`, `activePopups`, `shellReady`) | [§9](#9-related-matusoverlays-core-singleton) |
 
 ---
 
@@ -199,6 +214,18 @@ Searchable dropdown picker: pill trigger (`primaryContainer`, `radius = height/2
 *   **Signals:** `entrySelected(var entry)` — the full entry object; selection does NOT update `selectedValue` itself — the consumer owns state (bound `selectedValue` + assign pattern).
 *   **Consumer pattern:** `entries` + bound `selectedValue` + `onEntrySelected` writes the model — see `WorldClockModal.qml` (per-city-slot dropdown fed by `MatusWorldClockService.catalog`).
 
+### 2.13 `MatusTabStrip` (`quickshell/Components/Buttons/`)
+Segmented M3 Expressive tab strip with `MaterialShape`-backed icon backdrops and dual-speed trailing pill indicators (active pill + hover pill).
+*   **Properties:**
+    *   `tabs` (`var`, Default: `[]`): Array of `{ icon, title, shape }` entries (`shape` is a `MaterialShape.Shape` enum).
+    *   `activeTab` (`int`, Default: `0`): Currently selected tab index.
+    *   `uniformTabWidths` (`bool`, Default: `true`): Equalizes tab widths across the strip; set `false` for intrinsic content widths.
+    *   `isOpen` (`bool`, Default: `true`) / `animateReveal` (`bool`, Default: `true`): Reveal gate for entrance animations.
+    *   `pillPadding` (`int`), `tabHeight` (`int`), `tabSpacing` (`int`), `tabPaddingH` (`int`): Scaled layout dimensions.
+    *   `tone` (`var`, Default: `null`): Optional Hub tone override (falls back to `QsWindow.window?.currentTone`, then `Theming` defaults).
+    *   `trackColor` / `activeColor` / `activeContentColor` / `inactiveContentColor` / `hoverColor` (`color`): Tone-derived palette tokens.
+*   **Signals:** `tabSelected(int tab)` — emitted when a tab is clicked.
+
 ---
 
 ## 3. Sliders (`quickshell/Components/Sliders/`)
@@ -279,7 +306,6 @@ Settings card with a title and optional reset action at the top, then a full-wid
 ### 4.3 CC detail rows (sidebar-hosted — `quickshell/Modules/Bar/Sidebar/Dialogs/`)
 The expandable network/bluetooth/audio rows were replaced in the sidebar revamp (#273): expand chevrons in the CC now open warm detail dialogs through `SidebarDialogHost.qml` (`Dialogs/Details/` — `NetworkDetail`, `BluetoothDetail`, `AudioInputDetail`/`AudioOutputDetail` + `Components/` device rows), not inline `MatusDetailHost` sub-pages. Popout detail rows (outside the sidebar) still use the shared `MatusDetailHost` (§5.4).
 *   **Text entrance anims:** the deconstructed-header pattern (the row inlined: icon circle + texts + right slot, so title/subtitle `Text`s are owned by the row and can carry entrance anims directly — `PopAnim` on the title, `Translate` + `SlideAnim` on the subtitle, replayed on every panel open via the warm-loader restart pattern) remains the reference; the shared `MatusRowLayout` stays animation-free — do not re-wrap animated headers or the anim targets are lost.
-*   **Click-to-Blur Gotcha:** `TextInput` does not lose focus automatically when clicking non-interactive areas inside a `Flickable` — the Flickable's exclusive pointer grab blocks ancestor handlers from seeing the press. The host panel must place a `MouseArea` **inside** the Flickable content (behind the content column, `preventStealing` defaults to `false` so scrolling still works) that calls `forceActiveFocus()` on click. See `quickshell/Modules/Hub/Components/HubPageBase.qml` for the reference pattern. Non-Flickable overlays (e.g. `MatusConfirmPopup`) handle this via `MatusCenteredModal`'s consume-clicks `MouseArea`.
 
 ### 4.4 `StyledTextInput` (`quickshell/Components/Inputs/`)
 Standalone styled text input with M3 outlined floating-label styling and cursor navigation — the single-line input primitive used by `MatusTextInputRow`, `MatusConfirmPopup`, and `MatusSearchList`. Vertically centers its text by default; `alignTop: true` top-aligns single-line text within taller cells. Multi-line text editors (e.g. note body) require QtQuick `TextEdit`.
@@ -571,6 +597,18 @@ Text label that plays an expressive vertical slide + fade swap whenever its `tex
 ### 6.16 `MatusWallVisual` (`quickshell/Components/Visual/`)
 Wallpaper thumbnail visual — an `Image` that resolves any wallpaper path (local still, video, or Wallpaper Engine item) to its skwd thumb/poster URL via `MatusWallpaperService.thumbUrl()`, decodes bounded at `thumbDecodeSize`, and self-heals: `ensure_thumb` fires on `Image.Error` and the daemon's `thumb_ready` completion forces a source reload (imperative clear + reassign, so `cache: false` is mandatory). Replaces the per-consumer `applySource()`/`thumb_ready` `Connections` boilerplate that was duplicated across `ControlCenterHeader`, `WallpaperPicker` grids, and the launcher `WallpaperView` carousel. Fill/anchor like a plain `Image` (`PreserveAspectCrop` default); consumers wrap it in their own `ClippingRectangle` and add chips/scrims on top. One deliberate behavior note: banners that previously showed the full-res file for static wallpapers now show the skwd thumb (640px webp) — visually identical at thumbnail sizes, with the self-heal regenerating a missing thumb on demand.
 
+### 6.17 `LiquidShape` (`quickshell/Components/Visual/`)
+Liquid level indicator inside an M3 Expressive `MaterialShape`: backdrop + live undulating wave surface rendered in a single GPU fragment shader pass (`quickshell/Shaders/qsb/liquidshape.frag.qsb`), masked by a static-grabbed `MaterialShape` texture (`ShaderEffectSource { live: false }`, re-grabbed only on shape/size change). Includes a dual-tone centered `MatusIcon` whose submerged portion uses `accentOn`.
+*   **Properties:** `implicitSize` (`real`, Default: `48 * paddingMultiplier`), `fillLevel` (`real`, `0–1`), `shape` (`MaterialShape.Shape`, Default: `Gem`), `iconName` (`string`), `accent` / `accentOn` / `waveColor` / `backdropColor` (`color`), `active` (`bool`, Default: `false` — runs `FrameAnimation` wave + opening splash decay while true; idle renders a static level).
+
+### 6.18 `MatusDitherBlur` (`quickshell/Components/Visual/`)
+Single-pass GPU liquid frosted bokeh blur backdrop (`quickshell/Shaders/qsb/ditherglass.frag.qsb`): Golden-Angle Fermat spiral bokeh blur with 4×4 Bayer micro-dither, real-time screen UV tracking, and SDF rounded-box cutout with luminous rim glow. Falls back to a solid `fallbackColor` `Rectangle` while the wallpaper texture loads.
+*   **Properties:** `cornerRadius`, `blurRadius` (`0.024`), `ditherStrength` (`0.015`), `frostOpacity` (`0.18`), `brightnessBoost` (`0.08`), `saturation` (`1.25`), `rimGlow` (`0.70`), `tintColor`, `highlightColor`, `fallbackColor`, `wallpaperSource` (Default: `MatusWallpaperService.stillImageUrl`), plus `screenWidth` / `screenHeight` / `canvasX` / `canvasY` / `visualScale` for UV mapping.
+
+### 6.19 `MatusSupersampled` (`quickshell/Components/Visual/`)
+Supersampling wrapper for raster/vector content (e.g., `Canvas`, dials): expands an internal `holder` item by `effectiveScale` (`clamp(renderScale, 1.0, 3.0)`) and counter-scales (`1.0 / effectiveScale`) back to natural bounds.
+*   **Properties:** `renderScale` (`real`, Default: `1.0`), `content` (default alias → `holder.data`).
+
 ---
 
 ## 7. Shapes (`quickshell/Components/Shapes/`)
@@ -649,11 +687,15 @@ Compact, expressive spinning and morphing shape icon ported from ii-p3drovfx (`M
     *   `triggerLeap()`: Plays an underdamped spring leap rotation (−35° to 0°).
 *   **Usage:** Used in Hub page headers (`HubPageBase.qml`), search bars, and settings row icons.
 
-### 7.6 Shape plugin dependency (`qt6-m3shapes-git`)
+### 7.6 `ClippingMaterialShape`
+Clips arbitrary child content through a `MaterialShape` using Quickshell's native `cliprect.frag.qsb` shader, preserving the shape's analytic anti-aliasing without `MultiEffect` mask-pair overhead.
+*   **Properties:** `shape` (`MaterialShape.Shape`, Default: `Circle`), `color` (`color`, Default: `"transparent"`), `implicitSize` (`real`, Default: `56`), `maskX` / `maskY` / `maskWidth` / `maskHeight` / `maskScale` / `maskRotation`, `morphDuration` (`int`, Default: `MatusMotion.durationFastSpatial`), `fromShape` / `toShape` / `morphProgress` (aliases to inner `MaterialShape`), `content` (default alias).
+
+### 7.7 Shape plugin dependency (`qt6-m3shapes-git`)
 Shape rendering is provided by the external [`M3Shapes`](https://github.com/soramanew/m3shapes) Qt QML plugin, installed from the AUR as `qt6-m3shapes-git` (Apache 2.0; listed in `install.sh`). It installs to `/usr/lib/qt6/qml/M3Shapes/` with a real `qmldir` + `m3shapes.qmltypes`, so both the QML engine and qmlls resolve `import M3Shapes` through the default system import path — no scanner involvement (Quickshell's scanner only tracks `qs.*` and quoted imports; bare module imports are left to the engine).
 *   **Import only inside the wrapper:** `MaterialShape.qml` imports it as `import M3Shapes as M3` — the alias avoids colliding with the wrapper's own type name. Consumers must keep importing `qs.Components.Shapes` instead.
 *   **Custom shapes:** the plugin exposes polygon factories directly on the item (`polygon()`, `regularPolygon()`, `star()`, `rectangle()`, `squircle()`, `point()`) for use with the `Custom` enum value and `customShape`/`customFromShape`/`customToShape` properties.
-*   **History:** previously vendored as `end-4/rounded-polygon-qmljs` (JS/Canvas port) under `quickshell/Components/Shapes/vendor/`; replaced by the C++ GPU plugin. The `*/vendor/*` lint exclusions in `scripts/dev/check.sh` + `scripts/dev/qml-lint-conventions.py` remain as the precedent for any future vendored library.
+*   **History:** previously vendored as `end-4/rounded-polygon-qmljs` (JS/Canvas port, now removed); replaced by the C++ GPU plugin. The `*/vendor/*` lint exclusions in `scripts/dev/check.sh` + `scripts/dev/qml-lint-conventions.py` remain as the precedent for any future vendored library.
 
 ---
 
@@ -691,6 +733,17 @@ Velocity-driven squash/stretch spring for blob-field feeders (Caelestia `BlobRec
 ### 8.7 `MatusSlapJelly`
 Slap-class `MatusJelly` preset (`gain: 0.04`, `maxStretch: 0.2` — ~7x the launcher-class gain so a small across extent still reaches a visible wobble; clamped from 0.08/35% after user testing). Use it for springs that also drive a frame-band slap; blob-only springs stay on the `MatusJelly` defaults unless a surface needs its own tuning. Both tuning pairs live in `BlobJelly.js` (`slapGain`/`slapMaxStretch`, `deepSlapGain`/`deepSlapMaxStretch` — the deep pair is preset via `MatusJellySurface.dentSlap`, which also implies `separateDentSpring`). Slap-class springs running at reduced speed (the shared blob reveal recipe: bar pill, drawer reveal, sidebar sheet, Hub preview) use the `MatusNotchJelly` preset.
 *   **Reference wiring:** `BarFieldShapes` section springs, `BarPopout`'s dent spring, and the waterdrop sidebar spring.
+
+### 8.8 `MatusNotchJelly`
+`MatusSlapJelly` preset at reduced speed (`stiffness: 100`, `damping: 11` — same bounce, slower ring-down) for shared blob reveal surfaces (bar pill, sidebar sheet, Hub preview).
+
+### 8.9 `MatusJellySurface`
+Composes a blob `MatusJelly` spring with an optional separately tuned dent `MatusJelly` spring for one closing surface, exposing unified `stretch`, `dentStretch`, `active`, `dent` descriptor, `matrixFor()`, and `rectFor()`.
+*   **Properties:** `source` (`real`), `driveGated` (`bool`), `blobSlap` (`bool`), `blobGain` / `blobMaxStretch` / `blobStiffness` / `blobDamping`, `dentEnabled` (`bool`), `dentGain` / `dentMaxStretch`, `dentSlap` (`bool`), `separateDentSpring` (`bool`), `dentX` / `dentY` / `dentReach` / `dentThickness`.
+
+### 8.10 `FrostMorph`
+Transition-window `MultiEffect` blur wrapper (`progress`: `0 → 1`): blurs content while a morph or crossfade clock is mid-flight (`layer.enabled: progress < 0.999`) and sharpens it at settle with the layer disabled at rest.
+*   **Properties:** `progress` (`real`, Default: `1` — `0` = fully frosted, `1` = sharp/idle), `blurMax` (`int`, Default: `24`).
 
 ---
 

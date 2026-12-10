@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`
 - Key Tokens: `Theming.surface` (Tone 6), `Theming.surfaceContainerLow` (Tone 10), `Theming.surfaceContainer` (Tone 12), `Theming.surfaceContainerHighest` (Tone 22), `Theming.primary`
 - Related Docs: .agents/docs/architecture/hub-tones.md, .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
-- Relevant Skills: frontend-design
+- Relevant Skills: design-standard
 -->
 
 Matushell follows the **Caelestia Shell Surface Hierarchy**, staying 100% faithful to Material 3 Expressive color token specs while optimizing for desktop shell transparency, blur, and visual contrast.
@@ -60,7 +60,7 @@ Desktop / Wallpaper
   │    └─ Control Center Device List (DeviceListRow on MatusConnectedRect, DeviceListSectionHeader)
   │
   ├─ 5. Elevated Chips & Badges (Theming.surfaceContainerHighest) — Tone 22
-  │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperPicker floating badge pills)
+  │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperSettings badge pills)
   │    └─ Hover elevated state layers
   │
   ├─ 6. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
@@ -104,7 +104,7 @@ Elements nested directly inside a normal container card or row sit at Tone 17 (`
 - **Control Center & Notifications:** CC device list rows, notification connected segments.
 
 ### Tier 5: Elevated Chips & Badges (`Theming.surfaceContainerHighest`)
-Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at Tone 22 (`surfaceContainerHighest`).
+Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperSettings.qml` badge pills) sit at Tone 22 (`surfaceContainerHighest`).
 
 ### Tier 6: Sliders & Expressive Accents (`Theming.secondaryContainer`)
 Sliders (`MatusSlider`, `MatusWaveSlider`) use `Theming.primary` for the active track/playhead and `Theming.secondaryContainer` for the inactive track, matching Material 3 Expressive slider specs and Caelestia's `StyledSlider.qml`.

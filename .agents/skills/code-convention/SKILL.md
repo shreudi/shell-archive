@@ -48,3 +48,24 @@ description: Enforce clean, readable QML coding conventions, building-block comm
 
 ### 6. Directory Structure Cohesion
 - **Flat Sibling Modules**: Prefer flat, shallow module hierarchies over deep folder nesting. Keeps import paths clean and navigation fast (e.g. `quickshell/Modules/Bar`, `quickshell/Modules/Drawers` rather than `quickshell/Modules/Foo/Bar/Baz`).
+
+### 7. Qt GUI UX Design Principles
+- **Hick's Law**: Reduce simultaneous choices; hide secondary controls behind progressive disclosure (popouts, expandable rows, or detail subpages).
+- **Miller's Law**: Chunk related items into small groups; limit active type sizes per zone (max 3).
+- **von Restorff Effect**: Reserve `Theming.primary` / `primaryContainer` accent roles strictly for the primary action or active state so focal points stand out.
+- **Inverted Pyramid & Progressive Disclosure**: Lead with the most critical data or action; reveal secondary details on click, hover, or subpage navigation.
+- **Proximity & Similarity**: Group related controls with consistent spacing (`Theming.spacingMultiplier`) and shared container treatments (`surfaceContainerLow` / `MatusConnectedRow`).
+- **Doherty Threshold & Peak-End Rule**: Provide immediate, responsive feedback via M3E motion tokens (`MatusMotion` / `MatusRipple`) and clear completion/confirmation states.
+- **WCAG State Integrity**: Never use color alone to signal state — always pair color with an icon (`MatusIcon`), shape change, or text label.
+
+### 8. Qt Quick / QML & Quickshell Best Practices
+- **Bound Components & Typed Delegates**: Prefer `pragma ComponentBehavior: Bound` and declare explicit `required property` fields on `Repeater`/`ListView` delegates instead of relying on unqualified context-property lookups.
+- **Strong Typing**: Use concrete QML types (`int`, `real`, `bool`, `string`, `color`, `list<...>`) and typed function signatures (`function foo(x: int): bool`); reserve `var` only for genuinely dynamic JS objects/arrays.
+- **Declarative Bindings First**: Express derived UI state as reactive bindings rather than imperative `onChanged` assignments. Avoid accidentally overwriting a binding with `=`; use `Binding` or explicit state properties when needed.
+- **Layout & Sizing Discipline**: Use `implicitWidth`/`implicitHeight` on reusable components and `Layout.*` on children inside `RowLayout`/`ColumnLayout`/`GridLayout`; never mix `anchors` with `Layout.*` on the same item.
+- **Lazy Lifecycle & GPU Discipline**: Gate heavy/hidden overlays with `Loader`/`LazyLoader` (`active: false` when closed) rather than keeping them alive with `visible: false`. Use `Quickshell.Widgets.ClippingRectangle` (or `MatusMaskedImage`) for rounded clipping instead of `MultiEffect` masks, and gate `layer.enabled` strictly to active animations.
+- **Quickshell Idioms**:
+  - Prefer native Quickshell APIs, `FileView`, or the Go daemon (`MatusDaemonService`) over spawning `Process` or polling `Timer`s.
+  - Hold non-anchored services alive with `MatusServiceRef { service: ... }` (`qs.Core`) rather than manual `retain()`/`release()` calls.
+  - Add scanner anchor imports (`import qs.Modules.X.Y as XY`) whenever a folder is loaded dynamically via `Loader`/`Repeater`, and never create `qmldir` files.
+  - Set `WlrLayershell.namespace: "matushell:<name>"` on every `PanelWindow` and gate transparent `mask: Region` hitboxes to `null` when inactive.

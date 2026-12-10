@@ -7,7 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/Bar/Popout/BarPopout.qml`, `quickshell/Modules/Bar/Popout/BarPopoutBackground.qml`, `quickshell/Modules/UnifiedShell/ShellOverlays.qml`
 - Key Symbols: `BarPopout`, `BarPopoutBackground`, `Sidebar`, `MatusOverlays.activeOverlay`, `isPendingBarReveal`, `MatusDetailHost`
 - Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/island-and-dashboard.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
-- Relevant Skills: code-structure, frontend-design
+- Relevant Skills: code-structure, design-standard
 -->
 
 ## 1. Overview & Two-Part Render Contract
@@ -148,7 +148,7 @@ Expandable detail rows inside panels (Network/Bluetooth/Audio sub-views) wrap th
 - **Structure:** Tabbed navigation (`DashboardNav.qml`) as a vertical rail on the right of the active view: a subset in `DashboardContent.viewMap` order (Home, Weather, Music, Clock, Notes; Notifications/Battery/Control Center hidden). Home shows the full quick-actions column in both hosts; the island hides the rail (`showNav:false`).
   1. **Home:** `Home/HomeCalendar.qml`, `Home/HomeClock.qml`, `Home/HomeProfile.qml`, `Home/HomeVisualiser.qml`, `Home/HomeWeather.qml`.
   2. **Weather:** Extended forecast card (`Weather/Weather.qml`) with `MatusWavyDivider`.
-  3. **Music:** `Music/DashboardMusic.qml` hosting `MusicTabCard.qml` above the shared tab strip (`quickshell/Modules/Bar/Popout/Dashboard/Components/TabStrip.qml` — segmented icon+label tabs with trailing pill glides, also used by Clock Tools) across three tabs: Visualiser (`MusicVisualiserTab.qml` — shared `quickshell/Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsTab.qml` — wraps `LyricsView`; the `MatusLyricsService` clock runs globally once lyrics are loaded, so tabs need no lifecycle syncing), and Settings (`MusicSettingsTab.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).
+  3. **Music:** `Music/DashboardMusic.qml` hosting `MusicTabCard.qml` above the shared `MatusTabStrip` (`quickshell/Components/Buttons/MatusTabStrip.qml` — segmented icon+label tabs with trailing pill glides, also used by Clock Tools) across three tabs: Visualiser (`MusicVisualiserTab.qml` — shared `quickshell/Modules/Bar/Popout/Dashboard/Components/VinylDisc.qml` vinyl + spoke-halo shader plus CAVA spectrum bars), Lyrics (`MusicLyricsTab.qml` — wraps `LyricsView`; the `MatusLyricsService` clock runs globally once lyrics are loaded, so tabs need no lifecycle syncing), and Settings (`MusicSettingsTab.qml` — MPRIS source list, PipeWire output routing, per-app vertical volume slider).
   4. **Clock Tools:** `Clock/AlarmTab.qml`, `Clock/TimerTab.qml`, `Clock/StopwatchTab.qml`, `Clock/PomodoroTab.qml` (live background services).
   5. **Notes:** Markdown `Notes/NoteEditor.qml`, `Notes/TodoList.qml`, `Notes/NoteCard.qml`.
 - **Dynamic Size Morphing:** `BarPopout` animates `popupWidth` and `popupHeight` dynamically via `Behavior` (`enabled: root.isOpen || root.contentSpatialProgress > 0`) using `duration: MatusMotion.durationFastSpatial` and `easing.bezierCurve: MatusMotion.curveStandard`, continuously re-anchoring horizontally via `computeTargetX()`.

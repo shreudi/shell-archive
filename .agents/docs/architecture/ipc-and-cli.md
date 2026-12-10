@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/Ipc/`, `backend/cmd/matus/`
 - CLI Entrypoint: `matus shell <target> <method> [args...]`
 - Native Quickshell Command: `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call <target> <method>`
-- Key Symbols: `IpcHandler`, `ShellIpc`, `ThemeIpc`, `WallpaperIpc`, `CavaIpc`, `DndIpc`, `GamemodeIpc`, `KeepAwakeIpc`
+- Key Symbols: `IpcHandler`, `ShellIpc`, `ThemeIpc`, `WallpaperIpc`, `CavaIpc`, `DndIpc`, `GamemodeIpc`, `KeepAwakeIpc`, `LockIpc`, `OverviewIpc`
 - Related Docs: .agents/docs/backend/cli-reference.md, .agents/docs/backend/ipc-protocol.md, .agents/docs/architecture/unified-shell.md
 - Relevant Skills: code-structure, backend-dev
 -->
@@ -53,6 +53,8 @@ All IPC handlers live in `quickshell/Modules/Ipc/`. `ShellIpc.qml` acts as the r
 | `DndIpc.qml` | `dnd` | `enable()`, `disable()`, `toggle()`, `status()` | Controls Do Not Disturb notification suppression |
 | `GamemodeIpc.qml` | `gamemode` | `enable()`, `disable()`, `toggle()`, `status()` | Toggles Game Mode (disables animations & blur) |
 | `KeepAwakeIpc.qml` | `keepawake`| `enable()`, `disable()`, `toggle()`, `status()` | Controls Wayland idle inhibition |
+| `LockIpc.qml` | `lock` | `lock()`, `status()` | Engages the session lock screen or reports lock state |
+| `OverviewIpc.qml` | `overview` | `toggle()`, `open()`, `close()` | Toggles, opens, or closes the workspace overview |
 | `RecordIpc.qml` | `record` | `fullscreen()`, `region()`, `stop()`, `pause()`, `status()` | Controls screen recording and region picker |
 | `ScreenshotIpc.qml` | `screenshot` | `fullscreen()`, `region()` | Triggers fullscreen or region screenshot capture |
 | `ShellIpc.qml` | *(container)*| *(hosts child handlers)* | Root container aggregating all `IpcHandler` components in `quickshell/shell.qml` |

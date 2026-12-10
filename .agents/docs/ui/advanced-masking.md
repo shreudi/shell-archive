@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Modules/UnifiedShell/BlobField.qml`, `quickshell/Shaders/frag/blobfield.frag`, `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml`
 - Key Techniques: `ShaderEffect` SDF blob field, `MultiEffect`, `layer.enabled`, `ClippingRectangle`, Single-Pass FBO Flattening
 - Related Docs: ../ui/shell-silhouettes.md, .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md
-- Relevant Skills: frontend-design
+- Relevant Skills: design-standard
 -->
 
 When building complex panel shapes (drawers, hugging docks, frame rings) from multiple QML primitives, combining them with semi-transparent colors and drop shadows natively causes severe visual artifacts in Quickshell/Wayland:

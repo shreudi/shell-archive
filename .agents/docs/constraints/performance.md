@@ -5,8 +5,14 @@ Agent Navigation Card:
 - Domain: Strict 8ms Frame Budget, GPU Layer/FBO Rules, Process Spawns, and Memory Bounds
 - Key Constraints: 8ms frame budget, single-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle
 - Related Docs: .agents/docs/constraints/gotchas.md, .agents/docs/architecture/system-services.md, .agents/docs/ui/advanced-masking.md
-- Relevant Skills: code-review, frontend-design, backend-dev
+- Relevant Skills: code-review, design-standard, backend-dev
 -->
+
+| Domain | Sections |
+| :--- | :--- |
+| **GPU / Rendering** | §1, §2, §11, §14 |
+| **Services / I/O / Timers** | §3, §4, §5, §6, §13 |
+| **UI / Lifecycle / RAM** | §7, §8, §9, §10, §12, §15 |
 
 The QML event loop is single-threaded. Any operation taking longer than **8ms** drops frames, causing visual jank. Follow these strict performance limits.
 

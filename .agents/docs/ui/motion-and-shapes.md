@@ -1,4 +1,4 @@
-# UI Motion & Dynamic Shapes (`quickshell/Core/MatusMotion` & `quickshell/Components/Animations`)
+# UI Motion & Dynamic Shapes (`quickshell/Core/MatusMotion.qml` & `quickshell/Components/Animations/`)
 
 <!--
 Agent Navigation Card:
@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Core/MatusMotion.qml`, `quickshell/Components/Animations/`, `quickshell/Components/Shapes/`
 - Key Symbols: `MatusMotion`, `MatusAnim`, `MatusColorAnim`, `MatusJelly`, `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`
 - Related Docs: .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/constraints/performance.md
-- Relevant Skills: frontend-design
+- Relevant Skills: design-standard
 -->
 
 ## 1. The Material 3 Motion Architecture
@@ -90,6 +90,7 @@ MatusMotion.curveGlide            // [0.37, 0, 0.63, 1, 1, 1] - Trailing indicat
 | **`FadeAnim`** | `FadeAnim.qml` | Clean opacity-only fade-in (`FastEffects` or `DefaultEffects`). |
 | **`RevealAnim`** | `RevealAnim.qml` | Trigger-driven entrance animation that automatically replays when a toggle flips. |
 | **`ShapeSettleAnim`** | `ShapeSettleAnim.qml` | Expressive shape morph scale + rotational spring settle. |
+| **`FrostMorph`** | `FrostMorph.qml` | Transition-window `MultiEffect` blur wrapper (`progress`: 0→1) that hides state swaps and disables its layer at rest. |
 
 ### 4.2 `MatusAnim` (`quickshell/Components/Animations/MatusAnim.qml`)
 A drop-in `NumberAnimation` wrapper with type-safe semantic presets:

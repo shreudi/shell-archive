@@ -7,7 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Core/MatusEditMode.qml`, `quickshell/Core/MatusWidgetRegistry.qml`, `quickshell/Core/EditModeLogic.qml`, `quickshell/Core/EditModeMath.js`, `quickshell/Modules/Background/DesktopMenu/`, `quickshell/Modules/Background/EditMode/`
 - Key Symbols: `MatusEditMode`, `MatusWidgetRegistry`, `EditModeLogic`, `DesktopMenuWindow`, `DesktopMenuCard`, `EditModeChrome`, `EditModeChromeWindow`, `EditModeToolbar`, `EditModeDrawer`, `CardPoster`, `EditWidgetMenu`, `EditWidgetConfigPanel`
 - Related Docs: .agents/docs/architecture/background-widgets.md, .agents/docs/architecture/unified-shell.md, .agents/docs/constraints/gotchas.md, .agents/docs/constraints/performance.md
-- Relevant Skills: code-structure, frontend-design
+- Relevant Skills: code-structure, design-standard
 -->
 
 ## 1. Overview & Primary-Only v1 Scope

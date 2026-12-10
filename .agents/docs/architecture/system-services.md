@@ -155,3 +155,7 @@ Matushell separates system interactions across an explicit 5-tier integration la
 | `MatusDebounce` | `quickshell/Core/MatusDebounce.qml` | Centralized debounce timers for window listeners and IPC bursts. |
 | `MatusLogger` | `quickshell/Core/MatusLogger.qml` | Leveled logging utility (`log`, `warn`, `error`). |
 | `MatusState` | `quickshell/Core/MatusState.qml` | Global state flags (`sessionLocked`, `overviewActive`, etc.). |
+| `MatusServiceRef` | `quickshell/Core/MatusServiceRef.qml` | Declarative retain/release lifecycle reference for consumer-gated services. |
+| `MatusHyprlandState` | `quickshell/Core/MatusHyprlandState.qml` | Reactive Hyprland workspace/window state (`monitorHasWindows`, active workspace/monitor tracking). |
+| `MatusEditMode` | `quickshell/Core/MatusEditMode.qml` | Desktop right-click menu and background-widget edit mode state coordinator. |
+| `MatusWidgetRegistry` | `quickshell/Core/MatusWidgetRegistry.qml` | Registry of desktop background widget metadata, categories, and config paths. |

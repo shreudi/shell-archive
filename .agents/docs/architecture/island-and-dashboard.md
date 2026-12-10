@@ -3,8 +3,8 @@ Agent Navigation Card:
 - Domain: Dynamic Island and Dashboard anchoring, auto-hide, and hover contracts (vertical and horizontal)
 - Primary Code Locations: quickshell/Modules/Bar/Island/, quickshell/Modules/Bar/Popout/Dashboard/, quickshell/Modules/Bar/BarContent.qml, quickshell/Modules/UnifiedShell/ShellMask.qml, quickshell/Modules/UnifiedShell/ShellBackgrounds.qml
 - Key Symbols: DynamicIsland, BarState.dynamicIslandReveal/dynamicIslandRevealProgress/dynamicIslandEffectiveAutoHide, MatusConfig.bar.island.autoHide, BarPopout.PositionMode.EdgeAnchoredTop, dashboardTopHoverArea, DashboardContent.backStack/goBack, MatusConfig.bar.dashboard.showNav/mode
-- Related Docs: [bar-panels.md](bar-panels.md), [bar-popouts.md](bar-popouts.md), [unified-shell.md](unified-shell.md), [system-services.md](system-services.md) §3, [../constraints/gotchas.md](../constraints/gotchas.md), [../plans/vertical-bar.md](../plans/vertical-bar.md)
-- Relevant Skills: code-structure, frontend-design
+- Related Docs: [bar-panels.md](bar-panels.md), [bar-popouts.md](bar-popouts.md), [unified-shell.md](unified-shell.md), [system-services.md](system-services.md) §3, [../constraints/gotchas.md](../constraints/gotchas.md)
+- Relevant Skills: code-structure, design-standard
 -->
 
 # Island and Dashboard

@@ -11,7 +11,7 @@ Agent Navigation Card:
 
 ## 1. Why this doc exists
 
-The skwd suite is one of matushell's largest internal dependencies: it renders every wallpaper — stills, GIFs, and videos alike — owns half of the playback gating, and is the designated path to Wallpaper Engine scene support. This is the deep-reference doc for the integration; `backend/architecture.md` §5 is the summary, `ipc-protocol.md` §3.13 is the wire contract, and this doc records all design decisions, architecture details, and runtime contracts.
+The skwd suite is one of matushell's largest internal dependencies: it renders every wallpaper — stills, GIFs, and videos alike — owns half of the playback gating, and is the designated path to Wallpaper Engine scene support. This is the deep-reference doc for the integration; [architecture.md](architecture.md) §5 is the summary, [ipc-protocol.md](ipc-protocol.md) §3.13 is the wire contract, and this doc records all design decisions, architecture details, and runtime contracts.
 
 The core trade, decided with the user and not up for relitigating: ALL wallpaper decode + render lives **out of process** in skwd's renderers, trading ~200 MB RSS and hundreds of MiB of in-shell VRAM (the deleted QtMultimedia path) for a supervised external daemon. Everything else — which wallpaper, which output, when it pauses — stays in matushell. Delegation is **type-agnostic and gated purely on parallax**: parallax off → walld renders everything; parallax on → the QML layer renders stills only (animated sources degrade to their poster frame).
 
@@ -63,7 +63,7 @@ The layer-shell surfaces of the renderers sit on the Wayland background layer be
 
 ## 4. How the halves cooperate
 
-Full details: Go side in `backend/architecture.md` §5, wire contract in `ipc-protocol.md` §3.13, QML side in `system-services.md` §2.23. The ownership matrix, because it is the invariant every change must preserve:
+Full details: Go side in [architecture.md](architecture.md) §5, wire contract in [ipc-protocol.md](ipc-protocol.md) §3.13, QML side in [system-services.md](../architecture/system-services.md) §2.23. The ownership matrix, because it is the invariant every change must preserve:
 
 | Concern | Owner | Enforced by |
 | :--- | :--- | :--- |
@@ -102,7 +102,7 @@ Wire-kind notes from upstream source (wall-proto / paper-control): accepted kind
 | `WallpaperContent.qml` | Fallback + parallax renderer: parallax stills (real file, pan applies), carousel previews (poster frames with configurable preview transitions), and the failure fallback — whenever `walldRendering` drops (walld dead/degraded/preview/parallax) the surface re-maps over the poster; animated sources never decode in-shell; 350ms settle timer unmaps surface after render readiness |
 | `WallpaperLayerLifecycle.qml` | Entrance and exit crossfade/scale/translate animations for layered wallpaper images; superseded layer retirement timers |
 | `WallpaperSettings.qml` | Style subpage settings: contextual apply transition selector showing either QML transitions (`transition`) or two-tier skwd family + effect split buttons (`skwdTransition`) based on delegation; live preview toggle (`livePreview`); preview transition selector (`previewTransition` — None, Fade, Zoom in, Zoom out, Slide, Random) for launcher carousel browsing; live wallpaper pause controls (`pauseOnWindow`, `pauseOnBattery`); parallax toggles and zoom depth |
-| `WallpaperPicker.qml` & `WallpaperView.qml` | Hub wallpaper picker and Drawer launcher carousel: dynamically exclude/block animated wallpapers when parallax is active; Hub picker applies with transitions (`useTransition: true`), while carousel applies with transitions only when `livePreview` is disabled (`!livePreview`); carousel scrolling drives direction-aware preview transitions via `MatusWallpaperService.startPreview` when `livePreview` is enabled |
+| `WallpaperPickerView.qml`, `WallpaperEngineView.qml` & `WallpaperView.qml` | Hub wallpaper picker (`quickshell/Modules/Hub/WallpaperPicker/`) and Drawer launcher carousel (`quickshell/Modules/Drawers/Launcher/Views/WallpaperView.qml`): dynamically exclude/block animated wallpapers when parallax is active; Hub picker applies with transitions (`useTransition: true`), while carousel applies with transitions only when `livePreview` is disabled (`!livePreview`); carousel scrolling drives direction-aware preview transitions via `MatusWallpaperService.startPreview` when `livePreview` is enabled |
 
 ## 7. Wallpaper Engine Integration
 
@@ -134,7 +134,7 @@ Wallpaper Engine workshop items (both native scenes and videos) are integrated a
 
 ### 7.4 Gating & Parallax
 - In accordance with the core architecture, Wallpaper Engine wallpapers **only render when parallax is disabled** (`!MatusConfig.wallpaper.parallaxEnabled`).
-- Under parallax, `WallpaperPicker.qml` presents an informative banner with a direct "Disable Parallax" toggle, and `WallpaperContent.qml` gracefully degrades to the preview poster frame.
+- Under parallax, `WallpaperEngineView.qml` presents an informative banner with a direct "Disable Parallax" toggle, and `WallpaperContent.qml` gracefully degrades to the preview poster frame.
 
 ### 7.5 Steam Workshop Browser (`skwd-steam` helper)
 The Hub wallpaper picker's Wallpaper Engine tab hosts a two-mode surface: **Installed** (local library grid from §7.1) and **Workshop** (search + subscribe against the live Steam Workshop).
@@ -150,17 +150,17 @@ The Hub wallpaper picker's Wallpaper Engine tab hosts a two-mode surface: **Inst
   - `skwd-steam <id>` (subscribe+download) → `skwd_we_subscribe`; stdout NDJSON progress lines are relayed verbatim as `skwd_we_download` broadcasts; per-id in-flight dedup in the service.
   - `skwd-steam unsub <id>` → `skwd_we_unsubscribe` (exit-status contract).
 - **QML state (`MatusWallpaperService`):** `steamAvailable`, `steamConnected`, `steamOfflineMessage` (canonical Steam-unreachable text, reused by `cleanSteamError` so QML never string-matches helper errors), `weSubscribed` (id → true), `weSearchResults`/`weSearchPage`/`weSearchError`, `weDownloads` (id → `{status, progress, message}`) with `weDownloadActiveCount`/`weDownloadErrorCount` strip counters. Download events are throttled to whole-percent changes before property reassignment to protect the 8ms frame budget.
-- **Workshop UI (`WallpaperPicker.qml`):**
+- **Workshop UI (`WallpaperEngineView.qml` & `WallpaperWorkshopCard.qml`):**
   - Workshop search field (400ms debounce, Enter = immediate), ranking split button (Trending / Top Rated / Newest / Most Subscribed / Recently Updated → `query_type` 3/0/1/9/21), pagination prev/next, Refresh button, and aggregate download status strip.
-  - Result cards (`WeWorkshopCard`): remote `preview_url` thumbnails (`cache: false`, bounded `sourceSize`), installed `check` badge, subscribed `cloud_done` badge, hover action overlay (`Subscribe` / `Unsubscribe` / `Apply`).
+  - Result cards (`WallpaperWorkshopCard`): remote `preview_url` thumbnails (`cache: false`, bounded `sourceSize`), installed `check` badge, subscribed `cloud_done` badge, hover action overlay (`Subscribe` / `Unsubscribe` / `Apply`).
   - **Live Wavy Progress Overlay**: When downloading or unsubscribing (`wsCard.isBusy`), a full-card frosted scrim (`Theming.surface` 72% alpha) displays a centered `MatusCircularProgress` (`type: MatusCircularProgress.Type.Wavy`, thickness 4, primary indicator color) with the live integer percentage inside (`contentItem: MatusText`) and the status message below.
   - **Card Pointer Routing**: The card-click `MouseArea` sits behind the action buttons in z-order (`enabled: wsCard.isInstalled && !wsCard.isBusy`) so action buttons receive clicks cleanly without event starvation.
-- **Installed Library UI (`WallpaperPicker.qml`):**
+- **Installed Library UI (`WallpaperEngineView.qml`):**
   - Clicking any card applies it and marks it selected (`root.currentSelectedWeItem`) with a 2px `Theming.primary` border.
   - Unsubscription is managed via a dedicated `Unsubscribe` button next to `Refresh` on the toolbar (styled with `Theming.errorContainer`), rather than hover chips on the thumbnail. It is `visible` (not merely disabled) only while `steamConnected` — unsubscribing requires the live Steam client, so the action is meaningless without it.
   - Clicking `Unsubscribe` displays `MatusConfirmPopup.qml` with the wallpaper title and destructive confirmation before dispatching `MatusWallpaperService.unsubscribeWorkshop()`.
 - **Pointer Velocity Tracker Protection (Gotcha 14)**:
-  - To prevent Qt's `QQuickMouseArea::itemChange(ItemVisibleHasChanged)` from synthesizing epoch-seconds timestamps when hover buttons materialize under a stationary cursor, full-surface hover sinks (`MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton; z: 0 }`) are embedded at the base layer of `WeWorkshopCard`, `weThumbMouse`, and the page-level `bodyChildren`.
+  - To prevent Qt's `QQuickMouseArea::itemChange(ItemVisibleHasChanged)` from synthesizing epoch-seconds timestamps when hover buttons materialize under a stationary cursor, full-surface hover sinks (`MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton; z: 0 }`) are embedded at the base layer of `WallpaperWorkshopCard`, `weThumbMouse`, and the page-level `bodyChildren`.
 - **Steam-down behavior:** Empty-state text and destructive actions key off `steamConnected`, not `weSearchError` — the error string only exists after a search attempt (the Installed tab never runs one) and gating on display text means substring-matching. The Workshop empty state shows `steamOfflineMessage` whenever no probe has confirmed Steam, with `weSearchError` demoted to genuinely-other failures. Search replies flip `steamConnected` false only on that offline error (transient helper failures leave the last known state untouched); the inventory probe flips on any failure since all its error paths mean "connection unconfirmed". The workshop card's Subscribe/Unsubscribe hover action hides under the same flag, so stale results cannot offer actions after Steam dies mid-session.
 
 ### 7.6 Scene Rendering Policy (GPU pinning + battery clamps)

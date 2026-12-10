@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/shell.qml`, `quickshell/Core/Theming.qml`, `quickshell/Components/Visual/MatusIcon.qml`, `dots/fontconfig/fonts.conf`
 - Key Rules: Default NativeRendering, QtRendering for scaling text (no layers), Shape.CurveRenderer for smooth shapes
 - Related Docs: .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/constraints/performance.md
-- Relevant Skills: frontend-design
+- Relevant Skills: design-standard
 -->
 
 Matushell uses a multi-layer font and vector shape rendering strategy to achieve crisp, good-looking typography and perfectly smooth geometry across high-DPI displays.
