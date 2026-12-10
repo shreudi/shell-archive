@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
@@ -49,7 +50,11 @@ Singleton {
     property bool _openPending: false
     property bool _focusHeld: false
     property bool _closingHold: false
-    property bool _postExitTrace: false
+    property bool _focusBounceActive: false
+    property int _bounceTempWs: 0
+    property int _bounceReturnWs: 0
+    property string _bounceMonitor: ""
+    property var _staleSpecialFocus: ({})
     property bool _replaying: false
     property var _batch: null
 
@@ -92,6 +97,7 @@ Singleton {
     function openDesktopMenu(screenName, x, y) {
         if (root.active)
             return
+        root.desktopMenuClosing = false
         root.desktopMenuScreen = screenName
         root.desktopMenuX = x
         root.desktopMenuY = y
@@ -112,20 +118,52 @@ Singleton {
 
     // Edit mode state
 
-    function _liveWsId(monName) {
-        var m = Hyprland.monitors.values.find(function (item) {
-            return item.name === monName
+    function _setStaleSpecial(monName, val) {
+        if (!monName)
+            return
+        var next = Object.assign({}, root._staleSpecialFocus)
+        next[monName] = val
+        root._staleSpecialFocus = next
+    }
+
+    function _monitorActiveWsHasWindows(monName) {
+        var mData = Hyprland.monitors.values.find(function (m) {
+            return m.name === monName
         })
-        return (m && m.activeWorkspace) ? m.activeWorkspace.id : -1
+        if (!mData || !mData.activeWorkspace)
+            return false
+        var curWs = mData.activeWorkspace.id
+        if (mData.activeWorkspace.toplevels && mData.activeWorkspace.toplevels.values && mData.activeWorkspace.toplevels.values.length > 0)
+            return true
+        var toplevels = Hyprland.toplevels.values
+        for (var i = 0; i < toplevels.length; i++) {
+            var win = toplevels[i]
+            if (win && win.workspace && win.workspace.id === curWs)
+                return true
+        }
+        return false
+    }
+
+    function _completeFocusBounce() {
+        if (!root._focusBounceActive || root._bounceReturnWs <= 0)
+            return
+        bounceFallbackTimer.stop()
+        var retWs = root._bounceReturnWs
+        var mon = root._bounceMonitor
+        root._bounceTempWs = 0
+        root._setStaleSpecial(monName, false)
+        if (mon !== "")
+            Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + mon + "\" })")
+        Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + retWs + "\" })")
+        entryDelayTimer.restart()
     }
 
     // Prepare the monitor on an empty workspace before entering edit mode,
     // without restoring back on exit so closing lands seamlessly on empty desktop.
-    // Returns true when a workspace switch or special-workspace close was dispatched.
+    // Returns true when a workspace switch or focus-clear bounce was dispatched.
     function _prepareWorkspace(monName) {
         if (!monName) {
             root.targetWorkspaceId = 0
-            MatusLogger.log("Edit", "prepareWorkspace: empty monName")
             return false
         }
         var mData = Hyprland.monitors.values.find(function (m) {
@@ -133,22 +171,21 @@ Singleton {
         })
         if (!mData || !mData.activeWorkspace) {
             root.targetWorkspaceId = 0
-            MatusLogger.log("Edit", "prepareWorkspace: missing monitor/activeWorkspace for " + monName)
             return false
         }
         var switched = false
+        var hadSpecialOpen = false
         var ipcSpecial = mData.lastIpcObject ? mData.lastIpcObject.specialWorkspace : null
         var specialWs = (ipcSpecial && ipcSpecial.name) ? ipcSpecial : mData.specialWorkspace
-        MatusLogger.log("Edit", "prepareWorkspace mon=" + monName + " curWs=" + mData.activeWorkspace.id + " (" + mData.activeWorkspace.name + ") ipcSpecial=" + JSON.stringify(ipcSpecial) + " activeWsToplevels=" + ((mData.activeWorkspace.toplevels && mData.activeWorkspace.toplevels.values) ? mData.activeWorkspace.toplevels.values.length : -1))
         if (specialWs && specialWs.name !== "" && specialWs.id !== 0) {
             var specName = specialWs.name || ""
             var cleanSpec = specName.startsWith("special:") ? specName.substring(8) : specName
             if (!cleanSpec)
                 cleanSpec = "special"
-            MatusLogger.log("Edit", "prepareWorkspace closing specialWs=" + cleanSpec)
             Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + monName + "\" })")
             Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + cleanSpec + "\")")
             switched = true
+            hadSpecialOpen = true
         }
         var curWs = mData.activeWorkspace.id > 0 ? mData.activeWorkspace.id : 1
         var hasWindows = (mData.activeWorkspace.toplevels && mData.activeWorkspace.toplevels.values) ? mData.activeWorkspace.toplevels.values.length > 0 : false
@@ -162,10 +199,37 @@ Singleton {
                 }
             }
         }
-        MatusLogger.log("Edit", "prepareWorkspace hasWindows=" + hasWindows + " curWs=" + curWs + " totalToplevels=" + toplevels.length)
+        var activeTop = ToplevelManager.activeToplevel
+        var activeTopBusy = activeTop !== null && activeTop.activated === true
         if (!hasWindows && curWs < MatusLockService.workspaceIdSentinel) {
             root.targetWorkspaceId = curWs
-            MatusLogger.log("Edit", "prepareWorkspace already empty -> stay on ws=" + curWs + " switched=" + switched)
+            // In Hyprland, closing a special workspace onto an empty regular workspace
+            // leaves Desktop::focusState()->m_focusWindow pointing to the special window,
+            // and ws.activate() on the same workspace early-returns without clearing it.
+            // Bounce through an unoccupied workspace so changeWorkspace calls fullWindowFocus(nullptr).
+            var needFocusClear = hadSpecialOpen || (root._staleSpecialFocus[monName] === true) || activeTopBusy
+            if (needFocusClear) {
+                var bounceMap = MatusLockService.allocateEmptyWorkspaces({
+                    "monitors": [
+                        {
+                            "name": monName,
+                            "activeWorkspaceId": curWs,
+                            "index": 0
+                        }
+                    ],
+                    "windowList": toplevels,
+                    "allMonitors": Hyprland.monitors.values
+                })
+                var tempWs = bounceMap[monName] || (curWs + 1)
+                root._focusBounceActive = true
+                root._bounceTempWs = tempWs
+                root._bounceReturnWs = curWs
+                root._bounceMonitor = monName
+                Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + monName + "\" })")
+                Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + tempWs + "\" })")
+                bounceFallbackTimer.restart()
+                return true
+            }
             return switched
         }
         var emptyMap = MatusLockService.allocateEmptyWorkspaces({
@@ -181,7 +245,7 @@ Singleton {
         })
         var emptyWs = emptyMap[monName] || (curWs + 1)
         root.targetWorkspaceId = emptyWs
-        MatusLogger.log("Edit", "prepareWorkspace dispatching switch curWs=" + curWs + " -> emptyWs=" + emptyWs)
+        root._setStaleSpecial(monName, false)
         Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + monName + "\" })")
         Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + emptyWs + "\" })")
         return true
@@ -189,7 +253,6 @@ Singleton {
 
     function _activateEditMode(alreadyPresented) {
         root._openPending = false
-        MatusLogger.log("Edit", "activateEditMode alreadyPresented=" + alreadyPresented + " targetWs=" + root.targetWorkspaceId + " liveWs=" + root._liveWsId(root.monitor))
         root.drawerSection = "widgets"
         root.drawerPage = ""
         root.drawerOpen = true
@@ -202,34 +265,41 @@ Singleton {
         MatusLogger.log("Edit", "Edit mode entered on " + root.monitor)
     }
 
-    function _anchorWorkspace() {
+    function _anchorWorkspace(monName) {
         var ws = null
         if (root.targetWorkspaceId > 0) {
             ws = Hyprland.workspaces.values.find(function (w) {
                 return w.id === root.targetWorkspaceId
             })
         }
+        if ((!ws || ws.name.startsWith("special:")) && monName) {
+            var m = Hyprland.monitors.values.find(function (item) {
+                return item.name === monName
+            })
+            if (m && m.activeWorkspace && m.activeWorkspace.id > 0 && !m.activeWorkspace.name.startsWith("special:"))
+                ws = m.activeWorkspace
+        }
         if (!ws || ws.name.startsWith("special:")) {
             var cur = Hyprland.focusedWorkspace
             if (cur && cur.id > 0 && !cur.name.startsWith("special:"))
                 ws = cur
         }
-        if (ws && ws.id > 0 && !ws.name.startsWith("special:")) {
-            MatusLogger.log("Edit", "anchorWorkspace activate ws=" + ws.id + " (" + ws.name + ")")
+        if (ws && ws.id > 0 && !ws.name.startsWith("special:"))
             ws.activate()
-        }
     }
 
     function openEditMode(screenName) {
-        MatusLogger.log("Edit", "openEditMode screenName=" + JSON.stringify(screenName) + " active=" + root.active + " pending=" + root._openPending + " presented=" + root.presented)
         if (root.active || root._openPending)
             return
-        postExitTraceTimer.stop()
         focusReleaseTimer.stop()
         unmapHoldTimer.stop()
+        bounceFallbackTimer.stop()
         root._focusHeld = false
         root._closingHold = false
-        root._postExitTrace = false
+        root._focusBounceActive = false
+        root._bounceTempWs = 0
+        root._bounceReturnWs = 0
+        root._bounceMonitor = ""
         root.closeDesktopMenu()
         if (MatusOverlays.activeOverlay)
             MatusOverlays.activeOverlay.close()
@@ -239,29 +309,37 @@ Singleton {
         root.monitor = screenName !== "" ? screenName : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "")
         if (!alreadyPresented && root._prepareWorkspace(root.monitor)) {
             root._openPending = true
-            entryDelayTimer.restart()
+            if (!root._focusBounceActive)
+                entryDelayTimer.restart()
             return
         }
         root._activateEditMode(alreadyPresented)
     }
 
     function closeEditMode() {
-        MatusLogger.log("Edit", "closeEditMode active=" + root.active + " pending=" + root._openPending + " targetWs=" + root.targetWorkspaceId + " liveWs=" + root._liveWsId(root.monitor))
         if (root._openPending) {
+            bounceFallbackTimer.stop()
             entryDelayTimer.stop()
+            if (root._focusBounceActive && root._bounceReturnWs > 0) {
+                if (root._bounceMonitor !== "")
+                    Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + root._bounceMonitor + "\" })")
+                Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + root._bounceReturnWs + "\" })")
+            }
+            root._focusBounceActive = false
+            root._bounceTempWs = 0
+            root._bounceReturnWs = 0
+            root._bounceMonitor = ""
             root._openPending = false
         }
         if (!root.active)
             return
         // Anchor the empty workspace 50ms before dropping OnDemand focus and before unmap (gotchas §12).
-        root._anchorWorkspace()
+        root._anchorWorkspace(root.monitor)
         root._focusHeld = true
         root._closingHold = true
         focusReleaseTimer.restart()
         stageAnimTimer.stop()
         root._stageAnimated = false
-        root._postExitTrace = true
-        postExitTraceTimer.restart()
         root.active = false
     }
 
@@ -523,7 +601,6 @@ Singleton {
     }
 
     onPresentedChanged: {
-        MatusLogger.log("Edit", "onPresentedChanged presented=" + root.presented + " targetWs=" + root.targetWorkspaceId + " liveWs=" + root._liveWsId(root.monitor))
         if (!root.presented)
             root.targetWorkspaceId = 0
     }
@@ -539,6 +616,18 @@ Singleton {
     onDrawerOpenChanged: {
         if (root.widgetMenuOpen)
             root.closeWidgetMenu()
+    }
+
+    // Fallback in case the workspace event for the focus-clear bounce is missed
+    Timer {
+        id: bounceFallbackTimer
+
+        interval: 60
+        repeat: false
+        onTriggered: {
+            if (root._focusBounceActive && root._bounceTempWs > 0)
+                root._completeFocusBounce()
+        }
     }
 
     // 50ms IPC head start before dropping EditModeChromeWindow keyboardFocus (gotchas §12)
@@ -570,21 +659,12 @@ Singleton {
         interval: 260
         repeat: false
         onTriggered: {
-            MatusLogger.log("Edit", "entryDelayTimer triggered pending=" + root._openPending + " targetWs=" + root.targetWorkspaceId + " liveWs=" + root._liveWsId(root.monitor))
+            root._focusBounceActive = false
+            root._bounceTempWs = 0
+            root._bounceReturnWs = 0
+            root._bounceMonitor = ""
             if (root._openPending)
                 root._activateEditMode(false)
-        }
-    }
-
-    // Keep Hyprland workspace/focus event tracing active shortly after exit
-    Timer {
-        id: postExitTraceTimer
-
-        interval: 1200
-        repeat: false
-        onTriggered: {
-            MatusLogger.log("Edit", "postExitTrace end liveWs=" + root._liveWsId(root.monitor))
-            root._postExitTrace = false
         }
     }
 
@@ -644,10 +724,28 @@ Singleton {
 
     Connections {
         function onRawEvent(event) {
-            if (!root._openPending && !root.presented && !root._postExitTrace)
-                return
-            if (event.name === "workspace" || event.name === "workspacev2" || event.name === "focusedmon" || event.name === "focusedmonv2" || event.name === "activespecial" || event.name === "activewindow")
-                MatusLogger.log("Edit", "hypr event=" + event.name + " data=" + event.data)
+            if (event.name === "activespecial" || event.name === "activespecialv2") {
+                var parts = String(event.data || "").split(",")
+                var monName = parts.length > 0 ? parts[parts.length - 1] : ""
+                var specName = event.name === "activespecialv2" && parts.length >= 3 ? parts[1] : (parts.length >= 2 ? parts[0] : "")
+                if (monName !== "") {
+                    if (specName === "") {
+                        if (!root._monitorActiveWsHasWindows(monName))
+                            root._setStaleSpecial(monName, true)
+                    } else {
+                        root._setStaleSpecial(monName, false)
+                    }
+                }
+            } else if (event.name === "workspace" || event.name === "workspacev2") {
+                var wsId = parseInt(String(event.data || "").split(",")[0])
+                if (root._focusBounceActive && root._bounceTempWs > 0 && wsId === root._bounceTempWs) {
+                    root._completeFocusBounce()
+                } else if (!root._focusBounceActive) {
+                    var focusedMon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+                    if (focusedMon !== "")
+                        root._setStaleSpecial(focusedMon, false)
+                }
+            }
         }
 
         target: Hyprland

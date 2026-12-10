@@ -18,7 +18,11 @@ Item {
     readonly property real zoom: active ? MatusConfig.wallpaper.parallaxZoom : 1.0
     readonly property int chunkSize: 10
     readonly property real openNudge: 1 / (chunkSize - 1) / 2
-    readonly property int wsId: Math.max(1, Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? 1)
+    readonly property int wsId: {
+        if (MatusEditMode._focusBounceActive && MatusEditMode.targetWorkspaceId > 0 && screen && screen.name === MatusEditMode.monitor)
+            return MatusEditMode.targetWorkspaceId
+        return Math.max(1, Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? 1)
+    }
     readonly property real workspaceFraction: ((wsId - 1) % chunkSize) / (chunkSize - 1)
     readonly property bool isBarScreen: MatusOverlays.barContent?.screen === screen
     readonly property bool panelEngaged: MatusConfig.wallpaper.parallaxPanel && isBarScreen && MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.isOpen === true

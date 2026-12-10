@@ -6,7 +6,7 @@ import QtQuick
 QtObject {
     id: root
 
-    property bool debug: true
+    property bool debug: false
 
     function log(tag, msg) {
         if (root.debug)
