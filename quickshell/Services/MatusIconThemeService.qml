@@ -18,14 +18,28 @@ Item {
 
     // --- Local State ---
     property bool scanDone: false
+    property bool _scanStarted: false
     property var paths: ({}) // lowercase icon name -> absolute file path
+
+    function _ensureScan() {
+        if (root._scanStarted || root.scanDone)
+            return
+        if (MatusConfig.dock.style !== "material")
+            return
+        root._scanStarted = true
+        scanProcess.running = true
+    }
 
     // Returns a file:// URL for the icon within the theme, or "" if unknown.
     function resolve(name) {
         const rev = root.revision
         // binding dependency: map arrives async
-        if (!name || !root.scanDone)
+        if (!name)
             return ""
+        if (!root.scanDone) {
+            root._ensureScan()
+            return ""
+        }
 
         // Extract clean basename without path or extension
         const base = name.slice(name.lastIndexOf("/") + 1).replace(/\.(png|svg|xpm)$/i, "").toLowerCase()
@@ -44,14 +58,24 @@ Item {
         return ""
     }
 
-    // One-shot boot scan. The index overwrites per line, so ordering matters:
-    // system paths first, user-local last (XDG override precedence), and
-    // sort() lists the fixed-size dirs (16/) before scalable/ so the
-    // scalable variant wins within each root.
+    Component.onCompleted: root._ensureScan()
+
+    Connections {
+        function onStyleChanged() {
+            root._ensureScan()
+        }
+
+        target: MatusConfig.dock
+    }
+
+    // Lazy one-shot scan triggered only when material dock style is active.
+    // The index overwrites per line, so ordering matters: system paths first,
+    // user-local last (XDG override precedence), and sort() lists fixed-size
+    // dirs (16/) before scalable/ so the scalable variant wins within each root.
     Process {
         id: scanProcess
 
-        running: true
+        running: false
 
         command: ["sh", "-c", "find /usr/share/icons/" + root.themeName + " -type f -name '*.svg' 2>/dev/null | sort; find \"$HOME/.local/share/icons/" + root.themeName + "\" -type f -name '*.svg' 2>/dev/null | sort"]
         stdout: SplitParser {

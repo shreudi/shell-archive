@@ -106,6 +106,7 @@ PanelWindow {
     property real _fanProgress: root.expanded ? 1.0 : 0.0
 
     property bool _lastInteractionWasDrag: false // to track interaction was swipe/drag
+    property int relativeTimeTick: 0
 
     signal closeFinished
 
@@ -198,6 +199,14 @@ PanelWindow {
         top: root.atTop ? Math.round(root.baseVerticalMargin - root.verticalSwipeBuffer) : 0
         bottom: root.atTop ? 0 : Math.round(root.baseVerticalMargin - root.verticalSwipeBuffer)
         right: root.atLeft ? 0 : Math.round(root.sideMargin - root.rightSwipeBuffer)
+    }
+
+    // Shared 30s tick for popup relative timestamps (performance.md §12)
+    Timer {
+        interval: 30000
+        repeat: true
+        running: MatusNotificationService.popups.length > 0
+        onTriggered: root.relativeTimeTick++
     }
 
     // Expiry timer for items transitioning through the exit queue
@@ -319,6 +328,8 @@ PanelWindow {
 
                 property bool wasHovered: false
                 property bool wasDragging: false
+
+                relativeTimeTick: root.relativeTimeTick
 
                 onDismissRequested: {
                     if (notifData)

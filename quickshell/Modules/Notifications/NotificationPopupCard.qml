@@ -65,7 +65,11 @@ Item {
     readonly property real collapsedSlotHeight: root.front ? root.targetCardHeight : root.peek
     readonly property real fannedSlotHeight: root.targetCardHeight + (root.front ? 0 : root.fanGap)
     readonly property real baseSlotHeight: root.collapsedSlotHeight + (root.fannedSlotHeight - root.collapsedSlotHeight) * root.fanProgress
-    property string _relativeTime: MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
+    property int relativeTimeTick: 0
+    readonly property string _relativeTime: {
+        void root.relativeTimeTick
+        return MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
+    }
 
     readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
     readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, cardWidth)
@@ -121,15 +125,6 @@ Item {
         font.family: Theming.fontFamily
         font.pixelSize: Theming.fontSizeSmall
         text: "Ag"
-    }
-
-    Timer {
-        id: relativeTimeTimer
-
-        interval: 30000
-        repeat: true
-        running: true
-        onTriggered: root._relativeTime = MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
     }
 
     // New notification arrival slides in from the anchored horizontal screen edge
