@@ -74,7 +74,7 @@ Item {
     // Floating card shadow (matches CardPoster)
     RectangularShadow {
         anchors.fill: parent
-        radius: Math.round(28 * Theming.radiusMultiplier)
+        radius: Math.round(38 * Theming.radiusMultiplier)
         color: Theming.withAlpha(Theming.shadow, 0.45 * root.opacity)
         blur: Math.round(30 * root.opacity)
         spread: Math.round(10 * root.opacity)
@@ -84,7 +84,7 @@ Item {
     // Floating drawer surface
     Rectangle {
         anchors.fill: parent
-        radius: Theming.radiusLg
+        radius: Math.round(30 * Theming.radiusMultiplier)
         color: Theming.shellSurface
     }
 

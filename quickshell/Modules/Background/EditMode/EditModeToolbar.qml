@@ -18,7 +18,7 @@ Item {
     readonly property real itemHeight: Math.round(40 * Theming.paddingMultiplier)
     readonly property real _padH: Math.round(14 * Theming.paddingMultiplier)
     readonly property real _padV: Math.round(7 * Theming.paddingMultiplier)
-    readonly property real _filletSize: Theming.bulgeSize
+    readonly property real _filletSize: Math.round(30 * Theming.radiusMultiplier)
     readonly property real _bodyWidth: toolbarRow.implicitWidth + _padH * 2
     readonly property real barHeight: itemHeight + _padV * 2
 
@@ -92,8 +92,8 @@ Item {
             bodyHeight: root.height
             topLeftRadius: 0
             topRightRadius: 0
-            bottomLeftRadius: Theming.radiusLg
-            bottomRightRadius: Theming.radiusLg
+            bottomLeftRadius: root._filletSize
+            bottomRightRadius: root._filletSize
             fillets: root._filletSize <= 0 ? [] : [
                 {
                     "x": 0,
@@ -123,9 +123,10 @@ Item {
             iconName: "edit"
             buttonSize: root.itemHeight
             iconSize: Theming.iconSizeSm
-            restShape: MaterialShape.Shape.Cookie12Sided
-            morphShape: MaterialShape.Shape.Cookie9Sided
-            iconColor: Theming.surfaceOn
+            bgColor: active ? Theming.primary : Theming.primaryContainer
+            iconColor: active ? Theming.primaryOn : Theming.primaryContainerOn
+            hoverColor: Theming.primary
+            hoverIconColor: Theming.primaryOn
             active: MatusEditMode.drawerOpen
             clickable: true
             onClicked: MatusEditMode.drawerOpen = !MatusEditMode.drawerOpen
@@ -139,11 +140,6 @@ Item {
             tabHeight: root.itemHeight - Math.round(8 * Theming.paddingMultiplier)
             pillPadding: Math.round(4 * Theming.paddingMultiplier)
             tabPaddingH: Math.round(12 * Theming.paddingMultiplier)
-            trackColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-            activeColor: Theming.secondaryContainer
-            activeContentColor: Theming.secondaryContainerOn
-            inactiveContentColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
-            hoverColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
             activeTab: root._activeTabIndex
             tabs: root._sectionTabs
             onTabSelected: index => {
@@ -159,7 +155,10 @@ Item {
             iconName: MatusConfig.backgroundWidgets.alwaysShowGrid ? "grid_on" : "grid_off"
             buttonSize: root.itemHeight
             iconSize: Theming.iconSizeSm
-            iconColor: Theming.surfaceOn
+            bgColor: active ? Theming.primary : Theming.primaryContainer
+            iconColor: active ? Theming.primaryOn : Theming.primaryContainerOn
+            hoverColor: Theming.primary
+            hoverIconColor: Theming.primaryOn
             active: MatusConfig.backgroundWidgets.alwaysShowGrid
             clickable: true
             onClicked: {

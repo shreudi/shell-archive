@@ -404,7 +404,7 @@ ColumnLayout {
                 BackgroundWidgetTile {
                     name: "Custom Images"
                     iconName: "image"
-                    subtitle: (MatusConfig.backgroundWidgets.customImage.images || []).length > 0 ? ((MatusConfig.backgroundWidgets.customImage.images || []).length + " pinned") : ""
+                    widgetSubtitle: (MatusConfig.backgroundWidgets.customImage.images || []).length > 0 ? ((MatusConfig.backgroundWidgets.customImage.images || []).length + " pinned") : ""
                     isAdded: MatusConfig.backgroundWidgets.customImage.enabled && (MatusConfig.backgroundWidgets.customImage.images || []).length > 0
                     subPageIdx: 15
                     tone: root.tone
@@ -416,7 +416,7 @@ ColumnLayout {
                     last: true
                     name: "Stickers"
                     iconName: "note"
-                    subtitle: (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : ""
+                    widgetSubtitle: (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : ""
                     isAdded: MatusConfig.backgroundWidgets.sticker.enabled && (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0
                     subPageIdx: 18
                     tone: root.tone
