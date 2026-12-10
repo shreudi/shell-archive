@@ -151,7 +151,7 @@ Singleton {
         var retWs = root._bounceReturnWs
         var mon = root._bounceMonitor
         root._bounceTempWs = 0
-        root._setStaleSpecial(monName, false)
+        root._setStaleSpecial(mon, false)
         if (mon !== "")
             Hyprland.dispatch("hl.dsp.focus({ monitor = \"" + mon + "\" })")
         Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + retWs + "\" })")
