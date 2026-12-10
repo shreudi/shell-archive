@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
+import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -113,7 +114,7 @@ Item {
             }
         }
 
-        // Scrollable Hub category grids + Remove all widgets
+        // Scrollable global controls, Hub category grids, and Remove all widgets
         MatusFadeFlickable {
             id: catalogFlick
 
@@ -123,21 +124,32 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             contentWidth: width
-            contentHeight: catalog.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
+            contentHeight: drawerContentCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
             boundsBehavior: Flickable.StopAtBounds
 
-            BWComponents.BackgroundWidgetsCatalog {
-                id: catalog
+            ColumnLayout {
+                id: drawerContentCol
 
                 x: Math.round(2 * Theming.paddingMultiplier)
                 y: Math.round(2 * Theming.paddingMultiplier)
                 width: Math.max(0, catalogFlick.width - Math.round(10 * Theming.paddingMultiplier))
-                onOpenWidgetSettings: id => MatusEditMode.openWidgetSettings(id, {
-                        x: root._targetX,
-                        y: root._targetY,
-                        width: root._drawerWidth,
-                        height: root._drawerHeight
-                    })
+                spacing: Math.round(10 * Theming.spacingMultiplier)
+
+                BWComponents.BackgroundWidgetsGeneral {
+                    Layout.fillWidth: true
+                }
+
+                BWComponents.BackgroundWidgetsCatalog {
+                    id: catalog
+
+                    Layout.fillWidth: true
+                    onOpenWidgetSettings: id => MatusEditMode.openWidgetSettings(id, {
+                            x: root._targetX,
+                            y: root._targetY,
+                            width: root._drawerWidth,
+                            height: root._drawerHeight
+                        })
+                }
             }
 
             ScrollBar.vertical: MatusScrollBar {
