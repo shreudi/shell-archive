@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Locations: `quickshell/Components/`, `quickshell/Modules/Bar/Components/`
 - Key Modules: `qs.Components.Animations`, `qs.Components.Buttons`, `qs.Components.Inputs`, `qs.Components.Sliders`, `qs.Components.Rows`, `qs.Components.Overlays`, `qs.Components.Shapes`, `qs.Components.Visual`
 - Related Docs: .agents/docs/ui/design-tokens.md, .agents/docs/ui/colours-hierarchy.md, .agents/docs/ui/motion-and-shapes.md
-- Relevant Skills: frontend-design, code-structure
+- Relevant Skills: design-standard, code-structure
 -->
 
 All shared components live under `quickshell/Components/` and are imported via their subfolder module (e.g. `import qs.Components.Buttons`, `import qs.Components.Sliders`). They are organized into functional subfolders (`Animations/`, `Buttons/`, `Inputs/`, `Sliders/`, `Rows/`, `Overlays/`, `Shapes/`, `Visual/`), each forming its own `qs.Components.<Subfolder>` module — no qmldir files, Quickshell synthesizes module names from directory paths. They must follow Material 3 rules (separation via color tiers, no borders except inputs, scalable properties). They communicate purely via `properties` and `signals`—they do not reference system services directly.

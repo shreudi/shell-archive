@@ -49,7 +49,7 @@ Every UI label uses `MatusText` (never bare `Text` unless `// matus-text-keep: <
 
 ## 5. M3 Expressive → Matushell Component Map (`qs.Components.*`)
 
-Always reuse `quickshell/Components/` before building custom UI:
+Always reuse `quickshell/Components/` before building custom UI (see [components.md](../../docs/ui/components.md) for the full API reference):
 
 | M3 Expressive Concept | Matushell (`qs.Components.*`) |
 | :--- | :--- |

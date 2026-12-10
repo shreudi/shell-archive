@@ -7,7 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/Hub/`, `quickshell/Modules/Hub/Pages/`, `quickshell/Modules/Hub/Components/`
 - Key Singletons & Types: `HubState`, `HubChapters`, `PageCompRegistry`, `HubPages`, `HubChapterView`
 - Related Docs: .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/hub-tones.md, .agents/docs/ui/components.md, .agents/docs/ui/design-tokens.md
-- Relevant Skills: code-structure, frontend-design
+- Relevant Skills: code-structure, design-standard
 -->
 
 ## 1. Overview & Window Contract

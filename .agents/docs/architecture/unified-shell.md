@@ -7,7 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/UnifiedShell/`, `quickshell/Modules/Bar/`, `quickshell/Modules/Drawers/`
 - Key Symbols: `ShellWindow`, `ShellMask`, `ShellBackgrounds`, `ShellOverlays`, `MatusOverlays`, `BarPopout`
 - Related Docs: .agents/docs/architecture/bar-panels.md, .agents/docs/architecture/island-and-dashboard.md, .agents/docs/architecture/drawers.md, .agents/docs/architecture/capture-and-overlays.md
-- Relevant Skills: code-structure, frontend-design
+- Relevant Skills: code-structure, design-standard
 -->
 
 ## 1. The Single-Surface Principle

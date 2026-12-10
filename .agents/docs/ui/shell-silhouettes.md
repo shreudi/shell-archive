@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/UnifiedShell/BlobField.qml`, `quickshell/Modules/UnifiedShell/BlobFieldShapes.js`, `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Components/Visual/MatusConcavedRect.qml`, `quickshell/Shaders/frag/blobfield.frag`
 - Key Symbols: `BlobField`, `BlobFieldShapes.edgeCorners`/`edgeShape`, `BarFieldShapes`, `MatusConcavedRect`, `BarGeometry`, `Theming.shellSurface`/`shellSurfaceOpacity`
 - Related Docs: ../ui/advanced-masking.md (Pattern 0 perf contract), ../architecture/unified-shell.md, ../architecture/bar-panels.md, ../ui/components.md, ../ui/motion-and-shapes.md
-- Relevant Skills: frontend-design, code-structure, code-convention
+- Relevant Skills: design-standard, code-structure, code-convention
 -->
 
 Two silhouette engines split the shell's rounded chrome by one criterion: **does the silhouette animate or fuse with neighbors?** Animated chrome needs seams-free unions under morphs; static chrome needs a scalable single-fill card. Picking the wrong one reintroduces the seam/bleed family of bugs documented in [advanced-masking.md](advanced-masking.md).

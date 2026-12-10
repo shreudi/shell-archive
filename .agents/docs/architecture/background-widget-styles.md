@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/Misc/TodoWidget.qml` (reference implementation)
 - Key Symbols: `TodoWidget` style flags (`isGlass`/`isMaterial`/`isBlur`), style token block (`onSurface`, `cardBorderWidth`, `cardFill*`, `wash*`), backdrop components (`glassBackdrop`/`materialBackdrop`/`blurBackdrop`)
 - Related Docs: .agents/docs/architecture/background-widgets.md, .agents/docs/ui/design-tokens.md, .agents/docs/ui/colours-hierarchy.md, .agents/docs/constraints/performance.md
-- Relevant Skills: frontend-design, code-convention, code-review
+- Relevant Skills: design-standard, code-convention, code-review
 -->
 
 ## 1. The Pattern

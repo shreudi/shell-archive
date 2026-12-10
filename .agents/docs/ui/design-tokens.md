@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`, `quickshell/Core/MatusMotion.qml`
 - Key Symbols: `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, `fallbackPalette`
 - Related Docs: .agents/docs/ui/colours-hierarchy.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
-- Relevant Skills: frontend-design
+- Relevant Skills: design-standard
 -->
 
 Every visual property in Matushell (fonts, spacing, sizes, margins, corner radius, opacity, colors) must resolve from a `Theming` token, and every animation curve/duration from a `MatusMotion` token. Hardcoded visual constants are strictly forbidden.

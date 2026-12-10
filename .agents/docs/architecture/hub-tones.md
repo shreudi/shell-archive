@@ -7,7 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/Hub/HubChapters.qml`, `quickshell/Modules/Hub/Components/`, `quickshell/Modules/Hub/Pages/`
 - Key Singletons & Types: `HubChapters`, `HubState`, `HubPageBase`, `MatusConnectedRect`
 - Related Docs: .agents/docs/architecture/settings-hub.md, .agents/docs/ui/colours-hierarchy.md, .agents/docs/ui/components.md
-- Relevant Skills: code-structure, frontend-design, code-convention
+- Relevant Skills: code-structure, design-standard, code-convention
 -->
 
 ## 1. Overview & Architecture

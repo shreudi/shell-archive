@@ -7,7 +7,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/AreaPicker/`, `quickshell/Modules/Lockscreen/`, `quickshell/Modules/Polkit/`, `quickshell/Components/Overlays/`
 - Key Symbols: `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `Lockscreen`, `PolkitDialogContent`, `MatusCenteredModal`, `MatusFloatingWindow`
 - Related Docs: .agents/docs/architecture/unified-shell.md, .agents/docs/backend/architecture.md, .agents/docs/ui/components.md
-- Relevant Skills: code-structure, backend-dev, frontend-design
+- Relevant Skills: code-structure, backend-dev, design-standard
 -->
 
 ## 1. Overview

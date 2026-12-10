@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Strict 8ms Frame Budget, GPU Layer/FBO Rules, Process Spawns, and Memory Bounds
 - Key Constraints: 8ms frame budget, single-FBO `ClippingRectangle`, timer throttling, retain/release lifecycle
 - Related Docs: .agents/docs/constraints/gotchas.md, .agents/docs/architecture/system-services.md, .agents/docs/ui/advanced-masking.md
-- Relevant Skills: code-review, frontend-design, backend-dev
+- Relevant Skills: code-review, design-standard, backend-dev
 -->
 
 | Domain | Sections |

@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Core/MatusMotion.qml`, `quickshell/Components/Animations/`, `quickshell/Components/Shapes/`
 - Key Symbols: `MatusMotion`, `MatusAnim`, `MatusColorAnim`, `MatusJelly`, `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`
 - Related Docs: .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/constraints/performance.md
-- Relevant Skills: frontend-design
+- Relevant Skills: design-standard
 -->
 
 ## 1. The Material 3 Motion Architecture
