@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "QuickToggleCatalog.js" as QuickToggleCatalog
 import "QuickToggleLayout.js" as QuickToggleLayout
-import "../../../../Core/MatusEqual.js" as MatusEqual
+import "../../../../../Core/MatusEqual.js" as MatusEqual
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
