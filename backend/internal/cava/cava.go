@@ -451,6 +451,8 @@ func (s *Service) processFrame(line []byte) {
 	}
 
 	if len(payload) > 0 && s.srv != nil {
+		// Safe only because readLoop is the sole processFrame caller — the
+		// frameBuf slice must not be rebuilt while a broadcast is in flight.
 		s.srv.BroadcastRaw(payload)
 	}
 }
