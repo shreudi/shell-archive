@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -108,9 +109,26 @@ PanelWindow {
         acceptedButtons: Qt.NoButton
     }
 
-    // Scaled sandbox stage during edit mode (zero FBO, scissor-clipped to card bounds)
+    // Offscreen rounded mask for the edit-mode sandbox stage (active only while
+    // card corners are rounded; disabled on the normal desktop for zero FBO cost).
+    Rectangle {
+        id: stageClipMask
+
+        width: shellStage.width
+        height: shellStage.height
+        radius: shellWindow.editOuterClipRadius
+        color: "#ffffff"
+        visible: false
+        layer.enabled: shellStage.roundedClipActive
+        layer.smooth: true
+    }
+
+    // Scaled sandbox stage during edit mode (unlayered on normal desktop; rounded
+    // MultiEffect mask clips frame shadow + bar/dock chrome cleanly inside the card)
     Item {
         id: shellStage
+
+        readonly property bool roundedClipActive: shellWindow.editSandboxActive && shellWindow.editOuterClipRadius > 0.5
 
         z: 1
         x: shellWindow.editTransform.x
@@ -120,6 +138,14 @@ PanelWindow {
         scale: shellWindow.editTransform.scale
         transformOrigin: Item.TopLeft
         clip: shellWindow.editSandboxActive
+        layer.enabled: shellStage.roundedClipActive
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: stageClipMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
 
         // z1: shell backgrounds (frame ring + bar/dock/popout surfaces)
         ShellBackgrounds {

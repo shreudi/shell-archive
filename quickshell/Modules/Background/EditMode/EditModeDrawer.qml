@@ -147,7 +147,6 @@ Item {
                 x: Math.round(2 * Theming.paddingMultiplier)
                 y: Math.round(2 * Theming.paddingMultiplier)
                 width: Math.max(0, catalogFlick.width - Math.round(10 * Theming.paddingMultiplier))
-                columns: 2
                 onOpenWidgetSettings: id => MatusEditMode.openWidgetSettings(id, {
                         x: root._targetX,
                         y: root._targetY,

@@ -35,7 +35,7 @@ Variants {
             }
             WlrLayershell.namespace: "matushell:desktopmenu"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: menuWindow.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: menuWindow.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             anchors {
                 top: true

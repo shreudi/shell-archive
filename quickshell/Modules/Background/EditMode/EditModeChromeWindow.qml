@@ -18,7 +18,7 @@ PanelWindow {
     visible: MatusEditMode.presented
     WlrLayershell.namespace: "matushell:editmode"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: (MatusEditMode.active && !MatusEditMode.confirmOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: ((MatusEditMode.active || MatusEditMode._focusHeld) && !MatusEditMode.confirmOpen) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors {
         top: true
@@ -57,6 +57,8 @@ PanelWindow {
         anchors.fill: parent
         focus: true
         Keys.onPressed: event => {
+            if (!MatusEditMode.active)
+                return
             if (event.key === Qt.Key_Escape) {
                 event.accepted = MatusEditMode.escapePressed()
             } else if (event.key === Qt.Key_Z && (event.modifiers & Qt.ControlModifier)) {

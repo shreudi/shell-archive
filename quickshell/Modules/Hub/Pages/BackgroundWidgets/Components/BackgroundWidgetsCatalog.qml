@@ -8,12 +8,11 @@ import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Rows
 
-// Shared background-widget category grids + "Remove all widgets" row, reused by
+// Shared background-widget category lists + "Remove all widgets" row, reused by
 // Hub's BackgroundWidgetsHome and the EditModeDrawer catalog.
 ColumnLayout {
     id: root
 
-    property int columns: 3
     property var tone: null
 
     readonly property bool confirmOpen: removeAllPopup.isOpen
@@ -103,10 +102,6 @@ ColumnLayout {
         MatusLogger.log("Set", "Removed all background widgets")
     }
 
-    function _spacerCount(itemCount) {
-        return (root.columns - (itemCount % root.columns)) % root.columns
-    }
-
     spacing: Math.round(2 * Theming.spacingMultiplier)
 
     // Clocks
@@ -118,20 +113,21 @@ ColumnLayout {
 
         Item {
             width: parent ? parent.width : 0
-            implicitHeight: clockGrid.implicitHeight + Theming.spacingLg * 2
+            implicitHeight: clockList.implicitHeight + Theming.spacingXs + Theming.spacingMd
 
-            GridLayout {
-                id: clockGrid
+            ColumnLayout {
+                id: clockList
 
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.spacingLg
-                columns: root.columns
-                columnSpacing: Theming.spacingMd
-                rowSpacing: Theming.spacingLg
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
+                anchors.topMargin: Theming.spacingXs
+                spacing: Math.round(2 * Theming.spacingMultiplier)
 
                 BackgroundWidgetTile {
+                    first: true
                     name: "Cookie Clock"
                     iconName: "schedule"
                     isAdded: MatusConfig.backgroundWidgets.clock.cookie.enabled
@@ -162,6 +158,7 @@ ColumnLayout {
                 }
 
                 BackgroundWidgetTile {
+                    last: true
                     name: "Smooth Clock"
                     iconName: "access_time"
                     isAdded: MatusConfig.backgroundWidgets.clock.smooth.enabled
@@ -169,15 +166,6 @@ ColumnLayout {
                     tone: root.tone
                     onToggleAdded: root._toggleWidget("clock.smooth")
                     onOpenSettings: root.openWidgetSettings("clock.smooth", subPageIdx)
-                }
-
-                Repeater {
-                    model: root._spacerCount(4)
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                    }
                 }
             }
         }
@@ -191,20 +179,21 @@ ColumnLayout {
 
         Item {
             width: parent ? parent.width : 0
-            implicitHeight: weatherGrid.implicitHeight + Theming.spacingLg * 2
+            implicitHeight: weatherList.implicitHeight + Theming.spacingXs + Theming.spacingMd
 
-            GridLayout {
-                id: weatherGrid
+            ColumnLayout {
+                id: weatherList
 
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.spacingLg
-                columns: root.columns
-                columnSpacing: Theming.spacingMd
-                rowSpacing: Theming.spacingLg
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
+                anchors.topMargin: Theming.spacingXs
+                spacing: Math.round(2 * Theming.spacingMultiplier)
 
                 BackgroundWidgetTile {
+                    first: true
                     name: "Weather Pill"
                     iconName: "cloud"
                     isAdded: MatusConfig.backgroundWidgets.weather.pill.enabled
@@ -215,6 +204,7 @@ ColumnLayout {
                 }
 
                 BackgroundWidgetTile {
+                    last: true
                     name: "Weather Card"
                     iconName: "partly_cloudy_day"
                     isAdded: MatusConfig.backgroundWidgets.weather.card.enabled
@@ -222,15 +212,6 @@ ColumnLayout {
                     tone: root.tone
                     onToggleAdded: root._toggleWidget("weather.card")
                     onOpenSettings: root.openWidgetSettings("weather.card", subPageIdx)
-                }
-
-                Repeater {
-                    model: root._spacerCount(2)
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                    }
                 }
             }
         }
@@ -244,20 +225,21 @@ ColumnLayout {
 
         Item {
             width: parent ? parent.width : 0
-            implicitHeight: prodGrid.implicitHeight + Theming.spacingLg * 2
+            implicitHeight: prodList.implicitHeight + Theming.spacingXs + Theming.spacingMd
 
-            GridLayout {
-                id: prodGrid
+            ColumnLayout {
+                id: prodList
 
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.spacingLg
-                columns: root.columns
-                columnSpacing: Theming.spacingMd
-                rowSpacing: Theming.spacingLg
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
+                anchors.topMargin: Theming.spacingXs
+                spacing: Math.round(2 * Theming.spacingMultiplier)
 
                 BackgroundWidgetTile {
+                    first: true
                     name: "Calendar"
                     iconName: "calendar_today"
                     isAdded: MatusConfig.backgroundWidgets.calendar.enabled
@@ -288,6 +270,7 @@ ColumnLayout {
                 }
 
                 BackgroundWidgetTile {
+                    last: true
                     name: "Timers"
                     iconName: "hourglass_bottom"
                     isAdded: MatusConfig.backgroundWidgets.timers.enabled
@@ -295,15 +278,6 @@ ColumnLayout {
                     tone: root.tone
                     onToggleAdded: root._toggleWidget("timers")
                     onOpenSettings: root.openWidgetSettings("timers", subPageIdx)
-                }
-
-                Repeater {
-                    model: root._spacerCount(4)
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                    }
                 }
             }
         }
@@ -317,20 +291,21 @@ ColumnLayout {
 
         Item {
             width: parent ? parent.width : 0
-            implicitHeight: sysGrid.implicitHeight + Theming.spacingLg * 2
+            implicitHeight: sysList.implicitHeight + Theming.spacingXs + Theming.spacingMd
 
-            GridLayout {
-                id: sysGrid
+            ColumnLayout {
+                id: sysList
 
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.spacingLg
-                columns: root.columns
-                columnSpacing: Theming.spacingMd
-                rowSpacing: Theming.spacingLg
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
+                anchors.topMargin: Theming.spacingXs
+                spacing: Math.round(2 * Theming.spacingMultiplier)
 
                 BackgroundWidgetTile {
+                    first: true
                     name: "System Resources"
                     iconName: "memory"
                     isAdded: MatusConfig.backgroundWidgets.resources.enabled
@@ -361,6 +336,7 @@ ColumnLayout {
                 }
 
                 BackgroundWidgetTile {
+                    last: true
                     name: "Audio Visualiser"
                     iconName: "graphic_eq"
                     isAdded: MatusConfig.visualiser.enabled
@@ -368,15 +344,6 @@ ColumnLayout {
                     tone: root.tone
                     onToggleAdded: root._toggleWidget("visualiser")
                     onOpenSettings: root.openWidgetSettings("visualiser", subPageIdx)
-                }
-
-                Repeater {
-                    model: root._spacerCount(4)
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                    }
                 }
             }
         }
@@ -390,20 +357,21 @@ ColumnLayout {
 
         Item {
             width: parent ? parent.width : 0
-            implicitHeight: customGrid.implicitHeight + Theming.spacingLg * 2
+            implicitHeight: customList.implicitHeight + Theming.spacingXs + Theming.spacingMd
 
-            GridLayout {
-                id: customGrid
+            ColumnLayout {
+                id: customList
 
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Theming.spacingLg
-                columns: root.columns
-                columnSpacing: Theming.spacingMd
-                rowSpacing: Theming.spacingLg
+                anchors.leftMargin: Theming.spacingMd
+                anchors.rightMargin: Theming.spacingMd
+                anchors.topMargin: Theming.spacingXs
+                spacing: Math.round(2 * Theming.spacingMultiplier)
 
                 BackgroundWidgetTile {
+                    first: true
                     name: "At a Glance"
                     iconName: "dashboard"
                     isAdded: MatusConfig.backgroundWidgets.atAGlance.enabled
@@ -445,6 +413,7 @@ ColumnLayout {
                 }
 
                 BackgroundWidgetTile {
+                    last: true
                     name: "Stickers"
                     iconName: "note"
                     subtitle: (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : ""
@@ -453,15 +422,6 @@ ColumnLayout {
                     tone: root.tone
                     onToggleAdded: root._toggleWidget("sticker")
                     onOpenSettings: root.openWidgetSettings("sticker", subPageIdx)
-                }
-
-                Repeater {
-                    model: root._spacerCount(5)
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
-                    }
                 }
             }
         }

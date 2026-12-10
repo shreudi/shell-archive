@@ -110,7 +110,6 @@ HubPageBase {
 
     BWComponents.BackgroundWidgetsCatalog {
         Layout.fillWidth: true
-        columns: 3
         onOpenWidgetSettings: (_, subPageIdx) => root.hubState.openSubPage(subPageIdx)
     }
 }

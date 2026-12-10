@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -27,6 +28,18 @@ Item {
 
     readonly property real _safeScale: Math.max(0.1, root.scale)
     readonly property real cardCornerRadius: MatusEditMode.cardRadius * MatusEditMode.progress / root._safeScale
+    // Match WallpaperContent/LockscreenSurface parallax plane 1:1 so exiting edit mode is seamless
+    readonly property var _monitor: {
+        var targetName = MatusEditMode.monitor !== "" ? MatusEditMode.monitor : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "")
+        return targetName !== "" ? Hyprland.monitors.values.find(m => m.name === targetName) : null
+    }
+    readonly property bool _parallaxActive: MatusConfig.configLoaded && MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
+    readonly property real _parallaxZoom: _parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
+    readonly property int _parallaxChunkSize: 10
+    readonly property int _currentWsId: MatusEditMode.targetWorkspaceId > 0 ? MatusEditMode.targetWorkspaceId : Math.max(1, _monitor?.activeWorkspace?.id ?? 1)
+    readonly property real _wsFraction: Math.max(0, Math.min(1, ((_currentWsId - 1) % _parallaxChunkSize) / (_parallaxChunkSize - 1)))
+    readonly property real _parallaxFractionX: (_parallaxActive && !MatusConfig.wallpaper.parallaxVertical) ? _wsFraction : 0.5
+    readonly property real _parallaxFractionY: (_parallaxActive && MatusConfig.wallpaper.parallaxVertical) ? _wsFraction : 0.5
 
     x: root.editTransform.x
     y: root.editTransform.y
@@ -61,13 +74,55 @@ Item {
         Image {
             id: posterImage
 
-            anchors.fill: parent
-            source: root.posterUrl
+            readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
+            readonly property real cacheZoom: (MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0) ? MatusConfig.wallpaper.parallaxZoom : 1.0
+            property bool loadFailed: false
+
+            width: root._parallaxActive ? (parent.width * root._parallaxZoom) : parent.width
+            height: root._parallaxActive ? (parent.height * root._parallaxZoom) : parent.height
+            x: root._parallaxActive ? (-(width - parent.width) * root._parallaxFractionX) : 0
+            y: root._parallaxActive ? (-(height - parent.height) * root._parallaxFractionY) : 0
+            source: (!loadFailed && root.posterUrl !== "") ? root.posterUrl : defaultWallpaper
             fillMode: Image.PreserveAspectCrop
             cache: true
-            asynchronous: true
-            sourceSize: Qt.size(Math.round(Math.max(1, width) * Screen.devicePixelRatio), Math.round(Math.max(1, height) * Screen.devicePixelRatio))
-            visible: root.posterUrl !== ""
+            // Synchronous decode hits the already-warmed WallpaperContent/Lockscreen cache key without flicker
+            asynchronous: false
+            sourceSize: Qt.size(Math.round(parent.width * cacheZoom * Screen.devicePixelRatio), Math.round(parent.height * cacheZoom * Screen.devicePixelRatio))
+
+            onStatusChanged: {
+                if (status === Image.Error)
+                    loadFailed = true
+                else if (status === Image.Ready)
+                    loadFailed = false
+            }
+
+            Connections {
+                function onStillImageUrlChanged() {
+                    posterImage.loadFailed = false
+                }
+
+                target: MatusWallpaperService
+            }
+
+            Behavior on x {
+                enabled: root._parallaxActive && MatusEditMode.presented
+
+                NumberAnimation {
+                    duration: MatusMotion.durationLong4
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
+                }
+            }
+
+            Behavior on y {
+                enabled: root._parallaxActive && MatusEditMode.presented
+
+                NumberAnimation {
+                    duration: MatusMotion.durationLong4
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveStandardDecel
+                }
+            }
         }
 
         // Clipped alignment grid sweeping left-to-right across the card
