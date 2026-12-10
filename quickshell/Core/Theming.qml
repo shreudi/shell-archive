@@ -32,6 +32,7 @@ Item {
     // The mode matugen actually runs with: OLED forces dark; otherwise session
     // override if active, else the persisted colorScheme preference.
     readonly property string effectiveMode: oledMode ? "dark" : (overrideMode.length > 0 ? overrideMode : MatusConfig.wallpaper.colorScheme)
+    property bool _initialColorsLoaded: false
 
     // --- Public API: Color Roles ---
     // 1:1 mapping of the internal palette JSON (M3 roles per mode) to Theming
@@ -631,13 +632,13 @@ Item {
     }
 
     function transparentize(c, percentage) {
-        var col = Qt.color(c)
+        var col = typeof c === "string" ? Qt.color(c) : c
         return Qt.rgba(col.r, col.g, col.b, col.a * (1 - percentage))
     }
 
     function mix(c1, c2, ratio) {
-        var a = Qt.color(c1)
-        var b = Qt.color(c2)
+        var a = typeof c1 === "string" ? Qt.color(c1) : c1
+        var b = typeof c2 === "string" ? Qt.color(c2) : c2
         return Qt.rgba(ratio * a.r + (1 - ratio) * b.r, ratio * a.g + (1 - ratio) * b.g, ratio * a.b + (1 - ratio) * b.b, ratio * a.a + (1 - ratio) * b.a)
     }
 
@@ -744,8 +745,11 @@ Item {
     }
 
     Component.onCompleted: {
-        parseColors()
-        updateAutoTheme()
+        if (!root._initialColorsLoaded) {
+            root._initialColorsLoaded = true
+            parseColors()
+            updateAutoTheme()
+        }
     }
     onCurrentColorChanged: updateAutoTheme()
 
@@ -794,6 +798,12 @@ Item {
         // ponytail: debounce to avoid reading half-written palette JSON
         onFileChanged: colorReloadTimer.restart()
         onLoaded: {
+            if (!root._initialColorsLoaded) {
+                root._initialColorsLoaded = true
+                parseColors()
+                updateAutoTheme()
+                return
+            }
             parseColors()
             updateAutoTheme()
             // ponytail: re-apply dynamic alpha/blur rules wiped by Hyprland's matugen-triggered config reload

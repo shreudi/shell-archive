@@ -137,12 +137,12 @@ Item {
 
         if (parts.length > 0) {
             var luaScript = "hl.config({ " + parts.join(", ") + " })"
-            Quickshell.execDetached(["hyprctl", "eval", luaScript])
+            MatusDaemonService.hyprEval(luaScript)
         }
     }
 
     function restoreHyprlandOverrides(): void {
-        Quickshell.execDetached(["hyprctl", "reload"])
+        MatusDaemonService.hyprReload()
     }
 
     onActiveChanged: {

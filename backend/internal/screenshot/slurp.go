@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"matus/internal/hyprland"
 )
 
 // ErrCancelled is returned when the user cancels interactive slurp selection.
@@ -94,15 +96,22 @@ func RunSlurp() (x, y, w, h int, err error) {
 	return ParseSlurpGeometry(string(out))
 }
 
-// QueryHyprlandMonitors fetches monitor geometries via `hyprctl monitors -j`.
+// QueryHyprlandMonitors fetches monitor geometries via Hyprland's native Unix
+// socket (`j/monitors`), falling back to `hyprctl monitors -j` only when
+// HYPRLAND_INSTANCE_SIGNATURE is unset.
 func QueryHyprlandMonitors() ([]MonitorGeometry, error) {
-	out, err := exec.Command("hyprctl", "monitors", "-j").Output()
-	if err != nil {
-		return nil, fmt.Errorf("hyprctl monitors -j: %w", err)
+	out, err := hyprland.Query("j/monitors")
+	if errors.Is(err, hyprland.ErrNoSignature) {
+		out, err = exec.Command("hyprctl", "monitors", "-j").Output()
+		if err != nil {
+			return nil, fmt.Errorf("hyprctl monitors -j: %w", err)
+		}
+	} else if err != nil {
+		return nil, fmt.Errorf("hyprland j/monitors: %w", err)
 	}
 	var monitors []MonitorGeometry
 	if err := json.Unmarshal(out, &monitors); err != nil {
-		return nil, fmt.Errorf("parse hyprctl monitors: %w", err)
+		return nil, fmt.Errorf("parse hyprland monitors: %w", err)
 	}
 	return monitors, nil
 }

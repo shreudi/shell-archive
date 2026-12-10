@@ -19,6 +19,7 @@ import (
 	"matus/internal/cava"
 	"matus/internal/clipboard"
 	"matus/internal/display"
+	"matus/internal/hyprland"
 	"matus/internal/keyboard"
 	"matus/internal/logger"
 	"matus/internal/lyrics"
@@ -604,6 +605,9 @@ func handleRun(args []string) {
 
 	skwdService := skwd.New(srv)
 	defer skwdService.Close()
+
+	hyprlandService := hyprland.New(srv)
+	defer hyprlandService.Close()
 
 	// Setup graceful shutdown for daemon
 	sigChan := make(chan os.Signal, 1)

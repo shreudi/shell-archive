@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 
 Item {
@@ -124,8 +125,13 @@ Item {
         root.setProgress(target, animDuration, isClosing)
     }
 
+    function requestHyprRounding() {
+        MatusDaemonService.hyprGetOption("decoration:rounding")
+    }
+
     Component.onCompleted: {
-        roundingProc.running = true
+        if (MatusDaemonService.isConnected)
+            root.requestHyprRounding()
     }
 
     // Progress animation
@@ -145,6 +151,7 @@ Item {
                     settleTimer.restart()
                 } else {
                     root._windowsActive = false
+                    root._windowsLoaded = false
                     root.isClosing = false
                     root._needsWorkspaceSettle = false
                 }
@@ -179,6 +186,7 @@ Item {
         onFinished: {
             if (root.progress <= 0.001 && !root._gestureActive) {
                 root._windowsActive = false
+                root._windowsLoaded = false
                 root.isClosing = false
                 root._needsWorkspaceSettle = false
                 Qt.callLater(() => {
@@ -206,32 +214,50 @@ Item {
         }
     }
 
-    // Query Hyprland window rounding (cached at boot and on config reload)
-    Process {
-        id: roundingProc
-
-        command: ["hyprctl", "getoption", "decoration:rounding", "-j"]
-        running: false
-
-        stdout: SplitParser {
-            onRead: function (data) {
-                try {
-                    const parsed = JSON.parse(data)
-                    if (parsed && typeof parsed.int === "number")
-                        root.hyprRounding = parsed.int
-                } catch (e) {}
-            }
+    // Query Hyprland window rounding via daemon socket (cached at boot and on config reload)
+    Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                root.requestHyprRounding()
         }
+
+        function onHyprOptionReceived(option, data) {
+            if (option === "decoration:rounding" && data && typeof data.int === "number")
+                root.hyprRounding = data.int
+        }
+
+        target: MatusDaemonService
     }
 
     // Refresh rounding when Hyprland config reloads
     Connections {
         function onRawEvent(event) {
             if (event.name === "configreloaded")
-                roundingProc.running = true
+                root.requestHyprRounding()
         }
 
         target: Hyprland
+    }
+
+    // Flush fullscreen overview windows on sleep/lock to release RAM/VRAM
+    Connections {
+        function onSleepRequested() {
+            root._windowsActive = false
+            root._windowsLoaded = false
+        }
+
+        target: MatusIdleService
+    }
+
+    Connections {
+        function onLockedChanged() {
+            if (MatusLockService.locked) {
+                root._windowsActive = false
+                root._windowsLoaded = false
+            }
+        }
+
+        target: MatusLockService
     }
 
     // Listen to global toggle requests

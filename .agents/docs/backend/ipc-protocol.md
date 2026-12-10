@@ -976,6 +976,36 @@ Reads `org.mpris.MediaPlayer2.Player.Position` straight from the player over a s
 
 ---
 
+### 3.15 Hyprland IPC Bridge (`hyprland`)
+
+#### `hypr_eval`
+Evaluates a Hyprland config snippet (the `hyprctl eval` path) over Hyprland's native command socket (`$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock`, 2s deadline per query). Fire-and-forget: dispatched on a worker goroutine, failures logged daemon-side, no reply sent. QML wrapper `MatusDaemonService.hyprEval(script)` returns `false` when disconnected so callers can queue and re-apply on connect (see `MatusConfig._pendingHyprLayerRules`). Consumers: `MatusConfig` (layer rules), `MatusGamemodeService` (performance overrides).
+- **Request:**
+  ```json
+  { "action": "hypr_eval", "script": "hl.config({ animations = { enabled = false } })" }
+  ```
+
+#### `hypr_reload`
+Triggers a Hyprland config reload (`hyprctl reload` equivalent). Fire-and-forget like `hypr_eval`, no reply. QML wrapper: `MatusDaemonService.hyprReload()`. Consumer: `MatusGamemodeService` (restores eval'd overrides).
+- **Request:**
+  ```json
+  { "action": "hypr_reload" }
+  ```
+
+#### `hypr_getoption`
+Reads a Hyprland option as JSON (the `j/getoption` path). The daemon queries Hyprland on a worker goroutine and replies to the requesting client asynchronously.
+- **Request:**
+  ```json
+  { "action": "hypr_getoption", "option": "decoration:rounding" }
+  ```
+- **Response Reply (`"hypr_option"`):**
+  ```json
+  { "type": "hypr_option", "data": { "option": "decoration:rounding", "value": { "option": "decoration:rounding", "int": 12, "set": true } } }
+  ```
+  `value` is Hyprland's raw `j/getoption` JSON — the scalar field depends on the option type (`int`, `str`, `float`). Consumer: `WorkspaceOverview` (thumbnail rounding).
+
+---
+
 ## 4. QML Frontend Consumer Contract (`MatusDaemonService.qml`)
 
 In QML, `quickshell/Services/MatusDaemonService.qml` wraps the socket connection using `Quickshell.Io.Socket` and `SplitParser`:

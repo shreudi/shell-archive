@@ -30,6 +30,7 @@ Item {
     signal mprisPositionReceived(var data)
     signal clipboardReceived(var data)
     signal clipboardImageDecoded(var data)
+    signal hyprOptionReceived(string option, var data)
 
     // Fallback for rare/dynamic actions
     signal messageReceived(string type, var data)
@@ -47,6 +48,22 @@ Item {
         sock.write(JSON.stringify(payload) + "\n")
         sock.flush()
         return true
+    }
+
+    function hyprEval(script) {
+        return send("hypr_eval", {
+            "script": script
+        })
+    }
+
+    function hyprReload() {
+        return send("hypr_reload", {})
+    }
+
+    function hyprGetOption(option) {
+        return send("hypr_getoption", {
+            "option": option
+        })
     }
 
     // A failed or closed Quickshell Socket keeps its dead internal handle, so
@@ -135,6 +152,10 @@ Item {
                             break
                         case "clipboard_image_decoded":
                             root.clipboardImageDecoded(msg.data)
+                            break
+                        case "hypr_option":
+                            if (msg.data && msg.data.option !== undefined)
+                                root.hyprOptionReceived(msg.data.option, msg.data.value)
                             break
                         default:
                             root.messageReceived(msg.type, msg.data)
