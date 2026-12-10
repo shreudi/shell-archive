@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -127,9 +128,25 @@ Variants {
             scale: canvasWindow.editTransform.scale
             transformOrigin: Item.TopLeft
 
+            // Rounded mask clipping the visualiser to CardPoster corners during edit mode
+            Rectangle {
+                id: visClipMask
+
+                width: desktopStack.width
+                height: desktopStack.height
+                radius: visLoader.editCornerRadius
+                color: "#ffffff"
+                visible: false
+                layer.enabled: visLoader.editRoundedClip
+                layer.smooth: true
+            }
+
             // Bottom audio frequency visualiser
             Loader {
                 id: visLoader
+
+                readonly property bool editRoundedClip: canvasWindow.editPresented && MatusEditMode.progress > 0.001
+                readonly property real editCornerRadius: editRoundedClip ? (MatusEditMode.cardRadius * MatusEditMode.progress / Math.max(0.1, canvasWindow.editTransform.scale)) : 0
 
                 anchors {
                     left: parent.left
@@ -138,6 +155,14 @@ Variants {
                 }
                 // Destroyed in fullscreen
                 active: MatusConfig.configLoaded && MatusConfig.visualiser.enabled && MatusCavaService.enabled && !canvasWindow.fullscreen
+                layer.enabled: visLoader.editRoundedClip
+                layer.smooth: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: visClipMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1.0
+                }
                 sourceComponent: BackgroundVisualiser {}
             }
 
