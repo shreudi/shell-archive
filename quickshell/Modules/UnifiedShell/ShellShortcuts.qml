@@ -12,8 +12,10 @@ import qs.Modules.AreaPicker.ScreenSnip
 Item {
     id: root
 
-    // Suppress popouts and drawer shortcuts during fullscreen Game Mode to avoid interrupting games
+    // Suppress popouts and drawer shortcuts during edit mode or fullscreen Game Mode
     readonly property bool popoutsDisabled: {
+        if (MatusEditMode.presented)
+            return true
         if (!MatusState.disableShellOnFullscreen)
             return false
         const mon = Hyprland.focusedMonitor
@@ -65,9 +67,17 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
+        name: "editModeToggle"
+        description: "Toggle background widget edit mode"
+        onPressed: MatusEditMode.toggleEditMode()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
         name: "powerMenu"
         description: "Toggle power menu"
-        onPressed: MatusOverlays.togglePowerMenu()
+        onPressed: if (!MatusEditMode.presented)
+            MatusOverlays.togglePowerMenu()
     }
 
     GlobalShortcut {

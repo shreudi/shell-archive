@@ -220,6 +220,7 @@ Rectangle {
         id: ma
 
         anchors.fill: parent
+        enabled: root.clickable
         hoverEnabled: true
         cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: function (mouse) {

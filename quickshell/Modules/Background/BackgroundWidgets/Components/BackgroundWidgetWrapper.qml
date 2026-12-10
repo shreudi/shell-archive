@@ -18,6 +18,11 @@ Item {
     property bool resizable: true
     property string resizeMode: "diagonal"
     property int settingsSubPage: -1
+    // MatusWidgetRegistry id — drives edit-mode selection, menu and drawer drops
+    property string registryId: ""
+    // Pre-gesture state for edit-mode undo entries (read by BackgroundWidgetEntry)
+    property real dragStartX: 0
+    property real dragStartY: 0
     property real widgetScale: 1.0
     property var availableModes: []
     property string currentMode: ""
@@ -25,9 +30,14 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property bool dragging: dragArea.drag.active
+    // Edit mode ignores the canvas lock: widgets are always editable there
+    readonly property bool _dragLocked: root.locked && !MatusEditMode.active
     readonly property real effectiveScale: root.isResizing ? root.livePreviewScale : root.widgetScale
     readonly property real visualMarginX: width * (root.scale - 1.0) / 2.0
     readonly property real visualMarginY: height * (root.scale - 1.0) / 2.0
+    readonly property real _editRevealT: (MatusEditMode.presented && root.canvas && root.canvas.width > 0) ? MatusEditMode.revealAt(root.x + root.width / 2, root.canvas.width) : 0.0
+    readonly property bool _editKnobsIn: root._editRevealT > 0.55
+    readonly property bool _isSelected: MatusEditMode.active && root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId
 
     // --- Local State ---
     property bool pulsing: false
@@ -41,10 +51,23 @@ Item {
 
     signal positionCommitted(real newX, real newY)
     signal scaleCommitted(real newScale)
+    signal resizeCommitted(real newScale, real newX, real newY, bool posChanged)
     signal modeChanged(string newMode)
     signal modeCycleRequested
 
     // --- Functions ---
+
+    // Widget box in scene coords (transform-aware) for menu/panel anchoring
+    function _sceneRect() {
+        var tl = root.mapToItem(null, 0, 0)
+        var br = root.mapToItem(null, root.width, root.height)
+        return {
+            x: tl.x,
+            y: tl.y,
+            width: br.x - tl.x,
+            height: br.y - tl.y
+        }
+    }
 
     function findCanvas(item) {
         var p = item
@@ -109,6 +132,8 @@ Item {
         root.resizeCenter = Qt.point(center.x, center.y)
         root.resizeStartDist = Math.max(1, Math.hypot(cursor.x - center.x, cursor.y - center.y))
         root.resizeStartScale = root.widgetScale
+        root.dragStartX = root.x
+        root.dragStartY = root.y
         root.isResizing = true
         root.livePreviewScale = root.resizeStartScale
     }
@@ -126,20 +151,40 @@ Item {
     function finishResize() {
         if (!root.isResizing)
             return
+        var nextScale = root.livePreviewScale
+        var nextX = root.clampX(root.initialX)
+        var nextY = root.clampY(root.initialY)
+        var scaleChanged = nextScale !== root.resizeStartScale
+        var posChanged = nextX !== root.dragStartX || nextY !== root.dragStartY
+        root.x = nextX
+        root.y = nextY
+        if (scaleChanged || posChanged) {
+            root.resizeCommitted(nextScale, nextX, nextY, posChanged)
+            root.scaleCommitted(nextScale)
+        }
         root.isResizing = false
-        root.widgetScale = root.livePreviewScale
-        root.scaleCommitted(root.livePreviewScale)
-        root.applyConfigPosition()
-        root.positionCommitted(root.x, root.y)
     }
 
     function resetScale() {
-        root.isResizing = false
+        var prevScale = root.widgetScale
+        var prevX = root.x
+        var prevY = root.y
+        root.resizeStartScale = prevScale
+        root.dragStartX = prevX
+        root.dragStartY = prevY
         root.livePreviewScale = 1.0
-        root.widgetScale = 1.0
-        root.scaleCommitted(1.0)
-        root.applyConfigPosition()
-        root.positionCommitted(root.x, root.y)
+        root.isResizing = true
+        var nextX = root.clampX(root.initialX)
+        var nextY = root.clampY(root.initialY)
+        var scaleChanged = prevScale !== 1.0
+        var posChanged = nextX !== prevX || nextY !== prevY
+        root.x = nextX
+        root.y = nextY
+        if (scaleChanged || posChanged) {
+            root.resizeCommitted(1.0, nextX, nextY, posChanged)
+            root.scaleCommitted(1.0)
+        }
+        root.isResizing = false
     }
 
     function cycleMode() {
@@ -164,6 +209,12 @@ Item {
         root.lockPulseArmed = true
     }
 
+    onInitialXChanged: if (root.canvas && !root.dragging && !root.isResizing)
+        root.applyConfigPosition()
+
+    onInitialYChanged: if (root.canvas && !root.dragging && !root.isResizing)
+        root.applyConfigPosition()
+
     onXChanged: if (root.dragging)
         root.updateCenterHighlight()
     onYChanged: if (root.dragging)
@@ -186,6 +237,8 @@ Item {
         if (root.canvas)
             root.canvas.setDragging(root.dragging)
         if (root.dragging) {
+            root.dragStartX = root.x
+            root.dragStartY = root.y
             root.updateCenterHighlight()
             return
         }
@@ -193,7 +246,8 @@ Item {
         root.y = root.clampY(root.y)
         if (root.canvas)
             root.canvas.setCenterActive(false, false)
-        root.positionCommitted(root.x, root.y)
+        if (root.x !== root.dragStartX || root.y !== root.dragStartY)
+            root.positionCommitted(root.x, root.y)
     }
 
     // Play pulse anim on lock toggle
@@ -225,23 +279,78 @@ Item {
         target: root.canvas
     }
 
+    // Swept-in edit-mode footprint outline
+    Rectangle {
+        readonly property real _settle: Math.max(0, Math.min(1, (root._editRevealT - 0.45) / 0.55))
+
+        anchors.fill: parent
+        anchors.margins: -Math.round(3 * Theming.paddingMultiplier / Math.max(0.2, root.scale))
+        radius: Theming.radiusLg
+        color: root._isSelected ? Theming.withAlpha(Theming.primary, 0.06) : "transparent"
+        border.width: ((root._isSelected ? 2.5 : (wrapperHover.hovered ? 2.0 : 1.5)) * Theming.paddingMultiplier) / Math.max(0.2, root.scale)
+        border.color: {
+            if (root._isSelected)
+                return Theming.primary
+            if (wrapperHover.hovered)
+                return Theming.withAlpha(Theming.primary, 0.85)
+            if (root._settle < 0.99)
+                return Theming.withAlpha(Theming.primary, 0.35 + 0.55 * (1 - root._settle))
+            return Theming.withAlpha(Theming.surfaceOn, 0.34)
+        }
+        opacity: root._editRevealT
+        visible: root._editRevealT > 0.001 && !root.dragging
+
+        Behavior on border.color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+    }
+
+    // Corner selection pips behind the sweep
+    Repeater {
+        model: ((root._isSelected || (MatusEditMode.active && wrapperHover.hovered)) && root._editKnobsIn && !root.dragging) ? ((!root._dragLocked && (root.resizable || root.availableModes.length > 1 || root.settingsSubPage >= 0)) ? [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1)] : [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1), Qt.point(1, 1)]) : []
+
+        Rectangle {
+            required property point modelData
+
+            z: 98
+            x: modelData.x * root.width - width / 2
+            y: modelData.y * root.height - height / 2
+            width: Math.round(10 * Theming.paddingMultiplier)
+            height: width
+            radius: width / 2
+            scale: 1.0 / Math.max(0.2, root.scale)
+            color: Theming.primary
+            border.width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
+            border.color: Theming.surface
+        }
+    }
+
     // Drag interaction surface
     MouseArea {
         id: dragArea
 
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        drag.target: root.locked || root.isResizing ? undefined : root
+        drag.target: root._dragLocked || root.isResizing ? undefined : root
         drag.minimumX: root.canvas ? root.visualMarginX : 0
         drag.minimumY: root.canvas ? root.visualMarginY : 0
         drag.maximumX: root.canvas ? Math.max(root.visualMarginX, root.canvas.width - root.width - root.visualMarginX) : 0
         drag.maximumY: root.canvas ? Math.max(root.visualMarginY, root.canvas.height - root.height - root.visualMarginY) : 0
-        cursorShape: root.locked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
+        cursorShape: root._dragLocked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
 
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton && root.canvas) {
-                root.canvas.locked = !root.canvas.locked
-                MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)
+            if (mouse.button === Qt.RightButton) {
+                if (MatusEditMode.active) {
+                    if (root.registryId !== "")
+                        MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
+                } else if (root.canvas) {
+                    root.canvas.locked = !root.canvas.locked
+                    MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)
+                }
+            } else if (MatusEditMode.active && root.registryId !== "") {
+                MatusEditMode.selectWidget(root.registryId)
             }
         }
 
@@ -259,13 +368,13 @@ Item {
         visible: root.dragging
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.primary, 0.08)
-        border.width: 2
+        border.width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         border.color: Theming.primary
 
         // Center crosshair pip to assist manual alignment
         Rectangle {
             anchors.centerIn: parent
-            width: 8
+            width: Math.round(8 * Theming.paddingMultiplier)
             height: width
             radius: width / 2
             color: Theming.primary
@@ -281,12 +390,12 @@ Item {
         z: 100
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.top
-        anchors.bottomMargin: 10 / Math.max(0.001, root.scale)
+        anchors.bottomMargin: Math.round(10 * Theming.paddingMultiplier) / Math.max(0.001, root.scale)
         scale: 1.0 / Math.max(0.001, root.scale)
         transformOrigin: Item.Bottom
 
-        implicitWidth: readoutText.implicitWidth + 20
-        implicitHeight: readoutText.implicitHeight + 8
+        implicitWidth: readoutText.implicitWidth + Math.round(20 * Theming.paddingMultiplier)
+        implicitHeight: readoutText.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
         radius: Theming.radiusPill
         color: Theming.primary
 
@@ -316,8 +425,8 @@ Item {
         id: handleCluster
 
         z: 99
-        visible: !root.locked && !root.dragging
-        opacity: wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing ? 1.0 : 0.0
+        visible: !root._dragLocked && !root.dragging
+        opacity: (!MatusEditMode.presented || root._editKnobsIn) && (root._isSelected || wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing) ? 1.0 : 0.0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: -8 / Math.max(0.001, root.scale)
@@ -354,9 +463,9 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.locked && !root.dragging
+                    enabled: !root._dragLocked && !root.dragging
                     preventStealing: true
-                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.SizeFDiagCursor
+                    cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.SizeFDiagCursor
 
                     onPressed: mouse => root.beginResize(mouse)
                     onPositionChanged: mouse => root.updateResize(mouse)
@@ -388,8 +497,8 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.locked && !root.dragging
-                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    enabled: !root._dragLocked && !root.dragging
+                    cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
                     onClicked: root.cycleMode()
 
@@ -417,10 +526,15 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.locked && !root.dragging
-                    cursorShape: root.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    enabled: !root._dragLocked && !root.dragging
+                    cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
                     onClicked: {
+                        // Edit mode: gear opens the per-widget menu instead of the Hub page
+                        if (MatusEditMode.active && root.registryId !== "") {
+                            MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
+                            return
+                        }
                         MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
                         MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage)
                     }

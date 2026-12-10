@@ -27,7 +27,7 @@ Item {
     readonly property bool authActive: MatusPolkitService.isActive && MatusConfig.bar.island.polkit
     property bool powerActive: false
     readonly property bool suppressNotifPopup: expanded || powerActive || authActive
-    readonly property bool notifPopupActive: MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0 && !suppressNotifPopup
+    readonly property bool notifPopupActive: !MatusEditMode.presented && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0 && !suppressNotifPopup
     readonly property bool isExpanded: expanded || authActive || powerActive || notifPopupActive
     // Keyboard focus intent: engages only when clicked, opened via shortcut, or during Polkit auth
     property bool keyboardEngaged: false
@@ -75,7 +75,7 @@ Item {
     }
 
     function open() {
-        if (authActive)
+        if (MatusEditMode.presented || authActive)
             return
         if (powerActive)
             closePower()
@@ -109,7 +109,7 @@ Item {
     }
 
     function openPower() {
-        if (authActive || notifPopupActive)
+        if (MatusEditMode.presented || authActive || notifPopupActive)
             return
         if (expanded)
             close()

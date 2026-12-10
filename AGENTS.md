@@ -116,7 +116,7 @@ Matushell/
 │   └── internal/           # Daemon subsystems (server, supervisor, metrics, etc.)
 ├── quickshell/         # Shell surface — entry shell.qml, qs.* import root
 │   ├── assets/               # Fonts, wallpapers, emoji DB (referenced via relative QML paths)
-│   ├── Core/                 # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusTime) — qs.Core
+│   ├── Core/                 # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusTime, MatusEditMode, EditModeLogic, EditModeMath.js, MatusWidgetRegistry) — qs.Core
 │   ├── Services/             # System service singletons (Audio, Network, Polkit, Daemon, etc.) + MatusStartService boot anchor — qs.Services
 │   ├── Components/           # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
 │   │   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives
@@ -177,6 +177,8 @@ Matushell/
 │   ├── Modules/
 │   │   ├── Background/       # Background surfaces (bottom layers, separate windows)
 │   │   │   ├── Wallpaper/          # Wallpaper manager (Wallpaper host + WallpaperContent + WallpaperLayerLifecycle)
+│   │   │   ├── DesktopMenu/        # Desktop right-click menu (per-screen window + card)
+│   │   │   ├── EditMode/           # Background widget edit mode (chrome, toolbar, catalog drawer, widget menu/options)
 │   │   │   └── BackgroundWidgets/  # BackgroundWidgets canvas (host + Components/ + Visualiser/ + Clock/)
 │   │   ├── Bar/              # Status bar
 │   │   │   ├── BarContent.qml      # Bar host: widgets, sections, auto-hide (z2 in unified shell)
@@ -403,6 +405,8 @@ All `PanelWindow` instances use a `matushell:<component>` namespace via `WlrLaye
 | Wallpaper                                                       | `matushell:wallpaper`                                             |
 | Frost scrim (delegated-wallpaper compositor blur)               | `matushell:frost`                                                 |
 | Background Widgets & Visualiser                                 | `matushell:bgwidgets`                                             |
+| Desktop right-click menu                                        | `matushell:desktopmenu`                                           |
+| Background widget edit mode chrome                              | `matushell:editmode`                                              |
 
 > Control Center and the notification panel render as `Item` children inside the unified `matushell:shell` surface via `Sidebar` (`quickshell/Modules/Bar/Sidebar/`, CC = page 0, notifications = page 1). Media Player, Dashboard, Power Profile, System Monitor, System Tray, and Active Window render via `BarPopout` (`quickshell/Modules/Bar/Popout/`). Only `MatusCenteredModal` (Confirm popup, Power Menu) still creates its own `PanelWindow` and consumes a `windowNamespace`. Hub is a regular toplevel window matched by Hyprland window rules (class + title), not a layer surface.
 

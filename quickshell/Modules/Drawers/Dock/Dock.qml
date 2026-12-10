@@ -21,7 +21,11 @@ Item {
 
     // --- State Exposed to Host ---
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-    readonly property bool isActive: MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dock.pinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
+    readonly property bool isActive: {
+        if (MatusEditMode.active)
+            return MatusEditMode.showDock && MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0
+        return MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dock.pinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
+    }
     readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
     readonly property int desiredHeight: Theming.dockHeight
     readonly property int exclusiveZoneHeight: (MatusConfig.dock.enabled && MatusConfig.dock.pinned && !visHideDock && !fullscreenActive) ? Theming.dockHeight : 0

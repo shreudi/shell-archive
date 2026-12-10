@@ -161,7 +161,7 @@ Item {
     }
 
     function open() {
-        if (MatusPolkitService.isActive || isOpen)
+        if (MatusEditMode.presented || MatusPolkitService.isActive || isOpen)
             return
 
         // Mutual exclusion: close other active overlays
@@ -203,7 +203,7 @@ Item {
     }
 
     function openToPage(index) {
-        if (MatusPolkitService.isActive)
+        if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
         if (!isOpen)
             open()

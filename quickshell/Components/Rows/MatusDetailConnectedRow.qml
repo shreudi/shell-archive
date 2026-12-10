@@ -3,13 +3,18 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Overlays
+import qs.Components.Shapes
 import qs.Components.Visual
 
 MatusConnectedRect {
     id: root
 
     property string title: ""
+    property string subtitle: ""
     property string iconName: ""
+    property string iconActiveName: ""
+    property bool showIconCircle: true
+    property int iconShape: MaterialShape.Shape.Cookie4Sided
     property bool expanded: false
     default property alias innerContent: detailHost.sourceComponent
     property alias source: detailHost.source
@@ -30,9 +35,8 @@ MatusConnectedRect {
     bottomLeftRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
     bottomRightRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
 
-    width: parent ? parent.width : 200
     height: implicitHeight
-    implicitWidth: parent ? parent.width : 200
+    implicitWidth: Math.round(200 * Theming.paddingMultiplier)
     implicitHeight: layoutCol.implicitHeight
     clip: true
 
@@ -55,7 +59,43 @@ MatusConnectedRect {
             id: headerItem
 
             width: parent.width
-            height: Theming.rowHeightTall
+            height: root.subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
+
+            MatusRowLayout {
+                id: headerLayout
+
+                anchors.fill: parent
+                z: 1
+                tone: root.effTone
+                title: root.title
+                subtitle: root.subtitle
+                iconName: root.iconName
+                iconActiveName: root.iconActiveName
+                active: root.expanded
+                showIconCircle: root.showIconCircle
+                iconShape: root.iconShape
+
+                rightChildren: [
+                    MatusIcon {
+                        text: "expand_more"
+                        color: root.expanded ? (root.effTone ? root.effTone.acc : Theming.primary) : (root.effTone ? Theming.withAlpha(root.effTone.on, Theming.opacitySecondary) : Theming.surfaceVariantOn)
+                        font.pixelSize: Theming.iconSizeSm
+                        rotation: root.expanded ? 180 : 0
+
+                        Behavior on rotation {
+                            MatusAnim {
+                                type: MatusAnim.StandardSmall
+                            }
+                        }
+
+                        Behavior on color {
+                            MatusColorAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+                ]
+            }
 
             // Hover overlay
             Rectangle {
@@ -84,44 +124,6 @@ MatusConnectedRect {
                 bottomRightRadius: root.expanded ? 0 : root.bottomRightRadius
                 clip: true
                 rippleColor: root.effTone ? root.effTone.acc : Theming.primary
-            }
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Theming.spacingLg
-                anchors.rightMargin: Theming.spacingLg
-                spacing: Theming.spacingMd
-
-                MatusIcon {
-                    visible: root.iconName !== ""
-                    text: root.iconName
-                    color: root.effTone ? root.effTone.acc : Theming.primary
-                    font.pixelSize: Theming.iconSizeSm
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                MatusText {
-                    text: root.title
-                    color: root.effTone ? root.effTone.on : Theming.surfaceOn
-                    size: Theming.fontSizeSmall
-                    weight: MatusText.Weight.Medium
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                MatusIcon {
-                    text: "expand_more"
-                    color: root.effTone ? Theming.withAlpha(root.effTone.on, Theming.opacitySecondary) : Theming.surfaceVariantOn
-                    font.pixelSize: Theming.iconSizeSm
-                    rotation: root.expanded ? 180 : 0
-                    Layout.alignment: Qt.AlignVCenter
-
-                    Behavior on rotation {
-                        MatusAnim {
-                            type: MatusAnim.StandardSmall
-                        }
-                    }
-                }
             }
 
             // Header MouseArea

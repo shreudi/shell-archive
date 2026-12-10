@@ -24,7 +24,7 @@ ColumnLayout {
     // Resolved from the window scope instead of push initial properties —
     // required properties on StackView-pushed components fail to apply.
     readonly property HubState hubState: hubWindow?.hubState ?? null
-    readonly property var tone: HubChapters.cardTone(root.hubState?.currentChapterIdx ?? 0)
+    property var tone: HubChapters.cardTone(root.hubState?.currentChapterIdx ?? 0)
     readonly property bool revealActive: _completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
     property bool _completed: false
     property var _edgeHooked: new Map()

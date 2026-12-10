@@ -48,7 +48,7 @@ Item {
     LazyLoader {
         id: adaptiveShadowLoader
 
-        active: root.bar && root.bar.geometry.isTransparent && MatusConfig.bar.adaptiveShadow
+        active: root.bar && root.bar.geometry.isTransparent && MatusConfig.bar.adaptiveShadow && !MatusEditMode.presented
 
         AdaptiveShadow {
             bar: root.bar
@@ -59,7 +59,7 @@ Item {
     // Suppressed in island mode when the island renders its own notification popups
     Notifications {
         bar: root.bar
-        suppressed: root.isDynamicIslandNotifs
+        suppressed: root.isDynamicIslandNotifs || MatusEditMode.presented
     }
 
     Loader {
@@ -232,6 +232,10 @@ Item {
 
         function onToggleHub() {
             MatusOverlays.requestOverlay("hub")
+        }
+
+        function onToggleHubChapter(chapterIdx, subPageIdx) {
+            MatusOverlays.requestOverlay("hub", "openChapter", [chapterIdx, subPageIdx])
         }
 
         function onToggleWallpaperPicker() {

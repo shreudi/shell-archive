@@ -37,11 +37,11 @@ Item {
 
         return (monitor && monitor.activeWorkspace) ? monitor.activeWorkspace.toplevels.values.length > 0 : false
     }
-    readonly property bool effectiveAutoHide: fullscreen || MatusConfig.bar.autoHide === "always" || (MatusConfig.bar.autoHide === "smart" && hasWindows)
+    readonly property bool effectiveAutoHide: (fullscreen && !MatusEditMode.presented) || MatusConfig.bar.autoHide === "always" || (MatusConfig.bar.autoHide === "smart" && hasWindows)
     // Vertical island follows its own IslandSettings auto-hide, not the bar's.
-    readonly property bool dynamicIslandEffectiveAutoHide: fullscreen || MatusConfig.bar.island.autoHide === "always" || (MatusConfig.bar.island.autoHide === "smart" && hasWindows)
-    readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen
-    readonly property bool dynamicIslandHoverZoneActive: dynamicIslandEffectiveAutoHide && !fullscreen
+    readonly property bool dynamicIslandEffectiveAutoHide: (fullscreen && !MatusEditMode.presented) || MatusConfig.bar.island.autoHide === "always" || (MatusConfig.bar.island.autoHide === "smart" && hasWindows)
+    readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen && !MatusEditMode.presented
+    readonly property bool dynamicIslandHoverZoneActive: dynamicIslandEffectiveAutoHide && !fullscreen && !MatusEditMode.presented
 
     // --- Reveal Inputs ---
     // Derived from BarGeometry (injected via geometry): Orientation.Horizontal/Vertical, Edge.Start/End.
@@ -65,10 +65,24 @@ Item {
     // --- Reveal State ---
     // Vertical top-centered island/dashboard never pull the side bar in;
     // parked side popouts (pendingBarReveals) still force it (bar-popouts §4).
-    readonly property bool barReveal: !MatusLockService.locked && !MatusLockService.lockPending && (!effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || dynamicIslandBridgeHovered || (orientation !== BarGeometry.Orientation.Vertical && dynamicIslandHovered))) || (MatusOverlays.activePopups > 0 && !(orientation === BarGeometry.Orientation.Vertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0))
+    readonly property bool barReveal: {
+        if (MatusLockService.locked || MatusLockService.lockPending)
+            return false
+        if (MatusEditMode.active)
+            return MatusEditMode.showBar
+        return !effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || dynamicIslandBridgeHovered || (orientation !== BarGeometry.Orientation.Vertical && dynamicIslandHovered))) || (MatusOverlays.activePopups > 0 && !(orientation === BarGeometry.Orientation.Vertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)
+    }
     // Vertical pill island hides like the dock: its own top-edge trigger,
     // independent of the side bar hover zones.
-    readonly property bool dynamicIslandReveal: (orientation !== BarGeometry.Orientation.Vertical || !isDynamicIslandActive) ? barReveal : (!MatusLockService.locked && !MatusLockService.lockPending && (!dynamicIslandEffectiveAutoHide || dynamicIslandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || dynamicIslandExpanded || (isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)))
+    readonly property bool dynamicIslandReveal: {
+        if (orientation !== BarGeometry.Orientation.Vertical || !isDynamicIslandActive)
+            return barReveal
+        if (MatusLockService.locked || MatusLockService.lockPending)
+            return false
+        if (MatusEditMode.active)
+            return MatusEditMode.showBar
+        return !dynamicIslandEffectiveAutoHide || dynamicIslandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || dynamicIslandExpanded || (isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)
+    }
 
     // --- Animation State ---
     property real revealProgress: barReveal ? 1 : 0
@@ -118,6 +132,8 @@ Item {
     // Dashboard top strip hover opens the dashboard; owned here so the hitbox layout stays logic-free.
     Connections {
         function onDashboardTopHoveredChanged() {
+            if (MatusEditMode.presented)
+                return
             const hovered = root.dashboardTopHovered
             if (hovered && !MatusOverlays.activeOverlay)
                 MatusOverlays.toggleDashboard("home", null)

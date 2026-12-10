@@ -47,6 +47,12 @@ MatusFloatingWindow {
         }
     }
 
+    function openChapter(chapterIdx: int, subPageIdx: int): void {
+        root.hubState.openChapter(chapterIdx, subPageIdx)
+        if (!root.isOpen)
+            root.open()
+    }
+
     function toggleWidgetSettings(subPageIdx: var): void {
         const onTarget = root.hubState.viewMode === HubState.ViewMode.Chapter && root.hubState.currentChapterIdx === 1
         if (root.isOpen && onTarget && (typeof subPageIdx === "undefined" || subPageIdx < 0)) {

@@ -76,6 +76,13 @@ dispatch "powerMenu"
 sleep 0.5
 
 echo ""
+echo "--- Edit mode toggle ---"
+dispatch "editModeToggle"
+sleep 1.5
+dispatch "editModeToggle"
+sleep 0.5
+
+echo ""
 echo "--- Hub toggle ---"
 dispatch "hub"
 sleep 1.5

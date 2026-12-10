@@ -21,21 +21,57 @@ BackgroundWidgetWrapper {
     currentMode: entryRoot.defaultMode !== "" ? (entryRoot.cfg[entryRoot.modeKey] || entryRoot.defaultMode) : ""
 
     onPositionCommitted: (newX, newY) => {
+        if (MatusWidgetRegistry.itemId(entryRoot.registryId) !== "")
+            return
         entryRoot.cfg[entryRoot.posXKey] = newX
         entryRoot.cfg[entryRoot.posYKey] = newY
+        if (MatusEditMode.active && entryRoot.registryId !== "")
+            MatusEditMode.patchWidget(entryRoot.registryId, {
+                [entryRoot.posXKey]: newX,
+                [entryRoot.posYKey]: newY
+            }, {
+                [entryRoot.posXKey]: entryRoot.dragStartX,
+                [entryRoot.posYKey]: entryRoot.dragStartY
+            })
         MatusLogger.log("BgW", entryRoot.logTag + " position committed: " + newX + ", " + newY)
     }
 
     // Non-resizable widgets (lyrics) never persist scale — matches their previous no-handler behaviour
-    onScaleCommitted: newScale => {
-        if (!entryRoot.resizable)
+    onResizeCommitted: (newScale, newX, newY, posChanged) => {
+        if (!entryRoot.resizable || MatusWidgetRegistry.itemId(entryRoot.registryId) !== "")
             return
         entryRoot.cfg.scale = newScale
+        if (posChanged) {
+            entryRoot.cfg[entryRoot.posXKey] = newX
+            entryRoot.cfg[entryRoot.posYKey] = newY
+        }
+        if (MatusEditMode.active && entryRoot.registryId !== "") {
+            var patch = {
+                scale: newScale
+            }
+            var undoPatch = {
+                scale: entryRoot.resizeStartScale
+            }
+            if (posChanged) {
+                patch[entryRoot.posXKey] = newX
+                patch[entryRoot.posYKey] = newY
+                undoPatch[entryRoot.posXKey] = entryRoot.dragStartX
+                undoPatch[entryRoot.posYKey] = entryRoot.dragStartY
+            }
+            MatusEditMode.patchWidget(entryRoot.registryId, patch, undoPatch)
+        }
         MatusLogger.log("BgW", entryRoot.logTag + " scale committed: " + newScale)
     }
 
     onModeChanged: newMode => {
+        var prevMode = entryRoot.currentMode
         entryRoot.cfg[entryRoot.modeKey] = newMode
+        if (MatusEditMode.active && entryRoot.registryId !== "" && MatusWidgetRegistry.itemId(entryRoot.registryId) === "" && newMode !== prevMode)
+            MatusEditMode.patchWidget(entryRoot.registryId, {
+                [entryRoot.modeKey]: newMode
+            }, {
+                [entryRoot.modeKey]: prevMode
+            })
         MatusLogger.log("BgW", entryRoot.logTag + " mode changed: " + newMode)
     }
 }

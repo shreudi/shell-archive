@@ -23,6 +23,7 @@ Item {
     property real frameBottom: 0
     property real frameRadius: 0
     property real smoothing: 12
+    property real outerRadius: 0
     property real floatAlpha: 1
     readonly property int capacity: 12
     readonly property real reach: smoothing + 2
@@ -153,7 +154,7 @@ Item {
         id: pass
 
         property vector4d viewport: Qt.vector4d(pass.x, pass.y, pass.width, pass.height)
-        property vector4d field: Qt.vector4d(root.smoothing, root.framed ? 1 : 0, 0, root.frameRadius)
+        property vector4d field: Qt.vector4d(root.smoothing, root.framed ? 1 : 0, root.outerRadius, root.frameRadius)
         property vector4d frameT: Qt.vector4d(root.frameLeft, root.frameTop, root.frameRight, root.frameBottom)
         property vector4d screen: Qt.vector4d(root.width, root.height, 0, 0)
         property vector4d tint: Qt.vector4d(root.tint.r, root.tint.g, root.tint.b, 1)

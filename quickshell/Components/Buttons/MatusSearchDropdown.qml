@@ -45,6 +45,11 @@ Item {
     implicitWidth: button.implicitWidth
     width: customWidth > 0 ? customWidth : implicitWidth
 
+    onVisibleChanged: if (!visible && expanded)
+        expanded = false
+    onEnabledChanged: if (!enabled && expanded)
+        expanded = false
+
     // ── Pill trigger ──
     Rectangle {
         id: button

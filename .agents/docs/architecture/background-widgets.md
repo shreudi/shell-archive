@@ -47,7 +47,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 ### 2.2 Free-Form Placement & Manual Alignment Tile Grid
 - Widgets move freely with 1px precision (no grid snapping) clamped within screen bounds.
 - While dragging, `WidgetGridLines.qml` displays GPU-rendered alignment tile cells (`quickshell/Shaders/qsb/grid.frag.qsb`) with 24px minor cell borders, 144px (6-cell) major division lines, intersection dots, and center crosshairs to assist manual alignment.
-- **Runtime Lock:** Right-clicking any widget toggles the canvas lock state (`gridCanvas.locked`) to prevent accidental movement.
+- **Runtime Lock:** Right-clicking any widget toggles the canvas lock state (`gridCanvas.locked`) to prevent accidental movement. Outside edit mode this toggle is unchanged; while edit mode is active the lock is overridden (widgets always draggable unless `pinned`) and right-click opens the per-widget edit menu instead — see [edit-mode.md](edit-mode.md).
 
 ### 2.3 Shared Widget Root (`Components/BackgroundWidgetRoot.qml`)
 - Every scalable widget root inherits `BackgroundWidgetRoot` (an `Item`) instead of re-declaring scale plumbing: `widgetScale` (bind from `MatusConfig.backgroundWidgets.<widget>.scale ?? 1.0` or leave default when bound externally), `effectiveScale`, clamped `renderScale` (1–3×), `visualMarginX/Y` (grown around `marginBaseX/Y`, override when the visual footprint is not `width`/`height`), and the four-level parent-walk `canvasX/Y` + `visualCanvasX/Y` used for real-time blur wallpaper alignment.
@@ -96,7 +96,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 - The `matushell:bgwidgets` window is fullscreen on `WlrLayer.Background` with **no input mask** (`mask: null`).
 - Because it lives on the background layer, standard desktop windows, the status bar, and dock receive pointer events before they can reach the widget layer.
-- Empty desktop clicks interact directly with the widget canvas (allowing drag and right-click lock toggling).
+- Empty desktop clicks interact directly with the widget canvas (allowing drag and right-click lock toggling). The canvas window is created for every screen once config loads (independent of `anyWidgetEnabled`) so it always serves as the desktop right-click surface; empty-canvas clicks reach the desktop-menu / edit-mode-clear capture areas. See [edit-mode.md](edit-mode.md).
 
 ---
 

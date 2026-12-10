@@ -37,6 +37,7 @@ fn.create_bind(vars.kbNotifications, hl.dsp.global("matushell:notificationPanel"
 fn.create_bind(vars.kbControlCenter, hl.dsp.global("matushell:controlCenter"))
 fn.create_bind(vars.kbLock, hl.dsp.global("matushell:lock"))
 fn.create_bind(vars.kbPowerMenu, hl.dsp.global("matushell:powerMenu"))
+fn.create_bind(vars.kbEditMode, hl.dsp.global("matushell:editModeToggle"))
 
 -- Launcher fires on Super let-go
 fn.create_bind(vars.kbLauncher, hl.dsp.global("matushell:launcher"), release)

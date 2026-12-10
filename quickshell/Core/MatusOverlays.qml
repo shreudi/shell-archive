@@ -47,6 +47,7 @@ Singleton {
     signal toggleLauncher
     signal toggleWallpaperPicker
     signal toggleHub
+    signal toggleHubChapter(int chapterIdx, int subPageIdx)
     signal toggleWidgetSettings(int subPageIdx)
     signal pickColor
     signal snipRequested(int mode)

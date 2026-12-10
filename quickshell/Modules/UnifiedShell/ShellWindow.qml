@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -25,7 +26,14 @@ PanelWindow {
     // switch layer to Top and hide the surface so Hyprland's solitary direct scanout can engage.
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(shellScreen)
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
-    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && fullscreen
+    readonly property bool _editSandboxActive: isPrimary && MatusEditMode.presented && (MatusEditMode.monitor === "" || MatusEditMode.monitor === shellScreen.name)
+    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && fullscreen && !_editSandboxActive
+    readonly property var _editTransform: _editSandboxActive ? MatusEditMode.currentTransform : ({
+            scale: 1.0,
+            x: 0.0,
+            y: 0.0
+        })
+    readonly property real _editOuterClipRadius: _editSandboxActive ? MatusEditMode.cardCornerRadiusForScale(_editTransform.scale) : 0
 
     // gate content reveal on shellReady, content is opacity-0 until config and
     // both content modules are ready, then fades in once, so clean startup without flicker.
@@ -43,6 +51,9 @@ PanelWindow {
     // the grab via LayerSurface::onCommit → setGrab(nullptr) → cleared.
     // Driven by DrawersContent.needsKeyboardFocus.
     WlrLayershell.keyboardFocus: {
+        if (shellWindow._editSandboxActive)
+            return WlrKeyboardFocus.None
+
         if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
             return WlrKeyboardFocus.OnDemand
 
@@ -66,7 +77,7 @@ PanelWindow {
 
     // Input mask: capture only the interactive hitboxes from bar + drawers
     // everything else passes through to windows below.
-    mask: fullscreenDisabled ? emptyMask : (MatusOverlays.activePopups > 0 ? null : shellMask)
+    mask: (fullscreenDisabled || shellWindow._editSandboxActive) ? emptyMask : (MatusOverlays.activePopups > 0 ? null : shellMask)
 
     Behavior on revealOpacity {
         NumberAnimation {
@@ -98,68 +109,108 @@ PanelWindow {
         acceptedButtons: Qt.NoButton
     }
 
-    // z1: shell backgrounds (frame ring + bar/dock/popout surfaces)
-    ShellBackgrounds {
-        id: shellBackgrounds
+    // Offscreen rounded mask for the edit-mode sandbox stage (active only while
+    // card corners are rounded; disabled on the normal desktop for zero FBO cost).
+    Rectangle {
+        id: stageClipMask
 
-        anchors.fill: parent
+        width: shellStage.width
+        height: shellStage.height
+        radius: shellWindow._editOuterClipRadius
+        color: "#ffffff"
+        visible: false
+        layer.enabled: shellStage._roundedClipActive
+        layer.smooth: true
+    }
+
+    // Scaled sandbox stage during edit mode (unlayered on normal desktop; rounded
+    // MultiEffect mask clips frame shadow + bar/dock chrome cleanly inside the card)
+    Item {
+        id: shellStage
+
+        readonly property bool _roundedClipActive: shellWindow._editSandboxActive && shellWindow._editOuterClipRadius > 0.5
+
         z: 1
-        opacity: shellWindow.revealOpacity
-        targetScreen: shellWindow.shellScreen
-        bar: barContentLoader.item
-        drawers: drawersContentLoader.item
-    }
-
-    // z2: bar content the bar itself
-    // Single instance on primary screen.
-    // Held until the config is parsed
-    Loader {
-        id: barContentLoader
-
-        active: shellWindow.isPrimary && MatusConfig.configLoaded
-        anchors.fill: parent
-        z: 2
-        opacity: shellWindow.revealOpacity
-        onLoaded: item.shellPanel = shellWindow
-
-        sourceComponent: BarContent {
-            anchors.fill: parent
-            screen: shellWindow.shellScreen
-            deforms: shellBackgrounds.deforms
+        x: shellWindow._editTransform.x
+        y: shellWindow._editTransform.y
+        width: parent.width
+        height: parent.height
+        scale: shellWindow._editTransform.scale
+        transformOrigin: Item.TopLeft
+        clip: shellWindow._editSandboxActive
+        layer.enabled: shellStage._roundedClipActive
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: stageClipMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
         }
-    }
 
-    // z3: bar widgets, popouts and modals
-    // Single instance on primary screen; gated with the bar
-    Loader {
-        id: overlaysLoader
+        // z1: shell backgrounds (frame ring + bar/dock/popout surfaces)
+        ShellBackgrounds {
+            id: shellBackgrounds
 
-        active: shellWindow.isPrimary && MatusConfig.configLoaded
-        anchors.fill: parent
-        z: 3
-        opacity: shellWindow.revealOpacity
-
-        sourceComponent: ShellOverlays {
+            anchors.fill: parent
+            z: 1
+            opacity: shellWindow.revealOpacity
+            targetScreen: shellWindow.shellScreen
             bar: barContentLoader.item
+            drawers: drawersContentLoader.item
+            outerClipRadius: shellWindow._editOuterClipRadius
         }
-    }
 
-    // z4: drawers content (dock + launcher)
-    // single instance on the primary screen, stacked above the bar for
-    // click-priority, gated until config ready
-    Loader {
-        id: drawersContentLoader
+        // z2: bar content the bar itself
+        // Single instance on primary screen.
+        // Held until the config is parsed
+        Loader {
+            id: barContentLoader
 
-        active: shellWindow.isPrimary && MatusConfig.configLoaded
-        anchors.fill: parent
-        z: 4
-        opacity: shellWindow.revealOpacity
-        onLoaded: item.shellPanel = shellWindow
-
-        sourceComponent: DrawersContent {
+            active: shellWindow.isPrimary && MatusConfig.configLoaded
             anchors.fill: parent
-            screen: shellWindow.shellScreen
-            deforms: shellBackgrounds.deforms
+            z: 2
+            opacity: shellWindow.revealOpacity
+            onLoaded: item.shellPanel = shellWindow
+
+            sourceComponent: BarContent {
+                anchors.fill: parent
+                screen: shellWindow.shellScreen
+                deforms: shellBackgrounds.deforms
+            }
+        }
+
+        // z3: bar widgets, popouts and modals
+        // Single instance on primary screen; gated with the bar
+        Loader {
+            id: overlaysLoader
+
+            active: shellWindow.isPrimary && MatusConfig.configLoaded
+            anchors.fill: parent
+            z: 3
+            opacity: shellWindow.revealOpacity
+
+            sourceComponent: ShellOverlays {
+                bar: barContentLoader.item
+            }
+        }
+
+        // z4: drawers content (dock + launcher)
+        // single instance on the primary screen, stacked above the bar for
+        // click-priority, gated until config ready
+        Loader {
+            id: drawersContentLoader
+
+            active: shellWindow.isPrimary && MatusConfig.configLoaded
+            anchors.fill: parent
+            z: 4
+            opacity: shellWindow.revealOpacity
+            onLoaded: item.shellPanel = shellWindow
+
+            sourceComponent: DrawersContent {
+                anchors.fill: parent
+                screen: shellWindow.shellScreen
+                deforms: shellBackgrounds.deforms
+            }
         }
     }
 

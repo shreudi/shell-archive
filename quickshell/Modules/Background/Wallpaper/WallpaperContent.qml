@@ -184,7 +184,12 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
         WlrLayershell.namespace: "matushell:wallpaper"
-        mask: Region {}
+        // Input-active so the desktop right-click menu is reachable even with
+        // no widget canvas mapped (secondary screens); clicks only ever land
+        // here when no higher layer grabs them.
+        mask: Region {
+            item: desktopInputArea.enabled ? desktopInputArea : null
+        }
         color: walldRendering ? "transparent" : "black"
         anchors {
             top: true
@@ -261,6 +266,17 @@ Variants {
             color: Theming.surface
             visible: !bgRoot.walldRendering
             z: -1
+        }
+
+        // Desktop right-click menu capture (QML-wallpaper screens; walld mode
+        // unmaps this window in steady state and the widget canvas covers it).
+        MouseArea {
+            id: desktopInputArea
+
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            enabled: !MatusEditMode.active && !bgRoot.walldRendering
+            onClicked: mouse => MatusEditMode.openDesktopMenu(modelData.name, mouse.x, mouse.y)
         }
 
         // Oversized pannable plane

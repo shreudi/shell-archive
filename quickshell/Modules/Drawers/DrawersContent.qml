@@ -74,12 +74,18 @@ Item {
     readonly property int dotOverhangBuffer: Theming.dockConnectedYOffset
     readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
     readonly property bool showDock: !launcherActive && dockInstance.isActive
-    readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
+    readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && !MatusEditMode.presented && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
     readonly property real roundedCornerRadius: MatusConfig.dock.roundCornerRadius
 
     // Instant reveal target — DrawerBackground binds to the animated
     // revealProgress below, so content and background share one clock.
-    readonly property bool reveal: !MatusLockService.locked && !MatusLockService.lockPending && (launcherActive || showDock)
+    readonly property bool reveal: {
+        if (MatusLockService.locked || MatusLockService.lockPending)
+            return false
+        if (MatusEditMode.active)
+            return MatusEditMode.showDock && MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0
+        return launcherActive || showDock
+    }
     property real revealProgress: 0
     // Keep reveal deformation through spatial overshoot, which can cross 1 before settling.
     readonly property bool revealAnimating: revealAnimation.running
@@ -110,9 +116,9 @@ Item {
 
     // --- Functions ---
     function toggleLauncher() {
-        // Never toggle over an active Polkit prompt: the launcher focus grab
-        // would steal keystrokes from the auth input.
-        if (MatusPolkitService.isActive)
+        // Never toggle over edit mode or an active Polkit prompt: the launcher
+        // focus grab would steal keystrokes from edit mode or auth input.
+        if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
         drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher")
@@ -125,7 +131,7 @@ Item {
 
     // To toggle a launcher command view
     function toggleCommand(name) {
-        if (MatusPolkitService.isActive)
+        if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
         drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
@@ -355,7 +361,7 @@ Item {
             const maxX = screen ? screen.x + screen.width - width - margin : drawerViewport.width - width - margin
             return Math.max(minX, Math.min(desired, Math.max(minX, maxX)))
         }
-        app: root.reveal ? dockInstance.previewApp : null
+        app: root.reveal && !MatusEditMode.presented ? dockInstance.previewApp : null
         // Width cap: largest whole-card count (capped at 3) that fits the screen width so
         // the card is never wider than the bounds, and a fitting row centers exactly.
         maxWidth: {

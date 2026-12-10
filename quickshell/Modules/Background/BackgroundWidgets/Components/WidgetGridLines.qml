@@ -2,93 +2,64 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 
-// Alignment grid for manual widget positioning: GPU tile cell grid with
-// accented major lines every 6 cells (144px widget base unit), intersection dots,
-// and center crosshairs that illuminate when widget axes cross canvas center.
+// Alignment grid for manual widget positioning: aspect-fitted edge-to-edge
+// GPU grid with major division ticks and precision center crosshair reticle.
 Item {
     id: root
 
     // --- Public API ---
-    property int gridSize: 24
     property bool centerXActive: false
     property bool centerYActive: false
+    property real reveal: 1.0
+    property real revealBand: MatusMotion.editRevealBand
 
-    // Tile grid shader — renders crisp tile borders, major 6-cell divisions, and intersection dots
+    // Aspect-aware major cell counts so cells stay square and fit flush to all
+    // edges (16x9 on 16:9, 16x10 on 16:10, 21x9/22x9 on 21:9, 12x9 on 4:3)
+    readonly property int majorRows: {
+        if (width <= 0 || height <= 0)
+            return 9
+        var aspect = width / height
+        if (aspect >= 1.55 && aspect <= 1.68)
+            return 10
+        return 9
+    }
+    readonly property int majorCols: (width > 0 && height > 0) ? Math.max(2, Math.round(majorRows * width / height)) : 16
+    readonly property int subDivs: 4
+
+    property real _centerXAmount: centerXActive ? 1.0 : 0.0
+    property real _centerYAmount: centerYActive ? 1.0 : 0.0
+
+    Behavior on _centerXAmount {
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on _centerYAmount {
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
+
+    // Single-pass grid + center crosshair shader
     ShaderEffect {
         property real widthPx: root.width
         property real heightPx: root.height
-        property real gridSize: root.gridSize
-        property vector4d lineCol: Qt.vector4d(Theming.outlineVariant.r, Theming.outlineVariant.g, Theming.outlineVariant.b, 0.25)
-        property vector4d majorCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.45)
-        property vector4d dotCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.70)
+        property real majorCols: root.majorCols
+        property real majorRows: root.majorRows
+        property real subDivs: root.subDivs
+        property real reveal: root.reveal
+        property real revealBand: root.revealBand
+        property real centerXActive: root._centerXAmount
+        property real centerYActive: root._centerYAmount
+        property vector4d lineCol: Qt.vector4d(Theming.outlineVariant.r, Theming.outlineVariant.g, Theming.outlineVariant.b, 0.14)
+        property vector4d majorCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.28)
+        property vector4d centerCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.92)
 
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/grid.frag.qsb")
         blending: true
-    }
-
-    // Vertical center alignment guide
-    Rectangle {
-        id: centerLineV
-
-        x: Math.round(root.width / 2 - width / 2)
-        width: root.centerXActive ? 2 : 1
-        height: root.height
-        color: root.centerXActive ? Theming.primary : Theming.withAlpha(Theming.primary, 0.30)
-        opacity: root.centerXActive ? 1.0 : 0.5
-
-        Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-        }
-    }
-
-    // Horizontal center alignment guide
-    Rectangle {
-        id: centerLineH
-
-        y: Math.round(root.height / 2 - height / 2)
-        width: root.width
-        height: root.centerYActive ? 2 : 1
-        color: root.centerYActive ? Theming.primary : Theming.withAlpha(Theming.primary, 0.30)
-        opacity: root.centerYActive ? 1.0 : 0.5
-
-        Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-        }
-    }
-
-    // Center crosshair intersection badge
-    Rectangle {
-        x: Math.round(root.width / 2 - width / 2)
-        y: Math.round(root.height / 2 - height / 2)
-        width: Math.round(8 * Theming.paddingMultiplier)
-        height: width
-        radius: width / 2
-        color: (root.centerXActive && root.centerYActive) ? Theming.primary : Theming.withAlpha(Theming.primary, 0.40)
-        border.width: 1
-        border.color: Theming.primary
-
-        Behavior on color {
-            ColorAnimation {
-                duration: MatusMotion.durationFastEffects
-            }
-        }
     }
 }
