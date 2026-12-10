@@ -40,9 +40,6 @@ Singleton {
     property string selectedWidget: ""
     property bool confirmOpen: false
 
-    // Drawer rect in screen coords, published by the drawer for drop interception
-    property var drawerRect: null
-
     // Undo/redo (closure stacks, reassigned-only)
     property var undoStack: []
     property var redoStack: []
@@ -258,6 +255,7 @@ Singleton {
         root.drawerOpen = true
         root.editModeOpening()
         root.active = true
+        MatusState.desktopWidgetEditing = false
         if (alreadyPresented)
             root._stageAnimated = true
         else
@@ -358,13 +356,6 @@ Singleton {
         root.drawerSection = section !== "" ? section : "widgets"
         root.drawerPage = ""
         root.drawerOpen = true
-    }
-
-    function pointInDrawer(screenX, screenY) {
-        var r = root.drawerRect
-        if (!r || !root.drawerOpen)
-            return false
-        return screenX >= r.x && screenX <= r.x + r.width && screenY >= r.y && screenY <= r.y + r.height
     }
 
     // Enable a widget type, optionally at a dropped canvas position.

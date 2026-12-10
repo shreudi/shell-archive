@@ -51,9 +51,9 @@ Item {
 
     signal positionCommitted(real newX, real newY)
     signal scaleCommitted(real newScale)
+    signal resizeCommitted(real newScale, real newX, real newY, bool posChanged)
     signal modeChanged(string newMode)
     signal modeCycleRequested
-    signal removeRequested
 
     // --- Functions ---
 
@@ -151,20 +151,40 @@ Item {
     function finishResize() {
         if (!root.isResizing)
             return
+        var nextScale = root.livePreviewScale
+        var nextX = root.clampX(root.initialX)
+        var nextY = root.clampY(root.initialY)
+        var scaleChanged = nextScale !== root.resizeStartScale
+        var posChanged = nextX !== root.dragStartX || nextY !== root.dragStartY
+        root.x = nextX
+        root.y = nextY
+        if (scaleChanged || posChanged) {
+            root.resizeCommitted(nextScale, nextX, nextY, posChanged)
+            root.scaleCommitted(nextScale)
+        }
         root.isResizing = false
-        root.widgetScale = root.livePreviewScale
-        root.scaleCommitted(root.livePreviewScale)
-        root.applyConfigPosition()
-        root.positionCommitted(root.x, root.y)
     }
 
     function resetScale() {
-        root.isResizing = false
+        var prevScale = root.widgetScale
+        var prevX = root.x
+        var prevY = root.y
+        root.resizeStartScale = prevScale
+        root.dragStartX = prevX
+        root.dragStartY = prevY
         root.livePreviewScale = 1.0
-        root.widgetScale = 1.0
-        root.scaleCommitted(1.0)
-        root.applyConfigPosition()
-        root.positionCommitted(root.x, root.y)
+        root.isResizing = true
+        var nextX = root.clampX(root.initialX)
+        var nextY = root.clampY(root.initialY)
+        var scaleChanged = prevScale !== 1.0
+        var posChanged = nextX !== prevX || nextY !== prevY
+        root.x = nextX
+        root.y = nextY
+        if (scaleChanged || posChanged) {
+            root.resizeCommitted(1.0, nextX, nextY, posChanged)
+            root.scaleCommitted(1.0)
+        }
+        root.isResizing = false
     }
 
     function cycleMode() {
@@ -188,6 +208,12 @@ Item {
         root.applyConfigPosition()
         root.lockPulseArmed = true
     }
+
+    onInitialXChanged: if (root.canvas && !root.dragging && !root.isResizing)
+        root.applyConfigPosition()
+
+    onInitialYChanged: if (root.canvas && !root.dragging && !root.isResizing)
+        root.applyConfigPosition()
 
     onXChanged: if (root.dragging)
         root.updateCenterHighlight()
@@ -216,19 +242,12 @@ Item {
             root.updateCenterHighlight()
             return
         }
-        // Edit mode: dropping the widget over the catalog drawer removes it
-        if (MatusEditMode.active) {
-            var scene = root.mapToItem(null, root.width / 2, root.height / 2)
-            if (MatusEditMode.pointInDrawer(scene.x, scene.y)) {
-                root.removeRequested()
-                return
-            }
-        }
         root.x = root.clampX(root.x)
         root.y = root.clampY(root.y)
         if (root.canvas)
             root.canvas.setCenterActive(false, false)
-        root.positionCommitted(root.x, root.y)
+        if (root.x !== root.dragStartX || root.y !== root.dragStartY)
+            root.positionCommitted(root.x, root.y)
     }
 
     // Play pulse anim on lock toggle

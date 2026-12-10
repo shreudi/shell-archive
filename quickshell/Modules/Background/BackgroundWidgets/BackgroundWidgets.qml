@@ -50,8 +50,8 @@ Variants {
         // exit so the expand/sweep animation finishes behind windows/overlays.
         WlrLayershell.layer: (canvasWindow.isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
-        // OnDemand only while a widget edits text (todo/notes) on primary screen
-        WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        // OnDemand only while a widget edits text (todo/notes) on primary screen outside edit mode
+        WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing && !MatusEditMode.active) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
 
@@ -632,17 +632,23 @@ Variants {
                                 })
                         }
 
-                        onScaleCommitted: newScale => {
+                        onResizeCommitted: (newScale, newX, newY, posChanged) => {
+                            var patch = {
+                                scale: newScale
+                            }
+                            var undoPatch = {
+                                scale: imageWrapper.resizeStartScale
+                            }
+                            if (posChanged) {
+                                patch.x = newX
+                                patch.y = newY
+                                undoPatch.x = imageWrapper.dragStartX
+                                undoPatch.y = imageWrapper.dragStartY
+                            }
                             if (MatusEditMode.active && imageWrapper.registryId !== "")
-                                MatusEditMode.patchWidget(imageWrapper.registryId, {
-                                    scale: newScale
-                                }, {
-                                    scale: imageWrapper.resizeStartScale
-                                })
+                                MatusEditMode.patchWidget(imageWrapper.registryId, patch, undoPatch)
                             else
-                                gridCanvas.commitImageEntry(imageWrapper.modelData.id, {
-                                    scale: newScale
-                                })
+                                gridCanvas.commitImageEntry(imageWrapper.modelData.id, patch)
                         }
 
                         MiscWidgets.CustomImageWidget {
@@ -697,17 +703,23 @@ Variants {
                                 })
                         }
 
-                        onScaleCommitted: newScale => {
+                        onResizeCommitted: (newScale, newX, newY, posChanged) => {
+                            var patch = {
+                                scale: newScale
+                            }
+                            var undoPatch = {
+                                scale: stickerWrapper.resizeStartScale
+                            }
+                            if (posChanged) {
+                                patch.x = newX
+                                patch.y = newY
+                                undoPatch.x = stickerWrapper.dragStartX
+                                undoPatch.y = stickerWrapper.dragStartY
+                            }
                             if (MatusEditMode.active && stickerWrapper.registryId !== "")
-                                MatusEditMode.patchWidget(stickerWrapper.registryId, {
-                                    scale: newScale
-                                }, {
-                                    scale: stickerWrapper.resizeStartScale
-                                })
+                                MatusEditMode.patchWidget(stickerWrapper.registryId, patch, undoPatch)
                             else
-                                gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, {
-                                    scale: newScale
-                                })
+                                gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, patch)
                         }
 
                         MiscWidgets.StickerWidget {

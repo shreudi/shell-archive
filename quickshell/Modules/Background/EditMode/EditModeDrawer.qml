@@ -9,7 +9,7 @@ import qs.Components.Visual
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
 // Floating right-side widget catalog card reusing the Hub category grids and
-// "Remove all widgets" action. Publishes its rect so canvas drops remove widgets.
+// "Remove all widgets" action.
 Item {
     id: root
 
@@ -32,15 +32,6 @@ Item {
         return count
     }
 
-    function _publishRect() {
-        MatusEditMode.drawerRect = {
-            x: root.x,
-            y: root.y,
-            width: root.width,
-            height: root.height
-        }
-    }
-
     implicitWidth: root._drawerWidth
     implicitHeight: root._drawerHeight
     // Zero geometry while hidden so the chrome window mask contributes nothing
@@ -50,12 +41,6 @@ Item {
     y: root._targetY
     opacity: MatusEditMode.drawerOpen ? 1.0 : 0.0
     visible: opacity > 0.001
-
-    onXChanged: root._publishRect()
-    onYChanged: root._publishRect()
-    onWidthChanged: root._publishRect()
-    onHeightChanged: root._publishRect()
-    Component.onCompleted: root._publishRect()
 
     Connections {
         function onConfirmOpenChanged() {
