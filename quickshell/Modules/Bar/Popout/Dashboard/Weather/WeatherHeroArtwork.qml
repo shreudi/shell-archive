@@ -20,7 +20,7 @@ Item {
     // --- Local State ---
     readonly property bool isNight: !MatusWeatherService.isDay
 
-    layer.enabled: true
+    layer.enabled: root.visible
     layer.smooth: true
     layer.effect: MultiEffect {
         maskEnabled: true
@@ -34,7 +34,7 @@ Item {
 
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible
         layer.smooth: true
 
         RowLayout {

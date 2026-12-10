@@ -58,9 +58,10 @@ BackgroundWidgetRoot {
                     source: root.isRounded ? root.resolvedSource : ""
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    cache: false
                     smooth: true
                     mipmap: true
-                    sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                    sourceSize: Qt.size(Math.ceil(Math.max(1, width * root.renderScale)), Math.ceil(Math.max(1, height * root.renderScale)))
                     visible: root.hasImage
                 }
             }
@@ -74,20 +75,26 @@ BackgroundWidgetRoot {
             }
 
             // Custom M3 Shape (With image)
-            ClippingMaterialShape {
+            Loader {
                 anchors.fill: parent
-                shape: root.shapeName
-                color: Theming.primaryContainer
-                visible: !root.isRounded && root.hasImage
+                active: !root.isRounded && root.hasImage
 
-                Image {
-                    anchors.fill: parent
-                    source: !root.isRounded ? root.resolvedSource : ""
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    smooth: true
-                    mipmap: true
-                    sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                sourceComponent: Component {
+                    ClippingMaterialShape {
+                        shape: root.shapeName
+                        color: Theming.primaryContainer
+
+                        Image {
+                            anchors.fill: parent
+                            source: root.resolvedSource
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: false
+                            smooth: true
+                            mipmap: true
+                            sourceSize: Qt.size(Math.ceil(Math.max(1, width * root.renderScale)), Math.ceil(Math.max(1, height * root.renderScale)))
+                        }
+                    }
                 }
             }
         }

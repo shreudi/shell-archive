@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Modules.Bar.Popout
@@ -69,27 +70,13 @@ Item {
         Item {
             anchors.fill: parent
 
-            // Background art mask: rounded rectangle for clipping the blurred art
-            Rectangle {
-                id: bgArtMask
-
+            // Blurred album art background: single-FBO rounded clip
+            ClippingRectangle {
                 anchors.fill: parent
                 radius: Theming.radiusLg
-                visible: false
-                layer.enabled: true
-            }
-
-            // Blurred album art background: masked to rounded corners
-            Item {
-                anchors.fill: parent
-                layer.enabled: root.player && root.player.trackArtUrl.length > 0
+                color: "transparent"
                 opacity: root.chromeOpacity
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: bgArtMask
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
-                }
+                visible: !!(root.player && root.player.trackArtUrl.length > 0)
 
                 // Album art image: only used as source for blur MultiEffect, not rendered directly.
                 // Capped decode size — the backdrop is fully blurred so full-res art is wasted VRAM.

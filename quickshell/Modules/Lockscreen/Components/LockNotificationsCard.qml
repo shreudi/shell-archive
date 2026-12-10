@@ -193,7 +193,7 @@ Item {
                         bottomLeftRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * cardItem.bottomFree
                         bottomRightRadius: Theming.radiusTrack + (Theming.radiusLg - Theming.radiusTrack) * cardItem.bottomFree
 
-                        layer.enabled: MatusConfig.appearance.shadowsEnabled
+                        layer.enabled: MatusConfig.appearance.shadowsEnabled && !(root.fanProgress > 0 && root.fanProgress < 1)
                         layer.smooth: true
                         layer.effect: MultiEffect {
                             shadowEnabled: MatusConfig.appearance.shadowsEnabled

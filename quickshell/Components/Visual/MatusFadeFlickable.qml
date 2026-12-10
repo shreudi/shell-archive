@@ -3,7 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // Vertical or horizontal scrollable Flickable with edge-fading masks.
-// Self-masking: layer.enabled is permanently true to feed the MultiEffect mask.
+// Self-masking: layer.enabled is gated on visibility and overflow so non-overflowing
+// or hidden views allocate 0 FBOs.
 Flickable {
     id: root
 
@@ -17,7 +18,7 @@ Flickable {
     // --- Bindings ---
     flickableDirection: Flickable.VerticalFlick
     clip: true
-    layer.enabled: true
+    layer.enabled: visible && (root.orientation === Qt.Horizontal ? contentWidth > width : contentHeight > height)
     layer.effect: MatusFadeEffect {
         view: root
         orientation: root.orientation

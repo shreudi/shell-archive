@@ -225,16 +225,11 @@ Item {
         }
 
         // Alarms list
-        Flickable {
+        MatusFadeFlickable {
             id: alarmFlickable
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            layer.enabled: true
-            layer.effect: MatusFadeEffect {
-                view: alarmFlickable
-            }
             contentWidth: width
             contentHeight: alarmColumn.implicitHeight
             visible: MatusAlarmService.alarms.length > 0

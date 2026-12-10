@@ -336,7 +336,7 @@ Item {
 
                             anchors.fill: parent
                             clip: true
-                            layer.enabled: !cardWidthAnim.running
+                            layer.enabled: visible && contentHeight > height && !cardWidthAnim.running
                             layer.effect: MatusFadeEffect {
                                 view: noteFlickable
                             }

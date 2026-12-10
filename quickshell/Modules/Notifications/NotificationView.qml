@@ -460,7 +460,7 @@ FocusScope {
                 clip: true
                 contentWidth: width
                 contentHeight: notifColumn.implicitHeight
-                layer.enabled: tab.panelOpen && tab.visible
+                layer.enabled: tab.panelOpen && tab.visible && contentHeight > height
                 layer.effect: MatusFadeEffect {
                     view: notifFlickable
                 }

@@ -98,6 +98,8 @@ PanelWindow {
             fillMode: Image.PreserveAspectCrop
             source: MatusWallpaperService.stillImageUrl.length > 0 ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
             sourceSize: overviewScreen ? Qt.size(overviewScreen.width, overviewScreen.height) : undefined
+            asynchronous: true
+            cache: false
             z: 0
         }
 
@@ -117,13 +119,21 @@ PanelWindow {
             }
         }
 
-        // Floating zoomed wallpaper canvas
+        // Floating zoomed wallpaper canvas (fixed size + scale transform avoids per-frame FBO reallocation)
         Item {
             id: bgCanvas
 
+            readonly property real targetMargin: Math.round(96 * Theming.paddingMultiplier)
+
             anchors.fill: parent
-            anchors.margins: Math.round(96 * Theming.paddingMultiplier * root.progress)
+            anchors.margins: targetMargin
             z: 2
+            transform: Scale {
+                origin.x: bgCanvas.width / 2
+                origin.y: bgCanvas.height / 2
+                xScale: bgCanvas.width > 0 ? 1 + (2 * bgCanvas.targetMargin / bgCanvas.width) * (1 - root.progress) : 1
+                yScale: bgCanvas.height > 0 ? 1 + (2 * bgCanvas.targetMargin / bgCanvas.height) * (1 - root.progress) : 1
+            }
 
             // Drop shadow for floating canvas
             RectangularShadow {
@@ -145,6 +155,9 @@ PanelWindow {
                     anchors.fill: parent
                     fillMode: Image.PreserveAspectCrop
                     source: MatusWallpaperService.stillImageUrl.length > 0 ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
+                    sourceSize: overviewScreen ? Qt.size(Math.round(overviewScreen.width * Screen.devicePixelRatio), Math.round(overviewScreen.height * Screen.devicePixelRatio)) : undefined
+                    asynchronous: true
+                    cache: false
                 }
 
                 Rectangle {

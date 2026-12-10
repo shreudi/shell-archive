@@ -192,7 +192,7 @@ Rectangle {
                 }
             }
 
-            layer.enabled: true
+            layer.enabled: visible && contentHeight > height
             layer.effect: MatusFadeEffect {
                 view: networkList
                 fadeTop: false
