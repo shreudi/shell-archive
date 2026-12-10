@@ -17,13 +17,24 @@ type NetData struct {
 
 // NetworkCollector parses /proc/net/dev to calculate network throughput deltas.
 type NetworkCollector struct {
-	lastRx    float64
-	lastTx    float64
-	lastTime  time.Time
-	downTotal float64
-	upTotal   float64
-	buf       [4096]byte
-	mu        sync.Mutex
+	lastRx     float64
+	lastTx     float64
+	lastTime   time.Time
+	downTotal  float64
+	upTotal    float64
+	netdevFile *os.File
+	buf        [4096]byte
+	mu         sync.Mutex
+}
+
+// Close releases persistent file descriptors held by NetworkCollector.
+func (n *NetworkCollector) Close() {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.netdevFile != nil {
+		_ = n.netdevFile.Close()
+		n.netdevFile = nil
+	}
 }
 
 // NewNetworkCollector creates a new NetworkCollector.
@@ -39,12 +50,7 @@ func (n *NetworkCollector) Sample() NetData {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 
-	file, err := os.Open("/proc/net/dev")
-	if err != nil {
-		return NetData{}
-	}
-	readBytes, err := file.Read(n.buf[:])
-	_ = file.Close()
+	readBytes, err := readFileAt0(&n.netdevFile, "/proc/net/dev", n.buf[:])
 	if err != nil || readBytes <= 0 {
 		return NetData{}
 	}

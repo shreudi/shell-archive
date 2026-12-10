@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -34,6 +35,7 @@ type Service struct {
 	rawScratch     []float64
 	nextScratch    []float64
 	prevBroadcast  []float64
+	frameBuf       []byte
 	silenceCounter int
 	isSilent       bool
 	active         bool
@@ -65,6 +67,7 @@ func New(srv *server.Server) *Service {
 		nextScratch:   make([]float64, 32),
 		prevData:      make([]float64, 32),
 		prevBroadcast: make([]float64, 32),
+		frameBuf:      make([]byte, 0, 512),
 		quit:          make(chan struct{}),
 	}
 
@@ -291,7 +294,7 @@ func (s *Service) readLoop(cmd *exec.Cmd, stdout ioReader) {
 	scanner := bufio.NewScanner(stdout)
 
 	for scanner.Scan() {
-		line := scanner.Text()
+		line := scanner.Bytes()
 		if len(line) == 0 {
 			continue
 		}
@@ -325,7 +328,7 @@ func framesEqual(a, b []float64, threshold float64) bool {
 	return true
 }
 
-func (s *Service) processFrame(line string) {
+func (s *Service) processFrame(line []byte) {
 	s.mu.Lock()
 	s.rawScratch = s.rawScratch[:0]
 	acc := 0
@@ -427,11 +430,19 @@ func (s *Service) processFrame(line string) {
 
 	rc := s.refCount
 	shouldBroadcast := rc > 0 && !s.isSilent && (stateChanged || !framesEqual(s.nextScratch, s.prevBroadcast, 0.002))
-	var bars []float64
+	var payload []byte
 	if shouldBroadcast {
 		copy(s.prevBroadcast, s.nextScratch)
-		bars = make([]float64, len(s.nextScratch))
-		copy(bars, s.nextScratch)
+		buf := append(s.frameBuf[:0], `{"type":"cava","data":[`...)
+		for i, v := range s.nextScratch {
+			if i > 0 {
+				buf = append(buf, ',')
+			}
+			buf = strconv.AppendFloat(buf, v, 'f', 4, 64)
+		}
+		buf = append(buf, "]}\n"...)
+		s.frameBuf = buf
+		payload = buf
 	}
 	s.mu.Unlock()
 
@@ -439,8 +450,10 @@ func (s *Service) processFrame(line string) {
 		s.broadcastState()
 	}
 
-	if shouldBroadcast && s.srv != nil {
-		s.srv.Broadcast("cava", bars)
+	if len(payload) > 0 && s.srv != nil {
+		// Safe only because readLoop is the sole processFrame caller — the
+		// frameBuf slice must not be rebuilt while a broadcast is in flight.
+		s.srv.BroadcastRaw(payload)
 	}
 }
 

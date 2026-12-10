@@ -1,7 +1,7 @@
 package metrics
 
 import (
-	"bufio"
+	"bytes"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -47,7 +47,11 @@ const (
 
 // gpuUnsupportedTicks is how many consecutive fdinfo samples without engine
 // data downgrade a generic GPU to "unsupported" (driver without fdinfo stats).
-const gpuUnsupportedTicks = 15
+const (
+	gpuUnsupportedTicks    = 15
+	fdinfoFullScanInterval = 10 * time.Second
+	nvidiaMinInterval      = 2 * time.Second
+)
 
 // GPUData represents current GPU metrics and device list.
 type GPUData struct {
@@ -84,24 +88,63 @@ type GPUCollector struct {
 	mu            sync.Mutex
 
 	// fdinfo sampler state for non-amdgpu generic drivers.
-	nodeToSlot map[string]string    // /dev/dri node name -> PCI slot
-	fdClients  map[uint64]*fdClient // drm-client-id (or pid/fd fallback) -> last cumulative counters
-	fdWall     time.Time            // wall clock of the previous fdinfo tick (ns deltas)
-	fdSlot     string               // PCI slot the fdinfo state belongs to; reset on switch
-	fdTicks    int                  // total fdinfo samples taken
-	fdMisses   map[string]int       // PCI slot -> consecutive samples without engine data
-	fdDisabled map[string]bool      // PCI slot -> sticky "cannot report" downgrade
+	nodeToSlot     map[string]string    // /dev/dri node name -> PCI slot
+	fdClients      map[uint64]*fdClient // drm-client-id (or pid/fd fallback) -> last cumulative counters
+	fdWall         time.Time            // wall clock of the previous fdinfo tick (ns deltas)
+	fdSlot         string               // PCI slot the fdinfo state belongs to; reset on switch
+	fdTicks        int                  // total fdinfo samples taken
+	fdMisses       map[string]int       // PCI slot -> consecutive samples without engine data
+	fdDisabled     map[string]bool      // PCI slot -> sticky "cannot report" downgrade
+	fdPids         []string             // cached DRM-holding PIDs for fast-path ticks
+	fdLastFullScan time.Time            // wall clock of last full /proc scan
+	fdBuf          [4096]byte           // reusable buffer for reading /proc/<pid>/fdinfo/<fd>
+
+	// Cached hwmon paths and persistent sysfs FDs.
+	hwmonPaths  map[string]string
+	hwmonProbed map[string]bool
+	busyFDs     map[string]*os.File
+	tempFDs     map[string]*os.File
+	sysfsBuf    [128]byte
+
+	// Throttled async nvidia-smi cache.
+	nvSlot     string
+	nvUsage    int
+	nvTemp     int
+	nvLastPoll time.Time
+	nvInFlight bool
 }
 
 // NewGPUCollector initializes GPU probing across installed PCI GPUs.
 func NewGPUCollector() *GPUCollector {
 	g := &GPUCollector{
-		fdClients:  map[uint64]*fdClient{},
-		fdMisses:   map[string]int{},
-		fdDisabled: map[string]bool{},
+		fdClients:   map[uint64]*fdClient{},
+		fdMisses:    map[string]int{},
+		fdDisabled:  map[string]bool{},
+		hwmonPaths:  map[string]string{},
+		hwmonProbed: map[string]bool{},
+		busyFDs:     map[string]*os.File{},
+		tempFDs:     map[string]*os.File{},
 	}
 	g.probe()
 	return g
+}
+
+// Close releases persistent sysfs file descriptors held by GPUCollector.
+func (g *GPUCollector) Close() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	for k, f := range g.busyFDs {
+		if f != nil {
+			_ = f.Close()
+		}
+		delete(g.busyFDs, k)
+	}
+	for k, f := range g.tempFDs {
+		if f != nil {
+			_ = f.Close()
+		}
+		delete(g.tempFDs, k)
+	}
 }
 
 // SetSelectedIndex updates the active GPU index and reports whether it changed.
@@ -222,45 +265,71 @@ func (g *GPUCollector) data(selected GPUInfo, usage, temp int, state string) GPU
 }
 
 // sampleNvidia queries nvidia-smi for usage and temp targeting the PCI slot directly.
+// Spawns are throttled to at most once per nvidiaMinInterval and run asynchronously
+// so g.mu is never held across exec.Command.
 func (g *GPUCollector) sampleNvidia(info GPUInfo) (int, int, string) {
-	hwTemp := readHwmonTemp(info.HwmonTemp)
+	hwTemp := g.readCachedHwmonTemp(info.HwmonTemp)
 
 	if !g.hasNvidiaSmi {
 		return 0, hwTemp, GPUStateUnsupported
 	}
 
-	out, err := exec.Command("nvidia-smi", "--id="+info.Slot, "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits").Output()
-	if err != nil || len(out) == 0 {
-		// Transient exec failures must not flip the capability state.
-		return 0, hwTemp, GPUStateActive
+	if g.nvSlot != info.Slot {
+		g.nvSlot = info.Slot
+		g.nvUsage = 0
+		g.nvTemp = 0
+		g.nvLastPoll = time.Time{}
 	}
 
-	parts := strings.Split(strings.TrimSpace(string(out)), ",")
-	if len(parts) < 2 {
-		return 0, hwTemp, GPUStateActive
+	if !g.nvInFlight && (g.nvLastPoll.IsZero() || time.Since(g.nvLastPoll) >= nvidiaMinInterval) {
+		g.nvInFlight = true
+		g.nvLastPoll = time.Now()
+		slot := info.Slot
+		go g.pollNvidiaAsync(slot)
 	}
 
-	usage, _ := strconv.Atoi(strings.TrimSpace(parts[0]))
 	temp := hwTemp
 	if temp == 0 {
-		temp, _ = strconv.Atoi(strings.TrimSpace(parts[1]))
+		temp = g.nvTemp
 	}
+	return g.nvUsage, temp, GPUStateActive
+}
 
-	return usage, temp, GPUStateActive
+func (g *GPUCollector) pollNvidiaAsync(slot string) {
+	out, err := exec.Command("nvidia-smi", "--id="+slot, "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits").Output()
+
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.nvInFlight = false
+	if g.nvSlot != slot {
+		return
+	}
+	if err != nil || len(out) == 0 {
+		return
+	}
+	parts := strings.Split(strings.TrimSpace(string(out)), ",")
+	if len(parts) < 2 {
+		return
+	}
+	g.nvUsage, _ = strconv.Atoi(strings.TrimSpace(parts[0]))
+	g.nvTemp, _ = strconv.Atoi(strings.TrimSpace(parts[1]))
 }
 
 // sampleSysfsBusy reads gpu_busy_percent from the PCI device directory.
 // /sys/class/drm/cardN/device is a symlink to the same directory, so no DRM
 // card lookup is needed. gpu_busy_percent exists since kernel 4.19 only.
 func (g *GPUCollector) sampleSysfsBusy(info GPUInfo) (int, int, string) {
-	data, err := os.ReadFile(filepath.Join("/sys/bus/pci/devices", info.Slot, "gpu_busy_percent"))
+	path := filepath.Join("/sys/bus/pci/devices", info.Slot, "gpu_busy_percent")
+	fp := g.busyFDs[info.Slot]
+	n, err := readFileAt0(&fp, path, g.sysfsBuf[:])
+	g.busyFDs[info.Slot] = fp
 	if err != nil {
 		return 0, g.genericTemp(info), GPUStateUnsupported
 	}
 
 	pos := 0
 	usage := 0
-	if u, ok := scanNextUint(data, &pos); ok {
+	if u, ok := scanNextUint(g.sysfsBuf[:n], &pos); ok {
 		usage = int(u)
 	}
 	return usage, g.genericTemp(info), GPUStateActive
@@ -288,6 +357,8 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 		g.fdSlot = info.Slot
 		g.fdClients = map[uint64]*fdClient{}
 		g.fdWall = time.Time{}
+		g.fdPids = nil
+		g.fdLastFullScan = time.Time{}
 	}
 
 	now := time.Now()
@@ -305,19 +376,32 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 	sawClientsForSlot := false
 	sawEngines := false
 
-	pids, err := os.ReadDir("/proc")
-	if err != nil {
-		return 0, g.genericTemp(info), GPUStateActive
-	}
-	for _, pid := range pids {
-		if !pid.IsDir() || !isAllDigits(pid.Name()) {
-			continue
+	fullScan := g.fdLastFullScan.IsZero() || now.Sub(g.fdLastFullScan) >= fdinfoFullScanInterval
+	var pidNames []string
+	if fullScan {
+		pids, err := os.ReadDir("/proc")
+		if err != nil {
+			return 0, g.genericTemp(info), GPUStateActive
 		}
-		fdDir := filepath.Join("/proc", pid.Name(), "fd")
+		pidNames = make([]string, 0, len(pids))
+		for _, pid := range pids {
+			if pid.IsDir() && isAllDigits(pid.Name()) {
+				pidNames = append(pidNames, pid.Name())
+			}
+		}
+		g.fdLastFullScan = now
+		g.fdPids = g.fdPids[:0]
+	} else {
+		pidNames = g.fdPids
+	}
+
+	for _, pidName := range pidNames {
+		fdDir := filepath.Join("/proc", pidName, "fd")
 		fds, err := os.ReadDir(fdDir)
 		if err != nil {
 			continue // process exited or permission denied
 		}
+		pidHasDrm := false
 		for _, fd := range fds {
 			target, err := os.Readlink(filepath.Join(fdDir, fd.Name()))
 			if err != nil {
@@ -328,14 +412,15 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 				continue
 			}
 
+			pidHasDrm = true
 			sawClientsForSlot = true
-			clientID, engines := parseFdinfo(filepath.Join("/proc", pid.Name(), "fdinfo", fd.Name()))
+			clientID, engines := parseFdinfoBuf(filepath.Join("/proc", pidName, "fdinfo", fd.Name()), g.fdBuf[:])
 			if len(engines) == 0 {
 				continue
 			}
 			sawEngines = true
 
-			fdKey, ok := clientKey(clientID, pid.Name(), fd.Name())
+			fdKey, ok := clientKey(clientID, pidName, fd.Name())
 			if !ok {
 				continue
 			}
@@ -358,6 +443,9 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 				}
 			}
 			g.fdClients[fdKey] = &fdClient{slot: info.Slot, engines: engines, lastSeen: g.fdTicks}
+		}
+		if fullScan && pidHasDrm {
+			g.fdPids = append(g.fdPids, pidName)
 		}
 	}
 
@@ -383,13 +471,40 @@ func (g *GPUCollector) sampleFdinfo(info GPUInfo) (int, int, string) {
 	return fdinfoUsage(busyPerEngine), g.genericTemp(info), GPUStateActive
 }
 
-// genericTemp reads the cached hwmon path, refreshing it once if it went stale.
+// genericTemp reads the cached hwmon path, refreshing it at most once if it went stale.
 func (g *GPUCollector) genericTemp(info GPUInfo) int {
-	temp := readHwmonTemp(info.HwmonTemp)
-	if temp == 0 && info.HwmonTemp != "" {
-		temp = readHwmonTemp(findHwmonTempPath(filepath.Join("/sys/bus/pci/devices", info.Slot), info.Slot))
+	path, cached := g.hwmonPaths[info.Slot]
+	if !cached {
+		path = info.HwmonTemp
+	}
+	temp := g.readCachedHwmonTemp(path)
+	if temp == 0 && !g.hwmonProbed[info.Slot] {
+		g.hwmonProbed[info.Slot] = true
+		resolved := findHwmonTempPath(filepath.Join("/sys/bus/pci/devices", info.Slot), info.Slot)
+		g.hwmonPaths[info.Slot] = resolved
+		if resolved != "" && resolved != path {
+			temp = g.readCachedHwmonTemp(resolved)
+		}
 	}
 	return temp
+}
+
+func (g *GPUCollector) readCachedHwmonTemp(path string) int {
+	if path == "" {
+		return 0
+	}
+	fp := g.tempFDs[path]
+	n, err := readFileAt0(&fp, path, g.sysfsBuf[:64])
+	g.tempFDs[path] = fp
+	if err != nil {
+		return 0
+	}
+	pos := 0
+	milli, ok := scanNextUint(g.sysfsBuf[:n], &pos)
+	if !ok {
+		return 0
+	}
+	return int(milli / 1000)
 }
 
 // engineFraction converts one client-engine's counter deltas into a busy
@@ -428,50 +543,69 @@ func fdinfoUsage(busyPerEngine map[string]float64) int {
 // /proc/<pid>/fdinfo/<fd> file. Drivers only emit lines for engines the client
 // has used; missing counters stay zero.
 func parseFdinfo(path string) (uint64, map[string]fdEngine) {
+	var buf [4096]byte
+	return parseFdinfoBuf(path, buf[:])
+}
+
+func parseFdinfoBuf(path string, buf []byte) (uint64, map[string]fdEngine) {
 	f, err := os.Open(path)
 	if err != nil {
 		return 0, nil
 	}
-	defer f.Close()
+	n, err := f.Read(buf)
+	_ = f.Close()
+	if n <= 0 && err != nil {
+		return 0, nil
+	}
 
 	var clientID uint64
 	engines := map[string]fdEngine{}
-	scanner := bufio.NewScanner(f)
-	for scanner.Scan() {
-		key, value, found := strings.Cut(scanner.Text(), ":")
+	data := buf[:n]
+	for len(data) > 0 {
+		lineEnd := bytes.IndexByte(data, '\n')
+		var line []byte
+		if lineEnd >= 0 {
+			line = data[:lineEnd]
+			data = data[lineEnd+1:]
+		} else {
+			line = data
+			data = nil
+		}
+
+		key, value, found := bytes.Cut(line, []byte{':'})
 		if !found {
 			continue
 		}
-		key = strings.TrimRight(key, " \t")
+		key = bytes.TrimRight(key, " \t")
 		switch {
-		case key == "drm-client-id":
-			clientID = parseU64(value)
-		case strings.HasPrefix(key, "drm-engine-capacity-"):
+		case bytes.Equal(key, []byte("drm-client-id")):
+			clientID = parseU64Bytes(value)
+		case bytes.HasPrefix(key, []byte("drm-engine-capacity-")):
 			// Capacity describes engine instance count, not runtime statistics.
 			continue
-		case strings.HasPrefix(key, "drm-total-cycles-"):
-			name := strings.TrimPrefix(key, "drm-total-cycles-")
+		case bytes.HasPrefix(key, []byte("drm-total-cycles-")):
+			name := string(bytes.TrimPrefix(key, []byte("drm-total-cycles-")))
 			e := engines[name]
-			e.totalCycles = parseU64(value)
+			e.totalCycles = parseU64Bytes(value)
 			engines[name] = e
-		case strings.HasPrefix(key, "drm-cycles-"):
-			name := strings.TrimPrefix(key, "drm-cycles-")
+		case bytes.HasPrefix(key, []byte("drm-cycles-")):
+			name := string(bytes.TrimPrefix(key, []byte("drm-cycles-")))
 			e := engines[name]
-			e.busyCycles = parseU64(value)
+			e.busyCycles = parseU64Bytes(value)
 			engines[name] = e
-		case strings.HasPrefix(key, "drm-engine-"):
-			name := strings.TrimPrefix(key, "drm-engine-")
+		case bytes.HasPrefix(key, []byte("drm-engine-")):
+			name := string(bytes.TrimPrefix(key, []byte("drm-engine-")))
 			e := engines[name]
-			e.busyNs = parseU64(value)
+			e.busyNs = parseU64Bytes(value)
 			engines[name] = e
 		}
 	}
 	return clientID, engines
 }
 
-func parseU64(s string) uint64 {
+func parseU64Bytes(b []byte) uint64 {
 	pos := 0
-	v, _ := scanNextUint([]byte(s), &pos)
+	v, _ := scanNextUint(b, &pos)
 	return v
 }
 

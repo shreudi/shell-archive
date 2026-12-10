@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"matus/internal/logger"
@@ -54,6 +55,7 @@ type Server struct {
 	listener   net.Listener
 	clients    map[net.Conn]*clientConn
 	clientsMu  sync.RWMutex
+	clientSnap atomic.Pointer[[]*clientConn]
 	handlers   map[string]ActionHandler
 	handlersMu sync.RWMutex
 	quit       chan struct{}
@@ -141,6 +143,7 @@ func (s *Server) acceptLoop() {
 
 		s.clientsMu.Lock()
 		s.clients[conn] = &clientConn{conn: conn}
+		s.publishClientsLocked()
 		clientCount := len(s.clients)
 		s.clientsMu.Unlock()
 
@@ -190,7 +193,8 @@ func (s *Server) handleClient(conn net.Conn) {
 			continue
 		}
 
-		if err := handler(conn, line); err != nil {
+		raw := append([]byte(nil), line...)
+		if err := handler(conn, raw); err != nil {
 			logger.Errorf("Server", "Error executing handler for action %s: %v", req.Action, err)
 		}
 	}
@@ -219,10 +223,21 @@ func (s *Server) Reply(conn net.Conn, msgType string, data any) error {
 	return c.write(append(payload, '\n'))
 }
 
+// publishClientsLocked stores a fresh copy-on-write client slice snapshot.
+// Caller must hold s.clientsMu.
+func (s *Server) publishClientsLocked() {
+	snap := make([]*clientConn, 0, len(s.clients))
+	for _, c := range s.clients {
+		snap = append(snap, c)
+	}
+	s.clientSnap.Store(&snap)
+}
+
 // removeClient safely untracks a client connection.
 func (s *Server) removeClient(conn net.Conn) {
 	s.clientsMu.Lock()
 	delete(s.clients, conn)
+	s.publishClientsLocked()
 	clientCount := len(s.clients)
 	s.clientsMu.Unlock()
 	logger.Debugf("Server", "Client disconnected (active clients: %d)", clientCount)
@@ -230,6 +245,11 @@ func (s *Server) removeClient(conn net.Conn) {
 
 // Broadcast sends a typed message payload as a newline-delimited JSON line to all clients.
 func (s *Server) Broadcast(msgType string, data any) {
+	snap := s.clientSnap.Load()
+	if snap == nil || len(*snap) == 0 {
+		return
+	}
+
 	payload, err := json.Marshal(OutgoingMessage{
 		Type: msgType,
 		Data: data,
@@ -240,14 +260,20 @@ func (s *Server) Broadcast(msgType string, data any) {
 	}
 
 	payload = append(payload, '\n')
+	s.broadcastTo(*snap, payload)
+}
 
-	s.clientsMu.RLock()
-	conns := make([]*clientConn, 0, len(s.clients))
-	for _, c := range s.clients {
-		conns = append(conns, c)
+// BroadcastRaw sends a pre-formatted, newline-terminated JSON payload to all
+// connected clients without marshaling or locking the client map.
+func (s *Server) BroadcastRaw(payload []byte) {
+	snap := s.clientSnap.Load()
+	if snap == nil || len(*snap) == 0 {
+		return
 	}
-	s.clientsMu.RUnlock()
+	s.broadcastTo(*snap, payload)
+}
 
+func (s *Server) broadcastTo(conns []*clientConn, payload []byte) {
 	var failed []net.Conn
 	for _, c := range conns {
 		if writeErr := c.write(payload); writeErr != nil {
@@ -285,6 +311,7 @@ func (s *Server) Close() error {
 		_ = conn.Close()
 	}
 	s.clients = make(map[net.Conn]*clientConn)
+	s.publishClientsLocked()
 	s.clientsMu.Unlock()
 
 	s.wg.Wait()

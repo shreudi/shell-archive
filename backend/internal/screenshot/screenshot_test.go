@@ -367,3 +367,31 @@ func TestEnsureSwappyConfig(t *testing.T) {
 		t.Errorf("EnsureSwappyConfig overwrote existing config: got %q", string(got))
 	}
 }
+
+func BenchmarkCropAndEncodePNG(b *testing.B) {
+	w, h := 1920, 1080
+	buf, err := CreateShmBuffer(w, h, w*4)
+	if err != nil {
+		b.Fatalf("CreateShmBuffer failed: %v", err)
+	}
+	defer func() {
+		_ = buf.Close()
+	}()
+
+	data := buf.Data()
+	for i := 0; i < len(data); i += 4 {
+		data[i+0] = 64
+		data[i+1] = 128
+		data[i+2] = 192
+		data[i+3] = 255
+	}
+
+	crop := image.Rect(100, 100, 900, 700) // 800x600
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, _, _, err := cropAndEncodePNG(buf, formatXRGB8888, false, crop); err != nil {
+			b.Fatalf("cropAndEncodePNG failed: %v", err)
+		}
+	}
+}

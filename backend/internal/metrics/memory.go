@@ -15,8 +15,19 @@ type MemData struct {
 
 // MemCollector reads /proc/meminfo to calculate memory statistics.
 type MemCollector struct {
-	buf [1024]byte
-	mu  sync.Mutex
+	meminfoFile *os.File
+	buf         [1024]byte
+	mu          sync.Mutex
+}
+
+// Close releases persistent file descriptors held by MemCollector.
+func (m *MemCollector) Close() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.meminfoFile != nil {
+		_ = m.meminfoFile.Close()
+		m.meminfoFile = nil
+	}
 }
 
 // NewMemCollector creates a new MemCollector.
@@ -29,12 +40,7 @@ func (m *MemCollector) Sample() MemData {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	file, err := os.Open("/proc/meminfo")
-	if err != nil {
-		return MemData{}
-	}
-	n, err := file.Read(m.buf[:])
-	_ = file.Close()
+	n, err := readFileAt0(&m.meminfoFile, "/proc/meminfo", m.buf[:])
 	if err != nil || n <= 0 {
 		return MemData{}
 	}

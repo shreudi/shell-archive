@@ -32,6 +32,7 @@ type Collector struct {
 	quit     chan struct{}
 	wg       sync.WaitGroup
 	lastData MetricsData
+	sampled  bool
 	mu       sync.RWMutex
 }
 
@@ -62,9 +63,17 @@ func (c *Collector) registerHandlers() {
 		return
 	}
 
-	// Immediate metrics request
+	// Immediate metrics request — return cached sample if available so
+	// on-demand queries never skew CPU/network delta intervals.
 	c.srv.RegisterHandler("get_metrics", func(client net.Conn, raw []byte) error {
-		return c.srv.Reply(client, "metrics", c.Sample())
+		c.mu.RLock()
+		sampled := c.sampled
+		data := c.lastData
+		c.mu.RUnlock()
+		if !sampled {
+			data = c.Sample()
+		}
+		return c.srv.Reply(client, "metrics", data)
 	})
 
 	// GPU Selection request
@@ -120,6 +129,7 @@ func (c *Collector) Sample() MetricsData {
 
 	c.mu.Lock()
 	c.lastData = data
+	c.sampled = true
 	c.mu.Unlock()
 
 	return data
@@ -168,5 +178,9 @@ func (c *Collector) Stop() {
 
 	close(c.quit)
 	c.wg.Wait()
+	c.cpu.Close()
+	c.mem.Close()
+	c.net.Close()
+	c.gpu.Close()
 	logger.Infof("Metrics", "Collector stopped")
 }
