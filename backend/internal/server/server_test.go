@@ -122,3 +122,54 @@ func TestServerGoWaitsForTrackedWork(t *testing.T) {
 		t.Fatal("Close returned before tracked goroutine finished")
 	}
 }
+
+func TestServerBroadcastRaw(t *testing.T) {
+	sockPath := fmt.Sprintf("/tmp/test_matus_raw_%d.sock", time.Now().UnixNano())
+	defer os.Remove(sockPath)
+
+	srv := New(sockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("Failed to start server: %v", err)
+	}
+	defer srv.Close()
+
+	conn, err := net.Dial("unix", sockPath)
+	if err != nil {
+		t.Fatalf("Failed to connect client: %v", err)
+	}
+	defer conn.Close()
+
+	time.Sleep(50 * time.Millisecond)
+
+	raw := []byte(`{"type":"cava","data":[0.1000,0.2000]}` + "\n")
+	srv.BroadcastRaw(raw)
+
+	reader := bufio.NewReader(conn)
+	line, err := reader.ReadBytes('\n')
+	if err != nil {
+		t.Fatalf("Failed to read raw broadcast: %v", err)
+	}
+	if string(line) != string(raw) {
+		t.Errorf("Expected %q, got %q", string(raw), string(line))
+	}
+}
+
+func BenchmarkBroadcastRawNoClients(b *testing.B) {
+	srv := New("")
+	payload := []byte(`{"type":"cava","data":[0.1,0.2]}` + "\n")
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		srv.BroadcastRaw(payload)
+	}
+}
+
+func BenchmarkBroadcastNoClients(b *testing.B) {
+	srv := New("")
+	data := map[string]string{"status": "ok"}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		srv.Broadcast("test_event", data)
+	}
+}

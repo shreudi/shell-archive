@@ -25,6 +25,7 @@ type Client struct {
 	inFlightMu    sync.Mutex
 	nextID        atomic.Uint64
 	connected     atomic.Bool
+	paused        atomic.Bool
 	onEvent       func(Event)
 	onStateChange func(bool)
 	quit          chan struct{}
@@ -59,6 +60,16 @@ func NewClient(socketPath string, onEvent func(Event), onStateChange func(bool))
 		nudge:         make(chan struct{}, 1),
 	}
 	return c
+}
+
+// SetPaused suspends or resumes background reconnect polling. When paused
+// (e.g. after walld is intentionally unloaded), reconnectLoop waits for a
+// nudge or Close instead of polling os.Stat every reconnectBackoff.
+func (c *Client) SetPaused(paused bool) {
+	c.paused.Store(paused)
+	if !paused {
+		c.Nudge()
+	}
 }
 
 // Nudge wakes the reconnect loop so a just-created socket is picked up
@@ -171,6 +182,15 @@ func (c *Client) reconnectLoop() {
 		case <-c.quit:
 			return
 		default:
+		}
+
+		if c.paused.Load() {
+			select {
+			case <-c.quit:
+				return
+			case <-c.nudge:
+			}
+			continue
 		}
 
 		if !c.connected.Load() {

@@ -2,11 +2,48 @@ package metrics
 
 import (
 	"bytes"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 )
+
+// readFileAt0 reads up to len(buf) bytes from offset 0 of *fp, opening path on
+// first use or reopening once on a non-EOF read error.
+func readFileAt0(fp **os.File, path string, buf []byte) (int, error) {
+	if path == "" {
+		return 0, os.ErrNotExist
+	}
+	if *fp == nil {
+		f, err := os.Open(path)
+		if err != nil {
+			return 0, err
+		}
+		*fp = f
+	}
+	n, err := (*fp).ReadAt(buf, 0)
+	if err != nil && !errors.Is(err, io.EOF) {
+		_ = (*fp).Close()
+		*fp = nil
+		f, openErr := os.Open(path)
+		if openErr != nil {
+			return 0, openErr
+		}
+		*fp = f
+		n, err = (*fp).ReadAt(buf, 0)
+		if err != nil && !errors.Is(err, io.EOF) {
+			_ = (*fp).Close()
+			*fp = nil
+			return 0, err
+		}
+	}
+	if n <= 0 {
+		return 0, io.EOF
+	}
+	return n, nil
+}
 
 // scanNextUint parses the next unsigned integer in b starting at *pos, skipping leading spaces/tabs.
 func scanNextUint(b []byte, pos *int) (uint64, bool) {
@@ -38,12 +75,29 @@ type CPUData struct {
 
 // CPUCollector reads /proc/stat and /sys/class/hwmon to compute CPU load and temperature.
 type CPUCollector struct {
-	lastIdle  uint64
-	lastTotal uint64
-	hwmonPath string
-	tempFile  string
-	buf       [1024]byte
-	mu        sync.Mutex
+	lastIdle   uint64
+	lastTotal  uint64
+	hwmonPath  string
+	tempFile   string
+	tempProbed bool
+	statFile   *os.File
+	tempFD     *os.File
+	buf        [1024]byte
+	mu         sync.Mutex
+}
+
+// Close releases persistent file descriptors held by CPUCollector.
+func (c *CPUCollector) Close() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.statFile != nil {
+		_ = c.statFile.Close()
+		c.statFile = nil
+	}
+	if c.tempFD != nil {
+		_ = c.tempFD.Close()
+		c.tempFD = nil
+	}
 }
 
 // NewCPUCollector initializes a new CPUCollector and probes available hwmon temperature paths.
@@ -55,6 +109,7 @@ func NewCPUCollector() *CPUCollector {
 
 // probeHwmon scans /sys/class/hwmon for the best CPU package temperature sensor.
 func (c *CPUCollector) probeHwmon() {
+	c.tempProbed = true
 	matches, err := filepath.Glob("/sys/class/hwmon/hwmon*")
 	if err != nil || len(matches) == 0 {
 		return
@@ -143,12 +198,7 @@ func (c *CPUCollector) Sample() CPUData {
 }
 
 func (c *CPUCollector) sampleUsage() int {
-	file, err := os.Open("/proc/stat")
-	if err != nil {
-		return 0
-	}
-	n, err := file.Read(c.buf[:])
-	_ = file.Close()
+	n, err := readFileAt0(&c.statFile, "/proc/stat", c.buf[:])
 	if err != nil || n <= 0 {
 		return 0
 	}
@@ -204,27 +254,29 @@ func (c *CPUCollector) sampleUsage() int {
 
 func (c *CPUCollector) sampleTemp() int {
 	if c.tempFile == "" {
+		if c.tempProbed {
+			return 0
+		}
 		c.probeHwmon()
 		if c.tempFile == "" {
 			return 0
 		}
 	}
 
-	file, err := os.Open(c.tempFile)
+	n, err := readFileAt0(&c.tempFD, c.tempFile, c.buf[:64])
 	if err != nil {
 		c.probeHwmon()
 		if c.tempFile == "" {
 			return 0
 		}
-		file, err = os.Open(c.tempFile)
-		if err != nil {
+		if c.tempFD != nil {
+			_ = c.tempFD.Close()
+			c.tempFD = nil
+		}
+		n, err = readFileAt0(&c.tempFD, c.tempFile, c.buf[:64])
+		if err != nil || n <= 0 {
 			return 0
 		}
-	}
-	n, err := file.Read(c.buf[:64])
-	_ = file.Close()
-	if err != nil || n <= 0 {
-		return 0
 	}
 
 	pos := 0

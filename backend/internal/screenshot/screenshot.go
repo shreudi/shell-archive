@@ -531,11 +531,10 @@ func (s *Service) frameFor(monitor string, frozen bool) (*ShmBuffer, uint32, boo
 
 // SnipRegion captures an output, crops the specified rectangle in memory, writes PNG, and copies to clipboard.
 func (s *Service) SnipRegion(req SnipRegionRequest) (*SnipDoneData, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
 	start := time.Now()
+	s.mu.Lock()
 	shmBuf, format, yInverted, err := s.frameFor(req.Monitor, req.Frozen)
+	s.mu.Unlock()
 	if err != nil {
 		return nil, fmt.Errorf("screencopy capture: %w", err)
 	}
@@ -572,11 +571,10 @@ func (s *Service) SnipRegion(req SnipRegionRequest) (*SnipDoneData, error) {
 
 // SnipFullscreen captures a full output without cropping, writes PNG, and copies to clipboard.
 func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
 	start := time.Now()
+	s.mu.Lock()
 	shmBuf, format, yInverted, err := s.frameFor(req.Monitor, req.Frozen)
+	s.mu.Unlock()
 	if err != nil {
 		return nil, fmt.Errorf("screencopy capture: %w", err)
 	}
@@ -613,11 +611,10 @@ func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, erro
 
 // PickColor captures an output, samples the pixel at the requested coordinate, copies hex to clipboard, and returns color data.
 func (s *Service) PickColor(req PickColorRequest) (*ColorPickedData, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
 	start := time.Now()
+	s.mu.Lock()
 	shmBuf, format, yInverted, err := s.frameFor(req.Monitor, req.Frozen)
+	s.mu.Unlock()
 	if err != nil {
 		return nil, fmt.Errorf("screencopy capture: %w", err)
 	}
@@ -739,6 +736,7 @@ func cropAndEncodePNG(buf *ShmBuffer, format uint32, yInverted bool, crop image.
 	img := image.NewRGBA(image.Rect(0, 0, dstW, dstH))
 	srcData := buf.Data()
 
+	rowBytes := dstW * 4
 	swapRB := format == formatARGB8888 || format == formatXRGB8888
 	forceOpaque := format == formatXRGB8888 || format == formatXBGR8888
 
@@ -754,33 +752,42 @@ func cropAndEncodePNG(buf *ShmBuffer, format uint32, yInverted bool, crop image.
 		srcRowOff := srcY*buf.Stride + minX*4
 		dstRowOff := row * img.Stride
 
-		if srcRowOff+dstW*4 > len(srcData) || dstRowOff+dstW*4 > len(img.Pix) {
+		if srcRowOff+rowBytes > len(srcData) || dstRowOff+rowBytes > len(img.Pix) {
 			continue
 		}
 
-		for col := 0; col < dstW; col++ {
-			si := srcRowOff + col*4
-			di := dstRowOff + col*4
+		srcRow := srcData[srcRowOff : srcRowOff+rowBytes : srcRowOff+rowBytes]
+		dstRow := img.Pix[dstRowOff : dstRowOff+rowBytes : dstRowOff+rowBytes]
 
-			if swapRB {
-				img.Pix[di+0] = srcData[si+2] // R
-				img.Pix[di+1] = srcData[si+1] // G
-				img.Pix[di+2] = srcData[si+0] // B
-			} else {
-				img.Pix[di+0] = srcData[si+0] // R
-				img.Pix[di+1] = srcData[si+1] // G
-				img.Pix[di+2] = srcData[si+2] // B
+		switch {
+		case swapRB && forceOpaque:
+			for i := 0; i < rowBytes; i += 4 {
+				dstRow[i+0] = srcRow[i+2] // R
+				dstRow[i+1] = srcRow[i+1] // G
+				dstRow[i+2] = srcRow[i+0] // B
+				dstRow[i+3] = 255         // A
 			}
-
-			if forceOpaque {
-				img.Pix[di+3] = 255 // A
-			} else {
-				img.Pix[di+3] = srcData[si+3] // A
+		case swapRB:
+			for i := 0; i < rowBytes; i += 4 {
+				dstRow[i+0] = srcRow[i+2] // R
+				dstRow[i+1] = srcRow[i+1] // G
+				dstRow[i+2] = srcRow[i+0] // B
+				dstRow[i+3] = srcRow[i+3] // A
 			}
+		case forceOpaque:
+			for i := 0; i < rowBytes; i += 4 {
+				dstRow[i+0] = srcRow[i+0] // R
+				dstRow[i+1] = srcRow[i+1] // G
+				dstRow[i+2] = srcRow[i+2] // B
+				dstRow[i+3] = 255         // A
+			}
+		default:
+			copy(dstRow, srcRow)
 		}
 	}
 
 	var out bytes.Buffer
+	out.Grow(dstW*dstH*4 + dstH*16 + 1024)
 	enc := png.Encoder{CompressionLevel: png.NoCompression}
 	if err := enc.Encode(&out, img); err != nil {
 		return nil, 0, 0, fmt.Errorf("encode png: %w", err)
