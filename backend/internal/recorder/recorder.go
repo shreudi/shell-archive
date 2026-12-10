@@ -3,7 +3,6 @@ package recorder
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"net"
 	"os"
 	"os/exec"
@@ -20,21 +19,80 @@ import (
 
 var procDir = "/proc"
 
-func getStageDir() string {
-	if runtimeDir := os.Getenv("XDG_RUNTIME_DIR"); runtimeDir != "" {
-		return filepath.Join(runtimeDir, "matushell", "record")
+// DefaultSaveDir returns the directory where recordings are saved.
+func DefaultSaveDir() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
 	}
-	return filepath.Join(os.TempDir(), fmt.Sprintf("matushell-%d", os.Getuid()), "record")
+	return filepath.Join(home, "Videos", "Recordings")
 }
 
-// Service manages gpu-screen-recorder execution, elapsed timer, pause, and saving.
+// DefaultConfigPath returns the path to Matushell's config.json.
+func DefaultConfigPath() string {
+	if cfgDir := os.Getenv("XDG_CONFIG_HOME"); cfgDir != "" {
+		return filepath.Join(cfgDir, "matushell", "config.json")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+	return filepath.Join(home, ".config", "matushell", "config.json")
+}
+
+// LoadRecordingConfig reads services.recording from Matushell's config.json,
+// falling back to sensible defaults when the file or fields are absent.
+func LoadRecordingConfig(configPath string) StartRequest {
+	req := StartRequest{
+		FPS:     60,
+		Quality: "very_high",
+		Tune:    "quality",
+		Audio:   "default_output",
+	}
+	if configPath == "" {
+		configPath = DefaultConfigPath()
+	}
+	data, err := os.ReadFile(configPath)
+	if err != nil {
+		return req
+	}
+	var parsed struct {
+		Services struct {
+			Recording struct {
+				FPS     int    `json:"fps"`
+				Quality string `json:"quality"`
+				Bitrate int    `json:"bitrate"`
+				Tune    string `json:"tune"`
+			} `json:"recording"`
+		} `json:"services"`
+	}
+	if err := json.Unmarshal(data, &parsed); err != nil {
+		return req
+	}
+	rec := parsed.Services.Recording
+	if rec.FPS > 0 {
+		req.FPS = rec.FPS
+	}
+	if rec.Quality != "" {
+		req.Quality = rec.Quality
+	}
+	if rec.Bitrate > 0 {
+		req.Bitrate = rec.Bitrate
+	}
+	if rec.Tune != "" {
+		req.Tune = rec.Tune
+	}
+	return req
+}
+
+// Service manages gpu-screen-recorder observation, elapsed timer, pause, and saving.
 type Service struct {
 	srv              *server.Server
 	recording        bool
 	stopping         bool
 	paused           bool
 	elapsedSeconds   int
-	stageFile        string
+	activeFile       string
 	saveDir          string
 	cmd              *exec.Cmd
 	exited           chan struct{}
@@ -49,21 +107,13 @@ type Service struct {
 
 // New creates and initializes the Recorder Service.
 func New(srv *server.Server) *Service {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		home = os.Getenv("HOME")
-	}
-
-	stageDir := getStageDir()
-	saveDir := filepath.Join(home, "Videos", "Recordings")
-	_ = os.MkdirAll(stageDir, 0700)
+	saveDir := DefaultSaveDir()
 	_ = os.MkdirAll(saveDir, 0755)
 
 	s := &Service{
-		srv:       srv,
-		stageFile: filepath.Join(stageDir, "recording.mp4"),
-		saveDir:   saveDir,
-		quit:      make(chan struct{}),
+		srv:     srv,
+		saveDir: saveDir,
+		quit:    make(chan struct{}),
 	}
 
 	s.registerHandlers()
@@ -71,9 +121,8 @@ func New(srv *server.Server) *Service {
 	return s
 }
 
-// Close gracefully stops any ongoing recording.
+// Close shuts down the recorder watcher without killing active gpu-screen-recorder sessions.
 func (s *Service) Close() {
-	s.Stop()
 	s.closeOnce.Do(func() {
 		close(s.quit)
 	})
@@ -284,23 +333,34 @@ func parseOutput(procEntry string, cmdline string) string {
 	return ""
 }
 
-// Start launches gpu-screen-recorder with the requested parameters.
-func (s *Service) Start(req StartRequest) {
-	s.mu.Lock()
-	if s.recording || s.stopping {
-		s.mu.Unlock()
-		return
+// FindRunning returns the pid, start time, and output path of any active gpu-screen-recorder process.
+func FindRunning() (int, time.Time, string) {
+	return findExternal(procDir)
+}
+
+func signalRunning(sig syscall.Signal) (bool, error) {
+	pid, _, _ := findExternal(procDir)
+	if pid == 0 {
+		return false, nil
 	}
-
-	// Refuse if an external session exists that the scanner has not adopted yet.
-	if pid, _, _ := findExternal(procDir); pid != 0 {
-		s.mu.Unlock()
-		logger.Warnf("Recorder", "Refusing to start: external gpu-screen-recorder already running (pid %d)", pid)
-		return
+	if err := syscall.Kill(pid, sig); err != nil {
+		return true, err
 	}
+	return true, nil
+}
 
-	_ = os.Remove(s.stageFile)
+// StopRunning sends SIGINT to any active gpu-screen-recorder process.
+func StopRunning() (bool, error) {
+	return signalRunning(syscall.SIGINT)
+}
 
+// TogglePauseRunning sends SIGUSR2 to any active gpu-screen-recorder process.
+func TogglePauseRunning() (bool, error) {
+	return signalRunning(syscall.SIGUSR2)
+}
+
+// BuildGsrArgs constructs the gpu-screen-recorder CLI arguments for a recording request.
+func BuildGsrArgs(req StartRequest, outputPath string) []string {
 	args := []string{}
 	if req.Mode == "region" && req.Region != "" {
 		args = append(args, "-w", "region", "-region", req.Region)
@@ -340,15 +400,53 @@ func (s *Service) Start(req StartRequest) {
 		args = append(args, "-a", audio)
 	}
 
-	args = append(args, "-c", "mp4", "-o", s.stageFile)
+	args = append(args, "-c", "mp4", "-o", outputPath)
+	return args
+}
+
+// StartDetached spawns gpu-screen-recorder in its own session (Setsid: true) writing directly to saveDir.
+func StartDetached(req StartRequest, saveDir string) (*exec.Cmd, string, error) {
+	if saveDir == "" {
+		saveDir = DefaultSaveDir()
+	}
+	if err := os.MkdirAll(saveDir, 0755); err != nil {
+		return nil, "", err
+	}
+	timestamp := time.Now().Format("2006-01-02_15.04.05")
+	outPath := filepath.Join(saveDir, fmt.Sprintf("recording_%s.mp4", timestamp))
+	args := BuildGsrArgs(req, outPath)
 
 	cmd := exec.Command("gpu-screen-recorder", args...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if err := cmd.Start(); err != nil {
+		return nil, "", err
+	}
+	return cmd, outPath, nil
+}
+
+// Start launches gpu-screen-recorder with the requested parameters.
+func (s *Service) Start(req StartRequest) {
+	s.mu.Lock()
+	if s.recording || s.stopping {
+		s.mu.Unlock()
+		return
+	}
+
+	// Refuse if an external session exists that the scanner has not adopted yet.
+	if pid, _, _ := findExternal(procDir); pid != 0 {
+		s.mu.Unlock()
+		logger.Warnf("Recorder", "Refusing to start: external gpu-screen-recorder already running (pid %d)", pid)
+		return
+	}
+
+	cmd, outPath, err := StartDetached(req, s.saveDir)
+	if err != nil {
 		s.mu.Unlock()
 		logger.Errorf("Recorder", "Failed to start gpu-screen-recorder: %v", err)
 		return
 	}
 
+	s.activeFile = outPath
 	s.cmd = cmd
 	s.recording = true
 	s.paused = false
@@ -358,7 +456,7 @@ func (s *Service) Start(req StartRequest) {
 	s.exited = exited
 	s.mu.Unlock()
 
-	logger.Infof("Recorder", "Started recording (%v)", args)
+	logger.Infof("Recorder", "Started recording -> %s", outPath)
 	s.broadcast()
 	go func() {
 		_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", "Recording...").Run()
@@ -504,28 +602,21 @@ func (s *Service) Stop() {
 	s.mu.Unlock()
 }
 
-// finalize moves the staged recording to its final destination, if any.
+// finalize verifies the recorded file exists and notifies the user.
 func (s *Service) finalize() {
-	info, err := os.Stat(s.stageFile)
+	s.mu.RLock()
+	finalPath := s.activeFile
+	saveDir := s.saveDir
+	s.mu.RUnlock()
+
+	info, err := os.Stat(finalPath)
 	if err != nil || info.Size() == 0 {
-		logger.Warnf("Recorder", "No valid recording found at %s (stat err: %v)", s.stageFile, err)
-		return
-	}
-
-	timestamp := time.Now().Format("2006-01-02_15.04.05")
-	fileName := fmt.Sprintf("recording_%s.mp4", timestamp)
-	finalPath := filepath.Join(s.saveDir, fileName)
-
-	if err := moveFile(s.stageFile, finalPath); err != nil {
-		logger.Errorf("Recorder", "Failed to save recording %s -> %s: %v", s.stageFile, finalPath, err)
-		go func() {
-			_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-u", "critical", "-t", "6000", "Recording failed to save", err.Error()).Run()
-		}()
+		logger.Warnf("Recorder", "No valid recording found at %s (stat err: %v)", finalPath, err)
 		return
 	}
 
 	logger.Infof("Recorder", "Saved recording to %s", finalPath)
-	notifySavedFn(finalPath, s.saveDir)
+	notifySavedFn(finalPath, saveDir)
 }
 
 // Test seam over notifySaved (view/folder toast).
@@ -552,44 +643,4 @@ func notifySaved(path, folder string) {
 			_ = exec.Command("xdg-open", folder).Run()
 		}
 	}()
-}
-
-// moveFile moves a file from src to dst, handling cross-filesystem boundaries.
-func moveFile(src, dst string) error {
-	if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
-		return err
-	}
-
-	// Try atomic rename first (works on same filesystem)
-	if err := os.Rename(src, dst); err == nil {
-		return nil
-	}
-
-	// Fallback to copy + remove across filesystem boundaries
-	in, err := os.Open(src)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-
-	out, err := os.Create(dst)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-
-	if _, err := io.Copy(out, in); err != nil {
-		_ = os.Remove(dst)
-		return err
-	}
-
-	if err := out.Sync(); err != nil {
-		_ = os.Remove(dst)
-		return err
-	}
-
-	_ = in.Close()
-	_ = out.Close()
-
-	return os.Remove(src)
 }

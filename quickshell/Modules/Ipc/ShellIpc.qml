@@ -13,6 +13,8 @@ Item {
     KeepAwakeIpc {}
     LockIpc {}
     OverviewIpc {}
+    RecordIpc {}
+    ScreenshotIpc {}
     ThemeIpc {}
     WallpaperIpc {}
 }

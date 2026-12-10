@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -46,21 +47,27 @@ func defaultSocketPath() string {
 }
 
 // qsTargetArgs returns the quickshell flags identifying the matushell shell
-// instance: an explicit entry-file path (shell code lives in <config>/quickshell/)
-// when resolvable on disk, the config name otherwise.
+// instance: first matching the active daemon's -p/-c flags from /proc, then
+// the current working directory's quickshell/shell.qml, then the installed
+// config path, and finally -c matushell.
 func qsTargetArgs() []string {
-	if configDir, err := os.UserConfigDir(); err == nil {
-		for _, name := range []string{"matushell", "Matushell"} {
-			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
-			if _, err := os.Stat(shellPath); err == nil {
-				return []string{"-p", shellPath}
-			}
+	if pid, running := isDaemonRunning(); running {
+		if target := qsTargetFromPid(pid); len(target) == 2 {
+			return target
 		}
 	}
 	if cwd, err := os.Getwd(); err == nil {
 		shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
 		if _, err := os.Stat(shellPath); err == nil {
 			return []string{"-p", shellPath}
+		}
+	}
+	if configDir, err := os.UserConfigDir(); err == nil {
+		for _, name := range []string{"matushell", "Matushell"} {
+			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
+			if _, err := os.Stat(shellPath); err == nil {
+				return []string{"-p", shellPath}
+			}
 		}
 	}
 	// Last resort to $HOME/.config/quickshell/matushell/quickshell/shell.qml
@@ -71,6 +78,20 @@ func qsTargetArgs() []string {
 		}
 	}
 	return []string{"-c", "matushell"}
+}
+
+func qsTargetFromPid(pid int) []string {
+	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
+	if err != nil {
+		return nil
+	}
+	args := strings.Split(string(data), "\x00")
+	for i := 0; i < len(args)-1; i++ {
+		if (args[i] == "-p" || args[i] == "-c") && args[i+1] != "" {
+			return []string{args[i], args[i+1]}
+		}
+	}
+	return nil
 }
 
 func getCacheDir() string {
@@ -187,6 +208,8 @@ Commands:
   gamemode     Game Mode
   keepawake    Idle Inhibition (keep awake)
   cava         Cava Audio Visualiser
+  screenshot   Capture fullscreen or region screenshot
+  record       Start, stop, pause, or inspect screen recording
   skwd         Skwd-walld wallpaper daemon status and control
   version      Print version
   help         Help for matus or a command
@@ -274,6 +297,29 @@ Examples:
   matus theme dark               # shortcut for 'mode dark'
   matus theme scheme expressive  # 'scheme-expressive' also works
 `,
+	"screenshot": `Usage:
+  matus screenshot [-r|--region]
+
+Capture a screenshot. Uses the shell AreaPicker when Matushell is active,
+or falls back to slurp + native Wayland screencopy when inactive.
+
+Options:
+  -r, --region    Select a region (AreaPicker when active, slurp when inactive)
+`,
+	"record": `Usage:
+  matus record [-r|--region | stop | pause | status]
+
+Control screen recording via gpu-screen-recorder. Uses the shell AreaPicker
+when Matushell is active, or falls back to slurp + detached gpu-screen-recorder
+with settings from config.json when inactive.
+
+Commands & Options:
+  (no args)       Toggle fullscreen recording on the focused monitor
+  -r, --region    Select a region to record (or stop if already recording)
+  stop            Stop active recording
+  pause           Toggle pause on active recording
+  status          Print current recording status
+`,
 	"skwd": `Usage:
   matus skwd [command] [args...]
 
@@ -347,6 +393,10 @@ func main() {
 		handleToggleTarget("keepawake", os.Args[2:])
 	case "cava":
 		handleToggleTarget("cava", os.Args[2:])
+	case "screenshot":
+		handleScreenshot(os.Args[2:])
+	case "record":
+		handleRecord(os.Args[2:])
 	case "skwd":
 		handleSkwd(os.Args[2:])
 	case "version", "-v", "--version":
@@ -1184,4 +1234,173 @@ func handleSkwd(args []string) {
 		fmt.Fprintf(os.Stderr, "Unknown skwd action: %s\nRun 'matus skwd --help' for usage.\n", action)
 		os.Exit(1)
 	}
+}
+
+func handleScreenshot(args []string) {
+	region := false
+	for _, arg := range args {
+		switch {
+		case isHelpFlag(arg):
+			printHelp("screenshot")
+			return
+		case arg == "-r" || arg == "--region":
+			region = true
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown screenshot option: %s\nRun 'matus screenshot --help' for usage.\n", arg)
+			os.Exit(1)
+		}
+	}
+
+	method := "fullscreen"
+	if region {
+		method = "region"
+	}
+	if _, err := runQuickshellIpc("call", "screenshot", method); err == nil {
+		return
+	}
+
+	// Shell is inactive: capture directly via wlr_screencopy (+ slurp for -r).
+	var (
+		data *screenshot.SnipDoneData
+		err  error
+	)
+	if region {
+		x, y, w, h, sErr := screenshot.RunSlurp()
+		if sErr != nil {
+			if errors.Is(sErr, screenshot.ErrCancelled) {
+				return
+			}
+			fmt.Fprintf(os.Stderr, "Error: %v\n", sErr)
+			os.Exit(1)
+		}
+		data, err = screenshot.CaptureRegionStandalone(x, y, w, h, "")
+	} else {
+		data, err = screenshot.CaptureFullscreenStandalone("")
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Println(data.Path)
+	if swappyBin, err := exec.LookPath("swappy"); err == nil {
+		_ = screenshot.EnsureSwappyConfig("")
+		cmd := exec.Command(swappyBin, "-f", data.Path)
+		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+		_ = cmd.Start()
+	} else {
+		_ = exec.Command("notify-send", "-a", "ScreenSnip", "-i", "file://"+data.Path, "-t", "5000", "Screenshot ready", data.Path).Start()
+	}
+}
+
+func handleRecord(args []string) {
+	region := false
+	action := ""
+	for _, arg := range args {
+		switch {
+		case isHelpFlag(arg):
+			printHelp("record")
+			return
+		case arg == "-r" || arg == "--region":
+			region = true
+		case arg == "stop" || arg == "pause" || arg == "status":
+			action = arg
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown record argument: %s\nRun 'matus record --help' for usage.\n", arg)
+			os.Exit(1)
+		}
+	}
+
+	if action != "" {
+		if out, err := runQuickshellIpc("call", "record", action); err == nil {
+			if len(out) > 0 {
+				fmt.Print(string(out))
+			}
+			return
+		}
+		switch action {
+		case "stop":
+			stopped, err := recorder.StopRunning()
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error stopping recording: %v\n", err)
+				os.Exit(1)
+			}
+			if stopped {
+				fmt.Println("stopped")
+			} else {
+				fmt.Println("idle")
+			}
+		case "pause":
+			toggled, err := recorder.TogglePauseRunning()
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error toggling pause: %v\n", err)
+				os.Exit(1)
+			}
+			if toggled {
+				fmt.Println("toggled")
+			} else {
+				fmt.Println("idle")
+			}
+		case "status":
+			pid, started, outPath := recorder.FindRunning()
+			if pid == 0 {
+				fmt.Println("idle")
+				return
+			}
+			elapsed := recorder.FormatElapsed(int(time.Since(started).Seconds()))
+			if outPath != "" {
+				fmt.Printf("recording %s (pid %d) -> %s\n", elapsed, pid, outPath)
+			} else {
+				fmt.Printf("recording %s (pid %d)\n", elapsed, pid)
+			}
+		}
+		return
+	}
+
+	method := "fullscreen"
+	if region {
+		method = "region"
+	}
+	if _, err := runQuickshellIpc("call", "record", method); err == nil {
+		return
+	}
+
+	// Shell is inactive: toggle off if already recording, otherwise launch detached gpu-screen-recorder.
+	if pid, _, _ := recorder.FindRunning(); pid != 0 {
+		if _, err := recorder.StopRunning(); err != nil {
+			fmt.Fprintf(os.Stderr, "Error stopping recording: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Println("stopped")
+		return
+	}
+
+	req := recorder.LoadRecordingConfig("")
+	if region {
+		x, y, w, h, err := screenshot.RunSlurp()
+		if err != nil {
+			if errors.Is(err, screenshot.ErrCancelled) {
+				return
+			}
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		evenW := max(2, (w/2)*2)
+		evenH := max(2, (h/2)*2)
+		req.Mode = "region"
+		req.Region = fmt.Sprintf("%dx%d+%d+%d", evenW, evenH, x, y)
+	} else {
+		req.Mode = "fullscreen"
+		if monitors, err := screenshot.QueryHyprlandMonitors(); err == nil {
+			req.Monitor = screenshot.FocusedMonitorName(monitors)
+		}
+	}
+
+	_, outPath, err := recorder.StartDetached(req, "")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error starting recording: %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Println(outPath)
+	_ = exec.Command("notify-send", "-a", "ScreenRecorder", "-t", "4000", "Recording started", filepath.Base(outPath)).Start()
 }

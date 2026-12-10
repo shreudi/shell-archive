@@ -703,6 +703,7 @@ CORE_PACMAN_PACKAGES=(
   qt6-tools
   qt6-wayland
   quickshell
+  slurp
   swappy
   thunar
   trash-cli

@@ -89,7 +89,7 @@ Item {
             "y": cropY,
             "width": cropWidth,
             "height": cropHeight,
-            "copy": true,
+            "copy": false,
             "frozen": true
         })
         root.closeInstant()
@@ -134,7 +134,7 @@ Item {
         MatusSoundService.play("screen-capture")
         MatusDaemonService.send("snip_fullscreen", {
             "monitor": monName,
-            "copy": true
+            "copy": false
         })
     }
 
@@ -144,8 +144,21 @@ Item {
         const savedPath = saveDir + "/" + fileName
         // Actionable toast: View opens the image, Folder opens its directory.
         // Spawn first: execDetached forks on the QML thread to not block UI
-        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + saveDir + "' && cp '" + root.cropPath + "' '" + savedPath + "' && choice=$(notify-send -a 'ScreenSnip' -i 'file://" + savedPath + "' -h 'string:image-path:file://" + savedPath + "' -A 'view=View' -A 'folder=Folder' -t 6000 'Screenshot saved' '" + fileName + "'); case \"$choice\" in view) xdg-open '" + savedPath + "' ;; folder) xdg-open '" + saveDir + "' ;; esac"])
+        Quickshell.execDetached([
+            "bash", "-c",
+            "mkdir -p \"$1\" && cp \"$2\" \"$3\" && choice=$(notify-send -a 'ScreenSnip' -i \"file://$3\" -h \"string:image-path:file://$3\" -A 'view=View' -A 'folder=Folder' -t 6000 'Screenshot saved' \"$4\"); case \"$choice\" in view) xdg-open \"$3\" ;; folder) xdg-open \"$1\" ;; esac",
+            "_", saveDir, root.cropPath, savedPath, fileName
+        ])
         // Linger a beat so the save visibly completes before the slide-out.
+        saveDismissTimer.restart()
+    }
+
+    function copySnip() {
+        Quickshell.execDetached([
+            "bash", "-c",
+            "wl-copy --type image/png < \"$1\"",
+            "_", root.cropPath
+        ])
         saveDismissTimer.restart()
     }
 
@@ -247,6 +260,7 @@ Item {
             screen: root.lastSnipScreen
 
             onSaveRequested: root.saveSnip()
+            onCopyRequested: root.copySnip()
             onEditRequested: root.editSnip()
             onDismissRequested: root.dismissPreview()
             onCloseFinished: thumbnailLoader.active = false
