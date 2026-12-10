@@ -26,7 +26,6 @@ Singleton {
     property bool drawerOpen: false
     property real drawerProgress: drawerOpen ? 1.0 : 0.0
     property string drawerSection: "widgets"
-    property string drawerPage: ""
     property bool widgetMenuOpen: false
     property string widgetMenuTarget: ""
     // Menu and config panel are mutually exclusive; the rect is the target
@@ -91,7 +90,7 @@ Singleton {
     readonly property bool _animatingOut: progressAnim.running || revealAnim.running || Math.abs(progress) > 0.001 || Math.abs(reveal) > 0.001
     readonly property bool _settlingClose: !active && !_animatingOut && _closingHold
 
-    signal editModeOpening
+    signal cancelConfirmRequested
 
     function cardCornerRadiusForScale(scaleVal) {
         if (!root.presented || root.progress <= 0.001)
@@ -261,9 +260,7 @@ Singleton {
     function _activateEditMode(alreadyPresented) {
         root._openPending = false
         root.drawerSection = "widgets"
-        root.drawerPage = ""
         root.drawerOpen = true
-        root.editModeOpening()
         root.active = true
         MatusState.desktopWidgetEditing = false
         if (alreadyPresented)
@@ -329,6 +326,13 @@ Singleton {
         root._activateEditMode(alreadyPresented)
     }
 
+    function toggleEditMode() {
+        if (root.active || root._openPending)
+            root.closeEditMode()
+        else
+            root.openEditMode("")
+    }
+
     function closeEditMode() {
         if (root._openPending) {
             bounceFallbackTimer.stop()
@@ -343,6 +347,7 @@ Singleton {
             root._bounceReturnWs = 0
             root._bounceMonitor = ""
             root._openPending = false
+            root.targetWorkspaceId = 0
         }
         if (!root.active)
             return
@@ -366,7 +371,6 @@ Singleton {
         if (root.widgetMenuOpen)
             root.closeWidgetMenu()
         root.drawerSection = section !== "" ? section : "widgets"
-        root.drawerPage = ""
         root.drawerOpen = true
     }
 
@@ -376,6 +380,46 @@ Singleton {
         if (!node)
             return
         var prevEnabled = node.enabled === true
+        var itemId = MatusWidgetRegistry.itemId(registryId)
+        var listKey = MatusWidgetRegistry.arrayListKey(registryId)
+        if (itemId === "" && listKey !== "") {
+            var existing = node[listKey] || []
+            if (existing.length === 0) {
+                var seed = MatusWidgetRegistry.defaultArrayEntry(registryId)
+                if (!seed)
+                    return
+                if (canvasX !== undefined && canvasY !== undefined) {
+                    seed.x = canvasX
+                    seed.y = canvasY
+                }
+                var seeded = [seed]
+                root.historyPush({
+                    undo: () => {
+                        node[listKey] = []
+                        node.enabled = prevEnabled
+                    },
+                    redo: () => {
+                        node[listKey] = seeded
+                        node.enabled = true
+                    }
+                })
+                node[listKey] = seeded
+                node.enabled = true
+                MatusLogger.log("Edit", "Added widget " + registryId)
+                return
+            }
+            root.historyPush({
+                undo: () => {
+                    node.enabled = prevEnabled
+                },
+                redo: () => {
+                    node.enabled = true
+                }
+            })
+            node.enabled = true
+            MatusLogger.log("Edit", "Added widget " + registryId)
+            return
+        }
         var hasPos = node.x !== undefined
         var prevX = node.x
         var prevY = node.y
@@ -552,6 +596,8 @@ Singleton {
     }
 
     function selectWidget(targetId) {
+        if (root.widgetMenuOpen && root.widgetMenuTarget !== targetId)
+            root.closeWidgetMenu()
         root.selectedWidget = targetId
     }
 
@@ -563,6 +609,10 @@ Singleton {
     function escapePressed() {
         if (!root.active)
             return false
+        if (root.confirmOpen) {
+            root.cancelConfirmRequested()
+            return true
+        }
         var action = EditModeLogic.resolveEscape({
             widgetMenuOpen: root.widgetMenuOpen,
             drawerOpen: root.drawerOpen,
@@ -662,7 +712,6 @@ Singleton {
         root.clearSelection()
         root.drawerOpen = false
         root.drawerSection = "widgets"
-        root.drawerPage = ""
         root.confirmOpen = false
         root.historyClear()
         MatusLogger.log("Edit", "Edit mode exited")

@@ -43,7 +43,7 @@ Item {
         anchors.fill: parent
         source: root._posterUrl
         fillMode: Image.PreserveAspectCrop
-        cache: true
+        cache: false
         asynchronous: true
         sourceSize: root._backdropSize
         visible: false

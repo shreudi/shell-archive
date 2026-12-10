@@ -69,12 +69,7 @@ Item {
         appid: "matushell"
         name: "editModeToggle"
         description: "Toggle background widget edit mode"
-        onPressed: {
-            if (MatusEditMode.active || MatusEditMode._openPending)
-                MatusEditMode.closeEditMode()
-            else if (!MatusLockService.locked && !MatusLockService.lockPending && !MatusPolkitService.isActive)
-                MatusEditMode.openEditMode("")
-        }
+        onPressed: MatusEditMode.toggleEditMode()
     }
 
     GlobalShortcut {

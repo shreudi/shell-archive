@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Modules.Background
@@ -125,45 +125,33 @@ Variants {
             scale: canvasWindow._editTransform.scale
             transformOrigin: Item.TopLeft
 
-            // Rounded mask clipping the visualiser to CardPoster corners during edit mode
-            Rectangle {
-                id: visClipMask
+            // Bottom audio frequency visualiser (single-FBO rounded clip during edit mode)
+            ClippingRectangle {
+                id: visClip
 
-                width: Math.max(1, visLoader.width)
-                height: Math.max(1, visLoader.height)
-                topLeftRadius: visLoader.height >= desktopStack.height - 1 ? visLoader._editCornerRadius : 0
-                topRightRadius: visLoader.height >= desktopStack.height - 1 ? visLoader._editCornerRadius : 0
-                bottomLeftRadius: visLoader._editCornerRadius
-                bottomRightRadius: visLoader._editCornerRadius
-                color: "#ffffff"
-                visible: false
-                layer.enabled: visLoader._editRoundedClip
-                layer.smooth: true
-            }
-
-            // Bottom audio frequency visualiser
-            Loader {
-                id: visLoader
-
-                readonly property bool _editRoundedClip: canvasWindow._editPresented && MatusEditMode.progress > 0.001 && active && height > 0 && (!item || !item.sleeping)
-                readonly property real _editCornerRadius: _editRoundedClip ? MatusEditMode.cardCornerRadiusForScale(canvasWindow._editTransform.scale) : 0
+                readonly property real _editCornerRadius: (canvasWindow._editPresented && MatusEditMode.progress > 0.001) ? MatusEditMode.cardCornerRadiusForScale(canvasWindow._editTransform.scale) : 0
 
                 anchors {
                     left: parent.left
                     right: parent.right
                     bottom: parent.bottom
                 }
-                // Destroyed in fullscreen unless edit mode presents the shrunken card
-                active: MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && MatusConfig.visualiser.enabled && MatusCavaService.enabled && (!canvasWindow.fullscreen || canvasWindow._editPresented)
-                layer.enabled: visLoader._editRoundedClip
-                layer.smooth: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: visClipMask
-                    maskThresholdMin: 0.5
-                    maskSpreadAtMin: 1.0
+                height: visLoader.implicitHeight
+                visible: visLoader.active && height > 0
+                color: "transparent"
+                topLeftRadius: height >= desktopStack.height - 1 ? visClip._editCornerRadius : 0
+                topRightRadius: height >= desktopStack.height - 1 ? visClip._editCornerRadius : 0
+                bottomLeftRadius: visClip._editCornerRadius
+                bottomRightRadius: visClip._editCornerRadius
+
+                Loader {
+                    id: visLoader
+
+                    anchors.fill: parent
+                    // Destroyed in fullscreen unless edit mode presents the shrunken card
+                    active: MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && MatusConfig.visualiser.enabled && MatusCavaService.enabled && (!canvasWindow.fullscreen || canvasWindow._editPresented)
+                    sourceComponent: BackgroundVisualiser {}
                 }
-                sourceComponent: BackgroundVisualiser {}
             }
 
             // Movable desktop widgets canvas (free-form manual positioning)
@@ -594,7 +582,7 @@ Variants {
                         defaultY: Math.round((canvasWindow.height - 330) / 2)
 
                         MiscWidgets.LyricsWidget {
-                            locked: lyricsEntry.locked
+                            locked: lyricsEntry.locked && !MatusEditMode.active
                         }
                     }
                 }
@@ -731,6 +719,7 @@ Variants {
                             widgetSize: stickerWrapper.modelData.size || 200
                             outlineWidth: stickerWrapper.modelData.outlineWidth !== undefined ? stickerWrapper.modelData.outlineWidth : 8
                             glowColor: stickerWrapper.modelData.glowColor || "white"
+                            editMode: !gridCanvas.locked || MatusEditMode.active
                             onPathDropped: cleanPath => {
                                 gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, {
                                     path: cleanPath

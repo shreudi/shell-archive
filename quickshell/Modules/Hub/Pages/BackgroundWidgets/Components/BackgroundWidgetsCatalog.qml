@@ -19,73 +19,32 @@ ColumnLayout {
 
     signal openWidgetSettings(string registryId, int subPageIdx)
 
-    function _toggleArrayWidget(id, container, listKey, defaultFactory, logLabel) {
-        var existing = container[listKey] || []
-        if (existing.length === 0) {
-            var next = [defaultFactory()]
-            if (MatusEditMode.active) {
-                var prevEnabled = container.enabled === true
-                MatusEditMode.historyPush({
-                    undo: () => {
-                        container[listKey] = []
-                        container.enabled = prevEnabled
-                    },
-                    redo: () => {
-                        container[listKey] = next
-                        container.enabled = true
-                    }
-                })
-            }
-            container[listKey] = next
-            container.enabled = true
-            MatusLogger.log("Set", logLabel + " added to desktop")
-            return
-        }
-        if (MatusEditMode.active) {
-            MatusEditMode.toggleWidget(id)
-        } else {
-            container.enabled = !container.enabled
-            MatusLogger.log("Set", logLabel + " enabled: " + container.enabled)
-        }
-    }
-
     function _toggleWidget(id) {
-        if (id === "customImage") {
-            root._toggleArrayWidget(id, MatusConfig.backgroundWidgets.customImage, "images", function () {
-                return {
-                    id: Date.now().toString(36) + "_1",
-                    path: "",
-                    size: 200,
-                    shape: "Rounded",
-                    cornerRadius: 24,
-                    x: -1,
-                    y: -1
-                }
-            }, "Custom image")
-            return
-        }
-        if (id === "sticker") {
-            root._toggleArrayWidget(id, MatusConfig.backgroundWidgets.sticker, "stickers", function () {
-                return {
-                    id: Date.now().toString(36) + "_1",
-                    path: "",
-                    size: 200,
-                    outlineWidth: 8,
-                    x: -1,
-                    y: -1
-                }
-            }, "Sticker")
-            return
-        }
         if (MatusEditMode.active) {
             MatusEditMode.toggleWidget(id)
-        } else {
-            var node = MatusWidgetRegistry.configNode(id)
-            if (node) {
-                node.enabled = !node.enabled
-                MatusLogger.log("Set", id + " enabled: " + node.enabled)
-            }
+            return
         }
+        var node = MatusWidgetRegistry.configNode(id)
+        if (!node)
+            return
+        var listKey = MatusWidgetRegistry.arrayListKey(id)
+        if (listKey !== "") {
+            var existing = node[listKey] || []
+            if (existing.length === 0) {
+                var seed = MatusWidgetRegistry.defaultArrayEntry(id)
+                if (!seed)
+                    return
+                node[listKey] = [seed]
+                node.enabled = true
+                MatusLogger.log("Set", id + " added to desktop")
+                return
+            }
+            node.enabled = !node.enabled
+            MatusLogger.log("Set", id + " enabled: " + node.enabled)
+            return
+        }
+        node.enabled = !node.enabled
+        MatusLogger.log("Set", id + " enabled: " + node.enabled)
     }
 
     function _removeAllWidgets() {
@@ -107,6 +66,11 @@ ColumnLayout {
     Connections {
         function onActiveChanged() {
             if (!MatusEditMode.active && removeAllPopup.isOpen)
+                removeAllPopup.close()
+        }
+
+        function onCancelConfirmRequested() {
+            if (removeAllPopup.isOpen)
                 removeAllPopup.close()
         }
 

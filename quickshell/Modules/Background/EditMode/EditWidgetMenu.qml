@@ -21,8 +21,8 @@ Item {
 
     implicitWidth: menuCard.width
     implicitHeight: menuCard.height
-    width: root._shown ? implicitWidth : 0
-    height: root._shown ? implicitHeight : 0
+    width: root.visible ? implicitWidth : 0
+    height: root.visible ? implicitHeight : 0
     opacity: root._shown ? 1.0 : 0.0
     visible: opacity > 0.001
 
@@ -64,31 +64,44 @@ Item {
                 }
             }
 
-            Column {
+            // Tier-2 well separating connected action rows from shellSurface
+            Rectangle {
+                readonly property int _wellPad: Math.round(6 * Theming.paddingMultiplier)
+
                 width: parent.width
-                spacing: Theming.spacingXs
+                height: rowsCol.implicitHeight + 2 * _wellPad
+                radius: Theming.radiusMd
+                color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
-                // Widget options
-                MatusConnectedRow {
-                    width: parent.width
-                    first: true
-                    iconName: "tune"
-                    title: "Widget options"
-                    enabled: root._entry !== null && root._entry.subPageIdx >= 0
-                    onClicked: MatusEditMode.widgetMenuConfigOpen = true
-                }
+                Column {
+                    id: rowsCol
 
-                // Remove from desktop
-                MatusConnectedRow {
-                    width: parent.width
-                    last: true
-                    active: true
-                    iconName: "delete"
-                    title: "Remove from desktop"
-                    onClicked: {
-                        var id = root._targetId
-                        MatusEditMode.closeWidgetMenu()
-                        MatusEditMode.removeWidget(id)
+                    anchors.fill: parent
+                    anchors.margins: parent._wellPad
+                    spacing: Theming.spacingXs
+
+                    // Widget options
+                    MatusConnectedRow {
+                        width: parent.width
+                        first: true
+                        iconName: "tune"
+                        title: "Widget options"
+                        enabled: root._entry !== null && root._entry.subPageIdx >= 0
+                        onClicked: MatusEditMode.widgetMenuConfigOpen = true
+                    }
+
+                    // Remove from desktop
+                    MatusConnectedRow {
+                        width: parent.width
+                        last: true
+                        active: true
+                        iconName: "delete"
+                        title: "Remove from desktop"
+                        onClicked: {
+                            var id = root._targetId
+                            MatusEditMode.closeWidgetMenu()
+                            MatusEditMode.removeWidget(id)
+                        }
                     }
                 }
             }

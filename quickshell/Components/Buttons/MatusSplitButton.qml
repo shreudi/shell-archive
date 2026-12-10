@@ -78,6 +78,11 @@ Item {
     implicitWidth: row.implicitWidth + row.spacing
     width: customWidth > 0 ? customWidth : implicitWidth
 
+    onVisibleChanged: if (!visible && expanded)
+        expanded = false
+    onEnabledChanged: if (!enabled && expanded)
+        expanded = false
+
     Row {
         id: row
 

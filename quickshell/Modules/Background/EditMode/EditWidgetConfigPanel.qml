@@ -3,11 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
+import qs.Modules.Hub
 import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages as BWSubpages
 
 // Per-widget options panel: the widget's real Hub settings subpage hosted in a
@@ -53,8 +53,8 @@ Item {
     implicitWidth: Math.round(580 * Theming.paddingMultiplier)
     implicitHeight: parent ? Math.min(parent.height - 2 * Math.round(16 * Theming.paddingMultiplier), Math.round(680 * Theming.paddingMultiplier)) : 0
     // Zero geometry while hidden so the chrome window mask contributes nothing
-    width: root._shown ? implicitWidth : 0
-    height: root._shown ? implicitHeight : 0
+    width: root.visible ? implicitWidth : 0
+    height: root.visible ? implicitHeight : 0
     opacity: root._shown ? 1.0 : 0.0
     visible: opacity > 0.001
 
@@ -248,7 +248,7 @@ Item {
         }
 
         // Elevated Tier-2 container well separating Hub rows from shellSurface
-        ClippingRectangle {
+        Rectangle {
             anchors.top: headerBar.bottom
             anchors.topMargin: Math.round(12 * Theming.spacingMultiplier)
             anchors.left: parent.left
@@ -256,6 +256,7 @@ Item {
             anchors.bottom: parent.bottom
             radius: Theming.radiusLg
             color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+            clip: true
 
             Loader {
                 id: pageLoader
@@ -264,7 +265,10 @@ Item {
                 active: root.visible
                 sourceComponent: root._pageForIdx[root._subPageIdx] ?? null
                 asynchronous: true
-                onLoaded: item.isSubPage = false
+                onLoaded: {
+                    item.isSubPage = false
+                    item.tone = HubChapters.cardTone(1)
+                }
             }
         }
     }

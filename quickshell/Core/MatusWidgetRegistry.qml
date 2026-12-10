@@ -187,6 +187,33 @@ Singleton {
         return ""
     }
 
+    function defaultArrayEntry(id) {
+        var b = root.baseId(id)
+        if (b === "customImage") {
+            return {
+                id: Date.now().toString(36) + "_1",
+                path: "",
+                size: 200,
+                shape: "Rounded",
+                cornerRadius: 24,
+                x: -1,
+                y: -1
+            }
+        }
+        if (b === "sticker") {
+            return {
+                id: Date.now().toString(36) + "_1",
+                path: "",
+                size: 200,
+                outlineWidth: 8,
+                glowColor: "white",
+                x: -1,
+                y: -1
+            }
+        }
+        return null
+    }
+
     function get(id) {
         var b = root.baseId(id)
         for (var i = 0; i < root.entries.length; i++) {

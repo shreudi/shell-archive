@@ -188,7 +188,7 @@ Variants {
         // no widget canvas mapped (secondary screens); clicks only ever land
         // here when no higher layer grabs them.
         mask: Region {
-            item: desktopInputArea
+            item: desktopInputArea.enabled ? desktopInputArea : null
         }
         color: walldRendering ? "transparent" : "black"
         anchors {

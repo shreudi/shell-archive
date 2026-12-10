@@ -127,7 +127,6 @@ Variants {
                 closing: MatusEditMode.desktopMenuClosing
                 x: menuWindow.width > 0 ? Math.min(Math.max(MatusEditMode.desktopMenuX, _edgePad), Math.max(_edgePad, menuWindow.width - menuCard.width - _edgePad)) : MatusEditMode.desktopMenuX
                 y: menuWindow.height > 0 ? Math.min(Math.max(MatusEditMode.desktopMenuY, _edgePad), Math.max(_edgePad, menuWindow.height - menuCard.height - _edgePad)) : MatusEditMode.desktopMenuY
-                onDismissRequested: MatusEditMode.closeDesktopMenu()
                 onExitFinished: MatusEditMode.finishDesktopMenuClose()
             }
         }

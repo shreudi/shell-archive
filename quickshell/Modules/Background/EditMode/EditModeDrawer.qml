@@ -143,47 +143,56 @@ Item {
             }
         }
 
-        // Scrollable global controls, Hub category grids, and Remove all widgets
-        MatusFadeFlickable {
-            id: catalogFlick
-
+        // Elevated Tier-2 container well separating catalog rows from shellSurface
+        Rectangle {
             anchors.top: drawerHeader.bottom
             anchors.topMargin: Math.round(12 * Theming.spacingMultiplier)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            contentWidth: width
-            contentHeight: drawerContentCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
-            boundsBehavior: Flickable.StopAtBounds
+            radius: Theming.radiusLg
+            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+            clip: true
 
-            ColumnLayout {
-                id: drawerContentCol
+            // Scrollable global controls, Hub category grids, and Remove all widgets
+            MatusFadeFlickable {
+                id: catalogFlick
 
-                x: Math.round(2 * Theming.paddingMultiplier)
-                y: Math.round(2 * Theming.paddingMultiplier)
-                width: Math.max(0, catalogFlick.width - Math.round(10 * Theming.paddingMultiplier))
-                spacing: Math.round(10 * Theming.spacingMultiplier)
+                anchors.fill: parent
+                anchors.margins: Math.round(8 * Theming.paddingMultiplier)
+                contentWidth: width
+                contentHeight: drawerContentCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
+                boundsBehavior: Flickable.StopAtBounds
 
-                BWComponents.BackgroundWidgetsGeneral {
-                    Layout.fillWidth: true
+                ColumnLayout {
+                    id: drawerContentCol
+
+                    x: Math.round(2 * Theming.paddingMultiplier)
+                    y: Math.round(2 * Theming.paddingMultiplier)
+                    width: Math.max(0, catalogFlick.width - Math.round(10 * Theming.paddingMultiplier))
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
+
+                    BWComponents.BackgroundWidgetsGeneral {
+                        Layout.fillWidth: true
+                    }
+
+                    BWComponents.BackgroundWidgetsCatalog {
+                        id: catalog
+
+                        Layout.fillWidth: true
+                        onOpenWidgetSettings: id => MatusEditMode.openWidgetSettings(id, {
+                                x: root._targetX,
+                                y: root._targetY,
+                                width: root._drawerWidth,
+                                height: root._drawerHeight
+                            })
+                    }
                 }
 
-                BWComponents.BackgroundWidgetsCatalog {
-                    id: catalog
-
-                    Layout.fillWidth: true
-                    onOpenWidgetSettings: id => MatusEditMode.openWidgetSettings(id, {
-                            x: root._targetX,
-                            y: root._targetY,
-                            width: root._drawerWidth,
-                            height: root._drawerHeight
-                        })
+                ScrollBar.vertical: MatusScrollBar {
+                    thickness: Theming.spacingMd
+                    flickable: catalogFlick
                 }
-            }
-
-            ScrollBar.vertical: MatusScrollBar {
-                thickness: Theming.spacingMd
-                flickable: catalogFlick
             }
         }
     }
