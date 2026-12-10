@@ -407,9 +407,10 @@ Item {
 
         source: BlobJelly.closeDrive(root.isOpen, root.contentSpatialProgress)
         driveGated: true
-        dentEnabled: root.isConnected && !root.isOpen && (MatusConfig.bar.mode === "connected" || (root.bar && root.bar.geometry && root.bar.geometry.isFloatFree))
+        // Top-edge popouts only slap a real frame band; there is no float pill to dent.
+        dentEnabled: root.isConnected && !root.isOpen && (MatusConfig.bar.mode === "connected" || (!root.isEdgeAnchored && root.bar && root.bar.geometry && root.bar.geometry.isFloatFree))
         dentX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? root.bgX : root.bgX + root.bgWidth) : root.bgX + root.bgWidth / 2
-        dentY: root.isSideOpen ? root.bgY + root.bgHeight / 2 : (root.barEdge === BarGeometry.Edge.Start ? root.bgY : root.bgY + root.bgHeight)
+        dentY: root.isSideOpen ? root.bgY + root.bgHeight / 2 : (root.growthEdge === BarGeometry.Edge.Start ? root.bgY : root.bgY + root.bgHeight)
         dentReach: root.isSideOpen ? root.contentHeight / 2 : root.popupWidth / 2
         dentThickness: MatusConfig.bar.connectedFrameThickness * ((root.bar && root.bar.geometry ? root.bar.geometry.isWaterdrop : false) ? 2 : 1)
         separateDentSpring: true

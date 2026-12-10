@@ -108,7 +108,7 @@ Item {
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
     // Each field feed groups its shapes, optional dent, and deformation map.
-    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, drawerBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
+    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, popoutTopBg.fieldFeed, drawerBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
 
     readonly property var deforms: {
         const merged = {}
@@ -181,6 +181,13 @@ Item {
             id: popoutBg
 
             hasBar: root.hasBar
+        }
+
+        BarPopoutTopBackground {
+            id: popoutTopBg
+
+            hasBar: root.hasBar
+            frameActive: root.frameRingVisible
         }
 
         BarSidebar.SidebarBackground {
