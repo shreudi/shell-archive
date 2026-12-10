@@ -113,12 +113,14 @@ BackgroundWidgetRoot {
         }
     ]
 
-    // Retain high-precision rendering in stopwatch and countdown services while widget is alive
+    // Retain high-precision rendering in stopwatch and countdown services only while visible and unlocked
     MatusServiceRef {
+        active: root.visible && !MatusLockService.locked && !MatusIdleService.screenIsOff
         service: MatusStopwatchService
     }
 
     MatusServiceRef {
+        active: root.visible && !MatusLockService.locked && !MatusIdleService.screenIsOff
         service: MatusTimerService
     }
 

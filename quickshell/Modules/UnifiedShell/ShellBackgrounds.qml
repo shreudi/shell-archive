@@ -112,8 +112,13 @@ Item {
 
     readonly property var deforms: {
         const merged = {}
-        for (let i = 0; i < root._feeders.length; i++)
-            Object.assign(merged, root._feeders[i].deforms)
+        for (let i = 0; i < root._feeders.length; i++) {
+            const d = root._feeders[i].deforms
+            if (!d)
+                continue
+            for (const key in d)
+                merged[key] = d[key]
+        }
         return merged
     }
 
@@ -150,7 +155,7 @@ Item {
         // otherwise) — never per container, see bar-panels.md §1.4.
         opacity: Theming.shellSurfaceOpacity
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: MatusConfig.appearance.shadowsEnabled || Theming.shellSurfaceOpacity < 0.999
         layer.smooth: true
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
@@ -233,7 +238,18 @@ Item {
             // Strongest three wobbles win — the field exposes three dent slots.
             dents: root._strongestDents()
             shapeDent: popoutBg.fieldFeed.shapeDent
-            shapes: root._feeders.reduce((acc, feeder) => acc.concat(feeder.shapes), [])
+            shapes: {
+                const out = []
+                const feeders = root._feeders
+                for (let i = 0; i < feeders.length; i++) {
+                    const list = feeders[i].shapes
+                    if (!list)
+                        continue
+                    for (let j = 0; j < list.length; j++)
+                        out.push(list[j])
+                }
+                return out
+            }
         }
     }
 }

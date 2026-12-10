@@ -85,6 +85,18 @@ Item {
         root.markLaunching(appId)
     }
 
+    function _sameToplevelList(a, b) {
+        if (a === b)
+            return true
+        if (!a || !b || a.length !== b.length)
+            return false
+        for (let i = 0; i < a.length; i++) {
+            if (a[i] !== b[i])
+                return false
+        }
+        return true
+    }
+
     function _updateApps() {
         var map = new Map()
         const pinnedList = root.pinnedApps ?? []
@@ -124,36 +136,40 @@ Item {
             }
         }
 
-        // Collect all keys (including resolved .desktop IDs, startupClass, and
-        // reverse-DNS leaf names like "com.example" -> "example")
-        const appearedKeys = new Set()
-        const addAppeared = (entryKey, appId) => {
-            appearedKeys.add(entryKey)
-            if (entryKey.includes("."))
-                appearedKeys.add(entryKey.split(".").pop())
-            const desktop = getDesktopEntry(appId)
-            if (desktop?.id)
-                appearedKeys.add(desktop.id.toLowerCase())
-            if (desktop?.startupClass)
-                appearedKeys.add(desktop.startupClass.toLowerCase())
-        }
-        for (const [entryKey, entry] of map) {
-            if (entry.toplevels.length > 0)
-                addAppeared(entryKey, entry.appId)
-        }
-        for (const app of unpinnedRunningApps) {
-            addAppeared(app.key, app.appId)
-        }
+        const hasLaunching = Object.keys(root._launching).length > 0
+        let appearedKeys = null
+        if (hasLaunching) {
+            // Collect all keys (including resolved .desktop IDs, startupClass, and
+            // reverse-DNS leaf names like "com.example" -> "example")
+            appearedKeys = new Set()
+            const addAppeared = (entryKey, appId) => {
+                appearedKeys.add(entryKey)
+                if (entryKey.includes("."))
+                    appearedKeys.add(entryKey.split(".").pop())
+                const desktop = getDesktopEntry(appId)
+                if (desktop?.id)
+                    appearedKeys.add(desktop.id.toLowerCase())
+                if (desktop?.startupClass)
+                    appearedKeys.add(desktop.startupClass.toLowerCase())
+            }
+            for (const [entryKey, entry] of map) {
+                if (entry.toplevels.length > 0)
+                    addAppeared(entryKey, entry.appId)
+            }
+            for (const app of unpinnedRunningApps) {
+                addAppeared(app.key, app.appId)
+            }
 
-        // Include unpinned apps that are currently launching (no toplevel yet)
-        // so they appear in the dock and bounce immediately on launch.
-        for (const key in root._launching) {
-            if (!appearedKeys.has(key) && !map.has(key) && !unpinnedRunningApps.some(app => app.key === key)) {
-                unpinnedRunningApps.push({
-                    key: key,
-                    appId: key,
-                    toplevels: []
-                })
+            // Include unpinned apps that are currently launching (no toplevel yet)
+            // so they appear in the dock and bounce immediately on launch.
+            for (const key in root._launching) {
+                if (!appearedKeys.has(key) && !map.has(key) && !unpinnedRunningApps.some(app => app.key === key)) {
+                    unpinnedRunningApps.push({
+                        key: key,
+                        appId: key,
+                        toplevels: []
+                    })
+                }
             }
         }
 
@@ -184,11 +200,14 @@ Item {
         }
 
         for (const [key, value] of map) {
-            if (_appCache[key]) {
+            const cached = _appCache[key]
+            if (cached) {
                 // In-place property update — reactive delegate bindings pick this
                 // up without needing a model reassignment.
-                _appCache[key].toplevels = value.toplevels
-                _appCache[key].pinned = value.pinned
+                if (!root._sameToplevelList(cached.toplevels, value.toplevels))
+                    cached.toplevels = value.toplevels
+                if (cached.pinned !== value.pinned)
+                    cached.pinned = value.pinned
             } else {
                 const entry = appEntryComp.createObject(root, {
                     appId: value.appId,
@@ -213,7 +232,8 @@ Item {
         _previousKeys = newKeys
 
         // Clear launch feedback for apps whose window has appeared.
-        _pruneLaunching(key => appearedKeys.has(key))
+        if (appearedKeys)
+            _pruneLaunching(key => appearedKeys.has(key))
     }
 
     function _pruneLaunching(shouldDrop) {
