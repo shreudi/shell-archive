@@ -291,6 +291,11 @@ Singleton {
     function openEditMode(screenName) {
         if (root.active || root._openPending)
             return
+        const primary = Quickshell.screens.length > 0 ? Quickshell.screens[0].name : ""
+        if (screenName !== undefined && screenName !== "" && primary !== "" && screenName !== primary) {
+            MatusLogger.warn("Edit", "Edit mode supports primary screen only; ignoring " + screenName)
+            return
+        }
         focusReleaseTimer.stop()
         unmapHoldTimer.stop()
         bounceFallbackTimer.stop()
@@ -306,7 +311,7 @@ Singleton {
         if (MatusOverlays.drawersContent)
             MatusOverlays.drawersContent.closeLauncher()
         const alreadyPresented = root.presented
-        root.monitor = screenName !== "" ? screenName : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "")
+        root.monitor = primary
         if (!alreadyPresented && root._prepareWorkspace(root.monitor)) {
             root._openPending = true
             if (!root._focusBounceActive)

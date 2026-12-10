@@ -10,6 +10,7 @@ import qs.Modules.Hub.Components
 Item {
     id: root
 
+    property bool canEditDesktop: true
     property bool closing: false
     property bool shown: false
 
@@ -75,9 +76,10 @@ Item {
             anchors.centerIn: parent
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
-            // Edit Desktop
+            // Edit Desktop (primary screen only for v1)
             HubNavRow {
                 width: root._rowWidth
+                visible: root.canEditDesktop
                 first: true
                 iconName: "edit"
                 title: "Edit Desktop"
@@ -90,6 +92,7 @@ Item {
             // Change wallpaper
             HubNavRow {
                 width: root._rowWidth
+                first: !root.canEditDesktop
                 iconName: "wallpaper"
                 title: "Change Wallpaper"
                 onClicked: {

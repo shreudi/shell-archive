@@ -103,6 +103,7 @@ Variants {
             DesktopMenuCard {
                 id: menuCard
 
+                canEditDesktop: Quickshell.screens.length === 0 || menuLoader.modelData === Quickshell.screens[0]
                 closing: MatusEditMode.desktopMenuClosing
                 x: Math.min(Math.max(MatusEditMode.desktopMenuX, 16 * Theming.paddingMultiplier), menuWindow.width - menuCard.width - 16 * Theming.paddingMultiplier)
                 y: Math.min(Math.max(MatusEditMode.desktopMenuY, 16 * Theming.paddingMultiplier), menuWindow.height - menuCard.height - 16 * Theming.paddingMultiplier)
