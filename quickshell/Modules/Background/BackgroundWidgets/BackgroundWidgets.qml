@@ -47,9 +47,9 @@ Variants {
 
         visible: (!fullscreen || canvasWindow.editPresented) && (isPrimary || visLoader.active)
         screen: modelData
-        // Raise to Top while edit mode is presented so exit animations finish
-        // above open windows; EditModeChromeWindow stacks above on Overlay.
-        WlrLayershell.layer: canvasWindow.editPresented ? WlrLayer.Top : WlrLayer.Bottom
+        // Raise to Top while active in edit mode; drop immediately to Bottom on
+        // exit so the expand/sweep animation finishes behind windows/overlays.
+        WlrLayershell.layer: (canvasWindow.isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
         // OnDemand only while a widget edits text (todo/notes) on primary screen
         WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
