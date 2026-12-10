@@ -88,9 +88,10 @@ Item {
 
             // Edit Desktop (primary screen only for v1)
             MatusConnectedRow {
-                width: parent.width
+                width: root._rowWidth
                 visible: root.canEditDesktop
                 first: true
+                active: true
                 color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
                 iconName: "edit"
                 title: "Edit Desktop"
@@ -103,8 +104,9 @@ Item {
 
             // Change wallpaper
             MatusConnectedRow {
-                width: parent.width
+                width: root._rowWidth
                 first: !root.canEditDesktop
+                active: true
                 color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
                 iconName: "wallpaper"
                 title: "Change Wallpaper"
@@ -116,8 +118,9 @@ Item {
 
             // Settings
             MatusConnectedRow {
-                width: parent.width
+                width: root._rowWidth
                 last: true
+                active: true
                 color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
                 iconName: "settings"
                 title: "Settings"
