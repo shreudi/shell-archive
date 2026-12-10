@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -22,36 +23,22 @@ func TestFormatElapsed(t *testing.T) {
 	}
 }
 
-func TestMoveFile(t *testing.T) {
-	tmpDir := t.TempDir()
-	src := filepath.Join(tmpDir, "src", "recording.mp4")
-	dst := filepath.Join(tmpDir, "dst", "Videos", "Recordings", "saved.mp4")
-
-	if err := os.MkdirAll(filepath.Dir(src), 0755); err != nil {
-		t.Fatalf("Failed to create src dir: %v", err)
+func TestLoadRecordingConfig(t *testing.T) {
+	// Missing file -> defaults
+	cfg := LoadRecordingConfig(filepath.Join(t.TempDir(), "nonexistent.json"))
+	if cfg.FPS != 60 || cfg.Quality != "very_high" || cfg.Tune != "quality" || cfg.Audio != "default_output" || cfg.Bitrate != 0 {
+		t.Fatalf("defaults mismatch: %+v", cfg)
 	}
 
-	content := []byte("test recording content")
-	if err := os.WriteFile(src, content, 0644); err != nil {
-		t.Fatalf("Failed to write src file: %v", err)
+	// Custom config.json
+	cfgPath := filepath.Join(t.TempDir(), "config.json")
+	raw := `{"services":{"recording":{"fps":120,"quality":"ultra","bitrate":25000,"tune":"performance"}}}`
+	if err := os.WriteFile(cfgPath, []byte(raw), 0644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
 	}
-
-	if err := moveFile(src, dst); err != nil {
-		t.Fatalf("moveFile failed: %v", err)
-	}
-
-	// Verify src is gone
-	if _, err := os.Stat(src); !os.IsNotExist(err) {
-		t.Errorf("Source file still exists after move: %v", err)
-	}
-
-	// Verify dst exists and content matches
-	got, err := os.ReadFile(dst)
-	if err != nil {
-		t.Fatalf("Failed to read dst file: %v", err)
-	}
-	if string(got) != string(content) {
-		t.Errorf("Content mismatch: got %q, want %q", got, content)
+	cfg = LoadRecordingConfig(cfgPath)
+	if cfg.FPS != 120 || cfg.Quality != "ultra" || cfg.Bitrate != 25000 || cfg.Tune != "performance" {
+		t.Fatalf("parsed config mismatch: %+v", cfg)
 	}
 }
 
@@ -337,8 +324,10 @@ func TestStartStopLifecycle(t *testing.T) {
 
 	tmp := t.TempDir()
 	s := New(nil)
-	t.Cleanup(func() { s.Close() })
-	s.stageFile = filepath.Join(tmp, "recording.mp4")
+	t.Cleanup(func() {
+		s.Stop()
+		s.Close()
+	})
 	s.saveDir = filepath.Join(tmp, "saves")
 
 	s.Start(StartRequest{})
@@ -346,15 +335,16 @@ func TestStartStopLifecycle(t *testing.T) {
 		t.Fatal("Recording flag not set after Start")
 	}
 
-	// Wait for the fake recorder to stage its file — signaling SIGINT before
+	// Wait for the fake recorder to create its output file — signaling SIGINT before
 	// the shell installed its trap would kill it with the default disposition.
 	deadline := time.Now().Add(5 * time.Second)
 	for {
-		if _, err := os.Stat(s.stageFile); err == nil {
+		entries, _ := os.ReadDir(s.saveDir)
+		if len(entries) > 0 {
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatal("Fake recorder never staged a recording")
+			t.Fatal("Fake recorder never created a recording file")
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -368,7 +358,35 @@ func TestStartStopLifecycle(t *testing.T) {
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("Expected exactly 1 saved recording, got %d (err: %v)", len(entries), err)
 	}
-	if _, err := os.Stat(s.stageFile); !os.IsNotExist(err) {
-		t.Errorf("Stage file not moved into save dir: %v", err)
+}
+
+func TestClosePreservesRecording(t *testing.T) {
+	binDir := t.TempDir()
+	script := "#!/bin/sh\nsleep 60 & wait $!\n"
+	if err := os.WriteFile(filepath.Join(binDir, "gpu-screen-recorder"), []byte(script), 0755); err != nil {
+		t.Fatalf("Failed to write fake gpu-screen-recorder: %v", err)
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	origProcDir := procDir
+	procDir = t.TempDir()
+	t.Cleanup(func() { procDir = origProcDir })
+
+	s := New(nil)
+	s.saveDir = filepath.Join(t.TempDir(), "saves")
+	s.Start(StartRequest{})
+	if !s.Data().Recording || s.cmd == nil || s.cmd.Process == nil {
+		t.Fatal("Recording not started")
+	}
+	pid := s.cmd.Process.Pid
+	t.Cleanup(func() {
+		_ = syscall.Kill(-pid, syscall.SIGKILL)
+		_ = syscall.Kill(pid, syscall.SIGKILL)
+	})
+
+	// Close() must NOT stop or kill the running gpu-screen-recorder process.
+	s.Close()
+	if err := syscall.Kill(pid, 0); err != nil {
+		t.Fatalf("gpu-screen-recorder (pid %d) died on Close(): %v", pid, err)
 	}
 }
