@@ -91,6 +91,8 @@ matus ipc <target> <method> [args...]    # Alias for matus shell
 | `keepawake`| `enable`, `disable`, `toggle`, `status` | Toggle Idle Inhibitor (keep screen awake) |
 | `cava` | `enable`, `disable`, `toggle`, `status` | Toggle CAVA background audio visualiser |
 | `lock` | `lock`, `status` | Engage the lock screen / report lock state |
+| `screenshot` | `fullscreen`, `region` | Capture fullscreen or region screenshot via AreaPicker |
+| `record` | `fullscreen`, `region`, `stop`, `pause`, `status` | Control screen recording via AreaPicker / `gpu-screen-recorder` |
 
 ---
 
@@ -145,6 +147,30 @@ matus dnd toggle          # Toggle Do Not Disturb
 matus gamemode enable     # Enable Game Mode (or matus gamemode on)
 matus keepawake status    # Check Keep Awake status (or matus keepawake get)
 matus cava toggle         # Toggle CAVA visualiser
+```
+
+---
+
+### `matus screenshot`
+Captures a fullscreen or region screenshot. Routes to the shell `AreaPicker` via Quickshell IPC when Matushell is active, or falls back to `slurp` + native `wlr_screencopy` (opening `swappy` if installed, or `notify-send`) when inactive.
+
+```bash
+matus screenshot              # Capture focused monitor
+matus screenshot -r           # Select region (AreaPicker when active, slurp when inactive)
+matus screenshot --region     # Long form of -r
+```
+
+---
+
+### `matus record`
+Controls screen recording via `gpu-screen-recorder`. Routes to the shell `AreaPicker` / `MatusRecorderService` when Matushell is active, or falls back to `slurp` + detached `gpu-screen-recorder` (using `services.recording` from `config.json`) when inactive.
+
+```bash
+matus record                  # Toggle fullscreen recording on the focused monitor
+matus record -r               # Select a region to record (or stop if already recording)
+matus record stop             # Stop active recording
+matus record pause            # Toggle pause on active recording
+matus record status           # Print current recording status
 ```
 
 ---

@@ -1294,18 +1294,16 @@ func handleScreenshot(args []string) {
 }
 
 func handleRecord(args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp("record")
-		return
-	}
-
 	region := false
 	action := ""
 	for _, arg := range args {
-		switch arg {
-		case "-r", "--region":
+		switch {
+		case isHelpFlag(arg):
+			printHelp("record")
+			return
+		case arg == "-r" || arg == "--region":
 			region = true
-		case "stop", "pause", "status":
+		case arg == "stop" || arg == "pause" || arg == "status":
 			action = arg
 		default:
 			fmt.Fprintf(os.Stderr, "Unknown record argument: %s\nRun 'matus record --help' for usage.\n", arg)

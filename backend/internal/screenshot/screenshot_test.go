@@ -339,6 +339,9 @@ func TestMapGlobalRegion(t *testing.T) {
 }
 
 func TestEnsureSwappyConfig(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", "")
+
 	cfgPath := filepath.Join(t.TempDir(), "swappy", "config")
 	if err := EnsureSwappyConfig(cfgPath); err != nil {
 		t.Fatalf("EnsureSwappyConfig failed: %v", err)

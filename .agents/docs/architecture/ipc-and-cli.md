@@ -53,6 +53,8 @@ All IPC handlers live in `quickshell/Modules/Ipc/`. `ShellIpc.qml` acts as the r
 | `DndIpc.qml` | `dnd` | `enable()`, `disable()`, `toggle()`, `status()` | Controls Do Not Disturb notification suppression |
 | `GamemodeIpc.qml` | `gamemode` | `enable()`, `disable()`, `toggle()`, `status()` | Toggles Game Mode (disables animations & blur) |
 | `KeepAwakeIpc.qml` | `keepawake`| `enable()`, `disable()`, `toggle()`, `status()` | Controls Wayland idle inhibition |
+| `RecordIpc.qml` | `record` | `fullscreen()`, `region()`, `stop()`, `pause()`, `status()` | Controls screen recording and region picker |
+| `ScreenshotIpc.qml` | `screenshot` | `fullscreen()`, `region()` | Triggers fullscreen or region screenshot capture |
 | `ShellIpc.qml` | *(container)*| *(hosts child handlers)* | Root container aggregating all `IpcHandler` components in `quickshell/shell.qml` |
 
 ---

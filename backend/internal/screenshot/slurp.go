@@ -191,6 +191,13 @@ func DefaultSwappyConfigPath() string {
 // EnsureSwappyConfig creates ~/Pictures/Screenshots and writes a default
 // swappy config if configPath (default ~/.config/swappy/config) does not exist.
 func EnsureSwappyConfig(configPath string) error {
+	if configPath == "" {
+		configPath = DefaultSwappyConfigPath()
+	}
+	if _, err := os.Stat(configPath); err == nil {
+		return nil
+	}
+
 	home, err := os.UserHomeDir()
 	if err != nil {
 		home = os.Getenv("HOME")
@@ -198,13 +205,6 @@ func EnsureSwappyConfig(configPath string) error {
 	saveDir := filepath.Join(home, "Pictures", "Screenshots")
 	if err := os.MkdirAll(saveDir, 0755); err != nil {
 		return err
-	}
-
-	if configPath == "" {
-		configPath = DefaultSwappyConfigPath()
-	}
-	if _, err := os.Stat(configPath); err == nil {
-		return nil
 	}
 	if err := os.MkdirAll(filepath.Dir(configPath), 0755); err != nil {
 		return err

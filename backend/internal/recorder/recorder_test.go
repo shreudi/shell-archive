@@ -375,13 +375,20 @@ func TestClosePreservesRecording(t *testing.T) {
 	s := New(nil)
 	s.saveDir = filepath.Join(t.TempDir(), "saves")
 	s.Start(StartRequest{})
-	if !s.Data().Recording || s.cmd == nil || s.cmd.Process == nil {
+	s.mu.RLock()
+	cmd := s.cmd
+	exited := s.exited
+	s.mu.RUnlock()
+	if !s.Data().Recording || cmd == nil || cmd.Process == nil {
 		t.Fatal("Recording not started")
 	}
-	pid := s.cmd.Process.Pid
+	pid := cmd.Process.Pid
 	t.Cleanup(func() {
 		_ = syscall.Kill(-pid, syscall.SIGKILL)
 		_ = syscall.Kill(pid, syscall.SIGKILL)
+		if exited != nil {
+			<-exited
+		}
 	})
 
 	// Close() must NOT stop or kill the running gpu-screen-recorder process.

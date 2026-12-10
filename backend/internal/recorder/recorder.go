@@ -338,28 +338,25 @@ func FindRunning() (int, time.Time, string) {
 	return findExternal(procDir)
 }
 
-// StopRunning sends SIGINT to any active gpu-screen-recorder process.
-func StopRunning() (bool, error) {
+func signalRunning(sig syscall.Signal) (bool, error) {
 	pid, _, _ := findExternal(procDir)
 	if pid == 0 {
 		return false, nil
 	}
-	if err := syscall.Kill(pid, syscall.SIGINT); err != nil {
+	if err := syscall.Kill(pid, sig); err != nil {
 		return true, err
 	}
 	return true, nil
 }
 
+// StopRunning sends SIGINT to any active gpu-screen-recorder process.
+func StopRunning() (bool, error) {
+	return signalRunning(syscall.SIGINT)
+}
+
 // TogglePauseRunning sends SIGUSR2 to any active gpu-screen-recorder process.
 func TogglePauseRunning() (bool, error) {
-	pid, _, _ := findExternal(procDir)
-	if pid == 0 {
-		return false, nil
-	}
-	if err := syscall.Kill(pid, syscall.SIGUSR2); err != nil {
-		return true, err
-	}
-	return true, nil
+	return signalRunning(syscall.SIGUSR2)
 }
 
 // BuildGsrArgs constructs the gpu-screen-recorder CLI arguments for a recording request.
