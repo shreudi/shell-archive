@@ -31,6 +31,9 @@ BackgroundWidgetRoot {
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
+    // High-precision stopwatch/timer tick only while visible, unlocked, and screen-on
+    readonly property bool _refsActive: root.visible && !MatusLockService.locked && !MatusIdleService.screenIsOff
+
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
@@ -115,12 +118,12 @@ BackgroundWidgetRoot {
 
     // Retain high-precision rendering in stopwatch and countdown services only while visible and unlocked
     MatusServiceRef {
-        active: root.visible && !MatusLockService.locked && !MatusIdleService.screenIsOff
+        active: root._refsActive
         service: MatusStopwatchService
     }
 
     MatusServiceRef {
-        active: root.visible && !MatusLockService.locked && !MatusIdleService.screenIsOff
+        active: root._refsActive
         service: MatusTimerService
     }
 

@@ -193,9 +193,10 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 
 ## 13. High-Frequency Timers & Retain/Release Service Throttling
 
-Popout services running high-frequency animation timers (`MatusStopwatchService` at ~30 FPS / 33ms, `MatusTimerService` at 250ms) or background schedule timers (`MatusNightLightService`) must not run unthrottled when no consumers are active:
+Popout services running high-frequency animation timers (`MatusStopwatchService` at ~30 FPS / 33ms, `MatusTimerService` at 250ms) must not run unthrottled when no consumers are active:
 *   **Pattern (Declarative `MatusServiceRef` Reference Counting):** Services expose `retain()` and `release()` methods tracking `retainedCount`. Consumers declare `MatusServiceRef { service: TargetService }` (`qs.Core`), which automatically retains on completed and releases on destruction with built-in idempotency guards.
 *   **Behavior on Release:** High-frequency timers step down to 1000ms (1 Hz) or pause completely when `retainedCount === 0`.
+*   **Exception:** `MatusNightLightService` is not refcount-gated — its `retain()`/`release()` are documented no-ops and the 60s schedule timer runs whenever night light is enabled, since scheduled day/night transitions must apply headless.
 *   **Rule (Wall-Clock Anchoring):** Never accumulate time via periodic delta increments (`elapsed += interval`). Anchor all time calculations to immutable start/target wall-clock timestamps (`Date.now()`). This guarantees mathematical precision across timer rate switches, suspend/resume, and frame drops.
 *   **Rule (Idempotent UI Guards):** UI components directly invoking service `retain()` / `release()` must use `MatusServiceRef` or an idempotent local boolean guard (`property bool held: false`) across `isOpen`, `Component.onCompleted`, and `Component.onDestruction` to prevent reference count leaks (gotcha §24).
 

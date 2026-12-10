@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "QuickToggleCatalog.js" as QuickToggleCatalog
 import "QuickToggleLayout.js" as QuickToggleLayout
+import "../../../../Core/MatusEqual.js" as MatusEqual
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
@@ -104,7 +105,7 @@ Item {
     readonly property bool layoutModified: {
         if (!MatusConfig.configLoaded)
             return false
-        return !root._pagesEqual(root.pages, root._defaultNormalizedPages)
+        return !MatusEqual.pageListsEqual(root.pages, root._defaultNormalizedPages)
     }
 
     readonly property real emptyHeight: Math.round(180 * Theming.paddingMultiplier)
@@ -195,37 +196,6 @@ Item {
     signal dispatchAfterCloseRequested(var actionFn)
 
     // --- Functions ---
-    function _pagesEqual(a, b) {
-        if (a === b)
-            return true
-        if (!a || !b || a.length !== b.length)
-            return false
-        for (let p = 0; p < a.length; p++) {
-            const pa = a[p]
-            const pb = b[p]
-            if (!pa || !pb || pa.length !== pb.length)
-                return false
-            for (let i = 0; i < pa.length; i++) {
-                const ia = pa[i]
-                const ib = pb[i]
-                if (ia === ib)
-                    continue
-                if (!ia || !ib)
-                    return false
-                if (ia.id !== ib.id || ia.type !== ib.type || ia.sizeW !== ib.sizeW || ia.sizeH !== ib.sizeH)
-                    return false
-                for (const k in ia) {
-                    if (ia[k] !== ib[k])
-                        return false
-                }
-                for (const k in ib) {
-                    if (ia[k] !== ib[k])
-                        return false
-                }
-            }
-        }
-        return true
-    }
     // Restores the shipped layout, canceling any in-flight edit transaction.
     function resetLayout() {
         if (root.editController.active)

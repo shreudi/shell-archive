@@ -1,6 +1,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import "../Core/MatusEqual.js" as MatusEqual
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -83,18 +84,6 @@ Item {
         }
 
         root.markLaunching(appId)
-    }
-
-    function _sameToplevelList(a, b) {
-        if (a === b)
-            return true
-        if (!a || !b || a.length !== b.length)
-            return false
-        for (let i = 0; i < a.length; i++) {
-            if (a[i] !== b[i])
-                return false
-        }
-        return true
     }
 
     function _updateApps() {
@@ -204,7 +193,7 @@ Item {
             if (cached) {
                 // In-place property update — reactive delegate bindings pick this
                 // up without needing a model reassignment.
-                if (!root._sameToplevelList(cached.toplevels, value.toplevels))
+                if (!MatusEqual.flatArrayEqual(cached.toplevels, value.toplevels))
                     cached.toplevels = value.toplevels
                 if (cached.pinned !== value.pinned)
                     cached.pinned = value.pinned

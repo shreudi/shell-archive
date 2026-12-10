@@ -1,6 +1,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import "../Core/MatusEqual.js" as MatusEqual
 import QtQuick
 import qs.Core
 import qs.Services
@@ -42,22 +43,6 @@ Item {
             root.gpuTemp = temp
     }
 
-    function _gpuListsEqual(a, b) {
-        if (a === b)
-            return true
-        if (!a || !b || a.length !== b.length)
-            return false
-        for (let i = 0; i < a.length; i++) {
-            const x = a[i]
-            const y = b[i]
-            if (!x || !y)
-                return false
-            if (x.key !== y.key || x.id !== y.id || x.name !== y.name || x.slot !== y.slot)
-                return false
-        }
-        return true
-    }
-
     // --- Bindings & Listeners ---
 
     // Notify Go daemon when user changes the monitored GPU
@@ -88,7 +73,7 @@ Item {
             // Arrays crossing the metricsReceived signal arrive as
             // V4Sequence, for which Array.isArray() is false — a truthiness
             // check is the only guard that lets the list through.
-            if (gpu.list && !root._gpuListsEqual(root.gpuList, gpu.list))
+            if (gpu.list && !MatusEqual.objectArrayEqual(root.gpuList, gpu.list))
                 root.gpuList = gpu.list
 
             if (gpu.available)
