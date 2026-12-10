@@ -231,7 +231,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            layer.enabled: true
+            layer.enabled: visible && contentHeight > height
             layer.effect: MatusFadeEffect {
                 view: alarmFlickable
             }

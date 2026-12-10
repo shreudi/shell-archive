@@ -56,120 +56,149 @@ BackgroundWidgetRoot {
     }
 
     // =========================================================================
-    // Material Pill Shape Mask (shared by Glass and Blur)
+    // Style Backdrops (lazy-loaded so Material mode allocates 0 mask/blur FBOs)
     // =========================================================================
 
-    MaterialShape {
-        id: pillShapeMask
-
+    Loader {
         anchors.fill: parent
-        visible: false
-        layer.enabled: true
-        layer.smooth: true
-        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
-        shape: MaterialShape.Shape.Pill
-        color: "black"
+        sourceComponent: root.isMaterial ? materialBackdrop : (root.isBlur ? blurBackdrop : glassBackdrop)
     }
 
-    // =========================================================================
-    // Background Containers (Material / Blur / Glass)
-    // =========================================================================
-
     // 1. Solid Material Pill
-    MaterialShape {
-        anchors.fill: parent
-        visible: root.isMaterial
-        shape: MaterialShape.Shape.Pill
-        color: root.bgColor
+    Component {
+        id: materialBackdrop
+
+        MaterialShape {
+            shape: MaterialShape.Shape.Pill
+            color: root.bgColor
+        }
     }
 
     // 2. Liquid Frosted Bokeh Blur Backdrop (masked to Material Pill shape)
-    Item {
-        anchors.fill: parent
-        visible: root.isBlur
-        layer.enabled: root.isBlur
-        layer.smooth: true
-        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: pillShapeMask
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
-        }
+    Component {
+        id: blurBackdrop
 
-        MatusDitherBlur {
-            anchors.fill: parent
-            cornerRadius: 0
-            canvasX: root.visualCanvasX
-            canvasY: root.visualCanvasY
-            screenWidth: root.screenWidth
-            screenHeight: root.screenHeight
-            visualScale: root.effectiveScale
+        Item {
+            id: blurRoot
+
+            MaterialShape {
+                id: pillShapeMask
+
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: Qt.size(Math.round(blurRoot.width * root.renderScale), Math.round(blurRoot.height * root.renderScale))
+                shape: MaterialShape.Shape.Pill
+                color: "black"
+            }
+
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: Qt.size(Math.round(blurRoot.width * root.renderScale), Math.round(blurRoot.height * root.renderScale))
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: pillShapeMask
+                    maskSpreadAtMin: 1
+                    maskThresholdMin: 0.5
+                }
+
+                MatusDitherBlur {
+                    anchors.fill: parent
+                    cornerRadius: 0
+                    canvasX: root.visualCanvasX
+                    canvasY: root.visualCanvasY
+                    screenWidth: root.screenWidth
+                    screenHeight: root.screenHeight
+                    visualScale: root.effectiveScale
+                }
+            }
         }
     }
 
     // 3. Ambient Glass Backdrop Container (masked to Material Pill shape)
-    Item {
-        anchors.fill: parent
-        visible: root.isGlass
-        layer.enabled: root.isGlass
-        layer.smooth: true
-        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: pillShapeMask
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
-        }
+    Component {
+        id: glassBackdrop
 
-        // Ambient blurred wallpaper image source
-        Image {
-            id: bgSource
+        Item {
+            id: glassRoot
 
-            anchors.fill: parent
-            source: root.wallpaperSource
-            sourceSize: Qt.size(480, 480)
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            visible: false
-        }
+            MaterialShape {
+                id: pillShapeMask
 
-        // MultiEffect GPU ambient blur layer
-        MultiEffect {
-            anchors.fill: parent
-            source: bgSource
-            blurEnabled: true
-            blur: 1.0
-            saturation: 0.25
-            brightness: -0.20
-            visible: root.wallpaperSource !== ""
-            opacity: 0.65
-        }
+                anchors.fill: parent
+                visible: false
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: Qt.size(Math.round(glassRoot.width * root.renderScale), Math.round(glassRoot.height * root.renderScale))
+                shape: MaterialShape.Shape.Pill
+                color: "black"
+            }
 
-        // Ambient surface tint
-        Rectangle {
-            anchors.fill: parent
-            color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
-        }
-
-        // Glass glare specular gradient overlay
-        Rectangle {
-            anchors.fill: parent
-            border.width: 1
-            border.color: Theming.withAlpha(Theming.primary, 0.18)
-            gradient: Gradient {
-                GradientStop {
-                    position: 0.0
-                    color: Theming.withAlpha("#ffffff", Theming.isDark ? 0.14 : 0.30)
+            Item {
+                anchors.fill: parent
+                layer.enabled: true
+                layer.smooth: true
+                layer.textureSize: Qt.size(Math.round(glassRoot.width * root.renderScale), Math.round(glassRoot.height * root.renderScale))
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: pillShapeMask
+                    maskSpreadAtMin: 1
+                    maskThresholdMin: 0.5
                 }
-                GradientStop {
-                    position: 0.40
-                    color: Theming.withAlpha("#ffffff", Theming.isDark ? 0.03 : 0.08)
+
+                // Ambient blurred wallpaper image source
+                Image {
+                    id: bgSource
+
+                    anchors.fill: parent
+                    source: root.wallpaperSource
+                    sourceSize: Qt.size(480, 480)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: true
+                    visible: false
                 }
-                GradientStop {
-                    position: 1.0
-                    color: "transparent"
+
+                // MultiEffect GPU ambient blur layer
+                MultiEffect {
+                    anchors.fill: parent
+                    source: bgSource
+                    blurEnabled: true
+                    blur: 1.0
+                    saturation: 0.25
+                    brightness: -0.20
+                    visible: root.wallpaperSource !== ""
+                    opacity: 0.65
+                }
+
+                // Ambient surface tint
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
+                }
+
+                // Glass glare specular gradient overlay
+                Rectangle {
+                    anchors.fill: parent
+                    border.width: 1
+                    border.color: Theming.withAlpha(Theming.primary, 0.18)
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0.0
+                            color: Theming.withAlpha("#ffffff", Theming.isDark ? 0.14 : 0.30)
+                        }
+                        GradientStop {
+                            position: 0.40
+                            color: Theming.withAlpha("#ffffff", Theming.isDark ? 0.03 : 0.08)
+                        }
+                        GradientStop {
+                            position: 1.0
+                            color: "transparent"
+                        }
+                    }
                 }
             }
         }

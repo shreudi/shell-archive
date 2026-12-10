@@ -402,6 +402,8 @@ WlSessionLockSurface {
                 radius: width / 2
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.5)
                 source: MatusFaceService.faceUrl
+                sourceSize: Qt.size(Math.round(implicitWidth * Screen.devicePixelRatio), Math.round(implicitHeight * Screen.devicePixelRatio))
+                cache: false
                 fallbackIcon: "person"
                 fallbackIconColor: Theming.surfaceOn
                 fallbackIconSize: Math.round(38 * Theming.fontMultiplier)
