@@ -428,16 +428,6 @@ BackgroundWidgetRoot {
                     fallbackIconSize: Math.round(root.cardHeight * 0.40 * root.renderScale)
                 }
             }
-
-            MouseArea {
-                id: tileMouseArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: MatusOverlays.toggleHub()
-                onDoubleClicked: root.lockNow()
-            }
         }
     }
 
