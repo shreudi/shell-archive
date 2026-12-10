@@ -102,8 +102,8 @@ func (s *Service) broadcast() {
 }
 
 func (s *Service) init() {
-	// 1. Try D-Bus connection
-	conn, err := dbus.SystemBus()
+	// 1. Try private D-Bus connection (safe to close in Close() without affecting global singleton)
+	conn, err := dbus.ConnectSystemBus()
 	if err == nil {
 		s.bus = conn
 
@@ -279,14 +279,22 @@ func (s *Service) SetProfile(profile string) error {
 
 	if backend == "sysfs" {
 		gov := ProfileToGovernor(profile)
-		cmd := exec.Command("pkexec", "cpupower", "frequency-set", "-g", gov)
-		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("sysfs set governor failed: %w", err)
+		run := func() {
+			cmd := exec.Command("pkexec", "cpupower", "frequency-set", "-g", gov)
+			if err := cmd.Run(); err != nil {
+				logger.Warnf("Power", "sysfs set governor failed: %v", err)
+				return
+			}
+			s.mu.Lock()
+			s.activeProfile = profile
+			s.mu.Unlock()
+			s.broadcast()
 		}
-		s.mu.Lock()
-		s.activeProfile = profile
-		s.mu.Unlock()
-		s.broadcast()
+		if s.srv != nil {
+			s.srv.Go(run)
+		} else {
+			go run()
+		}
 		return nil
 	}
 

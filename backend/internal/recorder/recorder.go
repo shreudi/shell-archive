@@ -13,8 +13,17 @@ import (
 	"syscall"
 	"time"
 
+	"golang.org/x/sys/unix"
+
 	"matus/internal/logger"
 	"matus/internal/server"
+)
+
+const (
+	gsrBinaryName   = "gpu-screen-recorder"
+	gsrCommName     = "gpu-screen-reco" // Linux TASK_COMM_LEN - 1 (15 chars)
+	idleScanCadence = 4 * time.Second
+	activeScanTick  = 1 * time.Second
 )
 
 var procDir = "/proc"
@@ -89,6 +98,7 @@ func LoadRecordingConfig(configPath string) StartRequest {
 type Service struct {
 	srv              *server.Server
 	recording        bool
+	starting         bool
 	stopping         bool
 	paused           bool
 	elapsedSeconds   int
@@ -147,7 +157,9 @@ func (s *Service) registerHandlers() {
 	})
 
 	s.srv.RegisterHandler("record_stop", func(client net.Conn, raw []byte) error {
-		s.Stop()
+		s.srv.Go(func() {
+			s.Stop()
+		})
 		return nil
 	})
 
@@ -184,26 +196,60 @@ func (s *Service) broadcast() {
 }
 
 // scanLoop adopts gpu-screen-recorder sessions the daemon did not spawn.
+// Uses a 1s cadence while tracking an external session (for elapsed-time updates)
+// and a slower 4s cadence when idle to minimize /proc scanning.
 func (s *Service) scanLoop() {
-	ticker := time.NewTicker(time.Second)
-	defer ticker.Stop()
+	timer := time.NewTimer(idleScanCadence)
+	defer timer.Stop()
 	for {
 		select {
 		case <-s.quit:
 			return
-		case <-ticker.C:
+		case <-timer.C:
 			s.reconcile(procDir)
+			s.mu.RLock()
+			activeExternal := s.externalPid != 0 && s.cmd == nil
+			s.mu.RUnlock()
+			if activeExternal {
+				timer.Reset(activeScanTick)
+			} else {
+				timer.Reset(idleScanCadence)
+			}
 		}
 	}
 }
 
 // reconcile merges an external gpu-screen-recorder session into the shared
-// state, the scan runs outside the lock so IPC queries are never blocked.
+// state; the scan runs outside the lock so IPC queries are never blocked.
 func (s *Service) reconcile(dir string) {
-	pid, started, output := findExternal(dir)
+	s.mu.RLock()
+	if s.cmd != nil {
+		s.mu.RUnlock()
+		return
+	}
+	extPid := s.externalPid
+	extStart := s.externalStart
+	extOut := s.externalOutput
+	s.mu.RUnlock()
+
+	var (
+		pid     int
+		started time.Time
+		output  string
+	)
+	if extPid != 0 {
+		// Cheap liveness check instead of walking all of /proc.
+		if isExternalAlive(dir, extPid) {
+			pid = extPid
+			started = extStart
+			output = extOut
+		}
+	} else {
+		pid, started, output = findExternal(dir)
+	}
 
 	s.mu.Lock()
-	// Skip only for an own child.
+	// Re-check under lock in case Start() spawned our own child concurrently.
 	if s.cmd != nil {
 		s.mu.Unlock()
 		return
@@ -278,6 +324,47 @@ func (s *Service) reconcile(dir string) {
 	}
 }
 
+func readProcComm(commPath string) (string, bool) {
+	fd, err := unix.Open(commPath, unix.O_RDONLY|unix.O_CLOEXEC, 0)
+	if err != nil {
+		return "", false
+	}
+	var buf [64]byte
+	n, err := unix.Read(fd, buf[:])
+	_ = unix.Close(fd)
+	if err != nil || n <= 0 {
+		return "", false
+	}
+	return strings.TrimRight(string(buf[:n]), "\r\n"), true
+}
+
+func isGsrComm(comm string) bool {
+	return comm == gsrCommName || comm == gsrBinaryName
+}
+
+// isExternalAlive checks whether an already-adopted external gpu-screen-recorder
+// PID is still alive and still matches gpu-screen-recorder, without walking /proc.
+func isExternalAlive(dir string, pid int) bool {
+	if pid <= 0 {
+		return false
+	}
+	if dir == "/proc" {
+		if err := syscall.Kill(pid, 0); err != nil && err != syscall.EPERM {
+			return false
+		}
+	}
+	procPath := filepath.Join(dir, strconv.Itoa(pid))
+	if comm, ok := readProcComm(filepath.Join(procPath, "comm")); ok {
+		return isGsrComm(comm)
+	}
+	cmdline, err := os.ReadFile(filepath.Join(procPath, "cmdline"))
+	if err != nil {
+		return false
+	}
+	argv0, _, _ := strings.Cut(string(cmdline), "\x00")
+	return filepath.Base(argv0) == gsrBinaryName
+}
+
 // findExternal finds a running gpu-screen-recorder process: pid, start time,
 // and -o output path.
 func findExternal(dir string) (int, time.Time, string) {
@@ -292,6 +379,11 @@ func findExternal(dir string) (int, time.Time, string) {
 			continue
 		}
 		procPath := filepath.Join(dir, entry.Name())
+		// Fast filter: read /proc/<pid>/comm into a small stack buffer before
+		// touching stat or cmdline.
+		if comm, ok := readProcComm(filepath.Join(procPath, "comm")); ok && !isGsrComm(comm) {
+			continue
+		}
 		info, err := os.Stat(procPath)
 		if err != nil {
 			continue
@@ -306,7 +398,7 @@ func findExternal(dir string) (int, time.Time, string) {
 			continue
 		}
 		argv0, _, _ := strings.Cut(string(cmdline), "\x00")
-		if filepath.Base(argv0) != "gpu-screen-recorder" {
+		if filepath.Base(argv0) != gsrBinaryName {
 			continue
 		}
 		// /proc/<pid> mtime is the process start time.
@@ -427,25 +519,34 @@ func StartDetached(req StartRequest, saveDir string) (*exec.Cmd, string, error) 
 // Start launches gpu-screen-recorder with the requested parameters.
 func (s *Service) Start(req StartRequest) {
 	s.mu.Lock()
-	if s.recording || s.stopping {
+	if s.recording || s.stopping || s.starting {
 		s.mu.Unlock()
 		return
 	}
+	s.starting = true
+	saveDir := s.saveDir
+	s.mu.Unlock()
 
 	// Refuse if an external session exists that the scanner has not adopted yet.
 	if pid, _, _ := findExternal(procDir); pid != 0 {
+		s.mu.Lock()
+		s.starting = false
 		s.mu.Unlock()
 		logger.Warnf("Recorder", "Refusing to start: external gpu-screen-recorder already running (pid %d)", pid)
 		return
 	}
 
-	cmd, outPath, err := StartDetached(req, s.saveDir)
+	cmd, outPath, err := StartDetached(req, saveDir)
 	if err != nil {
+		s.mu.Lock()
+		s.starting = false
 		s.mu.Unlock()
 		logger.Errorf("Recorder", "Failed to start gpu-screen-recorder: %v", err)
 		return
 	}
 
+	s.mu.Lock()
+	s.starting = false
 	s.activeFile = outPath
 	s.cmd = cmd
 	s.recording = true

@@ -3,10 +3,16 @@ package nightlight
 import (
 	"encoding/json"
 	"net"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
+	"syscall"
 	"time"
+
+	"golang.org/x/sys/unix"
 
 	"matus/internal/logger"
 	"matus/internal/server"
@@ -47,8 +53,8 @@ func New(srv *server.Server) *Service {
 
 	if available {
 		logger.Debugf("NightLight", "hyprsunset available")
-		// Clean up existing unmanaged hyprsunset instances
-		_ = exec.Command("pkill", "-x", "hyprsunset").Run()
+		// Clean up existing unmanaged hyprsunset instances without spawning pkill
+		killProcessesByComm("/proc", "hyprsunset", syscall.SIGTERM)
 	} else {
 		logger.Infof("NightLight", "hyprsunset not found in PATH")
 	}
@@ -194,38 +200,95 @@ func (s *Service) startProcess() {
 
 	go func(runningCmd *exec.Cmd) {
 		err := runningCmd.Wait()
-		s.mu.Lock()
-		defer s.mu.Unlock()
-
-		// If this is no longer the active command, ignore exit
-		if s.cmd != runningCmd {
-			return
-		}
-
-		if s.enabled {
-			// Only a stable run (30s uptime) clears the crash counter —
-			// resetting on every respawn made the retry cap unreachable.
-			if time.Since(startedAt) >= 30*time.Second {
-				s.crashCount = 0
-			}
-			s.crashCount++
-			if s.crashCount >= maxCrashRetries {
-				logger.Errorf("NightLight", "hyprsunset crashed %d times, disabling", s.crashCount)
-				s.enabled = false
-				s.broadcast()
-				return
-			}
-			logger.Warnf("NightLight", "hyprsunset exited (%v), restarting (attempt %d/%d)", err, s.crashCount, maxCrashRetries)
-			time.AfterFunc(1*time.Second, func() {
-				select {
-				case <-s.quit:
-					return
-				default:
-				}
-				s.startProcess()
-			})
-		}
+		s.handleProcessExit(runningCmd, startedAt, err)
 	}(cmd)
+}
+
+func (s *Service) handleProcessExit(runningCmd *exec.Cmd, startedAt time.Time, err error) {
+	s.mu.Lock()
+	// If this is no longer the active command, ignore exit
+	if s.cmd != runningCmd {
+		s.mu.Unlock()
+		return
+	}
+
+	if !s.enabled {
+		s.mu.Unlock()
+		return
+	}
+
+	// Only a stable run (30s uptime) clears the crash counter —
+	// resetting on every respawn made the retry cap unreachable.
+	if time.Since(startedAt) >= 30*time.Second {
+		s.crashCount = 0
+	}
+	s.crashCount++
+	if s.crashCount >= maxCrashRetries {
+		count := s.crashCount
+		s.enabled = false
+		s.mu.Unlock()
+		logger.Errorf("NightLight", "hyprsunset crashed %d times, disabling", count)
+		s.broadcast()
+		return
+	}
+	count := s.crashCount
+	s.mu.Unlock()
+
+	logger.Warnf("NightLight", "hyprsunset exited (%v), restarting (attempt %d/%d)", err, count, maxCrashRetries)
+	time.AfterFunc(1*time.Second, func() {
+		select {
+		case <-s.quit:
+			return
+		default:
+		}
+		s.startProcess()
+	})
+}
+
+// killProcessesByComm scans procDir for processes belonging to the current UID
+// whose /proc/<pid>/comm exactly matches targetComm and sends sig to each.
+func killProcessesByComm(procDir, targetComm string, sig syscall.Signal) {
+	pids := findPidsByComm(procDir, targetComm, uint32(os.Getuid()))
+	for _, pid := range pids {
+		_ = syscall.Kill(pid, sig)
+	}
+}
+
+func findPidsByComm(procDir, targetComm string, uid uint32) []int {
+	entries, err := os.ReadDir(procDir)
+	if err != nil {
+		return nil
+	}
+	var pids []int
+	var buf [64]byte
+	for _, entry := range entries {
+		pid, err := strconv.Atoi(entry.Name())
+		if err != nil || pid <= 0 {
+			continue
+		}
+		commPath := filepath.Join(procDir, entry.Name(), "comm")
+		fd, err := unix.Open(commPath, unix.O_RDONLY|unix.O_CLOEXEC, 0)
+		if err != nil {
+			continue
+		}
+		n, rerr := unix.Read(fd, buf[:])
+		_ = unix.Close(fd)
+		if rerr != nil || n <= 0 {
+			continue
+		}
+		if strings.TrimRight(string(buf[:n]), "\r\n") != targetComm {
+			continue
+		}
+		info, err := os.Stat(filepath.Join(procDir, entry.Name()))
+		if err != nil {
+			continue
+		}
+		if stat, ok := info.Sys().(*syscall.Stat_t); ok && stat.Uid != uid {
+			continue
+		}
+		pids = append(pids, pid)
+	}
+	return pids
 }
 
 func (s *Service) stopProcess() {

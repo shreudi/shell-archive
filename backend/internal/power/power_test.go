@@ -25,3 +25,14 @@ func TestGovernorMapping(t *testing.T) {
 		t.Errorf("ProfileToGovernor(balanced) = %q; want ondemand", got)
 	}
 }
+
+func TestSetProfileSysfsAsyncDoesNotBlock(t *testing.T) {
+	svc := &Service{
+		backend:       "sysfs",
+		activeProfile: "balanced",
+		quit:          make(chan struct{}),
+	}
+	if err := svc.SetProfile("performance"); err != nil {
+		t.Fatalf("SetProfile(sysfs) returned unexpected sync error: %v", err)
+	}
+}

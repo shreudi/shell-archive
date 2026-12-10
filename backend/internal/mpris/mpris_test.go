@@ -92,8 +92,26 @@ func TestReadPositionPropagatesFetchError(t *testing.T) {
 }
 
 func TestProbePositionRejectsEmptyBusName(t *testing.T) {
-	if _, err := probePosition(""); err == nil {
+	svc := &Service{}
+	if _, err := svc.probePosition(""); err == nil {
 		t.Fatalf("probePosition(\"\") = nil error, want empty busName error")
+	}
+}
+
+func TestGetConnAfterCloseReturnsError(t *testing.T) {
+	calls := 0
+	svc := &Service{
+		connectFn: func() (*dbus.Conn, error) {
+			calls++
+			return nil, context.Canceled
+		},
+	}
+	svc.Close()
+	if _, err := svc.getConn(); err == nil {
+		t.Fatalf("getConn() after Close() = nil error, want error")
+	}
+	if calls != 0 {
+		t.Fatalf("connectFn called %d times after Close(), want 0", calls)
 	}
 }
 

@@ -88,3 +88,15 @@ func TestPercentToRawAndRawToPercent(t *testing.T) {
 		t.Errorf("PercentToRaw(1, 19200) = %d; want 192", raw)
 	}
 }
+
+func TestDDCWorkerOnDemandClose(t *testing.T) {
+	svc := &Service{
+		backend:  "ddcutil",
+		ddcQueue: make(chan int, 10),
+		quit:     make(chan struct{}),
+		stopFd:   -1,
+	}
+	svc.startDDCWorker()
+	svc.ddcQueue <- 50
+	svc.Close()
+}

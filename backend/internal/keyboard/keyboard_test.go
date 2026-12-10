@@ -131,3 +131,27 @@ func TestProbeCurrentStateAndRefresh(t *testing.T) {
 		t.Errorf("expected numOn=true, got %v", numOn)
 	}
 }
+
+func TestSysfsCacheRefreshOnError(t *testing.T) {
+	tmpDir := t.TempDir()
+	capsDir1 := filepath.Join(tmpDir, "input0::capslock")
+	_ = os.MkdirAll(capsDir1, 0755)
+	_ = os.WriteFile(filepath.Join(capsDir1, "brightness"), []byte("1\n"), 0644)
+
+	svc := &Service{sysfsPath: tmpDir}
+	caps, _, ok := svc.readSysfsState()
+	if !ok || !caps {
+		t.Fatalf("initial readSysfsState = (%v, _, %v), want (true, _, true)", caps, ok)
+	}
+
+	// Simulate hotplug: remove input0 and add input1 with brightness=0
+	_ = os.RemoveAll(capsDir1)
+	capsDir2 := filepath.Join(tmpDir, "input1::capslock")
+	_ = os.MkdirAll(capsDir2, 0755)
+	_ = os.WriteFile(filepath.Join(capsDir2, "brightness"), []byte("0\n"), 0644)
+
+	caps, _, ok = svc.readSysfsState()
+	if !ok || caps {
+		t.Fatalf("post-hotplug readSysfsState = (%v, _, %v), want (false, _, true)", caps, ok)
+	}
+}
