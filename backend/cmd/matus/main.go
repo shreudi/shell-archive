@@ -47,21 +47,27 @@ func defaultSocketPath() string {
 }
 
 // qsTargetArgs returns the quickshell flags identifying the matushell shell
-// instance: an explicit entry-file path (shell code lives in <config>/quickshell/)
-// when resolvable on disk, the config name otherwise.
+// instance: first matching the active daemon's -p/-c flags from /proc, then
+// the current working directory's quickshell/shell.qml, then the installed
+// config path, and finally -c matushell.
 func qsTargetArgs() []string {
-	if configDir, err := os.UserConfigDir(); err == nil {
-		for _, name := range []string{"matushell", "Matushell"} {
-			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
-			if _, err := os.Stat(shellPath); err == nil {
-				return []string{"-p", shellPath}
-			}
+	if pid, running := isDaemonRunning(); running {
+		if target := qsTargetFromPid(pid); len(target) == 2 {
+			return target
 		}
 	}
 	if cwd, err := os.Getwd(); err == nil {
 		shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
 		if _, err := os.Stat(shellPath); err == nil {
 			return []string{"-p", shellPath}
+		}
+	}
+	if configDir, err := os.UserConfigDir(); err == nil {
+		for _, name := range []string{"matushell", "Matushell"} {
+			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
+			if _, err := os.Stat(shellPath); err == nil {
+				return []string{"-p", shellPath}
+			}
 		}
 	}
 	// Last resort to $HOME/.config/quickshell/matushell/quickshell/shell.qml
@@ -72,6 +78,20 @@ func qsTargetArgs() []string {
 		}
 	}
 	return []string{"-c", "matushell"}
+}
+
+func qsTargetFromPid(pid int) []string {
+	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
+	if err != nil {
+		return nil
+	}
+	args := strings.Split(string(data), "\x00")
+	for i := 0; i < len(args)-1; i++ {
+		if (args[i] == "-p" || args[i] == "-c") && args[i+1] != "" {
+			return []string{args[i], args[i+1]}
+		}
+	}
+	return nil
 }
 
 func getCacheDir() string {
