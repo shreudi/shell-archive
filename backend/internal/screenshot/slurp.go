@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -174,8 +176,56 @@ func MapGlobalRegion(x, y, w, h int, monitors []MonitorGeometry) (monitor string
 	return best.Name, localX, localY, localW, localH, nil
 }
 
-// CaptureFullscreenStandalone captures the focused monitor via wlr_screencopy,
-// writes to dstPath (or the snip staging file if empty), and copies it to the clipboard.
+// DefaultSwappyConfigPath returns the path to swappy's config file.
+func DefaultSwappyConfigPath() string {
+	if cfgDir := os.Getenv("XDG_CONFIG_HOME"); cfgDir != "" {
+		return filepath.Join(cfgDir, "swappy", "config")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+	return filepath.Join(home, ".config", "swappy", "config")
+}
+
+// EnsureSwappyConfig creates ~/Pictures/Screenshots and writes a default
+// swappy config if configPath (default ~/.config/swappy/config) does not exist.
+func EnsureSwappyConfig(configPath string) error {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = os.Getenv("HOME")
+	}
+	saveDir := filepath.Join(home, "Pictures", "Screenshots")
+	if err := os.MkdirAll(saveDir, 0755); err != nil {
+		return err
+	}
+
+	if configPath == "" {
+		configPath = DefaultSwappyConfigPath()
+	}
+	if _, err := os.Stat(configPath); err == nil {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(configPath), 0755); err != nil {
+		return err
+	}
+	content := fmt.Sprintf(`[Default]
+save_dir=%s
+save_filename_format=screenshot-%%Y-%%m-%%d_%%H.%%M.%%S.png
+show_panel=false
+line_size=5
+text_size=20
+text_font=sans-serif
+paint_mode=brush
+early_exit=false
+fill_shape=false
+auto_save=false
+`, saveDir)
+	return os.WriteFile(configPath, []byte(content), 0644)
+}
+
+// CaptureFullscreenStandalone captures the focused monitor via wlr_screencopy
+// and writes to dstPath (or the snip staging file if empty).
 func CaptureFullscreenStandalone(dstPath string) (*SnipDoneData, error) {
 	monitors, err := QueryHyprlandMonitors()
 	monName := ""
@@ -189,13 +239,13 @@ func CaptureFullscreenStandalone(dstPath string) (*SnipDoneData, error) {
 	return svc.SnipFullscreen(SnipFullscreenRequest{
 		Monitor: monName,
 		Path:    dstPath,
-		Copy:    true,
+		Copy:    false,
 	})
 }
 
 // CaptureRegionStandalone maps a global logical region (from slurp) to the
-// intersecting output, captures and crops via wlr_screencopy, writes to dstPath
-// (or the snip staging file if empty), and copies it to the clipboard.
+// intersecting output, captures and crops via wlr_screencopy, and writes to dstPath
+// (or the snip staging file if empty).
 func CaptureRegionStandalone(x, y, w, h int, dstPath string) (*SnipDoneData, error) {
 	monitors, err := QueryHyprlandMonitors()
 	if err != nil {
@@ -216,6 +266,6 @@ func CaptureRegionStandalone(x, y, w, h int, dstPath string) (*SnipDoneData, err
 		Width:   lw,
 		Height:  lh,
 		Path:    dstPath,
-		Copy:    true,
+		Copy:    false,
 	})
 }

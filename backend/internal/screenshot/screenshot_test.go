@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -334,5 +335,32 @@ func TestMapGlobalRegion(t *testing.T) {
 	// Focused monitor helper
 	if got := FocusedMonitorName(monitors); got != "HDMI-A-1" {
 		t.Errorf("FocusedMonitorName = %q; want HDMI-A-1", got)
+	}
+}
+
+func TestEnsureSwappyConfig(t *testing.T) {
+	cfgPath := filepath.Join(t.TempDir(), "swappy", "config")
+	if err := EnsureSwappyConfig(cfgPath); err != nil {
+		t.Fatalf("EnsureSwappyConfig failed: %v", err)
+	}
+	raw, err := os.ReadFile(cfgPath)
+	if err != nil {
+		t.Fatalf("ReadFile failed: %v", err)
+	}
+	if !strings.Contains(string(raw), "save_dir=") || !strings.Contains(string(raw), "auto_save=false") {
+		t.Errorf("unexpected swappy config content:\n%s", string(raw))
+	}
+
+	// Must not overwrite existing config
+	custom := "[Default]\nline_size=99\n"
+	if err := os.WriteFile(cfgPath, []byte(custom), 0644); err != nil {
+		t.Fatalf("WriteFile failed: %v", err)
+	}
+	if err := EnsureSwappyConfig(cfgPath); err != nil {
+		t.Fatalf("EnsureSwappyConfig existing failed: %v", err)
+	}
+	got, _ := os.ReadFile(cfgPath)
+	if string(got) != custom {
+		t.Errorf("EnsureSwappyConfig overwrote existing config: got %q", string(got))
 	}
 }
