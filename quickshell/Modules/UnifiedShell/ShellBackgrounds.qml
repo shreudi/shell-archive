@@ -23,11 +23,11 @@ Item {
     property real outerClipRadius: 0
 
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
-    property real _editFrameProgress: (!(root.hasBar && MatusEditMode.active) || MatusEditMode.showBar || MatusEditMode.showDock) ? 1.0 : 0.0
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
 
     readonly property int baseThickness: MatusConfig.bar.connectedFrameThickness
     readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && (!fullscreen || (root.hasBar && MatusEditMode.presented))
+    property real _editFrameProgress: (!(root.hasBar && MatusEditMode.active) || MatusEditMode.showBar || MatusEditMode.showDock) ? 1.0 : 0.0
 
     // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
     readonly property real hoverProgress: {

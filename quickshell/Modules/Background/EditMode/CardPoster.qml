@@ -19,7 +19,6 @@ Item {
             x: 0.0,
             y: 0.0
         })
-    property int gridSize: 24
     property bool gridVisible: false
     property bool centerXActive: false
     property bool centerYActive: false
@@ -27,7 +26,7 @@ Item {
     property string _posterUrl: MatusWallpaperService.stillImageUrl
 
     readonly property real _safeScale: Math.max(0.1, root.scale)
-    readonly property real cardCornerRadius: MatusEditMode.cardRadius * MatusEditMode.progress / root._safeScale
+    readonly property real _cardCornerRadius: MatusEditMode.cardCornerRadiusForScale(root._safeScale)
     // Match WallpaperContent/LockscreenSurface parallax plane 1:1 so exiting edit mode is seamless
     readonly property var _monitor: {
         var targetName = MatusEditMode.monitor !== "" ? MatusEditMode.monitor : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "")
@@ -67,47 +66,47 @@ Item {
     // Floating desktop card shadow
     RectangularShadow {
         anchors.fill: parent
-        radius: root.cardCornerRadius
-        color: Theming.withAlpha(Theming.shadow, 0.45 * MatusEditMode.progress)
-        blur: Math.round(30 * MatusEditMode.progress / root._safeScale)
-        spread: Math.round(10 * MatusEditMode.progress / root._safeScale)
+        radius: root._cardCornerRadius
+        color: Theming.withAlpha(Theming.shadow, Theming.modalShadowOpacity * MatusEditMode.progress)
+        blur: Math.round(30 * Theming.paddingMultiplier * MatusEditMode.progress / root._safeScale)
+        spread: Math.round(10 * Theming.paddingMultiplier * MatusEditMode.progress / root._safeScale)
         visible: MatusConfig.appearance.shadowsEnabled && MatusEditMode.progress > 0.05
     }
 
     // Fixed-size rounded card clip (animates via scale, zero FBO reallocation)
     ClippingRectangle {
         anchors.fill: parent
-        radius: root.cardCornerRadius
+        radius: root._cardCornerRadius
         color: Theming.surface
 
         Image {
             id: posterImage
 
-            readonly property url defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-            readonly property real cacheZoom: (MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0) ? MatusConfig.wallpaper.parallaxZoom : 1.0
-            property bool loadFailed: false
+            readonly property url _defaultWallpaper: Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
+            readonly property real _cacheZoom: (MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0) ? MatusConfig.wallpaper.parallaxZoom : 1.0
+            property bool _loadFailed: false
 
             width: root._parallaxActive ? (parent.width * root._parallaxZoom) : parent.width
             height: root._parallaxActive ? (parent.height * root._parallaxZoom) : parent.height
             x: root._parallaxActive ? (-(width - parent.width) * root._parallaxFractionX) : 0
             y: root._parallaxActive ? (-(height - parent.height) * root._parallaxFractionY) : 0
-            source: (!loadFailed && root._posterUrl !== "") ? root._posterUrl : defaultWallpaper
+            source: (!posterImage._loadFailed && root._posterUrl !== "") ? root._posterUrl : posterImage._defaultWallpaper
             fillMode: Image.PreserveAspectCrop
             cache: true
             // Synchronous decode hits the already-warmed WallpaperContent/Lockscreen cache key without flicker
             asynchronous: false
-            sourceSize: Qt.size(Math.round(parent.width * cacheZoom * Screen.devicePixelRatio), Math.round(parent.height * cacheZoom * Screen.devicePixelRatio))
+            sourceSize: Qt.size(Math.round(parent.width * posterImage._cacheZoom * Screen.devicePixelRatio), Math.round(parent.height * posterImage._cacheZoom * Screen.devicePixelRatio))
 
             onStatusChanged: {
                 if (status === Image.Error)
-                    loadFailed = true
+                    posterImage._loadFailed = true
                 else if (status === Image.Ready)
-                    loadFailed = false
+                    posterImage._loadFailed = false
             }
 
             Connections {
                 function onStillImageUrlChanged() {
-                    posterImage.loadFailed = false
+                    posterImage._loadFailed = false
                 }
 
                 target: MatusWallpaperService
@@ -140,7 +139,6 @@ Item {
             active: root.gridVisible
 
             sourceComponent: WidgetGridLines {
-                gridSize: root.gridSize
                 centerXActive: root.centerXActive
                 centerYActive: root.centerYActive
                 reveal: MatusEditMode.reveal
@@ -181,10 +179,10 @@ Item {
     // Subtle card boundary ring separating card from frosted backdrop
     Rectangle {
         anchors.fill: parent
-        radius: root.cardCornerRadius
+        radius: root._cardCornerRadius
         color: "transparent"
         border.width: Math.max(1, 1.2 / root._safeScale)
-        border.color: Theming.withAlpha(Theming.outline, 0.28 * MatusEditMode.progress)
+        border.color: Theming.withAlpha(Theming.outline, Theming.opacityDisabled * MatusEditMode.progress)
         visible: MatusEditMode.progress > 0.05
     }
 }

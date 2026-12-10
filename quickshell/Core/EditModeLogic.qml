@@ -20,20 +20,12 @@ Singleton {
         return EditModeMath.atProgress(geometry, t, drawerT)
     }
 
-    function canvasPointFromScreen(geometry, t, sx, sy, drawerT) {
-        return EditModeMath.canvasPointFromScreen(geometry, t, sx, sy, drawerT)
-    }
-
     function revealAt(reveal, centreX, spanW, band) {
         return EditModeMath.revealAt(reveal, centreX, spanW, band)
     }
 
-    function steppedScale(current, dir) {
-        return EditModeMath.steppedScale(current, dir)
-    }
-
-    function anchorBeside(rect, panelW, panelH, winW, winH) {
-        return EditModeMath.anchorBeside(rect, panelW, panelH, winW, winH)
+    function anchorBeside(rect, panelW, panelH, winW, winH, spacingGap) {
+        return EditModeMath.anchorBeside(rect, panelW, panelH, winW, winH, spacingGap)
     }
 
     function undoPush(stack, entry) {

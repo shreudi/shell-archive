@@ -460,19 +460,23 @@ ColumnLayout {
         ]
     }
 
-    // Destructive-canvas-clear confirmation
-    MatusConfirmPopup {
-        id: removeAllPopup
+    // Destructive-canvas-clear confirmation (hidden holder avoids extra ColumnLayout gap)
+    Item {
+        visible: false
 
-        bar: ({
-                "screen": Quickshell.screens[0]
-            })
-        confirmColor: Theming.error
-        confirmTextColor: Theming.errorOn
-        title: "Remove all widgets"
-        subtitle: "This clears the entire desktop canvas"
-        description: "Every widget and the audio visualiser will be fully removed from the desktop. Re-add the ones you want from the categories above."
-        confirmLabel: "Remove all"
-        onConfirmed: root._removeAllWidgets()
+        MatusConfirmPopup {
+            id: removeAllPopup
+
+            bar: ({
+                    "screen": QsWindow.window ? QsWindow.window.screen : Quickshell.screens[0]
+                })
+            confirmColor: Theming.error
+            confirmTextColor: Theming.errorOn
+            title: "Remove all widgets"
+            subtitle: "This clears the entire desktop canvas"
+            description: "Every widget and the audio visualiser will be fully removed from the desktop. Re-add the ones you want from the categories above."
+            confirmLabel: "Remove all"
+            onConfirmed: root._removeAllWidgets()
+        }
     }
 }

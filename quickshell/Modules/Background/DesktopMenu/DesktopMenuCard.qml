@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Modules.Hub.Components
+import qs.Components.Rows
 
 // Right-click desktop menu card. Corner anchors at the cursor; the host window
 // clamps it against the screen edges.
@@ -87,10 +87,11 @@ Item {
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Edit Desktop (primary screen only for v1)
-            HubNavRow {
-                width: root._rowWidth
+            MatusConnectedRow {
+                width: parent.width
                 visible: root.canEditDesktop
                 first: true
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
                 iconName: "edit"
                 title: "Edit Desktop"
                 onClicked: {
@@ -101,9 +102,10 @@ Item {
             }
 
             // Change wallpaper
-            HubNavRow {
-                width: root._rowWidth
+            MatusConnectedRow {
+                width: parent.width
                 first: !root.canEditDesktop
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
                 iconName: "wallpaper"
                 title: "Change Wallpaper"
                 onClicked: {
@@ -113,9 +115,10 @@ Item {
             }
 
             // Settings
-            HubNavRow {
-                width: root._rowWidth
+            MatusConnectedRow {
+                width: parent.width
                 last: true
+                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
                 iconName: "settings"
                 title: "Settings"
                 onClicked: {

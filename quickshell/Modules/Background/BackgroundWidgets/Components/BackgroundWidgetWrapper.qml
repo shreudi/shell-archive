@@ -31,13 +31,13 @@ Item {
     // --- Layout & Geometry ---
     readonly property bool dragging: dragArea.drag.active
     // Edit mode ignores the canvas lock: widgets are always editable there
-    readonly property bool dragLocked: root.locked && !MatusEditMode.active
+    readonly property bool _dragLocked: root.locked && !MatusEditMode.active
     readonly property real effectiveScale: root.isResizing ? root.livePreviewScale : root.widgetScale
     readonly property real visualMarginX: width * (root.scale - 1.0) / 2.0
     readonly property real visualMarginY: height * (root.scale - 1.0) / 2.0
-    readonly property real editRevealT: (MatusEditMode.presented && root.canvas && root.canvas.width > 0) ? MatusEditMode.revealAt(root.x + root.width / 2, root.canvas.width) : 0.0
-    readonly property bool editKnobsIn: root.editRevealT > 0.55
-    readonly property bool isSelected: MatusEditMode.active && root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId
+    readonly property real _editRevealT: (MatusEditMode.presented && root.canvas && root.canvas.width > 0) ? MatusEditMode.revealAt(root.x + root.width / 2, root.canvas.width) : 0.0
+    readonly property bool _editKnobsIn: root._editRevealT > 0.55
+    readonly property bool _isSelected: MatusEditMode.active && root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId
 
     // --- Local State ---
     property bool pulsing: false
@@ -281,15 +281,15 @@ Item {
 
     // Swept-in edit-mode footprint outline
     Rectangle {
-        readonly property real _settle: Math.max(0, Math.min(1, (root.editRevealT - 0.45) / 0.55))
+        readonly property real _settle: Math.max(0, Math.min(1, (root._editRevealT - 0.45) / 0.55))
 
         anchors.fill: parent
-        anchors.margins: -Math.round(3 / Math.max(0.2, root.scale))
+        anchors.margins: -Math.round(3 * Theming.paddingMultiplier / Math.max(0.2, root.scale))
         radius: Theming.radiusLg
-        color: root.isSelected ? Theming.withAlpha(Theming.primary, 0.06) : "transparent"
-        border.width: (root.isSelected ? 2.5 : (wrapperHover.hovered ? 2.0 : 1.5)) / Math.max(0.2, root.scale)
+        color: root._isSelected ? Theming.withAlpha(Theming.primary, 0.06) : "transparent"
+        border.width: ((root._isSelected ? 2.5 : (wrapperHover.hovered ? 2.0 : 1.5)) * Theming.paddingMultiplier) / Math.max(0.2, root.scale)
         border.color: {
-            if (root.isSelected)
+            if (root._isSelected)
                 return Theming.primary
             if (wrapperHover.hovered)
                 return Theming.withAlpha(Theming.primary, 0.85)
@@ -297,8 +297,8 @@ Item {
                 return Theming.withAlpha(Theming.primary, 0.35 + 0.55 * (1 - root._settle))
             return Theming.withAlpha(Theming.surfaceOn, 0.34)
         }
-        opacity: root.editRevealT
-        visible: root.editRevealT > 0.001 && !root.dragging
+        opacity: root._editRevealT
+        visible: root._editRevealT > 0.001 && !root.dragging
 
         Behavior on border.color {
             MatusColorAnim {
@@ -309,7 +309,7 @@ Item {
 
     // Corner selection pips behind the sweep
     Repeater {
-        model: ((root.isSelected || (MatusEditMode.active && wrapperHover.hovered)) && root.editKnobsIn && !root.dragging) ? ((!root.dragLocked && (root.resizable || root.availableModes.length > 1 || root.settingsSubPage >= 0)) ? [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1)] : [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1), Qt.point(1, 1)]) : []
+        model: ((root._isSelected || (MatusEditMode.active && wrapperHover.hovered)) && root._editKnobsIn && !root.dragging) ? ((!root._dragLocked && (root.resizable || root.availableModes.length > 1 || root.settingsSubPage >= 0)) ? [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1)] : [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1), Qt.point(1, 1)]) : []
 
         Rectangle {
             required property point modelData
@@ -317,12 +317,12 @@ Item {
             z: 98
             x: modelData.x * root.width - width / 2
             y: modelData.y * root.height - height / 2
-            width: 10
-            height: 10
-            radius: 5
+            width: Math.round(10 * Theming.paddingMultiplier)
+            height: width
+            radius: width / 2
             scale: 1.0 / Math.max(0.2, root.scale)
             color: Theming.primary
-            border.width: 2
+            border.width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
             border.color: Theming.surface
         }
     }
@@ -333,12 +333,12 @@ Item {
 
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        drag.target: root.dragLocked || root.isResizing ? undefined : root
+        drag.target: root._dragLocked || root.isResizing ? undefined : root
         drag.minimumX: root.canvas ? root.visualMarginX : 0
         drag.minimumY: root.canvas ? root.visualMarginY : 0
         drag.maximumX: root.canvas ? Math.max(root.visualMarginX, root.canvas.width - root.width - root.visualMarginX) : 0
         drag.maximumY: root.canvas ? Math.max(root.visualMarginY, root.canvas.height - root.height - root.visualMarginY) : 0
-        cursorShape: root.dragLocked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
+        cursorShape: root._dragLocked ? Qt.ArrowCursor : (root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
 
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
@@ -368,13 +368,13 @@ Item {
         visible: root.dragging
         radius: Theming.radiusLg
         color: Theming.withAlpha(Theming.primary, 0.08)
-        border.width: 2
+        border.width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
         border.color: Theming.primary
 
         // Center crosshair pip to assist manual alignment
         Rectangle {
             anchors.centerIn: parent
-            width: 8
+            width: Math.round(8 * Theming.paddingMultiplier)
             height: width
             radius: width / 2
             color: Theming.primary
@@ -390,12 +390,12 @@ Item {
         z: 100
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.top
-        anchors.bottomMargin: 10 / Math.max(0.001, root.scale)
+        anchors.bottomMargin: Math.round(10 * Theming.paddingMultiplier) / Math.max(0.001, root.scale)
         scale: 1.0 / Math.max(0.001, root.scale)
         transformOrigin: Item.Bottom
 
-        implicitWidth: readoutText.implicitWidth + 20
-        implicitHeight: readoutText.implicitHeight + 8
+        implicitWidth: readoutText.implicitWidth + Math.round(20 * Theming.paddingMultiplier)
+        implicitHeight: readoutText.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
         radius: Theming.radiusPill
         color: Theming.primary
 
@@ -425,8 +425,8 @@ Item {
         id: handleCluster
 
         z: 99
-        visible: !root.dragLocked && !root.dragging
-        opacity: (!MatusEditMode.presented || root.editKnobsIn) && (root.isSelected || wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing) ? 1.0 : 0.0
+        visible: !root._dragLocked && !root.dragging
+        opacity: (!MatusEditMode.presented || root._editKnobsIn) && (root._isSelected || wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing) ? 1.0 : 0.0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: -8 / Math.max(0.001, root.scale)
@@ -463,9 +463,9 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.dragLocked && !root.dragging
+                    enabled: !root._dragLocked && !root.dragging
                     preventStealing: true
-                    cursorShape: root.dragLocked ? Qt.ArrowCursor : Qt.SizeFDiagCursor
+                    cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.SizeFDiagCursor
 
                     onPressed: mouse => root.beginResize(mouse)
                     onPositionChanged: mouse => root.updateResize(mouse)
@@ -497,8 +497,8 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.dragLocked && !root.dragging
-                    cursorShape: root.dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    enabled: !root._dragLocked && !root.dragging
+                    cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
                     onClicked: root.cycleMode()
 
@@ -526,8 +526,8 @@ Item {
 
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: !root.dragLocked && !root.dragging
-                    cursorShape: root.dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    enabled: !root._dragLocked && !root.dragging
+                    cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
                     onClicked: {
                         // Edit mode: gear opens the per-widget menu instead of the Hub page

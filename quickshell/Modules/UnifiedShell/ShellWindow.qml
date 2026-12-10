@@ -26,14 +26,14 @@ PanelWindow {
     // switch layer to Top and hide the surface so Hyprland's solitary direct scanout can engage.
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(shellScreen)
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
-    readonly property bool editSandboxActive: isPrimary && MatusEditMode.presented && (MatusEditMode.monitor === "" || MatusEditMode.monitor === shellScreen.name)
-    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && fullscreen && !editSandboxActive
-    readonly property var editTransform: (editSandboxActive && MatusEditMode.viewport) ? EditModeLogic.atProgress(MatusEditMode.viewport, MatusEditMode.progress, MatusEditMode.drawerProgress) : ({
+    readonly property bool _editSandboxActive: isPrimary && MatusEditMode.presented && (MatusEditMode.monitor === "" || MatusEditMode.monitor === shellScreen.name)
+    readonly property bool fullscreenDisabled: MatusState.disableShellOnFullscreen && fullscreen && !_editSandboxActive
+    readonly property var _editTransform: _editSandboxActive ? MatusEditMode.currentTransform : ({
             scale: 1.0,
             x: 0.0,
             y: 0.0
         })
-    readonly property real editOuterClipRadius: (editSandboxActive && MatusEditMode.progress > 0.001) ? (MatusEditMode.cardRadius * MatusEditMode.progress / Math.max(0.1, editTransform.scale)) : 0
+    readonly property real _editOuterClipRadius: _editSandboxActive ? MatusEditMode.cardCornerRadiusForScale(_editTransform.scale) : 0
 
     // gate content reveal on shellReady, content is opacity-0 until config and
     // both content modules are ready, then fades in once, so clean startup without flicker.
@@ -51,7 +51,7 @@ PanelWindow {
     // the grab via LayerSurface::onCommit → setGrab(nullptr) → cleared.
     // Driven by DrawersContent.needsKeyboardFocus.
     WlrLayershell.keyboardFocus: {
-        if (shellWindow.editSandboxActive)
+        if (shellWindow._editSandboxActive)
             return WlrKeyboardFocus.None
 
         if (drawersContentLoader.item && drawersContentLoader.item.needsKeyboardFocus)
@@ -77,7 +77,7 @@ PanelWindow {
 
     // Input mask: capture only the interactive hitboxes from bar + drawers
     // everything else passes through to windows below.
-    mask: (fullscreenDisabled || shellWindow.editSandboxActive) ? emptyMask : (MatusOverlays.activePopups > 0 ? null : shellMask)
+    mask: (fullscreenDisabled || shellWindow._editSandboxActive) ? emptyMask : (MatusOverlays.activePopups > 0 ? null : shellMask)
 
     Behavior on revealOpacity {
         NumberAnimation {
@@ -116,10 +116,10 @@ PanelWindow {
 
         width: shellStage.width
         height: shellStage.height
-        radius: shellWindow.editOuterClipRadius
+        radius: shellWindow._editOuterClipRadius
         color: "#ffffff"
         visible: false
-        layer.enabled: shellStage.roundedClipActive
+        layer.enabled: shellStage._roundedClipActive
         layer.smooth: true
     }
 
@@ -128,17 +128,17 @@ PanelWindow {
     Item {
         id: shellStage
 
-        readonly property bool roundedClipActive: shellWindow.editSandboxActive && shellWindow.editOuterClipRadius > 0.5
+        readonly property bool _roundedClipActive: shellWindow._editSandboxActive && shellWindow._editOuterClipRadius > 0.5
 
         z: 1
-        x: shellWindow.editTransform.x
-        y: shellWindow.editTransform.y
+        x: shellWindow._editTransform.x
+        y: shellWindow._editTransform.y
         width: parent.width
         height: parent.height
-        scale: shellWindow.editTransform.scale
+        scale: shellWindow._editTransform.scale
         transformOrigin: Item.TopLeft
-        clip: shellWindow.editSandboxActive
-        layer.enabled: shellStage.roundedClipActive
+        clip: shellWindow._editSandboxActive
+        layer.enabled: shellStage._roundedClipActive
         layer.smooth: true
         layer.effect: MultiEffect {
             maskEnabled: true
@@ -157,7 +157,7 @@ PanelWindow {
             targetScreen: shellWindow.shellScreen
             bar: barContentLoader.item
             drawers: drawersContentLoader.item
-            outerClipRadius: shellWindow.editOuterClipRadius
+            outerClipRadius: shellWindow._editOuterClipRadius
         }
 
         // z2: bar content the bar itself

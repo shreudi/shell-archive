@@ -12,20 +12,14 @@ import qs.Components.Shapes
 MatusConnectedRow {
     id: root
 
-    // --- Public API ---
     property string name: ""
     property string widgetSubtitle: ""
     property bool isAdded: false
     property int subPageIdx: -1
 
-    // --- Local State ---
-    readonly property int _actionSize: Math.round(32 * Theming.paddingMultiplier)
-
-    // --- Signals ---
     signal toggleAdded
     signal openSettings
 
-    // --- MatusConnectedRow Mapping ---
     Layout.fillWidth: true
     title: root.name
     subtitle: root.widgetSubtitle !== "" ? root.widgetSubtitle : (root.isAdded ? "Visible on desktop" : "Click to add")
@@ -48,7 +42,7 @@ MatusConnectedRow {
             visible: root.subPageIdx >= 0
             Layout.alignment: Qt.AlignVCenter
             iconName: "tune"
-            buttonSize: root._actionSize
+            buttonSize: Theming.iconCircleSize
             iconSize: Theming.iconSizeSm
             tone: root.effTone
             bgColor: root.effTone ? root.effTone.acc : root.active ? Theming.primary : Theming.surfaceContainerHighest

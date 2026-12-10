@@ -10,7 +10,6 @@ Item {
     id: root
 
     // --- Public API ---
-    property int gridSize: 24
     property bool centerXActive: false
     property bool centerYActive: false
     property real reveal: 1.0

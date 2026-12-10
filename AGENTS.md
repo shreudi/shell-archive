@@ -116,7 +116,7 @@ Matushell/
 │   └── internal/           # Daemon subsystems (server, supervisor, metrics, etc.)
 ├── quickshell/         # Shell surface — entry shell.qml, qs.* import root
 │   ├── assets/               # Fonts, wallpapers, emoji DB (referenced via relative QML paths)
-│   ├── Core/                 # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusTime, MatusEditMode, MatusWidgetRegistry) — qs.Core
+│   ├── Core/                 # Global singletons (Theming, MatusConfig, MatusMotion, MatusState, MatusLogger, MatusDebounce, MatusOverlays, MatusTime, MatusEditMode, EditModeLogic, EditModeMath.js, MatusWidgetRegistry) — qs.Core
 │   ├── Services/             # System service singletons (Audio, Network, Polkit, Daemon, etc.) + MatusStartService boot anchor — qs.Services
 │   ├── Components/           # Shared reusable UI building blocks — qs.Components.* (per-subfolder modules)
 │   │   ├── Animations/           # Entrance animation presets (unprefixed) + MatusAnim/MatusColorAnim primitives

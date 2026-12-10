@@ -7,10 +7,6 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-// State owner for the desktop right-click menu and background-widget edit mode.
-// The menu uses a two-phase close: closeDesktopMenu() flags desktopMenuClosing,
-// the card plays its exit, then finishDesktopMenuClose() clears both flags so
-// the window unmaps only after the exit animation lands.
 Singleton {
     id: root
 
@@ -43,20 +39,7 @@ Singleton {
     // Undo/redo (closure stacks, reassigned-only)
     property var undoStack: []
     property var redoStack: []
-    property bool _stageAnimated: false
-    property bool _openPending: false
-    property bool _focusHeld: false
-    property bool _closingHold: false
-    property bool _focusBounceActive: false
-    property int _bounceTempWs: 0
-    property int _bounceReturnWs: 0
-    property string _bounceMonitor: ""
-    property var _staleSpecialFocus: ({})
-    property bool _replaying: false
-    property var _batch: null
 
-    readonly property bool _animatingOut: progressAnim.running || revealAnim.running || Math.abs(progress) > 0.001 || Math.abs(reveal) > 0.001
-    readonly property bool _settlingClose: !active && !_animatingOut && _closingHold
     readonly property bool presented: active || _animatingOut || _closingHold
     readonly property real cardRadius: Math.round(24 * Theming.radiusMultiplier)
     readonly property bool showBar: active && (drawerSection === "bar" || drawerSection === "style")
@@ -64,7 +47,13 @@ Singleton {
     readonly property bool canUndo: undoStack.length > 0 && !_replaying
     readonly property bool canRedo: redoStack.length > 0 && !_replaying
     readonly property bool selectionActive: selectedWidget !== ""
+    readonly property bool focusBounceActive: _focusBounceActive
     readonly property real currentCardX: viewport ? EditModeLogic.cardX(viewport, drawerProgress) : 0
+    readonly property var currentTransform: (presented && viewport) ? EditModeLogic.atProgress(viewport, progress, drawerProgress) : ({
+            scale: 1.0,
+            x: 0.0,
+            y: 0.0
+        })
 
     // Shrunken-card geometry for the edit screen (primary v1). Real bar and dock
     // shrink inside the card; only the top concaved toolbar and right drawer
@@ -87,7 +76,28 @@ Singleton {
         })
     }
 
+    property bool _stageAnimated: false
+    property bool _openPending: false
+    property bool _focusHeld: false
+    property bool _closingHold: false
+    property bool _focusBounceActive: false
+    property int _bounceTempWs: 0
+    property int _bounceReturnWs: 0
+    property string _bounceMonitor: ""
+    property var _staleSpecialFocus: ({})
+    property bool _replaying: false
+    property var _batch: null
+
+    readonly property bool _animatingOut: progressAnim.running || revealAnim.running || Math.abs(progress) > 0.001 || Math.abs(reveal) > 0.001
+    readonly property bool _settlingClose: !active && !_animatingOut && _closingHold
+
     signal editModeOpening
+
+    function cardCornerRadiusForScale(scaleVal) {
+        if (!root.presented || root.progress <= 0.001)
+            return 0
+        return root.cardRadius * root.progress / Math.max(0.1, scaleVal)
+    }
 
     // Desktop menu state
 

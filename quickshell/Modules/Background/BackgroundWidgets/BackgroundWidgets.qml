@@ -35,20 +35,20 @@ Variants {
         readonly property bool isPrimary: modelData === Quickshell.screens[0]
         readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
         // Edit-mode shrink applies only on the screen being edited
-        readonly property bool isEditScreen: isPrimary && MatusEditMode.monitor === modelData.name
-        readonly property bool editPresented: canvasWindow.isEditScreen && MatusEditMode.presented
-        readonly property bool shouldLoadWidgets: isPrimary && MatusOverlays.shellReady && MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && (!fullscreen || editPresented)
-        readonly property var editTransform: editPresented && MatusEditMode.viewport ? EditModeLogic.atProgress(MatusEditMode.viewport, MatusEditMode.progress, MatusEditMode.drawerProgress) : ({
+        readonly property bool _isEditScreen: isPrimary && MatusEditMode.monitor === modelData.name
+        readonly property bool _editPresented: canvasWindow._isEditScreen && MatusEditMode.presented
+        readonly property bool _shouldLoadWidgets: isPrimary && MatusOverlays.shellReady && MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && (!fullscreen || _editPresented)
+        readonly property var _editTransform: _editPresented ? MatusEditMode.currentTransform : ({
                 scale: 1.0,
                 x: 0.0,
                 y: 0.0
             })
 
-        visible: (!fullscreen || canvasWindow.editPresented) && (isPrimary || visLoader.active)
+        visible: (!fullscreen || canvasWindow._editPresented) && (isPrimary || visLoader.active)
         screen: modelData
         // Raise to Top while active in edit mode; drop immediately to Bottom on
         // exit so the expand/sweep animation finishes behind windows/overlays.
-        WlrLayershell.layer: (canvasWindow.isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
+        WlrLayershell.layer: (canvasWindow._isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
         // OnDemand only while a widget edits text (todo/notes) on primary screen outside edit mode
         WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing && !MatusEditMode.active) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -92,7 +92,7 @@ Variants {
         // Fullscreen frosted wallpaper backdrop covering open windows during edit mode
         Loader {
             anchors.fill: parent
-            active: canvasWindow.editPresented
+            active: canvasWindow._editPresented
 
             sourceComponent: EditMode.EditModeBackdrop {
                 anchors.fill: parent
@@ -102,11 +102,10 @@ Variants {
         // Edit-mode card underlay: sharp wallpaper, clipped grid, and sweep band
         Loader {
             anchors.fill: parent
-            active: canvasWindow.editPresented
+            active: canvasWindow._editPresented
 
             sourceComponent: EditMode.CardPoster {
-                editTransform: canvasWindow.editTransform
-                gridSize: gridCanvas.gridSize
+                editTransform: canvasWindow._editTransform
                 gridVisible: gridCanvas.dragging || MatusConfig.backgroundWidgets.alwaysShowGrid
                 centerXActive: gridCanvas.centerXActive
                 centerYActive: gridCanvas.centerYActive
@@ -121,9 +120,9 @@ Variants {
             // scale the whole stack into the card rect
             width: parent.width
             height: parent.height
-            x: canvasWindow.editTransform.x
-            y: canvasWindow.editTransform.y
-            scale: canvasWindow.editTransform.scale
+            x: canvasWindow._editTransform.x
+            y: canvasWindow._editTransform.y
+            scale: canvasWindow._editTransform.scale
             transformOrigin: Item.TopLeft
 
             // Rounded mask clipping the visualiser to CardPoster corners during edit mode
@@ -132,13 +131,13 @@ Variants {
 
                 width: Math.max(1, visLoader.width)
                 height: Math.max(1, visLoader.height)
-                topLeftRadius: visLoader.height >= desktopStack.height - 1 ? visLoader.editCornerRadius : 0
-                topRightRadius: visLoader.height >= desktopStack.height - 1 ? visLoader.editCornerRadius : 0
-                bottomLeftRadius: visLoader.editCornerRadius
-                bottomRightRadius: visLoader.editCornerRadius
+                topLeftRadius: visLoader.height >= desktopStack.height - 1 ? visLoader._editCornerRadius : 0
+                topRightRadius: visLoader.height >= desktopStack.height - 1 ? visLoader._editCornerRadius : 0
+                bottomLeftRadius: visLoader._editCornerRadius
+                bottomRightRadius: visLoader._editCornerRadius
                 color: "#ffffff"
                 visible: false
-                layer.enabled: visLoader.editRoundedClip
+                layer.enabled: visLoader._editRoundedClip
                 layer.smooth: true
             }
 
@@ -146,8 +145,8 @@ Variants {
             Loader {
                 id: visLoader
 
-                readonly property bool editRoundedClip: canvasWindow.editPresented && MatusEditMode.progress > 0.001 && active && height > 0 && (!item || !item.sleeping)
-                readonly property real editCornerRadius: editRoundedClip ? (MatusEditMode.cardRadius * MatusEditMode.progress / Math.max(0.1, canvasWindow.editTransform.scale)) : 0
+                readonly property bool _editRoundedClip: canvasWindow._editPresented && MatusEditMode.progress > 0.001 && active && height > 0 && (!item || !item.sleeping)
+                readonly property real _editCornerRadius: _editRoundedClip ? MatusEditMode.cardCornerRadiusForScale(canvasWindow._editTransform.scale) : 0
 
                 anchors {
                     left: parent.left
@@ -155,8 +154,8 @@ Variants {
                     bottom: parent.bottom
                 }
                 // Destroyed in fullscreen unless edit mode presents the shrunken card
-                active: MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && MatusConfig.visualiser.enabled && MatusCavaService.enabled && (!canvasWindow.fullscreen || canvasWindow.editPresented)
-                layer.enabled: visLoader.editRoundedClip
+                active: MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && MatusConfig.visualiser.enabled && MatusCavaService.enabled && (!canvasWindow.fullscreen || canvasWindow._editPresented)
+                layer.enabled: visLoader._editRoundedClip
                 layer.smooth: true
                 layer.effect: MultiEffect {
                     maskEnabled: true
@@ -172,7 +171,6 @@ Variants {
                 id: gridCanvas
 
                 readonly property bool isWidgetCanvas: true
-                readonly property int gridSize: 24
                 property bool dragging: false
                 property bool locked: true
                 property bool centerXActive: false
@@ -211,7 +209,7 @@ Variants {
 
                 // Cookie clock widget (dragable)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.cookie.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.cookie.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.cookie
@@ -227,7 +225,7 @@ Variants {
 
                 // Pixel clock widget (dragable)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.pixel.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.pixel.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.pixel
@@ -243,7 +241,7 @@ Variants {
 
                 // Stacked clock widget (dragable)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.stacked.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.stacked.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.stacked
@@ -259,7 +257,7 @@ Variants {
 
                 // Smooth clock widget (dragable)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.smooth.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.clock.smooth.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.smooth
@@ -275,7 +273,7 @@ Variants {
 
                 // At a glance widget (dragable)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.atAGlance.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.atAGlance.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.atAGlance
@@ -291,7 +289,7 @@ Variants {
 
                 // Weather card widget (dragable)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.weather.card
@@ -309,7 +307,7 @@ Variants {
 
                 // Weather pill widget (dragable)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.pill.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.pill.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.weather.pill
@@ -325,7 +323,7 @@ Variants {
 
                 // Custom free-text widget (dragable, end4 port)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.customText.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.customText.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.customText
@@ -341,7 +339,7 @@ Variants {
 
                 // Calendar widget (dragable, end4 port)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.calendar
@@ -361,7 +359,7 @@ Variants {
 
                 // Todo checklist widget (dragable, Material 3 expressive checklist)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.todo
@@ -382,7 +380,7 @@ Variants {
 
                 // Sticky notes widget (dragable, Material 3 expressive deck)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.notes
@@ -402,7 +400,7 @@ Variants {
 
                 // Productivity timers widget (dragable, end4 port)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.timers.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.timers.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.timers
@@ -420,7 +418,7 @@ Variants {
 
                 // System resources widget — Grouped / Inline mode
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && !MatusConfig.backgroundWidgets.resources.freePositioning
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
@@ -438,7 +436,7 @@ Variants {
 
                 // CPU Resource Card — Free mode
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showCpu
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showCpu
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
@@ -458,7 +456,7 @@ Variants {
 
                 // RAM Resource Card — Free mode
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showRam
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showRam
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
@@ -478,7 +476,7 @@ Variants {
 
                 // GPU Resource Card — Free mode
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showGpu
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showGpu
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
@@ -498,7 +496,7 @@ Variants {
 
                 // Storage / Disk Resource Card — Free mode
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showDisk
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showDisk
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
@@ -518,7 +516,7 @@ Variants {
 
                 // Battery Resource Card — Free mode
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showBattery
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.resources.enabled && MatusConfig.backgroundWidgets.resources.freePositioning && MatusConfig.backgroundWidgets.resources.showBattery
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
@@ -538,7 +536,7 @@ Variants {
 
                 // User profile card widget (dragable, end4 port)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.usercard
@@ -558,7 +556,7 @@ Variants {
 
                 // Music player widget (dragable, end4 port)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.media.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.media
@@ -579,7 +577,7 @@ Variants {
 
                 // Lyrics widget (dragable, native font sizing exception to GPU scaling)
                 Loader {
-                    active: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.lyrics.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.lyrics.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
                         id: lyricsEntry
@@ -603,7 +601,7 @@ Variants {
 
                 // Custom images (dragable, end4 port): one wrapper per pinned entry
                 Repeater {
-                    model: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.customImage.enabled ? (MatusConfig.backgroundWidgets.customImage.images || []) : []
+                    model: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.customImage.enabled ? (MatusConfig.backgroundWidgets.customImage.images || []) : []
 
                     delegate: BackgroundWidgetEntry {
                         id: imageWrapper
@@ -674,7 +672,7 @@ Variants {
 
                 // Sticker widgets (dragable, end4 port): one wrapper per sticker entry
                 Repeater {
-                    model: canvasWindow.shouldLoadWidgets && MatusConfig.backgroundWidgets.sticker.enabled ? (MatusConfig.backgroundWidgets.sticker.stickers || []) : []
+                    model: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.sticker.enabled ? (MatusConfig.backgroundWidgets.sticker.stickers || []) : []
 
                     delegate: BackgroundWidgetEntry {
                         id: stickerWrapper
@@ -749,7 +747,6 @@ Variants {
                     z: -1
                     active: canvasWindow.isPrimary && !MatusEditMode.presented && gridCanvas.dragging
                     sourceComponent: WidgetGridLines {
-                        gridSize: gridCanvas.gridSize
                         centerXActive: gridCanvas.centerXActive
                         centerYActive: gridCanvas.centerYActive
                     }
@@ -763,7 +760,7 @@ Variants {
         WindowBlur {
             anchors.fill: parent
             sourceItem: desktopStack
-            blurActive: !canvasWindow.editPresented && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
+            blurActive: !canvasWindow._editPresented && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
         }
     }
 }

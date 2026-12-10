@@ -6,7 +6,6 @@
 var undoLimit = 50
 var minCardScale = 0.35
 var maxCardScale = 0.86
-var sizeSteps = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
 
 // Shrunken card rect: the desktop scaled to fit beside the floating drawer (right)
 // and toolbar band (top), centered horizontally when closed and shifted left when open.
@@ -73,21 +72,6 @@ function atProgress(geometry, t, drawerT) {
     }
 }
 
-// Screen point -> widget-canvas point at progress t and drawerT (both windows are
-// fullscreen-aligned so screen coords match the chrome window's).
-function canvasPointFromScreen(geometry, t, sx, sy, drawerT) {
-    var transform = atProgress(geometry, t, drawerT)
-    if (transform.scale <= 0.001)
-        return {
-            x: 0,
-            y: 0
-        }
-    return {
-        x: (sx - transform.x) / transform.scale,
-        y: (sy - transform.y) / transform.scale
-    }
-}
-
 // Local slice of the left-to-right edit-mode sweep for an item at centreX.
 function revealAt(reveal, centreX, spanW, band) {
     if (reveal <= 0)
@@ -99,26 +83,6 @@ function revealAt(reveal, centreX, spanW, band) {
     if (reveal >= 1 && nx <= 1)
         return 1
     return Math.max(0, Math.min(1, (reveal * (1 + b) - nx) / b))
-}
-
-function steppedScale(current, dir) {
-    var best = null
-    for (var i = 0; i < sizeSteps.length; i++) {
-        if (dir > 0 && sizeSteps[i] > current + 0.001 && (best === null || sizeSteps[i] < best))
-            best = sizeSteps[i]
-        if (dir < 0 && sizeSteps[i] < current - 0.001 && (best === null || sizeSteps[i] > best))
-            best = sizeSteps[i]
-    }
-    return best
-}
-
-function nearestSizeStep(current) {
-    var best = sizeSteps[0]
-    for (var i = 1; i < sizeSteps.length; i++) {
-        if (Math.abs(sizeSteps[i] - current) < Math.abs(best - current))
-            best = sizeSteps[i]
-    }
-    return best
 }
 
 // History stacks are reassigned, never mutated (property change notifications).
@@ -143,12 +107,10 @@ function undoPop(stack) {
     }
 }
 
-// Escape precedence ladder: first match wins.
-// state: { widgetMenuOpen, drawerOpen, selectionActive }
 // Panel anchor beside a widget rect: right of widgets on the left screen half,
 // left of widgets on the right half; clamped into the window.
-function anchorBeside(rect, panelW, panelH, winW, winH) {
-    var gap = 8
+function anchorBeside(rect, panelW, panelH, winW, winH, spacingGap) {
+    var gap = spacingGap !== undefined ? spacingGap : 8
     var x = rect.x + rect.width / 2 <= winW / 2 ? rect.x + rect.width + gap : rect.x - panelW - gap
     x = Math.min(Math.max(x, gap), Math.max(gap, winW - panelW - gap))
     var y = Math.min(Math.max(rect.y, gap), Math.max(gap, winH - panelH - gap))
@@ -158,6 +120,8 @@ function anchorBeside(rect, panelW, panelH, winW, winH) {
     }
 }
 
+// Escape precedence ladder: first match wins.
+// state: { widgetMenuOpen, drawerOpen, selectionActive }
 function resolveEscape(state) {
     if (state.widgetMenuOpen)
         return "closeWidgetMenu"

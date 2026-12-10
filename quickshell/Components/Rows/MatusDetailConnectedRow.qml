@@ -35,9 +35,8 @@ MatusConnectedRect {
     bottomLeftRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
     bottomRightRadius: (root.isPressed || root._nextPressed) ? root.pressRadius : (!root.connected || (root.first && root.last) ? root.outerRadius : (root.last ? root.outerRadius : root.innerRadius))
 
-    width: parent ? parent.width : 200
     height: implicitHeight
-    implicitWidth: parent ? parent.width : 200
+    implicitWidth: Math.round(200 * Theming.paddingMultiplier)
     implicitHeight: layoutCol.implicitHeight
     clip: true
 

@@ -4,8 +4,8 @@ import QtQuick
 import qs.Core
 import qs.Modules.Background.EditMode as EditMode
 
-// Chrome visuals: dim panels framing the card plus the toolbar. Everything
-// here is click-through except the toolbar (the window mask owns input).
+// Chrome visuals host: per-widget menu, options panel, catalog drawer, and top
+// toolbar. Window input is gated by EditModeChromeWindow's mask.
 Item {
     id: root
 
@@ -13,7 +13,6 @@ Item {
     readonly property alias drawerItem: drawer
     readonly property alias menuItem: widgetMenu
     readonly property alias panelItem: widgetConfigPanel
-    readonly property var geometry: MatusEditMode.viewport
     readonly property real progress: MatusEditMode.progress
 
     // Per-widget context menu

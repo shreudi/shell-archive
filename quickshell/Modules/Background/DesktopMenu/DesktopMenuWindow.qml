@@ -29,14 +29,14 @@ Variants {
             visible: menuLoader.wanted
             Component.onCompleted: {
                 if (visible) {
-                    dismissGuard.armed = true
+                    dismissGuard._armed = true
                     menuCard.beginEnter()
                 }
             }
             onVisibleChanged: {
                 if (!visible)
                     return
-                dismissGuard.armed = true
+                dismissGuard._armed = true
                 menuCard.beginEnter()
             }
             WlrLayershell.namespace: "matushell:desktopmenu"
@@ -54,7 +54,7 @@ Variants {
             Connections {
                 function onDesktopMenuClosingChanged() {
                     if (!MatusEditMode.desktopMenuClosing && MatusEditMode.desktopMenuOpen && menuLoader.screenName === MatusEditMode.desktopMenuScreen) {
-                        dismissGuard.armed = true
+                        dismissGuard._armed = true
                         menuCard.beginEnter()
                     }
                 }
@@ -83,23 +83,23 @@ Variants {
             MouseArea {
                 id: dismissGuard
 
-                readonly property real moveThreshold: 6
+                readonly property real _moveThreshold: Math.round(6 * Theming.paddingMultiplier)
 
-                property bool armed: true
+                property bool _armed: true
 
                 anchors.fill: parent
                 z: 100
-                enabled: menuWindow.visible && dismissGuard.armed
+                enabled: menuWindow.visible && dismissGuard._armed
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 onPositionChanged: mouse => {
-                    if (Math.abs(mouse.x - MatusEditMode.desktopMenuX) <= dismissGuard.moveThreshold && Math.abs(mouse.y - MatusEditMode.desktopMenuY) <= dismissGuard.moveThreshold)
+                    if (Math.abs(mouse.x - MatusEditMode.desktopMenuX) <= dismissGuard._moveThreshold && Math.abs(mouse.y - MatusEditMode.desktopMenuY) <= dismissGuard._moveThreshold)
                         return
-                    dismissGuard.armed = false
+                    dismissGuard._armed = false
                 }
                 onPressed: mouse => {
-                    if (Math.abs(mouse.x - MatusEditMode.desktopMenuX) > dismissGuard.moveThreshold || Math.abs(mouse.y - MatusEditMode.desktopMenuY) > dismissGuard.moveThreshold) {
-                        dismissGuard.armed = false
+                    if (Math.abs(mouse.x - MatusEditMode.desktopMenuX) > dismissGuard._moveThreshold || Math.abs(mouse.y - MatusEditMode.desktopMenuY) > dismissGuard._moveThreshold) {
+                        dismissGuard._armed = false
                         mouse.accepted = false
                         return
                     }
@@ -121,10 +121,12 @@ Variants {
             DesktopMenuCard {
                 id: menuCard
 
+                readonly property real _edgePad: Theming.spacingLg
+
                 canEditDesktop: Quickshell.screens.length === 0 || menuLoader.modelData === Quickshell.screens[0]
                 closing: MatusEditMode.desktopMenuClosing
-                x: Math.min(Math.max(MatusEditMode.desktopMenuX, 16 * Theming.paddingMultiplier), menuWindow.width - menuCard.width - 16 * Theming.paddingMultiplier)
-                y: Math.min(Math.max(MatusEditMode.desktopMenuY, 16 * Theming.paddingMultiplier), menuWindow.height - menuCard.height - 16 * Theming.paddingMultiplier)
+                x: Math.min(Math.max(MatusEditMode.desktopMenuX, _edgePad), Math.max(_edgePad, menuWindow.width - menuCard.width - _edgePad))
+                y: Math.min(Math.max(MatusEditMode.desktopMenuY, _edgePad), Math.max(_edgePad, menuWindow.height - menuCard.height - _edgePad))
                 onDismissRequested: MatusEditMode.closeDesktopMenu()
                 onExitFinished: MatusEditMode.finishDesktopMenuClose()
             }

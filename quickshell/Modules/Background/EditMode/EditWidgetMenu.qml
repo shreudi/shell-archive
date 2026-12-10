@@ -4,32 +4,30 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Rows
-import qs.Modules.Hub.Components
 
 // Per-widget context menu inside edit mode
 Item {
     id: root
 
-    readonly property string targetId: MatusEditMode.widgetMenuTarget
-    readonly property var entry: targetId !== "" ? MatusWidgetRegistry.get(targetId) : null
-    readonly property bool shown: MatusEditMode.widgetMenuOpen && !MatusEditMode.widgetMenuConfigOpen
-    readonly property var anchor: {
+    readonly property string _targetId: MatusEditMode.widgetMenuTarget
+    readonly property var _entry: _targetId !== "" ? MatusWidgetRegistry.get(_targetId) : null
+    readonly property bool _shown: MatusEditMode.widgetMenuOpen && !MatusEditMode.widgetMenuConfigOpen
+    readonly property var _anchor: {
         var r = MatusEditMode.widgetMenuRect
         if (!r || !parent)
             return null
-        return EditModeLogic.anchorBeside(r, implicitWidth, implicitHeight, parent.width, parent.height)
+        return EditModeLogic.anchorBeside(r, implicitWidth, implicitHeight, parent.width, parent.height, Theming.spacing)
     }
 
     implicitWidth: menuCard.width
     implicitHeight: menuCard.height
-    width: root.shown ? implicitWidth : 0
-    height: root.shown ? implicitHeight : 0
-    opacity: root.shown ? 1.0 : 0.0
+    width: root._shown ? implicitWidth : 0
+    height: root._shown ? implicitHeight : 0
+    opacity: root._shown ? 1.0 : 0.0
     visible: opacity > 0.001
 
-    x: root.anchor ? root.anchor.x : 0
-    y: root.anchor ? root.anchor.y : 0
-    transformOrigin: Item.Top
+    x: root._anchor ? root._anchor.x : 0
+    y: root._anchor ? root._anchor.y : 0
 
     Behavior on opacity {
         MatusAnim {
@@ -62,7 +60,7 @@ Item {
                 MatusRowLayout {
                     anchors.fill: parent
                     showIconCircle: false
-                    title: root.entry ? root.entry.name : ""
+                    title: root._entry ? root._entry.name : ""
                 }
             }
 
@@ -71,14 +69,12 @@ Item {
                 spacing: Theming.spacingXs
 
                 // Widget options
-                HubNavRow {
+                MatusConnectedRow {
                     width: parent.width
                     first: true
                     iconName: "tune"
                     title: "Widget options"
-                    enabled: root.entry !== null && root.entry.subPageIdx >= 0
-                    opacity: enabled ? 1.0 : Theming.opacityHint
-                    color: Theming.surfaceContainer
+                    enabled: root._entry !== null && root._entry.subPageIdx >= 0
                     onClicked: MatusEditMode.widgetMenuConfigOpen = true
                 }
 
@@ -90,7 +86,7 @@ Item {
                     iconName: "delete"
                     title: "Remove from desktop"
                     onClicked: {
-                        var id = root.targetId
+                        var id = root._targetId
                         MatusEditMode.closeWidgetMenu()
                         MatusEditMode.removeWidget(id)
                     }

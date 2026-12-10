@@ -81,6 +81,6 @@ Item {
     // Subtle dim scrim separating the desktop sandbox card from the backdrop
     Rectangle {
         anchors.fill: parent
-        color: Theming.withAlpha(Theming.surfaceContainerLowest, 0.32)
+        color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim)
     }
 }

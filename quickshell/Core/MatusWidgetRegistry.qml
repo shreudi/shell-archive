@@ -231,13 +231,4 @@ Singleton {
         }
         return true
     }
-
-    function categories() {
-        var seen = []
-        for (var i = 0; i < root.entries.length; i++) {
-            if (seen.indexOf(root.entries[i].category) === -1)
-                seen.push(root.entries[i].category)
-        }
-        return seen
-    }
 }

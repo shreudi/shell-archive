@@ -19,7 +19,7 @@ Item {
     readonly property int chunkSize: 10
     readonly property real openNudge: 1 / (chunkSize - 1) / 2
     readonly property int wsId: {
-        if (MatusEditMode._focusBounceActive && MatusEditMode.targetWorkspaceId > 0 && screen && screen.name === MatusEditMode.monitor)
+        if (MatusEditMode.focusBounceActive && MatusEditMode.targetWorkspaceId > 0 && screen && screen.name === MatusEditMode.monitor)
             return MatusEditMode.targetWorkspaceId
         return Math.max(1, Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? 1)
     }

@@ -15,12 +15,12 @@ Item {
     // Animated edit-mode scalar driving the entrance
     property real progress: 0.0
 
-    readonly property real itemHeight: Math.round(40 * Theming.paddingMultiplier)
+    readonly property real _itemHeight: Math.round(40 * Theming.paddingMultiplier)
     readonly property real _padH: Math.round(14 * Theming.paddingMultiplier)
     readonly property real _padV: Math.round(7 * Theming.paddingMultiplier)
     readonly property real _filletSize: Math.round(30 * Theming.radiusMultiplier)
     readonly property real _bodyWidth: toolbarRow.implicitWidth + _padH * 2
-    readonly property real barHeight: itemHeight + _padV * 2
+    readonly property real _barHeight: _itemHeight + _padV * 2
 
     readonly property var _sectionTabs: [
         {
@@ -64,7 +64,7 @@ Item {
     }
 
     implicitWidth: root._bodyWidth + root._filletSize * 2
-    implicitHeight: root.barHeight
+    implicitHeight: root._barHeight
     width: implicitWidth
     height: implicitHeight
     opacity: Math.min(1.0, root.progress * 1.5)
@@ -121,7 +121,7 @@ Item {
         MatusIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "edit"
-            buttonSize: root.itemHeight
+            buttonSize: root._itemHeight
             iconSize: Theming.iconSizeSm
             bgColor: active ? Theming.primary : Theming.primaryContainer
             iconColor: active ? Theming.primaryOn : Theming.primaryContainerOn
@@ -137,7 +137,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             animateReveal: false
             uniformTabWidths: false
-            tabHeight: root.itemHeight - Math.round(8 * Theming.paddingMultiplier)
+            tabHeight: root._itemHeight - Math.round(8 * Theming.paddingMultiplier)
             pillPadding: Math.round(4 * Theming.paddingMultiplier)
             tabPaddingH: Math.round(12 * Theming.paddingMultiplier)
             activeTab: root._activeTabIndex
@@ -153,7 +153,7 @@ Item {
         MatusIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: MatusConfig.backgroundWidgets.alwaysShowGrid ? "grid_on" : "grid_off"
-            buttonSize: root.itemHeight
+            buttonSize: root._itemHeight
             iconSize: Theming.iconSizeSm
             bgColor: active ? Theming.primary : Theming.primaryContainer
             iconColor: active ? Theming.primaryOn : Theming.primaryContainerOn
@@ -171,9 +171,9 @@ Item {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: historyRow.width + 2 * Math.round(4 * Theming.paddingMultiplier)
-            height: root.itemHeight
+            height: root._itemHeight
             radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
             Row {
                 id: historyRow
@@ -184,7 +184,7 @@ Item {
                 // Undo
                 MatusIconButton {
                     iconName: "undo"
-                    buttonSize: root.itemHeight - Math.round(6 * Theming.paddingMultiplier)
+                    buttonSize: root._itemHeight - Math.round(6 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
                     bgColor: "transparent"
                     hoverColor: Theming.primary
@@ -199,7 +199,7 @@ Item {
                 // Redo
                 MatusIconButton {
                     iconName: "redo"
-                    buttonSize: root.itemHeight - Math.round(6 * Theming.paddingMultiplier)
+                    buttonSize: root._itemHeight - Math.round(6 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
                     bgColor: "transparent"
                     hoverColor: Theming.primary

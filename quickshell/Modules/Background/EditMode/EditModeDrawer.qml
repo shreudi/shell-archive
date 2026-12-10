@@ -59,17 +59,17 @@ Item {
     // Floating card shadow (matches CardPoster)
     RectangularShadow {
         anchors.fill: parent
-        radius: Math.round(38 * Theming.radiusMultiplier)
-        color: Theming.withAlpha(Theming.shadow, 0.45 * root.opacity)
-        blur: Math.round(30 * root.opacity)
-        spread: Math.round(10 * root.opacity)
+        radius: MatusEditMode.cardRadius
+        color: Theming.withAlpha(Theming.shadow, Theming.modalShadowOpacity * root.opacity)
+        blur: Math.round(30 * Theming.paddingMultiplier * root.opacity)
+        spread: Math.round(10 * Theming.paddingMultiplier * root.opacity)
         visible: MatusConfig.appearance.shadowsEnabled && root.opacity > 0.05
     }
 
     // Floating drawer surface
     Rectangle {
         anchors.fill: parent
-        radius: Math.round(30 * Theming.radiusMultiplier)
+        radius: MatusEditMode.cardRadius
         color: Theming.shellSurface
     }
 
