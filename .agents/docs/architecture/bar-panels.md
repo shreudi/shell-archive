@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Surfaces: `matushell:shell` (BarContent at z2, BarBackground at z1)
 - Primary Code Locations: `quickshell/Modules/Bar/BarContent.qml`, `quickshell/Modules/Bar/BarGeometry.qml`, `quickshell/Modules/Bar/BarState.qml`, `quickshell/Modules/Bar/Background/`, `quickshell/Modules/Bar/Hitboxes/`, `quickshell/Modules/Bar/Components/`, `quickshell/Modules/Bar/Widgets/`, `quickshell/Modules/Bar/Sidebar/`, `quickshell/Modules/Bar/Island/`
 - Key Symbols: `BarContent`, `BarBackground`, `Sidebar`, `DynamicIsland`, `MatusBarGroup`, `MatusBarChrome`, `MatusBarPillWidget`, `MatusBarIconWidget`, `MatusBarSection`
-- Related Docs: .agents/docs/architecture/bar-popouts.md, .agents/docs/architecture/unified-shell.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md, .agents/docs/plans/vertical-bar-refactor.md, .agents/docs/plans/vertical-bar-widget-orientation.md
+- Related Docs: .agents/docs/architecture/bar-popouts.md, .agents/docs/architecture/island-and-dashboard.md, .agents/docs/architecture/unified-shell.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
 - Relevant Skills: code-structure, frontend-design
 -->
 

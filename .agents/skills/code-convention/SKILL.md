@@ -48,3 +48,12 @@ description: Enforce clean, readable QML coding conventions, building-block comm
 
 ### 6. Directory Structure Cohesion
 - **Flat Sibling Modules**: Prefer flat, shallow module hierarchies over deep folder nesting. Keeps import paths clean and navigation fast (e.g. `quickshell/Modules/Bar`, `quickshell/Modules/Drawers` rather than `quickshell/Modules/Foo/Bar/Baz`).
+
+### 7. Qt GUI UX Design Principles
+- **Hick's Law**: Reduce simultaneous choices; hide secondary controls behind progressive disclosure (popouts, expandable rows, or detail subpages).
+- **Miller's Law**: Chunk related items into small groups; limit active type sizes per zone (max 3).
+- **von Restorff Effect**: Reserve `Theming.primary` / `primaryContainer` accent roles strictly for the primary action or active state so focal points stand out.
+- **Inverted Pyramid & Progressive Disclosure**: Lead with the most critical data or action; reveal secondary details on click, hover, or subpage navigation.
+- **Proximity & Similarity**: Group related controls with consistent spacing (`Theming.spacingMultiplier`) and shared container treatments (`surfaceContainerLow` / `MatusConnectedRow`).
+- **Doherty Threshold & Peak-End Rule**: Provide immediate, responsive feedback via M3E motion tokens (`MatusMotion` / `MatusRipple`) and clear completion/confirmation states.
+- **WCAG State Integrity**: Never use color alone to signal state — always pair color with an icon (`MatusIcon`), shape change, or text label.

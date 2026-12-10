@@ -76,7 +76,7 @@ All QML imports must use absolute `qs.*` paths:
 import qs.Core
 import qs.Services
 import qs.Components.Buttons
-import qs.Modules.Bar.Popout.ControlCenter
+import qs.Modules.Bar.Sidebar.ControlCenter
 ```
 *Note:* Relative imports (`import "../Components"`) are permitted **only** for `.js` files.
 

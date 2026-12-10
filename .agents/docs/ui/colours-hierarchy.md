@@ -60,7 +60,7 @@ Desktop / Wallpaper
   │    └─ Control Center Device List (DeviceListRow on MatusConnectedRect, DeviceListSectionHeader)
   │
   ├─ 5. Elevated Chips & Badges (Theming.surfaceContainerHighest) — Tone 22
-  │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperPicker floating badge pills)
+  │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperSettings badge pills)
   │    └─ Hover elevated state layers
   │
   ├─ 6. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
@@ -104,7 +104,7 @@ Elements nested directly inside a normal container card or row sit at Tone 17 (`
 - **Control Center & Notifications:** CC device list rows, notification connected segments.
 
 ### Tier 5: Elevated Chips & Badges (`Theming.surfaceContainerHighest`)
-Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperPicker.qml` badge pills) sit at Tone 22 (`surfaceContainerHighest`).
+Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperSettings.qml` badge pills) sit at Tone 22 (`surfaceContainerHighest`).
 
 ### Tier 6: Sliders & Expressive Accents (`Theming.secondaryContainer`)
 Sliders (`MatusSlider`, `MatusWaveSlider`) use `Theming.primary` for the active track/playhead and `Theming.secondaryContainer` for the inactive track, matching Material 3 Expressive slider specs and Caelestia's `StyledSlider.qml`.

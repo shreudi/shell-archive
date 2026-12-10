@@ -4,9 +4,10 @@
 Agent Navigation Card:
 - Domain: Master Documentation Map & Agent Navigation Index
 - Architecture: .agents/docs/architecture/ (Unified Shell, Bar & Popouts, Drawers & Dock, Settings Hub, Capture Tools, System Services, IPC & CLI, Desktop Widgets, Startup & Boot, Imports & VFS)
-- Go Backend: .agents/docs/backend/ (Architecture, IPC Protocol, CLI Reference)
-- UI: .agents/docs/ui/ (Design Tokens, Colour Hierarchy, Shared Components, Motion & Shapes, Advanced Masking, Font Rendering)
+- Go Backend: .agents/docs/backend/ (Architecture, skwd Integration, IPC Protocol, CLI Reference)
+- UI: .agents/docs/ui/ (Design Tokens, Colour Hierarchy, Shared Components, Motion & Shapes, Advanced Masking, Shell Silhouettes, Font Rendering)
 - Constraints: .agents/docs/constraints/ (Performance Guidelines, Quickshell & Wayland Gotchas)
+- Plans: .agents/docs/plans/README.md (How to write plans)
 - Shaders: quickshell/Shaders/README.md
 - Relevant Skills: docs-writer
 -->
@@ -31,7 +32,7 @@ This directory contains the authoritative developer documentation, architecture 
 | **[hub-tones.md](architecture/hub-tones.md)** | Hub color tones, chapter palettes, surface tiering, illustrator theming | `HubTones`, chapter palettes, row vs well vs frame surface tiering |
 | **[capture-and-overlays.md](architecture/capture-and-overlays.md)** | Screen snip, screen recording, loupe color picker, Lockscreen, Polkit | `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `WlSessionLockSurface`, `PolkitDialog`, `MatusCenteredModal` |
 | **[system-services.md](architecture/system-services.md)** | Hybrid service integration (Native C++ vs Go socket) | `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `quickshell/Core/` |
-| **[ipc-and-cli.md](architecture/ipc-and-cli.md)** | Quickshell frontend IPC handlers & CLI routing | `Quickshell.IpcHandler`, `quickshell/Modules/Ipc/`, `WallpaperIpc`, `ThemeIpc`, `CavaIpc`, `DndIpc`, `matus shell` |
+| **[ipc-and-cli.md](architecture/ipc-and-cli.md)** | Quickshell frontend IPC handlers & CLI routing | `Quickshell.IpcHandler`, `quickshell/Modules/Ipc/`, `WallpaperIpc`, `ThemeIpc`, `CavaIpc`, `DndIpc`, `LockIpc`, `OverviewIpc`, `matus shell` |
 | **[edit-mode.md](architecture/edit-mode.md)** | Desktop right-click menu & background-widget edit mode | `MatusEditMode`, `MatusWidgetRegistry`, `EditModeLogic`, `matushell:desktopmenu`, `matushell:editmode`, shrink-card viewport, undo/redo closures, catalog drawer |
 | **[background-widgets.md](architecture/background-widgets.md)** | Desktop wallpaper canvas & grid snapping | `matushell:bgwidgets`, `BackgroundWidgetWrapper`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill` |
 | **[background-widget-styles.md](architecture/background-widget-styles.md)** | Styleable widgets (glass/material/blur) token state machine | `BackgroundWidgetStyles`, glass-only hairlines, shared content tree (Todo, Calendar, Timers, Notes, Media, UserCard) |
@@ -47,7 +48,7 @@ This directory contains the authoritative developer documentation, architecture 
 | **[architecture.md](backend/architecture.md)** | Go daemon lifecycle, supervisor, subsystems, Wayland client, skwd-walld delegation | `backend/cmd/matus/`, `backend/internal/`, `server`, `metrics`, `screenshot`, `cava`, `dux-go`, `skwd-walld`, `wlr-screencopy` |
 | **[skwd-integration.md](backend/skwd-integration.md)** | skwd suite deep reference: deck/paper package map, video wallpaper delegation, Wallpaper Engine roadmap | `internal/skwd`, `skwd-walld`, `wall.sock`, `wall-proto`, `skwd-wall-vk`, `MatusWallpaperService`, `delegated()` |
 | **[ipc-protocol.md](backend/ipc-protocol.md)** | Complete JSON wire protocol & message schema catalog | `$XDG_RUNTIME_DIR/matus.sock`, newline-delimited JSON (`ndjson`), inbound actions, outbound events, mutex write locks |
-| **[cli-reference.md](backend/cli-reference.md)** | CLI commands, flags, environment variables, and IPC proxies | `matus run`, `matus kill`, `matus logs`, `matus shell`, `matus wallpaper`, `matus theme`, `matus <toggle>` |
+| **[cli-reference.md](backend/cli-reference.md)** | CLI commands, flags, environment variables, and IPC proxies | `matus run`, `matus kill`, `matus logs`, `matus shell`, `matus overview`, `matus wallpaper`, `matus theme`, `matus <toggle>` |
 
 ---
 
@@ -77,6 +78,12 @@ This directory contains the authoritative developer documentation, architecture 
 ### 1.5 GPU Fragment Shaders (`quickshell/Shaders/`)
 
 - **[quickshell/Shaders/README.md](../../quickshell/Shaders/README.md)**: GLSL fragment shaders (`frag/*.frag`), compilation pipeline via Qt Shader Baker (`qsb/*.frag.qsb`), uniform conventions, premultiplied alpha rules.
+
+---
+
+### 1.6 Plans (`.agents/docs/plans/`)
+
+- **[plans/README.md](plans/README.md)**: How to structure, name, and maintain implementation plans in `.agents/docs/plans/`.
 
 ---
 

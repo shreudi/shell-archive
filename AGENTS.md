@@ -15,7 +15,8 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland (`quickshell/`
 
 | Skill                                                        | Load when                                                                                                         |
 | :----------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
-| [`frontend-design`](.agents/skills/frontend-design/SKILL.md) | Creating/styling QML UI, choosing M3 Expressive tokens, surface tiers, motion, or `qs.Components.*`               |
+| [`design-standard`](.agents/skills/design-standard/SKILL.md) | Everyday QML UI standard: M3 Expressive principles, WCAG state integrity, tonal surface tiers, multipliers, motion, `qs.Components.*` |
+| [`design-prototype`](.agents/skills/design-prototype/SKILL.md) | Designing a new screen/module, major redesign, or UX audit: 7-item intake, state inventory, HTML/CSS/JS prototyping, QML mapping |
 | [`code-convention`](.agents/skills/code-convention/SKILL.md) | Writing or refactoring QML (authoritative section ordering, `_` internal state, building-block comments)          |
 | [`code-structure`](.agents/skills/code-structure/SKILL.md)   | Adding services, refactoring shared logic, deciding where code belongs (Core/Services/Components/Modules/Backend) |
 | [`backend-dev`](.agents/skills/backend-dev/SKILL.md)         | Developing Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), `dux-go`, `skwd-walld`             |

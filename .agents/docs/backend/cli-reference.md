@@ -91,6 +91,7 @@ matus ipc <target> <method> [args...]    # Alias for matus shell
 | `keepawake`| `enable`, `disable`, `toggle`, `status` | Toggle Idle Inhibitor (keep screen awake) |
 | `cava` | `enable`, `disable`, `toggle`, `status` | Toggle CAVA background audio visualiser |
 | `lock` | `lock`, `status` | Engage the lock screen / report lock state |
+| `overview` | `toggle`, `open`, `close` | Toggle, open, or close the workspace overview |
 | `screenshot` | `fullscreen`, `region` | Capture fullscreen or region screenshot via AreaPicker |
 | `record` | `fullscreen`, `region`, `stop`, `pause`, `status` | Control screen recording via AreaPicker / `gpu-screen-recorder` |
 
@@ -147,6 +148,15 @@ matus dnd toggle          # Toggle Do Not Disturb
 matus gamemode enable     # Enable Game Mode (or matus gamemode on)
 matus keepawake status    # Check Keep Awake status (or matus keepawake get)
 matus cava toggle         # Toggle CAVA visualiser
+```
+
+---
+
+### `matus overview`
+Controls the workspace overview via the `overview` Quickshell IPC target.
+
+```bash
+matus overview [toggle|open|close]   # Toggle (default), open, or close workspace overview
 ```
 
 ---
