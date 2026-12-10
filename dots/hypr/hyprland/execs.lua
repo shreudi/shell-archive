@@ -56,9 +56,10 @@ hl.on("hyprland.start", function()
     -- Keyring and auth
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets,ssh")
 
-    -- Clipboard history
+    -- Clipboard history + keep last copy alive
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("wl-clip-persist --clipboard regular")
 
     -- Auto-delete trash older than 30 days
     hl.exec_cmd("trash-empty 30")
