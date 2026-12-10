@@ -35,6 +35,9 @@ Item {
     readonly property real effectiveScale: root.isResizing ? root.livePreviewScale : root.widgetScale
     readonly property real visualMarginX: width * (root.scale - 1.0) / 2.0
     readonly property real visualMarginY: height * (root.scale - 1.0) / 2.0
+    readonly property real editRevealT: (MatusEditMode.presented && root.canvas && root.canvas.width > 0) ? MatusEditMode.revealAt(root.x + root.width / 2, root.canvas.width) : 0.0
+    readonly property bool editKnobsIn: root.editRevealT > 0.55
+    readonly property bool isSelected: MatusEditMode.active && root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId
 
     // --- Local State ---
     property bool pulsing: false
@@ -257,15 +260,52 @@ Item {
         target: root.canvas
     }
 
-    // Edit-mode selection ring
+    // Swept-in edit-mode footprint outline
     Rectangle {
+        readonly property real _settle: Math.max(0, Math.min(1, (root.editRevealT - 0.45) / 0.55))
+
         anchors.fill: parent
-        anchors.margins: -Math.round(3 / Math.max(0.001, root.scale))
+        anchors.margins: -Math.round(3 / Math.max(0.2, root.scale))
         radius: Theming.radiusLg
-        color: "transparent"
-        border.width: 2
-        border.color: Theming.primary
-        visible: MatusEditMode.active && root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId
+        color: root.isSelected ? Theming.withAlpha(Theming.primary, 0.06) : "transparent"
+        border.width: (root.isSelected ? 2.5 : (wrapperHover.hovered ? 2.0 : 1.5)) / Math.max(0.2, root.scale)
+        border.color: {
+            if (root.isSelected)
+                return Theming.primary
+            if (wrapperHover.hovered)
+                return Theming.withAlpha(Theming.primary, 0.85)
+            if (root._settle < 0.99)
+                return Theming.withAlpha(Theming.primary, 0.35 + 0.55 * (1 - root._settle))
+            return Theming.withAlpha(Theming.surfaceOn, 0.34)
+        }
+        opacity: root.editRevealT
+        visible: root.editRevealT > 0.001 && !root.dragging
+
+        Behavior on border.color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+    }
+
+    // Corner selection pips behind the sweep
+    Repeater {
+        model: ((root.isSelected || (MatusEditMode.active && wrapperHover.hovered)) && root.editKnobsIn && !root.dragging) ? ((!root.dragLocked && (root.resizable || root.availableModes.length > 1 || root.settingsSubPage >= 0)) ? [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1)] : [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1), Qt.point(1, 1)]) : []
+
+        Rectangle {
+            required property point modelData
+
+            z: 98
+            x: modelData.x * root.width - width / 2
+            y: modelData.y * root.height - height / 2
+            width: 10
+            height: 10
+            radius: 5
+            scale: 1.0 / Math.max(0.2, root.scale)
+            color: Theming.primary
+            border.width: 2
+            border.color: Theming.surface
+        }
     }
 
     // Drag interaction surface
@@ -366,7 +406,7 @@ Item {
 
         z: 99
         visible: !root.dragLocked && !root.dragging
-        opacity: wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing ? 1.0 : 0.0
+        opacity: (!MatusEditMode.presented || root.editKnobsIn) && (root.isSelected || wrapperHover.hovered || resizeArea.containsMouse || modeArea.containsMouse || settingsArea.containsMouse || root.isResizing) ? 1.0 : 0.0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: -8 / Math.max(0.001, root.scale)

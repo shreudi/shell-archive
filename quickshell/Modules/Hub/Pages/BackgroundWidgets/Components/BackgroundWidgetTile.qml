@@ -13,6 +13,7 @@ ColumnLayout {
     // --- Public API ---
     property string name: ""
     property string subtitle: ""
+    property string iconName: ""
     property bool isAdded: false
     property int subPageIdx: -1
     property var tone: null
@@ -35,14 +36,16 @@ ColumnLayout {
         id: tileRect
 
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.round(100 * Theming.paddingMultiplier)
+        Layout.preferredHeight: Math.round(108 * Theming.paddingMultiplier)
 
         topLeftRadius: Theming.radiusLg
         topRightRadius: Theming.radiusLg
         bottomLeftRadius: root.subPageIdx >= 0 ? Theming.radiusTrack : Theming.radiusLg
         bottomRightRadius: root.subPageIdx >= 0 ? Theming.radiusTrack : Theming.radiusLg
 
-        color: root.isAdded ? (root.effTone ? root.effTone.acc : Theming.secondaryContainer) : (root.effTone ? root.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+        color: root.isAdded ? (root.effTone ? Theming.withAlpha(root.effTone.acc, 0.16) : Theming.withAlpha(Theming.primaryContainer, 0.55)) : (root.effTone ? root.effTone.well : Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency))
+        border.width: root.isAdded ? 1.5 : 0
+        border.color: root.effTone ? root.effTone.acc : Theming.primary
 
         Behavior on color {
             MatusColorAnim {
@@ -57,7 +60,7 @@ ColumnLayout {
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
             bottomRightRadius: parent.bottomRightRadius
-            color: Theming.withAlpha(root.isAdded ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary), tileMa.containsMouse ? Theming.opacityHover : 0)
+            color: Theming.withAlpha(root.effTone ? root.effTone.acc : Theming.primary, tileMa.containsMouse ? Theming.opacityHover : 0)
 
             Behavior on color {
                 MatusColorAnim {
@@ -75,55 +78,95 @@ ColumnLayout {
             topRightRadius: parent.topRightRadius
             bottomLeftRadius: parent.bottomLeftRadius
             bottomRightRadius: parent.bottomRightRadius
-            rippleColor: root.isAdded ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.acc : Theming.primary)
+            rippleColor: root.effTone ? root.effTone.acc : Theming.primary
         }
 
-        // Centered widget name + optional subtitle
-        Column {
-            anchors.centerIn: parent
-            anchors.margins: Theming.spacingMd
-            width: parent.width - Theming.spacingMd * 2
-            spacing: 2
-
-            MatusText {
-                width: parent.width
-                text: root.name
-                size: Theming.fontSizeLarge
-                weight: MatusText.Weight.DemiBold
-                color: root.isAdded ? (root.effTone ? root.effTone.accOn : Theming.secondaryContainerOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn)
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-                maximumLineCount: 2
-                wrapMode: Text.WordWrap
-            }
-
-            MatusText {
-                visible: root.subtitle !== ""
-                width: parent.width
-                text: root.subtitle
-                size: Theming.fontSizeSmall
-                color: root.isAdded ? (root.effTone ? Theming.withAlpha(root.effTone.accOn, 0.8) : Theming.secondaryContainerOn) : (root.effTone ? Theming.withAlpha(root.effTone.on, 0.7) : Theming.surfaceVariantOn)
-                horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
-            }
-        }
-
-        // Applied checkmark badge at top-right
+        // Status chip ("On Desktop" / "+ Add")
         Rectangle {
+            id: statusChip
+
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: Theming.spacingSm
-            width: Math.round(Theming.iconCircleSize * 0.75)
-            height: width
-            radius: width / 2
-            color: root.effTone ? root.effTone.accOn : Theming.primary
-            visible: root.isAdded
+            width: statusRow.implicitWidth + Math.round(14 * Theming.paddingMultiplier)
+            height: Math.round(22 * Theming.paddingMultiplier)
+            radius: height / 2
+            color: root.isAdded ? (root.effTone ? root.effTone.acc : Theming.primary) : (root.effTone ? Theming.withAlpha(root.effTone.pill, 0.95) : Theming.surfaceContainerHighest)
 
-            MatusIcon {
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Row {
+                id: statusRow
+
                 anchors.centerIn: parent
-                text: "check"
-                color: root.effTone ? root.effTone.acc : Theming.primaryOn
-                font.pixelSize: Theming.iconSizeSm
+                spacing: Math.round(3 * Theming.spacingMultiplier)
+
+                MatusIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.isAdded ? "check" : "add"
+                    color: root.isAdded ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn)
+                    font.pixelSize: Math.round(12 * Theming.fontMultiplier)
+                }
+
+                MatusText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.isAdded ? "On Desktop" : "Add"
+                    size: Theming.fontSizeSmallest
+                    weight: root.isAdded ? MatusText.Weight.DemiBold : MatusText.Weight.Medium
+                    color: root.isAdded ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn)
+                }
+            }
+        }
+
+        // Widget icon, title, and optional subtitle positioned below the status chip
+        Item {
+            anchors.top: statusChip.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.topMargin: Theming.spacingXs
+            anchors.leftMargin: Theming.spacingMd
+            anchors.rightMargin: Theming.spacingMd
+            anchors.bottomMargin: Theming.spacingMd
+
+            Column {
+                anchors.centerIn: parent
+                width: parent.width
+                spacing: Math.round(4 * Theming.spacingMultiplier)
+
+                MatusIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: root.iconName !== ""
+                    text: root.iconName
+                    font.pixelSize: Theming.iconSizeLg
+                    color: root.isAdded ? (root.effTone ? root.effTone.acc : Theming.primary) : (root.effTone ? Theming.withAlpha(root.effTone.on, 0.78) : Theming.surfaceVariantOn)
+                }
+
+                MatusText {
+                    width: parent.width
+                    text: root.name
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    color: root.effTone ? root.effTone.on : (root.isAdded ? Theming.primaryContainerOn : Theming.surfaceOn)
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    maximumLineCount: 2
+                    wrapMode: Text.WordWrap
+                }
+
+                MatusText {
+                    visible: root.subtitle !== ""
+                    width: parent.width
+                    text: root.subtitle
+                    size: Theming.fontSizeSmallest
+                    color: root.effTone ? Theming.withAlpha(root.effTone.on, 0.72) : (root.isAdded ? Theming.withAlpha(Theming.primaryContainerOn, 0.8) : Theming.surfaceVariantOn)
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                }
             }
         }
 

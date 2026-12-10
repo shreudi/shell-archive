@@ -39,6 +39,9 @@ Item {
     readonly property int durationFastSpatial: durationMedium3
     readonly property int durationDefaultSpatial: durationLong2
     readonly property int durationSlowSpatial: scaledMs(MatusConfig.animation.overshootEnabled ? 650 : 750)
+    readonly property int durationEditRevealIn: scaledMs(760)
+    readonly property int durationEditRevealOut: scaledMs(340)
+    readonly property real editRevealBand: 0.45
 
     readonly property int durationFastEffects: durationShort3
     readonly property int durationDefaultEffects: durationShort4

@@ -133,6 +133,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Cookie Clock"
+                    iconName: "schedule"
                     isAdded: MatusConfig.backgroundWidgets.clock.cookie.enabled
                     subPageIdx: 1
                     tone: root.tone
@@ -142,6 +143,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Pixel Clock"
+                    iconName: "dialpad"
                     isAdded: MatusConfig.backgroundWidgets.clock.pixel.enabled
                     subPageIdx: 2
                     tone: root.tone
@@ -151,6 +153,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Stacked Clock"
+                    iconName: "view_agenda"
                     isAdded: MatusConfig.backgroundWidgets.clock.stacked.enabled
                     subPageIdx: 3
                     tone: root.tone
@@ -160,6 +163,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Smooth Clock"
+                    iconName: "access_time"
                     isAdded: MatusConfig.backgroundWidgets.clock.smooth.enabled
                     subPageIdx: 4
                     tone: root.tone
@@ -202,6 +206,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Weather Pill"
+                    iconName: "cloud"
                     isAdded: MatusConfig.backgroundWidgets.weather.pill.enabled
                     subPageIdx: 5
                     tone: root.tone
@@ -211,6 +216,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Weather Card"
+                    iconName: "partly_cloudy_day"
                     isAdded: MatusConfig.backgroundWidgets.weather.card.enabled
                     subPageIdx: 6
                     tone: root.tone
@@ -253,6 +259,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Calendar"
+                    iconName: "calendar_today"
                     isAdded: MatusConfig.backgroundWidgets.calendar.enabled
                     subPageIdx: 8
                     tone: root.tone
@@ -262,6 +269,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Todo Checklist"
+                    iconName: "checklist"
                     isAdded: MatusConfig.backgroundWidgets.todo.enabled
                     subPageIdx: 9
                     tone: root.tone
@@ -271,6 +279,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Sticky Notes"
+                    iconName: "description"
                     isAdded: MatusConfig.backgroundWidgets.notes.enabled
                     subPageIdx: 10
                     tone: root.tone
@@ -280,6 +289,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Timers"
+                    iconName: "hourglass_bottom"
                     isAdded: MatusConfig.backgroundWidgets.timers.enabled
                     subPageIdx: 11
                     tone: root.tone
@@ -322,6 +332,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "System Resources"
+                    iconName: "memory"
                     isAdded: MatusConfig.backgroundWidgets.resources.enabled
                     subPageIdx: 12
                     tone: root.tone
@@ -331,6 +342,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Media Player"
+                    iconName: "music_note"
                     isAdded: MatusConfig.backgroundWidgets.media.enabled
                     subPageIdx: 13
                     tone: root.tone
@@ -340,6 +352,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Lyrics"
+                    iconName: "lyrics"
                     isAdded: MatusConfig.backgroundWidgets.lyrics.enabled
                     subPageIdx: 19
                     tone: root.tone
@@ -349,6 +362,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Audio Visualiser"
+                    iconName: "graphic_eq"
                     isAdded: MatusConfig.visualiser.enabled
                     subPageIdx: 14
                     tone: root.tone
@@ -391,6 +405,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "At a Glance"
+                    iconName: "dashboard"
                     isAdded: MatusConfig.backgroundWidgets.atAGlance.enabled
                     subPageIdx: 7
                     tone: root.tone
@@ -400,6 +415,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Custom Text"
+                    iconName: "title"
                     isAdded: MatusConfig.backgroundWidgets.customText.enabled
                     subPageIdx: 16
                     tone: root.tone
@@ -409,6 +425,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "User Card"
+                    iconName: "person"
                     isAdded: MatusConfig.backgroundWidgets.usercard.enabled
                     subPageIdx: 17
                     tone: root.tone
@@ -418,6 +435,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Custom Images"
+                    iconName: "image"
                     subtitle: (MatusConfig.backgroundWidgets.customImage.images || []).length > 0 ? ((MatusConfig.backgroundWidgets.customImage.images || []).length + " pinned") : ""
                     isAdded: MatusConfig.backgroundWidgets.customImage.enabled && (MatusConfig.backgroundWidgets.customImage.images || []).length > 0
                     subPageIdx: 15
@@ -428,6 +446,7 @@ ColumnLayout {
 
                 BackgroundWidgetTile {
                     name: "Stickers"
+                    iconName: "note"
                     subtitle: (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : ""
                     isAdded: MatusConfig.backgroundWidgets.sticker.enabled && (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0
                     subPageIdx: 18

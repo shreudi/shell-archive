@@ -161,7 +161,7 @@ Item {
     }
 
     function open() {
-        if (MatusPolkitService.isActive || isOpen)
+        if (MatusEditMode.active || MatusPolkitService.isActive || isOpen)
             return
 
         // Mutual exclusion: close other active overlays

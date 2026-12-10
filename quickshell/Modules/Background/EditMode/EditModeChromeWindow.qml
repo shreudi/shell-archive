@@ -15,7 +15,7 @@ PanelWindow {
     // v1 edits the primary screen only
     screen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
     color: "transparent"
-    visible: MatusEditMode.active || MatusEditMode.progress > 0.001
+    visible: MatusEditMode.presented
     WlrLayershell.namespace: "matushell:editmode"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: (MatusEditMode.active && !MatusEditMode.confirmOpen) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

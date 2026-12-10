@@ -17,9 +17,21 @@ layout(std140, binding = 0) uniform buf {
     vec4 lineCol;
     vec4 dotCol;
     vec4 majorCol;
+    float reveal;
+    float revealBand;
 } ubuf;
 
 void main() {
+    // Nebula left-to-right blueprint sweep in UV space
+    float b = max(ubuf.revealBand, 0.01);
+    float sweepT = clamp((ubuf.reveal * (1.0 + b) - qt_TexCoord0.x) / b, 0.0, 1.0);
+    if (sweepT <= 0.001) {
+        fragColor = vec4(0.0);
+        return;
+    }
+    float settle = clamp((sweepT - 0.45) / 0.55, 0.0, 1.0);
+    float waveBoost = (1.0 - settle) * sweepT;
+
     // Pixel-center coords: grid features land mid-pixel, so 1px lines stay crisp
     vec2 px = qt_TexCoord0 * vec2(ubuf.widthPx, ubuf.heightPx) + vec2(0.5);
 
@@ -35,14 +47,15 @@ void main() {
     vec2 majorDist = min(mf, 1.0 - mf) * majorStep;
     float majorMask = 1.0 - smoothstep(0.0, 1.2, min(majorDist.x, majorDist.y));
 
-    // Intersection dots on every cell corner
-    float dotMask = 1.0 - smoothstep(0.5, 1.6, length(cellDist));
+    // Intersection dots on every cell corner, boosted slightly along the wave front
+    float dotMask = 1.0 - smoothstep(0.5, 1.6 + 0.8 * waveBoost, length(cellDist));
 
     // Premultiplied over: minor lines, major lines, then intersection dots
-    vec4 linePx = ubuf.lineCol * minorMask * ubuf.qt_Opacity;
-    vec4 majorPx = ubuf.majorCol * majorMask * ubuf.qt_Opacity;
-    vec4 combinedLine = majorPx + linePx * (1.0 - majorPx.a);
+    vec4 lineCol = mix(ubuf.lineCol, ubuf.majorCol, waveBoost * 0.65);
+    vec4 linePx = lineCol * minorMask * sweepT * ubuf.qt_Opacity;
+    vec4 majorPx = ubuf.majorCol * majorMask * sweepT * (1.0 + 0.4 * waveBoost) * ubuf.qt_Opacity;
+    vec4 combinedLine = majorPx + linePx * (1.0 - clamp(majorPx.a, 0.0, 1.0));
 
-    vec4 dotPx = ubuf.dotCol * dotMask * ubuf.qt_Opacity;
-    fragColor = dotPx + combinedLine * (1.0 - dotPx.a);
+    vec4 dotPx = ubuf.dotCol * dotMask * sweepT * (0.75 + 0.5 * waveBoost) * ubuf.qt_Opacity;
+    fragColor = clamp(dotPx + combinedLine * (1.0 - clamp(dotPx.a, 0.0, 1.0)), 0.0, 1.0);
 }

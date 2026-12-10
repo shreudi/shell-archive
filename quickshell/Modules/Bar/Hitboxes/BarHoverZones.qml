@@ -30,7 +30,7 @@ Item {
     readonly property Item bottomMaskItem: root.state.hoverZoneActive && root.state.barReveal && MatusOverlays.activePopups === 0 ? bottomHoverArea : null
     readonly property Item dynamicIslandBridgeMaskItem: root.state.hoverZoneActive && root.state.barReveal && MatusOverlays.activePopups === 0 && !root.geometry.isVertical ? dynamicIslandHoverBridge : null
     readonly property Item dynamicIslandEdgeMaskItem: root.state.dynamicIslandHoverZoneActive && root.geometry.isVertical && root.geometry.isDynamicIslandActive && MatusOverlays.activePopups === 0 ? dynamicIslandEdgeHoverArea : null
-    readonly property Item dashboardTopMaskItem: root.geometry.isVertical && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && MatusOverlays.activePopups === 0 ? dashboardTopHoverArea : null
+    readonly property Item dashboardTopMaskItem: root.geometry.isVertical && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && !MatusEditMode.presented && MatusOverlays.activePopups === 0 ? dashboardTopHoverArea : null
 
     readonly property bool topHovered: topHoverZone.hovered
     readonly property bool bottomHovered: bottomHoverZone.hovered
@@ -187,7 +187,7 @@ Item {
             acrossSize: stripAcrossSize
         })
 
-        visible: root.geometry.isVertical && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending
+        visible: root.geometry.isVertical && !root.geometry.isDynamicIslandActive && !root.state.fullscreen && !MatusLockService.locked && !MatusLockService.lockPending && !MatusEditMode.presented
         z: 9999
         x: stripRect.x
         y: stripRect.y

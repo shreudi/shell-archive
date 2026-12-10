@@ -36,11 +36,9 @@ Item {
     EditModeToolbar {
         id: toolbar
 
-        readonly property real cardBottom: root.geometry ? (root.geometry.y + root.geometry.height) : parent.height
-        readonly property real targetY: Math.round(cardBottom + 16 * Theming.paddingMultiplier)
-
         progress: root.progress
-        x: root.geometry ? Math.round(MatusEditMode.currentCardX + (root.geometry.width - width) / 2) : Math.round((parent.width - width) / 2)
-        y: targetY + (1 - root.progress) * Math.round(10 * Theming.paddingMultiplier)
+        x: Math.round((parent.width - width) / 2)
+        // Clamp progress <= 1 so spatial overshoot never opens a gap at y = 0
+        y: Math.round(-(1 - Math.min(1.0, root.progress)) * height)
     }
 }

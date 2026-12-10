@@ -35,21 +35,21 @@ Variants {
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
         readonly property bool isPrimary: modelData === Quickshell.screens[0]
         readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
-        readonly property bool shouldLoadWidgets: isPrimary && MatusOverlays.shellReady && MatusConfig.configLoaded && !fullscreen
         // Edit-mode shrink applies only on the screen being edited
         readonly property bool isEditScreen: isPrimary && MatusEditMode.monitor === modelData.name
-        readonly property var editTransform: isEditScreen && MatusEditMode.viewport ? EditModeLogic.atProgress(MatusEditMode.viewport, MatusEditMode.progress, MatusEditMode.drawerProgress) : ({
+        readonly property bool editPresented: canvasWindow.isEditScreen && MatusEditMode.presented
+        readonly property bool shouldLoadWidgets: isPrimary && MatusOverlays.shellReady && MatusConfig.configLoaded && (!fullscreen || editPresented)
+        readonly property var editTransform: editPresented && MatusEditMode.viewport ? EditModeLogic.atProgress(MatusEditMode.viewport, MatusEditMode.progress, MatusEditMode.drawerProgress) : ({
                 scale: 1.0,
                 x: 0.0,
                 y: 0.0
             })
 
-        visible: !fullscreen && (isPrimary || visLoader.active)
+        visible: (!fullscreen || canvasWindow.editPresented) && (isPrimary || visLoader.active)
         screen: modelData
-        // Raise to Top (not Overlay) only while edit mode is active so Done drops
-        // the canvas back to Bottom immediately; EditModeChromeWindow on Overlay
-        // stacks above CardPoster and the shrunken desktop stack.
-        WlrLayershell.layer: (canvasWindow.isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
+        // Raise to Top while edit mode is presented so exit animations finish
+        // above open windows; EditModeChromeWindow stacks above on Overlay.
+        WlrLayershell.layer: canvasWindow.editPresented ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
         // OnDemand only while a widget edits text (todo/notes) on primary screen
         WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -90,10 +90,28 @@ Variants {
             }
         }
 
-        // Edit-mode card underlay: wallpaper poster beneath the transformed widgets
+        // Fullscreen frosted wallpaper backdrop covering open windows during edit mode
         Loader {
-            active: canvasWindow.isEditScreen && (MatusEditMode.active || MatusEditMode.progress > 0.001)
-            sourceComponent: EditMode.CardPoster {}
+            anchors.fill: parent
+            active: canvasWindow.editPresented
+
+            sourceComponent: EditMode.EditModeBackdrop {
+                anchors.fill: parent
+            }
+        }
+
+        // Edit-mode card underlay: sharp wallpaper, clipped grid, and sweep band
+        Loader {
+            anchors.fill: parent
+            active: canvasWindow.editPresented
+
+            sourceComponent: EditMode.CardPoster {
+                editTransform: canvasWindow.editTransform
+                gridSize: gridCanvas.gridSize
+                gridVisible: gridCanvas.dragging || MatusConfig.backgroundWidgets.alwaysShowGrid
+                centerXActive: gridCanvas.centerXActive
+                centerYActive: gridCanvas.centerYActive
+            }
         }
 
         // Widgets + visualiser, captured by the frost overlay below
@@ -382,6 +400,7 @@ Variants {
                         cfg: MatusConfig.backgroundWidgets.resources
                         settingsSubPage: 12
                         logTag: "Resources"
+                        registryId: "resources"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
                         defaultY: 700
 
@@ -649,12 +668,12 @@ Variants {
                     }
                 }
 
-                // Alignment tile grid lines: shown while dragging, or continuously in edit mode when enabled.
-                // Lives inside the stack so edit-mode lines scale with the card.
+                // Alignment tile grid lines for normal non-edit dragging (edit mode
+                // renders its swept grid clipped inside CardPoster).
                 Loader {
                     anchors.fill: parent
                     z: -1
-                    active: canvasWindow.isPrimary && (gridCanvas.dragging || (MatusEditMode.active && MatusConfig.backgroundWidgets.alwaysShowGrid))
+                    active: canvasWindow.isPrimary && !MatusEditMode.presented && gridCanvas.dragging
                     sourceComponent: WidgetGridLines {
                         gridSize: gridCanvas.gridSize
                         centerXActive: gridCanvas.centerXActive
@@ -670,7 +689,7 @@ Variants {
         WindowBlur {
             anchors.fill: parent
             sourceItem: desktopStack
-            blurActive: !(canvasWindow.isEditScreen && (MatusEditMode.active || MatusEditMode.progress > 0.001)) && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
+            blurActive: !canvasWindow.editPresented && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
         }
     }
 }

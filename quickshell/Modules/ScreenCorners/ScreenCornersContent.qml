@@ -55,7 +55,7 @@ Item {
         required property bool fullscreen
         readonly property bool fullscreenDisabled: fullscreen && MatusState.disableShellOnFullscreen
 
-        visible: !fullscreenDisabled && (MatusConfig.appearance.screenCornerMode === 1 || (MatusConfig.appearance.screenCornerMode === 2 && !fullscreen))
+        visible: !fullscreenDisabled && !MatusEditMode.presented && (MatusConfig.appearance.screenCornerMode === 1 || (MatusConfig.appearance.screenCornerMode === 2 && !fullscreen))
         WlrLayershell.namespace: "matushell:screencorners"
         WlrLayershell.layer: fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
         color: "transparent"

@@ -145,9 +145,9 @@ Item {
     }
 
     function open() {
-        // Never open over an active Polkit prompt: the auth input owns the
-        // keyboard grab; a popout appearing mid-auth would steal keystrokes.
-        if (MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
+        // Never open during edit mode or over an active Polkit prompt: the auth input
+        // owns the keyboard grab; a popout appearing mid-auth would steal keystrokes.
+        if (MatusEditMode.active || MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
             return
         // Edge-anchored surfaces (vertical dashboard) anchor top-center on
         // their own

@@ -22,6 +22,15 @@ Item {
     readonly property real _targetX: _geometry ? _geometry.drawerX : 0
     readonly property real _targetY: _geometry ? _geometry.drawerY : 0
     readonly property real _clampedProgress: Math.max(0.0, Math.min(1.0, root.progress))
+    readonly property int _totalWidgets: MatusWidgetRegistry.entries.length
+    readonly property int _activeWidgets: {
+        var count = 0
+        for (var i = 0; i < MatusWidgetRegistry.entries.length; i++) {
+            if (MatusWidgetRegistry.isEnabled(MatusWidgetRegistry.entries[i].id))
+                count++
+        }
+        return count
+    }
 
     function _publishRect() {
         MatusEditMode.drawerRect = {
@@ -100,12 +109,22 @@ Item {
                 color: Theming.primary
             }
 
-            MatusText {
+            Column {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Widgets"
-                size: Theming.fontSizeLarger
-                weight: MatusText.Weight.DemiBold
-                color: Theming.surfaceOn
+                spacing: Math.round(1 * Theming.spacingMultiplier)
+
+                MatusText {
+                    text: "Widgets"
+                    size: Theming.fontSizeLarger
+                    weight: MatusText.Weight.DemiBold
+                    color: Theming.surfaceOn
+                }
+
+                MatusText {
+                    text: root._totalWidgets + " widgets available · " + root._activeWidgets + " on desktop"
+                    size: Theming.fontSizeSmaller
+                    color: Theming.surfaceVariantOn
+                }
             }
         }
 

@@ -13,6 +13,8 @@ Item {
     property int gridSize: 24
     property bool centerXActive: false
     property bool centerYActive: false
+    property real reveal: 1.0
+    property real revealBand: MatusMotion.editRevealBand
 
     // Tile grid shader — renders crisp tile borders, major 6-cell divisions, and intersection dots
     ShaderEffect {
@@ -20,8 +22,10 @@ Item {
         property real heightPx: root.height
         property real gridSize: root.gridSize
         property vector4d lineCol: Qt.vector4d(Theming.outlineVariant.r, Theming.outlineVariant.g, Theming.outlineVariant.b, 0.25)
-        property vector4d majorCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.45)
         property vector4d dotCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.70)
+        property vector4d majorCol: Qt.vector4d(Theming.primary.r, Theming.primary.g, Theming.primary.b, 0.45)
+        property real reveal: root.reveal
+        property real revealBand: root.revealBand
 
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/grid.frag.qsb")
@@ -36,7 +40,7 @@ Item {
         width: root.centerXActive ? 2 : 1
         height: root.height
         color: root.centerXActive ? Theming.primary : Theming.withAlpha(Theming.primary, 0.30)
-        opacity: root.centerXActive ? 1.0 : 0.5
+        opacity: (root.centerXActive ? 1.0 : 0.5) * root.reveal
 
         Behavior on color {
             ColorAnimation {
@@ -59,7 +63,7 @@ Item {
         width: root.width
         height: root.centerYActive ? 2 : 1
         color: root.centerYActive ? Theming.primary : Theming.withAlpha(Theming.primary, 0.30)
-        opacity: root.centerYActive ? 1.0 : 0.5
+        opacity: (root.centerYActive ? 1.0 : 0.5) * root.reveal
 
         Behavior on color {
             ColorAnimation {
@@ -82,6 +86,7 @@ Item {
         height: width
         radius: width / 2
         color: (root.centerXActive && root.centerYActive) ? Theming.primary : Theming.withAlpha(Theming.primary, 0.40)
+        opacity: root.reveal
         border.width: 1
         border.color: Theming.primary
 

@@ -20,19 +20,21 @@ Item {
     property var targetScreen: null
     property var bar: null
     property var drawers: null
+    property real outerClipRadius: 0
 
     property HyprlandMonitor monitor: targetScreen ? Hyprland.monitorFor(targetScreen) : null
+    property real _editFrameProgress: (!(root.hasBar && MatusEditMode.active) || MatusEditMode.showBar || MatusEditMode.showDock) ? 1.0 : 0.0
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
 
     readonly property int baseThickness: MatusConfig.bar.connectedFrameThickness
-    readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && !fullscreen
+    readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && (!fullscreen || (root.hasBar && MatusEditMode.presented))
 
     // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
     readonly property real hoverProgress: {
         if (!frameRingVisible)
             return 0
 
-        if (fullscreen) {
+        if (fullscreen && !(root.hasBar && MatusEditMode.presented)) {
             if (barHovered || drawerHovered)
                 return Math.max(barRevealProgress, panelRevealProgress)
 
@@ -40,50 +42,51 @@ Item {
         }
         return 1
     }
+    readonly property real _frameScale: root.hoverProgress * root._editFrameProgress
 
     // Top / Bottom: in hugging mode the bar IS the frame strip so blend from bar height to base frame.
     readonly property real topThickness: {
         if (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.Start && root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root._frameScale * (1 - root.barRevealProgress)
 
-        return root.baseThickness * root.hoverProgress
+        return root.baseThickness * root._frameScale
     }
     readonly property real leftThickness: {
         // Connected-hugging sidebar: the band on its edge swells with the reveal —
         // the sidebar IS the frame fill, same blend as the hugging bar edge.
         if (sidebarBg.frameFillActive && sidebarBg.frameFillLeft && root.frameRingVisible)
-            return sidebarBg.frameFillWidth + root.baseThickness * root.hoverProgress * (1 - sidebarBg.frameFillProgress)
+            return sidebarBg.frameFillWidth + root.baseThickness * root._frameScale * (1 - sidebarBg.frameFillProgress)
 
         if (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start && root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root._frameScale * (1 - root.barRevealProgress)
 
-        return root.baseThickness * root.hoverProgress
+        return root.baseThickness * root._frameScale
     }
     readonly property real rightThickness: {
         // Connected-hugging sidebar: the band on its edge swells with the reveal —
         // the sidebar IS the frame fill, same blend as the hugging bar edge.
         if (sidebarBg.frameFillActive && !sidebarBg.frameFillLeft && root.frameRingVisible)
-            return sidebarBg.frameFillWidth + root.baseThickness * root.hoverProgress * (1 - sidebarBg.frameFillProgress)
+            return sidebarBg.frameFillWidth + root.baseThickness * root._frameScale * (1 - sidebarBg.frameFillProgress)
 
         if (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.End && root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root._frameScale * (1 - root.barRevealProgress)
 
-        return root.baseThickness * root.hoverProgress
+        return root.baseThickness * root._frameScale
     }
     readonly property real bottomThickness: {
         if (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End && root.isHugging && root.frameRingVisible)
-            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root.hoverProgress * (1 - root.barRevealProgress)
+            return root.barContentHeight * root.barRevealProgress + root.baseThickness * root._frameScale * (1 - root.barRevealProgress)
 
-        return root.baseThickness * root.hoverProgress
+        return root.baseThickness * root._frameScale
     }
     readonly property real innerRadius: {
-        if (fullscreen) {
+        if (fullscreen && !(root.hasBar && MatusEditMode.presented)) {
             if (!barHovered && !drawerHovered)
                 return 0
 
             return MatusConfig.appearance.screenCornerRadius * Math.max(barRevealProgress, panelRevealProgress)
         }
-        return MatusConfig.appearance.screenCornerRadius
+        return MatusConfig.appearance.screenCornerRadius * root._editFrameProgress
     }
 
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
@@ -132,6 +135,12 @@ Item {
                 strongest.pop()
         }
         return strongest
+    }
+
+    Behavior on _editFrameProgress {
+        MatusAnim {
+            type: MatusAnim.DefaultSpatial
+        }
     }
 
     Item {
@@ -207,6 +216,7 @@ Item {
             tint: Theming.surface
             floatTint: Theming.surface
             smoothing: 14
+            outerRadius: root.outerClipRadius
             framed: root.frameRingVisible
             frameLeft: root.leftThickness
             frameTop: root.topThickness

@@ -22,7 +22,8 @@ Singleton {
     // Edit mode state
     property bool active: false
     property string monitor: ""
-    property real progress: active ? 1.0 : 0.0
+    property real progress: _stageAnimated ? 1.0 : 0.0
+    property real reveal: _stageAnimated ? 1.0 : 0.0
     property bool drawerOpen: false
     property real drawerProgress: drawerOpen ? 1.0 : 0.0
     property string drawerSection: "widgets"
@@ -39,52 +40,37 @@ Singleton {
     // Drawer rect in screen coords, published by the drawer for drop interception
     property var drawerRect: null
 
-    // --- Undo/redo (closure stacks, reassigned-only) ---
+    // Undo/redo (closure stacks, reassigned-only)
     property var undoStack: []
     property var redoStack: []
+    property bool _stageAnimated: false
     property bool _replaying: false
     property var _batch: null
 
+    readonly property bool presented: active || progress > 0.001 || reveal > 0.001
+    readonly property real cardRadius: Math.round(24 * Theming.radiusMultiplier)
+    readonly property bool showBar: active && (drawerSection === "bar" || drawerSection === "style")
+    readonly property bool showDock: active && (drawerSection === "dock" || drawerSection === "style")
     readonly property bool canUndo: undoStack.length > 0 && !_replaying
     readonly property bool canRedo: redoStack.length > 0 && !_replaying
     readonly property bool selectionActive: selectedWidget !== ""
     readonly property real currentCardX: viewport ? EditModeLogic.cardX(viewport, drawerProgress) : 0
 
-    // Shrunken-card geometry for the edit screen (primary v1). Reserved toolbar
-    // band and drawer width keep the card scale stable; card X shifts left while
-    // the floating drawer is open.
+    // Shrunken-card geometry for the edit screen (primary v1). Real bar and dock
+    // shrink inside the card; only the top concaved toolbar and right drawer
+    // reserve space outside it.
     readonly property var viewport: {
         var screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
         if (!screen)
             return null
-        var insetTop = 0
-        var insetBottom = 0
-        var insetLeft = 0
-        var insetRight = 0
-        var barInset = Theming.barHeight + Theming.barPadding
-        if (MatusConfig.bar.position === "top")
-            insetTop += barInset
-        else if (MatusConfig.bar.position === "bottom")
-            insetBottom += barInset
-        else if (MatusConfig.bar.position === "left")
-            insetLeft += barInset
-        else
-            insetRight += barInset
-        if (MatusConfig.dock.enabled) {
-            var dockInset = Theming.dockHeight + Math.round(16 * Theming.paddingMultiplier)
-            if (MatusConfig.bar.position === "bottom")
-                insetTop += dockInset
-            else
-                insetBottom += dockInset
-        }
         return EditModeLogic.viewportGeometry({
             screenWidth: screen.width,
             screenHeight: screen.height,
-            insetTop: insetTop,
-            insetBottom: insetBottom,
-            insetLeft: insetLeft,
-            insetRight: insetRight,
-            toolbarBand: Math.round(16 * Theming.paddingMultiplier) + Math.round(40 * Theming.paddingMultiplier) + 2 * Math.round(6 * Theming.paddingMultiplier),
+            insetTop: 0,
+            insetBottom: 0,
+            insetLeft: 0,
+            insetRight: 0,
+            toolbarBand: Math.round(54 * Theming.paddingMultiplier),
             drawerWidth: Math.round(380 * Theming.paddingMultiplier),
             drawerGap: Math.round(16 * Theming.paddingMultiplier),
             margin: Math.round(24 * Theming.paddingMultiplier)
@@ -122,19 +108,34 @@ Singleton {
         if (root.active)
             return
         root.closeDesktopMenu()
+        if (MatusOverlays.activeOverlay)
+            MatusOverlays.activeOverlay.close()
+        if (MatusOverlays.drawersContent)
+            MatusOverlays.drawersContent.closeLauncher()
+        const alreadyPresented = root.presented
         root.monitor = screenName !== "" ? screenName : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "")
         root.drawerSection = "widgets"
         root.drawerPage = ""
         root.drawerOpen = true
         root.editModeOpening()
         root.active = true
+        if (alreadyPresented)
+            root._stageAnimated = true
+        else
+            stageAnimTimer.restart()
         MatusLogger.log("Edit", "Edit mode entered on " + root.monitor)
     }
 
     function closeEditMode() {
         if (!root.active)
             return
+        stageAnimTimer.stop()
+        root._stageAnimated = false
         root.active = false
+    }
+
+    function revealAt(centreX, spanW) {
+        return EditModeLogic.revealAt(root.reveal, centreX, spanW, MatusMotion.editRevealBand)
     }
 
     function openCatalogue(section) {
@@ -378,6 +379,8 @@ Singleton {
     onActiveChanged: {
         if (root.active)
             return
+        stageAnimTimer.stop()
+        root._stageAnimated = false
         root.closeWidgetMenu()
         root.clearSelection()
         root.drawerOpen = false
@@ -394,11 +397,31 @@ Singleton {
             root.closeWidgetMenu()
     }
 
+    // Let the lifted Top layer and overlay chrome map before shrinking the card
+    Timer {
+        id: stageAnimTimer
+
+        interval: 16
+        repeat: false
+        onTriggered: {
+            if (root.active)
+                root._stageAnimated = true
+        }
+    }
+
     Behavior on progress {
         NumberAnimation {
             duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        }
+    }
+
+    Behavior on reveal {
+        NumberAnimation {
+            duration: root._stageAnimated ? MatusMotion.durationEditRevealIn : MatusMotion.durationEditRevealOut
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveStandard
         }
     }
 

@@ -1,11 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Shapes
+import qs.Components.Visual
 
-// Edit-mode toolbar pill: drawer toggle, section tabs, grid visibility toggle, undo/redo, Done.
+// Top-attached concaved edit-mode toolbar: drawer toggle, section tabs, grid
+// visibility toggle, undo/redo, and Done.
 Item {
     id: root
 
@@ -13,8 +16,11 @@ Item {
     property real progress: 0.0
 
     readonly property real itemHeight: Math.round(40 * Theming.paddingMultiplier)
-    readonly property real pillPad: Math.round(6 * Theming.paddingMultiplier)
-    readonly property real barHeight: itemHeight + pillPad * 2
+    readonly property real _padH: Math.round(14 * Theming.paddingMultiplier)
+    readonly property real _padV: Math.round(7 * Theming.paddingMultiplier)
+    readonly property real _filletSize: Theming.bulgeSize
+    readonly property real _bodyWidth: toolbarRow.implicitWidth + _padH * 2
+    readonly property real barHeight: itemHeight + _padV * 2
 
     readonly property var _sectionTabs: [
         {
@@ -57,18 +63,52 @@ Item {
         return 0
     }
 
-    implicitWidth: toolbarRow.width + root.pillPad * 2
+    implicitWidth: root._bodyWidth + root._filletSize * 2
     implicitHeight: root.barHeight
     width: implicitWidth
     height: implicitHeight
-    opacity: root.progress
-    scale: 0.92 + 0.08 * root.progress
-    transformOrigin: Item.Top
+    opacity: Math.min(1.0, root.progress * 1.5)
 
-    Rectangle {
+    // Inert concaved background silhouette with decoupled shadow (gotchas §23)
+    Item {
         anchors.fill: parent
-        radius: height / 2
-        color: Theming.shellSurface
+        opacity: Theming.shellSurfaceOpacity
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+        }
+
+        MatusConcavedRect {
+            anchors.fill: parent
+            color: Theming.surface
+            bodyX: root._filletSize
+            bodyY: 0
+            bodyWidth: root._bodyWidth
+            bodyHeight: root.height
+            topLeftRadius: 0
+            topRightRadius: 0
+            bottomLeftRadius: Theming.radiusLg
+            bottomRightRadius: Theming.radiusLg
+            fillets: root._filletSize <= 0 ? [] : [
+                {
+                    "x": 0,
+                    "y": 0,
+                    "size": root._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.TopRight
+                },
+                {
+                    "x": width - root._filletSize,
+                    "y": 0,
+                    "size": root._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.TopLeft
+                }
+            ]
+        }
     }
 
     Row {

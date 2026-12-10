@@ -31,7 +31,7 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     // The quad's position and size on the shell window, so shapes stay in window pixels.
     vec4 viewport;
-    // x: default fuse depth (px). y: 1 while the frame is part of the field. w: the frame's inner corner radius.
+    // x: default fuse depth (px). y: 1 while the frame is part of the field. z: outer card clip radius (>0 enables clip). w: the frame's inner corner radius.
     vec4 field;
     // Frame thicknesses: left, top, right, bottom.
     vec4 frameT;
@@ -208,6 +208,11 @@ void main() {
                 continue;
             united = min(united, smoothUnion(other, d, k));
         }
+    }
+
+    if (u.field.z > 0.0) {
+        float outerClip = roundedBox(p, u.screen.xy * 0.5, u.screen.xy * 0.5, u.field.z);
+        united = max(united, outerClip);
     }
 
     // Derivatives at the top level, before the extent early-out: inside a branch that

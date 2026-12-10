@@ -9,7 +9,7 @@ var maxCardScale = 0.86
 var sizeSteps = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
 
 // Shrunken card rect: the desktop scaled to fit beside the floating drawer (right)
-// and toolbar band (bottom), centered horizontally when closed and shifted left when open.
+// and toolbar band (top), centered horizontally when closed and shifted left when open.
 // input: { screenWidth, screenHeight, insetTop, insetBottom, insetLeft, insetRight,
 //          toolbarBand, drawerWidth, drawerGap, margin }
 function viewportGeometry(input) {
@@ -27,8 +27,8 @@ function viewportGeometry(input) {
     var width = Math.round(input.screenWidth * scale)
     var height = Math.round(input.screenHeight * scale)
 
-    var topBound = input.insetTop + input.margin
-    var bottomBound = input.screenHeight - input.insetBottom - input.margin - input.toolbarBand
+    var topBound = input.insetTop + input.toolbarBand + input.margin
+    var bottomBound = input.screenHeight - input.insetBottom - input.margin
     var y = Math.round(topBound + Math.max(0, (bottomBound - topBound - height) / 2))
 
     var usableLeft = input.insetLeft + input.margin
@@ -86,6 +86,19 @@ function canvasPointFromScreen(geometry, t, sx, sy, drawerT) {
         x: (sx - transform.x) / transform.scale,
         y: (sy - transform.y) / transform.scale
     }
+}
+
+// Local slice of the left-to-right edit-mode sweep for an item at centreX.
+function revealAt(reveal, centreX, spanW, band) {
+    if (reveal <= 0)
+        return 0
+    if (spanW <= 0)
+        return Math.min(1, reveal)
+    var b = band !== undefined ? band : 0.45
+    var nx = centreX / spanW
+    if (reveal >= 1 && nx <= 1)
+        return 1
+    return Math.max(0, Math.min(1, (reveal * (1 + b) - nx) / b))
 }
 
 function steppedScale(current, dir) {
