@@ -22,9 +22,7 @@ Variants {
     id: root
 
     // Windows always exist once config loads so the canvas stays the desktop
-    // right-click surface; per-widget Loaders stay gated on anyWidgetEnabled.
-    readonly property bool anyWidgetEnabled: MatusConfig.backgroundWidgets.enabled && (MatusConfig.visualiser.enabled || MatusConfig.backgroundWidgets.clock.cookie.enabled || MatusConfig.backgroundWidgets.clock.pixel.enabled || MatusConfig.backgroundWidgets.clock.stacked.enabled || MatusConfig.backgroundWidgets.clock.smooth.enabled || MatusConfig.backgroundWidgets.atAGlance.enabled || MatusConfig.backgroundWidgets.weather.card.enabled || MatusConfig.backgroundWidgets.weather.pill.enabled || MatusConfig.backgroundWidgets.calendar.enabled || MatusConfig.backgroundWidgets.todo.enabled || MatusConfig.backgroundWidgets.notes.enabled || MatusConfig.backgroundWidgets.timers.enabled || MatusConfig.backgroundWidgets.resources.enabled || MatusConfig.backgroundWidgets.usercard.enabled || MatusConfig.backgroundWidgets.media.enabled || MatusConfig.backgroundWidgets.lyrics.enabled || MatusConfig.backgroundWidgets.customImage.enabled || MatusConfig.backgroundWidgets.sticker.enabled || MatusConfig.backgroundWidgets.customText.enabled)
-
+    // right-click surface; per-widget Loaders gate on backgroundWidgets.enabled.
     model: MatusConfig.configLoaded ? Quickshell.screens : []
 
     PanelWindow {
@@ -39,7 +37,7 @@ Variants {
         // Edit-mode shrink applies only on the screen being edited
         readonly property bool isEditScreen: isPrimary && MatusEditMode.monitor === modelData.name
         readonly property bool editPresented: canvasWindow.isEditScreen && MatusEditMode.presented
-        readonly property bool shouldLoadWidgets: isPrimary && MatusOverlays.shellReady && MatusConfig.configLoaded && (!fullscreen || editPresented)
+        readonly property bool shouldLoadWidgets: isPrimary && MatusOverlays.shellReady && MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && (!fullscreen || editPresented)
         readonly property var editTransform: editPresented && MatusEditMode.viewport ? EditModeLogic.atProgress(MatusEditMode.viewport, MatusEditMode.progress, MatusEditMode.drawerProgress) : ({
                 scale: 1.0,
                 x: 0.0,
@@ -153,8 +151,8 @@ Variants {
                     right: parent.right
                     bottom: parent.bottom
                 }
-                // Destroyed in fullscreen
-                active: MatusConfig.configLoaded && MatusConfig.visualiser.enabled && MatusCavaService.enabled && !canvasWindow.fullscreen
+                // Destroyed in fullscreen unless edit mode presents the shrunken card
+                active: MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && MatusConfig.visualiser.enabled && MatusCavaService.enabled && (!canvasWindow.fullscreen || canvasWindow.editPresented)
                 layer.enabled: visLoader.editRoundedClip
                 layer.smooth: true
                 layer.effect: MultiEffect {
