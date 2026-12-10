@@ -79,31 +79,12 @@ BackgroundWidgetRoot {
         id: blurBackdrop
 
         Item {
-            id: blurRoot
-
-            MaterialShape {
+            PillShapeMask {
                 id: pillShapeMask
-
-                anchors.fill: parent
-                visible: false
-                layer.enabled: true
-                layer.smooth: true
-                layer.textureSize: Qt.size(Math.round(blurRoot.width * root.renderScale), Math.round(blurRoot.height * root.renderScale))
-                shape: MaterialShape.Shape.Pill
-                color: "black"
             }
 
-            Item {
-                anchors.fill: parent
-                layer.enabled: true
-                layer.smooth: true
-                layer.textureSize: Qt.size(Math.round(blurRoot.width * root.renderScale), Math.round(blurRoot.height * root.renderScale))
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: pillShapeMask
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
-                }
+            MaskedPillSurface {
+                mask: pillShapeMask
 
                 MatusDitherBlur {
                     anchors.fill: parent
@@ -123,31 +104,12 @@ BackgroundWidgetRoot {
         id: glassBackdrop
 
         Item {
-            id: glassRoot
-
-            MaterialShape {
+            PillShapeMask {
                 id: pillShapeMask
-
-                anchors.fill: parent
-                visible: false
-                layer.enabled: true
-                layer.smooth: true
-                layer.textureSize: Qt.size(Math.round(glassRoot.width * root.renderScale), Math.round(glassRoot.height * root.renderScale))
-                shape: MaterialShape.Shape.Pill
-                color: "black"
             }
 
-            Item {
-                anchors.fill: parent
-                layer.enabled: true
-                layer.smooth: true
-                layer.textureSize: Qt.size(Math.round(glassRoot.width * root.renderScale), Math.round(glassRoot.height * root.renderScale))
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: pillShapeMask
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
-                }
+            MaskedPillSurface {
+                mask: pillShapeMask
 
                 // Ambient blurred wallpaper image source
                 Image {
@@ -244,6 +206,35 @@ BackgroundWidgetRoot {
             fill: 1
             color: root.accentColorOn
             font.pixelSize: 50
+        }
+    }
+
+    // Invisible pill texture feeding the backdrop mask
+    component PillShapeMask: MaterialShape {
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
+        shape: MaterialShape.Shape.Pill
+        color: "black"
+    }
+
+    // Backdrop surface clipped to the pill silhouette
+    component MaskedPillSurface: Item {
+        id: surface
+
+        property Item mask
+
+        anchors.fill: parent
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: surface.mask
+            maskSpreadAtMin: 1
+            maskThresholdMin: 0.5
         }
     }
 }

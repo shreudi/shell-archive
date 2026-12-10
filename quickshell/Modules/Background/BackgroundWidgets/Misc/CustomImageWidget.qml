@@ -61,7 +61,7 @@ BackgroundWidgetRoot {
                     cache: false
                     smooth: true
                     mipmap: true
-                    sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                    sourceSize: Qt.size(Math.ceil(Math.max(1, width * root.renderScale)), Math.ceil(Math.max(1, height * root.renderScale)))
                     visible: root.hasImage
                 }
             }
@@ -92,7 +92,7 @@ BackgroundWidgetRoot {
                             cache: false
                             smooth: true
                             mipmap: true
-                            sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                            sourceSize: Qt.size(Math.ceil(Math.max(1, width * root.renderScale)), Math.ceil(Math.max(1, height * root.renderScale)))
                         }
                     }
                 }
