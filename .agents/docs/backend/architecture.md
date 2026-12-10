@@ -80,6 +80,7 @@ backend/
 │   ├── cava/                 # Cava child process supervisor with FIFO streaming
 │   ├── clipboard/            # Clipboard history manager & image thumbnail decoder
 │   ├── display/              # DDC/CI monitor brightness controller (ddcutil)
+│   ├── hyprland/             # Hyprland IPC bridge: native command socket client (eval/reload/getoption)
 │   ├── keyboard/             # Linux sysfs / evdev CapsLock & NumLock state monitor
 │   ├── logger/               # Thread-safe leveled logger (Debug, Info, Warn, Error)
 │   ├── lyrics/               # Six-provider raced lyrics client & LRC/TTML/KRC millisecond timestamp parser
@@ -133,6 +134,7 @@ func New(srv *server.Server) *Service {
 | `clipboard` | Intercepts `wl-paste --watch`, manages deduplicated history entries, decodes base64/image blobs to disk, manages wipe/delete | `wl-paste`, `cliphist` |
 | `screenshot` | Direct Wayland frame capturing (`zwlr_screencopy_manager_v1`), POSIX shm allocations (`memfd_create`), in-memory sub-rectangle crop, RGB loupe color picker | `github.com/duxlabs-dev/dux-go`, `memfd` |
 | `display` | Queries and adjusts external monitor brightness via DDC/CI buses | `ddcutil` |
+| `hyprland` | Bridges daemon IPC to Hyprland's native command socket: fire-and-forget `hypr_eval`/`hypr_reload`, async `hypr_getoption` reply (`hypr_option`); eliminates per-call `hyprctl` process execs from hot paths | Hyprland `.socket.sock`, `server.Go` |
 | `keyboard` | Monitors `/sys/class/leds/input*::capslock/brightness` and `numlock` for instant LED toggle broadcasts | Linux `sysfs` |
 | `lyrics` | Races six lyric providers with word-sync priority, sidecar lookup, and disk cache; parses `.lrc`/`.ttml`/`.krc` into millisecond timestamp structs | HTTP REST APIs, `dux-go/lyrics` |
 | `nightlight` | Queries/sets display color temperature in Kelvin via Hyprland/Gammastep | Hyprland / gammastep |
