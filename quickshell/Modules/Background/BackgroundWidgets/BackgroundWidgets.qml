@@ -608,6 +608,8 @@ Variants {
                         required property var modelData
 
                         cfg: imageWrapper.modelData
+                        logTag: "Custom image"
+                        registryId: imageWrapper.modelData.id ? ("customImage:" + imageWrapper.modelData.id) : ""
                         settingsSubPage: 15
                         defaultX: Math.round((gridCanvas.width - 200) / 2)
                         defaultY: 200
@@ -615,16 +617,32 @@ Variants {
                         resizeMode: "diagonal"
 
                         onPositionCommitted: (newX, newY) => {
-                            gridCanvas.commitImageEntry(imageWrapper.modelData.id, {
-                                x: newX,
-                                y: newY
-                            })
+                            if (MatusEditMode.active && imageWrapper.registryId !== "")
+                                MatusEditMode.patchWidget(imageWrapper.registryId, {
+                                    x: newX,
+                                    y: newY
+                                }, {
+                                    x: imageWrapper.dragStartX,
+                                    y: imageWrapper.dragStartY
+                                })
+                            else
+                                gridCanvas.commitImageEntry(imageWrapper.modelData.id, {
+                                    x: newX,
+                                    y: newY
+                                })
                         }
 
                         onScaleCommitted: newScale => {
-                            gridCanvas.commitImageEntry(imageWrapper.modelData.id, {
-                                scale: newScale
-                            })
+                            if (MatusEditMode.active && imageWrapper.registryId !== "")
+                                MatusEditMode.patchWidget(imageWrapper.registryId, {
+                                    scale: newScale
+                                }, {
+                                    scale: imageWrapper.resizeStartScale
+                                })
+                            else
+                                gridCanvas.commitImageEntry(imageWrapper.modelData.id, {
+                                    scale: newScale
+                                })
                         }
 
                         MiscWidgets.CustomImageWidget {
@@ -635,7 +653,7 @@ Variants {
                             widgetSize: imageWrapper.modelData.size || 200
                             shapeName: imageWrapper.modelData.shape || "Rounded"
                             cornerRadius: imageWrapper.modelData.cornerRadius !== undefined ? imageWrapper.modelData.cornerRadius : 24
-                            editMode: !gridCanvas.locked
+                            editMode: !gridCanvas.locked || MatusEditMode.active
                             onPathDropped: cleanPath => {
                                 gridCanvas.commitImageEntry(imageWrapper.modelData.id, {
                                     path: cleanPath
@@ -655,6 +673,8 @@ Variants {
                         required property var modelData
 
                         cfg: stickerWrapper.modelData
+                        logTag: "Sticker"
+                        registryId: stickerWrapper.modelData.id ? ("sticker:" + stickerWrapper.modelData.id) : ""
                         settingsSubPage: 18
                         defaultX: Math.round((gridCanvas.width - 200) / 2)
                         defaultY: 300
@@ -662,16 +682,32 @@ Variants {
                         resizeMode: "diagonal"
 
                         onPositionCommitted: (newX, newY) => {
-                            gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, {
-                                x: newX,
-                                y: newY
-                            })
+                            if (MatusEditMode.active && stickerWrapper.registryId !== "")
+                                MatusEditMode.patchWidget(stickerWrapper.registryId, {
+                                    x: newX,
+                                    y: newY
+                                }, {
+                                    x: stickerWrapper.dragStartX,
+                                    y: stickerWrapper.dragStartY
+                                })
+                            else
+                                gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, {
+                                    x: newX,
+                                    y: newY
+                                })
                         }
 
                         onScaleCommitted: newScale => {
-                            gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, {
-                                scale: newScale
-                            })
+                            if (MatusEditMode.active && stickerWrapper.registryId !== "")
+                                MatusEditMode.patchWidget(stickerWrapper.registryId, {
+                                    scale: newScale
+                                }, {
+                                    scale: stickerWrapper.resizeStartScale
+                                })
+                            else
+                                gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, {
+                                    scale: newScale
+                                })
                         }
 
                         MiscWidgets.StickerWidget {

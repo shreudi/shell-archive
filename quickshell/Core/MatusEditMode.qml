@@ -400,10 +400,60 @@ Singleton {
         MatusLogger.log("Edit", "Added widget " + registryId)
     }
 
-    // Disable a widget type (per-type model: removal = disable).
+    function _patchArrayItem(node, listKey, itemId, patch) {
+        var arr = (node[listKey] || []).slice()
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i].id === itemId)
+                arr[i] = Object.assign({}, arr[i], patch)
+        }
+        node[listKey] = arr
+    }
+
+    // Disable a widget type (or remove a single array-backed image/sticker item).
     function removeWidget(registryId) {
         var node = MatusWidgetRegistry.configNode(registryId)
-        if (!node || node.enabled === undefined)
+        if (!node)
+            return
+        var itemId = MatusWidgetRegistry.itemId(registryId)
+        var listKey = MatusWidgetRegistry.arrayListKey(registryId)
+        if (itemId !== "" && listKey !== "") {
+            var arr = (node[listKey] || []).slice()
+            var removedIdx = -1
+            var removedItem = null
+            for (var i = 0; i < arr.length; i++) {
+                if (arr[i].id === itemId) {
+                    removedIdx = i
+                    removedItem = Object.assign({}, arr[i])
+                    arr.splice(i, 1)
+                    break
+                }
+            }
+            if (removedIdx === -1)
+                return
+            root.historyPush({
+                undo: () => {
+                    var cur = (node[listKey] || []).slice()
+                    cur.splice(Math.min(removedIdx, cur.length), 0, Object.assign({}, removedItem))
+                    node[listKey] = cur
+                },
+                redo: () => {
+                    var cur = (node[listKey] || []).slice()
+                    for (var j = 0; j < cur.length; j++) {
+                        if (cur[j].id === itemId) {
+                            cur.splice(j, 1)
+                            break
+                        }
+                    }
+                    node[listKey] = cur
+                }
+            })
+            node[listKey] = arr
+            if (root.selectedWidget === registryId)
+                root.clearSelection()
+            MatusLogger.log("Edit", "Removed widget item " + registryId)
+            return
+        }
+        if (node.enabled === undefined)
             return
         var prevEnabled = node.enabled === true
         var hasPos = node.x !== undefined
@@ -428,11 +478,21 @@ Singleton {
     }
 
     // Undoable raw config mutation helper used by menu actions: applies a patch
-    // to a widget node and records the reverse.
+    // to a widget node (or array-backed image/sticker item) and records the reverse.
     function patchWidget(registryId, patch, undoPatch) {
         var node = MatusWidgetRegistry.configNode(registryId)
         if (!node)
             return
+        var itemId = MatusWidgetRegistry.itemId(registryId)
+        var listKey = MatusWidgetRegistry.arrayListKey(registryId)
+        if (itemId !== "" && listKey !== "") {
+            root.historyPush({
+                undo: () => root._patchArrayItem(node, listKey, itemId, undoPatch),
+                redo: () => root._patchArrayItem(node, listKey, itemId, patch)
+            })
+            root._patchArrayItem(node, listKey, itemId, patch)
+            return
+        }
         root.historyPush({
             undo: () => {
                 for (var k in undoPatch)

@@ -21,6 +21,8 @@ BackgroundWidgetWrapper {
     currentMode: entryRoot.defaultMode !== "" ? (entryRoot.cfg[entryRoot.modeKey] || entryRoot.defaultMode) : ""
 
     onPositionCommitted: (newX, newY) => {
+        if (MatusWidgetRegistry.itemId(entryRoot.registryId) !== "")
+            return
         entryRoot.cfg[entryRoot.posXKey] = newX
         entryRoot.cfg[entryRoot.posYKey] = newY
         if (MatusEditMode.active && entryRoot.registryId !== "")
@@ -36,7 +38,7 @@ BackgroundWidgetWrapper {
 
     // Non-resizable widgets (lyrics) never persist scale — matches their previous no-handler behaviour
     onScaleCommitted: newScale => {
-        if (!entryRoot.resizable)
+        if (!entryRoot.resizable || MatusWidgetRegistry.itemId(entryRoot.registryId) !== "")
             return
         entryRoot.cfg.scale = newScale
         if (MatusEditMode.active && entryRoot.registryId !== "")

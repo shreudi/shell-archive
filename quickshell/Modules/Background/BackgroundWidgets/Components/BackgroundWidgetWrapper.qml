@@ -323,8 +323,9 @@ Item {
 
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                if (MatusEditMode.active && root.registryId !== "") {
-                    MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
+                if (MatusEditMode.active) {
+                    if (root.registryId !== "")
+                        MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
                 } else if (root.canvas) {
                     root.canvas.locked = !root.canvas.locked
                     MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)

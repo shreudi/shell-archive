@@ -164,9 +164,33 @@ Singleton {
         }
     ]
 
+    function baseId(id) {
+        if (!id)
+            return ""
+        var idx = id.indexOf(":")
+        return idx >= 0 ? id.slice(0, idx) : id
+    }
+
+    function itemId(id) {
+        if (!id)
+            return ""
+        var idx = id.indexOf(":")
+        return idx >= 0 ? id.slice(idx + 1) : ""
+    }
+
+    function arrayListKey(id) {
+        var b = root.baseId(id)
+        if (b === "customImage")
+            return "images"
+        if (b === "sticker")
+            return "stickers"
+        return ""
+    }
+
     function get(id) {
+        var b = root.baseId(id)
         for (var i = 0; i < root.entries.length; i++) {
-            if (root.entries[i].id === id)
+            if (root.entries[i].id === b)
                 return root.entries[i]
         }
         return null
@@ -190,7 +214,22 @@ Singleton {
 
     function isEnabled(id) {
         var node = root.configNode(id)
-        return node ? node.enabled === true : false
+        if (!node || node.enabled !== true)
+            return false
+        var listKey = root.arrayListKey(id)
+        if (listKey !== "") {
+            var list = node[listKey] || []
+            var item = root.itemId(id)
+            if (item !== "") {
+                for (var i = 0; i < list.length; i++) {
+                    if (list[i].id === item)
+                        return true
+                }
+                return false
+            }
+            return list.length > 0
+        }
+        return true
     }
 
     function categories() {
