@@ -39,6 +39,7 @@ ClippingRectangle {
 ```
 *   **Rule (MultiEffect Restriction):** Restrict `MultiEffect` strictly to use cases requiring shader post-processing (drop shadows, blur, or inverted cutouts like the frame ring). Never allocate `layer.enabled` + `MultiEffect` solely to clip an image or rectangle to rounded corners.
 *   **Rule (Gating layer.enabled to Active Animations):** Shaders and effects (e.g. `MatusRipple`, `MediaShapeButton`, `PlayPauseButton`) must bind `layer.enabled` strictly to active animation states (`layer.enabled: ripple.running`), remaining `false` while idle to release GPU offscreen textures.
+*   **Rule (Gating Scroll-Fade Layers to Overflow):** Scrollable fade wrappers (`MatusFadeFlickable`, `MatusFadeEffect`) must gate `layer.enabled` on `visible && (contentHeight > height || contentWidth > width)` (matching orientation) so non-overflowing views allocate zero offscreen FBOs and do not trigger full-viewport FBO re-renders on hover or slider drags.
 
 ---
 
@@ -62,6 +63,9 @@ Use reactive APIs instead of spawning shell tools on intervals:
 | **Clock / Time** | `Quickshell.SystemClock` | Running `date` / `new Date()` + Timer |
 | **Idle Monitor** | `Quickshell.Wayland.IdleMonitor` | Polling idle timers |
 | **Backlight** | Go Daemon Socket (`logind` D-Bus / sysfs) | Spawning `brightnessctl` subprocesses |
+| **Hyprland `eval` / `reload` / `getoption`** | Go Daemon Direct `.socket.sock` (`MatusDaemonService.hyprEval` / `hyprReload` / `hyprGetOption`, `backend/internal/hyprland`) | Spawning `hyprctl` / `hypreval` subprocesses |
+| **Clipboard Text** | Native `Quickshell.clipboardText` | Spawning `wl-copy` subprocesses |
+| **Timezone Offsets & Catalog** | In-process `Intl.DateTimeFormat(..., { timeZoneName: "shortOffset" })` + lazy `FileView` on `/usr/share/zoneinfo/zone1970.tab` | Spawning `timedatectl` or `bash`+`date` loops |
 
 ---
 
@@ -209,10 +213,10 @@ Popout services running high-frequency animation timers (`MatusStopwatchService`
 
 ---
 
-## 15. Lazy-Init Capture Overlays with Sleep/Lock Flush
+## 15. Lazy-Init Capture & Overview Overlays with Sleep/Lock Flush
 
-Fullscreen overlay windows (ScreenSnip, ScreenRecorder, ColorPicker) spanning all monitors allocate large Wayland surfaces, compile shaders, and register client listeners:
+Fullscreen overlay windows (`ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `WorkspaceOverview`) spanning all monitors allocate large Wayland surfaces, compile shaders, decode fullscreen wallpapers, and register client listeners:
 *   **Rule (Lazy Variants Model):** Gate `Variants.model` on an initialization flag (`model: root.initialized ? Quickshell.screens : []`), setting `initialized = true` only on first shortcut trigger.
-*   **Rule (Sleep/Lock Flush):** Bind `MatusIdleService.sleepRequested` and `MatusState.sessionLocked` to tear down overlay window variants (`initialized = false`), flushing VRAM surfaces while the user is away.
+*   **Rule (Sleep/Lock Flush):** Bind `MatusIdleService.sleepRequested` and `MatusState.sessionLocked` (or `MatusLockService.locked`) to tear down overlay window variants (`initialized = false`), flushing VRAM surfaces while the user is away (and after close animation completes for `WorkspaceOverview`).
 
 
