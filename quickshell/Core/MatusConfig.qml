@@ -6,6 +6,7 @@ import QtCore
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.Services
 
 Item {
     id: root
@@ -127,6 +128,8 @@ Item {
     property int configRevision: 0
     // Paths already reported by _warnUnknownPath (warn-once guard)
     property var _warnedUnknownPaths: ({})
+    // Re-apply layer rules once the daemon socket connects if an eval was queued early
+    property bool _pendingHyprLayerRules: false
 
     signal configReloadedExternally
     // Emitted after the debounced config write has landed on disk (FileView saved)
@@ -221,7 +224,10 @@ Item {
         luaScript += "hl.layer_rule({ name = 'matushell-overview-rules', match = { namespace = '^matushell:overview$' }, blur = false, no_anim = true, ignore_alpha = 0.0 }); "
         luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); "
         luaScript += "hl.layer_rule({ name = 'skwd-wall-noanim', match = { namespace = '^skwd-wall.*' }, no_anim = true });"
-        Quickshell.execDetached(["hyprctl", "eval", luaScript])
+        if (!MatusDaemonService.hyprEval(luaScript))
+            root._pendingHyprLayerRules = true
+        else
+            root._pendingHyprLayerRules = false
     }
 
     // --- Icon Widget Styles ---
@@ -251,9 +257,20 @@ Item {
     }
 
     Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected && root._pendingHyprLayerRules && root.configLoaded) {
+                root._pendingHyprLayerRules = false
+                root.updateHyprlandLayerRules()
+            }
+        }
+
+        target: MatusDaemonService
+    }
+
+    Connections {
         function onBaseTransparencyChanged() {
             if (root.configLoaded)
-                root.updateHyprlandLayerRules()
+                frostRuleDebounce.schedule()
         }
 
         function onOledModeChanged() {
