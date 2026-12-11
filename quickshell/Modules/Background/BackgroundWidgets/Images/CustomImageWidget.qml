@@ -10,27 +10,22 @@ import qs.Modules.Background.BackgroundWidgets.Components
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string imagePath: ""
     property real widgetSize: 200
     property string shapeName: "Rounded"
     property int cornerRadius: 24
     property bool editMode: false
 
-    // --- Local State ---
-    property bool dropHover: false
-    readonly property bool isRounded: root.shapeName === "Rounded"
-    readonly property bool hasImage: root.imagePath !== ""
-    readonly property url resolvedSource: {
-        if (!hasImage)
+    readonly property bool _isRounded: root.shapeName === "Rounded"
+    readonly property bool _hasImage: root.imagePath !== ""
+    readonly property url _resolvedSource: {
+        if (!root._hasImage)
             return ""
         return root.imagePath.startsWith("/") ? "file://" + root.imagePath : root.imagePath
     }
-    readonly property var acceptedExtensions: ["png", "jpg", "jpeg", "webp", "avif", "bmp", "gif", "tiff", "tif"]
 
     signal pathDropped(string cleanPath)
 
-    // --- Layout & Geometry ---
     implicitWidth: root.widgetSize
     implicitHeight: root.widgetSize
     width: implicitWidth
@@ -46,20 +41,21 @@ BackgroundWidgetRoot {
             // Rounded Mode
             ClippingRectangle {
                 anchors.fill: parent
-                radius: Math.round(root.cornerRadius * root.renderScale)
-                color: !root.hasImage ? Theming.primaryContainer : "transparent"
-                visible: root.isRounded
+                radius: root.cornerRadius
+                color: !root._hasImage ? Theming.primaryContainer : "transparent"
+                visible: root._isRounded
 
                 Image {
                     anchors.fill: parent
-                    source: root.isRounded ? root.resolvedSource : ""
+                    source: root._isRounded ? root._resolvedSource : ""
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: false
                     smooth: true
                     mipmap: true
-                    sourceSize: Qt.size(Math.ceil(Math.max(1, width * root.renderScale)), Math.ceil(Math.max(1, height * root.renderScale)))
-                    visible: root.hasImage
+                    // MatusSupersampled already scales width/height by renderScale
+                    sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                    visible: root._hasImage
                 }
             }
 
@@ -68,13 +64,13 @@ BackgroundWidgetRoot {
                 anchors.fill: parent
                 shapeString: root.shapeName
                 color: Theming.primaryContainer
-                visible: !root.isRounded && !root.hasImage
+                visible: !root._isRounded && !root._hasImage
             }
 
             // Custom M3 Shape (With image)
             Loader {
                 anchors.fill: parent
-                active: !root.isRounded && root.hasImage
+                active: !root._isRounded && root._hasImage
 
                 sourceComponent: Component {
                     ClippingMaterialShape {
@@ -83,13 +79,13 @@ BackgroundWidgetRoot {
 
                         Image {
                             anchors.fill: parent
-                            source: root.resolvedSource
+                            source: root._resolvedSource
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: false
                             smooth: true
                             mipmap: true
-                            sourceSize: Qt.size(Math.ceil(Math.max(1, width * root.renderScale)), Math.ceil(Math.max(1, height * root.renderScale)))
+                            sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
                         }
                     }
                 }
@@ -97,45 +93,11 @@ BackgroundWidgetRoot {
         }
     }
 
-    // Placeholder plus hover hint
-    Column {
-        anchors.centerIn: parent
-        spacing: Theming.spacingSm
-        visible: !root.hasImage
-
-        MatusIcon {
-            anchors.horizontalCenter: parent.horizontalCenter
-            font.pixelSize: Math.max(32, Math.round(root.width / 4))
-            text: root.dropHover ? "download" : "add_photo_alternate"
-            color: Theming.primaryContainerOn
-        }
-
-        MatusText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.dropHover ? "Drop to pin" : "Drop image to pin"
-            size: Theming.fontSizeSmall
-            color: Theming.withAlpha(Theming.primaryContainerOn, 0.8)
-        }
-    }
-
-    DropArea {
+    ImageDropPlaceholder {
         anchors.fill: parent
-        // Empty placeholders always accept a drop; replacing a pinned image stays an edit-mode action
-        enabled: !root.hasImage || root.editMode
-        keys: ["text/uri-list"]
-        onEntered: drag => {
-            drag.accept(Qt.CopyAction)
-            root.dropHover = true
-        }
-        onExited: root.dropHover = false
-        onDropped: drop => {
-            if (drop.hasUrls && drop.urls.length > 0) {
-                const cleanPath = decodeURIComponent(drop.urls[0].toString().replace(/^file:\/\//, ""))
-                const ext = cleanPath.split(".").pop().toLowerCase()
-                if (root.acceptedExtensions.includes(ext))
-                    root.pathDropped(cleanPath)
-            }
-            root.dropHover = false
-        }
+        hasImage: root._hasImage
+        editMode: root.editMode
+        acceptedExtensions: ["png", "jpg", "jpeg", "webp", "avif", "bmp", "gif", "tiff", "tif"]
+        onPathDropped: cleanPath => root.pathDropped(cleanPath)
     }
 }
