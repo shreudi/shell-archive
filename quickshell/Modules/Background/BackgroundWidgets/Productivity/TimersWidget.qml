@@ -41,11 +41,11 @@ BackgroundWidgetRoot {
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: 12
+    readonly property real cardSpacing: root.cellSpacing
 
-    readonly property real cardWidth: 132
+    readonly property real cardWidth: root.cellWidth
 
-    readonly property real cardHeight: 132
+    readonly property real cardHeight: root.cellHeight
 
     readonly property real cornerRadius: 26
 

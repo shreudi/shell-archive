@@ -12,6 +12,14 @@ Item {
     property real marginBaseX: width
     property real marginBaseY: height
 
+    // Standard square tile cell shared by every modular widget (132x132, 12 spacing)
+    readonly property real cellWidth: 132
+    readonly property real cellHeight: 132
+    readonly property real cellSpacing: 12
+    readonly property real cellWidth2: root.cellWidth * 2 + root.cellSpacing
+    readonly property real cellWidth3: root.cellWidth * 3 + root.cellSpacing * 2
+    readonly property real cellHeight2: root.cellHeight * 2 + root.cellSpacing
+
     property real widgetScale: 1.0
     readonly property real effectiveScale: root.widgetScale
     readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))

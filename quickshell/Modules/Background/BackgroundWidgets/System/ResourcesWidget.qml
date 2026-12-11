@@ -30,11 +30,11 @@ BackgroundWidgetRoot {
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     // --- Layout & Dimensions ---
-    readonly property real cardSpacing: 12
+    readonly property real cardSpacing: root.cellSpacing
 
-    readonly property real cardHeight: 136
+    readonly property real cardHeight: root.cellHeight
 
-    readonly property real cardWidth: (root.vertical && root.cardType === "") ? 140 : 132
+    readonly property real cardWidth: root.cellWidth
 
     readonly property real cornerRadius: 26
 

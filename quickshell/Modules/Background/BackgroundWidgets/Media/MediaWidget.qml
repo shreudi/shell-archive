@@ -52,13 +52,13 @@ BackgroundWidgetRoot {
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: 12
+    readonly property real cardSpacing: root.cellSpacing
 
-    readonly property real singleWidth: 132
+    readonly property real singleWidth: root.cellWidth
 
-    readonly property real cardHeight: 128
+    readonly property real cardHeight: root.cellHeight
 
-    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
+    readonly property real doubleCardHeight: root.cellHeight2
 
     readonly property real cornerRadius: 26
 
@@ -68,9 +68,9 @@ BackgroundWidgetRoot {
 
     readonly property real snapWidth1: root.singleWidth
 
-    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
+    readonly property real snapWidth2: root.cellWidth2
 
-    readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
+    readonly property real snapWidth3: root.cellWidth3
 
     // --- Style State Machine ---
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
