@@ -65,6 +65,69 @@ func TestIsMatusProcess(t *testing.T) {
 	}
 }
 
+func TestKebabToCamel(t *testing.T) {
+	tests := []struct {
+		in   string
+		want string
+	}{
+		{"toggle", "toggle"},
+		{"setMode", "setMode"},
+		{"stop-preview", "stopPreview"},
+		{"toggle-pause", "togglePause"},
+		{"set-mode", "setMode"},
+		{"get-scheme-types", "getSchemeTypes"},
+		{"set-scheme-type", "setSchemeType"},
+		{"", ""},
+	}
+	for _, tc := range tests {
+		if got := kebabToCamel(tc.in); got != tc.want {
+			t.Errorf("kebabToCamel(%q) = %q; want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestClosestCommand(t *testing.T) {
+	tests := []struct {
+		in   string
+		want string
+	}{
+		{"logz", "logs"},
+		{"scre", "screenshot"},
+		{"kil", "kill"},
+		{"xyzzy", ""},
+	}
+	for _, tc := range tests {
+		if got := closestCommand(tc.in); got != tc.want {
+			t.Errorf("closestCommand(%q) = %q; want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestCommandsTable(t *testing.T) {
+	seen := map[string]bool{}
+	for _, cmd := range commandList() {
+		if seen[cmd.name] {
+			t.Errorf("duplicate command %q", cmd.name)
+		}
+		seen[cmd.name] = true
+		if cmd.help == "" || cmd.run == nil {
+			t.Errorf("command %q missing help or handler", cmd.name)
+		}
+	}
+	// Removed wrappers and alias soup must stay gone; debug commands stay hidden.
+	for _, gone := range []string{"wallpaper", "wp", "theme", "dnd", "gamemode", "keepawake", "cava", "overview", "ipc", "stop", "log"} {
+		if findCommand(gone) != nil {
+			t.Errorf("command %q should not be registered", gone)
+		}
+	}
+	for _, hidden := range []string{"skwd", "clipnotify"} {
+		cmd := findCommand(hidden)
+		if cmd == nil || cmd.short != "" {
+			t.Errorf("command %q should be registered but hidden from root help", hidden)
+		}
+	}
+}
+
 func TestQsTargetArgs(t *testing.T) {
 	args := qsTargetArgs()
 	if len(args) != 2 {

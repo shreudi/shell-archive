@@ -18,7 +18,7 @@ Matushell exposes an IPC interface using Quickshell's native `IpcHandler` compon
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                             CLI & Script Callers                            │
-│           matus wallpaper set ... / matus theme dark / matus dnd toggle     │
+│           matus shell wallpaper set ... / matus shell theme set-mode dark / matus shell dnd toggle     │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │ (qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call ...)
                                        ▼
@@ -95,10 +95,12 @@ IpcHandler {
 
 ## 4. Invocation Routing
 
-When a user runs a CLI command such as `matus wallpaper set ~/Pictures/bg.png`, the execution routes as follows:
+When a user runs a CLI command such as `matus shell wallpaper set ~/Pictures/bg.png`, the execution routes as follows:
 
 1. `matus` CLI intercepts the command in `backend/cmd/matus/main.go`.
-2. Resolves relative file paths (e.g. `~/...` to `/home/user/...`).
+2. `matus shell` is a generic passthrough: the kebab-case method name is converted to camelCase (`set-mode` → `setMode`, `stop-preview` → `stopPreview`) and forwarded; remaining args pass verbatim.
 3. Executes `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call wallpaper set /home/user/Pictures/bg.png`.
 4. Quickshell routes the call to the registered `IpcHandler { target: "wallpaper" }`.
 5. The method runs on the Qt Quick event loop and returns the string response to the caller.
+
+There are no per-target CLI wrappers: `matus shell <target> <method>` covers every handler above, and new targets/methods need zero CLI changes. The only top-level capture commands are `matus screenshot` and `matus record`, which fall back to native Go capture when the shell is inactive (see `.agents/docs/backend/cli-reference.md`).

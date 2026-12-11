@@ -12,181 +12,99 @@ Agent Navigation Card:
 
 ## 1. Overview
 
-`matus` is the command-line entry point for Matushell. It provides:
-1. **Daemon Management:** Starting, stopping, supervising, and viewing logs of the Go daemon + Quickshell frontend.
-2. **IPC Shell Commands:** Direct programmatic invocation of QML singleton methods via `matus shell <target> <method>`.
-3. **Quick System Toggles:** Convenient command-line switches for wallpaper, themes, DND, Game Mode, Keep Awake, and CAVA.
-
----
-
-## 2. Command Reference
-
-### `matus run`
-Starts the daemon socket server and launches Quickshell as a supervised child process.
+`matus` is the command-line entry point for Matushell. The root surface is deliberately small — daemon lifecycle plus the two capture utilities that also work when the shell is down. Everything else is a Quickshell IPC target, reached through the single generic passthrough `matus shell <target> <method> [args...]`:
 
 ```bash
-matus run [options] [-- qs-args...]
+matus shell dnd toggle
+matus shell wallpaper set ~/Pictures/bg.png
+matus shell theme set-mode dark
 ```
+
+Kebab-case method names are converted to the camelCase identifiers the QML handlers register (`stop-preview` → `stopPreview`, `set-mode` → `setMode`). Methods without hyphens pass through unchanged, and new IPC targets/methods need zero CLI changes — there are no per-target wrappers.
+
+Conventions (uniform, enforced via the command table in `backend/cmd/matus/main.go`):
+- No args / `-h` / `--help`: short root help to stdout, exit 0. `matus help [command]` and `matus <command> --help` print per-command help.
+- Usage errors (unknown command/flag/subcommand): message + `Run 'matus --help' for usage.` (or per-command help hint) on stderr, exit 2. Unknown commands get a `Did you mean ...?` suggestion when close.
+- Runtime failures (daemon down, `qs` missing): exit 1.
+- Hidden commands (`skwd`, `clipnotify`) work and are helpable but are not listed in root help.
+
+## 2. Daemon
+
+### `matus run [options] [-- qs-args...]`
+
+Start the daemon socket server and supervise Quickshell. Everything after `--` is passed verbatim to Quickshell; unknown flags before `--` are an error.
 
 | Flag | Long Flag | Description |
 | :--- | :--- | :--- |
-| `-d` | `--detach`, `--daemonize` | Run daemon and Quickshell in background (detached session). |
-| `-v` | `--verbose`, `--debug` | Enable verbose diagnostic logging (`[DBG]`). |
+| `-d` | `--detach` | Run daemon and Quickshell in background (detached session). |
+| `-v` | `--verbose` | Enable verbose diagnostic logging (`[DBG]`). |
 | `-q` | `--quiet` | Quiet mode (log errors only). |
 | | `--log-times` | Include microsecond timestamps in log lines. |
-| `-s <path>` | `--socket <path>` | Custom Unix domain socket path (default: `$XDG_RUNTIME_DIR/matus.sock`). |
+| `-s <path>` | `--socket <path>` (or `--socket=<path>`) | Custom Unix socket path (default: `$XDG_RUNTIME_DIR/matus.sock`). |
 | | `--no-qs` | Start the Go daemon server only without launching Quickshell. |
 
----
+### `matus kill [-f|--force]`
 
-### `matus kill` (alias `matus stop`)
-Stops running `matus` daemon and Quickshell child processes gracefully.
+Stop the running `matus` daemon and Quickshell child processes (`SIGTERM`, grace period, then cleanup; `-f` goes straight to `SIGKILL`).
 
-```bash
-matus kill [options]
-matus stop [options]
-```
+### `matus logs [options]`
 
-| Flag | Long Flag | Description |
-| :--- | :--- | :--- |
-| `-f` | `--force` | Send `SIGKILL` if processes do not exit within grace period. |
-
----
-
-### `matus logs` (alias `matus log`)
-Streams or views daemon logs from `~/.cache/matushell/matus.log`.
-
-```bash
-matus logs [options]
-matus log [options]
-```
+View or stream the daemon log at `~/.cache/matushell/matus.log`.
 
 | Flag | Long Flag | Description |
 | :--- | :--- | :--- |
 | `-f` | `--follow` | Stream new log lines continuously (`tail -f`). |
-| `-n <num>` | `--lines <num>` | Number of recent log lines to display (default: 50). |
-| `-o` | `--old` | View logs from previous daemon session (`matus.log.old`). |
-| `-c` | `--clear` | Truncate and clear the active log file. |
+| `-n <num>` | `--lines` | Number of recent log lines to display (default: 50). |
+| `-o` | `--old` | View logs from the previous daemon session (`matus.log.old`). |
+| `-c` | `--clear` | Truncate and clear the active log file (and remove `.old`). |
 | `-p` | `--path` | Print absolute file path to the log file. |
 
----
+### `matus version` (`-v`, `--version`)
 
-### `matus shell` (alias `matus ipc`)
-Directly invokes Quickshell IPC handlers exported by `quickshell/Modules/Ipc/`.
+Print the `matus` version and the versions of its hard dependencies: Quickshell (`qs`), `hyprctl`, `matugen`, and `skwd-walld`.
 
-```bash
-matus shell                              # List registered IPC targets
-matus shell <target> <method> [args...]  # Invoke an IPC method directly
-matus ipc <target> <method> [args...]    # Alias for matus shell
-```
+## 3. Capture (work without the shell)
 
-#### Supported Targets & Methods:
+Both fall back to native Go paths when Quickshell IPC is unreachable — slurp for region selection, `wlr_screencopy` for capture, detached `gpu-screen-recorder` for recording (settings from `config.json`).
 
-| Target | Available Methods | Description |
-| :--- | :--- | :--- |
-| `wallpaper` | `set <path>`, `random`, `current`, `preview <path>`, `stopPreview`, `pause`, `resume`, `togglePause`, `toggle`, `enable`, `disable`, `status` | Control wallpaper rendering and live theme previews |
-| `theme` | `mode [dark\|light\|smart]`, `scheme [name]`, `schemes`, `toggle`, `recolor`, `status` | Control Material You dark/light mode and schemes |
-| `dnd` | `enable`, `disable`, `toggle`, `status` | Toggle Do Not Disturb mode |
-| `gamemode` | `enable`, `disable`, `toggle`, `status` | Toggle Game Mode state |
-| `keepawake`| `enable`, `disable`, `toggle`, `status` | Toggle Idle Inhibitor (keep screen awake) |
-| `cava` | `enable`, `disable`, `toggle`, `status` | Toggle CAVA background audio visualiser |
-| `lock` | `lock`, `status` | Engage the lock screen / report lock state |
-| `overview` | `toggle`, `open`, `close` | Toggle, open, or close the workspace overview |
-| `screenshot` | `fullscreen`, `region` | Capture fullscreen or region screenshot via AreaPicker |
-| `record` | `fullscreen`, `region`, `stop`, `pause`, `status` | Control screen recording via AreaPicker / `gpu-screen-recorder` |
+### `matus screenshot [-r|--region]`
 
----
+Capture a screenshot (fullscreen, or region with `-r`). Standalone mode prints the saved path and opens `swappy` if installed (else `notify-send`).
 
-### `matus wallpaper` (alias `matus wp`)
-Shortcut helper for managing desktop wallpapers and triggering auto-recolor.
+### `matus record [-r|--region|stop|pause|status]`
 
-```bash
-matus wallpaper <command> [args...]
-matus wp <command> [args...]
-```
+| Form | Description |
+| :--- | :--- |
+| *(no args)* | Toggle fullscreen recording on the focused monitor (start if idle, stop if recording). |
+| `-r`, `--region` | Select a region to record (or stop if already recording). |
+| `stop` | Stop active recording. |
+| `pause` | Toggle pause on active recording. |
+| `status` | Print current recording status. |
 
-```bash
-matus wallpaper ~/Pictures/wall.png    # Shortcut: apply wallpaper & recolor
-matus wallpaper set /path/to/wall.jpg  # Set wallpaper and update scheme (alias: apply)
-matus wallpaper random                 # Apply a random wallpaper (folder + Wallpaper Engine)
-matus wallpaper current                # Print active wallpaper path (alias: get)
-matus wallpaper preview /path/to/wall  # Live in-memory preview (no disk write)
-matus wallpaper stop-preview           # Cancel preview (alias: stoppreview)
-matus wallpaper pause                  # Pause live wallpaper playback
-matus wallpaper resume                 # Resume live wallpaper playback
-matus wallpaper toggle-pause           # Toggle live wallpaper pause state
-matus wallpaper toggle                 # Toggle wallpaper visibility
-matus wallpaper status                 # Print wallpaper status
-```
+## 4. Shell IPC passthrough
 
----
+### `matus shell`
 
-### `matus theme`
-Shortcut helper for Material You theming and color palettes.
+Bare `matus shell` lists registered targets/methods (via `qs ipc show`; prints the target table if Quickshell is not running). `matus shell <target> <method> [args...]` invokes one method and prints its return string. Targets and methods (typed kebab-case):
 
-```bash
-matus theme <command> [args...]
-```
+| Target | Methods |
+| :--- | :--- |
+| `wallpaper` | `set <path>`, `apply <path>`, `current`, `random`, `preview <path>`, `stop-preview`, `pause`, `resume`, `toggle-pause`, `toggle`, `enable`, `disable`, `status` |
+| `theme` | `get-mode`, `set-mode <dark\|light\|smart>`, `toggle`, `get-scheme-type`, `set-scheme-type <type>`, `get-scheme-types`, `recolor`, `status` |
+| `dnd` | `enable`, `disable`, `toggle`, `status` |
+| `gamemode` | `enable`, `disable`, `toggle`, `status` |
+| `keepawake` | `enable`, `disable`, `toggle`, `status` |
+| `cava` | `enable`, `disable`, `toggle`, `status` |
+| `lock` | `lock`, `status` |
+| `overview` | `toggle`, `open`, `close` |
+| `screenshot` | `fullscreen`, `region` |
+| `record` | `fullscreen`, `region`, `stop`, `pause`, `status` |
 
-```bash
-matus theme dark                  # Set dark mode
-matus theme light                 # Set light mode
-matus theme toggle                # Toggle dark / light
-matus theme scheme expressive     # Set Matugen scheme to Expressive
-matus theme schemes               # List all supported Matugen schemes
-matus theme recolor               # Force re-generation of shell palette
-matus theme status                # Print active mode and scheme
-```
+## 5. Hidden commands
 
----
+### `matus skwd [status|pause|resume|apply|stop|start]`
 
-### `matus <dnd | gamemode | keepawake | cava>`
-Convenience switches for desktop state toggles. Supports boolean aliases (`enable`/`on`/`1`/`true`, `disable`/`off`/`0`/`false`, `status`/`get`).
-
-```bash
-matus dnd toggle          # Toggle Do Not Disturb
-matus gamemode enable     # Enable Game Mode (or matus gamemode on)
-matus keepawake status    # Check Keep Awake status (or matus keepawake get)
-matus cava toggle         # Toggle CAVA visualiser
-```
-
----
-
-### `matus overview`
-Controls the workspace overview via the `overview` Quickshell IPC target.
-
-```bash
-matus overview [toggle|open|close]   # Toggle (default), open, or close workspace overview
-```
-
----
-
-### `matus screenshot`
-Captures a fullscreen or region screenshot. Routes to the shell `AreaPicker` via Quickshell IPC when Matushell is active, or falls back to `slurp` + native `wlr_screencopy` (opening `swappy` if installed, or `notify-send`) when inactive.
-
-```bash
-matus screenshot              # Capture focused monitor
-matus screenshot -r           # Select region (AreaPicker when active, slurp when inactive)
-matus screenshot --region     # Long form of -r
-```
-
----
-
-### `matus record`
-Controls screen recording via `gpu-screen-recorder`. Routes to the shell `AreaPicker` / `MatusRecorderService` when Matushell is active, or falls back to `slurp` + detached `gpu-screen-recorder` (using `services.recording` from `config.json`) when inactive.
-
-```bash
-matus record                  # Toggle fullscreen recording on the focused monitor
-matus record -r               # Select a region to record (or stop if already recording)
-matus record stop             # Stop active recording
-matus record pause            # Toggle pause on active recording
-matus record status           # Print current recording status
-```
-
----
-
-### `matus skwd`
-Controls and inspects the `skwd-walld` animated wallpaper daemon via the `matus` daemon socket.
+Control and inspect the skwd-walld wallpaper daemon via the matus daemon socket (not listed in root help; `matus skwd --help` works).
 
 ```bash
 matus skwd status                 # Inspect walld supervision, socket connection, and output status
@@ -197,12 +115,6 @@ matus skwd stop                   # Unload skwd-walld entirely (frees renderer V
 matus skwd start                  # Respawn skwd-walld after a stop (reconciliation re-applies the wallpaper)
 ```
 
----
-
 ### `matus clipnotify`
-Dedicated internal CLI hook executed by `wl-paste --watch` to process new clipboard entries and trigger toast notifications with lock deduplication.
 
----
-
-### `matus version`
-Prints version numbers for `matus`, `qs` (Quickshell), `hyprctl`, and `matugen`.
+Internal hook executed by `wl-paste --watch` to process new clipboard entries and trigger toast notifications with lock deduplication. Not an interactive command.
