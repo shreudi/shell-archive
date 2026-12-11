@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Shapes
@@ -121,6 +122,15 @@ Item {
         root._openT = MatusEditMode.drawerOpen ? 1.0 : 0.0
     }
 
+    // Header title/subtitle entrance (widget-add PopAnim pattern), replayed
+    // on drawer open and subpage navigation
+    function _replayHeaderPops() {
+        headerTitlePop.reset()
+        headerSubtitlePop.reset()
+        Qt.callLater(headerTitlePop.start)
+        Qt.callLater(headerSubtitlePop.start)
+    }
+
     function _openFullSettings(section) {
         MatusEditMode.closeEditMode()
         if (section === "wallpaper") {
@@ -154,12 +164,18 @@ Item {
     Component.onCompleted: {
         if (MatusEditMode.active)
             Qt.callLater(root._restartOpenCascade)
+        Qt.callLater(root._replayHeaderPops)
     }
 
-    on_OnSubpageChanged: root._pageT = root._onSubpage ? 1.0 : 0.0
+    on_OnSubpageChanged: {
+        root._pageT = root._onSubpage ? 1.0 : 0.0
+        root._replayHeaderPops()
+    }
 
     onVisibleChanged: {
-        if (!visible) {
+        if (visible) {
+            root._replayHeaderPops()
+        } else {
             root._category = ""
             root._query = ""
             searchField.text = ""
@@ -223,6 +239,19 @@ Item {
         id: widgetCatalog
     }
 
+    PopAnim {
+        id: headerTitlePop
+
+        target: headerTitle
+    }
+
+    PopAnim {
+        id: headerSubtitlePop
+
+        target: headerSubtitle
+        delayBase: 70
+    }
+
     // Floating card shadow (matches CardPoster)
     RectangularShadow {
         anchors.fill: parent
@@ -259,16 +288,24 @@ Item {
                     spacing: Math.round(1 * Theming.spacingMultiplier)
 
                     MatusText {
+                        id: headerTitle
+
                         text: root._onSubpage ? root._category : "Widgets"
                         size: Theming.fontSizeLarger
                         weight: MatusText.Weight.DemiBold
                         color: Theming.surfaceOn
+                        opacity: 0.0
+                        scale: 0.9
                     }
 
                     MatusText {
+                        id: headerSubtitle
+
                         text: root._onSubpage ? ((root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(root._category).length) + " widgets") : (root._totalWidgets + " widgets available · " + root._activeWidgets + " on desktop")
                         size: Theming.fontSizeSmaller
                         color: Theming.surfaceVariantOn
+                        opacity: 0.0
+                        scale: 0.9
                     }
                 }
 

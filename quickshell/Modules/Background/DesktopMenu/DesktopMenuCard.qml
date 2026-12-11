@@ -30,6 +30,8 @@ Item {
     function beginEnter() {
         exitDoneTimer.stop()
         root.shown = true
+        cardPop.reset()
+        Qt.callLater(cardPop.start)
     }
 
     implicitWidth: cardBg.width
@@ -62,6 +64,13 @@ Item {
         onTriggered: root.exitFinished()
     }
 
+    // Widget-add scale entrance; grows from the cursor corner it opened at
+    PopAnim {
+        id: cardPop
+
+        target: cardBg
+    }
+
     Rectangle {
         id: cardBg
 
@@ -69,6 +78,9 @@ Item {
         height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
+        opacity: 0.0
+        scale: 0.9
+        transformOrigin: Item.TopLeft
 
         Column {
             id: menuColumn

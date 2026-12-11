@@ -33,10 +33,22 @@ Item {
     x: root._anchor ? root._anchor.x : 0
     y: root._anchor ? root._anchor.y : 0
 
+    // Widget-add scale entrance, replayed on every show
+    onVisibleChanged: if (root.visible && root._shown) {
+        menuPop.reset()
+        Qt.callLater(menuPop.start)
+    }
+
     Behavior on opacity {
         MatusAnim {
             type: MatusAnim.FastEffects
         }
+    }
+
+    PopAnim {
+        id: menuPop
+
+        target: menuCard
     }
 
     Rectangle {
@@ -46,6 +58,8 @@ Item {
         height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
+        opacity: 0.0
+        scale: 0.9
 
         Column {
             id: menuColumn
