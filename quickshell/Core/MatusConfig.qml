@@ -1074,13 +1074,6 @@ Item {
                 property JsonObject usercard: JsonObject {
                     property string style: "material"
 
-                    property JsonObject v1x1: JsonObject {
-                        property bool enabled: false
-                        property real x: -1
-                        property real y: -1
-                        property real scale: 1.0
-                    }
-
                     property JsonObject v1x2: JsonObject {
                         property bool enabled: false
                         property real x: -1
@@ -1147,6 +1140,7 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
+                    property real scale: 1.0
                     property int fontSize: 20
                     property string size: "medium"
                     property bool showBackground: true

@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Widgets
 import qs.Core
-import qs.Services
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
@@ -115,24 +114,9 @@ BackgroundWidgetRoot {
 
         MatusText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.dropHover ? "Drop to pin" : "Drop or click"
+            text: root.dropHover ? "Drop to pin" : "Drop image to pin"
             size: Theming.fontSizeSmall
             color: Theming.surfaceVariantOn
-        }
-    }
-
-    TapHandler {
-        enabled: !root.hasImage && root.editMode
-        cursorShape: Qt.PointingHandCursor
-        onTapped: {
-            MatusYadService.pick({
-                title: "Select Widget Image",
-                fileFilter: "Images | *.png *.jpg *.jpeg *.webp *.avif *.bmp *.gif *.tiff *.tif",
-                preview: true
-            }, function (path) {
-                if (path && path !== "")
-                    root.pathDropped(path)
-            })
         }
     }
 

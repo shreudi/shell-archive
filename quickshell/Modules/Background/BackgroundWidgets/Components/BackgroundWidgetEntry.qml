@@ -36,7 +36,7 @@ BackgroundWidgetWrapper {
         MatusLogger.log("BgW", entryRoot.logTag + " position committed: " + newX + ", " + newY)
     }
 
-    // Non-resizable widgets (lyrics) never persist scale — matches their previous no-handler behaviour
+    // Persist scale (and position when it moved) — resizable widgets only
     onResizeCommitted: (newScale, newX, newY, posChanged) => {
         if (!entryRoot.resizable || MatusWidgetRegistry.itemId(entryRoot.registryId) !== "")
             return

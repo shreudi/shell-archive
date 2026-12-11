@@ -90,6 +90,16 @@ ColumnLayout {
         MatusLogger.log("Set", id + " enabled: " + node.enabled)
     }
 
+    function _shapeImageCount(shape) {
+        var count = 0
+        var images = MatusConfig.backgroundWidgets.customImage.images || []
+        for (var i = 0; i < images.length; i++) {
+            if ((images[i].shape || "Rounded") === shape)
+                count++
+        }
+        return count
+    }
+
     function _addShapeImage(shape) {
         if (MatusEditMode.active) {
             MatusEditMode.addCustomImage(shape)
@@ -196,7 +206,8 @@ ColumnLayout {
                             name: modelData.text
                             iconName: "image"
                             widgetSubtitle: "Click to add an image in this shape"
-                            isAdded: false
+                            chipLabel: root._shapeImageCount(modelData.value) > 0 ? root._shapeImageCount(modelData.value).toString() : "Add"
+                            isAdded: root._shapeImageCount(modelData.value) > 0
                             subPageIdx: 15
                             tone: root.tone
                             onToggleAdded: root._addShapeImage(modelData.value)

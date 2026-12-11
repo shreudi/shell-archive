@@ -14,6 +14,8 @@ MatusConnectedRow {
 
     property string name: ""
     property string widgetSubtitle: ""
+    // Overrides the Add/Added chip label (e.g. pinned-image count)
+    property string chipLabel: ""
     property bool isAdded: false
     property int subPageIdx: -1
 
@@ -32,7 +34,7 @@ MatusConnectedRow {
             Layout.alignment: Qt.AlignVCenter
             size: MatusChip.Size.S
             showIcon: false
-            text: root.isAdded ? "Added" : "Add"
+            text: root.chipLabel !== "" ? root.chipLabel : (root.isAdded ? "Added" : "Add")
             textAlignment: Text.AlignHCenter
             active: root.isAdded
             tone: root.effTone

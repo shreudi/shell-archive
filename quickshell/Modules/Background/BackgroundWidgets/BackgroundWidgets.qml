@@ -753,26 +753,6 @@ Variants {
                     }
                 }
 
-                // User Card 1x1 widget (dragable)
-                Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.v1x1.enabled
-
-                    sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.usercard.v1x1
-                        settingsSubPage: 17
-                        logTag: "User Card 1x1"
-                        registryId: "usercard.1x1"
-                        defaultX: Math.round((canvasWindow.width - 276) / 2)
-                        defaultY: 560
-
-                        PersonalWidgets.UserCardWidget {
-                            sizeMode: "1x1"
-                            style: MatusConfig.backgroundWidgets.usercard.style
-                            widgetScale: MatusConfig.backgroundWidgets.usercard.v1x1.scale ?? 1.0
-                        }
-                    }
-                }
-
                 // User Card 1x2 widget (dragable)
                 Loader {
                     active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.v1x2.enabled
@@ -952,7 +932,6 @@ Variants {
                         modeKey: "size"
                         defaultMode: "medium"
                         availableModes: ["small", "medium", "large"]
-                        resizable: false
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
                         defaultY: Math.round((canvasWindow.height - 330) / 2)
 

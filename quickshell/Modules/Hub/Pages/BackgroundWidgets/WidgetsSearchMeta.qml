@@ -1398,17 +1398,6 @@ Singleton {
             chapterIdx: 1,
             subPageIdx: 16,
             section: "USER CARD",
-            title: "User Card 1×1",
-            subtitle: "Show the 1×1 user card on the desktop",
-            keywords: "user card 1x1 1×1 enabled desktop widget",
-            controlType: "toggle",
-            iconName: "person",
-            configKey: "backgroundWidgets.usercard.v1x1.enabled"
-        },
-        {
-            chapterIdx: 1,
-            subPageIdx: 16,
-            section: "USER CARD",
             title: "User Card 1×2",
             subtitle: "Show the 1×2 user card on the desktop",
             keywords: "user card 1x2 1×2 enabled desktop widget",

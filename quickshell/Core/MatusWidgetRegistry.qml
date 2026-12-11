@@ -333,14 +333,6 @@ Singleton {
             configPath: "customText"
         },
         {
-            id: "usercard.1x1",
-            name: "User Card 1×1",
-            category: "Custom & Personal",
-            icon: "person",
-            subPageIdx: 17,
-            configPath: "usercard.v1x1"
-        },
-        {
             id: "usercard.1x2",
             name: "User Card 1×2",
             category: "Custom & Personal",

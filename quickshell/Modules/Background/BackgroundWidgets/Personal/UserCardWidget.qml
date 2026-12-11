@@ -15,7 +15,7 @@ import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
 // Material 3 Expressive User Profile desktop widget: avatar tile, time-of-day greeting,
-// wallpaper hero profile card, and segmented uptime stats deck across 1x1, 1x2, 2x2, and 2x3 size modes.
+// wallpaper hero profile card, and segmented uptime stats deck across 1x2, 2x2, and 2x3 size modes.
 // One shared content tree driven by a style state machine.
 BackgroundWidgetRoot {
     id: root
@@ -121,8 +121,6 @@ BackgroundWidgetRoot {
 
     readonly property real cornerRadius: 26
 
-    readonly property real snapWidth1: root.singleWidth
-
     readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
 
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
@@ -158,8 +156,6 @@ BackgroundWidgetRoot {
     // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
         switch (root.sizeMode) {
-        case "1x1":
-            return root.snapWidth1
         case "1x2":
         case "2x2":
             return root.snapWidth2
@@ -171,7 +167,6 @@ BackgroundWidgetRoot {
 
     readonly property real targetHeight: {
         switch (root.sizeMode) {
-        case "1x1":
         case "1x2":
             return root.cardHeight
         case "2x2":
@@ -199,20 +194,6 @@ BackgroundWidgetRoot {
     state: root.sizeMode
 
     states: [
-        State {
-            name: "1x1"
-
-            PropertyChanges {
-                target: root
-                widgetWidth: root.snapWidth1
-                widgetHeight: root.cardHeight
-            }
-
-            PropertyChanges {
-                target: contentLoader
-                sourceComponent: oneByOneContent
-            }
-        },
         State {
             name: "1x2"
 
@@ -404,31 +385,6 @@ BackgroundWidgetRoot {
     // =========================================================================
     // SHARED SIZE-MODE CONTENT VIEWS
     // =========================================================================
-
-    // --- 1x1 Compact Avatar Tile Mode ---
-    Component {
-        id: oneByOneContent
-
-        Item {
-            anchors.fill: parent
-
-            MatusSupersampled {
-                anchors.fill: parent
-                renderScale: root.renderScale
-
-                MatusMaskedImage {
-                    anchors.fill: parent
-                    radius: Math.round(root.cornerRadius * root.renderScale)
-                    color: Theming.surfaceContainerHigh
-                    source: root.avatarSource
-                    sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
-                    fallbackIcon: "person"
-                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.40)
-                    fallbackIconSize: Math.round(root.cardHeight * 0.40 * root.renderScale)
-                }
-            }
-        }
-    }
 
     // --- 1x2 Horizontal Greeting & Status Card Mode ---
     Component {
