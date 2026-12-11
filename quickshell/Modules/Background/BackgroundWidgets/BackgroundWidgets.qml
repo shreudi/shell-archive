@@ -12,9 +12,9 @@ import qs.Modules.Background.EditMode as EditMode
 import qs.Modules.Background.BackgroundWidgets.Calendar as CalendarWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock as ClockWidgets
 import qs.Modules.Background.BackgroundWidgets.Components
+import qs.Modules.Background.BackgroundWidgets.CustomPersonal as CustomPersonalWidgets
 import qs.Modules.Background.BackgroundWidgets.Images as ImageWidgets
 import qs.Modules.Background.BackgroundWidgets.Media as MediaWidgets
-import qs.Modules.Background.BackgroundWidgets.CustomPersonal as CustomPersonalWidgets
 import qs.Modules.Background.BackgroundWidgets.Productivity as ProductivityWidgets
 import qs.Modules.Background.BackgroundWidgets.System as SystemWidgets
 import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets

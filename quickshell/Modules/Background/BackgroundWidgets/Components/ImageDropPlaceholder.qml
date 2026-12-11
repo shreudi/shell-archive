@@ -13,9 +13,9 @@ Item {
     property bool editMode: false
     property var acceptedExtensions: []
 
-    signal pathDropped(string cleanPath)
-
     property bool _dropHover: false
+
+    signal pathDropped(string cleanPath)
 
     Column {
         anchors.centerIn: parent
