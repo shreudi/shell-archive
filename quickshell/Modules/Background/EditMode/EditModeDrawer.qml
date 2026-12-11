@@ -192,7 +192,6 @@ Item {
                 }
 
                 ColumnLayout {
-                    Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     spacing: Math.round(1 * Theming.spacingMultiplier)
 
@@ -208,6 +207,10 @@ Item {
                         size: Theming.fontSizeSmaller
                         color: Theming.surfaceVariantOn
                     }
+                }
+
+                Item {
+                    Layout.fillWidth: true
                 }
 
                 // Open full Background Widgets chapter in Hub and exit edit mode
