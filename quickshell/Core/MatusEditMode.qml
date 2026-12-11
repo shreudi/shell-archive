@@ -33,6 +33,9 @@ Singleton {
     property bool widgetMenuConfigOpen: false
     property var widgetMenuRect: null
     property string selectedWidget: ""
+    // Live wrapper instance behind selectedWidget (arrow-key nudge target);
+    // instance-based because free-positioning resources cards share one registryId
+    property var selectedItem: null
     property bool confirmOpen: false
 
     // Undo/redo (closure stacks, reassigned-only)
@@ -263,6 +266,7 @@ Singleton {
         root.drawerOpen = true
         root.active = true
         MatusState.desktopWidgetEditing = false
+        MatusState.desktopWidgetFocused = false
         if (alreadyPresented)
             root._stageAnimated = true
         else
@@ -620,13 +624,28 @@ Singleton {
     }
 
     function selectWidget(targetId) {
+        if (root.selectedItem && root.selectedWidget !== targetId)
+            root.selectedItem.finishNudge()
         if (root.widgetMenuOpen && root.widgetMenuTarget !== targetId)
             root.closeWidgetMenu()
         root.selectedWidget = targetId
     }
 
     function clearSelection() {
+        var item = root.selectedItem
+        root.selectedItem = null
         root.selectedWidget = ""
+        MatusState.desktopWidgetFocused = false
+        if (item)
+            item.finishNudge()
+    }
+
+    // Arrow-key nudge routed here from the chrome window (which owns keyboard
+    // focus in edit mode); returns false when nothing selected can move
+    function nudgeSelected(key, coarse) {
+        if (!root.selectedItem || !root.selectionActive)
+            return false
+        return root.selectedItem.nudgeForKey(key, coarse)
     }
 
     // Escape ladder shared by the chrome window.

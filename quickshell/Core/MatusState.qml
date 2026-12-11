@@ -18,6 +18,8 @@ Item {
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
     property alias disableShellOnFullscreen: adapter.disableShellOnFullscreen
     property bool desktopWidgetEditing: false
+    // True while an unlocked-canvas widget holds keyboard focus for arrow nudging
+    property bool desktopWidgetFocused: false
     readonly property bool stateLoaded: stateFile._fileLoaded
 
     property alias pomodoroFocusTime: adapter.pomodoroFocusTime

@@ -91,6 +91,8 @@ PanelWindow {
                 return
             if (event.key === Qt.Key_Escape) {
                 event.accepted = MatusEditMode.escapePressed()
+            } else if ((event.key === Qt.Key_Left || event.key === Qt.Key_Right || event.key === Qt.Key_Up || event.key === Qt.Key_Down) && !MatusEditMode.widgetMenuOpen) {
+                event.accepted = MatusEditMode.nudgeSelected(event.key, Boolean(event.modifiers & Qt.ShiftModifier))
             } else if (event.key === Qt.Key_Z && (event.modifiers & Qt.ControlModifier)) {
                 event.accepted = true
                 if (event.modifiers & Qt.ShiftModifier)
