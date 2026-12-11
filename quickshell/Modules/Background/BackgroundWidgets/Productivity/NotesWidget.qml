@@ -25,7 +25,6 @@ BackgroundWidgetRoot {
 
     // --- Public API ---
     property string sizeMode: "2x2"
-    readonly property string _effectiveSizeMode: (root.mode === "edit" && root.sizeMode !== "2x2") ? "2x2" : root.sizeMode
     property string style: "material"
 
     readonly property bool isMaterial: root.style === "material"
@@ -55,17 +54,24 @@ BackgroundWidgetRoot {
 
     property string selectedNoteId: ""
 
-    // Active or top note reference for 1x1 and 1x2 hero views
-    readonly property var heroNote: {
-        if (MatusNotesService.notes.length === 0)
-            return null
-        if (root.selectedNoteId !== "") {
-            const found = MatusNotesService.notes.find(n => n.id === root.selectedNoteId)
-            if (found)
-                return found
+    // Newest note by updatedAt (1x2 hero; 1x1 fallback when nothing is pinned)
+    readonly property var newestNote: {
+        let best = null
+        let bestTime = -1
+        for (let i = 0; i < MatusNotesService.notes.length; i++) {
+            const t = new Date(MatusNotesService.notes[i].updatedAt || 0).getTime()
+            if (t > bestTime) {
+                bestTime = t
+                best = MatusNotesService.notes[i]
+            }
         }
+        return best
+    }
+
+    // 1x1 hero: first pinned note, else newest
+    readonly property var heroNote: {
         const pinned = MatusNotesService.notes.find(n => n.pinned === true)
-        return pinned || MatusNotesService.notes[0]
+        return pinned || root.newestNote
     }
 
     // --- Style State Machine ---
@@ -154,6 +160,8 @@ BackgroundWidgetRoot {
     property real widgetWidth: targetWidth
 
     property real widgetHeight: targetHeight
+
+    readonly property string _effectiveSizeMode: (root.mode === "edit" && root.sizeMode !== "2x2") ? "2x2" : root.sizeMode
 
     // --- Functions ---
 
@@ -549,7 +557,7 @@ BackgroundWidgetRoot {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 16
-                color: root.heroNote && root.heroNote.color !== "" ? Theming.withAlpha(root.heroNote.color, root.tintedCardAlpha) : root.plainCardFill
+                color: root.newestNote && root.newestNote.color !== "" ? Theming.withAlpha(root.newestNote.color, root.tintedCardAlpha) : root.plainCardFill
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
@@ -564,7 +572,7 @@ BackgroundWidgetRoot {
 
                         MatusText {
                             Layout.fillWidth: true
-                            text: root.heroNote ? root.displayText(root.heroNote) : "No notes yet"
+                            text: root.newestNote ? root.displayText(root.newestNote) : "No notes yet"
                             size: Theming.fontSizeSmall
                             weight: MatusText.Weight.DemiBold
                             color: root.onSurface
@@ -572,7 +580,7 @@ BackgroundWidgetRoot {
                         }
 
                         MatusIcon {
-                            visible: root.heroNote && root.heroNote.pinned
+                            visible: root.newestNote && root.newestNote.pinned
                             text: "push_pin"
                             font.pixelSize: 13
                             fill: 1
@@ -583,7 +591,7 @@ BackgroundWidgetRoot {
                     MatusText {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        text: root.heroNote ? (root.cleanSnippet(root.heroNote.body) || "No additional text") : "Click + on the left to write a new note."
+                        text: root.newestNote ? (root.cleanSnippet(root.newestNote.body) || "No additional text") : "Click + on the left to write a new note."
                         size: Theming.fontSizeSmaller
                         color: root.dimColor
                         elide: Text.ElideRight
@@ -597,7 +605,7 @@ BackgroundWidgetRoot {
                         spacing: 4
 
                         MatusText {
-                            text: root.heroNote ? Qt.formatDateTime(new Date(root.heroNote.updatedAt || Date.now()), "d MMM, hh:mm") : ""
+                            text: root.newestNote ? Qt.formatDateTime(new Date(root.newestNote.updatedAt || Date.now()), "d MMM, hh:mm") : ""
                             size: Theming.fontSizeSmallest
                             color: root.hintColor
                         }
@@ -618,8 +626,8 @@ BackgroundWidgetRoot {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        if (root.heroNote)
-                            root.openNote(root.heroNote)
+                        if (root.newestNote)
+                            root.openNote(root.newestNote)
                         else
                             root.openNewNote()
                     }

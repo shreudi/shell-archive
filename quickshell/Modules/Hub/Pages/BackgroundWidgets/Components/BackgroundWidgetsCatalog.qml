@@ -16,42 +16,37 @@ ColumnLayout {
 
     readonly property bool confirmOpen: removeAllPopup.isOpen
 
-    readonly property var _categories: [
-        {
-            "name": "Clocks",
-            "icon": "schedule"
-        },
-        {
-            "name": "Weather",
-            "icon": "partly_cloudy_day"
-        },
-        {
-            "name": "Calendar",
-            "icon": "calendar_month"
-        },
-        {
-            "name": "Media",
-            "icon": "music_note"
-        },
-        {
-            "name": "Productivity",
-            "icon": "checklist"
-        },
-        {
-            "name": "System",
-            "icon": "memory"
-        },
-        {
-            "name": "Custom & Personal",
-            "icon": "palette"
-        },
-        {
-            "name": "Images",
-            "icon": "image"
+    readonly property var _categories: {
+        var out = []
+        var seen = {}
+        for (var i = 0; i < MatusWidgetRegistry.entries.length; i++) {
+            var cat = MatusWidgetRegistry.entries[i].category
+            if (!seen[cat]) {
+                seen[cat] = true
+                out.push({
+                    "name": cat,
+                    "icon": root._categoryIcon(cat)
+                })
+            }
         }
-    ]
+        return out
+    }
 
     signal openWidgetSettings(string registryId, int subPageIdx)
+
+    function _categoryIcon(category) {
+        var icons = {
+            "Clocks": "schedule",
+            "Weather": "partly_cloudy_day",
+            "Calendar": "calendar_month",
+            "Media": "music_note",
+            "Productivity": "checklist",
+            "System": "memory",
+            "Custom & Personal": "palette",
+            "Images": "image"
+        }
+        return icons[category] || ""
+    }
 
     function _entriesForCategory(category) {
         var out = []
@@ -174,6 +169,8 @@ ColumnLayout {
                     spacing: Math.round(2 * Theming.spacingMultiplier)
 
                     Repeater {
+                        id: catEntries
+
                         model: root._entriesForCategory(catRow.modelData.name)
 
                         delegate: BackgroundWidgetTile {
@@ -181,7 +178,7 @@ ColumnLayout {
                             required property int index
 
                             first: index === 0
-                            last: index === root._entriesForCategory(modelData.category).length - 1
+                            last: index === catEntries.count - 1
                             name: modelData.name
                             iconName: modelData.icon
                             widgetSubtitle: modelData.id === "sticker" ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : "") : ""
@@ -217,7 +214,7 @@ ColumnLayout {
                                 name: shapeRow.modelData.text
                                 iconName: "image"
                                 widgetSubtitle: "Click to add an image in this shape"
-                                chipLabel: shapeRow._shapeCount > 0 ? shapeRow._shapeCount.toString() : "Add"
+                                chipLabel: shapeRow._shapeCount.toString()
                                 isAdded: shapeRow._shapeCount > 0
                                 subPageIdx: 15
                                 tone: root.tone

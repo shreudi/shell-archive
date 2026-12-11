@@ -541,7 +541,8 @@ Item {
                         }
                         // Canvas: gear enters edit mode with this widget selected
                         MatusEditMode.openEditMode("")
-                        MatusEditMode.selectWidget(root.registryId)
+                        if (MatusEditMode.active)
+                            MatusEditMode.selectWidget(root.registryId)
                         MatusLogger.log("BgW", "Widget settings requested: entering edit mode for " + root.registryId)
                     }
 

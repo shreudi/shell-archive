@@ -21,9 +21,25 @@ HubPageBase {
     property int idCounter: 0
 
     // --- Functions ---
-    function _shapeIndexFor(shape) {
+    // Legacy shapes removed from the curated list stay selectable as-is instead of falling back to index 0
+    function _shapeModelFor(shape) {
+        var s = shape || "Rounded"
         for (var i = 0; i < root.shapeModel.length; i++) {
-            if (root.shapeModel[i].value === shape)
+            if (root.shapeModel[i].value === s)
+                return root.shapeModel
+        }
+        return root.shapeModel.concat([
+            {
+                "value": s,
+                "text": s + " (legacy)"
+            }
+        ])
+    }
+
+    function _shapeIndexFor(shape, model) {
+        var s = shape || "Rounded"
+        for (var i = 0; i < model.length; i++) {
+            if (model[i].value === s)
                 return i
         }
         return 0
@@ -251,11 +267,11 @@ HubPageBase {
                     MatusSplitButton {
                         Layout.alignment: Qt.AlignVCenter
                         mode: MatusSplitButton.Mode.TextOnly
-                        model: root.shapeModel
-                        currentIndex: root._shapeIndexFor(entryCard.modelData.shape)
+                        model: root._shapeModelFor(entryCard.modelData.shape)
+                        currentIndex: root._shapeIndexFor(entryCard.modelData.shape, root._shapeModelFor(entryCard.modelData.shape))
                         onSelected: function (idx) {
                             root.commitEntry(entryCard.modelData.id, {
-                                shape: root.shapeModel[idx].value
+                                shape: root._shapeModelFor(entryCard.modelData.shape)[idx].value
                             })
                         }
                     }
