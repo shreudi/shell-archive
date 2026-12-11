@@ -173,12 +173,17 @@ Variants {
 
                 readonly property bool isWidgetCanvas: true
                 property bool dragging: false
+                property bool nudging: false
                 property bool locked: true
                 property bool centerXActive: false
                 property bool centerYActive: false
 
                 function setDragging(active) {
                     gridCanvas.dragging = active
+                }
+
+                function setNudging(active) {
+                    gridCanvas.nudging = active
                 }
 
                 function setCenterActive(xActive, yActive) {
@@ -1095,16 +1100,15 @@ Variants {
                     }
                 }
 
-                // Alignment tile grid lines for normal non-edit dragging (edit mode
-                // renders its swept grid clipped inside CardPoster).
-                Loader {
+                // Alignment tile grid lines for normal non-edit dragging and
+                // arrow-key nudging (edit mode renders its swept grid clipped
+                // inside CardPoster). Fades via WidgetGridLines.shown.
+                WidgetGridLines {
                     anchors.fill: parent
                     z: -1
-                    active: canvasWindow.isPrimary && !MatusEditMode.presented && gridCanvas.dragging
-                    sourceComponent: WidgetGridLines {
-                        centerXActive: gridCanvas.centerXActive
-                        centerYActive: gridCanvas.centerYActive
-                    }
+                    shown: canvasWindow.isPrimary && !MatusEditMode.presented && (gridCanvas.dragging || gridCanvas.nudging)
+                    centerXActive: gridCanvas.centerXActive
+                    centerYActive: gridCanvas.centerYActive
                 }
             }
         }

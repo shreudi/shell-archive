@@ -133,16 +133,14 @@ Item {
             }
         }
 
-        // Clipped alignment grid sweeping left-to-right across the card
-        Loader {
+        // Clipped alignment grid sweeping left-to-right across the card;
+        // fades via WidgetGridLines.shown
+        WidgetGridLines {
             anchors.fill: parent
-            active: root.gridVisible
-
-            sourceComponent: WidgetGridLines {
-                centerXActive: root.centerXActive
-                centerYActive: root.centerYActive
-                reveal: MatusEditMode.reveal
-            }
+            shown: root.gridVisible
+            centerXActive: root.centerXActive
+            centerYActive: root.centerYActive
+            reveal: MatusEditMode.reveal
         }
 
         // Nebula pass-of-light sweep band clipped inside the desktop card
