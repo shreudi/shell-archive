@@ -238,6 +238,8 @@ Item {
 
             // Drag the panel by its header; translation is cumulative since grab
             DragHandler {
+                id: panelDrag
+
                 target: null
 
                 onActiveChanged: {
@@ -254,6 +256,13 @@ Item {
                     root._dragX = root._grabDragX + translation.x
                     root._dragY = root._grabDragY + translation.y
                 }
+            }
+
+            // Drag affordance cursor (house pattern: open hand, closed while dragging);
+            // disabled over the close button so its pointing-hand cursor wins
+            HoverHandler {
+                enabled: !closeButton.hovered
+                cursorShape: panelDrag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
             }
 
             MatusIcon {
@@ -283,6 +292,8 @@ Item {
             }
 
             MatusIconButton {
+                id: closeButton
+
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "close"
                 bgColor: Theming.primaryContainer
