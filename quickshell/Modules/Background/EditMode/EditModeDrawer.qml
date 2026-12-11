@@ -186,7 +186,9 @@ Item {
                     iconName: "arrow_back"
                     buttonSize: Theming.iconCircleSize
                     iconSize: Theming.iconSizeSm
-                    restShape: MaterialShape.Shape.Circle
+                    bgColor: Theming.primaryContainer
+                    iconColor: Theming.primaryContainerOn
+                    restShape: MaterialShape.Shape.Cookie9Sided
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     onClicked: root._category = ""
                 }
@@ -219,7 +221,9 @@ Item {
                     iconName: "open_in_new"
                     buttonSize: Theming.iconCircleSize
                     iconSize: Theming.iconSizeSm
-                    restShape: MaterialShape.Shape.Circle
+                    bgColor: Theming.primaryContainer
+                    iconColor: Theming.primaryContainerOn
+                    restShape: MaterialShape.Shape.Cookie9Sided
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     onClicked: root._openFullSettings("widgets")
                 }

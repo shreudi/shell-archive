@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages as BWSubpages
@@ -265,13 +266,6 @@ Item {
                 cursorShape: panelDrag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
             }
 
-            MatusIcon {
-                Layout.alignment: Qt.AlignVCenter
-                text: root._entry ? root._entry.icon : ""
-                font.pixelSize: Theming.iconSizeLg
-                color: Theming.primary
-            }
-
             Column {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
@@ -296,8 +290,11 @@ Item {
 
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "close"
+                iconSize: Theming.iconSizeSm
                 bgColor: Theming.primaryContainer
                 iconColor: Theming.primaryContainerOn
+                restShape: MaterialShape.Shape.Cookie9Sided
+                morphShape: MaterialShape.Shape.Cookie9Sided
                 buttonSize: Theming.iconCircleSize
                 onClicked: MatusEditMode.closeWidgetMenu()
             }
