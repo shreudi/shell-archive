@@ -37,7 +37,8 @@ Item {
     readonly property real visualMarginY: height * (root.scale - 1.0) / 2.0
     readonly property real _editRevealT: (MatusEditMode.presented && root.canvas && root.canvas.width > 0) ? MatusEditMode.revealAt(root.x + root.width / 2, root.canvas.width) : 0.0
     readonly property bool _editKnobsIn: root._editRevealT > 0.55
-    readonly property bool _isSelected: MatusEditMode.active && root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId
+    // Edit mode: always selectable. Unlocked canvas: selectable only while unlocked
+    readonly property bool _isSelected: root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId && (MatusEditMode.active || !root._dragLocked)
 
     // --- Local State ---
     property bool pulsing: false
@@ -48,6 +49,7 @@ Item {
     property real resizeStartDist: 1.0
     property real resizeStartScale: 1.0
     property point resizeCenter: Qt.point(0, 0)
+    property bool _nudging: false
 
     signal positionCommitted(real newX, real newY)
     signal scaleCommitted(real newScale)
@@ -126,7 +128,48 @@ Item {
         return Math.max(0.50, Math.min(2.00, Math.round(clamped / 0.05) * 0.05))
     }
 
+    // Arrow-key nudge: live move per press, committed as one burst (see finishNudge)
+    function nudgeBy(dx, dy) {
+        if (root._dragLocked || root.dragging || root.isResizing)
+            return false
+        if (!root._nudging) {
+            root._nudging = true
+            root.dragStartX = root.x
+            root.dragStartY = root.y
+        }
+        root.x = root.clampX(root.x + dx)
+        root.y = root.clampY(root.y + dy)
+        root.updateCenterHighlight()
+        nudgeCommitTimer.restart()
+        return true
+    }
+
+    function nudgeForKey(key, coarse) {
+        var step = coarse ? 10 : 1
+        if (key === Qt.Key_Left)
+            return root.nudgeBy(-step, 0)
+        if (key === Qt.Key_Right)
+            return root.nudgeBy(step, 0)
+        if (key === Qt.Key_Up)
+            return root.nudgeBy(0, -step)
+        if (key === Qt.Key_Down)
+            return root.nudgeBy(0, step)
+        return false
+    }
+
+    function finishNudge() {
+        if (!root._nudging)
+            return
+        root._nudging = false
+        nudgeCommitTimer.stop()
+        if (root.canvas)
+            root.canvas.setCenterActive(false, false)
+        if (root.x !== root.dragStartX || root.y !== root.dragStartY)
+            root.positionCommitted(root.x, root.y)
+    }
+
     function beginResize(mouse) {
+        root.finishNudge()
         var center = root.mapToItem(null, root.width / 2, root.height / 2)
         var cursor = (mouse.scenePosition !== undefined) ? mouse.scenePosition : (mouse.globalPosition !== undefined ? mouse.globalPosition : resizeHandle.mapToItem(null, mouse.x, mouse.y))
         root.resizeCenter = Qt.point(center.x, center.y)
@@ -203,6 +246,21 @@ Item {
     height: implicitHeight
     scale: root.effectiveScale * root.pulseScale
 
+    // shortcut: selection by registryId is ambiguous for shared-id cards (free
+    // resources); the last wrapper to claim selection wins the nudge target
+    on_IsSelectedChanged: {
+        if (root._isSelected)
+            MatusEditMode.selectedItem = root
+        else if (MatusEditMode.selectedItem === root)
+            MatusEditMode.selectedItem = null
+    }
+
+    Component.onDestruction: {
+        root.finishNudge()
+        if (MatusEditMode.selectedItem === root)
+            MatusEditMode.selectedItem = null
+    }
+
     Component.onCompleted: {
         root.canvas = root.findCanvas(root)
         root.applyConfigPosition()
@@ -227,6 +285,8 @@ Item {
         root.applyConfigPosition()
 
     onLockedChanged: {
+        if (root.locked && MatusEditMode.selectedItem === root)
+            MatusEditMode.clearSelection()
         if (!root.lockPulseArmed)
             return
         root.pulsing = true
@@ -237,6 +297,7 @@ Item {
         if (root.canvas)
             root.canvas.setDragging(root.dragging)
         if (root.dragging) {
+            root.finishNudge()
             root.dragStartX = root.x
             root.dragStartY = root.y
             root.updateCenterHighlight()
@@ -248,6 +309,37 @@ Item {
             root.canvas.setCenterActive(false, false)
         if (root.x !== root.dragStartX || root.y !== root.dragStartY)
             root.positionCommitted(root.x, root.y)
+    }
+
+    // Unlocked-canvas keyboard focus: arrows nudge, Esc releases focus.
+    // Edit mode keys arrive via EditModeChromeWindow instead.
+    Keys.onPressed: event => {
+        if (MatusEditMode.active || MatusState.desktopWidgetEditing)
+            return
+        if (event.key === Qt.Key_Escape) {
+            event.accepted = true
+            MatusEditMode.clearSelection()
+        } else {
+            event.accepted = root.nudgeForKey(event.key, Boolean(event.modifiers & Qt.ShiftModifier))
+        }
+    }
+
+    // A text input inside any widget takes the keyboard; yield focus to it
+    Connections {
+        function onDesktopWidgetEditingChanged() {
+            if (MatusState.desktopWidgetEditing && MatusEditMode.selectedItem === root)
+                MatusEditMode.clearSelection()
+        }
+
+        target: MatusState
+    }
+
+    // Nudge-burst commit: fires once shortly after the last arrow press
+    Timer {
+        id: nudgeCommitTimer
+
+        interval: 450
+        onTriggered: root.finishNudge()
     }
 
     // Play pulse anim on lock toggle
@@ -297,8 +389,8 @@ Item {
                 return Theming.withAlpha(Theming.primary, 0.35 + 0.55 * (1 - root._settle))
             return Theming.withAlpha(Theming.surfaceOn, 0.34)
         }
-        opacity: root._editRevealT
-        visible: root._editRevealT > 0.001 && !root.dragging
+        opacity: MatusEditMode.active ? root._editRevealT : (root._isSelected ? 1.0 : 0.0)
+        visible: opacity > 0.001 && !root.dragging
 
         Behavior on border.color {
             MatusColorAnim {
@@ -351,6 +443,17 @@ Item {
                 }
             } else if (MatusEditMode.active && root.registryId !== "") {
                 MatusEditMode.selectWidget(root.registryId)
+            } else if (!root._dragLocked) {
+                // Unlocked canvas: click-focus this widget for arrow nudging
+                if (MatusEditMode.selectedItem && MatusEditMode.selectedItem !== root)
+                    MatusEditMode.selectedItem.finishNudge()
+                if (root.registryId !== "")
+                    MatusEditMode.selectWidget(root.registryId)
+                else
+                    MatusEditMode.clearSelection()
+                MatusEditMode.selectedItem = root
+                MatusState.desktopWidgetFocused = true
+                root.forceActiveFocus()
             }
         }
 

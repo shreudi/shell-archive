@@ -53,7 +53,7 @@ Variants {
         WlrLayershell.layer: (canvasWindow._isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
         // OnDemand only while a widget edits text (todo/notes) on primary screen outside edit mode
-        WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && MatusState.desktopWidgetEditing && !MatusEditMode.active) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && !MatusEditMode.active && (MatusState.desktopWidgetEditing || MatusState.desktopWidgetFocused)) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
 
@@ -80,11 +80,11 @@ Variants {
             onClicked: mouse => MatusEditMode.openDesktopMenu(modelData.name, mouse.x, mouse.y)
         }
 
-        // Edit mode: clicking empty canvas clears the selection and widget menu
+        // Edit mode / focused unlocked canvas: clicking empty canvas clears selection
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton
-            enabled: MatusEditMode.active
+            enabled: MatusEditMode.active || MatusState.desktopWidgetFocused
             onClicked: {
                 MatusEditMode.closeWidgetMenu()
                 MatusEditMode.clearSelection()
