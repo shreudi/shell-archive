@@ -44,7 +44,7 @@ In addition to the smell baseline below, the Standards sub-agent must check ever
    - `Connections` blocks place signal handlers BEFORE `target`/`enabled`.
    - Layout files do not inline heavy popup instantiations, complex input masks, or `GlobalShortcut` bindings.
 2. **Design Tokens & Scaling (`.agents/docs/ui/design-tokens.md`)**:
-   - All dimensions, fonts, padding, spacing, and radii use hardcoded base × `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). No raw unscaled numbers or token-addition soup.
+   - All dimensions, fonts, padding, spacing, and radii use hardcoded base × `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). No raw unscaled numbers or token-addition soup. **Exception — background widgets** (`quickshell/Modules/Background/BackgroundWidgets/`, rooted at `BackgroundWidgetRoot`): exempt from `Theming.*Multiplier` (wrapper canvas `widgetScale`/`renderScale` scaling) — raw base numbers outside `MatusSupersampled` holders, `base * root.renderScale` inside them, never both multipliers.
    - Colors use `Theming.<role>` and `Theming.withAlpha()` — zero hardcoded hex codes.
 3. **Component Catalog Reuse (`quickshell/Components/`)**:
    - Uses `MatusText` (no bare `Text` unless `// matus-text-keep`), `MatusIcon` (no bare glyph `Text`), and existing `qs.Components.*` primitives rather than reinventing them.

@@ -13,7 +13,7 @@ Gather context from the repository and user request first. Ask concise questions
 
 1. **Target surface:** Bar widget, dock, popout/drawer, floating window, or full-screen overlay/modal.
 2. **Screen shape & geometry:** Anchored edge, aspect ratio, panel/window bounds, and expansion direction.
-3. **Resolution & DPI:** Scaling expectations with `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`).
+3. **Resolution & DPI:** Scaling expectations with `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`). Exception: background widgets (`quickshell/Modules/Background/BackgroundWidgets/`) are exempt — the wrapper canvas applies `widgetScale`/`renderScale`, so raw bases outside `MatusSupersampled` holders and `base * root.renderScale` inside them.
 4. **Existing design system:** `Theming.qml` M3 roles, 6-tier tonal hierarchy, and `qs.Components.*` catalog.
 5. **Content priority ranking:** Primary action/readout vs secondary controls vs tertiary metadata.
 6. **Viewing distance & input mode:** Pointer, keyboard shortcuts/focus navigation, trackpad gestures, or glanceable OSD.
@@ -45,7 +45,7 @@ Before writing QML, prototype **2–3 genuinely distinct layout directions** in 
 
 Once a direction is approved, produce a concrete QML mapping plan:
 
-1. **Token mapping:** Map every surface, text, spacing, radius, and motion transition to `Theming.*`, `Theming.*Multiplier`, and `MatusMotion` / `Components/Animations/`.
+1. **Token mapping:** Map every surface, text, spacing, radius, and motion transition to `Theming.*`, `Theming.*Multiplier`, and `MatusMotion` / `Components/Animations/` (background widgets excepted from multipliers — see intake item 3).
 2. **Component mapping:** Map each UI element to `qs.Components.*` (see [`design-standard`](../design-standard/SKILL.md)). Explicitly flag any gaps (e.g., standalone toolbars, snackbar, tooltip, checkbox, radio) that require custom composition.
 3. **Mock-data first:** Implement the QML view with local mock data first so all states (`default`, `loading`, `empty`, `error`, `success`) can be verified cleanly before wiring `Services.*` or `matus` backend IPC.
 

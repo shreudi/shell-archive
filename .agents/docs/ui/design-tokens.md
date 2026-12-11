@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Design Tokens, Scale Multipliers, Typography, Radii, Color Roles, and Shadow Recipes
 - Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`, `quickshell/Core/MatusMotion.qml`
 - Key Symbols: `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, `fallbackPalette`
-- Related Docs: .agents/docs/ui/colours-hierarchy.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md
+- Related Docs: .agents/docs/ui/colours-hierarchy.md, .agents/docs/ui/components.md, .agents/docs/ui/motion-and-shapes.md, .agents/docs/architecture/background-widgets.md
 - Relevant Skills: design-standard
 -->
 
@@ -22,6 +22,8 @@ User configuration adjusts four dynamic layout multipliers stored in `MatusConfi
 | **Padding** | `paddingScale` | `0.6 + (scale * 0.08)` | 0.6x | 1.0x | 1.4x |
 | **Spacing** | `spacingScale` | `0.6 + (scale * 0.08)` | 0.6x | 1.0x | 1.4x |
 | **Corner Radius**| `radiusScale` | `scale / 5.0` | 0.0x (Sharp) | 1.0x | 2.0x |
+
+**Exception — background widgets:** Widgets under `quickshell/Modules/Background/BackgroundWidgets/` (rooted at `BackgroundWidgetRoot`) are exempt from `Theming.*Multiplier`. Their wrapper canvas already applies its own scale (`widgetScale` → `effectiveScale`/`renderScale`, clamped 1–3, via `MatusSupersampled` holders), so applying a `Theming` multiplier on top would double-scale. Use raw base numbers outside a supersampled holder and `base * root.renderScale` for absolutes inside one — never both. All other token rules (colors, `MatusText`/`MatusIcon`, motion) still apply. See [background-widgets.md](../architecture/background-widgets.md) §2.3.
 
 ---
 
