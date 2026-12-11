@@ -530,13 +530,19 @@ Item {
                     cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
                     onClicked: {
-                        // Edit mode: gear opens the per-widget menu instead of the Hub page
-                        if (MatusEditMode.active && root.registryId !== "") {
+                        if (root.registryId === "") {
+                            MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
+                            return
+                        }
+                        // Edit mode: gear opens the per-widget config menu
+                        if (MatusEditMode.active) {
                             MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
                             return
                         }
-                        MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
-                        MatusLogger.log("BgW", "Widget settings requested: sub-page " + root.settingsSubPage)
+                        // Canvas: gear enters edit mode with this widget selected
+                        MatusEditMode.openEditMode("")
+                        MatusEditMode.selectWidget(root.registryId)
+                        MatusLogger.log("BgW", "Widget settings requested: entering edit mode for " + root.registryId)
                     }
 
                     MatusIcon {
