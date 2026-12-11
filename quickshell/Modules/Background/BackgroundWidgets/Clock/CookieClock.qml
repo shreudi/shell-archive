@@ -257,9 +257,9 @@ BackgroundWidgetRoot {
             Rectangle {
                 z: 12
                 anchors.centerIn: parent
-                width: 10
-                height: 10
-                radius: 5
+                width: 10 * root.renderScale
+                height: 10 * root.renderScale
+                radius: 5 * root.renderScale
                 color: root.colMinuteHand
             }
 
@@ -457,17 +457,19 @@ BackgroundWidgetRoot {
                         maskThresholdMin: 0.5
                     }
 
+                    // Inside the supersampled holder layout is already ×renderScale, so the
+                    // shader's layout→screen factor is effectiveScale/renderScale (not effectiveScale)
                     MatusDitherBlur {
                         anchors.centerIn: parent
                         width: Math.ceil(parent.width * 1.5)
                         height: Math.ceil(parent.height * 1.5)
                         rotation: -cookieContainer.ambientRotation
                         cornerRadius: 0
-                        canvasX: root.visualCanvasX - (width - parent.width) / 2 * root.effectiveScale
-                        canvasY: root.visualCanvasY - (height - parent.height) / 2 * root.effectiveScale
+                        canvasX: root.visualCanvasX - (width - parent.width) / 2 * root.effectiveScale / root.renderScale
+                        canvasY: root.visualCanvasY - (height - parent.height) / 2 * root.effectiveScale / root.renderScale
                         screenWidth: root.screenWidth
                         screenHeight: root.screenHeight
-                        visualScale: root.effectiveScale
+                        visualScale: root.effectiveScale / root.renderScale
                     }
                 }
             }
@@ -505,17 +507,17 @@ BackgroundWidgetRoot {
         }
     }
 
-    // Dial marks: dots, numbers, full lines, or none — crossfades between styles
+    // Dial marks: cardinal numbers, minimal dots, full lines, or none — crossfades between styles
     component MinuteMarks: Item {
         id: marksRoot
 
         property color color: Theming.primaryContainerOn
-        property string style: "numbers"
+        property string style: "cardinal"
 
         // 12-3-6-9 big subtle hour numbers
         FadeGroup {
             anchors.fill: parent
-            shown: marksRoot.style === "numbers"
+            shown: marksRoot.style === "cardinal"
 
             Repeater {
                 model: 4
@@ -532,10 +534,10 @@ BackgroundWidgetRoot {
                         anchors {
                             top: parent.top
                             horizontalCenter: parent.horizontalCenter
-                            topMargin: 12
+                            topMargin: 12 * root.renderScale
                         }
-                        width: 60
-                        height: 60
+                        width: 60 * root.renderScale
+                        height: 60 * root.renderScale
 
                         // matus-text-keep: Titan One clock numeral (font.bold on display font).
                         Text {
@@ -553,10 +555,10 @@ BackgroundWidgetRoot {
             }
         }
 
-        // 12 Dots
+        // Minimal: 12 dots
         FadeGroup {
             anchors.fill: parent
-            shown: marksRoot.style === "dots"
+            shown: marksRoot.style === "minimal"
 
             Repeater {
                 model: 12
@@ -569,11 +571,11 @@ BackgroundWidgetRoot {
 
                     Rectangle {
                         anchors.left: parent.left
-                        anchors.leftMargin: 14
+                        anchors.leftMargin: 14 * root.renderScale
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 6
-                        height: 6
-                        radius: 3
+                        width: 6 * root.renderScale
+                        height: 6 * root.renderScale
+                        radius: 3 * root.renderScale
                         color: Theming.withAlpha(marksRoot.color, 0.6)
                     }
                 }
@@ -596,11 +598,11 @@ BackgroundWidgetRoot {
 
                     Rectangle {
                         anchors.left: parent.left
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 12 * root.renderScale
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 12
-                        height: 3
-                        radius: 1.5
+                        width: 12 * root.renderScale
+                        height: 3 * root.renderScale
+                        radius: 1.5 * root.renderScale
                         color: Theming.withAlpha(marksRoot.color, 0.6)
                     }
                 }
@@ -618,11 +620,11 @@ BackgroundWidgetRoot {
 
                     Rectangle {
                         anchors.left: parent.left
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 12 * root.renderScale
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 5
-                        height: 1.5
-                        radius: 0.75
+                        width: 5 * root.renderScale
+                        height: 1.5 * root.renderScale
+                        radius: 0.75 * root.renderScale
                         color: Theming.withAlpha(marksRoot.color, 0.3)
                     }
                 }
@@ -647,7 +649,7 @@ BackgroundWidgetRoot {
             font.family: Theming.fontFamilyDisplay
             font.pixelSize: 70 * root.renderScale
             font.weight: Font.Medium
-            font.letterSpacing: 4
+            font.letterSpacing: 4 * root.renderScale
             renderType: Text.QtRendering
         }
 
@@ -658,7 +660,7 @@ BackgroundWidgetRoot {
             font.family: Theming.fontFamilyDisplay
             font.pixelSize: 70 * root.renderScale
             font.weight: Font.Medium
-            font.letterSpacing: 4
+            font.letterSpacing: 4 * root.renderScale
             renderType: Text.QtRendering
         }
     }
@@ -672,8 +674,8 @@ BackgroundWidgetRoot {
         property string style: "fill"
         property color color: Theming.primary
 
-        readonly property real handLength: 74
-        readonly property real handWidth: style === "classic" ? 10 : 20
+        readonly property real handLength: 74 * root.renderScale
+        readonly property real handWidth: (style === "classic" ? 10 : 20) * root.renderScale
 
         // Fill color fades out in the hollow style; border stays for the outlined look
         property real fillColorAlpha: style === "hollow" ? 0 : 1
@@ -701,7 +703,7 @@ BackgroundWidgetRoot {
             radius: height / 2
             color: Qt.rgba(hourHandRoot.color.r, hourHandRoot.color.g, hourHandRoot.color.b, hourHandRoot.fillColorAlpha)
             border.color: hourHandRoot.color
-            border.width: 4
+            border.width: 4 * root.renderScale
 
             Behavior on x {
                 MorphAnim {}
@@ -721,8 +723,8 @@ BackgroundWidgetRoot {
         property string style: "medium"
         property color color: Theming.tertiary
 
-        readonly property real handLength: 95
-        readonly property real handWidth: style === "bold" ? 20 : (style === "medium" ? 14 : (style === "classic" ? 5 : 6))
+        readonly property real handLength: 95 * root.renderScale
+        readonly property real handWidth: (style === "bold" ? 20 : (style === "medium" ? 14 : (style === "classic" ? 5 : 6))) * root.renderScale
 
         rotation: -90 + (360 / 60) * clockMinute
 
@@ -737,7 +739,7 @@ BackgroundWidgetRoot {
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            x: Math.round(parent.width / 2 - minuteHandRoot.handWidth / 2) - (minuteHandRoot.style === "classic" ? 15 : 0)
+            x: Math.round(parent.width / 2 - minuteHandRoot.handWidth / 2) - (minuteHandRoot.style === "classic" ? 15 * root.renderScale : 0)
             width: minuteHandRoot.handLength
             height: minuteHandRoot.handWidth
             radius: height / 2
@@ -761,7 +763,7 @@ BackgroundWidgetRoot {
         property string style: "dot"
         property color color: Theming.secondary
 
-        readonly property real dotSize: 18
+        readonly property real dotSize: 18 * root.renderScale
 
         rotation: -90 + (360 / 60) * clockSecond
 
@@ -776,10 +778,10 @@ BackgroundWidgetRoot {
         // Line style
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            x: Math.round(parent.width / 2 - 1)
-            width: secondHandRoot.style === "dot" ? 0 : 95
-            height: 2
-            radius: 1
+            x: Math.round(parent.width / 2 - root.renderScale)
+            width: secondHandRoot.style === "dot" ? 0 : 95 * root.renderScale
+            height: 2 * root.renderScale
+            radius: root.renderScale
             color: secondHandRoot.color
             visible: width > 0
 
@@ -791,7 +793,7 @@ BackgroundWidgetRoot {
         // Dot or satellite style
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            x: Math.round(parent.width / 2 + 92 - secondHandRoot.dotSize / 2)
+            x: Math.round(parent.width / 2 + 92 * root.renderScale - secondHandRoot.dotSize / 2)
             width: secondHandRoot.dotSize
             height: secondHandRoot.dotSize
             radius: secondHandRoot.dotSize / 2
