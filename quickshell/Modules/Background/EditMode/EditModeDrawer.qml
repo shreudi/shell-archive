@@ -180,19 +180,6 @@ Item {
                 Layout.fillWidth: true
                 spacing: Math.round(10 * Theming.spacingMultiplier)
 
-                MatusIconButton {
-                    visible: root._onSubpage
-                    Layout.alignment: Qt.AlignVCenter
-                    iconName: "arrow_back"
-                    buttonSize: Theming.iconCircleSize
-                    iconSize: Theming.iconSizeSm
-                    bgColor: Theming.primaryContainer
-                    iconColor: Theming.primaryContainerOn
-                    restShape: MaterialShape.Shape.Cookie9Sided
-                    morphShape: MaterialShape.Shape.Cookie9Sided
-                    onClicked: root._category = ""
-                }
-
                 ColumnLayout {
                     Layout.alignment: Qt.AlignVCenter
                     spacing: Math.round(1 * Theming.spacingMultiplier)
@@ -215,8 +202,8 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                // Open full Background Widgets chapter in Hub and exit edit mode
                 MatusIconButton {
+                    visible: !root._onSubpage
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "open_in_new"
                     buttonSize: Theming.iconCircleSize
@@ -226,6 +213,19 @@ Item {
                     restShape: MaterialShape.Shape.Cookie9Sided
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     onClicked: root._openFullSettings("widgets")
+                }
+
+                MatusIconButton {
+                    visible: root._onSubpage
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: "arrow_back"
+                    buttonSize: Theming.iconCircleSize
+                    iconSize: Theming.iconSizeSm
+                    bgColor: Theming.primaryContainer
+                    iconColor: Theming.primaryContainerOn
+                    restShape: MaterialShape.Shape.Cookie9Sided
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    onClicked: root._category = ""
                 }
             }
 
