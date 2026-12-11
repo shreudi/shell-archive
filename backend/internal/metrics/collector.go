@@ -19,6 +19,11 @@ type MetricsData struct {
 	GPU     GPUData  `json:"gpu"`
 }
 
+// pausedTickPeriod replaces the ticker period while paused: long enough
+// that a paused collector effectively never wakes, short enough that
+// Reset-based resume needs no extra signalling channel.
+const pausedTickPeriod = time.Hour
+
 // Collector orchestrates all metric collectors and handles periodic broadcasts.
 type Collector struct {
 	cpu      *CPUCollector
@@ -33,6 +38,8 @@ type Collector struct {
 	wg       sync.WaitGroup
 	lastData MetricsData
 	sampled  bool
+	paused   bool
+	samples  int
 	mu       sync.RWMutex
 }
 
@@ -64,13 +71,15 @@ func (c *Collector) registerHandlers() {
 	}
 
 	// Immediate metrics request — return cached sample if available so
-	// on-demand queries never skew CPU/network delta intervals.
+	// on-demand queries never skew CPU/network delta intervals. While
+	// paused the cache may be arbitrarily stale, so sample fresh once.
 	c.srv.RegisterHandler("get_metrics", func(client net.Conn, raw []byte) error {
 		c.mu.RLock()
+		paused := c.paused
 		sampled := c.sampled
 		data := c.lastData
 		c.mu.RUnlock()
-		if !sampled {
+		if paused || !sampled {
 			data = c.Sample()
 		}
 		return c.srv.Reply(client, "metrics", data)
@@ -91,7 +100,9 @@ func (c *Collector) registerHandlers() {
 		return nil
 	})
 
-	// Metrics interval adjustment request (e.g. fast polling when popout is open)
+	// Metrics interval adjustment request. intervalMs==0 pauses periodic
+	// sampling (demand-driven: no consumer is looking); non-zero values
+	// keep the 250ms floor.
 	c.srv.RegisterHandler("set_metrics_interval", func(client net.Conn, raw []byte) error {
 		var req struct {
 			IntervalMs int `json:"intervalMs"`
@@ -99,22 +110,55 @@ func (c *Collector) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
-		if req.IntervalMs >= 250 {
+		switch {
+		case req.IntervalMs == 0:
+			c.SetInterval(0)
+		case req.IntervalMs >= 250:
 			c.SetInterval(time.Duration(req.IntervalMs) * time.Millisecond)
 		}
 		return nil
 	})
 }
 
-// SetInterval updates the polling interval dynamically.
+// SetInterval updates the polling interval dynamically. A non-positive
+// duration pauses periodic sampling: the ticker is parked on a long
+// period (no per-tick wakes) until a positive interval resumes it, at
+// which point one catch-up broadcast fires so consumers are not blank
+// for a whole interval.
 func (c *Collector) SetInterval(d time.Duration) {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	c.interval = d
-	if c.ticker != nil {
-		c.ticker.Reset(d)
+	wasPaused := c.paused
+	started := c.ticker != nil
+	if d <= 0 {
+		c.paused = true
+		if c.ticker != nil {
+			c.ticker.Reset(pausedTickPeriod)
+		}
+	} else {
+		c.paused = false
+		c.interval = d
+		if c.ticker != nil {
+			c.ticker.Reset(d)
+		}
 	}
+	c.mu.Unlock()
+
+	switch {
+	case c.isPaused() && !wasPaused:
+		logger.Infof("Metrics", "Collector paused (no consumers)")
+	case !c.isPaused() && wasPaused:
+		logger.Infof("Metrics", "Collector resumed (interval: %v)", d)
+		if started {
+			c.Broadcast()
+		}
+	}
+}
+
+// isPaused reports whether periodic sampling is paused.
+func (c *Collector) isPaused() bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.paused
 }
 
 // Sample immediately samples all metrics and caches the result.
@@ -130,6 +174,7 @@ func (c *Collector) Sample() MetricsData {
 	c.mu.Lock()
 	c.lastData = data
 	c.sampled = true
+	c.samples++
 	c.mu.Unlock()
 
 	return data
@@ -146,18 +191,36 @@ func (c *Collector) Broadcast() {
 // Start begins the periodic metrics collection and broadcast loop.
 func (c *Collector) Start() {
 	c.mu.Lock()
-	c.ticker = time.NewTicker(c.interval)
+	period := c.interval
+	if c.paused {
+		period = pausedTickPeriod
+	}
+	c.ticker = time.NewTicker(period)
+	ticker := c.ticker
+	paused := c.paused
 	c.mu.Unlock()
 
-	// Initial sample & broadcast
-	c.Broadcast()
+	// Initial sample & broadcast — skipped while paused, and while no
+	// client is connected (nobody to broadcast to). A nil server (tests)
+	// keeps the sample-only behaviour.
+	if !paused && (c.srv == nil || c.srv.ClientCount() > 0) {
+		c.Broadcast()
+	}
 
 	c.wg.Add(1)
 	go func() {
 		defer c.wg.Done()
 		for {
 			select {
-			case <-c.ticker.C:
+			case <-ticker.C:
+				// Parked ticks (paused, or an in-flight tick racing a
+				// pause) and ticks with nobody listening cost no sample.
+				if c.isPaused() {
+					continue
+				}
+				if c.srv != nil && c.srv.ClientCount() == 0 {
+					continue
+				}
 				c.Broadcast()
 			case <-c.quit:
 				return
@@ -165,7 +228,7 @@ func (c *Collector) Start() {
 		}
 	}()
 
-	logger.Infof("Metrics", "Collector started (interval: %v)", c.interval)
+	logger.Infof("Metrics", "Collector started (interval: %v, paused: %v)", c.interval, paused)
 }
 
 // Stop terminates the metrics collection loop.

@@ -23,15 +23,41 @@ Item {
     // --- Local State ---
     readonly property bool isPopoutOpen: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.toggleWidgetId === "systemMonitor"
 
+    // Background consumers, derived from the same config the surfaces are
+    // gated on: the bar widget exists when "systemMonitor" is in a bar
+    // layout (BarContent instantiates widgets from the layouts), and the
+    // desktop ResourcesWidget loaders need backgroundWidgets.enabled &&
+    // resources.enabled (plus a shown card in free-positioning mode).
+    readonly property bool _barMonitorVisible: MatusConfig.bar.leftLayout.indexOf("systemMonitor") >= 0 || MatusConfig.bar.middleLayout.indexOf("systemMonitor") >= 0 || MatusConfig.bar.rightLayout.indexOf("systemMonitor") >= 0
+    readonly property bool _backgroundResourcesVisible: MatusConfig.backgroundWidgets.enabled && MatusConfig.backgroundWidgets.resources.enabled && (!MatusConfig.backgroundWidgets.resources.freePositioning || MatusConfig.backgroundWidgets.resources.showCpu || MatusConfig.backgroundWidgets.resources.showRam || MatusConfig.backgroundWidgets.resources.showGpu || MatusConfig.backgroundWidgets.resources.showDisk)
+
+    // Demand-driven daemon sampling: 1s only while the popout is open,
+    // 10s for always-on background surfaces, paused (0) otherwise.
+    readonly property int _desiredIntervalMs: isPopoutOpen ? 1000 : (_barMonitorVisible || _backgroundResourcesVisible) ? 10000 : 0
+
+    // --- Functions ---
+    function _sendDesiredInterval() {
+        if (!MatusDaemonService.isConnected)
+            return
+        MatusDaemonService.send("set_metrics_interval", {
+            "intervalMs": _desiredIntervalMs
+        })
+        if (_desiredIntervalMs > 0)
+            MatusDaemonService.send("get_metrics")
+    }
+
     // --- Bindings & Listeners ---
-    onIsPopoutOpenChanged: {
-        if (MatusDaemonService.isConnected) {
-            MatusDaemonService.send("set_metrics_interval", {
-                "intervalMs": isPopoutOpen ? 1000 : 2000
-            })
-            if (isPopoutOpen)
-                MatusDaemonService.send("get_metrics")
+    on_DesiredIntervalMsChanged: _sendDesiredInterval()
+
+    Component.onCompleted: _sendDesiredInterval()
+
+    Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                root._sendDesiredInterval()
         }
+
+        target: MatusDaemonService
     }
 
     Connections {
