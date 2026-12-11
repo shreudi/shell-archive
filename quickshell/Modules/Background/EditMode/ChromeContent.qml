@@ -14,18 +14,9 @@ Item {
     readonly property alias menuItem: widgetMenu
     readonly property alias panelItem: widgetConfigPanel
     readonly property real progress: MatusEditMode.progress
+    readonly property var _cardTransform: MatusEditMode.currentTransform
 
-    // Per-widget context menu
-    EditWidgetMenu {
-        id: widgetMenu
-    }
-
-    // Per-widget options panel, anchored beside the widget like the menu
-    EditWidgetConfigPanel {
-        id: widgetConfigPanel
-    }
-
-    // Floating widget catalog drawer on the left of the card
+    // Widget catalog sidebar on the left of the card
     EditModeDrawer {
         id: drawer
 
@@ -36,8 +27,22 @@ Item {
         id: toolbar
 
         progress: root.progress
-        x: Math.round((parent.width - width) / 2)
+        // Centered directly above the poster card, following its shift
+        // when the drawer opens (same transform drives the canvas)
+        x: Math.min(Math.max(0, Math.round(root._cardTransform.x + (parent.width * root._cardTransform.scale - width) / 2)), Math.max(0, parent.width - width))
         // Clamp progress <= 1 so spatial overshoot never opens a gap at y = 0
         y: Math.round(-(1 - Math.min(1.0, root.progress)) * height)
+    }
+
+    // Per-widget context menu: declared after the drawer/toolbar layer so
+    // it always renders above the sidebar and top bar
+    EditWidgetMenu {
+        id: widgetMenu
+    }
+
+    // Per-widget options panel, anchored beside the widget like the menu;
+    // topmost chrome layer for the same reason
+    EditWidgetConfigPanel {
+        id: widgetConfigPanel
     }
 }

@@ -34,10 +34,13 @@ function viewportGeometry(input) {
     var usableRight = input.screenWidth - input.insetRight - input.margin
     var usableW = Math.max(0, usableRight - usableLeft)
     var centerX = Math.round(usableLeft + Math.max(0, (usableW - width) / 2))
-    var drawerX = Math.round(usableLeft + Math.max(0, (usableW - (width + drawerGap + input.drawerWidth)) / 2))
+    // Flush drawer: edge-connected sidebar pinned to the inset corner at full
+    // bleed; otherwise the drawer+card group centers as a unit when open
+    var flushDrawer = input.flushDrawer === true
+    var drawerX = flushDrawer ? input.insetLeft : Math.round(usableLeft + Math.max(0, (usableW - (width + drawerGap + input.drawerWidth)) / 2))
     var shiftedX = drawerX + input.drawerWidth + drawerGap
-    var drawerY = topBound
-    var drawerHeight = Math.max(0, bottomBound - topBound)
+    var drawerY = flushDrawer ? input.insetTop : topBound
+    var drawerHeight = flushDrawer ? Math.max(0, input.screenHeight - input.insetTop - input.insetBottom) : Math.max(0, bottomBound - topBound)
 
     return {
         scale: scale,

@@ -12,7 +12,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
-// Floating left-side widget catalog card: home page of category cards with live
+// Left-edge concaved sidebar: home page of category cards with live
 // preview bleed, subpage per category with live widget previews, and search.
 Item {
     id: root
@@ -23,6 +23,7 @@ Item {
     readonly property var _geometry: MatusEditMode.viewport
     readonly property real _drawerWidth: _geometry ? _geometry.drawerWidth : 0
     readonly property real _drawerHeight: _geometry ? _geometry.drawerHeight : 0
+    readonly property real _filletSize: Math.round(30 * Theming.radiusMultiplier)
     readonly property real _targetX: _geometry ? _geometry.drawerX : 0
     readonly property real _targetY: _geometry ? _geometry.drawerY : 0
     readonly property real _clampedProgress: Math.max(0.0, Math.min(1.0, root.progress))
@@ -252,26 +253,55 @@ Item {
         delayBase: 70
     }
 
-    // Floating card shadow (matches CardPoster)
-    RectangularShadow {
+    // Edge-connected sidebar silhouette: flush left/top/bottom bezels,
+    // concave fillets flare the right edge into the top/bottom bezels
+    // (EditModeToolbar pattern, rotated; shadow decoupled, gotchas §23)
+    Item {
         anchors.fill: parent
-        radius: MatusEditMode.cardRadius
-        color: Theming.withAlpha(Theming.shadow, Theming.modalShadowOpacity * root.opacity)
-        blur: Math.round(30 * Theming.paddingMultiplier * root.opacity)
-        spread: Math.round(10 * Theming.paddingMultiplier * root.opacity)
-        visible: MatusConfig.appearance.shadowsEnabled && root.opacity > 0.05
-    }
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
 
-    // Floating drawer surface
-    Rectangle {
-        anchors.fill: parent
-        radius: MatusEditMode.cardRadius
-        color: Theming.shellSurface
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+        }
+
+        MatusConcavedRect {
+            anchors.fill: parent
+            color: Theming.shellSurface
+            bodyX: 0
+            bodyY: 0
+            bodyWidth: width - root._filletSize
+            bodyHeight: height
+            topLeftRadius: 0
+            bottomLeftRadius: 0
+            topRightRadius: 0
+            bottomRightRadius: 0
+            fillets: root._filletSize <= 0 ? [] : [
+                {
+                    "x": width - root._filletSize,
+                    "y": 0,
+                    "size": root._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.TopLeft
+                },
+                {
+                    "x": width - root._filletSize,
+                    "y": height - root._filletSize,
+                    "size": root._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                }
+            ]
+        }
     }
 
     Item {
         anchors.fill: parent
-        anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+        anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
+        anchors.topMargin: Math.round(14 * Theming.paddingMultiplier)
+        anchors.rightMargin: root._filletSize + Math.round(14 * Theming.paddingMultiplier)
+        anchors.bottomMargin: Math.round(14 * Theming.paddingMultiplier)
         visible: MatusEditMode.drawerSection === "widgets"
 
         ColumnLayout {
