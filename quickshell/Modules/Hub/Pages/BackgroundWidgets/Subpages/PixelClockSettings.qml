@@ -10,21 +10,6 @@ HubPageBase {
     id: root
 
     // --- Models ---
-    readonly property var presetModel: [
-        {
-            "text": "Glass",
-            "value": "glass"
-        },
-        {
-            "text": "Material",
-            "value": "material"
-        },
-        {
-            "text": "Blur",
-            "value": "blur"
-        }
-    ]
-
     readonly property var orientationModel: [
         {
             "text": "Vertical",
@@ -48,15 +33,6 @@ HubPageBase {
     ]
 
     // --- Index helpers ---
-    function pixelPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.pixel.style || "material"
-        for (let i = 0; i < presetModel.length; i++) {
-            if (presetModel[i].value === s)
-                return i
-        }
-        return 1
-    }
-
     function orientationIndex() {
         var s = MatusConfig.backgroundWidgets.clock.pixel.orientation
         for (let i = 0; i < orientationModel.length; i++) {
@@ -92,26 +68,6 @@ HubPageBase {
         subtitle: "Google Pixel-style large digit typography"
         active: MatusConfig.backgroundWidgets.clock.pixel.enabled
         checked: MatusConfig.backgroundWidgets.clock.pixel.enabled
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        interactive: false
-        iconName: "category"
-        title: "Preset"
-        subtitle: "Ambient glass reflection, frosted blur or solid Material surface"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.presetModel
-                currentIndex: root.pixelPresetIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.style = root.presetModel[index].value
-                    MatusLogger.log("Set", "Pixel clock preset: " + root.presetModel[index].value)
-                }
-            }
-        ]
     }
 
     MatusConnectedRow {

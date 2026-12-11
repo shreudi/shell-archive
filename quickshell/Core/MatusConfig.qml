@@ -836,7 +836,6 @@ Item {
 
                     property JsonObject pixel: JsonObject {
                         property bool enabled: false
-                        property string style: "material"
                         property real x: -1
                         property real y: -1
                         property real scale: 1.0
@@ -848,7 +847,6 @@ Item {
 
                     property JsonObject stacked: JsonObject {
                         property bool enabled: false
-                        property string style: "material"
                         property real x: -1
                         property real y: -1
                         property real scale: 1.0

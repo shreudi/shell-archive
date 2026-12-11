@@ -26,21 +26,6 @@ HubPageBase {
         }
     ]
 
-    readonly property var presetModel: [
-        {
-            "text": "Glass",
-            "value": "glass"
-        },
-        {
-            "text": "Material",
-            "value": "material"
-        },
-        {
-            "text": "Blur",
-            "value": "blur"
-        }
-    ]
-
     readonly property var stackedWeightModel: [
         {
             "text": "Light",
@@ -69,15 +54,6 @@ HubPageBase {
         return 0
     }
 
-    function stackedPresetIndex() {
-        var s = MatusConfig.backgroundWidgets.clock.stacked.style || "material"
-        for (let i = 0; i < presetModel.length; i++) {
-            if (presetModel[i].value === s)
-                return i
-        }
-        return 1
-    }
-
     // --- Bindings ---
     title: "Stacked Clock Settings"
     isSubPage: true
@@ -95,26 +71,6 @@ HubPageBase {
         subtitle: "Stacked day and time text layout"
         active: MatusConfig.backgroundWidgets.clock.stacked.enabled
         checked: MatusConfig.backgroundWidgets.clock.stacked.enabled
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        interactive: false
-        iconName: "category"
-        title: "Preset"
-        subtitle: "Ambient glass reflection, frosted blur or solid Material surface"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.presetModel
-                currentIndex: root.stackedPresetIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.style = root.presetModel[index].value
-                    MatusLogger.log("Set", "Stacked clock preset: " + root.presetModel[index].value)
-                }
-            }
-        ]
     }
 
     MatusToggleRow {

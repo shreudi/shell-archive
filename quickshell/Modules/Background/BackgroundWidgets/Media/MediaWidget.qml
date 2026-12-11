@@ -52,13 +52,13 @@ BackgroundWidgetRoot {
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: 12
+    readonly property real cardSpacing: root.cellSpacing
 
-    readonly property real singleWidth: 132
+    readonly property real singleWidth: root.cellWidth
 
-    readonly property real cardHeight: 128
+    readonly property real cardHeight: root.cellHeight
 
-    readonly property real doubleCardHeight: Math.round(root.cardHeight * 2 + root.cardSpacing)
+    readonly property real doubleCardHeight: root.cellHeight2
 
     readonly property real cornerRadius: 26
 
@@ -68,9 +68,9 @@ BackgroundWidgetRoot {
 
     readonly property real snapWidth1: root.singleWidth
 
-    readonly property real snapWidth2: root.singleWidth * 2 + root.cardSpacing
+    readonly property real snapWidth2: root.cellWidth2
 
-    readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
+    readonly property real snapWidth3: root.cellWidth3
 
     // --- Style State Machine ---
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
@@ -373,118 +373,97 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // SHARED SIZE-MODE CONTENT VIEWS
-    // =========================================================================
-
-    // --- 1x1 Compact Art Tile Mode ---
+    // 1x1 compact art tile
     Component {
         id: oneByOneContent
 
-        ClippingRectangle {
+        // Supersampled ClippingRectangle (Images pattern): the clip FBO renders at
+        // holder-expanded size, so art and controls stay crisp under wrapper scale.
+        // Inner absolutes are in holder coordinates, hence xrenderScale throughout.
+        MatusSupersampled {
             anchors.fill: parent
-            radius: root.cornerRadius
-            color: "transparent"
+            renderScale: root.renderScale
 
-            // Full-bleed album art thumbnail
-            MatusMaskedImage {
+            // Single clip: plain Image + fallback inside the ClippingRectangle (no nested MatusMaskedImage FBO)
+            ClippingRectangle {
                 anchors.fill: parent
-                source: root.artUrl
-                sourceSize: Qt.size(240, 240)
-                radius: root.cornerRadius
+                radius: root.cornerRadius * root.renderScale
                 color: Theming.surfaceContainerHigh
-                fallbackIcon: "music_note"
-                fallbackIconColor: Theming.withAlpha(root.onSurface, 0.40)
-                fallbackIconSize: Math.round(root.cardHeight * 0.35)
-            }
 
-            // Bottom gradient scrim for control contrast
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 54
-                gradient: Gradient {
-                    orientation: Gradient.Vertical
+                // Full-bleed album art thumbnail
+                Image {
+                    id: oneByOneArt
 
-                    GradientStop {
-                        position: 0.0
-                        color: "transparent"
-                    }
-
-                    GradientStop {
-                        position: 1.0
-                        color: Theming.withAlpha("#000000", 0.85)
-                    }
+                    anchors.fill: parent
+                    source: root.artUrl
+                    sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    smooth: true
+                    mipmap: true
+                    visible: status === Image.Ready
                 }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (root.player)
-                        root.player.togglePlaying()
-                }
-            }
-
-            // Overlay transport controls
-            RowLayout {
-                anchors.bottom: parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottomMargin: 8
-                spacing: 4
-                visible: root.hasPlayer
-
-                MediaCircleButton {
-                    iconName: "skip_previous"
-                    iconSize: 15
-                    buttonSize: 26
-                    onClicked: {
-                        if (root.player)
-                            root.player.previous()
-                    }
-                }
-
-                PlayPauseMorphButton {
-                    isPlaying: root.isPlaying
-                    buttonSize: 30
-                    iconSize: 16
-                    onClicked: {
-                        if (root.player)
-                            root.player.togglePlaying()
-                    }
-                }
-
-                MediaCircleButton {
-                    iconName: "skip_next"
-                    iconSize: 15
-                    buttonSize: 26
-                    onClicked: {
-                        if (root.player)
-                            root.player.next()
-                    }
-                }
-            }
-
-            // Empty state (no player)
-            ColumnLayout {
-                anchors.centerIn: parent
-                spacing: 4
-                visible: !root.hasPlayer
 
                 MatusIcon {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "music_off"
-                    font.pixelSize: 28
-                    color: Theming.withAlpha(root.onSurface, 0.45)
+                    anchors.centerIn: parent
+                    text: "music_note"
+                    font.pixelSize: Math.round(root.cardHeight * 0.35 * root.renderScale)
+                    fill: 1
+                    color: Theming.withAlpha(root.onSurface, 0.40)
+                    visible: oneByOneArt.status !== Image.Ready
                 }
 
-                MatusText {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "No Media"
-                    size: Theming.fontSizeSmaller
-                    color: Theming.withAlpha(root.onSurface, 0.50)
+                // Bottom gradient scrim for control contrast
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 54 * root.renderScale
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+
+                        GradientStop {
+                            position: 0.0
+                            color: "transparent"
+                        }
+
+                        GradientStop {
+                            position: 1.0
+                            color: Theming.withAlpha("#000000", 0.85)
+                        }
+                    }
+                }
+
+                // Overlay transport controls
+                MediaTransportRow {
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottomMargin: 8 * root.renderScale
+                    unit: root.renderScale
+                    skipSize: 26
+                    visible: root.hasPlayer
+                }
+
+                // Empty state (no player)
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    spacing: 4 * root.renderScale
+                    visible: !root.hasPlayer
+
+                    MatusIcon {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "music_off"
+                        font.pixelSize: 28 * root.renderScale
+                        color: Theming.withAlpha(root.onSurface, 0.45)
+                    }
+
+                    MatusText {
+                        Layout.alignment: Qt.AlignHCenter
+                        text: "No Media"
+                        size: Theming.fontSizeSmaller * root.renderScale
+                        color: Theming.withAlpha(root.onSurface, 0.50)
+                    }
                 }
             }
         }
@@ -500,17 +479,26 @@ BackgroundWidgetRoot {
             spacing: 12
 
             // Album art square
-            MatusMaskedImage {
+            Item {
                 Layout.preferredWidth: 92
                 Layout.preferredHeight: 92
                 Layout.alignment: Qt.AlignVCenter
-                radius: 18
-                color: Theming.surfaceContainerHigh
-                source: root.artUrl
-                sourceSize: Qt.size(240, 240)
-                fallbackIcon: "music_note"
-                fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                fallbackIconSize: 32
+
+                MatusSupersampled {
+                    anchors.fill: parent
+                    renderScale: root.renderScale
+
+                    MatusMaskedImage {
+                        anchors.fill: parent
+                        radius: 18 * root.renderScale
+                        color: Theming.surfaceContainerHigh
+                        source: root.artUrl
+                        sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                        fallbackIcon: "music_note"
+                        fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                        fallbackIconSize: 32 * root.renderScale
+                    }
+                }
             }
 
             // Track details & compact transport column
@@ -560,41 +548,10 @@ BackgroundWidgetRoot {
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
 
-                    RowLayout {
+                    MediaTransportRow {
                         id: transportPillRow1x2
 
                         anchors.centerIn: parent
-                        spacing: 4
-
-                        MediaCircleButton {
-                            iconName: "skip_previous"
-                            buttonSize: 28
-                            iconSize: 15
-                            onClicked: {
-                                if (root.player)
-                                    root.player.previous()
-                            }
-                        }
-
-                        PlayPauseMorphButton {
-                            isPlaying: root.isPlaying
-                            buttonSize: 30
-                            iconSize: 16
-                            onClicked: {
-                                if (root.player)
-                                    root.player.togglePlaying()
-                            }
-                        }
-
-                        MediaCircleButton {
-                            iconName: "skip_next"
-                            buttonSize: 28
-                            iconSize: 15
-                            onClicked: {
-                                if (root.player)
-                                    root.player.next()
-                            }
-                        }
                     }
                 }
             }
@@ -611,16 +568,25 @@ BackgroundWidgetRoot {
             spacing: 8
 
             // Hero album art thumbnail
-            MatusMaskedImage {
+            Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 96
-                radius: 16
-                color: Theming.surfaceContainerHigh
-                source: root.artUrl
-                sourceSize: Qt.size(240, 240)
-                fallbackIcon: "music_note"
-                fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                fallbackIconSize: 40
+
+                MatusSupersampled {
+                    anchors.fill: parent
+                    renderScale: root.renderScale
+
+                    MatusMaskedImage {
+                        anchors.fill: parent
+                        radius: 16 * root.renderScale
+                        color: Theming.surfaceContainerHigh
+                        source: root.artUrl
+                        sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                        fallbackIcon: "music_note"
+                        fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                        fallbackIconSize: 40 * root.renderScale
+                    }
+                }
             }
 
             // Track metadata
@@ -691,41 +657,11 @@ BackgroundWidgetRoot {
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
-                RowLayout {
+                MediaTransportRow {
                     id: heroPillRow
 
                     anchors.centerIn: parent
-                    spacing: 6
-
-                    MediaCircleButton {
-                        iconName: "skip_previous"
-                        buttonSize: 28
-                        iconSize: 15
-                        onClicked: {
-                            if (root.player)
-                                root.player.previous()
-                        }
-                    }
-
-                    PlayPauseMorphButton {
-                        isPlaying: root.isPlaying
-                        buttonSize: 30
-                        iconSize: 16
-                        onClicked: {
-                            if (root.player)
-                                root.player.togglePlaying()
-                        }
-                    }
-
-                    MediaCircleButton {
-                        iconName: "skip_next"
-                        buttonSize: 28
-                        iconSize: 15
-                        onClicked: {
-                            if (root.player)
-                                root.player.next()
-                        }
-                    }
+                    rowSpacing: 6
                 }
             }
         }
@@ -750,17 +686,26 @@ BackgroundWidgetRoot {
                     spacing: 12
 
                     // Album art square
-                    MatusMaskedImage {
+                    Item {
                         Layout.preferredWidth: 92
                         Layout.preferredHeight: 92
                         Layout.alignment: Qt.AlignVCenter
-                        radius: 18
-                        color: Theming.surfaceContainerHigh
-                        source: root.artUrl
-                        sourceSize: Qt.size(240, 240)
-                        fallbackIcon: "music_note"
-                        fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                        fallbackIconSize: 32
+
+                        MatusSupersampled {
+                            anchors.fill: parent
+                            renderScale: root.renderScale
+
+                            MatusMaskedImage {
+                                anchors.fill: parent
+                                radius: 18 * root.renderScale
+                                color: Theming.surfaceContainerHigh
+                                source: root.artUrl
+                                sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                                fallbackIcon: "music_note"
+                                fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                                fallbackIconSize: 32 * root.renderScale
+                            }
+                        }
                     }
 
                     // Metadata, controls, seek bar & timestamps column
@@ -810,50 +755,11 @@ BackgroundWidgetRoot {
                                 border.width: root.cardBorderWidth
                                 border.color: root.cardBorderColor
 
-                                RowLayout {
+                                MediaTransportRow {
                                     id: transportPillRow1x3
 
                                     anchors.centerIn: parent
-                                    spacing: 4
-
-                                    MediaCircleButton {
-                                        iconName: "lyrics"
-                                        active: root.showLyrics
-                                        activeColor: Theming.primary
-                                        buttonSize: 28
-                                        iconSize: 15
-                                        onClicked: root.showLyrics = !root.showLyrics
-                                    }
-
-                                    MediaCircleButton {
-                                        iconName: "skip_previous"
-                                        buttonSize: 28
-                                        iconSize: 15
-                                        onClicked: {
-                                            if (root.player)
-                                                root.player.previous()
-                                        }
-                                    }
-
-                                    PlayPauseMorphButton {
-                                        isPlaying: root.isPlaying
-                                        buttonSize: 30
-                                        iconSize: 16
-                                        onClicked: {
-                                            if (root.player)
-                                                root.player.togglePlaying()
-                                        }
-                                    }
-
-                                    MediaCircleButton {
-                                        iconName: "skip_next"
-                                        buttonSize: 28
-                                        iconSize: 15
-                                        onClicked: {
-                                            if (root.player)
-                                                root.player.next()
-                                        }
-                                    }
+                                    showLyricsButton: true
                                 }
                             }
                         }
@@ -943,16 +849,25 @@ BackgroundWidgetRoot {
                 spacing: 12
 
                 // Mini album art
-                MatusMaskedImage {
+                Item {
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
-                    radius: 12
-                    color: Theming.surfaceContainerHigh
-                    source: root.artUrl
-                    sourceSize: Qt.size(120, 120)
-                    fallbackIcon: "music_note"
-                    fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
-                    fallbackIconSize: 24
+
+                    MatusSupersampled {
+                        anchors.fill: parent
+                        renderScale: root.renderScale
+
+                        MatusMaskedImage {
+                            anchors.fill: parent
+                            radius: 12 * root.renderScale
+                            color: Theming.surfaceContainerHigh
+                            source: root.artUrl
+                            sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                            fallbackIcon: "music_note"
+                            fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                            fallbackIconSize: 24 * root.renderScale
+                        }
+                    }
                 }
 
                 // Metadata
@@ -989,41 +904,13 @@ BackgroundWidgetRoot {
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
 
-                    RowLayout {
+                    MediaTransportRow {
                         id: headerPillRow
 
                         anchors.centerIn: parent
-                        spacing: 4
-
-                        MediaCircleButton {
-                            iconName: "skip_previous"
-                            buttonSize: 28
-                            iconSize: 16
-                            onClicked: {
-                                if (root.player)
-                                    root.player.previous()
-                            }
-                        }
-
-                        PlayPauseMorphButton {
-                            isPlaying: root.isPlaying
-                            buttonSize: 28
-                            iconSize: 15
-                            onClicked: {
-                                if (root.player)
-                                    root.player.togglePlaying()
-                            }
-                        }
-
-                        MediaCircleButton {
-                            iconName: "skip_next"
-                            buttonSize: 28
-                            iconSize: 16
-                            onClicked: {
-                                if (root.player)
-                                    root.player.next()
-                            }
-                        }
+                        skipIconSize: 16
+                        playSize: 28
+                        playIconSize: 15
                     }
                 }
             }
@@ -1347,6 +1234,61 @@ BackgroundWidgetRoot {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: circleBtn.clicked()
+        }
+    }
+
+    // Shared prev/play/next row (optional lyrics toggle); unit is renderScale inside supersampled holders, 1 elsewhere
+    component MediaTransportRow: RowLayout {
+        id: transportRow
+
+        property real unit: 1
+        property real skipSize: 28
+        property real skipIconSize: 15
+        property real playSize: 30
+        property real playIconSize: 16
+        property real rowSpacing: 4
+        property bool showLyricsButton: false
+
+        spacing: transportRow.rowSpacing * transportRow.unit
+
+        MediaCircleButton {
+            iconName: "lyrics"
+            active: root.showLyrics
+            activeColor: Theming.primary
+            buttonSize: transportRow.skipSize * transportRow.unit
+            iconSize: transportRow.skipIconSize * transportRow.unit
+            visible: transportRow.showLyricsButton
+            onClicked: root.showLyrics = !root.showLyrics
+        }
+
+        MediaCircleButton {
+            iconName: "skip_previous"
+            buttonSize: transportRow.skipSize * transportRow.unit
+            iconSize: transportRow.skipIconSize * transportRow.unit
+            onClicked: {
+                if (root.player)
+                    root.player.previous()
+            }
+        }
+
+        PlayPauseMorphButton {
+            isPlaying: root.isPlaying
+            buttonSize: transportRow.playSize * transportRow.unit
+            iconSize: transportRow.playIconSize * transportRow.unit
+            onClicked: {
+                if (root.player)
+                    root.player.togglePlaying()
+            }
+        }
+
+        MediaCircleButton {
+            iconName: "skip_next"
+            buttonSize: transportRow.skipSize * transportRow.unit
+            iconSize: transportRow.skipIconSize * transportRow.unit
+            onClicked: {
+                if (root.player)
+                    root.player.next()
+            }
         }
     }
 }

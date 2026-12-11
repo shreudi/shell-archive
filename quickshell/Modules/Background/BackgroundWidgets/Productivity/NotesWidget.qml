@@ -123,19 +123,19 @@ BackgroundWidgetRoot {
     readonly property color emptySwatchFill: root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHighest
 
     // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: 12
+    readonly property real cardSpacing: root.cellSpacing
 
-    readonly property real singleWidth: 132
+    readonly property real singleWidth: root.cellWidth
 
-    readonly property real cardHeight: 128
+    readonly property real cardHeight: root.cellHeight
 
-    readonly property real doubleCardHeight: 268
+    readonly property real doubleCardHeight: root.cellHeight2
 
     readonly property real cornerRadius: 26
 
     readonly property real snapWidth1: root.singleWidth
 
-    readonly property real snapWidth2: 276
+    readonly property real snapWidth2: root.cellWidth2
 
     // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
