@@ -44,29 +44,6 @@ Rectangle {
             previewActive: card.previewsLive
         }
 
-        // Legibility scrim under the label
-        Rectangle {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: Math.round(parent.width * 0.62)
-            color: "transparent"
-
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-
-                GradientStop {
-                    position: 0.0
-                    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-                }
-
-                GradientStop {
-                    position: 1.0
-                    color: "transparent"
-                }
-            }
-        }
-
         // Hover state layer
         Rectangle {
             anchors.fill: parent
