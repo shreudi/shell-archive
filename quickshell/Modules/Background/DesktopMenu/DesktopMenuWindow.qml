@@ -90,7 +90,8 @@ Variants {
                 anchors.fill: parent
                 z: 100
                 enabled: menuWindow.visible && dismissGuard._armed
-                hoverEnabled: true
+                hoverEnabled: menuWindow.visible && dismissGuard._armed
+                cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 onPositionChanged: mouse => {
                     if (Math.abs(mouse.x - MatusEditMode.desktopMenuX) <= dismissGuard._moveThreshold && Math.abs(mouse.y - MatusEditMode.desktopMenuY) <= dismissGuard._moveThreshold)

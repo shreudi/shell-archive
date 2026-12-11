@@ -74,6 +74,7 @@ Item {
                 visible: root.canEditDesktop
                 first: true
                 active: true
+                nudgeOnHover: false
                 iconName: "edit"
                 title: "Edit Desktop"
                 onClicked: {
@@ -88,6 +89,7 @@ Item {
                 width: root._rowWidth
                 first: !root.canEditDesktop
                 active: true
+                nudgeOnHover: false
                 iconName: "wallpaper"
                 title: "Change Wallpaper"
                 onClicked: {
@@ -101,6 +103,7 @@ Item {
                 width: root._rowWidth
                 last: true
                 active: true
+                nudgeOnHover: false
                 iconName: "settings"
                 title: "Settings"
                 onClicked: {
