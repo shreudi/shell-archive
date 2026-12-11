@@ -104,21 +104,33 @@ Item {
 
                 Repeater {
                     // only torn down the preview delegate once its fully closed
-                    model: root.displayApp && root.visible ? root.displayApp.toplevelCount : 0
+                    // Model by toplevel object so a card keeps its own window when the list shifts
+                    model: root.displayApp && root.visible ? root.displayApp.toplevels : []
 
                     delegate: Item {
                         id: card
 
-                        required property int index
+                        required property var modelData
 
-                        readonly property var toplevel: root.displayApp ? root.displayApp.toplevels[index] : null
+                        readonly property var toplevel: modelData ?? null
+                        property bool _closing: false
                         readonly property bool cardHovered: cardHover.containsMouse
-                        // Inside the scrolled viewport — off-screen cards stop
-                        // their live capture streams (null source = shutdown path).
+
                         readonly property bool cardOnScreen: card.x + card.width > cardsFlickable.contentX && card.x < cardsFlickable.contentX + cardsFlickable.width
 
                         width: root.thumbWidth
                         height: cardColumn.implicitHeight
+
+                        // Deferred close: lets the screencopy teardown reach the compositor first
+                        Timer {
+                            id: closeTimer
+
+                            interval: MatusMotion.durationShort2
+                            onTriggered: {
+                                if (card.toplevel)
+                                    card.toplevel.close()
+                            }
+                        }
 
                         // hover effect
                         Rectangle {
@@ -182,8 +194,10 @@ Item {
                                     hoverEnabled: true
 
                                     onClicked: {
-                                        if (card.toplevel)
-                                            card.toplevel.close()
+                                        if (!card.toplevel || card._closing)
+                                            return
+                                        card._closing = true
+                                        closeTimer.start()
                                     }
 
                                     MatusIcon {
@@ -208,7 +222,7 @@ Item {
                                 ScreencopyView {
                                     anchors.centerIn: parent
                                     visible: card.toplevel !== null
-                                    captureSource: root.visible && card.cardOnScreen && card.toplevel ? card.toplevel : null
+                                    captureSource: root.visible && card.cardOnScreen && card.toplevel && !card._closing ? card.toplevel : null
                                     live: true
                                     paintCursor: true
                                     constraintSize: Qt.size(root.thumbWidth, root.thumbHeight)

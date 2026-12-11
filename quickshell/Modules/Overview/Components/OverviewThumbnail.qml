@@ -33,6 +33,7 @@ Item {
     property bool targetIsSpecial: false
     property string targetSpecialWsName: ""
     property bool isClosing: false
+    property bool _windowClosing: false
     property int screenWidth: 0
     property int screenHeight: 0
     property bool specialActive: false
@@ -65,7 +66,7 @@ Item {
     readonly property bool _isFullscreen: !!(clientInfo && (clientInfo.fullscreen || clientInfo.fullscreenMode === 1))
     readonly property real _effectiveRealRounding: _isFullscreen ? 0 : windowRounding
     readonly property real _cardRadius: (_isSelected || _isOnTargetWorkspace) ? _mix(Theming.radiusMd, _effectiveRealRounding, 1.0 - progress) : _mix(_effectiveRealRounding, Theming.radiusMd, progress)
-    readonly property bool _canCapture: root.isActive && !!root._wHandle
+    readonly property bool _canCapture: root.isActive && !!root._wHandle && !root._windowClosing
     readonly property real _rawWsX: (clientInfo && clientInfo.at) ? (clientInfo.at[0] - originX) : targetX
     readonly property real _rawWsY: (clientInfo && clientInfo.at) ? (clientInfo.at[1] - originY) : targetY
     readonly property real _normWsX: {
@@ -297,10 +298,23 @@ Item {
                     enabled: root.progress > 0.5 && root.activatedAddress.length === 0
 
                     onClicked: {
-                        if (root.win)
-                            Hyprland.dispatch("hl.dsp.window.close({ window = \"address:0x" + root.win.address + "\" })")
+                        if (!root.win || root._windowClosing)
+                            return
+                        root._windowClosing = true
+                        windowCloseTimer.address = root.win.address
+                        windowCloseTimer.start()
                     }
                 }
+            }
+
+            // Deferred close: lets the screencopy teardown reach the compositor first
+            Timer {
+                id: windowCloseTimer
+
+                property string address: ""
+
+                interval: MatusMotion.durationShort2
+                onTriggered: Hyprland.dispatch("hl.dsp.window.close({ window = \"address:0x" + address + "\" })")
             }
 
             // Full-card click to activate
