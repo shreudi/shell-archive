@@ -632,7 +632,7 @@ MouseArea {
             style: Text.Raised
             styleColor: Theming.outline
             renderType: Text.NativeRendering
-            layer.enabled: true
+            layer.enabled: pair.visible && root.visible
             visible: false
         }
 
@@ -644,7 +644,7 @@ MouseArea {
 
             width: firstText.implicitWidth
             height: firstText.implicitHeight
-            layer.enabled: true
+            layer.enabled: pair.visible && root.visible
             visible: false
 
             Text {

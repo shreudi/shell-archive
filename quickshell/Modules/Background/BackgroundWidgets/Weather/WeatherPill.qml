@@ -213,7 +213,7 @@ BackgroundWidgetRoot {
     component PillShapeMask: MaterialShape {
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible
         layer.smooth: true
         layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
         shape: MaterialShape.Shape.Pill
@@ -227,7 +227,7 @@ BackgroundWidgetRoot {
         property Item mask
 
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: visible && root.visible
         layer.smooth: true
         layer.textureSize: Qt.size(Math.round(width * root.renderScale), Math.round(height * root.renderScale))
         layer.effect: MultiEffect {

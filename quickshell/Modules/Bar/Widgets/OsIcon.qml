@@ -102,7 +102,7 @@ Item {
                 IconImage {
                     anchors.fill: parent
                     source: MatusSystemService.osLogo
-                    layer.enabled: true
+                    layer.enabled: visible && tintedIcon.visible && simpleView.visible
                     layer.effect: OsIconTint {}
                 }
             }
@@ -204,7 +204,7 @@ Item {
             height: width
             visible: MatusConfig.bar.widgets.osIcon.mode === "auto" && MatusSystemService.osLogoResolved
             source: MatusSystemService.osLogo
-            layer.enabled: true
+            layer.enabled: visible && materialView.visible
             layer.effect: OsIconTint {
                 tint: materialView.iconTint
             }
@@ -221,7 +221,7 @@ Item {
             fillMode: Image.PreserveAspectFit
             asynchronous: true
             sourceSize: Qt.size(width * 2, height * 2)
-            layer.enabled: true
+            layer.enabled: visible && materialView.visible
             layer.effect: OsIconTint {
                 tint: materialView.iconTint
             }

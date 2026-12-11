@@ -66,7 +66,7 @@ Item {
         id: shapeMask
 
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible
         layer.smooth: true
         shape: root.shape
         implicitSize: root.implicitSize
