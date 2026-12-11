@@ -142,21 +142,28 @@ Item {
         const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
         const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png"
         const savedPath = saveDir + "/" + fileName
-        // Actionable toast: View opens the image, Folder opens its directory.
-        // Spawn first: execDetached forks on the QML thread to not block UI
-        Quickshell.execDetached(["bash", "-c", "mkdir -p \"$1\" && cp \"$2\" \"$3\" && choice=$(notify-send -a 'ScreenSnip' -i \"file://$3\" -h \"string:image-path:file://$3\" -A 'view=View' -A 'folder=Folder' -t 6000 'Screenshot saved' \"$4\"); case \"$choice\" in view) xdg-open \"$3\" ;; folder) xdg-open \"$1\" ;; esac", "_", saveDir, root.cropPath, savedPath, fileName])
+        // Daemon does mkdir+copy+notify off the QML thread (no bash fork here).
+        MatusDaemonService.send("snip_finish", {
+            "mode": "save",
+            "srcPath": root.cropPath,
+            "destPath": savedPath,
+            "fileName": fileName
+        })
         // Linger a beat so the save visibly completes before the slide-out.
         saveDismissTimer.restart()
     }
 
     function copySnip() {
-        Quickshell.execDetached(["bash", "-c", "wl-copy --type image/png < \"$1\"", "_", root.cropPath])
+        MatusDaemonService.send("snip_finish", {
+            "mode": "copy",
+            "srcPath": root.cropPath
+        })
         saveDismissTimer.restart()
     }
 
     function editSnip() {
-        // swappy reads the crop directly keep the file alive, skip cleanup.
-        // Spawn before dismissing: same fork-stall reasoning as saveSnip.
+        // swappy is an interactive GUI editor, so it stays QML-side: it must
+        // launch in the user's session and reads the crop directly (skip cleanup).
         Quickshell.execDetached(["swappy", "-f", root.cropPath])
         root.previewOpen = false
     }

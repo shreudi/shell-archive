@@ -111,6 +111,47 @@ func TestSaveAndCopy(t *testing.T) {
 	}
 }
 
+func TestCopyFile(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "crop.png")
+	content := []byte("fake-png-content")
+	if err := os.WriteFile(src, content, 0644); err != nil {
+		t.Fatalf("write src: %v", err)
+	}
+
+	tests := []struct {
+		name    string
+		src     string
+		dest    string
+		wantErr bool
+	}{
+		{name: "nested dest", src: src, dest: filepath.Join(dir, "Pictures", "Screenshots", "shot.png")},
+		{name: "missing src", src: filepath.Join(dir, "nope.png"), dest: filepath.Join(dir, "out.png"), wantErr: true},
+		{name: "empty src", src: "", dest: filepath.Join(dir, "out.png"), wantErr: true},
+		{name: "empty dest", src: src, dest: "", wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := copyFile(tc.src, tc.dest)
+			if tc.wantErr && err == nil {
+				t.Fatalf("copyFile(%q, %q) succeeded, want error", tc.src, tc.dest)
+			}
+			if !tc.wantErr {
+				if err != nil {
+					t.Fatalf("copyFile failed: %v", err)
+				}
+				got, err := os.ReadFile(tc.dest)
+				if err != nil {
+					t.Fatalf("read dest: %v", err)
+				}
+				if !bytes.Equal(got, content) {
+					t.Errorf("dest content %q, want %q", got, content)
+				}
+			}
+		})
+	}
+}
+
 func TestSamplePixel(t *testing.T) {
 	w, h := 10, 10
 	stride := w * 4

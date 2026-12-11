@@ -2,15 +2,18 @@ package screenshot
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"image"
 	"image/png"
+	"io"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -167,6 +170,23 @@ func (s *Service) registerHandlers() {
 		}
 		s.srv.Go(func() {
 			s.SnipDisarm()
+		})
+		return nil
+	})
+
+	s.srv.RegisterHandler("snip_finish", func(client net.Conn, raw []byte) error {
+		var req SnipFinishRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		s.srv.Go(func() {
+			data := SnipFinishedData{OK: true, Mode: req.Mode}
+			if err := s.SnipFinish(req); err != nil {
+				logger.Errorf("Screenshot", "snip_finish failed: %v", err)
+				data.OK = false
+				data.Error = err.Error()
+			}
+			_ = s.srv.Reply(client, "snip_finished", data)
 		})
 		return nil
 	})
@@ -826,4 +846,101 @@ func saveAndCopy(pngBytes []byte, dstPath string, copyClipboard bool) error {
 	}
 
 	return nil
+}
+
+// SnipFinish completes a finished snip off the QML thread: save copies the
+// staged crop to its destination and notifies with View/Folder actions;
+// copy pipes the crop to wl-copy. No shell — the socket is the interface.
+func (s *Service) SnipFinish(req SnipFinishRequest) error {
+	switch req.Mode {
+	case "save":
+		if req.DestPath == "" {
+			return fmt.Errorf("snip_finish save: destPath required")
+		}
+		if err := copyFile(req.SrcPath, req.DestPath); err != nil {
+			return fmt.Errorf("save snip: %w", err)
+		}
+		fileName := req.FileName
+		if fileName == "" {
+			fileName = filepath.Base(req.DestPath)
+		}
+		notifySaved(req.DestPath, fileName)
+		return nil
+	case "copy":
+		if req.SrcPath == "" {
+			return fmt.Errorf("snip_finish copy: srcPath required")
+		}
+		f, err := os.Open(req.SrcPath)
+		if err != nil {
+			return fmt.Errorf("open snip crop: %w", err)
+		}
+		defer func() { _ = f.Close() }()
+		cmd := exec.Command("wl-copy", "--type", "image/png")
+		cmd.Stdin = f
+		if err := cmd.Run(); err != nil {
+			return fmt.Errorf("wl-copy snip: %w", err)
+		}
+		return nil
+	default:
+		return fmt.Errorf("snip_finish: invalid mode %q", req.Mode)
+	}
+}
+
+func copyFile(srcPath, destPath string) error {
+	if srcPath == "" || destPath == "" {
+		return fmt.Errorf("copyFile: src and dest paths required")
+	}
+	dir := filepath.Dir(destPath)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return fmt.Errorf("mkdir %s: %w", dir, err)
+	}
+	in, err := os.Open(srcPath)
+	if err != nil {
+		return fmt.Errorf("open %s: %w", srcPath, err)
+	}
+	defer func() { _ = in.Close() }()
+	out, err := os.Create(destPath)
+	if err != nil {
+		return fmt.Errorf("create %s: %w", destPath, err)
+	}
+	defer func() { _ = out.Close() }()
+	if _, err := io.Copy(out, in); err != nil {
+		return fmt.Errorf("copy %s -> %s: %w", srcPath, destPath, err)
+	}
+	return nil
+}
+
+// notifySaved shows the actionable "Screenshot saved" toast; a View/Folder
+// action opens the file (or its directory) via xdg-open. Blocks up to the
+// 10s context (the toast itself expires at 6s) — callers run it in s.srv.Go.
+func notifySaved(destPath, fileName string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "notify-send",
+		"-a", "ScreenSnip",
+		"-i", "file://"+destPath,
+		"-h", "string:image-path:file://"+destPath,
+		"-A", "view=View",
+		"-A", "folder=Folder",
+		"-t", "6000",
+		"Screenshot saved", fileName).Output()
+	if err != nil {
+		logger.Warnf("Screenshot", "notify-send saved failed: %v", err)
+		return
+	}
+	var target string
+	switch strings.TrimSpace(string(out)) {
+	case "view":
+		target = destPath
+	case "folder":
+		target = filepath.Dir(destPath)
+	default:
+		return
+	}
+	openCtx, openCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer openCancel()
+	cmd := exec.CommandContext(openCtx, "xdg-open", target)
+	if err := cmd.Run(); err != nil {
+		logger.Warnf("Screenshot", "xdg-open %s failed: %v", target, err)
+	}
 }
