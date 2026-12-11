@@ -65,6 +65,106 @@ func TestIsMatusProcess(t *testing.T) {
 	}
 }
 
+func TestParseProcStat(t *testing.T) {
+	tests := []struct {
+		in    string
+		state string
+		ppid  int
+		sid   int
+	}{
+		{"123 (matus) S 100 123 100 0", "S", 100, 100},
+		{"456 (wl-paste) Z 1 456 456 0", "Z", 1, 456},
+		{"789 (weird (name)) R 1 789 1 0", "R", 1, 1},
+		{"garbage", "", 0, 0},
+	}
+	for _, tc := range tests {
+		state, ppid, sid := parseProcStat(tc.in)
+		if state != tc.state || ppid != tc.ppid || sid != tc.sid {
+			t.Errorf("parseProcStat(%q) = %q,%d,%d; want %q,%d,%d", tc.in, state, ppid, sid, tc.state, tc.ppid, tc.sid)
+		}
+	}
+}
+
+func TestDescendantsOfSkipsSessionLeaders(t *testing.T) {
+	// daemon 100 (session 100) -> qs 110, recorder 120 (own session, immune) -> gsr 121
+	table := map[int]*procInfo{
+		100: {ppid: 1, sid: 100},
+		110: {ppid: 100, sid: 100},
+		120: {ppid: 100, sid: 120},
+		121: {ppid: 120, sid: 120},
+		122: {ppid: 110, sid: 100},
+	}
+	got := descendantsOf(100, table)
+	if len(got) != 2 || !containsInt(got, 110) || !containsInt(got, 122) {
+		t.Errorf("descendantsOf = %v; want [110 122] (recorder subtree skipped)", got)
+	}
+}
+
+func containsInt(list []int, v int) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+func TestIsDaemonArgv(t *testing.T) {
+	tests := []struct {
+		argv []string
+		want bool
+	}{
+		{[]string{"/usr/bin/matus", "run", "-d"}, true},
+		{[]string{"matus", "run", "--no-qs"}, true},
+		{[]string{"main", "run"}, true},
+		{[]string{"matus", "screenshot"}, false},
+		{[]string{"matus", "kill"}, false},
+		{[]string{"qs", "run"}, false},
+		{nil, false},
+	}
+	for _, tc := range tests {
+		if got := isDaemonArgv(tc.argv); got != tc.want {
+			t.Errorf("isDaemonArgv(%v) = %v; want %v", tc.argv, got, tc.want)
+		}
+	}
+}
+
+func TestIsLeftover(t *testing.T) {
+	tests := []struct {
+		info *procInfo
+		want bool
+	}{
+		{&procInfo{comm: "wl-paste", ppid: 1, argv: []string{"wl-paste", "--watch", "matus", "clipnotify"}}, true},
+		{&procInfo{comm: "wl-paste", ppid: 4242, argv: []string{"wl-paste", "--watch", "matus", "clipnotify"}}, false}, // parented to live daemon: enumeration's job
+		{&procInfo{comm: "wl-paste", ppid: 1, argv: []string{"wl-paste", "--type", "image"}}, false},
+		{&procInfo{comm: "skwd-walld", ppid: 1, argv: []string{"skwd-walld"}}, true},
+		{&procInfo{comm: "qs", ppid: 1, argv: []string{"qs", "-p", "/home/u/.config/quickshell/matushell/quickshell/shell.qml"}}, true},
+		{&procInfo{comm: "qs", ppid: 1, argv: []string{"qs", "-c", "other"}}, false},
+		{&procInfo{comm: "matus", ppid: 1, argv: []string{"matus", "run"}}, false}, // a daemon, not a leftover
+	}
+	for _, tc := range tests {
+		if got := isLeftover(tc.info); got != tc.want {
+			t.Errorf("isLeftover(%+v) = %v; want %v", tc.info, got, tc.want)
+		}
+	}
+}
+
+func TestSocketFromArgv(t *testing.T) {
+	tests := []struct {
+		argv []string
+		want string
+	}{
+		{[]string{"matus", "run", "-s", "/tmp/t.sock"}, "/tmp/t.sock"},
+		{[]string{"matus", "run", "--socket=/tmp/t.sock"}, "/tmp/t.sock"},
+		{[]string{"matus", "run", "-d"}, ""},
+	}
+	for _, tc := range tests {
+		if got := socketFromArgv(tc.argv); got != tc.want {
+			t.Errorf("socketFromArgv(%v) = %q; want %q", tc.argv, got, tc.want)
+		}
+	}
+}
+
 func TestKebabToCamel(t *testing.T) {
 	tests := []struct {
 		in   string

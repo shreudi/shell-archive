@@ -45,7 +45,7 @@ Start the daemon socket server and supervise Quickshell. Everything after `--` i
 
 ### `matus kill [-f|--force]`
 
-Stop the running `matus` daemon and Quickshell child processes (`SIGTERM`, grace period, then cleanup; `-f` goes straight to `SIGKILL`).
+Stop the whole matus **unit** as one thing: every `matus run` daemon (found by scanning `/proc` for argv `run`, pidfile as hint only), its descendants (Quickshell, skwd-walld, cava, `wl-paste --watch`), and parentless leftovers from previous instances (`qs` with a matushell target, `skwd-walld`/`skwd-paper`, `wl-paste … clipnotify` — all with PPID 1). Sequence: enumerate the tree first, SIGTERM the daemon(s) (supervisor/service cleanup chain), wait up to 3s for the whole unit to exit, then SIGKILL any survivors (identity re-verified by comm before killing). `-f` skips the grace period and SIGKILLs immediately. Processes leading their own session (the detached `gpu-screen-recorder`) and transient CLI invocations (`matus screenshot`, `matus record`, `matus clipnotify`) are never touched. Pidfile/sockets are removed only once the unit is confirmed gone; exit 1 if anything survives, exit 0 if the unit is stopped or was never running.
 
 ### `matus logs [options]`
 

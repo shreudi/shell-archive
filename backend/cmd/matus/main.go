@@ -10,6 +10,8 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -217,10 +219,13 @@ Options:
 const killHelp = `Usage:
   matus kill [options]
 
-Stop running matus daemon and Quickshell processes.
+Stop the whole matus unit: daemon(s), Quickshell, and their subprocesses
+(including orphans left by previous instances). Sends SIGTERM to the
+daemon(s), waits up to 3s, then SIGKILLs any survivors. Detached
+recordings are not touched.
 
 Options:
-  -f, --force         Send SIGKILL if process does not exit gracefully
+  -f, --force         Skip the grace period and SIGKILL immediately
 `
 
 const logsHelp = `Usage:
@@ -807,8 +812,129 @@ func handleLogs(args []string) {
 	}
 }
 
-func handleKill(args []string) {
+type procInfo struct {
+	comm  string
+	state string
+	ppid  int
+	sid   int
+	argv  []string
+}
 
+// parseProcStat extracts state/ppid/session from /proc/<pid>/stat contents.
+// comm may contain spaces and parens, so fields are taken after the last ')'.
+func parseProcStat(s string) (state string, ppid, sid int) {
+	i := strings.LastIndex(s, ")")
+	if i < 0 {
+		return "", 0, 0
+	}
+	f := strings.Fields(s[i+1:])
+	if len(f) < 4 {
+		return "", 0, 0
+	}
+	ppid, _ = strconv.Atoi(f[1])
+	sid, _ = strconv.Atoi(f[3])
+	return f[0], ppid, sid
+}
+
+// readProcTable snapshots /proc: pid -> procInfo for every readable process.
+func readProcTable() map[int]*procInfo {
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return nil
+	}
+	table := map[int]*procInfo{}
+	for _, e := range entries {
+		pid, err := strconv.Atoi(e.Name())
+		if err != nil {
+			continue
+		}
+		info := &procInfo{}
+		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid)); err == nil {
+			info.state, info.ppid, info.sid = parseProcStat(string(data))
+		}
+		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid)); err == nil {
+			info.comm = strings.TrimSpace(string(data))
+		}
+		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid)); err == nil {
+			for _, a := range strings.Split(string(data), "\x00") {
+				if a != "" {
+					info.argv = append(info.argv, a)
+				}
+			}
+		}
+		table[pid] = info
+	}
+	return table
+}
+
+// descendantsOf returns every descendant of root, skipping subtrees rooted
+// at session leaders (sid == pid) — e.g. the detached gpu-screen-recorder,
+// which must survive daemon/shell death by design.
+func descendantsOf(root int, table map[int]*procInfo) []int {
+	children := map[int][]int{}
+	for pid, info := range table {
+		children[info.ppid] = append(children[info.ppid], pid)
+	}
+	var out []int
+	var walk func(pid int)
+	walk = func(pid int) {
+		for _, child := range children[pid] {
+			if table[child].sid == child {
+				continue
+			}
+			out = append(out, child)
+			walk(child)
+		}
+	}
+	walk(root)
+	return out
+}
+
+func isDaemonArgv(argv []string) bool {
+	if len(argv) < 2 || argv[1] != "run" {
+		return false
+	}
+	base := filepath.Base(argv[0])
+	return base == "matus" || base == "main" || strings.Contains(base, "matus")
+}
+
+// isLeftover reports whether a parentless (ppid == 1) process carries an
+// unambiguous matus-unit signature: an orphaned Quickshell for matushell,
+// skwd-walld/paper, or a wl-paste watcher invoking matus clipnotify.
+func isLeftover(info *procInfo) bool {
+	if info.ppid != 1 || len(info.argv) == 0 {
+		return false
+	}
+	base := filepath.Base(info.argv[0])
+	switch {
+	case info.comm == "skwd-walld" || base == "skwd-walld" || base == "skwd-paper":
+		return true
+	case base == "wl-paste" && slices.Contains(info.argv, "clipnotify"):
+		return true
+	case (base == "qs" || info.comm == "qs") && strings.Contains(strings.Join(info.argv, " "), "matushell"):
+		return true
+	}
+	return false
+}
+
+func socketFromArgv(argv []string) string {
+	for i, a := range argv {
+		if (a == "-s" || a == "--socket") && i+1 < len(argv) {
+			return argv[i+1]
+		}
+		if strings.HasPrefix(a, "--socket=") {
+			return strings.TrimPrefix(a, "--socket=")
+		}
+	}
+	return ""
+}
+
+// handleKill stops the whole matus unit as one thing: every `matus run`
+// daemon (found by /proc scan, pidfile as hint), its descendants, and
+// parentless leftovers from previous instances. SIGTERM to the daemon(s)
+// first (supervisor + service cleanup chain), grace period, then SIGKILL
+// to any survivors. Session leaders (detached recorder) are never touched.
+func handleKill(args []string) {
 	var force bool
 	for _, a := range args {
 		switch a {
@@ -819,58 +945,130 @@ func handleKill(args []string) {
 		}
 	}
 
-	pidPath := getPidPath()
-	socketPath := defaultSocketPath()
-
-	pidData, err := os.ReadFile(pidPath)
-	pid := 0
-	if err == nil {
-		_, _ = fmt.Sscanf(strings.TrimSpace(string(pidData)), "%d", &pid)
+	table := readProcTable()
+	unit := map[int]*procInfo{}
+	add := func(pid int) {
+		if pid != os.Getpid() {
+			if info, ok := table[pid]; ok {
+				unit[pid] = info
+			}
+		}
 	}
 
-	killedDaemon := false
-	if pid > 0 {
-		proc, err := os.FindProcess(pid)
-		if err == nil && isMatusProcess(pid) {
-			if err := proc.Signal(syscall.Signal(0)); err == nil {
-				sig := syscall.SIGTERM
-				if force {
-					sig = syscall.SIGKILL
-				}
-				_ = proc.Signal(sig)
+	var daemons []int
+	for pid, info := range table {
+		if isDaemonArgv(info.argv) {
+			daemons = append(daemons, pid)
+		}
+	}
+	pidfilePid := 0
+	if data, err := os.ReadFile(getPidPath()); err == nil {
+		_, _ = fmt.Sscanf(strings.TrimSpace(string(data)), "%d", &pidfilePid)
+	}
+	if pidfilePid > 0 && isMatusProcess(pidfilePid) && !slices.Contains(daemons, pidfilePid) {
+		daemons = append(daemons, pidfilePid)
+	}
+	sort.Ints(daemons)
+	for _, d := range daemons {
+		add(d)
+		for _, p := range descendantsOf(d, table) {
+			add(p)
+		}
+	}
+	for pid, info := range table {
+		if _, inUnit := unit[pid]; inUnit || info.sid == pid {
+			continue
+		}
+		if isLeftover(info) {
+			add(pid)
+			for _, p := range descendantsOf(pid, table) {
+				add(p)
+			}
+		}
+	}
 
-				for i := 0; i < 25; i++ {
-					time.Sleep(100 * time.Millisecond)
-					if err := proc.Signal(syscall.Signal(0)); err != nil {
-						killedDaemon = true
-						break
-					}
-				}
+	if len(unit) == 0 {
+		_ = os.Remove(getPidPath())
+		_ = os.Remove(defaultSocketPath())
+		if pidfilePid > 0 {
+			fmt.Printf("matus daemon (PID %d) was not running; cleaned up stale state\n", pidfilePid)
+		} else {
+			fmt.Println("matus is not running")
+		}
+		return
+	}
 
-				if !killedDaemon && force {
-					_ = proc.Signal(syscall.SIGKILL)
-					killedDaemon = true
+	// alive lists unit pids still running; zombies and pids whose comm no
+	// longer matches the snapshot (recycled) count as gone.
+	alive := func() []int {
+		t := readProcTable()
+		var out []int
+		for pid, snap := range unit {
+			if info, ok := t[pid]; ok && info.state != "Z" && info.comm == snap.comm {
+				out = append(out, pid)
+			}
+		}
+		sort.Ints(out)
+		return out
+	}
+	waitGone := func(d time.Duration) {
+		deadline := time.Now().Add(d)
+		for time.Now().Before(deadline) && len(alive()) > 0 {
+			time.Sleep(100 * time.Millisecond)
+		}
+	}
+
+	if !force {
+		for _, d := range daemons {
+			_ = syscall.Kill(d, syscall.SIGTERM)
+		}
+		waitGone(3 * time.Second)
+	}
+
+	var killed []string
+	if survivors := alive(); len(survivors) > 0 {
+		t := readProcTable()
+		for _, pid := range survivors {
+			info := t[pid]
+			_ = syscall.Kill(pid, syscall.SIGKILL)
+			if info.comm == "skwd-walld" {
+				_ = syscall.Kill(-pid, syscall.SIGKILL) // renderer shares walld's pgid
+			}
+			killed = append(killed, fmt.Sprintf("%s (%d)", info.comm, pid))
+		}
+		waitGone(2 * time.Second)
+	}
+
+	remaining := alive()
+	daemonGone := func(pid int) bool { return !slices.Contains(remaining, pid) }
+
+	if len(remaining) == 0 {
+		_ = os.Remove(getPidPath())
+		_ = os.Remove(defaultSocketPath())
+		for _, d := range daemons {
+			if unit[d] != nil {
+				if s := socketFromArgv(unit[d].argv); s != "" {
+					_ = os.Remove(s)
 				}
 			}
 		}
 	}
 
-	// Also kill running quickshell instance if any
-	qsBin, errQs := exec.LookPath("qs")
-	if errQs == nil {
-		_ = exec.Command(qsBin, append(qsTargetArgs(), "kill")...).Run()
+	for _, d := range daemons {
+		if daemonGone(d) {
+			fmt.Printf("matus daemon (PID %d) stopped\n", d)
+		}
 	}
-
-	// Clean up stale pid and socket
-	_ = os.Remove(pidPath)
-	_ = os.Remove(socketPath)
-
-	if killedDaemon {
-		fmt.Printf("matus daemon (PID %d) stopped\n", pid)
-	} else if pid > 0 {
-		fmt.Printf("matus daemon (PID %d) was not running; cleaned up stale state\n", pid)
-	} else {
-		fmt.Println("matus is not running")
+	if len(killed) > 0 {
+		fmt.Printf("sent SIGKILL to survivors: %s\n", strings.Join(killed, ", "))
+	}
+	if len(remaining) > 0 {
+		var names []string
+		for _, pid := range remaining {
+			names = append(names, fmt.Sprintf("%s (%d)", unit[pid].comm, pid))
+		}
+		fmt.Fprintf(os.Stderr, "matus kill: still running: %s\n", strings.Join(names, ", "))
+		os.Exit(1)
 	}
 }
 
