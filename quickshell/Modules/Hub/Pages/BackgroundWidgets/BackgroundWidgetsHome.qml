@@ -56,8 +56,7 @@ HubPageBase {
 
                 categoryName: modelData.name
                 itemCount: modelData.name === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(modelData.name).length
-                representativeEntry: modelData.name === "Images" ? null : MatusWidgetRegistry.get(previewCatalog.representative(modelData.name))
-                shapeName: modelData.name === "Images" ? "Diamond" : ""
+                representativeEntry: MatusWidgetRegistry.get(modelData.name === "Images" ? "customImage" : previewCatalog.representative(modelData.name))
                 catalog: previewCatalog
                 previewsLive: true
                 onActivated: {

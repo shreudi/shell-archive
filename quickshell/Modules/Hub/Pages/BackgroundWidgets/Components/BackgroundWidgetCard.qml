@@ -80,43 +80,32 @@ Rectangle {
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
-                    anchors.rightMargin: Math.round(16 * Theming.paddingMultiplier)
-
-                    Item {
-                        Layout.fillWidth: true
-                    }
+                    anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
 
                     ColumnLayout {
+                        Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
                         spacing: Math.round(1 * Theming.spacingMultiplier)
 
                         MatusText {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
                             text: card.entry ? card.entry.name : ""
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
                             color: Theming.surfaceOn
+                            elide: Text.ElideRight
                         }
 
                         MatusText {
                             visible: card._footerSub !== ""
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
                             text: card._footerSub
                             size: Theming.fontSizeSmaller
                             color: Theming.surfaceVariantOn
+                            elide: Text.ElideRight
                         }
                     }
-
-                    Item {
-                        Layout.fillWidth: true
-                    }
-                }
-
-                RowLayout {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.rightMargin: Math.round(10 * Theming.paddingMultiplier)
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
 
                     MatusChip {
                         Layout.alignment: Qt.AlignVCenter

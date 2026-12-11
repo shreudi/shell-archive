@@ -298,8 +298,7 @@ Item {
 
                                     categoryName: modelData.name
                                     itemCount: modelData.name === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(modelData.name).length
-                                    representativeEntry: modelData.name === "Images" ? null : MatusWidgetRegistry.get(widgetCatalog.representative(modelData.name))
-                                    shapeName: modelData.name === "Images" ? "Diamond" : ""
+                                    representativeEntry: MatusWidgetRegistry.get(modelData.name === "Images" ? "customImage" : widgetCatalog.representative(modelData.name))
                                     catalog: widgetCatalog
                                     previewsLive: root.visible && root._pageT < 0.95
                                     onActivated: root._category = categoryName

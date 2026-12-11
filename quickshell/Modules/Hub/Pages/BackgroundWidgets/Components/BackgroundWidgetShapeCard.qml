@@ -73,39 +73,46 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(54 * Theming.paddingMultiplier)
 
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: Math.round(1 * Theming.spacingMultiplier)
-
-                    MatusText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: card.shapeText
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
-                        elide: Text.ElideRight
-                    }
-
-                    MatusText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: card.count > 0 ? (card.count + " pinned") : "Tap to add"
-                        size: Theming.fontSizeSmaller
-                        color: Theming.surfaceVariantOn
-                    }
-                }
-
-                MatusIconButton {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Math.round(16 * Theming.paddingMultiplier)
                     anchors.rightMargin: Math.round(8 * Theming.paddingMultiplier)
-                    iconName: "tune"
-                    buttonSize: Theming.iconCircleSize
-                    iconSize: Theming.iconSizeSm
-                    bgColor: card.count > 0 ? Theming.primary : Theming.surfaceContainerHighest
-                    iconColor: card.count > 0 ? Theming.primaryOn : Theming.surfaceOn
-                    restShape: MaterialShape.Shape.Circle
-                    morphShape: MaterialShape.Shape.Cookie9Sided
-                    onClicked: card.settingsRequested()
+                    spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: Math.round(1 * Theming.spacingMultiplier)
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: card.shapeText
+                            size: Theming.fontSizeNormal
+                            weight: MatusText.Weight.Medium
+                            color: Theming.surfaceOn
+                            elide: Text.ElideRight
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: card.count > 0 ? (card.count + " pinned") : "Tap to add"
+                            size: Theming.fontSizeSmaller
+                            color: Theming.surfaceVariantOn
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MatusIconButton {
+                        Layout.alignment: Qt.AlignVCenter
+                        iconName: "tune"
+                        buttonSize: Theming.iconCircleSize
+                        iconSize: Theming.iconSizeSm
+                        bgColor: card.count > 0 ? Theming.primary : Theming.surfaceContainerHighest
+                        iconColor: card.count > 0 ? Theming.primaryOn : Theming.surfaceOn
+                        restShape: MaterialShape.Shape.Circle
+                        morphShape: MaterialShape.Shape.Cookie9Sided
+                        onClicked: card.settingsRequested()
+                    }
                 }
             }
         }

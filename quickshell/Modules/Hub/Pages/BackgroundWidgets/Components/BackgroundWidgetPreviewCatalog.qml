@@ -2,7 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Shapes
+import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Calendar as CalendarWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock as ClockWidgets
 import qs.Modules.Background.BackgroundWidgets.CustomPersonal as CustomPersonalWidgets
@@ -96,6 +98,7 @@ Item {
         SystemWidgets.ResourcesWidget {
             style: "material"
             vertical: false
+            cardType: "cpu"
             widgetScale: 1.0
         }
     }
@@ -138,6 +141,37 @@ Item {
             color: Theming.primaryContainer
         }
     }
+    // Home representative for Images: avatar photo placeholder in a cookie shape
+    readonly property Component cAvatarShape: Component {
+        ClippingMaterialShape {
+            implicitWidth: 200
+            implicitHeight: 200
+            shape: "Cookie12Sided"
+            color: Theming.primaryContainer
+
+            Image {
+                id: avatarImage
+
+                anchors.fill: parent
+                source: MatusFaceService.faceUrl
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                smooth: true
+                mipmap: true
+                sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
+                visible: status === Image.Ready
+            }
+
+            MatusIcon {
+                anchors.centerIn: parent
+                text: "person"
+                font.pixelSize: 64
+                color: Theming.primaryContainerOn
+                visible: avatarImage.status !== Image.Ready
+            }
+        }
+    }
 
     function categoryIcon(category) {
         var icons = {
@@ -162,7 +196,7 @@ Item {
             "Media": "media.1x1",
             "Productivity": "todo.1x1",
             "System": "resources",
-            "Custom & Personal": "usercard.1x2"
+            "Custom & Personal": "usercard.2x2"
         }
         return reps[category] || ""
     }
@@ -241,7 +275,7 @@ Item {
         if (id === "sticker")
             return root.cSticker.createObject(parent)
         if (id === "customImage")
-            return root.buildShapePreview("Circle", parent)
+            return root.cAvatarShape.createObject(parent)
         // visualiser is a fullscreen shader surface — no meaningful tile preview
         return null
     }
