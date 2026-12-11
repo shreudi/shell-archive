@@ -47,9 +47,7 @@ BackgroundWidgetRoot {
             ClippingRectangle {
                 anchors.fill: parent
                 radius: Math.round(root.cornerRadius * root.renderScale)
-                color: !root.hasImage ? Theming.withAlpha(Theming.surfaceContainerHigh, 0.75) : "transparent"
-                border.color: !root.hasImage ? Theming.withAlpha(Theming.primary, 0.45) : "transparent"
-                border.width: !root.hasImage ? Math.round(2 * root.renderScale) : 0
+                color: !root.hasImage ? Theming.primaryContainer : "transparent"
                 visible: root.isRounded
 
                 Image {
@@ -69,7 +67,7 @@ BackgroundWidgetRoot {
             MaterialShape {
                 anchors.fill: parent
                 shapeString: root.shapeName
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.75)
+                color: Theming.primaryContainer
                 visible: !root.isRounded && !root.hasImage
             }
 
@@ -109,14 +107,14 @@ BackgroundWidgetRoot {
             anchors.horizontalCenter: parent.horizontalCenter
             font.pixelSize: Math.max(32, Math.round(root.width / 4))
             text: root.dropHover ? "download" : "add_photo_alternate"
-            color: Theming.primary
+            color: Theming.primaryContainerOn
         }
 
         MatusText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.dropHover ? "Drop to pin" : "Drop image to pin"
             size: Theming.fontSizeSmall
-            color: Theming.surfaceVariantOn
+            color: Theming.withAlpha(Theming.primaryContainerOn, 0.8)
         }
     }
 
