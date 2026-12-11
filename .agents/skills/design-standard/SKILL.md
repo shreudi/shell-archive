@@ -47,6 +47,8 @@ font.pixelSize: 15 * Theming.fontMultiplier
 
 Every UI label uses `MatusText` (never bare `Text` unless `// matus-text-keep: <reason>`). Every Material Symbols glyph uses `MatusIcon`.
 
+**Exception — background widgets:** Widgets under `quickshell/Modules/Background/BackgroundWidgets/` (rooted at `BackgroundWidgetRoot`) are exempt from `Theming.*Multiplier`. `BackgroundWidgetWrapper` applies the widget's own canvas scale (`widgetScale` → `effectiveScale`/`renderScale`, clamped 1–3), and `MatusSupersampled` holders render inner layout at holder-expanded size. So: raw base numbers outside a supersampled holder, `base * root.renderScale` for absolutes inside one — never `Theming.*Multiplier` there (it would double-scale). All other rules (tokens/colors, `MatusText`/`MatusIcon`, motion) still apply.
+
 ## 5. M3 Expressive → Matushell Component Map (`qs.Components.*`)
 
 Always reuse `quickshell/Components/` before building custom UI (see [components.md](../../docs/ui/components.md) for the full API reference):

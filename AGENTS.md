@@ -28,7 +28,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland (`quickshell/`
 #### QML & UI
 
 - **`MatusText` & `MatusIcon` only**: Every UI label uses `MatusText`; every Material Symbols glyph uses `MatusIcon`. Never use bare `Text` unless marked `// matus-text-keep: <reason>`.
-- **Scaling multipliers**: Multiply hardcoded base dimensions by `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`) — e.g. `40 * Theming.paddingMultiplier`. Never use raw unscaled numbers or token-addition soup.
+- **Scaling multipliers**: Multiply hardcoded base dimensions by `Theming.*Multiplier` (`fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`) — e.g. `40 * Theming.paddingMultiplier`. Never use raw unscaled numbers or token-addition soup. **Exception — background widgets** (`quickshell/Modules/Background/BackgroundWidgets/`, rooted at `BackgroundWidgetRoot`): exempt from `Theming.*Multiplier`; they scale via their own wrapper canvas (`widgetScale`/`effectiveScale`/`renderScale` + `MatusSupersampled` holders), so use raw base numbers outside supersampled holders and `base * root.renderScale` inside them — never both multipliers (double scaling).
 - **Colors**: Use `Theming.<role>` and `Theming.withAlpha(color, opacity)` — never raw hex codes. Zero borders except on text inputs.
 - **Motion**: Use `Components/Animations/` presets (`PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`), `MatusAnim`, `MatusColorAnim`, or `MatusMotion.duration*`/`curve*`. Never use raw millisecond literals or `Easing.*`.
 - **Logging**: Use `MatusLogger.log/warn/error(tag, msg)` (`qs.Core`). Never use `console.log/warn/error`. Leave `MatusLogger.debug = false` in committed code.

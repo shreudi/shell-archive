@@ -373,11 +373,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // SHARED SIZE-MODE CONTENT VIEWS
-    // =========================================================================
-
-    // --- 1x1 Compact Art Tile Mode ---
+    // 1x1 compact art tile
     Component {
         id: oneByOneContent
 
@@ -388,21 +384,34 @@ BackgroundWidgetRoot {
             anchors.fill: parent
             renderScale: root.renderScale
 
+            // Single clip: plain Image + fallback inside the ClippingRectangle (no nested MatusMaskedImage FBO)
             ClippingRectangle {
                 anchors.fill: parent
                 radius: root.cornerRadius * root.renderScale
-                color: "transparent"
+                color: Theming.surfaceContainerHigh
 
                 // Full-bleed album art thumbnail
-                MatusMaskedImage {
+                Image {
+                    id: oneByOneArt
+
                     anchors.fill: parent
                     source: root.artUrl
                     sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
-                    radius: root.cornerRadius * root.renderScale
-                    color: Theming.surfaceContainerHigh
-                    fallbackIcon: "music_note"
-                    fallbackIconColor: Theming.withAlpha(root.onSurface, 0.40)
-                    fallbackIconSize: Math.round(root.cardHeight * 0.35 * root.renderScale)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    smooth: true
+                    mipmap: true
+                    visible: status === Image.Ready
+                }
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "music_note"
+                    font.pixelSize: Math.round(root.cardHeight * 0.35 * root.renderScale)
+                    fill: 1
+                    color: Theming.withAlpha(root.onSurface, 0.40)
+                    visible: oneByOneArt.status !== Image.Ready
                 }
 
                 // Bottom gradient scrim for control contrast
@@ -427,42 +436,13 @@ BackgroundWidgetRoot {
                 }
 
                 // Overlay transport controls
-                RowLayout {
+                MediaTransportRow {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottomMargin: 8 * root.renderScale
-                    spacing: 4 * root.renderScale
+                    unit: root.renderScale
+                    skipSize: 26
                     visible: root.hasPlayer
-
-                    MediaCircleButton {
-                        iconName: "skip_previous"
-                        iconSize: 15 * root.renderScale
-                        buttonSize: 26 * root.renderScale
-                        onClicked: {
-                            if (root.player)
-                                root.player.previous()
-                        }
-                    }
-
-                    PlayPauseMorphButton {
-                        isPlaying: root.isPlaying
-                        buttonSize: 30 * root.renderScale
-                        iconSize: 16 * root.renderScale
-                        onClicked: {
-                            if (root.player)
-                                root.player.togglePlaying()
-                        }
-                    }
-
-                    MediaCircleButton {
-                        iconName: "skip_next"
-                        iconSize: 15 * root.renderScale
-                        buttonSize: 26 * root.renderScale
-                        onClicked: {
-                            if (root.player)
-                                root.player.next()
-                        }
-                    }
                 }
 
                 // Empty state (no player)
@@ -568,41 +548,10 @@ BackgroundWidgetRoot {
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
 
-                    RowLayout {
+                    MediaTransportRow {
                         id: transportPillRow1x2
 
                         anchors.centerIn: parent
-                        spacing: 4
-
-                        MediaCircleButton {
-                            iconName: "skip_previous"
-                            buttonSize: 28
-                            iconSize: 15
-                            onClicked: {
-                                if (root.player)
-                                    root.player.previous()
-                            }
-                        }
-
-                        PlayPauseMorphButton {
-                            isPlaying: root.isPlaying
-                            buttonSize: 30
-                            iconSize: 16
-                            onClicked: {
-                                if (root.player)
-                                    root.player.togglePlaying()
-                            }
-                        }
-
-                        MediaCircleButton {
-                            iconName: "skip_next"
-                            buttonSize: 28
-                            iconSize: 15
-                            onClicked: {
-                                if (root.player)
-                                    root.player.next()
-                            }
-                        }
                     }
                 }
             }
@@ -708,41 +657,11 @@ BackgroundWidgetRoot {
                 border.width: root.cardBorderWidth
                 border.color: root.cardBorderColor
 
-                RowLayout {
+                MediaTransportRow {
                     id: heroPillRow
 
                     anchors.centerIn: parent
-                    spacing: 6
-
-                    MediaCircleButton {
-                        iconName: "skip_previous"
-                        buttonSize: 28
-                        iconSize: 15
-                        onClicked: {
-                            if (root.player)
-                                root.player.previous()
-                        }
-                    }
-
-                    PlayPauseMorphButton {
-                        isPlaying: root.isPlaying
-                        buttonSize: 30
-                        iconSize: 16
-                        onClicked: {
-                            if (root.player)
-                                root.player.togglePlaying()
-                        }
-                    }
-
-                    MediaCircleButton {
-                        iconName: "skip_next"
-                        buttonSize: 28
-                        iconSize: 15
-                        onClicked: {
-                            if (root.player)
-                                root.player.next()
-                        }
-                    }
+                    rowSpacing: 6
                 }
             }
         }
@@ -836,50 +755,11 @@ BackgroundWidgetRoot {
                                 border.width: root.cardBorderWidth
                                 border.color: root.cardBorderColor
 
-                                RowLayout {
+                                MediaTransportRow {
                                     id: transportPillRow1x3
 
                                     anchors.centerIn: parent
-                                    spacing: 4
-
-                                    MediaCircleButton {
-                                        iconName: "lyrics"
-                                        active: root.showLyrics
-                                        activeColor: Theming.primary
-                                        buttonSize: 28
-                                        iconSize: 15
-                                        onClicked: root.showLyrics = !root.showLyrics
-                                    }
-
-                                    MediaCircleButton {
-                                        iconName: "skip_previous"
-                                        buttonSize: 28
-                                        iconSize: 15
-                                        onClicked: {
-                                            if (root.player)
-                                                root.player.previous()
-                                        }
-                                    }
-
-                                    PlayPauseMorphButton {
-                                        isPlaying: root.isPlaying
-                                        buttonSize: 30
-                                        iconSize: 16
-                                        onClicked: {
-                                            if (root.player)
-                                                root.player.togglePlaying()
-                                        }
-                                    }
-
-                                    MediaCircleButton {
-                                        iconName: "skip_next"
-                                        buttonSize: 28
-                                        iconSize: 15
-                                        onClicked: {
-                                            if (root.player)
-                                                root.player.next()
-                                        }
-                                    }
+                                    showLyricsButton: true
                                 }
                             }
                         }
@@ -1024,41 +904,13 @@ BackgroundWidgetRoot {
                     border.width: root.cardBorderWidth
                     border.color: root.cardBorderColor
 
-                    RowLayout {
+                    MediaTransportRow {
                         id: headerPillRow
 
                         anchors.centerIn: parent
-                        spacing: 4
-
-                        MediaCircleButton {
-                            iconName: "skip_previous"
-                            buttonSize: 28
-                            iconSize: 16
-                            onClicked: {
-                                if (root.player)
-                                    root.player.previous()
-                            }
-                        }
-
-                        PlayPauseMorphButton {
-                            isPlaying: root.isPlaying
-                            buttonSize: 28
-                            iconSize: 15
-                            onClicked: {
-                                if (root.player)
-                                    root.player.togglePlaying()
-                            }
-                        }
-
-                        MediaCircleButton {
-                            iconName: "skip_next"
-                            buttonSize: 28
-                            iconSize: 16
-                            onClicked: {
-                                if (root.player)
-                                    root.player.next()
-                            }
-                        }
+                        skipIconSize: 16
+                        playSize: 28
+                        playIconSize: 15
                     }
                 }
             }
@@ -1382,6 +1234,61 @@ BackgroundWidgetRoot {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: circleBtn.clicked()
+        }
+    }
+
+    // Shared prev/play/next row (optional lyrics toggle); unit is renderScale inside supersampled holders, 1 elsewhere
+    component MediaTransportRow: RowLayout {
+        id: transportRow
+
+        property real unit: 1
+        property real skipSize: 28
+        property real skipIconSize: 15
+        property real playSize: 30
+        property real playIconSize: 16
+        property real rowSpacing: 4
+        property bool showLyricsButton: false
+
+        spacing: transportRow.rowSpacing * transportRow.unit
+
+        MediaCircleButton {
+            iconName: "lyrics"
+            active: root.showLyrics
+            activeColor: Theming.primary
+            buttonSize: transportRow.skipSize * transportRow.unit
+            iconSize: transportRow.skipIconSize * transportRow.unit
+            visible: transportRow.showLyricsButton
+            onClicked: root.showLyrics = !root.showLyrics
+        }
+
+        MediaCircleButton {
+            iconName: "skip_previous"
+            buttonSize: transportRow.skipSize * transportRow.unit
+            iconSize: transportRow.skipIconSize * transportRow.unit
+            onClicked: {
+                if (root.player)
+                    root.player.previous()
+            }
+        }
+
+        PlayPauseMorphButton {
+            isPlaying: root.isPlaying
+            buttonSize: transportRow.playSize * transportRow.unit
+            iconSize: transportRow.playIconSize * transportRow.unit
+            onClicked: {
+                if (root.player)
+                    root.player.togglePlaying()
+            }
+        }
+
+        MediaCircleButton {
+            iconName: "skip_next"
+            buttonSize: transportRow.skipSize * transportRow.unit
+            iconSize: transportRow.skipIconSize * transportRow.unit
+            onClicked: {
+                if (root.player)
+                    root.player.next()
+            }
         }
     }
 }
