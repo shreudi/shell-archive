@@ -341,18 +341,6 @@ Singleton {
             chapterIdx: 1,
             subPageIdx: 1,
             section: "PIXEL CLOCK",
-            title: "Pixel preset",
-            subtitle: "Ambient glass reflection, frosted blur or solid Material surface",
-            keywords: "pixel style preset glass material blur",
-            controlType: "option",
-            iconName: "category",
-            configKey: "backgroundWidgets.clock.pixel.style",
-            options: ["glass", "material", "blur"]
-        },
-        {
-            chapterIdx: 1,
-            subPageIdx: 1,
-            section: "PIXEL CLOCK",
             title: "Digit layout",
             subtitle: "Stacked 2x2 grid or single horizontal row",
             keywords: "pixel layout vertical horizontal grid stacked",
@@ -407,18 +395,6 @@ Singleton {
             controlType: "toggle",
             iconName: "schedule",
             configKey: "backgroundWidgets.clock.stacked.enabled"
-        },
-        {
-            chapterIdx: 1,
-            subPageIdx: 2,
-            section: "STACKED CLOCK",
-            title: "Stacked preset",
-            subtitle: "Ambient glass reflection, frosted blur or solid Material surface",
-            keywords: "stacked style preset glass material blur",
-            controlType: "option",
-            iconName: "category",
-            configKey: "backgroundWidgets.clock.stacked.style",
-            options: ["glass", "material", "blur"]
         },
         {
             chapterIdx: 1,

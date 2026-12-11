@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 import qs.Core
-import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
@@ -16,25 +13,6 @@ import qs.Modules.Background.BackgroundWidgets.Components
 // ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
 BackgroundWidgetRoot {
     id: root
-
-    // --- Public API ---
-    property string style: MatusConfig.backgroundWidgets.clock.stacked.style || "material"
-    readonly property bool isMaterial: root.style === "material"
-    readonly property bool isBlur: root.style === "blur"
-    readonly property bool isGlass: !root.isMaterial && !root.isBlur
-
-    // --- Screen & Canvas Coordinate Tracking ---
-    readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
-    readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
-
-    readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
-
-    // --- Layout & Padding Tokens ---
-    readonly property real padH: 24
-
-    readonly property real padV: 18
-
-    readonly property real cornerRadius: 24
 
     // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.clock.stacked
@@ -127,157 +105,13 @@ BackgroundWidgetRoot {
         precision: SystemClock.Minutes
     }
 
-    // Main Container Loader: Material (raw text) vs Glass card vs Blur card (supersampled for crisp scaling)
+    // Supersampled for crisp scaling
     MatusSupersampled {
         anchors.fill: parent
         renderScale: root.renderScale
 
-        Loader {
-            anchors.fill: parent
-            sourceComponent: {
-                if (root.isMaterial)
-                    return materialContainer
-                if (root.isBlur)
-                    return blurContainer
-                return glassContainer
-            }
-        }
-    }
-
-    // =========================================================================
-    // Material Preset: 100% pure original text layout, zero cards or layers
-    // =========================================================================
-    Component {
-        id: materialContainer
-
         ClockContent {
             anchors.fill: parent
-        }
-    }
-
-    // =========================================================================
-    // Glass Preset: Glass text mask
-    // =========================================================================
-    Component {
-        id: glassContainer
-
-        Item {
-            anchors.fill: parent
-
-            ClockContent {
-                id: clockTextMaskGlass
-
-                anchors.centerIn: parent
-                visible: false
-                layer.enabled: true
-                layer.smooth: true
-            }
-
-            Item {
-                anchors.fill: parent
-                layer.enabled: true
-                layer.smooth: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: clockTextMaskGlass
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
-                }
-
-                // Ambient blurred wallpaper image source
-                Image {
-                    id: bgSourceGlass
-
-                    anchors.fill: parent
-                    source: root.wallpaperSource
-                    sourceSize: Qt.size(480, 240)
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: true
-                    visible: false
-                }
-
-                // MultiEffect GPU ambient blur layer
-                MultiEffect {
-                    anchors.fill: parent
-                    source: bgSourceGlass
-                    blurEnabled: true
-                    blur: 1.0
-                    saturation: 0.25
-                    brightness: -0.20
-                    visible: root.wallpaperSource !== ""
-                    opacity: 0.65
-                }
-
-                // Dark ambient surface tint
-                Rectangle {
-                    anchors.fill: parent
-                    color: Theming.withAlpha(Theming.surfaceContainer, root.wallpaperSource !== "" ? 0.70 : 0.95)
-                }
-
-                // Glass glare specular gradient overlay
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        orientation: Gradient.Vertical
-
-                        GradientStop {
-                            position: 0.0
-                            color: Theming.withAlpha("#ffffff", 0.14)
-                        }
-                        GradientStop {
-                            position: 0.4
-                            color: Theming.withAlpha("#ffffff", 0.02)
-                        }
-                        GradientStop {
-                            position: 1.0
-                            color: Theming.withAlpha("#000000", 0.35)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // =========================================================================
-    // Blur Preset: Liquid Frosted Dithered Blur text
-    // =========================================================================
-    Component {
-        id: blurContainer
-
-        Item {
-            anchors.fill: parent
-
-            ClockContent {
-                id: clockTextMaskBlur
-
-                anchors.centerIn: parent
-                visible: false
-                layer.enabled: true
-                layer.smooth: true
-            }
-
-            Item {
-                anchors.fill: parent
-                layer.enabled: true
-                layer.smooth: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: clockTextMaskBlur
-                    maskSpreadAtMin: 1
-                    maskThresholdMin: 0.5
-                }
-
-                MatusDitherBlur {
-                    anchors.fill: parent
-                    cornerRadius: 0
-                    canvasX: root.visualCanvasX
-                    canvasY: root.visualCanvasY
-                    screenWidth: root.screenWidth
-                    screenHeight: root.screenHeight
-                    visualScale: root.effectiveScale
-                }
-            }
         }
     }
 
