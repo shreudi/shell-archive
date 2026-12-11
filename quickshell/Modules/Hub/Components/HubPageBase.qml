@@ -105,7 +105,7 @@ ColumnLayout {
         Layout.leftMargin: Theming.spacingMd + contentCol._hPad
         Layout.rightMargin: Theming.spacingMd + contentCol._hPad
         text: root.title
-        color: root.tone.on
+        color: root.tone ? root.tone.on : Theming.surfaceOn
         size: Math.round(28 * Theming.fontMultiplier)
         weight: MatusText.Weight.DemiBold
     }
@@ -135,7 +135,7 @@ ColumnLayout {
                 id: pinnedBg
 
                 anchors.fill: parent
-                color: root.tone.bg
+                color: root.tone ? root.tone.bg : "transparent"
 
                 Behavior on color {
                     MatusColorAnim {

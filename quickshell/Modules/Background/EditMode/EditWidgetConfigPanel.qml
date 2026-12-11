@@ -320,7 +320,9 @@ Item {
                 asynchronous: true
                 onLoaded: {
                     item.isSubPage = false
-                    item.tone = HubChapters.cardTone(1)
+                    // Neutral tones: the Hub chapter tint is painted for Hub's
+                    // page background and clashes on this shellSurface panel
+                    item.tone = null
                 }
             }
         }

@@ -23,7 +23,7 @@ Rectangle {
     readonly property alias hovered: ma.containsMouse
     default property alias content: contentHost.data
 
-    readonly property var effTone: tile.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tile.tone ?? QsWindow.window?.currentTone ?? null
     readonly property var _hubTone: effTone
     readonly property real pressedRadius: Math.round(8 * Theming.radiusMultiplier)
     readonly property real stateOpacity: !enabled ? 0 : ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
@@ -31,7 +31,7 @@ Rectangle {
     signal clicked
 
     radius: ma.containsPress ? tile.pressedRadius : Theming.radiusLg
-    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : tile.effTone.acc) : (customColor !== undefined ? customColor : tile.effTone.well)
+    color: tile.active ? (customActiveColor !== undefined ? customActiveColor : (tile.effTone ? tile.effTone.acc : Theming.primary)) : (customColor !== undefined ? customColor : (tile.effTone ? tile.effTone.well : Theming.surfaceContainerHigh))
     scale: (tile.nudgeOnHover && tile.enabled && tile.clickEnabled) ? (ma.containsPress ? tile.pressScale : (ma.containsMouse ? tile.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
     z: (tile.enabled && ma.containsMouse) ? 1 : 0
@@ -69,7 +69,7 @@ Rectangle {
         anchors.fill: parent
         radius: tile.radius
         color: {
-            var baseColor = tile.active ? tile.effTone.accOn : tile.effTone.acc
+            var baseColor = tile.effTone ? (tile.active ? tile.effTone.accOn : tile.effTone.acc) : (tile.active ? Theming.primaryOn : Theming.primary)
             return Theming.withAlpha(baseColor, tile.stateOpacity)
         }
 
@@ -85,7 +85,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: tile.radius
-        rippleColor: tile.active ? tile.effTone.accOn : tile.effTone.acc
+        rippleColor: tile.effTone ? (tile.active ? tile.effTone.accOn : tile.effTone.acc) : (tile.active ? Theming.primaryOn : Theming.primary)
     }
 
     // Consumer content, laid out by the consumer itself — above the scrim,
