@@ -7,8 +7,8 @@ var undoLimit = 50
 var minCardScale = 0.35
 var maxCardScale = 0.86
 
-// Shrunken card rect: the desktop scaled to fit beside the floating drawer (right)
-// and toolbar band (top), centered horizontally when closed and shifted left when open.
+// Shrunken card rect: the desktop scaled to fit beside the floating drawer (left)
+// and toolbar band (top), centered horizontally when closed and shifted right when open.
 // input: { screenWidth, screenHeight, insetTop, insetBottom, insetLeft, insetRight,
 //          toolbarBand, drawerWidth, drawerGap, margin }
 function viewportGeometry(input) {
@@ -34,8 +34,8 @@ function viewportGeometry(input) {
     var usableRight = input.screenWidth - input.insetRight - input.margin
     var usableW = Math.max(0, usableRight - usableLeft)
     var centerX = Math.round(usableLeft + Math.max(0, (usableW - width) / 2))
-    var shiftedX = Math.round(usableLeft + Math.max(0, (usableW - (width + drawerGap + input.drawerWidth)) / 2))
-    var drawerX = shiftedX + width + drawerGap
+    var drawerX = Math.round(usableLeft + Math.max(0, (usableW - (width + drawerGap + input.drawerWidth)) / 2))
+    var shiftedX = drawerX + input.drawerWidth + drawerGap
     var drawerY = y
     var drawerHeight = height
 

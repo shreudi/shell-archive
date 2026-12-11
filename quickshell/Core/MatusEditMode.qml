@@ -58,7 +58,7 @@ Singleton {
         })
 
     // Shrunken-card geometry for the edit screen (primary v1). Real bar and dock
-    // shrink inside the card; only the top concaved toolbar and right drawer
+    // shrink inside the card; only the top concaved toolbar and left drawer
     // reserve space outside it.
     readonly property var viewport: {
         var screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null

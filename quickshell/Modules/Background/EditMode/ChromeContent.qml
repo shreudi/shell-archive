@@ -25,7 +25,7 @@ Item {
         id: widgetConfigPanel
     }
 
-    // Floating widget catalog drawer on the right of the card
+    // Floating widget catalog drawer on the left of the card
     EditModeDrawer {
         id: drawer
 

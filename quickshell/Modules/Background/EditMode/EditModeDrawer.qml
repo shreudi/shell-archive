@@ -5,12 +5,11 @@ import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
-// Floating right-side widget catalog card reusing the Hub category grids and
+// Floating left-side widget catalog card reusing the Hub category grids and
 // "Remove all widgets" action.
 Item {
     id: root
@@ -55,9 +54,13 @@ Item {
     // Zero geometry while hidden so the chrome window mask contributes nothing
     width: root.visible ? implicitWidth : 0
     height: root.visible ? implicitHeight : 0
-    x: Math.round(root._targetX + (1.0 - root._clampedProgress) * Math.round(48 * Theming.paddingMultiplier))
+    // Slide in from fully offscreen left on the same drawerProgress scalar as
+    // the card shift; clamped so the overshoot tail settles at the target
+    // instead of overlapping the card (the card overshoots right, away from it).
+    // Opacity tracks the same scalar so fade, slide, and card stay one motion.
+    x: Math.round(root._targetX - (1.0 - root._clampedProgress) * (root._targetX + root._drawerWidth))
     y: root._targetY
-    opacity: MatusEditMode.drawerOpen ? 1.0 : 0.0
+    opacity: root._clampedProgress
     visible: opacity > 0.001
 
     Connections {
@@ -66,12 +69,6 @@ Item {
         }
 
         target: catalog
-    }
-
-    Behavior on opacity {
-        MatusAnim {
-            type: MatusAnim.FastEffects
-        }
     }
 
     // Floating card shadow (matches CardPoster)
