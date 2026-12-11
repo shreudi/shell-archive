@@ -26,6 +26,12 @@ BackgroundWidgetRoot {
     property string sizeMode: "1x3"
     property string style: "material"
     property string backgroundMode: "art"
+    // Catalog previews: hide real album art behind the music-note fallback
+    property bool preview: false
+    // Preview placeholder palette: secondary-container chip, containerless full-bleed (1x1)
+    readonly property color artPlaceholderBg: root.preview ? Theming.secondaryContainer : Theming.surfaceContainerHigh
+    readonly property color artPlaceholderBgFull: root.preview ? "transparent" : Theming.surfaceContainerHigh
+    readonly property color artPlaceholderIcon: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(root.onSurface, 0.45)
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -33,7 +39,7 @@ BackgroundWidgetRoot {
 
     // --- Media & Player State ---
     readonly property var player: MatusMprisService.activePlayer
-    readonly property string artUrl: root.player && root.player.trackArtUrl ? root.player.trackArtUrl.toString() : ""
+    readonly property string artUrl: root.preview ? "" : (root.player && root.player.trackArtUrl ? root.player.trackArtUrl.toString() : "")
     readonly property string effectiveBgSource: {
         if (root.backgroundMode === "wallpaper")
             return MatusWallpaperService.stillImageUrl
@@ -388,7 +394,7 @@ BackgroundWidgetRoot {
             ClippingRectangle {
                 anchors.fill: parent
                 radius: root.cornerRadius * root.renderScale
-                color: Theming.surfaceContainerHigh
+                color: root.artPlaceholderBgFull
 
                 // Full-bleed album art thumbnail
                 Image {
@@ -410,7 +416,7 @@ BackgroundWidgetRoot {
                     text: "music_note"
                     font.pixelSize: Math.round(root.cardHeight * 0.35 * root.renderScale)
                     fill: 1
-                    color: Theming.withAlpha(root.onSurface, 0.40)
+                    color: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(root.onSurface, 0.40)
                     visible: oneByOneArt.status !== Image.Ready
                 }
 
@@ -491,11 +497,11 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: 18 * root.renderScale
-                        color: Theming.surfaceContainerHigh
+                        color: root.artPlaceholderBg
                         source: root.artUrl
                         sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
                         fallbackIcon: "music_note"
-                        fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                        fallbackIconColor: root.artPlaceholderIcon
                         fallbackIconSize: 32 * root.renderScale
                     }
                 }
@@ -579,11 +585,11 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: 16 * root.renderScale
-                        color: Theming.surfaceContainerHigh
+                        color: root.artPlaceholderBg
                         source: root.artUrl
                         sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
                         fallbackIcon: "music_note"
-                        fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                        fallbackIconColor: root.artPlaceholderIcon
                         fallbackIconSize: 40 * root.renderScale
                     }
                 }
@@ -698,11 +704,11 @@ BackgroundWidgetRoot {
                             MatusMaskedImage {
                                 anchors.fill: parent
                                 radius: 18 * root.renderScale
-                                color: Theming.surfaceContainerHigh
+                                color: root.artPlaceholderBg
                                 source: root.artUrl
                                 sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
                                 fallbackIcon: "music_note"
-                                fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                                fallbackIconColor: root.artPlaceholderIcon
                                 fallbackIconSize: 32 * root.renderScale
                             }
                         }
@@ -860,11 +866,11 @@ BackgroundWidgetRoot {
                         MatusMaskedImage {
                             anchors.fill: parent
                             radius: 12 * root.renderScale
-                            color: Theming.surfaceContainerHigh
+                            color: root.artPlaceholderBg
                             source: root.artUrl
                             sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
                             fallbackIcon: "music_note"
-                            fallbackIconColor: Theming.withAlpha(root.onSurface, 0.45)
+                            fallbackIconColor: root.artPlaceholderIcon
                             fallbackIconSize: 24 * root.renderScale
                         }
                     }

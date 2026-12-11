@@ -8,13 +8,12 @@ import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Rows
 
-// Shared background-widget category lists + "Remove all widgets" row (Hub + EditModeDrawer), driven by MatusWidgetRegistry
+// Background-widget category sections with shared live-preview cards, driven by
+// MatusWidgetRegistry. The edit-mode drawer renders the same cards in its subpages.
 ColumnLayout {
     id: root
 
     property var tone: null
-
-    readonly property bool confirmOpen: removeAllPopup.isOpen
 
     readonly property var _categories: {
         var out = []
@@ -25,7 +24,7 @@ ColumnLayout {
                 seen[cat] = true
                 out.push({
                     "name": cat,
-                    "icon": root._categoryIcon(cat)
+                    "icon": previewCatalog.categoryIcon(cat)
                 })
             }
         }
@@ -33,20 +32,6 @@ ColumnLayout {
     }
 
     signal openWidgetSettings(string registryId, int subPageIdx)
-
-    function _categoryIcon(category) {
-        var icons = {
-            "Clocks": "schedule",
-            "Weather": "partly_cloudy_day",
-            "Calendar": "calendar_month",
-            "Media": "music_note",
-            "Productivity": "checklist",
-            "System": "memory",
-            "Custom & Personal": "palette",
-            "Images": "image"
-        }
-        return icons[category] || ""
-    }
 
     function _entriesForCategory(category) {
         var out = []
@@ -58,10 +43,6 @@ ColumnLayout {
     }
 
     function _toggleWidget(id) {
-        if (MatusEditMode.active) {
-            MatusEditMode.toggleWidget(id)
-            return
-        }
         var node = MatusWidgetRegistry.configNode(id)
         if (!node)
             return
@@ -96,10 +77,6 @@ ColumnLayout {
     }
 
     function _addShapeImage(shape) {
-        if (MatusEditMode.active) {
-            MatusEditMode.addCustomImage(shape)
-            return
-        }
         var node = MatusConfig.backgroundWidgets.customImage
         var seed = MatusWidgetRegistry.defaultArrayEntry("customImage", shape)
         if (!seed)
@@ -110,10 +87,6 @@ ColumnLayout {
     }
 
     function _removeAllWidgets() {
-        if (MatusEditMode.active) {
-            MatusEditMode.removeAllWidgets()
-            return
-        }
         var entries = MatusWidgetRegistry.entries
         for (var i = 0; i < entries.length; i++) {
             var node = MatusWidgetRegistry.configNode(entries[i].id)
@@ -125,18 +98,8 @@ ColumnLayout {
 
     spacing: Math.round(2 * Theming.spacingMultiplier)
 
-    Connections {
-        function onActiveChanged() {
-            if (!MatusEditMode.active && removeAllPopup.isOpen)
-                removeAllPopup.close()
-        }
-
-        function onCancelConfirmRequested() {
-            if (removeAllPopup.isOpen)
-                removeAllPopup.close()
-        }
-
-        target: MatusEditMode
+    BackgroundWidgetPreviewCatalog {
+        id: previewCatalog
     }
 
     Repeater {
@@ -155,10 +118,10 @@ ColumnLayout {
 
             Item {
                 width: parent ? parent.width : 0
-                implicitHeight: catList.implicitHeight + Theming.spacingXs + Theming.spacingMd
+                implicitHeight: catCol.implicitHeight + Theming.spacingXs + Theming.spacingMd
 
                 ColumnLayout {
-                    id: catList
+                    id: catCol
 
                     anchors.left: parent.left
                     anchors.right: parent.right
@@ -166,60 +129,55 @@ ColumnLayout {
                     anchors.leftMargin: Theming.spacingMd
                     anchors.rightMargin: Theming.spacingMd
                     anchors.topMargin: Theming.spacingXs
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
 
-                    Repeater {
-                        id: catEntries
+                    // Widget preview cards
+                    GridLayout {
+                        visible: catEntries.count > 0
+                        Layout.fillWidth: true
+                        columns: width > Math.round(620 * Theming.paddingMultiplier) ? 2 : 1
+                        columnSpacing: Math.round(10 * Theming.spacingMultiplier)
+                        rowSpacing: Math.round(10 * Theming.spacingMultiplier)
 
-                        model: root._entriesForCategory(catRow.modelData.name)
+                        Repeater {
+                            id: catEntries
 
-                        delegate: BackgroundWidgetTile {
-                            required property var modelData
-                            required property int index
+                            model: root._entriesForCategory(catRow.modelData.name)
 
-                            first: index === 0
-                            last: index === catEntries.count - 1
-                            name: modelData.name
-                            iconName: modelData.icon
-                            widgetSubtitle: modelData.id === "sticker" ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : "") : ""
-                            isAdded: MatusWidgetRegistry.isEnabled(modelData.id)
-                            subPageIdx: modelData.subPageIdx
-                            tone: root.tone
-                            onToggleAdded: root._toggleWidget(modelData.id)
-                            onOpenSettings: root.openWidgetSettings(modelData.id, modelData.subPageIdx)
+                            delegate: BackgroundWidgetCard {
+                                required property var modelData
+
+                                entry: modelData
+                                catalog: previewCatalog
+                                previewsLive: true
+                                subtitle: modelData.id === "sticker" ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0) ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length) + " pinned") : "") : ""
+                                onToggleRequested: root._toggleWidget(modelData.id)
+                                onSettingsRequested: root.openWidgetSettings(modelData.id, modelData.subPageIdx)
+                            }
                         }
                     }
 
-                    // Material shapes: each row pins a new custom image in that shape
-                    Repeater {
-                        model: catRow.modelData.name === "Images" ? MatusWidgetRegistry.imageShapes : []
+                    // Material shapes: each card pins a new custom image in that shape
+                    GridLayout {
+                        visible: catRow.modelData.name === "Images"
+                        Layout.fillWidth: true
+                        columns: width > Math.round(620 * Theming.paddingMultiplier) ? 3 : 2
+                        columnSpacing: Math.round(10 * Theming.spacingMultiplier)
+                        rowSpacing: Math.round(10 * Theming.spacingMultiplier)
 
-                        delegate: Item {
-                            id: shapeRow
+                        Repeater {
+                            model: catRow.modelData.name === "Images" ? MatusWidgetRegistry.imageShapes : []
 
-                            required property var modelData
-                            required property int index
+                            delegate: BackgroundWidgetShapeCard {
+                                required property var modelData
 
-                            readonly property int _shapeCount: root._shapeImageCount(modelData.value)
-
-                            Layout.fillWidth: true
-                            implicitHeight: shapeTile.implicitHeight
-
-                            BackgroundWidgetTile {
-                                id: shapeTile
-
-                                anchors.fill: parent
-                                first: shapeRow.index === 0
-                                last: shapeRow.index === MatusWidgetRegistry.imageShapes.length - 1
-                                name: shapeRow.modelData.text
-                                iconName: "image"
-                                widgetSubtitle: "Click to add an image in this shape"
-                                chipLabel: shapeRow._shapeCount.toString()
-                                isAdded: shapeRow._shapeCount > 0
-                                subPageIdx: 15
-                                tone: root.tone
-                                onToggleAdded: root._addShapeImage(shapeRow.modelData.value)
-                                onOpenSettings: root.openWidgetSettings("customImage", 15)
+                                shapeValue: modelData.value
+                                shapeText: modelData.text
+                                count: root._shapeImageCount(modelData.value)
+                                catalog: previewCatalog
+                                previewsLive: true
+                                onAddRequested: root._addShapeImage(shapeValue)
+                                onSettingsRequested: root.openWidgetSettings("customImage", 15)
                             }
                         }
                     }

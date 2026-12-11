@@ -36,8 +36,8 @@ function viewportGeometry(input) {
     var centerX = Math.round(usableLeft + Math.max(0, (usableW - width) / 2))
     var drawerX = Math.round(usableLeft + Math.max(0, (usableW - (width + drawerGap + input.drawerWidth)) / 2))
     var shiftedX = drawerX + input.drawerWidth + drawerGap
-    var drawerY = y
-    var drawerHeight = height
+    var drawerY = topBound
+    var drawerHeight = Math.max(0, bottomBound - topBound)
 
     return {
         scale: scale,
