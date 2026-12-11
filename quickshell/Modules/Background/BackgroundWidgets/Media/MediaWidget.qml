@@ -419,15 +419,6 @@ BackgroundWidgetRoot {
                 }
             }
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (root.player)
-                        root.player.togglePlaying()
-                }
-            }
-
             // Overlay transport controls
             RowLayout {
                 anchors.bottom: parent.bottom
