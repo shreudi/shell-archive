@@ -5,7 +5,6 @@ import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Shapes
@@ -42,6 +41,12 @@ Item {
     readonly property bool _onSubpage: root._category !== ""
     readonly property bool _searching: root._query.trim() !== ""
     property real _pageT: 0.0
+    property real _openT: MatusEditMode.drawerOpen ? 1.0 : 0.0
+    // Global-controls slot in the home cascade (after the category cards)
+    readonly property real _globalT: root._cascadeT((1.0 - root._pageT) * root._openT, root._categories.length, root._categories.length + 1)
+    // Incoming page's cascade length: enter + capped stagger (ii timing)
+    readonly property int _incomingCount: root._onSubpage ? (root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(root._category).length) : (root._searching ? root._results.length : root._categories.length + 1)
+    readonly property int _cascadeTotalMs: MatusMotion.durationDefaultSpatial + Math.min(320, Math.max(0, root._incomingCount - 1) * 22)
 
     readonly property var _categories: MatusWidgetRegistry.categories()
 
@@ -67,6 +72,43 @@ Item {
             width: root._drawerWidth,
             height: root._drawerHeight
         })
+    }
+
+    // ii edit-drawer cascade (StyledListView.populate): each row waits
+    // min(320, index * 22)ms, then rises 17px while fade/scale run 0->1 over
+    // the enter duration, eased per item. `progress` is the page's linear
+    // reveal stretched over delay+enter (`_cascadeTotalMs`); slices carry the
+    // easing, the scalar does not.
+    function _cascadeT(progress, index, count) {
+        var enter = MatusMotion.durationDefaultSpatial
+        var total = enter + Math.min(320, Math.max(0, count - 1) * 22)
+        var delay = Math.min(320, index * 22)
+        var t = Math.max(0.0, Math.min(1.0, (progress * total - delay) / enter))
+        return root._easeSpatial(t)
+    }
+
+    // Cubic-bezier Y for MatusMotion.curveDefaultSpatial at X=t (bisection;
+    // the curve's X is monotonic for both token variants)
+    function _easeSpatial(t) {
+        if (t <= 0.0)
+            return 0.0
+        if (t >= 1.0)
+            return 1.0
+        var c = MatusMotion.curveDefaultSpatial
+        var lo = 0.0
+        var hi = 1.0
+        var u = t
+        for (var i = 0; i < 10; i++) {
+            var v = 1.0 - u
+            var x = 3 * v * v * u * c[0] + 3 * v * u * u * c[2] + u * u * u
+            if (x < t)
+                lo = u
+            else
+                hi = u
+            u = (lo + hi) / 2
+        }
+        v = 1.0 - u
+        return 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u
     }
 
     function _openFullSettings(section) {
@@ -109,9 +151,18 @@ Item {
         }
     }
 
+    // Linear scalar: per-item slices carry the easing (see _cascadeT)
     Behavior on _pageT {
-        MatusAnim {
-            type: MatusAnim.DefaultSpatial
+        NumberAnimation {
+            duration: root._cascadeTotalMs
+            alwaysRunToEnd: true
+        }
+    }
+
+    Behavior on _openT {
+        NumberAnimation {
+            duration: root._cascadeTotalMs
+            alwaysRunToEnd: true
         }
     }
 
@@ -276,8 +327,7 @@ Item {
                 Item {
                     width: parent.width
                     height: parent.height
-                    x: -root._pageT * width * 0.25
-                    opacity: 1.0 - root._pageT * 0.85
+                    opacity: root._onSubpage ? 0.0 : Math.min(1.0, (1.0 - root._pageT) * 3.0)
                     visible: root._pageT < 0.98
 
                     MatusFadeFlickable {
@@ -298,10 +348,15 @@ Item {
 
                             // Category cards with live preview bleed
                             Repeater {
+                                id: catRepeater
+
                                 model: root._searching ? [] : root._categories
 
                                 delegate: BWComponents.BackgroundWidgetCategoryCard {
                                     required property var modelData
+                                    required property int index
+
+                                    cascadeT: root._cascadeT((1.0 - root._pageT) * root._openT, index, catRepeater.count)
 
                                     categoryName: modelData.name
                                     itemCount: modelData.name === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(modelData.name).length
@@ -314,10 +369,15 @@ Item {
 
                             // Flat search results
                             Repeater {
+                                id: searchRepeater
+
                                 model: root._searching ? root._results : []
 
                                 delegate: BWComponents.BackgroundWidgetCard {
                                     required property var modelData
+                                    required property int index
+
+                                    cascadeT: root._cascadeT((1.0 - root._pageT) * root._openT, index, searchRepeater.count)
 
                                     entry: modelData
                                     catalog: widgetCatalog
@@ -366,6 +426,13 @@ Item {
                                 visible: !root._searching
                                 Layout.fillWidth: true
                                 spacing: Math.round(2 * Theming.spacingMultiplier)
+                                scale: root._globalT
+                                opacity: root._globalT
+                                transform: Translate {
+                                    y: (1.0 - root._globalT) * Math.round(17 * Theming.paddingMultiplier)
+                                }
+                                layer.enabled: root._globalT > 0.001 && root._globalT < 0.999
+                                layer.smooth: true
 
                                 MatusText {
                                     Layout.fillWidth: true
@@ -402,8 +469,7 @@ Item {
                 Item {
                     width: parent.width
                     height: parent.height
-                    x: (1.0 - root._pageT) * width
-                    opacity: root._pageT
+                    opacity: root._onSubpage ? Math.min(1.0, root._pageT * 3.0) : 0.0
                     visible: root._pageT > 0.02
 
                     MatusFadeFlickable {
@@ -424,10 +490,15 @@ Item {
 
                             // Widget cards (all categories except Images)
                             Repeater {
+                                id: subRepeater
+
                                 model: root._category === "Images" ? [] : MatusWidgetRegistry.entriesForCategory(root._category)
 
                                 delegate: BWComponents.BackgroundWidgetCard {
                                     required property var modelData
+                                    required property int index
+
+                                    cascadeT: root._cascadeT(root._pageT * root._openT, index, subRepeater.count)
 
                                     entry: modelData
                                     catalog: widgetCatalog
@@ -446,10 +517,15 @@ Item {
                                 rowSpacing: Math.round(10 * Theming.spacingMultiplier)
 
                                 Repeater {
+                                    id: shapeRepeater
+
                                     model: root._category === "Images" ? MatusWidgetRegistry.imageShapes : []
 
                                     delegate: BWComponents.BackgroundWidgetShapeCard {
                                         required property var modelData
+                                        required property int index
+
+                                        cascadeT: root._cascadeT(root._pageT * root._openT, index, shapeRepeater.count)
 
                                         shapeValue: modelData.value
                                         shapeText: modelData.text

@@ -16,6 +16,8 @@ Rectangle {
     property var entry: null
     property var catalog: null
     property bool previewsLive: false
+    // Entrance cascade scalar (drawer page transitions); 1 = settled
+    property real cascadeT: 1.0
     // Overrides the size footer (e.g. sticker pinned count in Hub)
     property string subtitle: ""
 
@@ -30,6 +32,13 @@ Rectangle {
     implicitHeight: Math.round(212 * Theming.paddingMultiplier)
     radius: Math.round(26 * Theming.radiusMultiplier)
     color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    opacity: card.cascadeT
+    scale: card.cascadeT
+    transform: Translate {
+        y: (1.0 - card.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
+    }
+    layer.enabled: card.cascadeT > 0.001 && card.cascadeT < 0.999
+    layer.smooth: true
 
     // Rounded clipping for the hover layer and preview well (plain clip ignores radius)
     ClippingRectangle {
