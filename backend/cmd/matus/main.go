@@ -277,6 +277,7 @@ Targets:
   keepawake   enable, disable, toggle, status
   cava        enable, disable, toggle, status
   lock        lock, status
+  nightlight  enable, disable, toggle, status
   overview    toggle, open, close
   screenshot  fullscreen, region
   record      fullscreen, region, stop, pause, status

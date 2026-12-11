@@ -96,6 +96,7 @@ Bare `matus shell` lists registered targets/methods (via `qs ipc show`; prints t
 | `keepawake` | `enable`, `disable`, `toggle`, `status` |
 | `cava` | `enable`, `disable`, `toggle`, `status` |
 | `lock` | `lock`, `status` |
+| `nightlight` | `enable`, `disable`, `toggle`, `status` (status also reports temp/mode) |
 | `overview` | `toggle`, `open`, `close` |
 | `screenshot` | `fullscreen`, `region` |
 | `record` | `fullscreen`, `region`, `stop`, `pause`, `status` |
