@@ -41,7 +41,8 @@ Item {
     readonly property bool _onSubpage: root._category !== ""
     readonly property bool _searching: root._query.trim() !== ""
     property real _pageT: 0.0
-    property real _openT: MatusEditMode.drawerOpen ? 1.0 : 0.0
+    property real _openT: 0.0
+    property bool _openSnapping: false
     // Global-controls slot in the home cascade (after the category cards)
     readonly property real _globalT: root._cascadeT((1.0 - root._pageT) * root._openT, root._categories.length, root._categories.length + 1)
     // Incoming page's cascade length: enter + capped stagger (ii timing)
@@ -111,6 +112,15 @@ Item {
         return 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u
     }
 
+    // Replay the home cascade from zero (edit-mode entry / late creation while
+    // the drawer is already open); snap with the Behavior held off (ii pattern)
+    function _restartOpenCascade() {
+        root._openSnapping = true
+        root._openT = 0.0
+        root._openSnapping = false
+        root._openT = MatusEditMode.drawerOpen ? 1.0 : 0.0
+    }
+
     function _openFullSettings(section) {
         MatusEditMode.closeEditMode()
         if (section === "wallpaper") {
@@ -141,6 +151,11 @@ Item {
     opacity: root._clampedProgress
     visible: opacity > 0.001
 
+    Component.onCompleted: {
+        if (MatusEditMode.active)
+            Qt.callLater(root._restartOpenCascade)
+    }
+
     on_OnSubpageChanged: root._pageT = root._onSubpage ? 1.0 : 0.0
 
     onVisibleChanged: {
@@ -160,6 +175,8 @@ Item {
     }
 
     Behavior on _openT {
+        enabled: !root._openSnapping
+
         NumberAnimation {
             duration: root._cascadeTotalMs
             alwaysRunToEnd: true
@@ -170,6 +187,12 @@ Item {
         function onActiveChanged() {
             if (!MatusEditMode.active && removeAllRow.confirmOpen)
                 removeAllRow.close()
+            if (MatusEditMode.active)
+                root._restartOpenCascade()
+        }
+
+        function onDrawerOpenChanged() {
+            root._openT = MatusEditMode.drawerOpen ? 1.0 : 0.0
         }
 
         function onCancelConfirmRequested() {
