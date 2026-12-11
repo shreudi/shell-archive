@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
-import qs.Services
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
@@ -82,9 +81,7 @@ BackgroundWidgetRoot {
     Rectangle {
         anchors.fill: parent
         radius: 16
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, 0.75)
-        border.color: Theming.withAlpha(Theming.primary, 0.45)
-        border.width: 2
+        color: Theming.primaryContainer
         visible: !root.hasImage
 
         Column {
@@ -94,38 +91,23 @@ BackgroundWidgetRoot {
             MatusIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 font.pixelSize: Math.max(32, Math.round(root.width / 4))
-                text: root.dropHover ? "download" : "auto_awesome"
-                color: Theming.primary
+                text: root.dropHover ? "download" : "add_photo_alternate"
+                color: Theming.primaryContainerOn
             }
 
             MatusText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.dropHover ? "Drop sticker" : "Drop or click"
+                text: root.dropHover ? "Drop to pin" : "Drop image to pin"
                 size: Theming.fontSizeSmall
-                color: Theming.surfaceVariantOn
-            }
-        }
-
-        // Passive TapHandler preserves parent wrapper drag-to-move behavior
-        TapHandler {
-            enabled: !root.hasImage && root.editMode
-            cursorShape: Qt.PointingHandCursor
-            onTapped: {
-                MatusYadService.pick({
-                    title: "Select Sticker Image",
-                    fileFilter: "Images | *.png *.svg *.webp *.gif",
-                    preview: true
-                }, function (path) {
-                    if (path && path !== "")
-                        root.pathDropped(path)
-                })
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.8)
             }
         }
     }
 
     DropArea {
         anchors.fill: parent
-        enabled: root.editMode
+        // Empty placeholders always accept a drop; replacing a pinned sticker stays an edit-mode action
+        enabled: !root.hasImage || root.editMode
         keys: ["text/uri-list"]
         onEntered: drag => {
             drag.accept(Qt.CopyAction)
