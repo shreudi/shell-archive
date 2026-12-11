@@ -197,21 +197,33 @@ ColumnLayout {
                     Repeater {
                         model: catRow.modelData.name === "Images" ? MatusWidgetRegistry.imageShapes : []
 
-                        delegate: BackgroundWidgetTile {
+                        delegate: Item {
+                            id: shapeRow
+
                             required property var modelData
                             required property int index
 
-                            first: index === 0
-                            last: index === MatusWidgetRegistry.imageShapes.length - 1
-                            name: modelData.text
-                            iconName: "image"
-                            widgetSubtitle: "Click to add an image in this shape"
-                            chipLabel: root._shapeImageCount(modelData.value) > 0 ? root._shapeImageCount(modelData.value).toString() : "Add"
-                            isAdded: root._shapeImageCount(modelData.value) > 0
-                            subPageIdx: 15
-                            tone: root.tone
-                            onToggleAdded: root._addShapeImage(modelData.value)
-                            onOpenSettings: root.openWidgetSettings("customImage", 15)
+                            readonly property int _shapeCount: root._shapeImageCount(modelData.value)
+
+                            Layout.fillWidth: true
+                            implicitHeight: shapeTile.implicitHeight
+
+                            BackgroundWidgetTile {
+                                id: shapeTile
+
+                                anchors.fill: parent
+                                first: shapeRow.index === 0
+                                last: shapeRow.index === MatusWidgetRegistry.imageShapes.length - 1
+                                name: shapeRow.modelData.text
+                                iconName: "image"
+                                widgetSubtitle: "Click to add an image in this shape"
+                                chipLabel: shapeRow._shapeCount > 0 ? shapeRow._shapeCount.toString() : "Add"
+                                isAdded: shapeRow._shapeCount > 0
+                                subPageIdx: 15
+                                tone: root.tone
+                                onToggleAdded: root._addShapeImage(shapeRow.modelData.value)
+                                onOpenSettings: root.openWidgetSettings("customImage", 15)
+                            }
                         }
                     }
                 }
