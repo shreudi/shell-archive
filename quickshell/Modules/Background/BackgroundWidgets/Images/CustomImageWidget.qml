@@ -120,7 +120,8 @@ BackgroundWidgetRoot {
 
     DropArea {
         anchors.fill: parent
-        enabled: root.editMode
+        // Empty placeholders always accept a drop; replacing a pinned image stays an edit-mode action
+        enabled: !root.hasImage || root.editMode
         keys: ["text/uri-list"]
         onEntered: drag => {
             drag.accept(Qt.CopyAction)
