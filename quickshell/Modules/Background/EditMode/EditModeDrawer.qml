@@ -4,14 +4,10 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Widgets
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Inputs
-import qs.Components.Overlays
-import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
@@ -47,21 +43,7 @@ Item {
     readonly property bool _searching: root._query.trim() !== ""
     property real _pageT: 0.0
 
-    readonly property var _categories: {
-        var out = []
-        var seen = {}
-        for (var i = 0; i < MatusWidgetRegistry.entries.length; i++) {
-            var cat = MatusWidgetRegistry.entries[i].category
-            if (!seen[cat]) {
-                seen[cat] = true
-                out.push({
-                    "name": cat,
-                    "icon": widgetCatalog.categoryIcon(cat)
-                })
-            }
-        }
-        return out
-    }
+    readonly property var _categories: MatusWidgetRegistry.categories()
 
     readonly property var _results: {
         var q = root._query.trim().toLowerCase()
@@ -76,25 +58,6 @@ Item {
                 out.push(e)
         }
         return out
-    }
-
-    function _entriesForCategory(category) {
-        var out = []
-        for (var i = 0; i < MatusWidgetRegistry.entries.length; i++) {
-            if (MatusWidgetRegistry.entries[i].category === category && MatusWidgetRegistry.entries[i].id !== "customImage")
-                out.push(MatusWidgetRegistry.entries[i])
-        }
-        return out
-    }
-
-    function _shapeCount(shape) {
-        var count = 0
-        var images = MatusConfig.backgroundWidgets.customImage.images || []
-        for (var i = 0; i < images.length; i++) {
-            if ((images[i].shape || "Rounded") === shape)
-                count++
-        }
-        return count
     }
 
     function _openSettings(id) {
@@ -154,13 +117,13 @@ Item {
 
     Connections {
         function onActiveChanged() {
-            if (!MatusEditMode.active && removeAllPopup.isOpen)
-                removeAllPopup.close()
+            if (!MatusEditMode.active && removeAllRow.confirmOpen)
+                removeAllRow.close()
         }
 
         function onCancelConfirmRequested() {
-            if (removeAllPopup.isOpen)
-                removeAllPopup.close()
+            if (removeAllRow.confirmOpen)
+                removeAllRow.close()
         }
 
         function onDrawerSectionChanged() {
@@ -175,11 +138,11 @@ Item {
     }
 
     Connections {
-        function onIsOpenChanged() {
-            MatusEditMode.confirmOpen = removeAllPopup.isOpen
+        function onConfirmOpenChanged() {
+            MatusEditMode.confirmOpen = removeAllRow.confirmOpen
         }
 
-        target: removeAllPopup
+        target: removeAllRow
     }
 
     BWComponents.BackgroundWidgetPreviewCatalog {
@@ -241,7 +204,7 @@ Item {
                     }
 
                     MatusText {
-                        text: root._onSubpage ? ((root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : root._entriesForCategory(root._category).length) + " widgets") : (root._totalWidgets + " widgets available · " + root._activeWidgets + " on desktop")
+                        text: root._onSubpage ? ((root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(root._category).length) + " widgets") : (root._totalWidgets + " widgets available · " + root._activeWidgets + " on desktop")
                         size: Theming.fontSizeSmaller
                         color: Theming.surfaceVariantOn
                     }
@@ -330,11 +293,11 @@ Item {
                             Repeater {
                                 model: root._searching ? [] : root._categories
 
-                                delegate: CategoryCard {
+                                delegate: BWComponents.BackgroundWidgetCategoryCard {
                                     required property var modelData
 
                                     categoryName: modelData.name
-                                    itemCount: modelData.name === "Images" ? MatusWidgetRegistry.imageShapes.length : root._entriesForCategory(modelData.name).length
+                                    itemCount: modelData.name === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(modelData.name).length
                                     representativeEntry: modelData.name === "Images" ? null : MatusWidgetRegistry.get(widgetCatalog.representative(modelData.name))
                                     shapeName: modelData.name === "Images" ? "Diamond" : ""
                                     catalog: widgetCatalog
@@ -392,49 +355,38 @@ Item {
                                 }
                             }
 
-                            // Global controls
-                            MatusText {
+                            // Global controls column: label, toggle, style, remove-all as one connected group
+                            ColumnLayout {
                                 visible: !root._searching
                                 Layout.fillWidth: true
-                                Layout.leftMargin: Math.round(4 * Theming.paddingMultiplier)
-                                text: "Global controls"
-                                size: Theming.fontSizeSmaller
-                                weight: MatusText.Weight.Medium
-                                color: Theming.surfaceVariantOn
-                            }
+                                spacing: Math.round(2 * Theming.spacingMultiplier)
 
-                            BWComponents.BackgroundWidgetsGeneral {
-                                visible: !root._searching
-                                Layout.fillWidth: true
-                            }
+                                MatusText {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: Math.round(4 * Theming.paddingMultiplier)
+                                    text: "Global controls"
+                                    size: Theming.fontSizeSmaller
+                                    weight: MatusText.Weight.Medium
+                                    color: Theming.surfaceVariantOn
+                                }
 
-                            // Remove all widgets
-                            MatusConnectedRow {
-                                visible: !root._searching
-                                Layout.fillWidth: true
-                                last: true
-                                interactive: false
-                                active: true
-                                iconName: "layers_clear"
-                                title: "Remove all widgets"
-                                subtitle: "Fully clears the desktop canvas for a clean slate. Re-add widgets individually at any time."
+                                BWComponents.BackgroundWidgetsGeneral {
+                                    Layout.fillWidth: true
+                                }
 
-                                rightChildren: [
-                                    MatusConnectedButton {
-                                        model: [
-                                            {
-                                                "text": "Remove all"
-                                            }
-                                        ]
-                                        currentIndex: -1
-                                        onSelected: removeAllPopup.show()
-                                    }
-                                ]
+                                // Remove all widgets
+                                BWComponents.BackgroundWidgetRemoveAllRow {
+                                    id: removeAllRow
+
+                                    Layout.fillWidth: true
+                                    onConfirmed: MatusEditMode.removeAllWidgets()
+                                }
                             }
                         }
 
                         ScrollBar.vertical: MatusScrollBar {
                             thickness: Theming.spacingMd
+
                             flickable: homeFlick
                         }
                     }
@@ -466,7 +418,7 @@ Item {
 
                             // Widget cards (all categories except Images)
                             Repeater {
-                                model: root._category === "Images" ? [] : root._entriesForCategory(root._category)
+                                model: root._category === "Images" ? [] : MatusWidgetRegistry.entriesForCategory(root._category)
 
                                 delegate: BWComponents.BackgroundWidgetCard {
                                     required property var modelData
@@ -495,7 +447,7 @@ Item {
 
                                         shapeValue: modelData.value
                                         shapeText: modelData.text
-                                        count: root._shapeCount(modelData.value)
+                                        count: MatusWidgetRegistry.shapeCount(modelData.value)
                                         catalog: widgetCatalog
                                         previewsLive: root.visible && root._pageT > 0.05
                                         onAddRequested: MatusEditMode.addCustomImage(shapeValue)
@@ -513,26 +465,6 @@ Item {
                 }
             }
         }
-
-        // Destructive-canvas-clear confirmation (hidden holder avoids extra ColumnLayout gap)
-        Item {
-            visible: false
-
-            MatusConfirmPopup {
-                id: removeAllPopup
-
-                bar: ({
-                        "screen": QsWindow.window ? QsWindow.window.screen : Quickshell.screens[0]
-                    })
-                confirmColor: Theming.error
-                confirmTextColor: Theming.errorOn
-                title: "Remove all widgets"
-                subtitle: "This clears the entire desktop canvas"
-                description: "Every widget and the audio visualiser will be fully removed from the desktop. Re-add the ones you want from the categories above."
-                confirmLabel: "Remove all"
-                onConfirmed: MatusEditMode.removeAllWidgets()
-            }
-        }
     }
 
     // Custom edit menu placeholder for non-widget sections
@@ -542,103 +474,5 @@ Item {
         visible: MatusEditMode.drawerSection !== "widgets"
         section: MatusEditMode.drawerSection
         onOpenFullSettings: root._openFullSettings(MatusEditMode.drawerSection)
-    }
-
-    // Home category card: label over a live preview bleeding off the right edge
-    component CategoryCard: Rectangle {
-        id: card
-
-        property string categoryName: ""
-        property int itemCount: 0
-        property var representativeEntry: null
-        property string shapeName: ""
-        property var catalog: null
-        property bool previewsLive: false
-
-        signal activated
-
-        Layout.fillWidth: true
-        implicitHeight: Math.round(148 * Theming.paddingMultiplier)
-        radius: Math.round(26 * Theming.radiusMultiplier)
-        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-
-        // Rounded clipping for the bleed preview (plain clip ignores radius)
-        ClippingRectangle {
-            anchors.fill: parent
-            radius: card.radius
-            color: "transparent"
-
-            // Live representative preview bleeding off the right edge
-            BWComponents.BackgroundWidgetPreview {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
-                width: Math.round(parent.width * 0.66)
-                bleed: true
-                catalog: card.catalog
-                entry: card.representativeEntry
-                shapeName: card.shapeName
-                previewActive: card.previewsLive
-            }
-
-            // Legibility scrim under the label
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: Math.round(parent.width * 0.62)
-                color: "transparent"
-
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-
-                    GradientStop {
-                        position: 0.0
-                        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-                    }
-
-                    GradientStop {
-                        position: 1.0
-                        color: "transparent"
-                    }
-                }
-            }
-
-            // Hover state layer
-            Rectangle {
-                anchors.fill: parent
-                color: cardArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
-            }
-
-            ColumnLayout {
-                anchors.left: parent.left
-                anchors.bottom: parent.bottom
-                anchors.leftMargin: Math.round(18 * Theming.paddingMultiplier)
-                anchors.bottomMargin: Math.round(16 * Theming.paddingMultiplier)
-                spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                MatusText {
-                    text: card.categoryName
-                    size: Theming.fontSizeLarger
-                    weight: MatusText.Weight.Medium
-                    color: Theming.surfaceOn
-                }
-
-                MatusText {
-                    text: card.itemCount + (card.itemCount === 1 ? " widget" : " widgets")
-                    size: Theming.fontSizeSmaller
-                    color: Theming.surfaceVariantOn
-                }
-            }
-
-            MouseArea {
-                id: cardArea
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: card.activated()
-            }
-        }
     }
 }

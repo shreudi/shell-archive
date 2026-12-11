@@ -146,6 +146,11 @@ Singleton {
                     title: "Lyrics",
                     iconName: "lyrics",
                     pageCompId: 19
+                },
+                {
+                    title: "Widget category",
+                    iconName: "widgets",
+                    pageCompId: 20
                 }
             ]
         },

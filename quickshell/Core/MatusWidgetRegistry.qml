@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.Core
 
 // Catalog of background widgets editable in edit mode: one entry per config node, size variants included
 Singleton {
@@ -467,5 +468,85 @@ Singleton {
             return list.length > 0
         }
         return true
+    }
+
+    // Shared catalog queries + direct config writes for Hub surfaces (the
+    // edit-mode drawer keeps its undo-aware MatusEditMode paths instead)
+
+    function categories() {
+        var out = []
+        var seen = {}
+        for (var i = 0; i < root.entries.length; i++) {
+            var cat = root.entries[i].category
+            if (!seen[cat]) {
+                seen[cat] = true
+                out.push({
+                    "name": cat
+                })
+            }
+        }
+        return out
+    }
+
+    function entriesForCategory(category) {
+        var out = []
+        for (var i = 0; i < root.entries.length; i++) {
+            if (root.entries[i].category === category && root.entries[i].id !== "customImage")
+                out.push(root.entries[i])
+        }
+        return out
+    }
+
+    function toggle(id) {
+        var node = root.configNode(id)
+        if (!node)
+            return
+        var listKey = root.arrayListKey(id)
+        if (listKey !== "") {
+            var existing = node[listKey] || []
+            if (existing.length === 0) {
+                var seed = root.defaultArrayEntry(id)
+                if (!seed)
+                    return
+                node[listKey] = [seed]
+                node.enabled = true
+                MatusLogger.log("Set", id + " added to desktop")
+                return
+            }
+            node.enabled = !node.enabled
+            MatusLogger.log("Set", id + " enabled: " + node.enabled)
+            return
+        }
+        node.enabled = !node.enabled
+        MatusLogger.log("Set", id + " enabled: " + node.enabled)
+    }
+
+    function shapeCount(shape) {
+        var count = 0
+        var images = MatusConfig.backgroundWidgets.customImage.images || []
+        for (var i = 0; i < images.length; i++) {
+            if ((images[i].shape || "Rounded") === shape)
+                count++
+        }
+        return count
+    }
+
+    function addShapeImage(shape) {
+        var node = MatusConfig.backgroundWidgets.customImage
+        var seed = root.defaultArrayEntry("customImage", shape)
+        if (!seed)
+            return
+        node.images = (node.images || []).concat([seed])
+        node.enabled = true
+        MatusLogger.log("Set", "Custom image added (" + shape + ")")
+    }
+
+    function removeAll() {
+        for (var i = 0; i < root.entries.length; i++) {
+            var node = root.configNode(root.entries[i].id)
+            if (node)
+                node.enabled = false
+        }
+        MatusLogger.log("Set", "Removed all background widgets")
     }
 }
