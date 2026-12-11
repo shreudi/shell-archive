@@ -425,7 +425,9 @@ func (s *Service) Recolor(req RecolorRequest) error {
 	if req.Oled {
 		args = append(args, "--import-json-string", oledImportJSON)
 	}
-	cmd := exec.Command("matugen", args...)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "matugen", args...)
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -570,7 +572,9 @@ func (s *Service) EnsureSchemePreviews(wpPath string, sourceIndex int) (*SchemeP
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			cmd := exec.Command("matugen", "--dry-run",
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, "matugen", "--dry-run",
 				"-t", schemeType,
 				"-m", "dark",
 				"image", target,
@@ -637,7 +641,9 @@ func (s *Service) EnsureSourceColors(wpPath string, schemeType string) (*SourceC
 	s.clearMatugenCache(clean)
 
 	// 1. Fetch source colors
-	cmd := exec.Command("matugen", "image", target, "--show-source-colors", "-q")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "matugen", "image", target, "--show-source-colors", "-q")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch source colors: %w (%s)", err, string(out))
@@ -676,7 +682,9 @@ func (s *Service) EnsureSourceColors(wpPath string, schemeType string) (*SourceC
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			cmd := exec.Command("matugen", "--dry-run",
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, "matugen", "--dry-run",
 				"-t", schemeType,
 				"-m", "dark",
 				"image", target,

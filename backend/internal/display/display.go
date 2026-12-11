@@ -2,6 +2,7 @@ package display
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"math"
@@ -25,6 +26,23 @@ import (
 var (
 	i2cBusRegex = regexp.MustCompile(`I2C bus:\s*/dev/i2c-([0-9]+)`)
 )
+
+const (
+	ddcutilTimeout = 30 * time.Second // I2C detects/writes are slow; still bounded
+	shortTimeout   = 5 * time.Second
+)
+
+func outputWithTimeout(timeout time.Duration, name string, args ...string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	return exec.CommandContext(ctx, name, args...).Output()
+}
+
+func runWithTimeout(timeout time.Duration, name string, args ...string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	return exec.CommandContext(ctx, name, args...).Run()
+}
 
 // Service coordinates display brightness probing, logind D-Bus / sysfs writes, debounced DDC writes, and state broadcast.
 type Service struct {
@@ -146,7 +164,7 @@ func (s *Service) broadcast() {
 
 func (s *Service) probeExternal() {
 	// Try asdbctl (Apple Studio Display)
-	if out, err := exec.Command("asdbctl", "get").Output(); err == nil {
+	if out, err := outputWithTimeout(shortTimeout, "asdbctl", "get"); err == nil {
 		trimmed := strings.TrimSpace(string(out))
 		if val, err := strconv.Atoi(trimmed); err == nil && val >= 0 {
 			pct := int(math.Round(float64(val) * 100.0 / 101.0))
@@ -162,7 +180,7 @@ func (s *Service) probeExternal() {
 	}
 
 	// Try ddcutil (external DDC/CI monitor)
-	if out, err := exec.Command("ddcutil", "detect", "--brief").Output(); err == nil {
+	if out, err := outputWithTimeout(ddcutilTimeout, "ddcutil", "detect", "--brief"); err == nil {
 		matches := i2cBusRegex.FindSubmatch(out)
 		if len(matches) > 1 {
 			bus := string(matches[1])
@@ -172,7 +190,7 @@ func (s *Service) probeExternal() {
 			s.mu.Unlock()
 
 			// Read current brightness
-			if vcpOut, err := exec.Command("ddcutil", "-b", bus, "getvcp", "10", "--brief").Output(); err == nil {
+			if vcpOut, err := outputWithTimeout(ddcutilTimeout, "ddcutil", "-b", bus, "getvcp", "10", "--brief"); err == nil {
 				if cur, max, ok := ParseDDCBrightness(vcpOut); ok {
 					pct := RawToPercent(cur, max)
 					s.mu.Lock()
@@ -283,7 +301,7 @@ func (s *Service) startDDCWorker() {
 					bus := s.ddcBus
 					s.mu.RUnlock()
 					if bus != "" {
-						_ = exec.Command("ddcutil", "-b", bus, "setvcp", "10", strconv.Itoa(lastQueued)).Run()
+						_ = runWithTimeout(ddcutilTimeout, "ddcutil", "-b", bus, "setvcp", "10", strconv.Itoa(lastQueued))
 					}
 					lastQueued = -1
 				}
@@ -321,7 +339,7 @@ func (s *Service) SetBrightness(percent int) {
 	switch backend {
 	case "asdbctl":
 		go func() {
-			_ = exec.Command("asdbctl", "set", strconv.Itoa(percent)).Run()
+			_ = runWithTimeout(shortTimeout, "asdbctl", "set", strconv.Itoa(percent))
 		}()
 	case "ddcutil":
 		select {
@@ -361,7 +379,7 @@ func (s *Service) setBacklightBrightness(device string, maxVal, percent int) {
 	}
 
 	// 3. Tertiary fallback: brightnessctl — pass absolute raw (never %) so its own rounding can't land on 0 and kill the panel
-	if err := exec.Command("brightnessctl", "s", strconv.Itoa(raw)).Run(); err != nil {
+	if err := runWithTimeout(shortTimeout, "brightnessctl", "s", strconv.Itoa(raw)); err != nil {
 		logger.Warnf("Display", "brightnessctl fallback failed: %v", err)
 	}
 }
