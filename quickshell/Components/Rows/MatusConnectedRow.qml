@@ -29,7 +29,7 @@ MatusConnectedRect {
     // bindings (fallback-hint capture collapses after StackView hide/show).
     width: parent ? parent.width : 200
     implicitWidth: parent ? parent.width : 200
-    implicitHeight: subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
+    implicitHeight: (subtitle !== "" && !rowLayout._compact) ? Theming.rowHeightTall : Theming.rowHeight
 
     isPressed: root.interactive && root.enabled && root._rowPressed
     scale: (root.nudgeOnHover && root.interactive && root.enabled) ? (root.isPressed ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0

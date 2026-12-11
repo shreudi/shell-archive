@@ -13,6 +13,7 @@ PanelWindow {
     id: chromeWindow
 
     property int _baseContentChildren: 0
+    property bool compactRows: true
     readonly property bool _flyoutOpen: chromeWindow.contentItem !== null && chromeWindow._baseContentChildren > 0 && chromeWindow.contentItem.children.length > chromeWindow._baseContentChildren
 
     // v1 edits the primary screen only
