@@ -16,11 +16,19 @@ HubPageBase {
     id: root
 
     // --- Local State ---
-    readonly property var shapeCycle: ["Rounded", "Cookie4Sided", "Circle", "Pill", "Gem", "Flower", "Heart"]
+    readonly property var shapeModel: MatusWidgetRegistry.imageShapes
     readonly property var entries: MatusConfig.backgroundWidgets.customImage.images || []
     property int idCounter: 0
 
     // --- Functions ---
+    function _shapeIndexFor(shape) {
+        for (var i = 0; i < root.shapeModel.length; i++) {
+            if (root.shapeModel[i].value === shape)
+                return i
+        }
+        return 0
+    }
+
     function entryFileName(entry) {
         var p = entry.path || ""
         return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
@@ -35,14 +43,14 @@ HubPageBase {
         MatusConfig.backgroundWidgets.customImage.images = arr
     }
 
-    function addEntry(path) {
+    function addEntry(path, shape) {
         var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
         root.idCounter++
         arr.push({
             id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
             path: path || "",
             size: 200,
-            shape: "Rounded",
+            shape: shape || "Rounded",
             cornerRadius: 24,
             x: -1,
             y: -1
@@ -243,11 +251,11 @@ HubPageBase {
                     MatusSplitButton {
                         Layout.alignment: Qt.AlignVCenter
                         mode: MatusSplitButton.Mode.TextOnly
-                        model: root.shapeCycle
-                        currentIndex: Math.max(0, root.shapeCycle.indexOf(entryCard.modelData.shape))
+                        model: root.shapeModel
+                        currentIndex: root._shapeIndexFor(entryCard.modelData.shape)
                         onSelected: function (idx) {
                             root.commitEntry(entryCard.modelData.id, {
-                                shape: root.shapeCycle[idx]
+                                shape: root.shapeModel[idx].value
                             })
                         }
                     }

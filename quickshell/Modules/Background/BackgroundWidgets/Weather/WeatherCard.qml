@@ -21,8 +21,10 @@ BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
-    property string sizeMode: root.cfg.sizeMode || "1x3"
-    property string style: root.cfg.style || "material"
+    property string sizeMode: "1x3"
+    property string style: "material"
+    property string backgroundColorRole: "primaryContainer"
+    property string accentColorRole: "primary"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -35,14 +37,13 @@ BackgroundWidgetRoot {
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Weather & Theme State ---
-    readonly property var cfg: MatusConfig.backgroundWidgets.weather.card
 
     readonly property var wx: MatusWeatherService
 
     // Solid Material mode roles (picked by config; on-colors follow the M3 pairing)
-    readonly property color bgColor: Theming.roleColor(root.cfg.backgroundColor)
+    readonly property color bgColor: Theming.roleColor(root.backgroundColorRole)
 
-    readonly property color bgColorOn: Theming.roleOnColor(root.cfg.backgroundColor)
+    readonly property color bgColorOn: Theming.roleOnColor(root.backgroundColorRole)
 
     // --- Style State Machine ---
     // Single resolution point for every per-style visual difference.
@@ -51,9 +52,9 @@ BackgroundWidgetRoot {
 
     readonly property real dimOpacity: 0.65
 
-    readonly property color accentColor: root.isMaterial ? Theming.roleColor(root.cfg.accentColor) : Theming.primary
+    readonly property color accentColor: root.isMaterial ? Theming.roleColor(root.accentColorRole) : Theming.primary
 
-    readonly property color accentColorOn: root.isMaterial ? Theming.roleOnColor(root.cfg.accentColor) : Theming.primaryOn
+    readonly property color accentColorOn: root.isMaterial ? Theming.roleOnColor(root.accentColorRole) : Theming.primaryOn
 
     // Hairline card chrome — glass only
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
@@ -99,7 +100,6 @@ BackgroundWidgetRoot {
     readonly property bool isExpanded: root.sizeMode === "2x3"
 
     // --- Layout & Dimensions ---
-    widgetScale: MatusConfig.backgroundWidgets.weather.card.scale ?? 1.0
 
     implicitWidth: root.snapWidth3
     implicitHeight: root.cardHeight

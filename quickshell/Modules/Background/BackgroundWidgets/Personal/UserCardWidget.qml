@@ -22,7 +22,7 @@ BackgroundWidgetRoot {
 
     // --- Public API ---
     property string sizeMode: "2x2"
-    property string style: MatusConfig.backgroundWidgets.usercard.style || "material"
+    property string style: "material"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -191,7 +191,6 @@ BackgroundWidgetRoot {
     }
 
     // --- Layout & Dimensions ---
-    widgetScale: MatusConfig.backgroundWidgets.usercard.scale ?? 1.0
 
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight

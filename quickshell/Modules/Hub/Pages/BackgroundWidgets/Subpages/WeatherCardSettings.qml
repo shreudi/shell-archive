@@ -10,24 +10,6 @@ HubPageBase {
     id: root
 
     // --- Models ---
-    readonly property var sizeModel: [
-        {
-            "text": "1×1",
-            "value": "1x1"
-        },
-        {
-            "text": "1×2",
-            "value": "1x2"
-        },
-        {
-            "text": "1×3",
-            "value": "1x3"
-        },
-        {
-            "text": "2×3",
-            "value": "2x3"
-        }
-    ]
 
     readonly property var backdropModel: [
         {
@@ -44,17 +26,9 @@ HubPageBase {
         }
     ]
 
-    readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.enabled && MatusConfig.backgroundWidgets.weather.card.style === "material"
+    readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.style === "material"
 
     // --- Index helpers ---
-    function cardSizeIndex() {
-        var s = MatusConfig.backgroundWidgets.weather.card.sizeMode
-        for (let i = 0; i < root.sizeModel.length; i++) {
-            if (root.sizeModel[i].value === s)
-                return i
-        }
-        return 2
-    }
 
     function cardBackdropIndex() {
         var s = MatusConfig.backgroundWidgets.weather.card.style || "material"
@@ -75,37 +49,7 @@ HubPageBase {
         text: "Weather Card"
     }
 
-    MatusToggleRow {
-        configKey: "backgroundWidgets.weather.card.enabled"
-        iconName: "cloud"
-        title: "Weather card"
-        subtitle: "Detailed multi-metric weather card layout"
-        active: MatusConfig.backgroundWidgets.weather.card.enabled
-        checked: MatusConfig.backgroundWidgets.weather.card.enabled
-    }
-
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.weather.card.enabled
-        interactive: false
-        iconName: "aspect_ratio"
-        title: "Card size"
-        subtitle: "Choose the widget footprint on the desktop canvas"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.sizeModel
-                currentIndex: root.cardSizeIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.card.sizeMode = root.sizeModel[index].value
-                    MatusLogger.log("Set", "Weather card size: " + root.sizeModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.weather.card.enabled
         interactive: false
         iconName: "blur_on"
         title: "Card backdrop"

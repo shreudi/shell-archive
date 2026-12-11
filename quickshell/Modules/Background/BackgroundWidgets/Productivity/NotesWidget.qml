@@ -24,8 +24,9 @@ BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
-    property string sizeMode: MatusConfig.backgroundWidgets.notes.sizeMode || "2x2"
-    property string style: MatusConfig.backgroundWidgets.notes.style || "material"
+    property string sizeMode: "2x2"
+    readonly property string _effectiveSizeMode: (root.mode === "edit" && root.sizeMode !== "2x2") ? "2x2" : root.sizeMode
+    property string style: "material"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -132,7 +133,7 @@ BackgroundWidgetRoot {
 
     // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
-        switch (root.sizeMode) {
+        switch (root._effectiveSizeMode) {
         case "1x1":
             return root.snapWidth1
         default:
@@ -141,7 +142,7 @@ BackgroundWidgetRoot {
     }
 
     readonly property real targetHeight: {
-        switch (root.sizeMode) {
+        switch (root._effectiveSizeMode) {
         case "1x1":
         case "1x2":
             return root.cardHeight
@@ -157,8 +158,6 @@ BackgroundWidgetRoot {
     // --- Functions ---
 
     function openNewNote() {
-        if (root.sizeMode === "1x1" || root.sizeMode === "1x2")
-            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2"
         root.editingId = ""
         root.editingTitle = ""
         root.editingBody = ""
@@ -171,8 +170,6 @@ BackgroundWidgetRoot {
     function openNote(note) {
         if (!note)
             return
-        if (root.sizeMode === "1x1" || root.sizeMode === "1x2")
-            MatusConfig.backgroundWidgets.notes.sizeMode = "2x2"
         root.editingId = note.id
         root.editingTitle = note.title
         root.editingBody = note.body
@@ -226,8 +223,6 @@ BackgroundWidgetRoot {
 
     // --- Layout & Dimensions ---
 
-    widgetScale: MatusConfig.backgroundWidgets.notes.scale ?? 1.0
-
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth
@@ -269,9 +264,9 @@ BackgroundWidgetRoot {
     Loader {
         anchors.fill: parent
         sourceComponent: {
-            if (root.sizeMode === "1x1")
+            if (root._effectiveSizeMode === "1x1")
                 return oneByOneContent
-            if (root.sizeMode === "1x2")
+            if (root._effectiveSizeMode === "1x2")
                 return oneByTwoContent
             return twoByTwoContent
         }

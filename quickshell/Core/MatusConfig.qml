@@ -891,14 +891,37 @@ Item {
 
                 property JsonObject weather: JsonObject {
                     property JsonObject card: JsonObject {
-                        property bool enabled: false
-                        property real x: -1
-                        property real y: -1
-                        property real scale: 1.0
-                        property string sizeMode: "1x3"
                         property string style: "material"
                         property string backgroundColor: "primaryContainer"
                         property string accentColor: "primary"
+
+                        property JsonObject v1x1: JsonObject {
+                            property bool enabled: false
+                            property real x: -1
+                            property real y: -1
+                            property real scale: 1.0
+                        }
+
+                        property JsonObject v1x2: JsonObject {
+                            property bool enabled: false
+                            property real x: -1
+                            property real y: -1
+                            property real scale: 1.0
+                        }
+
+                        property JsonObject v1x3: JsonObject {
+                            property bool enabled: false
+                            property real x: -1
+                            property real y: -1
+                            property real scale: 1.0
+                        }
+
+                        property JsonObject v2x3: JsonObject {
+                            property bool enabled: false
+                            property real x: -1
+                            property real y: -1
+                            property real scale: 1.0
+                        }
                     }
 
                     property JsonObject pill: JsonObject {
@@ -925,30 +948,92 @@ Item {
                 }
 
                 property JsonObject calendar: JsonObject {
-                    property bool enabled: false
-                    property real x: -1
-                    property real y: -1
-                    property real scale: 1.0
-                    property string sizeMode: "2x2"
                     property string style: "material"
+
+                    property JsonObject v1x1: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v1x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x3: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
                 }
 
                 property JsonObject todo: JsonObject {
-                    property bool enabled: false
-                    property real x: -1
-                    property real y: -1
-                    property real scale: 1.0
-                    property string sizeMode: "2x2"
                     property string style: "material"
+
+                    property JsonObject v1x1: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v1x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x3: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
                 }
 
                 property JsonObject notes: JsonObject {
-                    property bool enabled: false
-                    property real x: -1
-                    property real y: -1
-                    property real scale: 1.0
-                    property string sizeMode: "2x2"
                     property string style: "material"
+
+                    property JsonObject v1x1: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v1x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
                 }
 
                 property JsonObject timers: JsonObject {
@@ -987,22 +1072,75 @@ Item {
                 }
 
                 property JsonObject usercard: JsonObject {
-                    property bool enabled: false
-                    property real x: -1
-                    property real y: -1
-                    property real scale: 1.0
-                    property string sizeMode: "2x2"
                     property string style: "material"
+
+                    property JsonObject v1x1: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v1x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x3: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
                 }
 
                 property JsonObject media: JsonObject {
-                    property bool enabled: false
-                    property real x: -1
-                    property real y: -1
-                    property real scale: 1.0
-                    property string sizeMode: "1x3"
                     property string style: "material"
                     property string backgroundMode: "art"
+
+                    property JsonObject v1x1: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v1x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x2: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v1x3: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
+
+                    property JsonObject v2x3: JsonObject {
+                        property bool enabled: false
+                        property real x: -1
+                        property real y: -1
+                        property real scale: 1.0
+                    }
                 }
 
                 property JsonObject lyrics: JsonObject {

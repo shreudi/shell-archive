@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Desktop Background Widgets, Canvas Drag Protocol, and Free-Form Placement & Alignment Grid
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
-- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/WindowBlur.qml`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Visualiser/`, `quickshell/Modules/Background/BackgroundWidgets/AtAGlance/`
+- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/WindowBlur.qml`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Media/`, `quickshell/Modules/Background/BackgroundWidgets/Personal/`, `quickshell/Modules/Background/BackgroundWidgets/Calendar/`, `quickshell/Modules/Background/BackgroundWidgets/Productivity/`, `quickshell/Modules/Background/BackgroundWidgets/Images/`
 - Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WindowBlur`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
 - Related Docs: .agents/docs/architecture/background-widget-styles.md, .agents/docs/architecture/settings-hub.md, .agents/docs/ui/components.md, .agents/docs/constraints/gotchas.md
 - Relevant Skills: code-structure, design-standard
@@ -68,7 +68,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 ## 4. Weather, At a Glance & Audio Visualizer
 
-### 4.1 At a Glance (`AtAGlance/`)
+### 4.1 At a Glance (`Personal/AtAGlance.qml`)
 - **`AtAGlance.qml`:** Desktop headline widget displaying time-contextual greeting, active date, and rotating status lines (battery, now playing, weather alerts, custom quotes).
 
 ### 4.2 Weather Card & Weather Pill (`Weather/`)
@@ -78,13 +78,13 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
   - `1x3` (Full 6-metric weather grid with humidity, UV index, wind speed, precipitation, pressure, cloud cover).
 - **Weather Pill (`WeatherPill.qml`):** Vertical stadium-shaped weather pill with 9-sided cookie shape condition icon.
 
-### 4.3 Background Visualizer (`Visualiser/`)
+### 4.3 Background Visualizer (`Media/BackgroundVisualiser.qml`)
 - Renders live audio frequency waveforms directly on the desktop canvas backed by `MatusCavaService`.
 - Four styles selected via `MatusConfig.visualiser.style`: `bars`, `wave_outlined`, `wave` (shared `cava.frag`), plus `glow` (ambient bottom-edge reactive glow, `cava_glow.frag`, ported from vacuited with options baked at vacuited defaults).
 - The animated `glow` style is driven by a `FrameAnimation` time uniform throttled to `visualiser.fps`; bar styles stay idle between cava frames. The animated style additionally runs a vacuited-faithful per-frame smoothing pass (attack/decay exponential, gamma 0.92, sub-bass beat-energy detection) before the data texture upload — raw cava bars flicker instead of flowing. Its output brightness scales via `visualiser.brightness` (0.0–2.0, default 1.0).
 - Supports wave interpolation, mirror reflection modes, and dynamic Material You theme tints.
 
-### 4.4 Lyrics Widget (`Misc/LyricsWidget.qml`)
+### 4.4 Lyrics Widget (`Media/LyricsWidget.qml`)
 - Renders live synced/unsynced lyrics on the desktop canvas backed by `MatusLyricsService` and `LyricsView.qml`.
 - Supports background toggle (transparent floating or card backdrop), backdrop styles (blurred album artwork or live wallpaper bokeh dither blur), and configurable text alignment (middle/center, left, right).
 - Footprint sizing driven by widget size presets (Small, Medium [default], Large) and native font size (14–32px, default 20px).

@@ -6,30 +6,11 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Calendar settings — enable toggle and card size selector.
+// Calendar settings — shared preset for every size variant.
 HubPageBase {
     id: root
 
     // --- Models ---
-
-    readonly property var sizeModel: [
-        {
-            "text": "1×1",
-            "value": "1x1"
-        },
-        {
-            "text": "1×2",
-            "value": "1x2"
-        },
-        {
-            "text": "2×2",
-            "value": "2x2"
-        },
-        {
-            "text": "2×3",
-            "value": "2x3"
-        }
-    ]
 
     readonly property var styleModel: [
         {
@@ -47,15 +28,6 @@ HubPageBase {
     ]
 
     // --- Index helpers ---
-
-    function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.calendar.sizeMode
-        for (let i = 0; i < sizeModel.length; i++) {
-            if (sizeModel[i].value === s)
-                return i
-        }
-        return 2
-    }
 
     function styleIndex() {
         var s = MatusConfig.backgroundWidgets.calendar.style || "material"
@@ -77,17 +49,7 @@ HubPageBase {
         text: "Calendar"
     }
 
-    MatusToggleRow {
-        configKey: "backgroundWidgets.calendar.enabled"
-        iconName: "calendar_month"
-        title: "Calendar"
-        subtitle: "Month grid widget on the desktop"
-        active: MatusConfig.backgroundWidgets.calendar.enabled
-        checked: MatusConfig.backgroundWidgets.calendar.enabled
-    }
-
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.calendar.enabled
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -101,26 +63,6 @@ HubPageBase {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.calendar.style = root.styleModel[index].value
                     MatusLogger.log("Set", "Calendar preset: " + root.styleModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.calendar.enabled
-        interactive: false
-        iconName: "dashboard"
-        title: "Card size"
-        subtitle: "Tile, strip, grid, or hero layout"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.sizeModel
-                currentIndex: root.sizeIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.calendar.sizeMode = root.sizeModel[index].value
-                    MatusLogger.log("Set", "Calendar size: " + root.sizeModel[index].value)
                 }
             }
         ]
