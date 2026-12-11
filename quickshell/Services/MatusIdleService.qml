@@ -97,7 +97,9 @@ Item {
                 return
             }
             lockWaits = 0
-            Quickshell.execDetached(["systemctl", "suspend"])
+            MatusDaemonService.send("session_action", {
+                "sessionAction": "suspend"
+            })
         }
     }
 
@@ -182,7 +184,9 @@ Item {
                             root.lockRequested()
                             suspendDelayTimer.start()
                         } else {
-                            Quickshell.execDetached(["systemctl", "suspend"])
+                            MatusDaemonService.send("session_action", {
+                                "sessionAction": "suspend"
+                            })
                         }
                     }
                 }
