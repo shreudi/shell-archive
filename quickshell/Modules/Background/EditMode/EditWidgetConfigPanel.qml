@@ -26,6 +26,14 @@ Item {
             return null
         return EditModeLogic.anchorBeside(r, implicitWidth, implicitHeight, parent.width, parent.height, Theming.spacing)
     }
+    readonly property real _anchorX: root._anchor ? root._anchor.x : 0
+    readonly property real _anchorY: root._anchor ? root._anchor.y : 0
+
+    // User-drag offset from the anchor (header bar), reset when the panel reopens or switches widget
+    property real _dragX: 0
+    property real _dragY: 0
+    property real _grabDragX: 0
+    property real _grabDragY: 0
 
     // subPageIdx -> settings page component (index-correlated with Hub subpages)
     readonly property var _pageForIdx: ({
@@ -58,13 +66,30 @@ Item {
     opacity: root._shown ? 1.0 : 0.0
     visible: opacity > 0.001
 
-    x: root._anchor ? root._anchor.x : 0
-    y: root._anchor ? root._anchor.y : 0
+    // Beside-widget anchor plus user drag, clamped inside the canvas
+    x: root.parent ? Math.max(0, Math.min(root.parent.width - width, root._anchorX + root._dragX)) : 0
+    y: root.parent ? Math.max(0, Math.min(root.parent.height - height, root._anchorY + root._dragY)) : 0
+
+    onVisibleChanged: {
+        if (visible) {
+            root._dragX = 0
+            root._dragY = 0
+        }
+    }
 
     Behavior on opacity {
         MatusAnim {
             type: MatusAnim.FastEffects
         }
+    }
+
+    Connections {
+        function onWidgetMenuTargetChanged() {
+            root._dragX = 0
+            root._dragY = 0
+        }
+
+        target: MatusEditMode
     }
 
     Component {
@@ -211,6 +236,35 @@ Item {
             anchors.right: parent.right
             spacing: Math.round(10 * Theming.spacingMultiplier)
 
+            // Drag the panel by its header; translation is cumulative since grab
+            DragHandler {
+                id: panelDrag
+
+                target: null
+
+                onActiveChanged: {
+                    if (active) {
+                        root._grabDragX = root._dragX
+                        root._grabDragY = root._dragY
+                    } else if (root.parent) {
+                        // Fold the clamped position back so overshoot drags leave no dead travel
+                        root._dragX = root.x - root._anchorX
+                        root._dragY = root.y - root._anchorY
+                    }
+                }
+                onTranslationChanged: {
+                    root._dragX = root._grabDragX + translation.x
+                    root._dragY = root._grabDragY + translation.y
+                }
+            }
+
+            // Drag affordance cursor (house pattern: open hand, closed while dragging);
+            // disabled over the close button so its pointing-hand cursor wins
+            HoverHandler {
+                enabled: !closeButton.hovered
+                cursorShape: panelDrag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            }
+
             MatusIcon {
                 Layout.alignment: Qt.AlignVCenter
                 text: root._entry ? root._entry.icon : ""
@@ -238,6 +292,8 @@ Item {
             }
 
             MatusIconButton {
+                id: closeButton
+
                 Layout.alignment: Qt.AlignVCenter
                 iconName: "close"
                 bgColor: Theming.primaryContainer

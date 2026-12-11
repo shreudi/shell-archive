@@ -25,8 +25,8 @@ BackgroundWidgetRoot {
     id: root
 
     // --- Public API ---
-    property string sizeMode: MatusConfig.backgroundWidgets.todo.sizeMode || "2x2"
-    property string style: MatusConfig.backgroundWidgets.todo.style || "material"
+    property string sizeMode: "2x2"
+    property string style: "material"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -244,8 +244,6 @@ BackgroundWidgetRoot {
     }
 
     // --- Layout & Dimensions ---
-
-    widgetScale: MatusConfig.backgroundWidgets.todo.scale ?? 1.0
 
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight

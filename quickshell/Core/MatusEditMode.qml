@@ -447,6 +447,30 @@ Singleton {
         MatusLogger.log("Edit", "Added widget " + registryId)
     }
 
+    // Always appends a new custom-image entry in the given material shape.
+    function addCustomImage(shape) {
+        var node = MatusConfig.backgroundWidgets.customImage
+        var seed = MatusWidgetRegistry.defaultArrayEntry("customImage", shape)
+        if (!seed)
+            return
+        var prev = (node.images || []).slice()
+        var prevEnabled = node.enabled === true
+        var next = prev.concat([seed])
+        root.historyPush({
+            undo: () => {
+                node.images = prev
+                node.enabled = prevEnabled
+            },
+            redo: () => {
+                node.images = next
+                node.enabled = true
+            }
+        })
+        node.images = next
+        node.enabled = true
+        MatusLogger.log("Edit", "Added custom image (" + seed.shape + ")")
+    }
+
     function _patchArrayItem(node, listKey, itemId, patch) {
         var arr = (node[listKey] || []).slice()
         for (var i = 0; i < arr.length; i++) {

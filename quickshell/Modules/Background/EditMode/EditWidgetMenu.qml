@@ -84,6 +84,7 @@ Item {
                     MatusConnectedRow {
                         width: parent.width
                         first: true
+                        active: enabled
                         iconName: "tune"
                         title: "Widget options"
                         enabled: root._entry !== null && root._entry.subPageIdx >= 0

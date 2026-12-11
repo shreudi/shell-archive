@@ -9,12 +9,14 @@ import qs.Core
 import qs.Services
 import qs.Modules.Background
 import qs.Modules.Background.EditMode as EditMode
-import qs.Modules.Background.BackgroundWidgets.AtAGlance as AtAGlanceWidgets
+import qs.Modules.Background.BackgroundWidgets.Calendar as CalendarWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock as ClockWidgets
 import qs.Modules.Background.BackgroundWidgets.Components
-import qs.Modules.Background.BackgroundWidgets.Misc as MiscWidgets
+import qs.Modules.Background.BackgroundWidgets.CustomPersonal as CustomPersonalWidgets
+import qs.Modules.Background.BackgroundWidgets.Images as ImageWidgets
+import qs.Modules.Background.BackgroundWidgets.Media as MediaWidgets
+import qs.Modules.Background.BackgroundWidgets.Productivity as ProductivityWidgets
 import qs.Modules.Background.BackgroundWidgets.System as SystemWidgets
-import qs.Modules.Background.BackgroundWidgets.Visualiser
 import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
 
 // BackgroundWidgets — unified canvas for interactive desktop widgets and visualiser on WlrLayer.Bottom.
@@ -150,7 +152,7 @@ Variants {
                     anchors.fill: parent
                     // Destroyed in fullscreen unless edit mode presents the shrunken card
                     active: MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && MatusConfig.visualiser.enabled && MatusCavaService.enabled && (!canvasWindow.fullscreen || canvasWindow._editPresented)
-                    sourceComponent: BackgroundVisualiser {}
+                    sourceComponent: MediaWidgets.BackgroundVisualiser {}
                 }
             }
 
@@ -271,25 +273,95 @@ Variants {
                         defaultX: 144
                         defaultY: 168
 
-                        AtAGlanceWidgets.AtAGlance {}
+                        CustomPersonalWidgets.AtAGlance {}
                     }
                 }
 
-                // Weather card widget (dragable)
+                // Weather Card 1x1 widget (dragable)
                 Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.v1x1.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.weather.card
+                        cfg: MatusConfig.backgroundWidgets.weather.card.v1x1
                         settingsSubPage: 6
-                        logTag: "Weather"
-                        registryId: "weather.card"
-                        defaultMode: "1x3"
-                        availableModes: ["1x1", "1x2", "1x3", "2x3"]
+                        logTag: "Weather Card 1x1"
+                        registryId: "weather.card.1x1"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
                         defaultY: 144
 
-                        WeatherWidgets.WeatherCard {}
+                        WeatherWidgets.WeatherCard {
+                            sizeMode: "1x1"
+                            style: MatusConfig.backgroundWidgets.weather.card.style
+                            backgroundColorRole: MatusConfig.backgroundWidgets.weather.card.backgroundColor
+                            accentColorRole: MatusConfig.backgroundWidgets.weather.card.accentColor
+                            widgetScale: MatusConfig.backgroundWidgets.weather.card.v1x1.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Weather Card 1x2 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.v1x2.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.weather.card.v1x2
+                        settingsSubPage: 6
+                        logTag: "Weather Card 1x2"
+                        registryId: "weather.card.1x2"
+                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 36
+                        defaultY: 180
+
+                        WeatherWidgets.WeatherCard {
+                            sizeMode: "1x2"
+                            style: MatusConfig.backgroundWidgets.weather.card.style
+                            backgroundColorRole: MatusConfig.backgroundWidgets.weather.card.backgroundColor
+                            accentColorRole: MatusConfig.backgroundWidgets.weather.card.accentColor
+                            widgetScale: MatusConfig.backgroundWidgets.weather.card.v1x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Weather Card 1x3 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.v1x3.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.weather.card.v1x3
+                        settingsSubPage: 6
+                        logTag: "Weather Card 1x3"
+                        registryId: "weather.card.1x3"
+                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 72
+                        defaultY: 216
+
+                        WeatherWidgets.WeatherCard {
+                            sizeMode: "1x3"
+                            style: MatusConfig.backgroundWidgets.weather.card.style
+                            backgroundColorRole: MatusConfig.backgroundWidgets.weather.card.backgroundColor
+                            accentColorRole: MatusConfig.backgroundWidgets.weather.card.accentColor
+                            widgetScale: MatusConfig.backgroundWidgets.weather.card.v1x3.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Weather Card 2x3 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.weather.card.v2x3.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.weather.card.v2x3
+                        settingsSubPage: 6
+                        logTag: "Weather Card 2x3"
+                        registryId: "weather.card.2x3"
+                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 108
+                        defaultY: 252
+
+                        WeatherWidgets.WeatherCard {
+                            sizeMode: "2x3"
+                            style: MatusConfig.backgroundWidgets.weather.card.style
+                            backgroundColorRole: MatusConfig.backgroundWidgets.weather.card.backgroundColor
+                            accentColorRole: MatusConfig.backgroundWidgets.weather.card.accentColor
+                            widgetScale: MatusConfig.backgroundWidgets.weather.card.v2x3.scale ?? 1.0
+                        }
                     }
                 }
 
@@ -321,67 +393,226 @@ Variants {
                         defaultX: 64
                         defaultY: 200
 
-                        MiscWidgets.CustomTextWidget {}
+                        CustomPersonalWidgets.CustomTextWidget {}
                     }
                 }
 
-                // Calendar widget (dragable, end4 port)
+                // Calendar 1x1 widget (dragable)
                 Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.v1x1.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.calendar
+                        cfg: MatusConfig.backgroundWidgets.calendar.v1x1
                         settingsSubPage: 8
-                        logTag: "Calendar"
-                        registryId: "calendar"
-                        defaultMode: "2x2"
-                        availableModes: ["1x1", "1x2", "2x2", "2x3"]
+                        logTag: "Calendar 1x1"
+                        registryId: "calendar.1x1"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
                         defaultY: 144
 
-                        MiscWidgets.CalendarWidget {
-                            sizeMode: MatusConfig.backgroundWidgets.calendar.sizeMode
+                        CalendarWidgets.CalendarWidget {
+                            sizeMode: "1x1"
+                            style: MatusConfig.backgroundWidgets.calendar.style
+                            widgetScale: MatusConfig.backgroundWidgets.calendar.v1x1.scale ?? 1.0
                         }
                     }
                 }
 
-                // Todo checklist widget (dragable, Material 3 expressive checklist)
+                // Calendar 1x2 widget (dragable)
                 Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.v1x2.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.todo
+                        cfg: MatusConfig.backgroundWidgets.calendar.v1x2
+                        settingsSubPage: 8
+                        logTag: "Calendar 1x2"
+                        registryId: "calendar.1x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
+                        defaultY: 180
+
+                        CalendarWidgets.CalendarWidget {
+                            sizeMode: "1x2"
+                            style: MatusConfig.backgroundWidgets.calendar.style
+                            widgetScale: MatusConfig.backgroundWidgets.calendar.v1x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Calendar 2x2 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.v2x2.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.calendar.v2x2
+                        settingsSubPage: 8
+                        logTag: "Calendar 2x2"
+                        registryId: "calendar.2x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
+                        defaultY: 216
+
+                        CalendarWidgets.CalendarWidget {
+                            sizeMode: "2x2"
+                            style: MatusConfig.backgroundWidgets.calendar.style
+                            widgetScale: MatusConfig.backgroundWidgets.calendar.v2x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Calendar 2x3 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.calendar.v2x3.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.calendar.v2x3
+                        settingsSubPage: 8
+                        logTag: "Calendar 2x3"
+                        registryId: "calendar.2x3"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 108
+                        defaultY: 252
+
+                        CalendarWidgets.CalendarWidget {
+                            sizeMode: "2x3"
+                            style: MatusConfig.backgroundWidgets.calendar.style
+                            widgetScale: MatusConfig.backgroundWidgets.calendar.v2x3.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Todo 1x1 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.v1x1.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.todo.v1x1
                         settingsSubPage: 9
-                        logTag: "Todo"
-                        registryId: "todo"
-                        defaultMode: "2x2"
-                        availableModes: ["1x1", "1x2", "2x2", "2x3"]
+                        logTag: "Todo 1x1"
+                        registryId: "todo.1x1"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
                         defaultY: 300
 
-                        MiscWidgets.TodoWidget {
-                            sizeMode: MatusConfig.backgroundWidgets.todo.sizeMode
+                        ProductivityWidgets.TodoWidget {
+                            sizeMode: "1x1"
                             style: MatusConfig.backgroundWidgets.todo.style
+                            widgetScale: MatusConfig.backgroundWidgets.todo.v1x1.scale ?? 1.0
                         }
                     }
                 }
 
-                // Sticky notes widget (dragable, Material 3 expressive deck)
+                // Todo 1x2 widget (dragable)
                 Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.v1x2.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.notes
+                        cfg: MatusConfig.backgroundWidgets.todo.v1x2
+                        settingsSubPage: 9
+                        logTag: "Todo 1x2"
+                        registryId: "todo.1x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
+                        defaultY: 336
+
+                        ProductivityWidgets.TodoWidget {
+                            sizeMode: "1x2"
+                            style: MatusConfig.backgroundWidgets.todo.style
+                            widgetScale: MatusConfig.backgroundWidgets.todo.v1x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Todo 2x2 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.v2x2.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.todo.v2x2
+                        settingsSubPage: 9
+                        logTag: "Todo 2x2"
+                        registryId: "todo.2x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
+                        defaultY: 372
+
+                        ProductivityWidgets.TodoWidget {
+                            sizeMode: "2x2"
+                            style: MatusConfig.backgroundWidgets.todo.style
+                            widgetScale: MatusConfig.backgroundWidgets.todo.v2x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Todo 2x3 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.todo.v2x3.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.todo.v2x3
+                        settingsSubPage: 9
+                        logTag: "Todo 2x3"
+                        registryId: "todo.2x3"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 108
+                        defaultY: 408
+
+                        ProductivityWidgets.TodoWidget {
+                            sizeMode: "2x3"
+                            style: MatusConfig.backgroundWidgets.todo.style
+                            widgetScale: MatusConfig.backgroundWidgets.todo.v2x3.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Notes 1x1 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.v1x1.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.notes.v1x1
                         settingsSubPage: 10
-                        logTag: "Notes"
-                        registryId: "notes"
-                        defaultMode: "2x2"
-                        availableModes: ["1x1", "1x2", "2x2"]
+                        logTag: "Notes 1x1"
+                        registryId: "notes.1x1"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
                         defaultY: 440
 
-                        MiscWidgets.NotesWidget {
-                            sizeMode: MatusConfig.backgroundWidgets.notes.sizeMode
+                        ProductivityWidgets.NotesWidget {
+                            sizeMode: "1x1"
+                            style: MatusConfig.backgroundWidgets.notes.style
+                            widgetScale: MatusConfig.backgroundWidgets.notes.v1x1.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Notes 1x2 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.v1x2.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.notes.v1x2
+                        settingsSubPage: 10
+                        logTag: "Notes 1x2"
+                        registryId: "notes.1x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
+                        defaultY: 476
+
+                        ProductivityWidgets.NotesWidget {
+                            sizeMode: "1x2"
+                            style: MatusConfig.backgroundWidgets.notes.style
+                            widgetScale: MatusConfig.backgroundWidgets.notes.v1x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Notes 2x2 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.notes.v2x2.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.notes.v2x2
+                        settingsSubPage: 10
+                        logTag: "Notes 2x2"
+                        registryId: "notes.2x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
+                        defaultY: 512
+
+                        ProductivityWidgets.NotesWidget {
+                            sizeMode: "2x2"
+                            style: MatusConfig.backgroundWidgets.notes.style
+                            widgetScale: MatusConfig.backgroundWidgets.notes.v2x2.scale ?? 1.0
                         }
                     }
                 }
@@ -398,7 +629,7 @@ Variants {
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
                         defaultY: 560
 
-                        MiscWidgets.TimersWidget {
+                        ProductivityWidgets.TimersWidget {
                             vertical: MatusConfig.backgroundWidgets.timers.vertical
                         }
                     }
@@ -522,48 +753,172 @@ Variants {
                     }
                 }
 
-                // User profile card widget (dragable, end4 port)
+                // User Card 1x2 widget (dragable)
                 Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.v1x2.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.usercard
+                        cfg: MatusConfig.backgroundWidgets.usercard.v1x2
                         settingsSubPage: 17
-                        logTag: "Usercard"
-                        registryId: "usercard"
-                        defaultMode: "2x2"
-                        availableModes: ["1x1", "1x2", "2x2", "2x3"]
-                        defaultX: Math.round((canvasWindow.width - 276) / 2)
-                        defaultY: 560
+                        logTag: "User Card 1x2"
+                        registryId: "usercard.1x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
+                        defaultY: 596
 
-                        MiscWidgets.UserCardWidget {
-                            sizeMode: MatusConfig.backgroundWidgets.usercard.sizeMode
+                        CustomPersonalWidgets.UserCardWidget {
+                            sizeMode: "1x2"
+                            style: MatusConfig.backgroundWidgets.usercard.style
+                            widgetScale: MatusConfig.backgroundWidgets.usercard.v1x2.scale ?? 1.0
                         }
                     }
                 }
 
-                // Music player widget (dragable, end4 port)
+                // User Card 2x2 widget (dragable)
                 Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.enabled
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.v2x2.enabled
 
                     sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.media
+                        cfg: MatusConfig.backgroundWidgets.usercard.v2x2
+                        settingsSubPage: 17
+                        logTag: "User Card 2x2"
+                        registryId: "usercard.2x2"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
+                        defaultY: 632
+
+                        CustomPersonalWidgets.UserCardWidget {
+                            sizeMode: "2x2"
+                            style: MatusConfig.backgroundWidgets.usercard.style
+                            widgetScale: MatusConfig.backgroundWidgets.usercard.v2x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // User Card 2x3 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.usercard.v2x3.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.usercard.v2x3
+                        settingsSubPage: 17
+                        logTag: "User Card 2x3"
+                        registryId: "usercard.2x3"
+                        defaultX: Math.round((canvasWindow.width - 276) / 2) + 108
+                        defaultY: 668
+
+                        CustomPersonalWidgets.UserCardWidget {
+                            sizeMode: "2x3"
+                            style: MatusConfig.backgroundWidgets.usercard.style
+                            widgetScale: MatusConfig.backgroundWidgets.usercard.v2x3.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Media Player 1x1 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.v1x1.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.media.v1x1
                         settingsSubPage: 13
-                        logTag: "Media"
-                        registryId: "media"
-                        defaultMode: "1x3"
-                        availableModes: ["1x1", "1x2", "2x2", "1x3", "2x3"]
+                        logTag: "Media Player 1x1"
+                        registryId: "media.1x1"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
                         defaultY: 700
 
-                        MiscWidgets.MediaWidget {
-                            sizeMode: MatusConfig.backgroundWidgets.media.sizeMode
+                        MediaWidgets.MediaWidget {
+                            sizeMode: "1x1"
+                            style: MatusConfig.backgroundWidgets.media.style
                             backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
+                            widgetScale: MatusConfig.backgroundWidgets.media.v1x1.scale ?? 1.0
                         }
                     }
                 }
 
-                // Lyrics widget (dragable, native font sizing exception to GPU scaling)
+                // Media Player 1x2 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.v1x2.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.media.v1x2
+                        settingsSubPage: 13
+                        logTag: "Media Player 1x2"
+                        registryId: "media.1x2"
+                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 36
+                        defaultY: 736
+
+                        MediaWidgets.MediaWidget {
+                            sizeMode: "1x2"
+                            style: MatusConfig.backgroundWidgets.media.style
+                            backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
+                            widgetScale: MatusConfig.backgroundWidgets.media.v1x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Media Player 2x2 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.v2x2.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.media.v2x2
+                        settingsSubPage: 13
+                        logTag: "Media Player 2x2"
+                        registryId: "media.2x2"
+                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 72
+                        defaultY: 772
+
+                        MediaWidgets.MediaWidget {
+                            sizeMode: "2x2"
+                            style: MatusConfig.backgroundWidgets.media.style
+                            backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
+                            widgetScale: MatusConfig.backgroundWidgets.media.v2x2.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Media Player 1x3 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.v1x3.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.media.v1x3
+                        settingsSubPage: 13
+                        logTag: "Media Player 1x3"
+                        registryId: "media.1x3"
+                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 108
+                        defaultY: 808
+
+                        MediaWidgets.MediaWidget {
+                            sizeMode: "1x3"
+                            style: MatusConfig.backgroundWidgets.media.style
+                            backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
+                            widgetScale: MatusConfig.backgroundWidgets.media.v1x3.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Media Player 2x3 widget (dragable)
+                Loader {
+                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.v2x3.enabled
+
+                    sourceComponent: BackgroundWidgetEntry {
+                        cfg: MatusConfig.backgroundWidgets.media.v2x3
+                        settingsSubPage: 13
+                        logTag: "Media Player 2x3"
+                        registryId: "media.2x3"
+                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 144
+                        defaultY: 844
+
+                        MediaWidgets.MediaWidget {
+                            sizeMode: "2x3"
+                            style: MatusConfig.backgroundWidgets.media.style
+                            backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
+                            widgetScale: MatusConfig.backgroundWidgets.media.v2x3.scale ?? 1.0
+                        }
+                    }
+                }
+
+                // Lyrics widget (dragable, resize grip targets font size — GPU-scale exception)
                 Loader {
                     active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.lyrics.enabled
 
@@ -574,14 +929,14 @@ Variants {
                         settingsSubPage: 19
                         logTag: "Lyrics"
                         registryId: "lyrics"
+                        scaleToFontSize: true
                         modeKey: "size"
                         defaultMode: "medium"
                         availableModes: ["small", "medium", "large"]
-                        resizable: false
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
                         defaultY: Math.round((canvasWindow.height - 330) / 2)
 
-                        MiscWidgets.LyricsWidget {
+                        MediaWidgets.LyricsWidget {
                             locked: lyricsEntry.locked && !MatusEditMode.active
                         }
                     }
@@ -603,7 +958,7 @@ Variants {
                         defaultX: Math.round((gridCanvas.width - 200) / 2)
                         defaultY: 200
                         resizable: true
-                        resizeMode: "diagonal"
+                        resizeMode: "2x3"
 
                         onPositionCommitted: (newX, newY) => {
                             if (MatusEditMode.active && imageWrapper.registryId !== "")
@@ -640,7 +995,7 @@ Variants {
                                 gridCanvas.commitImageEntry(imageWrapper.modelData.id, patch)
                         }
 
-                        MiscWidgets.CustomImageWidget {
+                        ImageWidgets.CustomImageWidget {
                             id: imageComp
 
                             widgetScale: imageWrapper.widgetScale
@@ -674,7 +1029,7 @@ Variants {
                         defaultX: Math.round((gridCanvas.width - 200) / 2)
                         defaultY: 300
                         resizable: true
-                        resizeMode: "diagonal"
+                        resizeMode: "2x3"
 
                         onPositionCommitted: (newX, newY) => {
                             if (MatusEditMode.active && stickerWrapper.registryId !== "")
@@ -711,7 +1066,7 @@ Variants {
                                 gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, patch)
                         }
 
-                        MiscWidgets.StickerWidget {
+                        CustomPersonalWidgets.StickerWidget {
                             id: stickerComp
 
                             widgetScale: stickerWrapper.widgetScale

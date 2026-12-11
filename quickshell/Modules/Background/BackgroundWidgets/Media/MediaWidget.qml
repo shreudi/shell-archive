@@ -24,8 +24,8 @@ BackgroundWidgetRoot {
 
     // --- Public API ---
     property string sizeMode: "1x3"
-    property string style: MatusConfig.backgroundWidgets.media.style || "material"
-    property string backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
+    property string style: "material"
+    property string backgroundMode: "art"
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -158,7 +158,6 @@ BackgroundWidgetRoot {
     }
 
     // --- Layout & Dimensions ---
-    widgetScale: MatusConfig.backgroundWidgets.media.scale ?? 1.0
 
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight

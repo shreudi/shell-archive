@@ -8,8 +8,7 @@ import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Rows
 
-// Shared background-widget category lists + "Remove all widgets" row, reused by
-// Hub's BackgroundWidgetsHome and the EditModeDrawer catalog.
+// Shared background-widget category lists + "Remove all widgets" row (Hub + EditModeDrawer), driven by MatusWidgetRegistry
 ColumnLayout {
     id: root
 
@@ -17,7 +16,46 @@ ColumnLayout {
 
     readonly property bool confirmOpen: removeAllPopup.isOpen
 
+    readonly property var _categories: {
+        var out = []
+        var seen = {}
+        for (var i = 0; i < MatusWidgetRegistry.entries.length; i++) {
+            var cat = MatusWidgetRegistry.entries[i].category
+            if (!seen[cat]) {
+                seen[cat] = true
+                out.push({
+                    "name": cat,
+                    "icon": root._categoryIcon(cat)
+                })
+            }
+        }
+        return out
+    }
+
     signal openWidgetSettings(string registryId, int subPageIdx)
+
+    function _categoryIcon(category) {
+        var icons = {
+            "Clocks": "schedule",
+            "Weather": "partly_cloudy_day",
+            "Calendar": "calendar_month",
+            "Media": "music_note",
+            "Productivity": "checklist",
+            "System": "memory",
+            "Custom & Personal": "palette",
+            "Images": "image"
+        }
+        return icons[category] || ""
+    }
+
+    function _entriesForCategory(category) {
+        var out = []
+        for (var i = 0; i < MatusWidgetRegistry.entries.length; i++) {
+            if (MatusWidgetRegistry.entries[i].category === category && MatusWidgetRegistry.entries[i].id !== "customImage")
+                out.push(MatusWidgetRegistry.entries[i])
+        }
+        return out
+    }
 
     function _toggleWidget(id) {
         if (MatusEditMode.active) {
@@ -45,6 +83,30 @@ ColumnLayout {
         }
         node.enabled = !node.enabled
         MatusLogger.log("Set", id + " enabled: " + node.enabled)
+    }
+
+    function _shapeImageCount(shape) {
+        var count = 0
+        var images = MatusConfig.backgroundWidgets.customImage.images || []
+        for (var i = 0; i < images.length; i++) {
+            if ((images[i].shape || "Rounded") === shape)
+                count++
+        }
+        return count
+    }
+
+    function _addShapeImage(shape) {
+        if (MatusEditMode.active) {
+            MatusEditMode.addCustomImage(shape)
+            return
+        }
+        var node = MatusConfig.backgroundWidgets.customImage
+        var seed = MatusWidgetRegistry.defaultArrayEntry("customImage", shape)
+        if (!seed)
+            return
+        node.images = (node.images || []).concat([seed])
+        node.enabled = true
+        MatusLogger.log("Set", "Custom image added (" + shape + ")")
     }
 
     function _removeAllWidgets() {
@@ -77,324 +139,90 @@ ColumnLayout {
         target: MatusEditMode
     }
 
-    // Clocks
-    MatusDetailConnectedRow {
-        first: true
-        tone: root.tone
-        iconName: "schedule"
-        title: "Clocks"
+    Repeater {
+        model: root._categories
 
-        Item {
-            width: parent ? parent.width : 0
-            implicitHeight: clockList.implicitHeight + Theming.spacingXs + Theming.spacingMd
+        delegate: MatusDetailConnectedRow {
+            id: catRow
 
-            ColumnLayout {
-                id: clockList
+            required property var modelData
+            required property int index
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                anchors.topMargin: Theming.spacingXs
-                spacing: Math.round(2 * Theming.spacingMultiplier)
+            first: index === 0
+            tone: root.tone
+            iconName: modelData.icon
+            title: modelData.name
 
-                BackgroundWidgetTile {
-                    first: true
-                    name: "Cookie Clock"
-                    iconName: "schedule"
-                    isAdded: MatusConfig.backgroundWidgets.clock.cookie.enabled
-                    subPageIdx: 1
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("clock.cookie")
-                    onOpenSettings: root.openWidgetSettings("clock.cookie", subPageIdx)
-                }
+            Item {
+                width: parent ? parent.width : 0
+                implicitHeight: catList.implicitHeight + Theming.spacingXs + Theming.spacingMd
 
-                BackgroundWidgetTile {
-                    name: "Pixel Clock"
-                    iconName: "dialpad"
-                    isAdded: MatusConfig.backgroundWidgets.clock.pixel.enabled
-                    subPageIdx: 2
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("clock.pixel")
-                    onOpenSettings: root.openWidgetSettings("clock.pixel", subPageIdx)
-                }
+                ColumnLayout {
+                    id: catList
 
-                BackgroundWidgetTile {
-                    name: "Stacked Clock"
-                    iconName: "view_agenda"
-                    isAdded: MatusConfig.backgroundWidgets.clock.stacked.enabled
-                    subPageIdx: 3
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("clock.stacked")
-                    onOpenSettings: root.openWidgetSettings("clock.stacked", subPageIdx)
-                }
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.rightMargin: Theming.spacingMd
+                    anchors.topMargin: Theming.spacingXs
+                    spacing: Math.round(2 * Theming.spacingMultiplier)
 
-                BackgroundWidgetTile {
-                    last: true
-                    name: "Smooth Clock"
-                    iconName: "access_time"
-                    isAdded: MatusConfig.backgroundWidgets.clock.smooth.enabled
-                    subPageIdx: 4
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("clock.smooth")
-                    onOpenSettings: root.openWidgetSettings("clock.smooth", subPageIdx)
-                }
-            }
-        }
-    }
+                    Repeater {
+                        id: catEntries
 
-    // Weather
-    MatusDetailConnectedRow {
-        tone: root.tone
-        iconName: "partly_cloudy_day"
-        title: "Weather"
+                        model: root._entriesForCategory(catRow.modelData.name)
 
-        Item {
-            width: parent ? parent.width : 0
-            implicitHeight: weatherList.implicitHeight + Theming.spacingXs + Theming.spacingMd
+                        delegate: BackgroundWidgetTile {
+                            required property var modelData
+                            required property int index
 
-            ColumnLayout {
-                id: weatherList
+                            first: index === 0
+                            last: index === catEntries.count - 1
+                            name: modelData.name
+                            iconName: modelData.icon
+                            widgetSubtitle: modelData.id === "sticker" ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : "") : ""
+                            isAdded: MatusWidgetRegistry.isEnabled(modelData.id)
+                            subPageIdx: modelData.subPageIdx
+                            tone: root.tone
+                            onToggleAdded: root._toggleWidget(modelData.id)
+                            onOpenSettings: root.openWidgetSettings(modelData.id, modelData.subPageIdx)
+                        }
+                    }
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                anchors.topMargin: Theming.spacingXs
-                spacing: Math.round(2 * Theming.spacingMultiplier)
+                    // Material shapes: each row pins a new custom image in that shape
+                    Repeater {
+                        model: catRow.modelData.name === "Images" ? MatusWidgetRegistry.imageShapes : []
 
-                BackgroundWidgetTile {
-                    first: true
-                    name: "Weather Pill"
-                    iconName: "cloud"
-                    isAdded: MatusConfig.backgroundWidgets.weather.pill.enabled
-                    subPageIdx: 5
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("weather.pill")
-                    onOpenSettings: root.openWidgetSettings("weather.pill", subPageIdx)
-                }
+                        delegate: Item {
+                            id: shapeRow
 
-                BackgroundWidgetTile {
-                    last: true
-                    name: "Weather Card"
-                    iconName: "partly_cloudy_day"
-                    isAdded: MatusConfig.backgroundWidgets.weather.card.enabled
-                    subPageIdx: 6
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("weather.card")
-                    onOpenSettings: root.openWidgetSettings("weather.card", subPageIdx)
-                }
-            }
-        }
-    }
+                            required property var modelData
+                            required property int index
 
-    // Productivity
-    MatusDetailConnectedRow {
-        tone: root.tone
-        iconName: "checklist"
-        title: "Productivity"
+                            readonly property int _shapeCount: root._shapeImageCount(modelData.value)
 
-        Item {
-            width: parent ? parent.width : 0
-            implicitHeight: prodList.implicitHeight + Theming.spacingXs + Theming.spacingMd
+                            Layout.fillWidth: true
+                            implicitHeight: shapeTile.implicitHeight
 
-            ColumnLayout {
-                id: prodList
+                            BackgroundWidgetTile {
+                                id: shapeTile
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                anchors.topMargin: Theming.spacingXs
-                spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                BackgroundWidgetTile {
-                    first: true
-                    name: "Calendar"
-                    iconName: "calendar_today"
-                    isAdded: MatusConfig.backgroundWidgets.calendar.enabled
-                    subPageIdx: 8
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("calendar")
-                    onOpenSettings: root.openWidgetSettings("calendar", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    name: "Todo Checklist"
-                    iconName: "checklist"
-                    isAdded: MatusConfig.backgroundWidgets.todo.enabled
-                    subPageIdx: 9
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("todo")
-                    onOpenSettings: root.openWidgetSettings("todo", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    name: "Sticky Notes"
-                    iconName: "description"
-                    isAdded: MatusConfig.backgroundWidgets.notes.enabled
-                    subPageIdx: 10
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("notes")
-                    onOpenSettings: root.openWidgetSettings("notes", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    last: true
-                    name: "Timers"
-                    iconName: "hourglass_bottom"
-                    isAdded: MatusConfig.backgroundWidgets.timers.enabled
-                    subPageIdx: 11
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("timers")
-                    onOpenSettings: root.openWidgetSettings("timers", subPageIdx)
-                }
-            }
-        }
-    }
-
-    // System & Media
-    MatusDetailConnectedRow {
-        tone: root.tone
-        iconName: "memory"
-        title: "System & Media"
-
-        Item {
-            width: parent ? parent.width : 0
-            implicitHeight: sysList.implicitHeight + Theming.spacingXs + Theming.spacingMd
-
-            ColumnLayout {
-                id: sysList
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                anchors.topMargin: Theming.spacingXs
-                spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                BackgroundWidgetTile {
-                    first: true
-                    name: "System Resources"
-                    iconName: "memory"
-                    isAdded: MatusConfig.backgroundWidgets.resources.enabled
-                    subPageIdx: 12
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("resources")
-                    onOpenSettings: root.openWidgetSettings("resources", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    name: "Media Player"
-                    iconName: "music_note"
-                    isAdded: MatusConfig.backgroundWidgets.media.enabled
-                    subPageIdx: 13
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("media")
-                    onOpenSettings: root.openWidgetSettings("media", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    name: "Lyrics"
-                    iconName: "lyrics"
-                    isAdded: MatusConfig.backgroundWidgets.lyrics.enabled
-                    subPageIdx: 19
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("lyrics")
-                    onOpenSettings: root.openWidgetSettings("lyrics", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    last: true
-                    name: "Audio Visualiser"
-                    iconName: "graphic_eq"
-                    isAdded: MatusConfig.visualiser.enabled
-                    subPageIdx: 14
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("visualiser")
-                    onOpenSettings: root.openWidgetSettings("visualiser", subPageIdx)
-                }
-            }
-        }
-    }
-
-    // Custom & Personal
-    MatusDetailConnectedRow {
-        tone: root.tone
-        iconName: "palette"
-        title: "Custom & Personal"
-
-        Item {
-            width: parent ? parent.width : 0
-            implicitHeight: customList.implicitHeight + Theming.spacingXs + Theming.spacingMd
-
-            ColumnLayout {
-                id: customList
-
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd
-                anchors.topMargin: Theming.spacingXs
-                spacing: Math.round(2 * Theming.spacingMultiplier)
-
-                BackgroundWidgetTile {
-                    first: true
-                    name: "At a Glance"
-                    iconName: "dashboard"
-                    isAdded: MatusConfig.backgroundWidgets.atAGlance.enabled
-                    subPageIdx: 7
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("atAGlance")
-                    onOpenSettings: root.openWidgetSettings("atAGlance", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    name: "Custom Text"
-                    iconName: "title"
-                    isAdded: MatusConfig.backgroundWidgets.customText.enabled
-                    subPageIdx: 16
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("customText")
-                    onOpenSettings: root.openWidgetSettings("customText", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    name: "User Card"
-                    iconName: "person"
-                    isAdded: MatusConfig.backgroundWidgets.usercard.enabled
-                    subPageIdx: 17
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("usercard")
-                    onOpenSettings: root.openWidgetSettings("usercard", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    name: "Custom Images"
-                    iconName: "image"
-                    widgetSubtitle: (MatusConfig.backgroundWidgets.customImage.images || []).length > 0 ? ((MatusConfig.backgroundWidgets.customImage.images || []).length + " pinned") : ""
-                    isAdded: MatusConfig.backgroundWidgets.customImage.enabled && (MatusConfig.backgroundWidgets.customImage.images || []).length > 0
-                    subPageIdx: 15
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("customImage")
-                    onOpenSettings: root.openWidgetSettings("customImage", subPageIdx)
-                }
-
-                BackgroundWidgetTile {
-                    last: true
-                    name: "Stickers"
-                    iconName: "note"
-                    widgetSubtitle: (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0 ? ((MatusConfig.backgroundWidgets.sticker.stickers || []).length + " pinned") : ""
-                    isAdded: MatusConfig.backgroundWidgets.sticker.enabled && (MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0
-                    subPageIdx: 18
-                    tone: root.tone
-                    onToggleAdded: root._toggleWidget("sticker")
-                    onOpenSettings: root.openWidgetSettings("sticker", subPageIdx)
+                                anchors.fill: parent
+                                first: shapeRow.index === 0
+                                last: shapeRow.index === MatusWidgetRegistry.imageShapes.length - 1
+                                name: shapeRow.modelData.text
+                                iconName: "image"
+                                widgetSubtitle: "Click to add an image in this shape"
+                                chipLabel: shapeRow._shapeCount.toString()
+                                isAdded: shapeRow._shapeCount > 0
+                                subPageIdx: 15
+                                tone: root.tone
+                                onToggleAdded: root._addShapeImage(shapeRow.modelData.value)
+                                onOpenSettings: root.openWidgetSettings("customImage", 15)
+                            }
+                        }
+                    }
                 }
             }
         }

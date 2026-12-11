@@ -6,26 +6,11 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// Notes settings — enable toggle, preset style, and card size selector.
+// Notes settings — shared preset for every size variant.
 HubPageBase {
     id: root
 
     // --- Models ---
-
-    readonly property var sizeModel: [
-        {
-            "text": "1×1",
-            "value": "1x1"
-        },
-        {
-            "text": "1×2",
-            "value": "1x2"
-        },
-        {
-            "text": "2×2",
-            "value": "2x2"
-        }
-    ]
 
     readonly property var styleModel: [
         {
@@ -43,15 +28,6 @@ HubPageBase {
     ]
 
     // --- Index helpers ---
-
-    function sizeIndex() {
-        var s = MatusConfig.backgroundWidgets.notes.sizeMode || "2x2"
-        for (let i = 0; i < sizeModel.length; i++) {
-            if (sizeModel[i].value === s)
-                return i
-        }
-        return 2
-    }
 
     function styleIndex() {
         var s = MatusConfig.backgroundWidgets.notes.style || "material"
@@ -73,17 +49,7 @@ HubPageBase {
         text: "Sticky Notes"
     }
 
-    MatusToggleRow {
-        configKey: "backgroundWidgets.notes.enabled"
-        iconName: "sticky_note_2"
-        title: "Sticky notes"
-        subtitle: "Notes widget backed by the shared notes store"
-        active: MatusConfig.backgroundWidgets.notes.enabled
-        checked: MatusConfig.backgroundWidgets.notes.enabled
-    }
-
     MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.notes.enabled
         interactive: false
         iconName: "category"
         title: "Preset"
@@ -97,26 +63,6 @@ HubPageBase {
                 onSelected: function (index) {
                     MatusConfig.backgroundWidgets.notes.style = root.styleModel[index].value
                     MatusLogger.log("Set", "Notes preset: " + root.styleModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.notes.enabled
-        interactive: false
-        iconName: "dashboard"
-        title: "Card size"
-        subtitle: "Tile, strip, or deck layout"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.sizeModel
-                currentIndex: root.sizeIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.notes.sizeMode = root.sizeModel[index].value
-                    MatusLogger.log("Set", "Notes size: " + root.sizeModel[index].value)
                 }
             }
         ]

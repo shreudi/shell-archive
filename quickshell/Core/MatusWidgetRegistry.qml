@@ -3,11 +3,85 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Catalog of every background widget type editable in edit mode. One entry per
-// fixed config node (MatusConfig.backgroundWidgets.<configPath>); subPageIdx is
-// the Hub settings subpage reused by the edit-mode options panel.
+// Catalog of background widgets editable in edit mode: one entry per config node, size variants included
 Singleton {
     id: root
+
+    // Curated material shapes offered as custom-image widgets (Images category)
+    readonly property var imageShapes: [
+        {
+            "value": "Rounded",
+            "text": "Rounded Square"
+        },
+        {
+            "value": "Circle",
+            "text": "Circle"
+        },
+        {
+            "value": "Clover4Leaf",
+            "text": "4-Leaf Clover"
+        },
+        {
+            "value": "Diamond",
+            "text": "Diamond"
+        },
+        {
+            "value": "Cookie4Sided",
+            "text": "4-Sided Cookie"
+        },
+        {
+            "value": "Slanted",
+            "text": "Slanted"
+        },
+        {
+            "value": "Pill",
+            "text": "Pill"
+        },
+        {
+            "value": "Triangle",
+            "text": "Triangle"
+        },
+        {
+            "value": "Arrow",
+            "text": "Arrow"
+        },
+        {
+            "value": "Pentagon",
+            "text": "Pentagon"
+        },
+        {
+            "value": "Gem",
+            "text": "Gem"
+        },
+        {
+            "value": "Sunny",
+            "text": "Sunny"
+        },
+        {
+            "value": "Cookie6Sided",
+            "text": "6-Sided Cookie"
+        },
+        {
+            "value": "Cookie7Sided",
+            "text": "7-Sided Cookie"
+        },
+        {
+            "value": "Cookie9Sided",
+            "text": "9-Sided Cookie"
+        },
+        {
+            "value": "Cookie12Sided",
+            "text": "12-Sided Cookie"
+        },
+        {
+            "value": "PixelCircle",
+            "text": "Pixel Circle"
+        },
+        {
+            "value": "ClamShell",
+            "text": "Clamshell"
+        }
+    ]
 
     readonly property var entries: [
         {
@@ -43,84 +117,116 @@ Singleton {
             configPath: "clock.smooth"
         },
         {
-            id: "atAGlance",
-            name: "At a Glance",
-            category: "Info",
-            icon: "dashboard",
-            subPageIdx: 7,
-            configPath: "atAGlance"
-        },
-        {
             id: "weather.pill",
             name: "Weather Pill",
-            category: "Info",
+            category: "Weather",
             icon: "cloud",
             subPageIdx: 5,
             configPath: "weather.pill"
         },
         {
-            id: "weather.card",
-            name: "Weather Card",
-            category: "Info",
+            id: "weather.card.1x1",
+            name: "Weather Card 1×1",
+            category: "Weather",
             icon: "partly_cloudy_day",
             subPageIdx: 6,
-            configPath: "weather.card"
+            configPath: "weather.card.v1x1"
         },
         {
-            id: "calendar",
-            name: "Calendar",
-            category: "Info",
+            id: "weather.card.1x2",
+            name: "Weather Card 1×2",
+            category: "Weather",
+            icon: "partly_cloudy_day",
+            subPageIdx: 6,
+            configPath: "weather.card.v1x2"
+        },
+        {
+            id: "weather.card.1x3",
+            name: "Weather Card 1×3",
+            category: "Weather",
+            icon: "partly_cloudy_day",
+            subPageIdx: 6,
+            configPath: "weather.card.v1x3"
+        },
+        {
+            id: "weather.card.2x3",
+            name: "Weather Card 2×3",
+            category: "Weather",
+            icon: "partly_cloudy_day",
+            subPageIdx: 6,
+            configPath: "weather.card.v2x3"
+        },
+        {
+            id: "calendar.1x1",
+            name: "Calendar 1×1",
+            category: "Calendar",
             icon: "calendar_today",
             subPageIdx: 8,
-            configPath: "calendar"
+            configPath: "calendar.v1x1"
         },
         {
-            id: "resources",
-            name: "System Resources",
-            category: "Info",
-            icon: "memory",
-            subPageIdx: 12,
-            configPath: "resources"
+            id: "calendar.1x2",
+            name: "Calendar 1×2",
+            category: "Calendar",
+            icon: "calendar_today",
+            subPageIdx: 8,
+            configPath: "calendar.v1x2"
         },
         {
-            id: "todo",
-            name: "Todo Checklist",
-            category: "Productivity",
-            icon: "checklist",
-            subPageIdx: 9,
-            configPath: "todo"
+            id: "calendar.2x2",
+            name: "Calendar 2×2",
+            category: "Calendar",
+            icon: "calendar_today",
+            subPageIdx: 8,
+            configPath: "calendar.v2x2"
         },
         {
-            id: "notes",
-            name: "Sticky Notes",
-            category: "Productivity",
-            icon: "description",
-            subPageIdx: 10,
-            configPath: "notes"
+            id: "calendar.2x3",
+            name: "Calendar 2×3",
+            category: "Calendar",
+            icon: "calendar_today",
+            subPageIdx: 8,
+            configPath: "calendar.v2x3"
         },
         {
-            id: "timers",
-            name: "Productivity Timers",
-            category: "Productivity",
-            icon: "hourglass_bottom",
-            subPageIdx: 11,
-            configPath: "timers"
-        },
-        {
-            id: "usercard",
-            name: "User Card",
-            category: "Productivity",
-            icon: "person",
-            subPageIdx: 17,
-            configPath: "usercard"
-        },
-        {
-            id: "media",
-            name: "Media Player",
+            id: "media.1x1",
+            name: "Media Player 1×1",
             category: "Media",
             icon: "music_note",
             subPageIdx: 13,
-            configPath: "media"
+            configPath: "media.v1x1"
+        },
+        {
+            id: "media.1x2",
+            name: "Media Player 1×2",
+            category: "Media",
+            icon: "music_note",
+            subPageIdx: 13,
+            configPath: "media.v1x2"
+        },
+        {
+            id: "media.2x2",
+            name: "Media Player 2×2",
+            category: "Media",
+            icon: "music_note",
+            subPageIdx: 13,
+            configPath: "media.v2x2"
+        },
+        {
+            id: "media.1x3",
+            name: "Media Player 1×3",
+            category: "Media",
+            icon: "music_note",
+            subPageIdx: 13,
+            configPath: "media.v1x3"
+        },
+        {
+            id: "media.2x3",
+            name: "Media Player 2×3",
+            category: "Media",
+            icon: "music_note",
+            subPageIdx: 13,
+            configPath: "media.v2x3"
         },
         {
             id: "lyrics",
@@ -139,28 +245,132 @@ Singleton {
             configPath: "visualiser"
         },
         {
+            id: "todo.1x1",
+            name: "Todo Checklist 1×1",
+            category: "Productivity",
+            icon: "checklist",
+            subPageIdx: 9,
+            configPath: "todo.v1x1"
+        },
+        {
+            id: "todo.1x2",
+            name: "Todo Checklist 1×2",
+            category: "Productivity",
+            icon: "checklist",
+            subPageIdx: 9,
+            configPath: "todo.v1x2"
+        },
+        {
+            id: "todo.2x2",
+            name: "Todo Checklist 2×2",
+            category: "Productivity",
+            icon: "checklist",
+            subPageIdx: 9,
+            configPath: "todo.v2x2"
+        },
+        {
+            id: "todo.2x3",
+            name: "Todo Checklist 2×3",
+            category: "Productivity",
+            icon: "checklist",
+            subPageIdx: 9,
+            configPath: "todo.v2x3"
+        },
+        {
+            id: "notes.1x1",
+            name: "Sticky Notes 1×1",
+            category: "Productivity",
+            icon: "description",
+            subPageIdx: 10,
+            configPath: "notes.v1x1"
+        },
+        {
+            id: "notes.1x2",
+            name: "Sticky Notes 1×2",
+            category: "Productivity",
+            icon: "description",
+            subPageIdx: 10,
+            configPath: "notes.v1x2"
+        },
+        {
+            id: "notes.2x2",
+            name: "Sticky Notes 2×2",
+            category: "Productivity",
+            icon: "description",
+            subPageIdx: 10,
+            configPath: "notes.v2x2"
+        },
+        {
+            id: "timers",
+            name: "Productivity Timers",
+            category: "Productivity",
+            icon: "hourglass_bottom",
+            subPageIdx: 11,
+            configPath: "timers"
+        },
+        {
+            id: "resources",
+            name: "System Resources",
+            category: "System",
+            icon: "memory",
+            subPageIdx: 12,
+            configPath: "resources"
+        },
+        {
+            id: "atAGlance",
+            name: "At a Glance",
+            category: "Custom & Personal",
+            icon: "dashboard",
+            subPageIdx: 7,
+            configPath: "atAGlance"
+        },
+        {
             id: "customText",
             name: "Custom Text",
-            category: "Custom",
+            category: "Custom & Personal",
             icon: "title",
             subPageIdx: 16,
             configPath: "customText"
         },
         {
-            id: "customImage",
-            name: "Custom Images",
-            category: "Custom",
-            icon: "image",
-            subPageIdx: 15,
-            configPath: "customImage"
+            id: "usercard.1x2",
+            name: "User Card 1×2",
+            category: "Custom & Personal",
+            icon: "person",
+            subPageIdx: 17,
+            configPath: "usercard.v1x2"
+        },
+        {
+            id: "usercard.2x2",
+            name: "User Card 2×2",
+            category: "Custom & Personal",
+            icon: "person",
+            subPageIdx: 17,
+            configPath: "usercard.v2x2"
+        },
+        {
+            id: "usercard.2x3",
+            name: "User Card 2×3",
+            category: "Custom & Personal",
+            icon: "person",
+            subPageIdx: 17,
+            configPath: "usercard.v2x3"
         },
         {
             id: "sticker",
             name: "Stickers",
-            category: "Custom",
+            category: "Custom & Personal",
             icon: "note",
             subPageIdx: 18,
             configPath: "sticker"
+        },
+        {
+            id: "customImage",
+            name: "Custom Image",
+            category: "Images",
+            icon: "image",
+            subPageIdx: 15,
+            configPath: "customImage"
         }
     ]
 
@@ -187,14 +397,14 @@ Singleton {
         return ""
     }
 
-    function defaultArrayEntry(id) {
+    function defaultArrayEntry(id, shape) {
         var b = root.baseId(id)
         if (b === "customImage") {
             return {
-                id: Date.now().toString(36) + "_1",
+                id: Date.now().toString(36) + "_" + Math.floor(Math.random() * 1e6).toString(36),
                 path: "",
                 size: 200,
-                shape: "Rounded",
+                shape: shape || "Rounded",
                 cornerRadius: 24,
                 x: -1,
                 y: -1
@@ -202,7 +412,7 @@ Singleton {
         }
         if (b === "sticker") {
             return {
-                id: Date.now().toString(36) + "_1",
+                id: Date.now().toString(36) + "_" + Math.floor(Math.random() * 1e6).toString(36),
                 path: "",
                 size: 200,
                 outlineWidth: 8,

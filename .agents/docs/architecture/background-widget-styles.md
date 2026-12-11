@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Multi-style desktop widget pattern — one shared content tree driven by a per-style token state machine
-- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/Misc/TodoWidget.qml` (reference implementation)
+- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/Productivity/TodoWidget.qml` (reference implementation)
 - Key Symbols: `TodoWidget` style flags (`isGlass`/`isMaterial`/`isBlur`), style token block (`onSurface`, `cardBorderWidth`, `cardFill*`, `wash*`), backdrop components (`glassBackdrop`/`materialBackdrop`/`blurBackdrop`)
 - Related Docs: .agents/docs/architecture/background-widgets.md, .agents/docs/ui/design-tokens.md, .agents/docs/ui/colours-hierarchy.md, .agents/docs/constraints/performance.md
 - Relevant Skills: design-standard, code-convention, code-review
