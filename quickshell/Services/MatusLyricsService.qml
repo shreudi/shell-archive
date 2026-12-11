@@ -9,8 +9,8 @@ import qs.Services
 // Synchronized lyrics service for the active MPRIS player, ported from
 // Dux Shell's LyricsController. Fetching (6 providers raced with
 // word-sync priority + sidecar files) and disk caching live in the Go daemon
-// (dux-go/lyrics). QML owns the playback clock: an anchor+rate extrapolation
-// with 0.05s seek tolerance and a single event-driven timer armed at each next
+// (dux-go/lyrics + internal/lyrics shaping of synced lines). QML owns the
+// playback clock: an anchor+rate extrapolation with 0.05s seek tolerance and a single event-driven timer armed at each next
 // lyric cue — no per-frame polling. Accuracy is anchored by a periodic DBus
 // position probe through the daemon (Quickshell only fetches Position on
 // track, state and seek events, so a player that reported a lagged position
@@ -161,6 +161,7 @@ Item {
             "title": meta.title,
             "album": meta.album,
             "duration": meta.duration,
+            "trackLength": player?.length ?? 0,
             "fileUrl": meta.fileUrl,
             "cacheOnly": true,
             "serial": root.requestSerial
@@ -176,6 +177,7 @@ Item {
             "title": meta.title,
             "album": meta.album,
             "duration": meta.duration,
+            "trackLength": player?.length ?? 0,
             "fileUrl": meta.fileUrl,
             "cacheOnly": false,
             "serial": root.requestSerial
@@ -211,7 +213,23 @@ Item {
             return
         }
 
-        const result = prepareLines(data.synced || [], data.voices || {})
+        // Synced lines arrive pre-shaped from the daemon (shapeLines in
+        // backend/internal/lyrics): grouped parts with inferred ends, plus
+        // the cueTimes index. Open ends cross JSON as null (Infinity has no
+        // JSON literal) and are restored here, at the service boundary, so
+        // LyricsLayout/LyricsLine keep their Number.isFinite(e) semantics.
+        // Absent shaped (non-conforming reply) falls through to plain below.
+        const result = Array.isArray(data.shaped) ? data.shaped : []
+        for (const group of result) {
+            if (group.e === null)
+                group.e = Infinity
+            for (const part of group.parts || []) {
+                if (part.e === null)
+                    part.e = Infinity
+            }
+        }
+        if (Array.isArray(data.cueTimes))
+            cueTimes = data.cueTimes
         if (result.length > 0) {
             synced = true
             lines = result
@@ -240,102 +258,6 @@ Item {
         state = "ready"
         repositionRequested()
         reanchor()
-    }
-
-    function prepareLines(source, voices) {
-        const parts = source.filter(line => Number.isFinite(line.t) && line.t >= 0 && typeof line.x === "string").map(line => ({
-                    t: line.t,
-                    e: Number.isFinite(line.e) && line.e > line.t ? line.e : 0,
-                    x: line.x,
-                    w: wordsFor(line),
-                    voice: typeof line.voice === "string" ? line.voice : "",
-                    background: line.background === true,
-                    group: Number.isInteger(line.group) && line.group > 0 ? line.group : 0
-                })).sort((a, b) => a.t - b.t)
-        const singers = [...new Set(parts.filter(part => part.voice && !part.background && voices[part.voice]?.type !== "group").map(part => part.voice))]
-        const nextStarts = new Map()
-        const events = new Set()
-        const trackLength = player?.length ?? 0
-        for (let i = parts.length - 1; i >= 0; i--) {
-            const part = parts[i]
-            const lane = part.voice + "\u0000" + part.background
-            const followingLane = nextStarts.get(lane)
-            const next = followingLane?.t === part.t ? followingLane.next : followingLane?.t ?? Infinity
-            const cues = part.w.slice().sort((a, b) => a.t - b.t)
-            const last = cues[cues.length - 1]
-            // Infer missing line ends: last word end, else next line start in
-            // the same voice lane, else track length
-            if (part.e <= part.t) {
-                const trackEnd = trackLength > part.t ? trackLength : Infinity
-                part.e = last?.e > last?.t ? Math.max(...cues.map(word => word.e)) : next > part.t ? Math.min(next, trackEnd) : trackEnd
-            }
-            if (last && part.e <= last.t)
-                part.e = next > last.t ? next : Infinity
-            if (next > part.t)
-                part.e = Math.min(part.e, next)
-            nextStarts.set(lane, {
-                t: part.t,
-                next
-            })
-            part.cues = cues
-            const voice = voices[part.voice]
-            const singerIndex = singers.indexOf(part.voice)
-            part.voiceIndex = Math.max(0, singerIndex)
-            part.chorus = singers.length > 1 && singerIndex < 0 && voice?.type === "group"
-            part.side = singers.length > 1 && singerIndex >= 0 ? (singerIndex % 2 === 0 ? -1 : 1) : 0
-            part.voiceName = typeof voice?.name === "string" ? voice.name : ""
-            events.add(part.t)
-            if (Number.isFinite(part.e))
-                events.add(part.e)
-            for (const word of cues)
-                events.add(word.t)
-        }
-        const groups = new Map()
-        for (const part of parts) {
-            const key = part.group ? "group:" + part.group : "time:" + part.t
-            let group = groups.get(key)
-            if (!group) {
-                group = {
-                    t: part.t,
-                    e: part.e,
-                    parts: [],
-                    x: ""
-                }
-                groups.set(key, group)
-            }
-            group.t = Math.min(group.t, part.t)
-            group.e = Math.max(group.e, part.e)
-            group.parts.push(part)
-        }
-        const prepared = [...groups.values()].sort((a, b) => a.t - b.t)
-        // Song-paced move: the transition into a line takes a share of the gap
-        // since the previous one, clamped to 0.4-1s (dux lyricsMoveShare)
-        let prevT = -1
-        for (const group of prepared) {
-            group.move = prevT >= 0 ? Math.min(1, Math.max(0.4, (group.t - prevT) * 0.3)) : 1
-            prevT = group.t
-            group.parts.sort((a, b) => Number(a.background) - Number(b.background) || a.t - b.t)
-            group.x = group.parts.map(part => part.x).join("\n")
-        }
-        cueTimes = [...events].sort((a, b) => a - b).map(t => ({
-                    t
-                }))
-        return prepared
-    }
-
-    // Words are only trusted when every stamp is sane and the word texts
-    // concatenate to exactly the line text (dux-go already enforces this,
-    // this guards against sidecar junk).
-    function wordsFor(line) {
-        if (!Array.isArray(line.w) || !line.w.every(word => Number.isFinite(word.t) && word.t >= line.t && typeof word.x === "string"))
-            return []
-        if (line.w.map(word => word.x).join("") !== line.x)
-            return []
-        return line.w.map(word => ({
-                    t: word.t,
-                    e: Number.isFinite(word.e) && word.e > word.t ? word.e : word.t,
-                    x: word.x
-                }))
     }
 
     function clearContent() {

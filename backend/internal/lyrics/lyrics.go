@@ -26,10 +26,24 @@ type Service struct {
 }
 
 // lyricsReply wraps a dux-go Result with the caller's correlation serial so
-// stale in-flight replies can be discarded QML-side.
+// stale in-flight replies can be discarded QML-side, plus the synced lines
+// pre-shaped by shapeLines (grouped parts with inferred ends) and the
+// deduplicated cue-time index the QML playback clock arms its timer from.
+// `shaped`/`cueTimes` are always present (empty slices, never omitted) so
+// QML can tell the daemon shaped a result, even if every line was filtered.
 type lyricsReply struct {
 	*lyrics.Result
-	Serial uint64 `json:"serial"`
+	Serial   uint64        `json:"serial"`
+	Shaped   []shapedGroup `json:"shaped"`
+	CueTimes []cueTime     `json:"cueTimes"`
+}
+
+func newLyricsReply(result *lyrics.Result, serial uint64, trackLength float64) *lyricsReply {
+	if result == nil {
+		result = &lyrics.Result{}
+	}
+	shaped, cueTimes := shapeLines(result.Synced, result.Voices, trackLength)
+	return &lyricsReply{Result: result, Serial: serial, Shaped: shaped, CueTimes: cueTimes}
 }
 
 // New creates and initializes the lyrics service.
@@ -79,10 +93,10 @@ func (s *Service) registerHandlers() {
 			if err != nil {
 				logger.Warnf("Lyrics", "Lookup failed for %s - %s: %v", req.Artist, req.Title, err)
 				// Reply found:false (with serial) so QML resets its loading state
-				_ = s.srv.Reply(client, "lyrics", &lyricsReply{Result: &lyrics.Result{}, Serial: req.Serial})
+				_ = s.srv.Reply(client, "lyrics", newLyricsReply(&lyrics.Result{}, req.Serial, req.TrackLength))
 				return
 			}
-			_ = s.srv.Reply(client, "lyrics", &lyricsReply{Result: result, Serial: req.Serial})
+			_ = s.srv.Reply(client, "lyrics", newLyricsReply(result, req.Serial, req.TrackLength))
 			// Prune stale cache entries in the background, like Dux Shell does
 			s.srv.Go(s.client.Prune)
 		})
