@@ -280,7 +280,7 @@ Item {
                         return Theming.primary
                     if (MatusPomodoroService.active)
                         return MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary
-                    return Theming.secondaryContainer
+                    return MatusPomodoroService.mode === 0 ? Theming.tertiary : Theming.primary
                 }
                 hoverColor: MatusPomodoroService.finished ? Theming.primary : (MatusPomodoroService.mode === 0 ? Theming.primary : Theming.tertiary)
                 hoverIconColor: MatusPomodoroService.finished ? Theming.primaryOn : (MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn)
@@ -289,7 +289,7 @@ Item {
                         return Theming.primaryOn
                     if (MatusPomodoroService.active)
                         return MatusPomodoroService.mode === 0 ? Theming.primaryOn : Theming.tertiaryOn
-                    return Theming.secondaryContainerOn
+                    return MatusPomodoroService.mode === 0 ? Theming.tertiaryOn : Theming.primaryOn
                 }
                 z: 2
                 onClicked: {
