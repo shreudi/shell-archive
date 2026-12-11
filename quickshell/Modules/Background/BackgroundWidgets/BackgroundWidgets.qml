@@ -64,6 +64,17 @@ Variants {
             right: true
         }
 
+        // Actual edit mode owns widget editing while active; leaving it
+        // re-locks the wrapper canvas so the desktop returns to locked mode.
+        Connections {
+            function onActiveChanged() {
+                if (!MatusEditMode.active && canvasWindow._isEditScreen)
+                    gridCanvas.locked = true
+            }
+
+            target: MatusEditMode
+        }
+
         // Pure hover sink
         MouseArea {
             anchors.fill: parent

@@ -287,7 +287,7 @@ Item {
     onLockedChanged: {
         if (root.locked && MatusEditMode.selectedItem === root)
             MatusEditMode.clearSelection()
-        if (!root.lockPulseArmed)
+        if (!root.lockPulseArmed || MatusEditMode.presented)
             return
         root.pulsing = true
         pulseTimer.restart()
