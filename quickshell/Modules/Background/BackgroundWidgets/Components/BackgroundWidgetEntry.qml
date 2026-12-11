@@ -14,8 +14,11 @@ BackgroundWidgetWrapper {
     property string posYKey: "y"
     property string modeKey: "sizeMode"
     property string defaultMode: ""
+    // Exception widgets (Lyrics): the resize grip drives cfg.fontSize (native
+    // text 14-32) instead of the GPU scale transform, which blurs shader FBO text
+    property bool scaleToFontSize: false
 
-    widgetScale: entryRoot.cfg && entryRoot.cfg.scale > 0 ? entryRoot.cfg.scale : 1.0
+    widgetScale: entryRoot.scaleToFontSize ? 1.0 : (entryRoot.cfg && entryRoot.cfg.scale > 0 ? entryRoot.cfg.scale : 1.0)
     initialX: entryRoot.cfg && entryRoot.cfg[posXKey] >= 0 ? entryRoot.cfg[posXKey] : entryRoot.defaultX
     initialY: entryRoot.cfg && entryRoot.cfg[posYKey] >= 0 ? entryRoot.cfg[posYKey] : entryRoot.defaultY
     currentMode: entryRoot.defaultMode !== "" ? (entryRoot.cfg[entryRoot.modeKey] || entryRoot.defaultMode) : ""
@@ -40,6 +43,31 @@ BackgroundWidgetWrapper {
     onResizeCommitted: (newScale, newX, newY, posChanged) => {
         if (!entryRoot.resizable || MatusWidgetRegistry.itemId(entryRoot.registryId) !== "")
             return
+        if (entryRoot.scaleToFontSize) {
+            const prevFontSize = entryRoot.cfg.fontSize || 20
+            const newFontSize = Math.max(14, Math.min(32, Math.round(prevFontSize * newScale / entryRoot.resizeStartScale)))
+            var fontPatch = posChanged ? {
+                [entryRoot.posXKey]: newX,
+                [entryRoot.posYKey]: newY
+            } : {}
+            var fontUndoPatch = posChanged ? {
+                [entryRoot.posXKey]: entryRoot.dragStartX,
+                [entryRoot.posYKey]: entryRoot.dragStartY
+            } : {}
+            if (newFontSize !== prevFontSize) {
+                entryRoot.cfg.fontSize = newFontSize
+                fontPatch.fontSize = newFontSize
+                fontUndoPatch.fontSize = prevFontSize
+                MatusLogger.log("BgW", entryRoot.logTag + " font size committed: " + newFontSize)
+            }
+            if (posChanged) {
+                entryRoot.cfg[entryRoot.posXKey] = newX
+                entryRoot.cfg[entryRoot.posYKey] = newY
+            }
+            if (MatusEditMode.active && entryRoot.registryId !== "")
+                MatusEditMode.patchWidget(entryRoot.registryId, fontPatch, fontUndoPatch)
+            return
+        }
         entryRoot.cfg.scale = newScale
         if (posChanged) {
             entryRoot.cfg[entryRoot.posXKey] = newX

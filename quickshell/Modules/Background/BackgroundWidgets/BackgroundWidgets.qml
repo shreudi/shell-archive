@@ -918,7 +918,7 @@ Variants {
                     }
                 }
 
-                // Lyrics widget (dragable, native font sizing exception to GPU scaling)
+                // Lyrics widget (dragable, resize grip targets font size — GPU-scale exception)
                 Loader {
                     active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.lyrics.enabled
 
@@ -929,6 +929,7 @@ Variants {
                         settingsSubPage: 19
                         logTag: "Lyrics"
                         registryId: "lyrics"
+                        scaleToFontSize: true
                         modeKey: "size"
                         defaultMode: "medium"
                         availableModes: ["small", "medium", "large"]

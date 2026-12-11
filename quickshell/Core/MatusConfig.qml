@@ -1140,7 +1140,6 @@ Item {
                     property bool enabled: false
                     property real x: -1
                     property real y: -1
-                    property real scale: 1.0
                     property int fontSize: 20
                     property string size: "medium"
                     property bool showBackground: true
