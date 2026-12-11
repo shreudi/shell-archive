@@ -14,7 +14,7 @@ import qs.Modules.Background.BackgroundWidgets.Clock as ClockWidgets
 import qs.Modules.Background.BackgroundWidgets.Components
 import qs.Modules.Background.BackgroundWidgets.Images as ImageWidgets
 import qs.Modules.Background.BackgroundWidgets.Media as MediaWidgets
-import qs.Modules.Background.BackgroundWidgets.Personal as PersonalWidgets
+import qs.Modules.Background.BackgroundWidgets.CustomPersonal as CustomPersonalWidgets
 import qs.Modules.Background.BackgroundWidgets.Productivity as ProductivityWidgets
 import qs.Modules.Background.BackgroundWidgets.System as SystemWidgets
 import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
@@ -273,7 +273,7 @@ Variants {
                         defaultX: 144
                         defaultY: 168
 
-                        PersonalWidgets.AtAGlance {}
+                        CustomPersonalWidgets.AtAGlance {}
                     }
                 }
 
@@ -393,7 +393,7 @@ Variants {
                         defaultX: 64
                         defaultY: 200
 
-                        PersonalWidgets.CustomTextWidget {}
+                        CustomPersonalWidgets.CustomTextWidget {}
                     }
                 }
 
@@ -765,7 +765,7 @@ Variants {
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
                         defaultY: 596
 
-                        PersonalWidgets.UserCardWidget {
+                        CustomPersonalWidgets.UserCardWidget {
                             sizeMode: "1x2"
                             style: MatusConfig.backgroundWidgets.usercard.style
                             widgetScale: MatusConfig.backgroundWidgets.usercard.v1x2.scale ?? 1.0
@@ -785,7 +785,7 @@ Variants {
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
                         defaultY: 632
 
-                        PersonalWidgets.UserCardWidget {
+                        CustomPersonalWidgets.UserCardWidget {
                             sizeMode: "2x2"
                             style: MatusConfig.backgroundWidgets.usercard.style
                             widgetScale: MatusConfig.backgroundWidgets.usercard.v2x2.scale ?? 1.0
@@ -805,7 +805,7 @@ Variants {
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 108
                         defaultY: 668
 
-                        PersonalWidgets.UserCardWidget {
+                        CustomPersonalWidgets.UserCardWidget {
                             sizeMode: "2x3"
                             style: MatusConfig.backgroundWidgets.usercard.style
                             widgetScale: MatusConfig.backgroundWidgets.usercard.v2x3.scale ?? 1.0
@@ -1065,7 +1065,7 @@ Variants {
                                 gridCanvas.commitStickerEntry(stickerWrapper.modelData.id, patch)
                         }
 
-                        PersonalWidgets.StickerWidget {
+                        CustomPersonalWidgets.StickerWidget {
                             id: stickerComp
 
                             widgetScale: stickerWrapper.widgetScale

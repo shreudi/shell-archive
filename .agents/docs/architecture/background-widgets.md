@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Desktop Background Widgets, Canvas Drag Protocol, and Free-Form Placement & Alignment Grid
 - Primary Surface: `matushell:bgwidgets` (WlrLayer.Background, Fullscreen, No Input Mask)
-- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/WindowBlur.qml`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Media/`, `quickshell/Modules/Background/BackgroundWidgets/Personal/`, `quickshell/Modules/Background/BackgroundWidgets/Calendar/`, `quickshell/Modules/Background/BackgroundWidgets/Productivity/`, `quickshell/Modules/Background/BackgroundWidgets/Images/`
+- Primary Code Locations: `quickshell/Modules/Background/BackgroundWidgets/`, `quickshell/Modules/Background/WindowBlur.qml`, `quickshell/Modules/Background/BackgroundWidgets/Clock/`, `quickshell/Modules/Background/BackgroundWidgets/Media/`, `quickshell/Modules/Background/BackgroundWidgets/CustomPersonal/`, `quickshell/Modules/Background/BackgroundWidgets/Calendar/`, `quickshell/Modules/Background/BackgroundWidgets/Productivity/`, `quickshell/Modules/Background/BackgroundWidgets/Images/`
 - Key Symbols: `BackgroundWidgets`, `BackgroundWidgetWrapper`, `WindowBlur`, `WidgetGridLines`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill`, `AtAGlance`
 - Related Docs: .agents/docs/architecture/background-widget-styles.md, .agents/docs/architecture/settings-hub.md, .agents/docs/ui/components.md, .agents/docs/constraints/gotchas.md
 - Relevant Skills: code-structure, design-standard
@@ -68,7 +68,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 ## 4. Weather, At a Glance & Audio Visualizer
 
-### 4.1 At a Glance (`Personal/AtAGlance.qml`)
+### 4.1 At a Glance (`CustomPersonal/AtAGlance.qml`)
 - **`AtAGlance.qml`:** Desktop headline widget displaying time-contextual greeting, active date, and rotating status lines (battery, now playing, weather alerts, custom quotes).
 
 ### 4.2 Weather Card & Weather Pill (`Weather/`)
