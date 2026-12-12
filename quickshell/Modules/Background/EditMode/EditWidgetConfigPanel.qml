@@ -96,120 +96,6 @@ Item {
         target: MatusEditMode
     }
 
-    Component {
-        id: cookieSettingsComp
-
-        BWSubpages.CookieClockSettings {}
-    }
-
-    Component {
-        id: pixelSettingsComp
-
-        BWSubpages.PixelClockSettings {}
-    }
-
-    Component {
-        id: stackedSettingsComp
-
-        BWSubpages.StackedClockSettings {}
-    }
-
-    Component {
-        id: smoothSettingsComp
-
-        BWSubpages.SmoothClockSettings {}
-    }
-
-    Component {
-        id: weatherPillComp
-
-        BWSubpages.WeatherPillSettings {}
-    }
-
-    Component {
-        id: weatherCardComp
-
-        BWSubpages.WeatherCardSettings {}
-    }
-
-    Component {
-        id: atAGlanceComp
-
-        BWSubpages.AtAGlanceSettings {}
-    }
-
-    Component {
-        id: calendarComp
-
-        BWSubpages.CalendarSettings {}
-    }
-
-    Component {
-        id: todoComp
-
-        BWSubpages.TodoSettings {}
-    }
-
-    Component {
-        id: notesComp
-
-        BWSubpages.NotesSettings {}
-    }
-
-    Component {
-        id: timersComp
-
-        BWSubpages.TimersSettings {}
-    }
-
-    Component {
-        id: resourcesComp
-
-        BWSubpages.ResourcesSettings {}
-    }
-
-    Component {
-        id: mediaComp
-
-        BWSubpages.MediaSettings {}
-    }
-
-    Component {
-        id: visualiserComp
-
-        BWSubpages.VisualiserSettings {}
-    }
-
-    Component {
-        id: imagesComp
-
-        BWSubpages.ImagesSettings {}
-    }
-
-    Component {
-        id: customTextComp
-
-        BWSubpages.CustomTextSettings {}
-    }
-
-    Component {
-        id: userCardComp
-
-        BWSubpages.UserCardSettings {}
-    }
-
-    Component {
-        id: stickerComp
-
-        BWSubpages.StickerSettings {}
-    }
-
-    Component {
-        id: lyricsComp
-
-        BWSubpages.LyricsSettings {}
-    }
-
     // Widget-add scale entrance host: shadow, surface, and content scale
     // together (root keeps its own fast fade for enter/exit)
     PopAnim {
@@ -345,5 +231,118 @@ Item {
                 }
             }
         }
+    }
+    Component {
+        id: cookieSettingsComp
+
+        BWSubpages.CookieClockSettings {}
+    }
+
+    Component {
+        id: pixelSettingsComp
+
+        BWSubpages.PixelClockSettings {}
+    }
+
+    Component {
+        id: stackedSettingsComp
+
+        BWSubpages.StackedClockSettings {}
+    }
+
+    Component {
+        id: smoothSettingsComp
+
+        BWSubpages.SmoothClockSettings {}
+    }
+
+    Component {
+        id: weatherPillComp
+
+        BWSubpages.WeatherPillSettings {}
+    }
+
+    Component {
+        id: weatherCardComp
+
+        BWSubpages.WeatherCardSettings {}
+    }
+
+    Component {
+        id: atAGlanceComp
+
+        BWSubpages.AtAGlanceSettings {}
+    }
+
+    Component {
+        id: calendarComp
+
+        BWSubpages.CalendarSettings {}
+    }
+
+    Component {
+        id: todoComp
+
+        BWSubpages.TodoSettings {}
+    }
+
+    Component {
+        id: notesComp
+
+        BWSubpages.NotesSettings {}
+    }
+
+    Component {
+        id: timersComp
+
+        BWSubpages.TimersSettings {}
+    }
+
+    Component {
+        id: resourcesComp
+
+        BWSubpages.ResourcesSettings {}
+    }
+
+    Component {
+        id: mediaComp
+
+        BWSubpages.MediaSettings {}
+    }
+
+    Component {
+        id: visualiserComp
+
+        BWSubpages.VisualiserSettings {}
+    }
+
+    Component {
+        id: imagesComp
+
+        BWSubpages.ImagesSettings {}
+    }
+
+    Component {
+        id: customTextComp
+
+        BWSubpages.CustomTextSettings {}
+    }
+
+    Component {
+        id: userCardComp
+
+        BWSubpages.UserCardSettings {}
+    }
+
+    Component {
+        id: stickerComp
+
+        BWSubpages.StickerSettings {}
+    }
+
+    Component {
+        id: lyricsComp
+
+        BWSubpages.LyricsSettings {}
     }
 }
