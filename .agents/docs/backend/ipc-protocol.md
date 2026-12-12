@@ -324,6 +324,21 @@ Releases all held freeze frames. Sent on cancel fade, tool switches away from bo
 - **Request:** `{ "action": "snip_disarm" }`
 - **Response:** none
 
+#### `snip_finish`
+Finishes a confirmed snip off the QML thread (replaces the old QML `bash -c` execs). `"save"` copies the staged crop to `destPath` (`MkdirAll` + copy, no shell) and shows the actionable "Screenshot saved" toast — View/Folder actions open the file (or its directory) via `xdg-open`. `"copy"` pipes the crop to `wl-copy --type image/png`. Runs async in a daemon goroutine; failures are logged daemon-side only.
+- **Request:**
+  ```json
+  {
+    "action": "snip_finish",
+    "mode": "save",
+    "srcPath": "/run/user/1000/matushell/snip/crop.png",
+    "destPath": "/home/user/Pictures/Screenshots/screenshot-2026-01-01_12.00.00.png",
+    "fileName": "screenshot-2026-01-01_12.00.00.png"
+  }
+  ```
+  (`mode`: `"save"` | `"copy"`; `destPath`/`fileName` are save-mode only, `fileName` defaults to the base of `destPath`.)
+- **Response:** none (fire-and-forget)
+
 #### `snip_region`
 Crops a sub-rectangle from the Wayland compositor via `zwlr_screencopy_manager_v1`, crops in memory, and writes to PNG/clipboard. With `"frozen": true`, crops from the frame held by `snip_arm` (falls back to a fresh capture when no hold exists).
 - **Request:**

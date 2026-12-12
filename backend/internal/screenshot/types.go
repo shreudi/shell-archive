@@ -49,6 +49,16 @@ type SnipArmRequest struct{}
 // SnipDisarmRequest releases all held freeze frames (no parameters).
 type SnipDisarmRequest struct{}
 
+// SnipFinishRequest asks the daemon to finish a captured snip off the QML
+// thread: copy the staged crop to the clipboard, or save it to destPath and
+// notify. Replaces QML-side bash exec (ScreenSnip saveSnip/copySnip).
+type SnipFinishRequest struct {
+	Mode     string `json:"mode"`     // "save" | "copy"
+	SrcPath  string `json:"srcPath"`  // staged crop file
+	DestPath string `json:"destPath"` // save mode only
+	FileName string `json:"fileName"` // save mode only, shown in the notification
+}
+
 // ColorPickedData represents the response payload emitted when a color is sampled.
 type ColorPickedData struct {
 	Hex      string `json:"hex"`
