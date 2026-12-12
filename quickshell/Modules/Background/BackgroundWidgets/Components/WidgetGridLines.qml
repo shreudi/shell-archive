@@ -12,6 +12,7 @@ Item {
     // --- Public API ---
     property bool centerXActive: false
     property bool centerYActive: false
+    property bool shown: true
     property real reveal: 1.0
     property real revealBand: MatusMotion.editRevealBand
 
@@ -30,6 +31,15 @@ Item {
 
     property real _centerXAmount: centerXActive ? 1.0 : 0.0
     property real _centerYAmount: centerYActive ? 1.0 : 0.0
+
+    opacity: root.shown ? 1.0 : 0.0
+    visible: opacity > 0.001
+
+    Behavior on opacity {
+        MatusAnim {
+            type: MatusAnim.FastEffects
+        }
+    }
 
     Behavior on _centerXAmount {
         MatusAnim {

@@ -12,7 +12,7 @@ Agent Navigation Card:
 
 ## 1. Overview & Primary-Only v1 Scope
 
-Right-clicking empty desktop space on `matushell:bgwidgets` (or `matushell:wallpaper` when delegated/empty) opens `matushell:desktopmenu`, offering **Edit Desktop** (primary monitor only in v1), **Change Wallpaper**, and **Settings**. Entering edit mode (`Super+Alt+E` / `matushell:editModeToggle` or the desktop menu) transforms the primary desktop into a shrunken interactive sandbox card framed by a frosted wallpaper backdrop (`EditModeBackdrop`), top concaved toolbar (`EditModeToolbar`), and optional right-side widget catalog drawer (`EditModeDrawer`).
+Right-clicking empty desktop space on `matushell:bgwidgets` (or `matushell:wallpaper` when delegated/empty) opens `matushell:desktopmenu`, offering **Edit Desktop** (primary monitor only in v1), **Change Wallpaper**, and **Settings**. Entering edit mode (`Super+Alt+E` / `matushell:editModeToggle` or the desktop menu) transforms the primary desktop into a shrunken interactive sandbox card framed by a frosted wallpaper backdrop (`EditModeBackdrop`), top concaved toolbar (`EditModeToolbar`), and optional left-side widget catalog drawer (`EditModeDrawer`).
 
 - **Primary-only v1:** `MatusEditMode.openEditMode` pins editing to `Quickshell.screens[0]`, and `DesktopMenuCard` hides **Edit Desktop** on secondary screens (`canEditDesktop`) so secondary-monitor right-clicks never enter a half-mapped state.
 - **Edit-mode interaction guards:** While `MatusEditMode.presented` is true, normal shell popouts (`BarPopout`, `Sidebar`, `DrawersContent`, `DynamicIsland`) and `ShellShortcuts` popout toggles are suppressed. `openEditMode` also guards against `MatusLockService.locked`, `lockPending`, `MatusIdleService.screenIsOff`, and `MatusPolkitService.isActive`.
@@ -44,7 +44,7 @@ During active edit mode (`MatusEditMode.active`), three surfaces coordinate on t
 
 ## 4. Registry, Custom Items & Undo/Redo
 
-- **`MatusWidgetRegistry`:** Catalogs all 19 background widget types (`id`, `name`, `category`, `icon`, `subPageIdx`, `configPath`). Array-backed widgets (`customImage`, `sticker`) use compound `registryId`s (`"<type>:<itemId>"`); `baseId()` / `itemId()` / `arrayListKey()` let selection, menus, config subpages, and undo/redo work uniformly for both singleton nodes and per-item array entries, while `isEnabled()` aligns container counts (`images.length > 0` / `stickers.length > 0`) with `BackgroundWidgetsCatalog`.
+- **`MatusWidgetRegistry`:** Catalogs all 19 background widget types (`id`, `name`, `category`, `icon`, `subPageIdx`, `configPath`). Array-backed widgets (`customImage`, `sticker`) use compound `registryId`s (`"<type>:<itemId>"`); `baseId()` / `itemId()` / `arrayListKey()` let selection, menus, config subpages, and undo/redo work uniformly for both singleton nodes and per-item array entries, while `isEnabled()` aligns container counts (`images.length > 0` / `stickers.length > 0`) with `BackgroundWidgetPreviewCatalog`.
 - **Closure history stacks:** `undoStack` / `redoStack` (capped at `EditModeMath.undoLimit = 50`) store `{ undo, redo }` closures reassigned immutably so QML bindings (`canUndo`, `canRedo`) update. `BackgroundWidgetWrapper` syncs `initialX` / `initialY`, preserves the declarative `cfg.scale` binding across resizes (`resizeCommitted`), and batches position clamping with scale into a single undo entry.
 
 ---

@@ -23,6 +23,8 @@ BackgroundWidgetRoot {
     // --- Public API ---
     property string sizeMode: "2x2"
     property string style: "material"
+    // Catalog previews: hide the real avatar behind the person fallback
+    property bool preview: false
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
@@ -31,7 +33,7 @@ BackgroundWidgetRoot {
     // --- Media & User State ---
     readonly property string username: MatusSystemService.username || "User"
     readonly property string hostname: MatusSystemService.hostname || ""
-    readonly property string avatarSource: MatusFaceService.faceUrl
+    readonly property string avatarSource: root.preview ? "" : MatusFaceService.faceUrl
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
@@ -405,11 +407,11 @@ BackgroundWidgetRoot {
                 MatusMaskedImage {
                     anchors.fill: parent
                     radius: Math.round(18 * root.renderScale)
-                    color: Theming.surfaceContainerHigh
+                    color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainerHigh
                     source: root.avatarSource
                     sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                     fallbackIcon: "person"
-                    fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.40)
+                    fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.40)
                     fallbackIconSize: Math.round(34 * root.renderScale)
                 }
             }
@@ -573,11 +575,11 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: Theming.surfaceContainer
+                        color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainer
                         source: root.avatarSource
                         sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                         fallbackIcon: "person"
-                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.50)
                         fallbackIconSize: Math.round(28 * root.renderScale)
 
                         Rectangle {
@@ -791,11 +793,11 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: Theming.surfaceContainer
+                        color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainer
                         source: root.avatarSource
                         sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                         fallbackIcon: "person"
-                        fallbackIconColor: Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.50)
                         fallbackIconSize: Math.round(32 * root.renderScale)
 
                         Rectangle {

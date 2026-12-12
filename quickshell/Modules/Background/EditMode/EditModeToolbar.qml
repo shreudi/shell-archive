@@ -167,10 +167,11 @@ Item {
             }
         }
 
-        // Undo / Redo group
+        // Undo / Redo group: tonal pill holding two shape-morphing icon
+        // buttons (circle at rest, cookie7sided on hover)
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            width: historyRow.width + 2 * Math.round(4 * Theming.paddingMultiplier)
+            width: historyRow.width + 2 * Math.round(6 * Theming.paddingMultiplier)
             height: root._itemHeight
             radius: height / 2
             color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
@@ -179,16 +180,19 @@ Item {
                 id: historyRow
 
                 anchors.centerIn: parent
-                spacing: Math.round(2 * Theming.spacingMultiplier)
+                spacing: Math.round(6 * Theming.spacingMultiplier)
 
                 // Undo
                 MatusIconButton {
                     iconName: "undo"
                     buttonSize: root._itemHeight - Math.round(6 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    bgColor: "transparent"
+                    flat: false
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Cookie7Sided
+                    bgColor: Theming.primaryContainer
                     hoverColor: Theming.primary
-                    iconColor: Theming.surfaceOn
+                    iconColor: Theming.primaryContainerOn
                     hoverIconColor: Theming.primaryOn
                     rippleColor: Theming.surfaceOn
                     clickable: MatusEditMode.canUndo
@@ -201,9 +205,12 @@ Item {
                     iconName: "redo"
                     buttonSize: root._itemHeight - Math.round(6 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    bgColor: "transparent"
+                    flat: false
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Cookie7Sided
+                    bgColor: Theming.primaryContainer
                     hoverColor: Theming.primary
-                    iconColor: Theming.surfaceOn
+                    iconColor: Theming.primaryContainerOn
                     hoverIconColor: Theming.primaryOn
                     rippleColor: Theming.surfaceOn
                     clickable: MatusEditMode.canRedo

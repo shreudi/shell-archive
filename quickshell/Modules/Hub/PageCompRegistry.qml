@@ -150,6 +150,11 @@ Singleton {
                 Component {
                     LyricsSettings {}
                 }
+
+                // id: 20
+                Component {
+                    BackgroundWidgetCategorySettings {}
+                }
             }
         },
         // 2 — Status Bar

@@ -14,6 +14,9 @@ MatusConnectedRect {
     property alias active: rowLayout.active
     property alias showIconCircle: rowLayout.showIconCircle
     property bool interactive: true
+    property bool nudgeOnHover: true
+    property real hoverScale: 1.01
+    property real pressScale: 0.96
 
     default property alias middleChildren: rowLayout.middleChildren
     property alias rightChildren: rowLayout.rightChildren
@@ -26,10 +29,10 @@ MatusConnectedRect {
     // bindings (fallback-hint capture collapses after StackView hide/show).
     width: parent ? parent.width : 200
     implicitWidth: parent ? parent.width : 200
-    implicitHeight: subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
+    implicitHeight: (subtitle !== "" && !rowLayout._compact) ? Theming.rowHeightTall : Theming.rowHeight
 
     isPressed: root.interactive && root.enabled && root._rowPressed
-    scale: (root.interactive && root.enabled) ? (root.isPressed ? 0.96 : (ma.containsMouse ? 1.01 : 1.0)) : 1.0
+    scale: (root.nudgeOnHover && root.interactive && root.enabled) ? (root.isPressed ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     z: (root.interactive && root.enabled && (ma.containsMouse || root.isPressed)) ? 1 : 0
     transformOrigin: Item.Center
 

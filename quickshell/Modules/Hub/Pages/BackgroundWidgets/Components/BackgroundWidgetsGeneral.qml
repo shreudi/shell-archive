@@ -105,7 +105,6 @@ ColumnLayout {
     // Global widget style preset
     MatusConnectedRow {
         Layout.fillWidth: true
-        last: true
         tone: root.tone
         interactive: false
         active: true

@@ -5,9 +5,13 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Rows
 
-// Per-widget context menu inside edit mode
+// Per-widget context menu inside edit mode (DesktopMenuCard layout: flat card,
+// connected rows directly inside, no inner well)
 Item {
     id: root
+
+    readonly property int _rowWidth: Math.round(256 * Theming.paddingMultiplier)
+    readonly property int _cardPad: Math.round(8 * Theming.paddingMultiplier)
 
     readonly property string _targetId: MatusEditMode.widgetMenuTarget
     readonly property var _entry: _targetId !== "" ? MatusWidgetRegistry.get(_targetId) : null
@@ -29,32 +33,43 @@ Item {
     x: root._anchor ? root._anchor.x : 0
     y: root._anchor ? root._anchor.y : 0
 
+    // Widget-add scale entrance, replayed on every show
+    onVisibleChanged: if (root.visible && root._shown) {
+        menuPop.reset()
+        Qt.callLater(menuPop.start)
+    }
+
     Behavior on opacity {
         MatusAnim {
             type: MatusAnim.FastEffects
         }
     }
 
+    PopAnim {
+        id: menuPop
+
+        target: menuCard
+    }
+
     Rectangle {
         id: menuCard
 
-        width: Math.round(280 * Theming.paddingMultiplier)
-        height: menuColumn.height + 2 * Math.round(8 * Theming.paddingMultiplier)
+        width: menuColumn.width + 2 * root._cardPad
+        height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
+        opacity: 0.0
+        scale: 0.9
 
         Column {
             id: menuColumn
 
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-            spacing: Theming.spacingSm
+            anchors.centerIn: parent
+            spacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Widget identity header
             Item {
-                width: parent.width
+                width: root._rowWidth
                 height: Math.round(26 * Theming.paddingMultiplier)
 
                 MatusRowLayout {
@@ -64,46 +79,30 @@ Item {
                 }
             }
 
-            // Tier-2 well separating connected action rows from shellSurface
-            Rectangle {
-                readonly property int _wellPad: Math.round(6 * Theming.paddingMultiplier)
+            // Widget options
+            MatusConnectedRow {
+                width: root._rowWidth
+                first: true
+                active: enabled
+                nudgeOnHover: false
+                iconName: "tune"
+                title: "Widget options"
+                enabled: root._entry !== null && root._entry.subPageIdx >= 0
+                onClicked: MatusEditMode.widgetMenuConfigOpen = true
+            }
 
-                width: parent.width
-                height: rowsCol.implicitHeight + 2 * _wellPad
-                radius: Theming.radiusMd
-                color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-
-                Column {
-                    id: rowsCol
-
-                    anchors.fill: parent
-                    anchors.margins: parent._wellPad
-                    spacing: Theming.spacingXs
-
-                    // Widget options
-                    MatusConnectedRow {
-                        width: parent.width
-                        first: true
-                        active: enabled
-                        iconName: "tune"
-                        title: "Widget options"
-                        enabled: root._entry !== null && root._entry.subPageIdx >= 0
-                        onClicked: MatusEditMode.widgetMenuConfigOpen = true
-                    }
-
-                    // Remove from desktop
-                    MatusConnectedRow {
-                        width: parent.width
-                        last: true
-                        active: true
-                        iconName: "delete"
-                        title: "Remove from desktop"
-                        onClicked: {
-                            var id = root._targetId
-                            MatusEditMode.closeWidgetMenu()
-                            MatusEditMode.removeWidget(id)
-                        }
-                    }
+            // Remove from desktop
+            MatusConnectedRow {
+                width: root._rowWidth
+                last: true
+                active: true
+                nudgeOnHover: false
+                iconName: "delete"
+                title: "Remove from desktop"
+                onClicked: {
+                    var id = root._targetId
+                    MatusEditMode.closeWidgetMenu()
+                    MatusEditMode.removeWidget(id)
                 }
             }
         }

@@ -1,9 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Rows
+import qs.Components.Visual
 
 // Right-click desktop menu card. Corner anchors at the cursor; the host window
 // clamps it against the screen edges.
@@ -16,12 +19,19 @@ Item {
 
     readonly property int _rowWidth: Math.round(256 * Theming.paddingMultiplier)
     readonly property int _cardPad: Math.round(8 * Theming.paddingMultiplier)
+    readonly property var _paletteColors: {
+        var _dep = MatusMatugenService.schemePreviews
+        var swatch = MatusMatugenService.schemeSwatchFor(MatusConfig.wallpaper.matugenType)
+        return swatch.length === 3 ? swatch : [Theming.primary, Theming.secondary, Theming.tertiary]
+    }
 
     signal exitFinished
 
     function beginEnter() {
         exitDoneTimer.stop()
         root.shown = true
+        cardPop.reset()
+        Qt.callLater(cardPop.start)
     }
 
     implicitWidth: cardBg.width
@@ -54,6 +64,13 @@ Item {
         onTriggered: root.exitFinished()
     }
 
+    // Widget-add scale entrance; grows from the cursor corner it opened at
+    PopAnim {
+        id: cardPop
+
+        target: cardBg
+    }
+
     Rectangle {
         id: cardBg
 
@@ -61,6 +78,9 @@ Item {
         height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
+        opacity: 0.0
+        scale: 0.9
+        transformOrigin: Item.TopLeft
 
         Column {
             id: menuColumn
@@ -68,12 +88,55 @@ Item {
             anchors.centerIn: parent
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
+            // Current wallpaper header with active palette swatch badge
+            Item {
+                width: root._rowWidth
+                height: Math.round(80 * Theming.paddingMultiplier)
+                visible: MatusConfig.wallpaper.enabled
+
+                ClippingRectangle {
+                    anchors.fill: parent
+                    radius: Theming.radiusMd
+                    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+
+                    MatusWallVisual {
+                        anchors.fill: parent
+                        path: MatusWallpaperService.currentPath
+                    }
+                }
+
+                // Active palette swatch, bottom-centered on the wallpaper
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
+                    width: Math.round(36 * Theming.paddingMultiplier)
+                    height: width
+                    radius: width / 2
+                    color: Theming.shellSurface
+
+                    MatusColorSwatch {
+                        anchors.centerIn: parent
+                        width: Math.round(28 * Theming.paddingMultiplier)
+                        height: width
+                        colors: root._paletteColors
+                    }
+                }
+            }
+
+            Item {
+                width: 1
+                height: Theming.spacingSm
+                visible: MatusConfig.wallpaper.enabled
+            }
+
             // Edit Desktop (primary screen only for v1)
             MatusConnectedRow {
                 width: root._rowWidth
                 visible: root.canEditDesktop
                 first: true
                 active: true
+                nudgeOnHover: false
                 iconName: "edit"
                 title: "Edit Desktop"
                 onClicked: {
@@ -88,6 +151,7 @@ Item {
                 width: root._rowWidth
                 first: !root.canEditDesktop
                 active: true
+                nudgeOnHover: false
                 iconName: "wallpaper"
                 title: "Change Wallpaper"
                 onClicked: {
@@ -101,6 +165,7 @@ Item {
                 width: root._rowWidth
                 last: true
                 active: true
+                nudgeOnHover: false
                 iconName: "settings"
                 title: "Settings"
                 onClicked: {

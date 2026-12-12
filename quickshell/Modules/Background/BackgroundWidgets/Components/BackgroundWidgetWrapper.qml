@@ -136,6 +136,8 @@ Item {
             root._nudging = true
             root.dragStartX = root.x
             root.dragStartY = root.y
+            if (root.canvas)
+                root.canvas.setNudging(true)
         }
         root.x = root.clampX(root.x + dx)
         root.y = root.clampY(root.y + dy)
@@ -162,8 +164,10 @@ Item {
             return
         root._nudging = false
         nudgeCommitTimer.stop()
-        if (root.canvas)
+        if (root.canvas) {
             root.canvas.setCenterActive(false, false)
+            root.canvas.setNudging(false)
+        }
         if (root.x !== root.dragStartX || root.y !== root.dragStartY)
             root.positionCommitted(root.x, root.y)
     }
@@ -287,7 +291,7 @@ Item {
     onLockedChanged: {
         if (root.locked && MatusEditMode.selectedItem === root)
             MatusEditMode.clearSelection()
-        if (!root.lockPulseArmed)
+        if (!root.lockPulseArmed || MatusEditMode.presented)
             return
         root.pulsing = true
         pulseTimer.restart()

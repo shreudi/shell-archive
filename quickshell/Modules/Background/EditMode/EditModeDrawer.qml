@@ -7,11 +7,12 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Buttons
+import qs.Components.Inputs
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
-// Floating right-side widget catalog card reusing the Hub category grids and
-// "Remove all widgets" action.
+// Left-edge sidebar: category cards home, subpage per category, search.
 Item {
     id: root
 
@@ -21,6 +22,7 @@ Item {
     readonly property var _geometry: MatusEditMode.viewport
     readonly property real _drawerWidth: _geometry ? _geometry.drawerWidth : 0
     readonly property real _drawerHeight: _geometry ? _geometry.drawerHeight : 0
+    readonly property real _filletSize: Math.round(30 * Theming.radiusMultiplier)
     readonly property real _targetX: _geometry ? _geometry.drawerX : 0
     readonly property real _targetY: _geometry ? _geometry.drawerY : 0
     readonly property real _clampedProgress: Math.max(0.0, Math.min(1.0, root.progress))
@@ -32,6 +34,101 @@ Item {
                 count++
         }
         return count
+    }
+
+    // Page state: "" = home, otherwise the open category name
+    property string _category: ""
+    property string _query: ""
+    readonly property bool _onSubpage: root._category !== ""
+    readonly property bool _searching: root._query.trim() !== ""
+    property real _pageT: 0.0
+    property real _openT: 0.0
+    property bool _openSnapping: false
+    // Global-controls slot in the home cascade (after the category cards)
+    readonly property real _globalT: root._cascadeT((1.0 - root._pageT) * root._openT, root._categories.length, root._categories.length + 1)
+    // Incoming page's cascade length: enter + capped stagger (ii timing)
+    readonly property int _incomingCount: root._onSubpage ? (root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(root._category).length) : (root._searching ? root._results.length : root._categories.length + 1)
+    readonly property int _cascadeTotalMs: MatusMotion.durationDefaultSpatial + Math.min(320, Math.max(0, root._incomingCount - 1) * 22)
+
+    readonly property var _categories: MatusWidgetRegistry.categories()
+
+    readonly property var _results: {
+        var q = root._query.trim().toLowerCase()
+        var out = []
+        if (q === "")
+            return out
+        for (var i = 0; i < MatusWidgetRegistry.entries.length; i++) {
+            var e = MatusWidgetRegistry.entries[i]
+            if (e.id === "customImage")
+                continue
+            if (e.name.toLowerCase().indexOf(q) !== -1 || e.category.toLowerCase().indexOf(q) !== -1)
+                out.push(e)
+        }
+        return out
+    }
+
+    function _openSettings(id) {
+        MatusEditMode.openWidgetSettings(id, {
+            x: root._targetX,
+            y: root._targetY,
+            width: root._drawerWidth,
+            height: root._drawerHeight
+        })
+    }
+
+    // ii edit-drawer cascade (StyledListView.populate): each row waits
+    // min(320, index * 22)ms, then rises 17px while fade/scale run 0->1 over
+    // the enter duration, eased per item. `progress` is the page's linear
+    // reveal stretched over delay+enter (`_cascadeTotalMs`); slices carry the
+    // easing, the scalar does not.
+    function _cascadeT(progress, index, count) {
+        var enter = MatusMotion.durationDefaultSpatial
+        var total = enter + Math.min(320, Math.max(0, count - 1) * 22)
+        var delay = Math.min(320, index * 22)
+        var t = Math.max(0.0, Math.min(1.0, (progress * total - delay) / enter))
+        return root._easeSpatial(t)
+    }
+
+    // Cubic-bezier Y for MatusMotion.curveDefaultSpatial at X=t (bisection;
+    // the curve's X is monotonic for both token variants)
+    function _easeSpatial(t) {
+        if (t <= 0.0)
+            return 0.0
+        if (t >= 1.0)
+            return 1.0
+        var c = MatusMotion.curveDefaultSpatial
+        var lo = 0.0
+        var hi = 1.0
+        var u = t
+        for (var i = 0; i < 10; i++) {
+            var v = 1.0 - u
+            var x = 3 * v * v * u * c[0] + 3 * v * u * u * c[2] + u * u * u
+            if (x < t)
+                lo = u
+            else
+                hi = u
+            u = (lo + hi) / 2
+        }
+        v = 1.0 - u
+        return 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u
+    }
+
+    // Replay the home cascade from zero (edit-mode entry / late creation while
+    // the drawer is already open); snap with the Behavior held off (ii pattern)
+    function _restartOpenCascade() {
+        root._openSnapping = true
+        root._openT = 0.0
+        root._openSnapping = false
+        root._openT = MatusEditMode.drawerOpen ? 1.0 : 0.0
+    }
+
+    // Header title/subtitle entrance (widget-add PopAnim pattern), replayed
+    // on drawer open and subpage navigation
+    function _replayHeaderPops() {
+        headerTitlePop.reset()
+        headerSubtitlePop.reset()
+        Qt.callLater(headerTitlePop.start)
+        Qt.callLater(headerSubtitlePop.start)
     }
 
     function _openFullSettings(section) {
@@ -55,143 +152,487 @@ Item {
     // Zero geometry while hidden so the chrome window mask contributes nothing
     width: root.visible ? implicitWidth : 0
     height: root.visible ? implicitHeight : 0
-    x: Math.round(root._targetX + (1.0 - root._clampedProgress) * Math.round(48 * Theming.paddingMultiplier))
+    // Slide in from fully offscreen left on the same drawerProgress scalar as
+    // the card shift; clamped so the overshoot tail settles at the target
+    // instead of overlapping the card (the card overshoots right, away from it).
+    // Opacity tracks the same scalar so fade, slide, and card stay one motion.
+    x: Math.round(root._targetX - (1.0 - root._clampedProgress) * (root._targetX + root._drawerWidth))
     y: root._targetY
-    opacity: MatusEditMode.drawerOpen ? 1.0 : 0.0
+    opacity: root._clampedProgress
     visible: opacity > 0.001
+
+    Component.onCompleted: {
+        if (MatusEditMode.active)
+            Qt.callLater(root._restartOpenCascade)
+        Qt.callLater(root._replayHeaderPops)
+    }
+
+    on_OnSubpageChanged: {
+        root._pageT = root._onSubpage ? 1.0 : 0.0
+        root._replayHeaderPops()
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            root._replayHeaderPops()
+        } else {
+            root._category = ""
+            root._query = ""
+            searchField.text = ""
+        }
+    }
+
+    // shortcut: linear scalar, per-item slices carry easing (see _cascadeT); upgrade if cascade timing moves to MatusMotion
+    Behavior on _pageT {
+        NumberAnimation {
+            duration: root._cascadeTotalMs
+            alwaysRunToEnd: true
+        }
+    }
+
+    Behavior on _openT {
+        enabled: !root._openSnapping
+
+        NumberAnimation {
+            duration: root._cascadeTotalMs
+            alwaysRunToEnd: true
+        }
+    }
+
+    Connections {
+        function onActiveChanged() {
+            if (!MatusEditMode.active && removeAllRow.confirmOpen)
+                removeAllRow.close()
+            if (MatusEditMode.active)
+                root._restartOpenCascade()
+        }
+
+        function onDrawerOpenChanged() {
+            root._openT = MatusEditMode.drawerOpen ? 1.0 : 0.0
+        }
+
+        function onCancelConfirmRequested() {
+            if (removeAllRow.confirmOpen)
+                removeAllRow.close()
+        }
+
+        function onDrawerSectionChanged() {
+            if (MatusEditMode.drawerSection !== "widgets") {
+                root._category = ""
+                root._query = ""
+                searchField.text = ""
+            }
+        }
+
+        target: MatusEditMode
+    }
 
     Connections {
         function onConfirmOpenChanged() {
-            MatusEditMode.confirmOpen = catalog.confirmOpen
+            MatusEditMode.confirmOpen = removeAllRow.confirmOpen
         }
 
-        target: catalog
+        target: removeAllRow
     }
 
-    Behavior on opacity {
-        MatusAnim {
-            type: MatusAnim.FastEffects
+    BWComponents.BackgroundWidgetPreviewCatalog {
+        id: widgetCatalog
+    }
+
+    PopAnim {
+        id: headerTitlePop
+
+        target: headerTitle
+    }
+
+    PopAnim {
+        id: headerSubtitlePop
+
+        target: headerSubtitle
+        delayBase: 70
+    }
+
+    // Edge-connected sidebar silhouette: flush left/top/bottom bezels,
+    // concave fillets flare the right edge into the top/bottom bezels
+    // (EditModeToolbar pattern, rotated; shadow decoupled, gotchas §23)
+    Item {
+        anchors.fill: parent
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
         }
-    }
 
-    // Floating card shadow (matches CardPoster)
-    RectangularShadow {
-        anchors.fill: parent
-        radius: MatusEditMode.cardRadius
-        color: Theming.withAlpha(Theming.shadow, Theming.modalShadowOpacity * root.opacity)
-        blur: Math.round(30 * Theming.paddingMultiplier * root.opacity)
-        spread: Math.round(10 * Theming.paddingMultiplier * root.opacity)
-        visible: MatusConfig.appearance.shadowsEnabled && root.opacity > 0.05
-    }
-
-    // Floating drawer surface
-    Rectangle {
-        anchors.fill: parent
-        radius: MatusEditMode.cardRadius
-        color: Theming.shellSurface
+        MatusConcavedRect {
+            anchors.fill: parent
+            color: Theming.shellSurface
+            bodyX: 0
+            bodyY: 0
+            bodyWidth: width - root._filletSize
+            bodyHeight: height
+            topLeftRadius: 0
+            bottomLeftRadius: 0
+            topRightRadius: 0
+            bottomRightRadius: 0
+            fillets: root._filletSize <= 0 ? [] : [
+                {
+                    "x": width - root._filletSize,
+                    "y": 0,
+                    "size": root._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.TopLeft
+                },
+                {
+                    "x": width - root._filletSize,
+                    "y": height - root._filletSize,
+                    "size": root._filletSize,
+                    "corner": MatusConcavedRect.CornerEnum.BottomLeft
+                }
+            ]
+        }
     }
 
     Item {
         anchors.fill: parent
-        anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+        anchors.leftMargin: Math.round(14 * Theming.paddingMultiplier)
+        anchors.topMargin: Math.round(14 * Theming.paddingMultiplier)
+        anchors.rightMargin: root._filletSize + Math.round(14 * Theming.paddingMultiplier)
+        anchors.bottomMargin: Math.round(14 * Theming.paddingMultiplier)
         visible: MatusEditMode.drawerSection === "widgets"
 
-        // Drawer header
-        RowLayout {
-            id: drawerHeader
-
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
+        ColumnLayout {
+            anchors.fill: parent
             spacing: Math.round(10 * Theming.spacingMultiplier)
 
-            MatusIcon {
-                Layout.alignment: Qt.AlignVCenter
-                text: "widgets"
-                font.pixelSize: Theming.iconSizeLg
-                color: Theming.primary
-            }
-
-            Column {
+            // Drawer header: back button on subpages, title, full-settings shortcut
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: Math.round(1 * Theming.spacingMultiplier)
-
-                MatusText {
-                    text: "Widgets"
-                    size: Theming.fontSizeLarger
-                    weight: MatusText.Weight.DemiBold
-                    color: Theming.surfaceOn
-                }
-
-                MatusText {
-                    text: root._totalWidgets + " widgets available · " + root._activeWidgets + " on desktop"
-                    size: Theming.fontSizeSmaller
-                    color: Theming.surfaceVariantOn
-                }
-            }
-
-            // Open full Background Widgets chapter in Hub and exit edit mode
-            MatusButton {
-                Layout.alignment: Qt.AlignVCenter
-                size: MatusButton.Size.S
-                iconName: "open_in_new"
-                text: "Full settings"
-                customColor: Theming.primaryContainer
-                customTextColor: Theming.primaryContainerOn
-                onClicked: root._openFullSettings("widgets")
-            }
-        }
-
-        // Elevated Tier-2 container well separating catalog rows from shellSurface
-        Rectangle {
-            anchors.top: drawerHeader.bottom
-            anchors.topMargin: Math.round(12 * Theming.spacingMultiplier)
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-            clip: true
-
-            // Scrollable global controls, Hub category grids, and Remove all widgets
-            MatusFadeFlickable {
-                id: catalogFlick
-
-                anchors.fill: parent
-                anchors.margins: Math.round(8 * Theming.paddingMultiplier)
-                contentWidth: width
-                contentHeight: drawerContentCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
-                boundsBehavior: Flickable.StopAtBounds
+                spacing: Math.round(10 * Theming.spacingMultiplier)
 
                 ColumnLayout {
-                    id: drawerContentCol
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: Math.round(1 * Theming.spacingMultiplier)
 
-                    x: Math.round(2 * Theming.paddingMultiplier)
-                    y: Math.round(2 * Theming.paddingMultiplier)
-                    width: Math.max(0, catalogFlick.width - Math.round(10 * Theming.paddingMultiplier))
-                    spacing: Math.round(10 * Theming.spacingMultiplier)
+                    MatusText {
+                        id: headerTitle
 
-                    BWComponents.BackgroundWidgetsGeneral {
-                        Layout.fillWidth: true
+                        text: root._onSubpage ? root._category : "Widgets"
+                        size: Theming.fontSizeLarger
+                        weight: MatusText.Weight.DemiBold
+                        color: Theming.surfaceOn
+                        opacity: 0.0
+                        scale: 0.9
                     }
 
-                    BWComponents.BackgroundWidgetsCatalog {
-                        id: catalog
+                    MatusText {
+                        id: headerSubtitle
 
-                        Layout.fillWidth: true
-                        onOpenWidgetSettings: id => MatusEditMode.openWidgetSettings(id, {
-                                x: root._targetX,
-                                y: root._targetY,
-                                width: root._drawerWidth,
-                                height: root._drawerHeight
-                            })
+                        text: root._onSubpage ? ((root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(root._category).length) + " widgets") : (root._totalWidgets + " widgets available · " + root._activeWidgets + " on desktop")
+                        size: Theming.fontSizeSmaller
+                        color: Theming.surfaceVariantOn
+                        opacity: 0.0
+                        scale: 0.9
                     }
                 }
 
-                ScrollBar.vertical: MatusScrollBar {
-                    thickness: Theming.spacingMd
-                    flickable: catalogFlick
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                MatusIconButton {
+                    visible: !root._onSubpage
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: "open_in_new"
+                    buttonSize: Theming.iconCircleSize
+                    iconSize: Theming.iconSizeSm
+                    bgColor: Theming.primaryContainer
+                    iconColor: Theming.primaryContainerOn
+                    restShape: MaterialShape.Shape.Cookie9Sided
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    onClicked: root._openFullSettings("widgets")
+                }
+
+                MatusIconButton {
+                    visible: root._onSubpage
+                    Layout.alignment: Qt.AlignVCenter
+                    iconName: "arrow_back"
+                    buttonSize: Theming.iconCircleSize
+                    iconSize: Theming.iconSizeSm
+                    bgColor: Theming.primaryContainer
+                    iconColor: Theming.primaryContainerOn
+                    restShape: MaterialShape.Shape.Cookie9Sided
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    onClicked: root._category = ""
+                }
+            }
+
+            // Search pill (home only)
+            Rectangle {
+                Layout.fillWidth: true
+                visible: !root._onSubpage
+                Layout.preferredHeight: Theming.rowHeightSlim
+                radius: height / 2
+                color: Theming.withAlpha(Theming.primaryContainer, MatusConfig.appearance.layerTransparency)
+
+                StyledTextInput {
+                    id: searchField
+
+                    anchors.fill: parent
+                    iconName: "search"
+                    showUnfocusedBorder: false
+                    radius: height / 2
+                    placeholderText: "Search widgets"
+                    onTextEdited: text => root._query = text
+                }
+
+                // Clear search
+                MatusIconButton {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
+                    visible: root._searching
+                    iconName: "close"
+                    buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                    iconSize: Theming.iconSizeSm
+                    restShape: MaterialShape.Shape.Circle
+                    morphShape: MaterialShape.Shape.Cookie9Sided
+                    onClicked: {
+                        searchField.text = ""
+                        root._query = ""
+                    }
+                }
+            }
+
+            // Two pages sliding over each other: home categories, category subpage
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+
+                // Home page: category cards / search results / global controls
+                Item {
+                    width: parent.width
+                    height: parent.height
+                    opacity: root._onSubpage ? 0.0 : Math.min(1.0, (1.0 - root._pageT) * 3.0)
+                    visible: root._pageT < 0.98
+
+                    MatusFadeFlickable {
+                        id: homeFlick
+
+                        anchors.fill: parent
+                        contentWidth: width
+                        contentHeight: homeCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        ColumnLayout {
+                            id: homeCol
+
+                            x: Math.round(2 * Theming.paddingMultiplier)
+                            y: Math.round(2 * Theming.paddingMultiplier)
+                            width: Math.max(0, homeFlick.width - Math.round(10 * Theming.paddingMultiplier))
+                            spacing: Math.round(12 * Theming.spacingMultiplier)
+
+                            // Category cards with live preview bleed
+                            Repeater {
+                                id: catRepeater
+
+                                model: root._searching ? [] : root._categories
+
+                                delegate: BWComponents.BackgroundWidgetCategoryCard {
+                                    required property var modelData
+                                    required property int index
+
+                                    cascadeT: root._cascadeT((1.0 - root._pageT) * root._openT, index, catRepeater.count)
+
+                                    categoryName: modelData.name
+                                    itemCount: modelData.name === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(modelData.name).length
+                                    representativeEntry: MatusWidgetRegistry.get(modelData.name === "Images" ? "customImage" : widgetCatalog.representative(modelData.name))
+                                    catalog: widgetCatalog
+                                    previewsLive: root.visible && root._pageT < 0.95
+                                    onActivated: root._category = categoryName
+                                }
+                            }
+
+                            // Flat search results
+                            Repeater {
+                                id: searchRepeater
+
+                                model: root._searching ? root._results : []
+
+                                delegate: BWComponents.BackgroundWidgetCard {
+                                    required property var modelData
+                                    required property int index
+
+                                    cascadeT: root._cascadeT((1.0 - root._pageT) * root._openT, index, searchRepeater.count)
+
+                                    entry: modelData
+                                    catalog: widgetCatalog
+                                    previewsLive: root.visible && root._pageT < 0.95
+                                    onToggleRequested: MatusEditMode.toggleWidget(entry.id)
+                                    onSettingsRequested: root._openSettings(entry.id)
+                                }
+                            }
+
+                            // Empty search state
+                            Item {
+                                visible: root._searching && root._results.length === 0
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Math.round(150 * Theming.paddingMultiplier)
+
+                                Column {
+                                    anchors.centerIn: parent
+                                    spacing: Math.round(8 * Theming.spacingMultiplier)
+
+                                    MatusIcon {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: "search_off"
+                                        font.pixelSize: Theming.iconSizeLg
+                                        color: Theming.surfaceVariantOn
+                                    }
+
+                                    MatusText {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: "No widgets match \"" + root._query.trim() + "\""
+                                        size: Theming.fontSizeNormal
+                                        weight: MatusText.Weight.Medium
+                                        color: Theming.surfaceOn
+                                    }
+
+                                    MatusText {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        text: "Try a different search"
+                                        size: Theming.fontSizeSmaller
+                                        color: Theming.surfaceVariantOn
+                                    }
+                                }
+                            }
+
+                            // Global controls column: label, toggle, style, remove-all as one connected group
+                            ColumnLayout {
+                                visible: !root._searching
+                                Layout.fillWidth: true
+                                spacing: Math.round(2 * Theming.spacingMultiplier)
+                                scale: root._globalT
+                                opacity: root._globalT
+                                transform: Translate {
+                                    y: (1.0 - root._globalT) * Math.round(17 * Theming.paddingMultiplier)
+                                }
+                                layer.enabled: root._globalT > 0.001 && root._globalT < 0.999
+                                layer.smooth: true
+
+                                MatusText {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: Math.round(4 * Theming.paddingMultiplier)
+                                    text: "Global controls"
+                                    size: Theming.fontSizeSmaller
+                                    weight: MatusText.Weight.Medium
+                                    color: Theming.surfaceVariantOn
+                                }
+
+                                BWComponents.BackgroundWidgetsGeneral {
+                                    Layout.fillWidth: true
+                                }
+
+                                // Remove all widgets
+                                BWComponents.BackgroundWidgetRemoveAllRow {
+                                    id: removeAllRow
+
+                                    Layout.fillWidth: true
+                                    onConfirmed: MatusEditMode.removeAllWidgets()
+                                }
+                            }
+                        }
+
+                        ScrollBar.vertical: MatusScrollBar {
+                            thickness: Theming.spacingMd
+
+                            flickable: homeFlick
+                        }
+                    }
+                }
+
+                // Subpage: every widget in the open category with a live preview
+                Item {
+                    width: parent.width
+                    height: parent.height
+                    opacity: root._onSubpage ? Math.min(1.0, root._pageT * 3.0) : 0.0
+                    visible: root._pageT > 0.02
+
+                    MatusFadeFlickable {
+                        id: subFlick
+
+                        anchors.fill: parent
+                        contentWidth: width
+                        contentHeight: subCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        ColumnLayout {
+                            id: subCol
+
+                            x: Math.round(2 * Theming.paddingMultiplier)
+                            y: Math.round(2 * Theming.paddingMultiplier)
+                            width: Math.max(0, subFlick.width - Math.round(10 * Theming.paddingMultiplier))
+                            spacing: Math.round(12 * Theming.spacingMultiplier)
+
+                            // Widget cards (all categories except Images)
+                            Repeater {
+                                id: subRepeater
+
+                                model: root._category === "Images" ? [] : MatusWidgetRegistry.entriesForCategory(root._category)
+
+                                delegate: BWComponents.BackgroundWidgetCard {
+                                    required property var modelData
+                                    required property int index
+
+                                    cascadeT: root._cascadeT(root._pageT * root._openT, index, subRepeater.count)
+
+                                    entry: modelData
+                                    catalog: widgetCatalog
+                                    previewsLive: root.visible && root._pageT > 0.05
+                                    onToggleRequested: MatusEditMode.toggleWidget(entry.id)
+                                    onSettingsRequested: root._openSettings(entry.id)
+                                }
+                            }
+
+                            // Material shape cards: each pins a new custom image in that shape
+                            GridLayout {
+                                visible: root._category === "Images"
+                                Layout.fillWidth: true
+                                columns: 2
+                                columnSpacing: Math.round(10 * Theming.spacingMultiplier)
+                                rowSpacing: Math.round(10 * Theming.spacingMultiplier)
+
+                                Repeater {
+                                    id: shapeRepeater
+
+                                    model: root._category === "Images" ? MatusWidgetRegistry.imageShapes : []
+
+                                    delegate: BWComponents.BackgroundWidgetShapeCard {
+                                        required property var modelData
+                                        required property int index
+
+                                        cascadeT: root._cascadeT(root._pageT * root._openT, index, shapeRepeater.count)
+
+                                        shapeValue: modelData.value
+                                        shapeText: modelData.text
+                                        count: MatusWidgetRegistry.shapeCount(modelData.value)
+                                        catalog: widgetCatalog
+                                        previewsLive: root.visible && root._pageT > 0.05
+                                        onAddRequested: MatusEditMode.addCustomImage(shapeValue)
+                                        onSettingsRequested: root._openSettings("customImage")
+                                    }
+                                }
+                            }
+                        }
+
+                        ScrollBar.vertical: MatusScrollBar {
+                            thickness: Theming.spacingMd
+                            flickable: subFlick
+                        }
+                    }
                 }
             }
         }

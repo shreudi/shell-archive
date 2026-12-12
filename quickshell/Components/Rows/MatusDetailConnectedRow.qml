@@ -59,7 +59,7 @@ MatusConnectedRect {
             id: headerItem
 
             width: parent.width
-            height: root.subtitle !== "" ? Theming.rowHeightTall : Theming.rowHeight
+            height: (root.subtitle !== "" && !headerLayout._compact) ? Theming.rowHeightTall : Theming.rowHeight
 
             MatusRowLayout {
                 id: headerLayout

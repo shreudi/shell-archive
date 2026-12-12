@@ -28,6 +28,7 @@ RowLayout {
     property alias rightChildren: rightSlot.data
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property bool _compact: QsWindow.window?.compactRows ?? false
 
     signal iconClicked
 
@@ -88,7 +89,7 @@ RowLayout {
         MatusText {
             id: subtitleText
 
-            visible: root.subtitle !== ""
+            visible: root.subtitle !== "" && !root._compact
             text: root.subtitle
             color: root.effTone ? Theming.withAlpha(root.effTone.on, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
             size: Theming.fontSizeSmallie

@@ -19,6 +19,8 @@ QtObject {
     property int currentChapterIdx: 0
     property int currentSubPageIdx: -1 // -1 is Overview
     property string searchQuery: ""
+    // Parameter for the Background Widgets category subpage (pageCompId 20)
+    property string bgWidgetCategory: ""
 
     property list<int> subPageIdxStack
     property bool pageTransitioning: false
