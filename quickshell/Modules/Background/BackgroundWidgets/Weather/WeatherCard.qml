@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
@@ -105,8 +104,6 @@ BackgroundWidgetRoot {
     implicitHeight: root.cardHeight
     width: implicitWidth
     height: implicitHeight
-    opacity: 0.0
-    scale: 0.9
     state: root.sizeMode
 
     states: [
@@ -168,8 +165,6 @@ BackgroundWidgetRoot {
         }
     ]
 
-    Component.onCompleted: Qt.callLater(popAnim.start)
-
     Behavior on implicitWidth {
         NumberAnimation {
             duration: MatusMotion.durationDefaultSpatial
@@ -184,12 +179,6 @@ BackgroundWidgetRoot {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
-    }
-
-    PopAnim {
-        id: popAnim
-
-        target: root
     }
 
     // Style backdrop: ambient wallpaper (glass), flat M3 surface (material) or live dither blur (blur)

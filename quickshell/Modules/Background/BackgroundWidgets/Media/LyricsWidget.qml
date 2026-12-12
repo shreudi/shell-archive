@@ -5,6 +5,7 @@ import QtQuick.Effects
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Music
 
@@ -62,6 +63,16 @@ Item {
     implicitHeight: root._targetHeight
     width: implicitWidth
     height: implicitHeight
+    opacity: 0.0
+    scale: 0.9
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
+    PopAnim {
+        id: popAnim
+
+        target: root
+    }
 
     // Card background loader
     Loader {

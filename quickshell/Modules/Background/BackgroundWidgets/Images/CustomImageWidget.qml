@@ -26,6 +26,7 @@ BackgroundWidgetRoot {
 
     signal pathDropped(string cleanPath)
 
+    popAnimEnabled: false
     implicitWidth: root.widgetSize
     implicitHeight: root.widgetSize
     width: implicitWidth

@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
@@ -41,19 +40,6 @@ BackgroundWidgetRoot {
     implicitHeight: 240
     width: implicitWidth
     height: implicitHeight
-
-    opacity: 0.0
-    scale: 0.9
-
-    Component.onCompleted: {
-        Qt.callLater(popAnim.start)
-    }
-
-    PopAnim {
-        id: popAnim
-
-        target: root
-    }
 
     // =========================================================================
     // Style Backdrops (lazy-loaded so Material mode allocates 0 mask/blur FBOs)

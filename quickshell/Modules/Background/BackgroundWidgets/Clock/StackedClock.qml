@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
@@ -79,18 +78,6 @@ BackgroundWidgetRoot {
     implicitHeight: contentHeight
     width: implicitWidth
     height: implicitHeight
-
-    // Pre-entrance state — PopAnim.start() animates both to their final values
-    opacity: 0.0
-    scale: 0.9
-
-    Component.onCompleted: Qt.callLater(popAnim.start)
-
-    PopAnim {
-        id: popAnim
-
-        target: root
-    }
 
     // Measure intrinsic content size through an offscreen dummy layout
     ClockContent {
