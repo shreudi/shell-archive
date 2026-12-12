@@ -59,13 +59,6 @@ type SnipFinishRequest struct {
 	FileName string `json:"fileName"` // save mode only, shown in the notification
 }
 
-// SnipFinishedData acknowledges a snip_finish request.
-type SnipFinishedData struct {
-	OK    bool   `json:"ok"`
-	Mode  string `json:"mode"`
-	Error string `json:"error,omitempty"`
-}
-
 // ColorPickedData represents the response payload emitted when a color is sampled.
 type ColorPickedData struct {
 	Hex      string `json:"hex"`

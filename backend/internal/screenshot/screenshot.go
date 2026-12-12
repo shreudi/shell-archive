@@ -179,14 +179,11 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
+		// shortcut: no ack reply — QML dismisses unconditionally and nothing consumes snip_finished; re-add a reply (before notify) when error surfacing lands.
 		s.srv.Go(func() {
-			data := SnipFinishedData{OK: true, Mode: req.Mode}
 			if err := s.SnipFinish(req); err != nil {
 				logger.Errorf("Screenshot", "snip_finish failed: %v", err)
-				data.OK = false
-				data.Error = err.Error()
 			}
-			_ = s.srv.Reply(client, "snip_finished", data)
 		})
 		return nil
 	})
@@ -875,7 +872,9 @@ func (s *Service) SnipFinish(req SnipFinishRequest) error {
 			return fmt.Errorf("open snip crop: %w", err)
 		}
 		defer func() { _ = f.Close() }()
-		cmd := exec.Command("wl-copy", "--type", "image/png")
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, "wl-copy", "--type", "image/png")
 		cmd.Stdin = f
 		if err := cmd.Run(); err != nil {
 			return fmt.Errorf("wl-copy snip: %w", err)
@@ -903,9 +902,12 @@ func copyFile(srcPath, destPath string) error {
 	if err != nil {
 		return fmt.Errorf("create %s: %w", destPath, err)
 	}
-	defer func() { _ = out.Close() }()
 	if _, err := io.Copy(out, in); err != nil {
+		_ = out.Close()
 		return fmt.Errorf("copy %s -> %s: %w", srcPath, destPath, err)
+	}
+	if err := out.Close(); err != nil {
+		return fmt.Errorf("close %s: %w", destPath, err)
 	}
 	return nil
 }
@@ -925,7 +927,10 @@ func notifySaved(destPath, fileName string) {
 		"-t", "6000",
 		"Screenshot saved", fileName).Output()
 	if err != nil {
-		logger.Warnf("Screenshot", "notify-send saved failed: %v", err)
+		// Toast expires at 6s but that doesn't end notify-send; the 10s kill just means no action was clicked, not a failure.
+		if ctx.Err() == nil {
+			logger.Warnf("Screenshot", "notify-send saved failed: %v", err)
+		}
 		return
 	}
 	var target string

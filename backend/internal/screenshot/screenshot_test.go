@@ -152,6 +152,30 @@ func TestCopyFile(t *testing.T) {
 	}
 }
 
+func TestSnipFinishErrors(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "crop.png")
+
+	// Error paths only: they return before any wl-copy/notify-send exec.
+	tests := []struct {
+		name string
+		req  SnipFinishRequest
+	}{
+		{name: "invalid mode", req: SnipFinishRequest{Mode: "bogus", SrcPath: src}},
+		{name: "save missing dest", req: SnipFinishRequest{Mode: "save", SrcPath: src}},
+		{name: "save missing src file", req: SnipFinishRequest{Mode: "save", SrcPath: filepath.Join(dir, "nope.png"), DestPath: filepath.Join(dir, "out.png")}},
+		{name: "copy missing src", req: SnipFinishRequest{Mode: "copy"}},
+		{name: "copy missing src file", req: SnipFinishRequest{Mode: "copy", SrcPath: filepath.Join(dir, "nope.png")}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := (&Service{}).SnipFinish(tc.req); err == nil {
+				t.Fatalf("SnipFinish(%+v) succeeded, want error", tc.req)
+			}
+		})
+	}
+}
+
 func TestSamplePixel(t *testing.T) {
 	w, h := 10, 10
 	stride := w * 4
