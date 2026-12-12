@@ -21,6 +21,8 @@ import (
 	"matus/internal/skwd"
 )
 
+const maxCaptureBytes = 1 << 20 // matugen JSON/logs are at most tens of KiB
+
 var (
 	hexColorRegex = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
@@ -389,6 +391,51 @@ func (s *Service) clearMatugenCache(wpPath string) {
 	}
 }
 
+// cappedBuffer drains a pipe without retaining more than max bytes, so a
+// flooding subprocess neither blocks on a full pipe nor grows daemon RSS.
+// The mutex makes one buffer safe as both Stdout and Stderr, whose copying
+// goroutines write concurrently.
+type cappedBuffer struct {
+	mu    sync.Mutex
+	buf   []byte
+	total int
+	max   int
+}
+
+func (b *cappedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.total += len(p)
+	if room := b.max - len(b.buf); room > 0 {
+		b.buf = append(b.buf, p[:min(room, len(p))]...)
+	}
+	return len(p), nil
+}
+
+func (b *cappedBuffer) exceeded() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.total > b.max
+}
+
+func (b *cappedBuffer) Bytes() []byte {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return append([]byte(nil), b.buf...)
+}
+
+// combinedOutputCapped is CombinedOutput bounded to maxCaptureBytes retained.
+func combinedOutputCapped(cmd *exec.Cmd) ([]byte, error) {
+	buf := &cappedBuffer{max: maxCaptureBytes}
+	cmd.Stdout = buf
+	cmd.Stderr = buf
+	err := cmd.Run()
+	if buf.exceeded() {
+		return buf.Bytes(), fmt.Errorf("output exceeds %d bytes", maxCaptureBytes)
+	}
+	return buf.Bytes(), err
+}
+
 // Recolor runs active recoloring and writes ~/.cache/matushell/colors.json.
 func (s *Service) Recolor(req RecolorRequest) error {
 	clean := CleanPath(req.Path)
@@ -429,7 +476,7 @@ func (s *Service) Recolor(req RecolorRequest) error {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "matugen", args...)
 
-	out, err := cmd.CombinedOutput()
+	out, err := combinedOutputCapped(cmd)
 	if err != nil {
 		return fmt.Errorf("matugen execution failed: %w (%s)", err, string(out))
 	}
@@ -510,7 +557,7 @@ func (s *Service) PreviewRecolor(req PreviewRecolorRequest) error {
 	)
 	cmd := exec.CommandContext(ctx, "matugen", args...)
 
-	out, err := cmd.CombinedOutput()
+	out, err := combinedOutputCapped(cmd)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil // Cancelled in favor of newer request
@@ -583,7 +630,7 @@ func (s *Service) EnsureSchemePreviews(wpPath string, sourceIndex int) (*SchemeP
 				"--old-json-output",
 				"-q",
 			)
-			out, err := cmd.CombinedOutput()
+			out, err := combinedOutputCapped(cmd)
 			if err != nil {
 				return
 			}
@@ -644,7 +691,7 @@ func (s *Service) EnsureSourceColors(wpPath string, schemeType string) (*SourceC
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "matugen", "image", target, "--show-source-colors", "-q")
-	out, err := cmd.CombinedOutput()
+	out, err := combinedOutputCapped(cmd)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch source colors: %w (%s)", err, string(out))
 	}
@@ -693,7 +740,7 @@ func (s *Service) EnsureSourceColors(wpPath string, schemeType string) (*SourceC
 				"--old-json-output",
 				"-q",
 			)
-			out, err := cmd.CombinedOutput()
+			out, err := combinedOutputCapped(cmd)
 			if err != nil {
 				return
 			}

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"math"
 	"net"
 	"os"
@@ -28,14 +29,53 @@ var (
 )
 
 const (
-	ddcutilTimeout = 30 * time.Second // I2C detects/writes are slow; still bounded
-	shortTimeout   = 5 * time.Second
+	ddcutilTimeout  = 30 * time.Second // I2C detects/writes are slow; still bounded
+	shortTimeout    = 5 * time.Second
+	maxCaptureBytes = 64 << 10 // ddcutil/asdbctl replies are a few lines at most
 )
+
+// cappedBuffer drains a pipe without retaining more than max bytes, so a
+// flooding subprocess neither blocks on a full pipe nor grows daemon RSS.
+type cappedBuffer struct {
+	mu    sync.Mutex
+	buf   []byte
+	total int
+	max   int
+}
+
+func (b *cappedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.total += len(p)
+	if room := b.max - len(b.buf); room > 0 {
+		b.buf = append(b.buf, p[:min(room, len(p))]...)
+	}
+	return len(p), nil
+}
+
+func (b *cappedBuffer) exceeded() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.total > b.max
+}
+
+func (b *cappedBuffer) Bytes() []byte {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return append([]byte(nil), b.buf...)
+}
 
 func outputWithTimeout(timeout time.Duration, name string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	return exec.CommandContext(ctx, name, args...).Output()
+	cmd := exec.CommandContext(ctx, name, args...)
+	buf := &cappedBuffer{max: maxCaptureBytes}
+	cmd.Stdout = buf
+	err := cmd.Run()
+	if buf.exceeded() {
+		return nil, fmt.Errorf("%s output exceeds %d bytes", name, maxCaptureBytes)
+	}
+	return buf.Bytes(), err
 }
 
 func runWithTimeout(timeout time.Duration, name string, args ...string) error {
