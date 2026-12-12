@@ -204,10 +204,10 @@ Item {
 
     readonly property int radiusTrack: Math.round(4 * radiusMultiplier)
     readonly property int radiusHandle: Math.round(5 * radiusMultiplier)
-    readonly property int radiusSm: Math.round(8 * radiusMultiplier)
-    readonly property int radius: Math.round(12 * radiusMultiplier)
-    readonly property int radiusMd: Math.round(16 * radiusMultiplier)
-    readonly property int radiusLg: Math.round(20 * radiusMultiplier)
+    readonly property int radiusSm: Math.round(10 * radiusMultiplier)
+    readonly property int radius: Math.round(16 * radiusMultiplier)
+    readonly property int radiusMd: Math.round(20 * radiusMultiplier)
+    readonly property int radiusLg: Math.round(26 * radiusMultiplier)
     readonly property int bulgeSize: Math.round(24 * radiusMultiplier)
     readonly property int bulgeSizeSm: Math.round(22 * radiusMultiplier)
     readonly property int radiusLockCard: 75
