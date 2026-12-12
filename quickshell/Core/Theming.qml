@@ -254,7 +254,7 @@ Item {
 
     // --- Public API: Opacity Tokens (unscaled) ---
 
-    readonly property real opacityHover: 0.08
+    readonly property real opacityHover: 0.05
     readonly property real opacityPress: 0.12
     readonly property real opacityDisabled: 0.38
     readonly property real opacityHint: 0.6
