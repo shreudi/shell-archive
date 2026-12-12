@@ -493,11 +493,12 @@ Looks up lyrics for the specified track metadata via `github.com/duxlabs-dev/dux
     "title": "Starboy",
     "album": "Starboy",
     "duration": 230,
+    "trackLength": 213.5,
     "serial": 7,
     "fileUrl": "file:///music/starboy.flac"
   }
   ```
-  `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `fileUrl` enables sidecar lookup; omit for streams. `cacheOnly` restricts the lookup to sidecars + disk cache (dux-go never touches the network — the QML service runs a cache-only pass first and retries with `"cacheOnly": false` on miss so cached tracks answer instantly). `serial` is a caller-chosen correlation id echoed verbatim in the reply so stale in-flight replies can be discarded.
+  `artist`/`title`/`album` accept a string or an array of strings. `duration` is seconds (0 = unknown). `trackLength` is the player's length in float seconds at fetch time (0 = unknown), sent by QML on both the cache-only and network passes and used *only* to infer missing synced-line ends when the daemon shapes lines (below) — it is deliberately distinct from the rounded `duration`, which providers use for matching. `fileUrl` enables sidecar lookup; omit for streams. `cacheOnly` restricts the lookup to sidecars + disk cache (dux-go never touches the network — the QML service runs a cache-only pass first and retries with `"cacheOnly": false` on miss so cached tracks answer instantly). `serial` is a caller-chosen correlation id echoed verbatim in the reply so stale in-flight replies can be discarded.
 - **Response Reply (`"lyrics"`):** dux-go `Result` — word-synced lines carry per-word timings:
   ```json
   {
@@ -520,11 +521,28 @@ Looks up lyrics for the specified track metadata via `github.com/duxlabs-dev/dux
         }
       ],
       "plain": "full unsynced text when no timing exists",
-      "voices": { "a": { "name": "The Weeknd", "type": "person" } }
+      "voices": { "a": { "name": "The Weeknd", "type": "person" } },
+      "shaped": [
+        {
+          "t": 12.4, "e": 15.8, "x": "I'm tryna put you in the worst mood, ah", "move": 1,
+          "parts": [
+            {
+              "t": 12.4, "e": 15.8, "x": "I'm tryna put you in the worst mood, ah",
+              "w": [{ "t": 12.4, "e": 12.9, "x": "I'm " }, { "t": 12.9, "e": 13.4, "x": "tryna " }],
+              "voice": "a", "background": false, "group": 0,
+              "cues": [{ "t": 12.4, "e": 12.9, "x": "I'm " }, { "t": 12.9, "e": 13.4, "x": "tryna " }],
+              "voiceIndex": 0, "chorus": false, "side": 0, "voiceName": "The Weeknd"
+            }
+          ]
+        }
+      ],
+      "cueTimes": [{ "t": 12.4 }, { "t": 12.9 }, { "t": 13.4 }, { "t": 15.8 }]
     }
   }
   ```
-  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dux-go `omitempty`/`omitzero`), so clients must default them. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself. The lyrics clock's accuracy anchor is the MPRIS position probe (§3.14).
+  Not-found replies have `"found": false`. Line/word times (`t`) and ends (`e`) are float seconds; `voices` maps `voice` ids to singer metadata for duet/group rendering. `w`, `voice`, `voices` and zero `e`/`background: false`/`group: 0` values are omitted from the wire (dux-go `omitempty`/`omitzero`), so clients must default them.
+
+  The daemon shapes `synced` into `shaped` (grouped parts with inferred ends, singer/chorus/side assignment, pacing `move`) plus the deduplicated, sorted `cueTimes` index (part starts, finite part ends, word starts) the QML clock arms its timer from. Both fields are **always present as `[]`**, never omitted, even when nothing was shaped (including not-found replies), so clients can tell a shaped empty result from a non-conforming reply. Shaping runs in the lookup goroutine, not on the QML thread. Open-ended shaped ends are `+Inf` internally and marshal as **`null`** (JSON has no Infinity literal); the QML service restores `null` back to `Infinity` at its boundary, because consumers branch on `Number.isFinite(e)` — a huge finite sentinel would suppress instrumental breaks and synthesized cues. In practice `+Inf` arises only for the last line of a voice lane when the track length is unknown and no word end is usable. Per-track user offset preferences (`save_lyrics_pref`) are no longer supported; LRC `[offset:]` tags are honored by the parser itself. The lyrics clock's accuracy anchor is the MPRIS position probe (§3.14).
 
 ---
 

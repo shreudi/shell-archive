@@ -41,6 +41,12 @@ type FetchRequest struct {
 	Title    StringOrSlice `json:"title"`
 	Album    StringOrSlice `json:"album"`
 	Duration int           `json:"duration"`
+	// TrackLength is the player's length in seconds (float, as QML's
+	// player.length) at fetch time. It is only used to infer missing line
+	// ends when shaping synced lines (see shape.go); 0 = unknown, matching
+	// QML's player?.length ?? 0 fallback. Distinct from Duration, which is
+	// the rounded metadata duration dux-go uses for provider matching.
+	TrackLength float64 `json:"trackLength"`
 	// FileURL is the track's file:// URL; a .lrc/.ttml/.lyricsfile.yaml sidecar
 	// next to it beats every online provider.
 	FileURL string `json:"fileUrl"`
