@@ -16,8 +16,11 @@ Item {
     // --- Public API ---
     property var tasks: []
     property var trash: []
-    readonly property int doneCount: tasks.filter(t => t.done).length
-    readonly property int activeCount: tasks.filter(t => !t.done).length
+    // Writable counters maintained incrementally at each mutation site
+    // (and seeded in onLoaded) — filtering tasks in a binding re-ran two
+    // O(n) passes on every tasks reassignment (performance.md §7)
+    property int doneCount: 0
+    property int activeCount: 0
     readonly property int trashCount: trash.length
 
     // --- Local State ---
@@ -48,6 +51,7 @@ Item {
                 shapeIndex: Math.abs(hash)
             }
         ].concat(root.tasks)
+        root.activeCount++
         save()
     }
 
@@ -56,6 +60,16 @@ Item {
         if (inTrash) {
             root.restoreTask(id)
             return
+        }
+        const target = root.tasks.find(t => t.id === id)
+        if (target) {
+            if (target.done) {
+                root.doneCount--
+                root.activeCount++
+            } else {
+                root.doneCount++
+                root.activeCount--
+            }
         }
         root.tasks = root.tasks.map(t => t.id === id ? {
                 id: t.id,
@@ -90,6 +104,10 @@ Item {
                 deletedAt: Date.now()
             })
             root.trash = [trashed].concat(root.trash)
+            if (target.done)
+                root.doneCount--
+            else
+                root.activeCount--
             root.tasks = root.tasks.filter(t => t.id !== id)
             save()
             return
@@ -105,6 +123,7 @@ Item {
                 done: false
             })
             delete restored.deletedAt
+            root.activeCount++
             root.trash = root.trash.filter(t => t.id !== id)
             root.tasks = [restored].concat(root.tasks)
             save()
@@ -112,6 +131,10 @@ Item {
         }
         const inTasks = root.tasks.find(t => t.id === id)
         if (inTasks) {
+            if (inTasks.done) {
+                root.doneCount--
+                root.activeCount++
+            }
             root.tasks = root.tasks.map(t => t.id === id ? Object.assign({}, t, {
                     done: false
                 }) : t)
@@ -120,6 +143,13 @@ Item {
     }
 
     function permanentlyDeleteTask(id) {
+        const target = root.tasks.find(t => t.id === id)
+        if (target) {
+            if (target.done)
+                root.doneCount--
+            else
+                root.activeCount--
+        }
         root.trash = root.trash.filter(t => t.id !== id)
         root.tasks = root.tasks.filter(t => t.id !== id)
         save()
@@ -144,6 +174,7 @@ Item {
                 deletedAt: Date.now()
             }))
         root.trash = trashed.concat(root.trash)
+        root.doneCount -= completed.length
         root.tasks = root.tasks.filter(t => !t.done)
         save()
     }
@@ -151,6 +182,18 @@ Item {
     function emptyAllTrash() {
         root.trash = []
         save()
+    }
+
+    // Seeds the incremental counters after load — the only full pass over
+    // tasks; every mutation site adjusts them by ±1 instead
+    function _recalcCounts() {
+        let done = 0
+        for (let i = 0; i < root.tasks.length; i++) {
+            if (root.tasks[i].done)
+                done++
+        }
+        root.doneCount = done
+        root.activeCount = root.tasks.length - done
     }
 
     function makeId() {
@@ -201,6 +244,7 @@ Item {
                     shapeIndex: 0,
                     deletedAt: Date.now()
                 }, t))
+            root._recalcCounts()
         }
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {

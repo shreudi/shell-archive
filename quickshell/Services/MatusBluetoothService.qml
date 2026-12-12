@@ -43,26 +43,21 @@ Item {
     readonly property var devices: adapter ? adapter.devices : null
 
     // --- Device Lists ---
-    // Identity-diffed ScriptModels: the values bindings re-evaluate
-    // reactively on device add/remove and paired/connected/name flips, and
-    // the identity diff reuses, moves, or updates delegates in place — never
-    // mass-recreates them (unlike assigning a fresh JS array to a Repeater).
+    // Cached arrays recomputed imperatively by _refreshDeviceLists() —
+    // filtering/sorting inside the ScriptModel values bindings re-ran on
+    // every per-device property flip during scans (performance.md §6–§7).
+    // Identity-diffed ScriptModels still reuse/move delegates in place.
+    property var _pairedDevices: []
+    property var _availableDevices: []
+
     property ScriptModel pairedDevicesModel: ScriptModel {
         comparisonMode: ObjectComparison.Identity
-        values: {
-            if (!root.devices)
-                return []
-            return root.devices.values.filter(dev => dev && dev.paired).sort(root.sortDevices)
-        }
+        values: root._pairedDevices
     }
 
     property ScriptModel availableDevicesModel: ScriptModel {
         comparisonMode: ObjectComparison.Identity
-        values: {
-            if (!root.devices || !root.discovering)
-                return []
-            return root.devices.values.filter(dev => dev && !dev.paired).sort(root.sortDevices).slice(0, 20)
-        }
+        values: root._availableDevices
     }
 
     // --- Connection State ---
@@ -80,6 +75,36 @@ Item {
     readonly property bool hasTerminalStatus: connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed"
     // Deferred reconnect attempts used on the current fresh-bond connect (max 3)
     property int connectRetriesUsed: 0
+
+    // One imperative recompute: paired always listed, unpaired only while
+    // discovering (capped at 20) — same sortDevices ordering as before.
+    // Triggers: devices list changes, discovering flips, and per-device
+    // paired/connected/name flips (Repeater at the bottom) — the old
+    // binding tracked those per-device properties, so a devices-only
+    // trigger would miss them.
+    function _refreshDeviceLists() {
+        if (!root.devices) {
+            root._pairedDevices = []
+            root._availableDevices = []
+            return
+        }
+        const paired = []
+        const available = []
+        const all = root.devices.values
+        for (let i = 0; i < all.length; i++) {
+            const dev = all[i]
+            if (!dev)
+                continue
+            if (dev.paired)
+                paired.push(dev)
+            else if (root.discovering)
+                available.push(dev)
+        }
+        paired.sort(root.sortDevices)
+        available.sort(root.sortDevices)
+        root._pairedDevices = paired
+        root._availableDevices = available.slice(0, 20)
+    }
 
     function sortDevices(a, b) {
         const aConnected = a.connected
@@ -403,12 +428,17 @@ Item {
             MatusLogger.log("BT", "Adapter available: " + (adapter.name || adapter.adapterId || "Unknown"))
             normalizeAdapterCapabilities()
         }
+        _refreshDeviceLists()
     }
 
     // Hot-plugged adapters sync their persisted flags during construction —
     // enabled/pairable never emit changed signals for those initial values,
     // so normalize explicitly on every adapter swap
     onAdapterChanged: normalizeAdapterCapabilities()
+
+    onDevicesChanged: _refreshDeviceLists()
+
+    onDiscoveringChanged: _refreshDeviceLists()
 
     // Native connect/disconnect completion tracking on the active device.
     // connectedChanged covers success; stateChanged reverting to a settled
@@ -443,6 +473,48 @@ Item {
         }
 
         target: root.activeDevice
+    }
+
+    // adapter.devices is a CONSTANT ObjectModel: device add/remove emits
+    // valuesChanged on it, never devicesChanged — refresh on both paths
+    Connections {
+        function onValuesChanged() {
+            root._refreshDeviceLists()
+        }
+
+        target: root.devices
+    }
+
+    // Per-device flips that feed _refreshDeviceLists(); one inert
+    // Connections per known device, torn down with the device
+    Repeater {
+        model: root.devices ? root.devices.values : []
+
+        delegate: Connections {
+            required property var modelData
+
+            function onPairedChanged() {
+                root._refreshDeviceLists()
+            }
+
+            function onConnectedChanged() {
+                root._refreshDeviceLists()
+            }
+
+            function onNameChanged() {
+                root._refreshDeviceLists()
+            }
+
+            function onDeviceNameChanged() {
+                root._refreshDeviceLists()
+            }
+
+            function onAddressChanged() {
+                root._refreshDeviceLists()
+            }
+
+            target: modelData
+        }
     }
 
     // --- bluetoothctl process (pair initiation only) ---
