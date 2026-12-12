@@ -14,8 +14,11 @@ Item {
     property real bottomLeftRadius: root.cornerRadius
     property real bottomRightRadius: root.cornerRadius
     property bool rippleEnabled: true
-    readonly property alias running: rippleAnim.running
+    // True from press until the fade completes (growth may finish earlier), so
+    // hosts can gate layer.enabled on it.
+    readonly property bool running: root._active
     property real _rippleMaxRadius: 0
+    property bool _active: false
     // Guard against duplicate press events synthesized during Wayland focus
     // transitions when a new window is mapped (QSG_RENDER_LOOP=threaded).
     property var _lastTriggerTime: 0
@@ -36,7 +39,22 @@ Item {
         rippleFx.rippleCenterX = px
         rippleFx.rippleCenterY = py
         _rippleMaxRadius = Math.sqrt(Math.max(d(px, py), d(px, root.height - py), d(root.width - px, py), d(root.width - px, root.height - py)))
-        rippleAnim.restart()
+        rippleFadeAnim.stop()
+        rippleFx.rippleRadius = 0
+        rippleFx.rippleOpacity = Theming.opacityPress
+        root._active = true
+        rippleGrowAnim.restart()
+        // Fallback release for callers that never call fadeRipple() (most
+        // MouseAreas only handle onPressed); fadeRipple() stops this timer.
+        _autoFadeTimer.restart()
+    }
+
+    // Release fade (ii-p3drovfx RippleButton): call from onReleased/
+    // onCanceled. Growth keeps running underneath while the disc fades.
+    function fadeRipple() {
+        _autoFadeTimer.stop()
+        if (root._active)
+            rippleFadeAnim.restart()
     }
 
     ShaderEffect {
@@ -59,48 +77,40 @@ Item {
         property vector4d rippleCol: Qt.vector4d(root.rippleColor.r, root.rippleColor.g, root.rippleColor.b, 1)
 
         anchors.fill: parent
-        visible: root.rippleEnabled && rippleAnim.running
+        visible: root.rippleEnabled && root._active
         blending: true
         fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/ripple.frag.qsb")
     }
 
-    SequentialAnimation {
-        id: rippleAnim
+    Timer {
+        id: _autoFadeTimer
 
-        PropertyAction {
-            target: rippleFx
-            property: "rippleRadius"
-            value: 0
-        }
+        interval: MatusMotion.durationMedium2
+        repeat: false
+        onTriggered: root.fadeRipple()
+    }
 
-        PropertyAction {
-            target: rippleFx
-            property: "rippleOpacity"
-            value: Theming.opacityPress
-        }
+    NumberAnimation {
+        id: rippleGrowAnim
 
-        ParallelAnimation {
-            NumberAnimation {
-                target: rippleFx
-                property: "rippleRadius"
-                from: 0
-                to: root._rippleMaxRadius
-                duration: MatusMotion.durationLong2
-                easing.type: Easing.OutQuad
-            }
+        target: rippleFx
+        property: "rippleRadius"
+        from: 0
+        to: root._rippleMaxRadius
+        duration: MatusMotion.scaledMs(600)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveStandard
+    }
 
-            SequentialAnimation {
-                PauseAnimation {
-                    duration: MatusMotion.durationMedium2
-                }
+    NumberAnimation {
+        id: rippleFadeAnim
 
-                NumberAnimation {
-                    target: rippleFx
-                    property: "rippleOpacity"
-                    to: 0
-                    duration: MatusMotion.durationLong2
-                }
-            }
-        }
+        target: rippleFx
+        property: "rippleOpacity"
+        to: 0
+        duration: MatusMotion.scaledMs(1200)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveDefaultEffects
+        onFinished: root._active = false
     }
 }

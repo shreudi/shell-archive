@@ -163,7 +163,10 @@ Item {
 
                     anchors.fill: parent
                     rippleColor: isSelected ? root._activeColorOn : root._inactiveColorOn
-                    cornerRadius: segment.pillRadius
+                    topLeftRadius: segment.topLeftRadius
+                    topRightRadius: segment.topRightRadius
+                    bottomLeftRadius: segment.bottomLeftRadius
+                    bottomRightRadius: segment.bottomRightRadius
                 }
 
                 MouseArea {
@@ -179,10 +182,12 @@ Item {
                     onReleased: {
                         if (row.pressedIndex === segment.index)
                             row.pressedIndex = -1
+                        ripple.fadeRipple()
                     }
                     onCanceled: {
                         if (row.pressedIndex === segment.index)
                             row.pressedIndex = -1
+                        ripple.fadeRipple()
                     }
                     onClicked: root.selected(index)
                 }
