@@ -448,6 +448,9 @@ func DecodeImage(id int, imageType string) (string, string, error) {
 		return "", "", err
 	}
 	n, copyErr := io.Copy(f, io.LimitReader(stdout, maxClipImageBytes+1))
+	if copyErr != nil || n > maxClipImageBytes {
+		cancel() // unblock a producer still writing to the pipe
+	}
 	closeErr := f.Close()
 	waitErr := cmd.Wait()
 	if copyErr != nil || waitErr != nil || closeErr != nil || n == 0 || n > maxClipImageBytes {
@@ -455,12 +458,12 @@ func DecodeImage(id int, imageType string) (string, string, error) {
 		switch {
 		case copyErr != nil:
 			return "", "", fmt.Errorf("failed to decode image entry %d: %w", id, copyErr)
+		case n > maxClipImageBytes:
+			return "", "", fmt.Errorf("failed to decode image entry %d: image exceeds %d bytes", id, maxClipImageBytes)
 		case waitErr != nil:
 			return "", "", fmt.Errorf("failed to decode image entry %d: %w", id, waitErr)
 		case closeErr != nil:
 			return "", "", closeErr
-		case n > maxClipImageBytes:
-			return "", "", fmt.Errorf("failed to decode image entry %d: image exceeds %d bytes", id, maxClipImageBytes)
 		default:
 			return "", "", fmt.Errorf("failed to decode image entry %d: empty output", id)
 		}
@@ -546,7 +549,11 @@ func (s *Service) seedInitialHash() {
 	// Stream through the hash instead of holding the whole image in RAM.
 	hasher := md5.New()
 	n, copyErr := io.Copy(hasher, stdout)
-	if copyErr != nil || n == 0 || imgCmd.Wait() != nil {
+	if copyErr != nil {
+		imgCancel() // unblock a producer still writing to the pipe
+	}
+	waitErr := imgCmd.Wait()
+	if copyErr != nil || n == 0 || waitErr != nil {
 		return
 	}
 

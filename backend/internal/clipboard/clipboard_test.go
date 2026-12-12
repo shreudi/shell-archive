@@ -3,6 +3,8 @@ package clipboard
 import (
 	"os"
 	"path/filepath"
+	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -124,5 +126,56 @@ func TestPruneOldClips(t *testing.T) {
 
 	if len(entries) != 10 {
 		t.Errorf("Expected 10 files after pruning, got %d", len(entries))
+	}
+}
+
+func writeFakeBinary(t *testing.T, dir, name, script string) {
+	t.Helper()
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, []byte(script), 0755); err != nil {
+		t.Fatalf("write fake %s: %v", name, err)
+	}
+}
+
+// Over-cap decode must fail fast with the cap error, not stall until the
+// 15s context kills a producer blocked on the stdout pipe.
+func TestDecodeImageOverCapRejectsPromptly(t *testing.T) {
+	runtimeDir := t.TempDir()
+	t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
+	fakeDir := t.TempDir()
+	writeFakeBinary(t, fakeDir, "cliphist", "#!/bin/sh\nhead -c 104857600 /dev/zero\n")
+	t.Setenv("PATH", fakeDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	start := time.Now()
+	_, _, err := DecodeImage(424242, "image/png")
+	if err == nil || !strings.Contains(err.Error(), "image exceeds") {
+		t.Fatalf("expected over-cap error, got %v", err)
+	}
+	if elapsed := time.Since(start); elapsed > 10*time.Second {
+		t.Fatalf("over-cap decode took %v, want prompt rejection", elapsed)
+	}
+	entries, readErr := os.ReadDir(getClipImageDir())
+	if readErr != nil {
+		t.Fatalf("read clip image dir: %v", readErr)
+	}
+	if len(entries) != 0 {
+		t.Fatalf("expected no dest/tmp file left behind, got %v", entries)
+	}
+}
+
+// Empty image output must still reap wl-paste (Wait must not be
+// short-circuited by copyErr/n==0), or a zombie is leaked per start.
+func TestSeedInitialHashReapsEmptyImageProcess(t *testing.T) {
+	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
+	fakeDir := t.TempDir()
+	writeFakeBinary(t, fakeDir, "wl-paste", "#!/bin/sh\nif [ \"$1\" = \"-l\" ]; then echo image/png; fi\n")
+	t.Setenv("PATH", fakeDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	(&Service{}).seedInitialHash()
+
+	var ws syscall.WaitStatus
+	pid, _ := syscall.Wait4(-1, &ws, syscall.WNOHANG, nil)
+	if pid > 0 {
+		t.Fatalf("leaked zombie child pid %d", pid)
 	}
 }
