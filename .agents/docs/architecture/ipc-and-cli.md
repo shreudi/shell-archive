@@ -6,7 +6,7 @@ Agent Navigation Card:
 - Primary Code Locations: `quickshell/Modules/Ipc/`, `backend/cmd/matus/`
 - CLI Entrypoint: `matus shell <target> <method> [args...]`
 - Native Quickshell Command: `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call <target> <method>`
-- Key Symbols: `IpcHandler`, `ShellIpc`, `ThemeIpc`, `WallpaperIpc`, `CavaIpc`, `DndIpc`, `GamemodeIpc`, `KeepAwakeIpc`, `LockIpc`, `OverviewIpc`
+- Key Symbols: `IpcHandler`, `ShellIpc`, `ThemeIpc`, `WallpaperIpc`, `CavaIpc`, `DndIpc`, `GamemodeIpc`, `KeepAwakeIpc`, `LockIpc`, `NightlightIpc`, `OverviewIpc`
 - Related Docs: .agents/docs/backend/cli-reference.md, .agents/docs/backend/ipc-protocol.md, .agents/docs/architecture/unified-shell.md
 - Relevant Skills: code-structure, backend-dev
 -->
@@ -18,7 +18,7 @@ Matushell exposes an IPC interface using Quickshell's native `IpcHandler` compon
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                             CLI & Script Callers                            │
-│           matus wallpaper set ... / matus theme dark / matus dnd toggle     │
+│           matus shell wallpaper set ... / matus shell theme set-mode dark / matus shell dnd toggle     │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │ (qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call ...)
                                        ▼
@@ -54,6 +54,7 @@ All IPC handlers live in `quickshell/Modules/Ipc/`. `ShellIpc.qml` acts as the r
 | `GamemodeIpc.qml` | `gamemode` | `enable()`, `disable()`, `toggle()`, `status()` | Toggles Game Mode (disables animations & blur) |
 | `KeepAwakeIpc.qml` | `keepawake`| `enable()`, `disable()`, `toggle()`, `status()` | Controls Wayland idle inhibition |
 | `LockIpc.qml` | `lock` | `lock()`, `status()` | Engages the session lock screen or reports lock state |
+| `NightlightIpc.qml` | `nightlight` | `enable()`, `disable()`, `toggle()`, `setEnabled(bool)`, `status()` | Controls the hyprsunset blue-light filter via the daemon (`MatusNightLightService`) |
 | `OverviewIpc.qml` | `overview` | `toggle()`, `open()`, `close()` | Toggles, opens, or closes the workspace overview |
 | `RecordIpc.qml` | `record` | `fullscreen()`, `region()`, `stop()`, `pause()`, `status()` | Controls screen recording and region picker |
 | `ScreenshotIpc.qml` | `screenshot` | `fullscreen()`, `region()` | Triggers fullscreen or region screenshot capture |
@@ -95,10 +96,12 @@ IpcHandler {
 
 ## 4. Invocation Routing
 
-When a user runs a CLI command such as `matus wallpaper set ~/Pictures/bg.png`, the execution routes as follows:
+When a user runs a CLI command such as `matus shell wallpaper set ~/Pictures/bg.png`, the execution routes as follows:
 
 1. `matus` CLI intercepts the command in `backend/cmd/matus/main.go`.
-2. Resolves relative file paths (e.g. `~/...` to `/home/user/...`).
-3. Executes `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call wallpaper set /home/user/Pictures/bg.png`.
+2. `matus shell` is a generic passthrough: the kebab-case method name is converted to camelCase (`set-mode` → `setMode`, `stop-preview` → `stopPreview`) and forwarded; remaining args pass verbatim.
+3. Executes `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call wallpaper set ~/Pictures/bg.png` — args are passed verbatim: an unquoted `~` was already expanded by the user's shell before `matus` saw it, but a quoted `"~/…"` is *not* `~`-expanded by the CLI and reaches the handler literally.
 4. Quickshell routes the call to the registered `IpcHandler { target: "wallpaper" }`.
 5. The method runs on the Qt Quick event loop and returns the string response to the caller.
+
+There are no per-target CLI wrappers: `matus shell <target> <method>` covers every handler above, and new targets/methods need zero CLI changes. The only top-level capture commands are `matus screenshot` and `matus record`, which fall back to native Go capture when the shell is inactive (see `.agents/docs/backend/cli-reference.md`).

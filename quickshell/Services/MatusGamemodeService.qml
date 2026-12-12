@@ -67,6 +67,8 @@ Item {
             return MatusConfig.services.gamemode.cavaDisable
         case "wallpaper":
             return MatusConfig.services.gamemode.wallpaperDisable
+        case "nightlight":
+            return MatusConfig.services.gamemode.nightLightDisable
         case "fullscreen":
             return MatusConfig.services.gamemode.disableShellOnFullscreen
         default:

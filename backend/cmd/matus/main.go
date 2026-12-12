@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -184,57 +185,65 @@ func depVersion(bin string, args ...string) string {
 	return f[0] + " " + f[1]
 }
 
+func handleVersion(args []string) {
+	if len(args) > 0 {
+		usageError("version", "unknown argument %q", args[0])
+	}
+	printVersion()
+}
+
+func handleClipnotify(args []string) {
+	if len(args) > 0 {
+		usageError("clipnotify", "unknown argument %q", args[0])
+	}
+	clipboard.HandleClipNotify()
+}
+
 func printVersion() {
 	fmt.Printf("matus %s\n", version)
 	fmt.Println(depVersion("qs", "--version"))
 	fmt.Println(depVersion("hyprctl", "version"))
 	fmt.Println(depVersion("matugen", "--version"))
+	fmt.Println(depVersion("skwd-walld", "--version"))
 }
 
-func printUsage() {
-	fmt.Printf(`matus %s — Matushell Go Daemon & CLI
-
-Usage:
-  matus <command> [options] [args...]
-
-Commands:
-  run          Start daemon and supervise Quickshell
-  kill         Stop daemon and Quickshell instances
-  logs         View or follow daemon logs
-  shell        Invoke Quickshell IPC handlers directly
-  overview     Toggle or control the workspace overview
-  wallpaper    Set, preview, or toggle the wallpaper
-  theme        Theme mode, Matugen schemes, recolor
-  dnd          Do Not Disturb
-  gamemode     Game Mode
-  keepawake    Idle Inhibition (keep awake)
-  cava         Cava Audio Visualiser
-  screenshot   Capture fullscreen or region screenshot
-  record       Start, stop, pause, or inspect screen recording
-  skwd         Skwd-walld wallpaper daemon status and control
-  version      Print version
-  help         Help for matus or a command
-
-Toggle targets (dnd, gamemode, keepawake, cava):
-  matus <target> <enable|disable|toggle|status>
-`, version)
+type command struct {
+	name  string
+	group string // root-help section; short == "" hides the command from root help
+	short string
+	help  string
+	run   func([]string)
 }
 
-var helpMessages = map[string]string{
-	"run": `Usage:
+const runHelp = `Usage:
   matus run [options] [-- qs-args...]
 
-Start daemon socket server and supervise Quickshell.
+Start daemon socket server and supervise Quickshell. Arguments after
+-- are passed verbatim to Quickshell.
 
 Options:
-  -d, --detach, --daemonize   Run daemon and Quickshell in the background (detached session)
-  -v, --verbose, --debug      Enable verbose diagnostic logging
-  -q, --quiet                 Quiet mode (log errors only)
-      --log-times             Include microsecond timestamps in log output
-  -s, --socket <path>         Custom Unix socket path (default: $XDG_RUNTIME_DIR/matus.sock)
-      --no-qs                 Run daemon server only without launching Quickshell
-`,
-	"logs": `Usage:
+  -d, --detach        Run daemon and Quickshell in the background (detached session)
+  -v, --verbose       Enable verbose diagnostic logging
+  -q, --quiet         Quiet mode (log errors only)
+      --log-times     Include microsecond timestamps in log output
+  -s, --socket <path> Custom Unix socket path (or --socket=<path>;
+                        default: $XDG_RUNTIME_DIR/matus.sock)
+      --no-qs         Run daemon server only without launching Quickshell
+`
+
+const killHelp = `Usage:
+  matus kill [options]
+
+Stop the whole matus unit: daemon(s), Quickshell, and their subprocesses
+(including orphans left by previous instances). Sends SIGTERM to the
+daemon(s), waits up to 3s, then SIGKILLs any survivors. Detached
+recordings are not touched.
+
+Options:
+  -f, --force         Skip the grace period and SIGKILL immediately
+`
+
+const logsHelp = `Usage:
   matus logs [options]
 
 View or stream matus daemon log output.
@@ -245,60 +254,9 @@ Options:
   -o, --old           View logs from the previous daemon session (matus.log.old)
   -c, --clear         Truncate and clear the log file
   -p, --path          Print absolute path to the log file
-`,
-	"kill": `Usage:
-  matus kill [options]
+`
 
-Stop running matus daemon and Quickshell processes.
-
-Options:
-  -f, --force         Send SIGKILL if process does not exit gracefully
-`,
-	"shell": `Usage:
-  matus shell                              List registered IPC targets
-  matus shell <target> <method> [args...]  Invoke an IPC method directly
-
-Targets:
-  wallpaper                        set <path>, current, random, preview <path>, stopPreview,
-                                   toggle, enable, disable, status
-  theme                            see 'matus theme --help'
-  dnd, gamemode, keepawake, cava   enable, disable, toggle, status
-`,
-	"wallpaper": `Usage:
-  matus wallpaper <command> [args...]
-
-Commands:
-  set <path>        Apply wallpaper and recolor shell (alias: apply)
-  random            Apply a random wallpaper (folder + Wallpaper Engine)
-  current           Print active wallpaper path (alias: get)
-  preview <path>    Live in-memory preview, no apply
-  stop-preview      Cancel active preview
-  pause             Pause live wallpaper playback
-  resume            Resume live wallpaper playback
-  toggle-pause      Toggle live wallpaper pause state
-  toggle            Toggle wallpaper rendering
-  enable / disable  Enable or disable wallpaper background
-  status            Print enabled state
-
-An image path alone is a shortcut for set:
-  matus wallpaper ~/Pictures/wall.png
-`,
-	"theme": `Usage:
-  matus theme <command> [args...]
-
-Commands:
-  mode [dark|light|smart]   Get or set theme mode (bare 'dark'/'light'/'smart' also works)
-  scheme [type]             Get or set Matugen scheme type ('scheme-' prefix optional)
-  schemes                   List supported scheme types
-  toggle                    Switch between dark and light
-  recolor                   Regenerate the shell palette
-  status                    Print current mode and scheme
-
-Examples:
-  matus theme dark               # shortcut for 'mode dark'
-  matus theme scheme expressive  # 'scheme-expressive' also works
-`,
-	"screenshot": `Usage:
+const screenshotHelp = `Usage:
   matus screenshot [-r|--region]
 
 Capture a screenshot. Uses the shell AreaPicker when Matushell is active,
@@ -306,22 +264,59 @@ or falls back to slurp + native Wayland screencopy when inactive.
 
 Options:
   -r, --region    Select a region (AreaPicker when active, slurp when inactive)
-`,
-	"record": `Usage:
-  matus record [-r|--region | stop | pause | status]
+`
+
+const recordHelp = `Usage:
+  matus record [options|command]
 
 Control screen recording via gpu-screen-recorder. Uses the shell AreaPicker
 when Matushell is active, or falls back to slurp + detached gpu-screen-recorder
 with settings from config.json when inactive.
 
-Commands & Options:
+Commands:
   (no args)       Toggle fullscreen recording on the focused monitor
-  -r, --region    Select a region to record (or stop if already recording)
+  -r, --region    Select a region to record (toggles off if already recording)
   stop            Stop active recording
   pause           Toggle pause on active recording
   status          Print current recording status
-`,
-	"skwd": `Usage:
+`
+
+const shellHelp = `Usage:
+  matus shell                              List registered IPC targets and methods
+  matus shell <target> <method> [args...]  Invoke an IPC method directly
+
+Targets:
+  wallpaper   set <path>, apply <path>, current, random, preview <path>,
+              stop-preview, pause, resume, toggle-pause, toggle,
+              enable, disable, status
+  theme       get-mode, set-mode <dark|light|smart>, toggle,
+              get-scheme-type, set-scheme-type <type>, get-scheme-types,
+              recolor, status
+  dnd         enable, disable, toggle, status
+  gamemode    enable, disable, toggle, status
+  keepawake   enable, disable, toggle, status
+  cava        enable, disable, toggle, status
+  lock        lock, status
+  nightlight  enable, disable, toggle, set-enabled, status
+  overview    toggle, open, close
+  screenshot  fullscreen, region
+  record      fullscreen, region, stop, pause, status
+`
+
+const versionHelp = `Usage:
+  matus version
+
+Print the matus version and the versions of its hard dependencies
+(qs, hyprctl, matugen, skwd-walld).
+`
+
+const helpHelp = `Usage:
+  matus help [command]
+
+Print root help, or help for a command.
+`
+
+const skwdHelp = `Usage:
   matus skwd [command] [args...]
 
 Control and inspect the skwd-walld wallpaper daemon via the matus daemon.
@@ -333,93 +328,199 @@ Commands:
   apply <path> [-o OUT]    Apply wallpaper (still/GIF/video) to an output (default: all)
   stop                     Unload skwd-walld entirely (frees renderer VRAM; respawns suppressed)
   start                    Respawn skwd-walld after a stop (reconciliation re-applies the wallpaper)
-`,
+`
+
+const clipnotifyHelp = `Usage:
+  matus clipnotify
+
+Internal hook run by 'wl-paste --watch' for clipboard notifications.
+Not an interactive command.
+`
+
+func commandList() []command {
+	return []command{
+		{name: "run", group: "Daemon", short: "Start daemon and supervise Quickshell", help: runHelp, run: handleRun},
+		{name: "kill", group: "Daemon", short: "Stop daemon and Quickshell", help: killHelp, run: handleKill},
+		{name: "logs", group: "Daemon", short: "View or follow daemon logs", help: logsHelp, run: handleLogs},
+		{name: "screenshot", group: "Capture", short: "Capture fullscreen or region screenshot", help: screenshotHelp, run: handleScreenshot},
+		{name: "record", group: "Capture", short: "Start, stop, pause, or inspect screen recording", help: recordHelp, run: handleRecord},
+		{name: "shell", group: "Shell", short: "Invoke a shell IPC target: matus shell <target> <method> [args...]", help: shellHelp, run: handleShell},
+		{name: "version", short: "Print version", help: versionHelp, run: handleVersion},
+		{name: "help", short: "Help for matus or a command", help: helpHelp, run: runHelpCommand},
+		{name: "skwd", help: skwdHelp, run: handleSkwd},
+		{name: "clipnotify", help: clipnotifyHelp, run: handleClipnotify},
+	}
+}
+
+func findCommand(name string) *command {
+	list := commandList()
+	for i := range list {
+		if list[i].name == name {
+			return &list[i]
+		}
+	}
+	return nil
+}
+
+func printUsage() {
+	fmt.Printf("matus %s — Matushell Go Daemon & CLI\n\nUsage:\n  matus <command> [args...]\n", version)
+	for _, group := range []string{"Daemon", "Capture", "Shell", ""} {
+		var entries []command
+		for _, cmd := range commandList() {
+			if cmd.group == group && cmd.short != "" {
+				entries = append(entries, cmd)
+			}
+		}
+		if len(entries) == 0 {
+			continue
+		}
+		if group != "" {
+			fmt.Printf("\n%s:\n", group)
+		}
+		for _, cmd := range entries {
+			fmt.Printf("  %-12s %s\n", cmd.name, cmd.short)
+		}
+	}
 }
 
 func printHelp(topic string) {
-	switch topic {
-	case "wp":
-		topic = "wallpaper"
-	case "log":
-		topic = "logs"
-	case "stop":
-		topic = "kill"
-	case "ipc":
-		topic = "shell"
-	case "dnd", "gamemode", "keepawake", "cava":
-		fmt.Printf("Usage:\n  matus %s <enable|disable|toggle|status>\n", topic)
+	if cmd := findCommand(topic); cmd != nil {
+		fmt.Print(cmd.help)
 		return
 	}
-	if msg, ok := helpMessages[topic]; ok {
-		fmt.Print(msg)
-	} else {
-		printUsage()
+	printUsage()
+}
+
+func runHelpCommand(args []string) {
+	if len(args) > 1 {
+		usageError("help", "usage: matus help [command]")
 	}
+	if len(args) == 1 {
+		if findCommand(args[0]) == nil {
+			unknownCommand(args[0])
+		}
+		printHelp(args[0])
+		return
+	}
+	printUsage()
 }
 
 func isHelpFlag(arg string) bool {
 	return arg == "-h" || arg == "--help" || arg == "help"
 }
 
+// usageError reports a command-line usage mistake and exits 2.
+func usageError(command, format string, args ...any) {
+	fmt.Fprintf(os.Stderr, "matus %s: %s\nRun 'matus %s --help' for usage.\n", command, fmt.Sprintf(format, args...), command)
+	os.Exit(2)
+}
+
+func unknownCommand(arg string) {
+	fmt.Fprintf(os.Stderr, "matus: unknown command %q\n", arg)
+	if suggestion := closestCommand(arg); suggestion != "" {
+		fmt.Fprintf(os.Stderr, "\nDid you mean %q?\n", suggestion)
+	}
+	fmt.Fprintln(os.Stderr, "\nRun 'matus --help' for usage.")
+	os.Exit(2)
+}
+
+func closestCommand(arg string) string {
+	best := ""
+	bestDist := 3 // distances >= 3 never suggest
+	for _, cmd := range commandList() {
+		d := levenshtein(arg, cmd.name)
+		if strings.HasPrefix(cmd.name, arg) || strings.HasPrefix(arg, cmd.name) {
+			d = min(d, 1)
+		}
+		if d < bestDist {
+			best, bestDist = cmd.name, d
+		}
+	}
+	return best
+}
+
+func levenshtein(a, b string) int {
+	prev := make([]int, len(b)+1)
+	for j := range prev {
+		prev[j] = j
+	}
+	for i := 1; i <= len(a); i++ {
+		cur := make([]int, len(b)+1)
+		cur[0] = i
+		for j := 1; j <= len(b); j++ {
+			cost := 1
+			if a[i-1] == b[j-1] {
+				cost = 0
+			}
+			cur[j] = min(prev[j]+1, min(cur[j-1]+1, prev[j-1]+cost))
+		}
+		prev = cur
+	}
+	return prev[len(b)]
+}
+
+// kebabToCamel converts a kebab-case IPC method name to the camelCase
+// identifier Quickshell handlers register (stop-preview -> stopPreview).
+// Names without hyphens pass through unchanged.
+func kebabToCamel(s string) string {
+	if !strings.Contains(s, "-") {
+		return s
+	}
+	parts := strings.Split(s, "-")
+	var b strings.Builder
+	b.WriteString(parts[0])
+	for _, p := range parts[1:] {
+		if p == "" {
+			continue
+		}
+		b.WriteString(strings.ToUpper(p[:1]) + p[1:])
+	}
+	return b.String()
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		printUsage()
-		os.Exit(0)
+		return
 	}
 
-	command := os.Args[1]
-
-	switch command {
-	case "run":
-		handleRun(os.Args[2:])
-	case "kill", "stop":
-		handleKill(os.Args[2:])
-	case "logs", "log":
-		handleLogs(os.Args[2:])
-	case "clipnotify":
-		clipboard.HandleClipNotify()
-	case "shell", "ipc":
-		handleShell(os.Args[2:])
-	case "overview":
-		handleOverview(os.Args[2:])
-	case "wallpaper", "wp":
-		handleWallpaper(os.Args[2:])
-	case "theme":
-		handleTheme(os.Args[2:])
-	case "dnd":
-		handleToggleTarget("dnd", os.Args[2:])
-	case "gamemode":
-		handleToggleTarget("gamemode", os.Args[2:])
-	case "keepawake":
-		handleToggleTarget("keepawake", os.Args[2:])
-	case "cava":
-		handleToggleTarget("cava", os.Args[2:])
-	case "screenshot":
-		handleScreenshot(os.Args[2:])
-	case "record":
-		handleRecord(os.Args[2:])
-	case "skwd":
-		handleSkwd(os.Args[2:])
-	case "version", "-v", "--version":
-		printVersion()
-	case "help", "-h", "--help":
+	arg := os.Args[1]
+	switch arg {
+	case "-h", "--help":
+		if len(os.Args) > 3 {
+			usageError("help", "usage: matus --help [command]")
+		}
 		if len(os.Args) > 2 {
+			if findCommand(os.Args[2]) == nil {
+				unknownCommand(os.Args[2])
+			}
 			printHelp(os.Args[2])
 		} else {
 			printUsage()
 		}
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown command: %s\n\n", command)
-		printUsage()
-		os.Exit(1)
+		return
+	case "-v", "--version":
+		if len(os.Args) > 2 {
+			usageError("version", "unknown argument %q", os.Args[2])
+		}
+		printVersion()
+		return
 	}
+
+	cmd := findCommand(arg)
+	if cmd == nil {
+		unknownCommand(arg)
+	}
+
+	args := os.Args[2:]
+	if len(args) > 0 && isHelpFlag(args[0]) {
+		fmt.Print(cmd.help)
+		return
+	}
+	cmd.run(args)
 }
 
 func handleRun(args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp("run")
-		return
-	}
 
 	if pid, running := isDaemonRunning(); running && pid != os.Getpid() {
 		fmt.Fprintf(os.Stderr, "matus daemon is already running (PID %d)\n", pid)
@@ -434,32 +535,36 @@ func handleRun(args []string) {
 	socketPath := defaultSocketPath()
 	var qsArgs []string
 
-	// Parse matus-specific flags and forward all other arguments directly to quickshell
+	// Parse matus flags up to "--"; everything after it goes to Quickshell verbatim.
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
-		if arg == "--" {
+		switch {
+		case arg == "--":
 			qsArgs = append(qsArgs, args[i+1:]...)
-			break
-		} else if isHelpFlag(arg) {
-			printHelp("run")
-			return
-		} else if arg == "-v" || arg == "--verbose" || arg == "--debug" {
+			i = len(args)
+		case arg == "-v" || arg == "--verbose":
 			verbose = true
-		} else if arg == "-q" || arg == "--quiet" {
+		case arg == "-q" || arg == "--quiet":
 			quiet = true
-		} else if arg == "--log-times" {
+		case arg == "--log-times":
 			logTimes = true
-		} else if arg == "-d" || arg == "--detach" || arg == "--daemonize" {
+		case arg == "-d" || arg == "--detach":
 			detach = true
-		} else if arg == "--no-qs" {
+		case arg == "--no-qs":
 			noQs = true
-		} else if arg == "-s" || arg == "--socket" {
-			if i+1 < len(args) {
-				socketPath = args[i+1]
-				i++
+		case arg == "-s" || arg == "--socket":
+			if i+1 >= len(args) || args[i+1] == "" {
+				usageError("run", "%s requires a path", arg)
 			}
-		} else {
-			qsArgs = append(qsArgs, arg)
+			socketPath = args[i+1]
+			i++
+		case strings.HasPrefix(arg, "--socket="):
+			socketPath = strings.TrimPrefix(arg, "--socket=")
+			if socketPath == "" {
+				usageError("run", "--socket requires a path")
+			}
+		default:
+			usageError("run", "unknown flag %q (Quickshell args go after --)", arg)
 		}
 	}
 
@@ -472,7 +577,7 @@ func handleRun(args []string) {
 			exe = os.Args[0]
 		}
 
-		// Keep child args clean: remove -d/--detach/--daemonize from daemon flags only,
+		// Keep child args clean: remove -d/--detach from daemon flags only,
 		// while preserving pass-through arguments after --
 		var childArgs []string
 		afterDoubleDash := false
@@ -482,7 +587,7 @@ func handleRun(args []string) {
 			} else if a == "--" {
 				afterDoubleDash = true
 				childArgs = append(childArgs, a)
-			} else if a != "-d" && a != "--detach" && a != "--daemonize" {
+			} else if a != "-d" && a != "--detach" {
 				childArgs = append(childArgs, a)
 			}
 		}
@@ -629,10 +734,6 @@ func handleRun(args []string) {
 }
 
 func handleLogs(args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp("logs")
-		return
-	}
 
 	logPath := getLogPath()
 	var follow bool
@@ -653,12 +754,17 @@ func handleLogs(args []string) {
 		case "-p", "--path":
 			showPath = true
 		case "-n", "--lines":
-			if i+1 < len(args) {
-				if n, err := strconv.Atoi(args[i+1]); err == nil && n > 0 {
-					linesCount = n
-					i++
-				}
+			if i+1 >= len(args) {
+				usageError("logs", "%s requires a number", arg)
 			}
+			n, err := strconv.Atoi(args[i+1])
+			if err != nil || n <= 0 {
+				usageError("logs", "invalid lines count %q", args[i+1])
+			}
+			linesCount = n
+			i++
+		default:
+			usageError("logs", "unknown flag %q", arg)
 		}
 	}
 
@@ -739,71 +845,280 @@ func handleLogs(args []string) {
 	}
 }
 
-func handleKill(args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp("kill")
-		return
-	}
+type procInfo struct {
+	comm  string
+	state string
+	ppid  int
+	sid   int
+	argv  []string
+}
 
+// parseProcStat extracts state/ppid/session from /proc/<pid>/stat contents.
+// comm may contain spaces and parens, so fields are taken after the last ')'.
+func parseProcStat(s string) (state string, ppid, sid int) {
+	i := strings.LastIndex(s, ")")
+	if i < 0 {
+		return "", 0, 0
+	}
+	f := strings.Fields(s[i+1:])
+	if len(f) < 4 {
+		return "", 0, 0
+	}
+	ppid, _ = strconv.Atoi(f[1])
+	sid, _ = strconv.Atoi(f[3])
+	return f[0], ppid, sid
+}
+
+// readProcTable snapshots /proc: pid -> procInfo for every readable process.
+func readProcTable() map[int]*procInfo {
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return nil
+	}
+	table := map[int]*procInfo{}
+	for _, e := range entries {
+		pid, err := strconv.Atoi(e.Name())
+		if err != nil {
+			continue
+		}
+		info := &procInfo{}
+		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid)); err == nil {
+			info.state, info.ppid, info.sid = parseProcStat(string(data))
+		}
+		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid)); err == nil {
+			info.comm = strings.TrimSpace(string(data))
+		}
+		if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid)); err == nil {
+			for _, a := range strings.Split(string(data), "\x00") {
+				if a != "" {
+					info.argv = append(info.argv, a)
+				}
+			}
+		}
+		table[pid] = info
+	}
+	return table
+}
+
+// descendantsOf returns every descendant of root, skipping subtrees rooted
+// at session leaders (sid == pid) — e.g. the detached gpu-screen-recorder,
+// which must survive daemon/shell death by design.
+func descendantsOf(root int, table map[int]*procInfo) []int {
+	children := map[int][]int{}
+	for pid, info := range table {
+		children[info.ppid] = append(children[info.ppid], pid)
+	}
+	var out []int
+	var walk func(pid int)
+	walk = func(pid int) {
+		for _, child := range children[pid] {
+			if table[child].sid == child {
+				continue
+			}
+			out = append(out, child)
+			walk(child)
+		}
+	}
+	walk(root)
+	return out
+}
+
+func isDaemonArgv(argv []string) bool {
+	if len(argv) < 2 || argv[1] != "run" {
+		return false
+	}
+	base := filepath.Base(argv[0])
+	return base == "matus"
+}
+
+// isLeftover reports whether a parentless (ppid == 1) process carries an
+// unambiguous matus-unit signature: an orphaned Quickshell for matushell,
+// skwd-walld/paper, or a wl-paste watcher invoking matus clipnotify.
+func isLeftover(info *procInfo) bool {
+	if info.ppid != 1 || len(info.argv) == 0 {
+		return false
+	}
+	base := filepath.Base(info.argv[0])
+	switch {
+	case info.comm == "skwd-walld" || base == "skwd-walld" || base == "skwd-paper":
+		return true
+	case base == "wl-paste" && slices.Contains(info.argv, "clipnotify"):
+		return true
+	case (base == "qs" || info.comm == "qs") && strings.Contains(strings.Join(info.argv, " "), "matushell"):
+		return true
+	}
+	return false
+}
+
+func socketFromArgv(argv []string) string {
+	for i, a := range argv {
+		if (a == "-s" || a == "--socket") && i+1 < len(argv) {
+			return argv[i+1]
+		}
+		if strings.HasPrefix(a, "--socket=") {
+			return strings.TrimPrefix(a, "--socket=")
+		}
+	}
+	return ""
+}
+
+// liveSurvivors filters survivors against a fresh proc table: pids that
+// exited, turned zombie, or were recycled (comm changed) since enumeration
+// count as gone and must never be signalled.
+func liveSurvivors(survivors []int, unit, table map[int]*procInfo) []int {
+	var out []int
+	for _, pid := range survivors {
+		snap, ok := unit[pid]
+		if !ok {
+			continue
+		}
+		if info, ok := table[pid]; ok && info.state != "Z" && info.comm == snap.comm {
+			out = append(out, pid)
+		}
+	}
+	return out
+}
+
+// handleKill stops the whole matus unit as one thing: every `matus run`
+// daemon (found by /proc scan, pidfile as hint), its descendants, and
+// parentless leftovers from previous instances. SIGTERM to the daemon(s)
+// first (supervisor + service cleanup chain), grace period, then SIGKILL
+// to any survivors. Session leaders (detached recorder) are never touched.
+func handleKill(args []string) {
 	var force bool
 	for _, a := range args {
-		if a == "-f" || a == "--force" {
+		switch a {
+		case "-f", "--force":
 			force = true
+		default:
+			usageError("kill", "unknown flag %q", a)
 		}
 	}
 
-	pidPath := getPidPath()
-	socketPath := defaultSocketPath()
-
-	pidData, err := os.ReadFile(pidPath)
-	pid := 0
-	if err == nil {
-		_, _ = fmt.Sscanf(strings.TrimSpace(string(pidData)), "%d", &pid)
+	table := readProcTable()
+	unit := map[int]*procInfo{}
+	add := func(pid int) {
+		if pid != os.Getpid() {
+			if info, ok := table[pid]; ok {
+				unit[pid] = info
+			}
+		}
 	}
 
-	killedDaemon := false
-	if pid > 0 {
-		proc, err := os.FindProcess(pid)
-		if err == nil && isMatusProcess(pid) {
-			if err := proc.Signal(syscall.Signal(0)); err == nil {
-				sig := syscall.SIGTERM
-				if force {
-					sig = syscall.SIGKILL
-				}
-				_ = proc.Signal(sig)
+	var daemons []int
+	for pid, info := range table {
+		if isDaemonArgv(info.argv) {
+			daemons = append(daemons, pid)
+		}
+	}
+	pidfilePid := 0
+	if data, err := os.ReadFile(getPidPath()); err == nil {
+		_, _ = fmt.Sscanf(strings.TrimSpace(string(data)), "%d", &pidfilePid)
+	}
+	if pidfilePid > 0 && isMatusProcess(pidfilePid) && !slices.Contains(daemons, pidfilePid) {
+		daemons = append(daemons, pidfilePid)
+	}
+	sort.Ints(daemons)
+	for _, d := range daemons {
+		add(d)
+		for _, p := range descendantsOf(d, table) {
+			add(p)
+		}
+	}
+	for pid, info := range table {
+		if _, inUnit := unit[pid]; inUnit || info.sid == pid {
+			continue
+		}
+		if isLeftover(info) {
+			add(pid)
+			for _, p := range descendantsOf(pid, table) {
+				add(p)
+			}
+		}
+	}
 
-				for i := 0; i < 25; i++ {
-					time.Sleep(100 * time.Millisecond)
-					if err := proc.Signal(syscall.Signal(0)); err != nil {
-						killedDaemon = true
-						break
-					}
-				}
+	if len(unit) == 0 {
+		_ = os.Remove(getPidPath())
+		_ = os.Remove(defaultSocketPath())
+		if pidfilePid > 0 {
+			fmt.Printf("matus daemon (PID %d) was not running; cleaned up stale state\n", pidfilePid)
+		} else {
+			fmt.Println("matus is not running")
+		}
+		return
+	}
 
-				if !killedDaemon && force {
-					_ = proc.Signal(syscall.SIGKILL)
-					killedDaemon = true
+	// alive lists unit pids still running; zombies and pids whose comm no
+	// longer matches the snapshot (recycled) count as gone.
+	alive := func() []int {
+		t := readProcTable()
+		var out []int
+		for pid, snap := range unit {
+			if info, ok := t[pid]; ok && info.state != "Z" && info.comm == snap.comm {
+				out = append(out, pid)
+			}
+		}
+		sort.Ints(out)
+		return out
+	}
+	waitGone := func(d time.Duration) {
+		deadline := time.Now().Add(d)
+		for time.Now().Before(deadline) && len(alive()) > 0 {
+			time.Sleep(100 * time.Millisecond)
+		}
+	}
+
+	if !force {
+		for _, d := range daemons {
+			_ = syscall.Kill(d, syscall.SIGTERM)
+		}
+		waitGone(3 * time.Second)
+	}
+
+	var killed []string
+	if survivors := alive(); len(survivors) > 0 {
+		t := readProcTable()
+		for _, pid := range liveSurvivors(survivors, unit, t) {
+			info := t[pid]
+			_ = syscall.Kill(pid, syscall.SIGKILL)
+			if info.comm == "skwd-walld" {
+				_ = syscall.Kill(-pid, syscall.SIGKILL) // renderer shares walld's pgid
+			}
+			killed = append(killed, fmt.Sprintf("%s (%d)", info.comm, pid))
+		}
+		waitGone(2 * time.Second)
+	}
+
+	remaining := alive()
+	daemonGone := func(pid int) bool { return !slices.Contains(remaining, pid) }
+
+	if len(remaining) == 0 {
+		_ = os.Remove(getPidPath())
+		_ = os.Remove(defaultSocketPath())
+		for _, d := range daemons {
+			if unit[d] != nil {
+				if s := socketFromArgv(unit[d].argv); s != "" {
+					_ = os.Remove(s)
 				}
 			}
 		}
 	}
 
-	// Also kill running quickshell instance if any
-	qsBin, errQs := exec.LookPath("qs")
-	if errQs == nil {
-		_ = exec.Command(qsBin, append(qsTargetArgs(), "kill")...).Run()
+	for _, d := range daemons {
+		if daemonGone(d) {
+			fmt.Printf("matus daemon (PID %d) stopped\n", d)
+		}
 	}
-
-	// Clean up stale pid and socket
-	_ = os.Remove(pidPath)
-	_ = os.Remove(socketPath)
-
-	if killedDaemon {
-		fmt.Printf("matus daemon (PID %d) stopped\n", pid)
-	} else if pid > 0 {
-		fmt.Printf("matus daemon (PID %d) was not running; cleaned up stale state\n", pid)
-	} else {
-		fmt.Println("matus is not running")
+	if len(killed) > 0 {
+		fmt.Printf("sent SIGKILL to survivors: %s\n", strings.Join(killed, ", "))
+	}
+	if len(remaining) > 0 {
+		var names []string
+		for _, pid := range remaining {
+			names = append(names, fmt.Sprintf("%s (%d)", unit[pid].comm, pid))
+		}
+		fmt.Fprintf(os.Stderr, "matus kill: still running: %s\n", strings.Join(names, ", "))
+		os.Exit(1)
 	}
 }
 
@@ -853,253 +1168,18 @@ func handleShell(args []string) {
 		out, err := runQuickshellIpc("show")
 		if err != nil {
 			fmt.Printf("Quickshell is not currently running.\n\n")
-			printHelp("shell")
+			fmt.Print(shellHelp)
 			return
-		}
-		fmt.Print(string(out))
-		return
-	}
-
-	if isHelpFlag(args[0]) {
-		printHelp("shell")
-		return
-	}
-
-	if args[0] == "show" || args[0] == "list" {
-		out, err := runQuickshellIpc("show")
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			os.Exit(1)
 		}
 		fmt.Print(string(out))
 		return
 	}
 
 	if len(args) < 2 {
-		fmt.Fprintf(os.Stderr, "Usage: matus shell <target> <method> [args...]\nRun 'matus shell --help' for details.\n")
-		os.Exit(1)
+		usageError("shell", "usage: matus shell <target> <method> [args...]")
 	}
 
-	target := args[0]
-	method := args[1]
-	extraArgs := args[2:]
-
-	if err := execIpcCall(target, method, extraArgs...); err != nil {
-		os.Exit(1)
-	}
-}
-
-func handleOverview(args []string) {
-	action := "toggle"
-	if len(args) > 0 {
-		action = args[0]
-	}
-
-	switch action {
-	case "toggle", "open", "close":
-		if err := execIpcCall("overview", action); err != nil {
-			os.Exit(1)
-		}
-	case "help", "-h", "--help":
-		fmt.Println("Usage: matus overview [toggle|open|close]")
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown overview action: %s\nRun 'matus overview --help' for usage.\n", action)
-		os.Exit(1)
-	}
-}
-
-func handleWallpaper(args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp("wallpaper")
-		return
-	}
-
-	if len(args) == 0 {
-		if err := execIpcCall("wallpaper", "current"); err != nil {
-			os.Exit(1)
-		}
-		return
-	}
-
-	sub := args[0]
-	switch sub {
-	case "set", "apply":
-		if len(args) < 2 {
-			fmt.Fprintf(os.Stderr, "Usage: matus wallpaper set <path-to-image>\n")
-			os.Exit(1)
-		}
-		target := resolveWallpaperPath(args[1])
-		if err := execIpcCall("wallpaper", "apply", target); err != nil {
-			os.Exit(1)
-		}
-	case "random":
-		if err := execIpcCall("wallpaper", "random"); err != nil {
-			os.Exit(1)
-		}
-	case "get", "current":
-		if err := execIpcCall("wallpaper", "current"); err != nil {
-			os.Exit(1)
-		}
-	case "toggle":
-		if err := execIpcCall("wallpaper", "toggle"); err != nil {
-			os.Exit(1)
-		}
-	case "enable":
-		if err := execIpcCall("wallpaper", "enable"); err != nil {
-			os.Exit(1)
-		}
-	case "disable":
-		if err := execIpcCall("wallpaper", "disable"); err != nil {
-			os.Exit(1)
-		}
-	case "preview":
-		if len(args) < 2 {
-			fmt.Fprintf(os.Stderr, "Usage: matus wallpaper preview <path-to-image>\n")
-			os.Exit(1)
-		}
-		target := resolveWallpaperPath(args[1])
-		if err := execIpcCall("wallpaper", "preview", target); err != nil {
-			os.Exit(1)
-		}
-	case "stop-preview", "stoppreview":
-		if err := execIpcCall("wallpaper", "stopPreview"); err != nil {
-			os.Exit(1)
-		}
-	case "pause":
-		if err := execIpcCall("wallpaper", "pause"); err != nil {
-			os.Exit(1)
-		}
-	case "resume":
-		if err := execIpcCall("wallpaper", "resume"); err != nil {
-			os.Exit(1)
-		}
-	case "toggle-pause", "togglepause":
-		if err := execIpcCall("wallpaper", "togglePause"); err != nil {
-			os.Exit(1)
-		}
-	case "status":
-		if err := execIpcCall("wallpaper", "status"); err != nil {
-			os.Exit(1)
-		}
-	default:
-		target := resolveWallpaperPath(sub)
-		if _, err := os.Stat(target); err == nil || strings.HasPrefix(sub, "/") || strings.HasPrefix(sub, "~") || strings.HasPrefix(sub, ".") || strings.HasPrefix(sub, "we:") {
-			if err := execIpcCall("wallpaper", "apply", target); err != nil {
-				os.Exit(1)
-			}
-		} else {
-			fmt.Fprintf(os.Stderr, "Unknown wallpaper action: %s\nRun 'matus wallpaper --help' for usage.\n", sub)
-			os.Exit(1)
-		}
-	}
-}
-
-func handleTheme(args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp("theme")
-		return
-	}
-
-	if len(args) == 0 {
-		if err := execIpcCall("theme", "status"); err != nil {
-			os.Exit(1)
-		}
-		return
-	}
-
-	sub := strings.ToLower(args[0])
-	switch sub {
-	case "dark", "light", "smart":
-		if err := execIpcCall("theme", "setMode", sub); err != nil {
-			os.Exit(1)
-		}
-	case "mode", "set-mode", "setmode", "set_mode":
-		var err error
-		if len(args) >= 2 {
-			err = execIpcCall("theme", "setMode", args[1])
-		} else {
-			err = execIpcCall("theme", "getMode")
-		}
-		if err != nil {
-			os.Exit(1)
-		}
-	case "get-mode", "getmode":
-		if err := execIpcCall("theme", "getMode"); err != nil {
-			os.Exit(1)
-		}
-	case "toggle":
-		if err := execIpcCall("theme", "toggle"); err != nil {
-			os.Exit(1)
-		}
-	case "scheme", "set-scheme", "setscheme", "set_scheme":
-		var err error
-		if len(args) >= 2 {
-			err = execIpcCall("theme", "setSchemeType", args[1])
-		} else {
-			err = execIpcCall("theme", "getSchemeType")
-		}
-		if err != nil {
-			os.Exit(1)
-		}
-	case "get-scheme", "getscheme":
-		if err := execIpcCall("theme", "getSchemeType"); err != nil {
-			os.Exit(1)
-		}
-	case "schemes", "list-schemes", "listschemes", "get-schemes", "getschemes":
-		if err := execIpcCall("theme", "getSchemeTypes"); err != nil {
-			os.Exit(1)
-		}
-	case "recolor", "generate":
-		if err := execIpcCall("theme", "recolor"); err != nil {
-			os.Exit(1)
-		}
-	case "status", "info":
-		if err := execIpcCall("theme", "status"); err != nil {
-			os.Exit(1)
-		}
-	default:
-		// Check if the argument is a known scheme type directly (e.g. matus theme expressive / matus theme scheme-expressive / matus theme smart)
-		cleanScheme := sub
-		if !strings.HasPrefix(cleanScheme, "scheme-") {
-			cleanScheme = "scheme-" + cleanScheme
-		}
-		if slices.Contains(matugen.SchemeTypes, cleanScheme) {
-			if err := execIpcCall("theme", "setSchemeType", sub); err != nil {
-				os.Exit(1)
-			}
-			return
-		}
-		fmt.Fprintf(os.Stderr, "Unknown theme action: %s\nRun 'matus theme --help' for usage.\n", args[0])
-		os.Exit(1)
-	}
-}
-
-func handleToggleTarget(target string, args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp(target)
-		return
-	}
-
-	action := "status"
-	if len(args) > 0 {
-		action = args[0]
-	}
-
-	var err error
-	switch action {
-	case "enable", "on", "1", "true":
-		err = execIpcCall(target, "enable")
-	case "disable", "off", "0", "false":
-		err = execIpcCall(target, "disable")
-	case "toggle":
-		err = execIpcCall(target, "toggle")
-	case "status", "get":
-		err = execIpcCall(target, "status")
-	default:
-		fmt.Fprintf(os.Stderr, "Usage: matus %s <enable|disable|toggle|status>\n", target)
-		os.Exit(1)
-	}
-	if err != nil {
+	if err := execIpcCall(args[0], kebabToCamel(args[1]), args[2:]...); err != nil {
 		os.Exit(1)
 	}
 }
@@ -1154,14 +1234,13 @@ func sendDaemonActionTimeout(action string, params map[string]any, timeout time.
 }
 
 func handleSkwd(args []string) {
-	if len(args) > 0 && isHelpFlag(args[0]) {
-		printHelp("skwd")
-		return
-	}
 
 	action := "status"
 	if len(args) > 0 {
 		action = args[0]
+	}
+	if action != "apply" && len(args) > 1 {
+		usageError("skwd", "%s takes no arguments", action)
 	}
 
 	switch action {
@@ -1194,15 +1273,20 @@ func handleSkwd(args []string) {
 
 	case "apply":
 		if len(args) < 2 {
-			fmt.Fprintf(os.Stderr, "Usage: matus skwd apply <path> [-o <output>]\n")
-			os.Exit(1)
+			usageError("skwd", "usage: matus skwd apply <path> [-o <output>]")
 		}
 		path := resolveWallpaperPath(args[1])
 		output := "*"
 		for i := 2; i < len(args); i++ {
-			if (args[i] == "-o" || args[i] == "--output") && i+1 < len(args) {
+			switch {
+			case args[i] == "-o" || args[i] == "--output":
+				if i+1 >= len(args) {
+					usageError("skwd", "%s requires an output name", args[i])
+				}
 				output = args[i+1]
 				i++
+			default:
+				usageError("skwd", "unknown argument %q", args[i])
 			}
 		}
 		resp, err := sendDaemonActionTimeout("skwd_apply", map[string]any{
@@ -1235,23 +1319,18 @@ func handleSkwd(args []string) {
 		fmt.Printf("skwd-walld respawned: %s\n", strings.TrimSpace(string(resp)))
 
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown skwd action: %s\nRun 'matus skwd --help' for usage.\n", action)
-		os.Exit(1)
+		usageError("skwd", "unknown action %q", action)
 	}
 }
 
 func handleScreenshot(args []string) {
 	region := false
 	for _, arg := range args {
-		switch {
-		case isHelpFlag(arg):
-			printHelp("screenshot")
-			return
-		case arg == "-r" || arg == "--region":
+		switch arg {
+		case "-r", "--region":
 			region = true
 		default:
-			fmt.Fprintf(os.Stderr, "Unknown screenshot option: %s\nRun 'matus screenshot --help' for usage.\n", arg)
-			os.Exit(1)
+			usageError("screenshot", "unknown option %q", arg)
 		}
 	}
 
@@ -1301,17 +1380,13 @@ func handleRecord(args []string) {
 	region := false
 	action := ""
 	for _, arg := range args {
-		switch {
-		case isHelpFlag(arg):
-			printHelp("record")
-			return
-		case arg == "-r" || arg == "--region":
+		switch arg {
+		case "-r", "--region":
 			region = true
-		case arg == "stop" || arg == "pause" || arg == "status":
+		case "stop", "pause", "status":
 			action = arg
 		default:
-			fmt.Fprintf(os.Stderr, "Unknown record argument: %s\nRun 'matus record --help' for usage.\n", arg)
-			os.Exit(1)
+			usageError("record", "unknown argument %q", arg)
 		}
 	}
 

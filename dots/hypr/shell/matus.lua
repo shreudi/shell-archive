@@ -45,9 +45,9 @@ fn.create_bind(vars.kbLauncher, hl.dsp.global("matushell:launcher"), release)
 ---- Popouts & toggles ----
 fn.create_bind(vars.kbMediaPlayer, hl.dsp.global("matushell:mediaPlayer"))
 fn.create_bind(vars.kbSystemMonitor, hl.dsp.global("matushell:systemMonitor"))
-fn.create_bind(vars.kbToggleDnd, hl.dsp.exec_cmd("matus dnd toggle"))
+fn.create_bind(vars.kbToggleDnd, hl.dsp.exec_cmd("matus shell dnd toggle"))
 fn.create_bind(vars.kbToggleGamemode, hl.dsp.global("matushell:toggleGamemode"))
-fn.create_bind(vars.kbToggleKeepAwake, hl.dsp.exec_cmd("matus keepawake toggle"))
+fn.create_bind(vars.kbToggleKeepAwake, hl.dsp.exec_cmd("matus shell keepawake toggle"))
 fn.create_bind(vars.kbThemeToggle, hl.dsp.global("matushell:themeToggle"))
 fn.create_bind(vars.kbWallpaperCarousel, hl.dsp.global("matushell:wallpaperCarousel"))
 

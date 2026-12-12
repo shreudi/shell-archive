@@ -19,7 +19,7 @@ build:
 	$(GO) build -o bin/matus ./cmd/matus
 
 run: build
-	$(BINARY) run -p $(CURDIR)/quickshell/shell.qml -v
+	$(BINARY) run -v -- -p $(CURDIR)/quickshell/shell.qml
 
 fmt:
 	$(GO) fmt ./...
