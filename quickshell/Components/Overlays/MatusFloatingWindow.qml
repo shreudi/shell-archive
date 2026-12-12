@@ -13,7 +13,6 @@ FloatingWindow {
 
     // --- Public API ---
     property color surfaceColor: Theming.surface
-    property real cornerRadius: Theming.radiusLg
     property bool enableShadow: true
     readonly property bool isOpen: visible && !closeTimer.running
 
@@ -73,8 +72,7 @@ FloatingWindow {
         anchors.fill: parent
         color: root.surfaceColor
         opacity: Theming.shellSurfaceOpacity
-        radius: root.cornerRadius
-        // Layer exists only for the shadow — skip the FBO pass entirely when shadows are off.
+        // Square surface (radius 0): Hyprland's decoration:rounding owns the window corners.
         layer.enabled: root.enableShadow && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
 
