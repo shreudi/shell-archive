@@ -124,7 +124,9 @@ Item {
                     requireHold: true
                     onTriggered: {
                         MatusLogger.log("Lock", "Executing poweroff")
-                        Quickshell.execDetached(["systemctl", "poweroff"])
+                        MatusDaemonService.send("session_action", {
+                            "sessionAction": "poweroff"
+                        })
                     }
                     onFocusRequested: root.focusRequested()
                     onHoldStarted: root.anyHolding = true
@@ -140,7 +142,9 @@ Item {
                     requireHold: true
                     onTriggered: {
                         MatusLogger.log("Lock", "Executing reboot")
-                        Quickshell.execDetached(["systemctl", "reboot"])
+                        MatusDaemonService.send("session_action", {
+                            "sessionAction": "reboot"
+                        })
                     }
                     onFocusRequested: root.focusRequested()
                     onHoldStarted: root.anyHolding = true
@@ -157,7 +161,9 @@ Item {
                     onTriggered: {
                         MatusLogger.log("Lock", "Executing suspend")
                         MatusIdleService.sleepRequested()
-                        Quickshell.execDetached(["systemctl", "suspend"])
+                        MatusDaemonService.send("session_action", {
+                            "sessionAction": "suspend"
+                        })
                     }
                     onFocusRequested: root.focusRequested()
                 }

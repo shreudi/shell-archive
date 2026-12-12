@@ -24,6 +24,10 @@ const (
 	legacyDest  = "net.hadess.PowerProfiles"
 	legacyPath  = "/net/hadess/PowerProfiles"
 	legacyIface = "net.hadess.PowerProfiles"
+
+	login1Dest  = "org.freedesktop.login1"
+	login1Path  = "/org/freedesktop/login1"
+	login1Iface = "org.freedesktop.login1.Manager"
 )
 
 // Service manages power profiles via system D-Bus with sysfs cpufreq fallback.
@@ -40,6 +44,10 @@ type Service struct {
 
 	// sysfsSet is injectable for tests; nil uses pkexec+cpupower.
 	sysfsSet func(gov string) *exec.Cmd
+
+	// login1Call performs a logind Manager call; injectable for tests,
+	// nil uses the private system bus connection.
+	login1Call func(method string, interactive bool) error
 
 	mu   sync.RWMutex
 	quit chan struct{}
@@ -84,6 +92,14 @@ func (s *Service) registerHandlers() {
 			return err
 		}
 		return s.SetProfile(req.Profile)
+	})
+
+	s.srv.RegisterHandler("session_action", func(client net.Conn, raw []byte) error {
+		var req SessionActionRequest
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		return s.SessionAction(req.SessionAction)
 	})
 }
 
@@ -315,6 +331,61 @@ func (s *Service) SetProfile(profile string) error {
 	}
 
 	return fmt.Errorf("no power profile backend available")
+}
+
+// SessionActionRequest describes an incoming logind session action.
+// The wire key is "sessionAction", not "action": the IPC envelope already
+// uses "action" for the verb ("session_action"), and MatusDaemonService.send
+// merges params over it, so a second "action" key would clobber the verb.
+type SessionActionRequest struct {
+	SessionAction string `json:"sessionAction"`
+}
+
+// login1Methods maps session actions to org.freedesktop.login1.Manager methods.
+var login1Methods = map[string]string{
+	"poweroff":  "PowerOff",
+	"reboot":    "Reboot",
+	"suspend":   "Suspend",
+	"hibernate": "Hibernate",
+}
+
+// SessionAction requests a logind power action (non-interactive, no polkit
+// agent prompt). Validation is synchronous; the D-Bus call runs async via
+// srv.Go so the client's read loop never blocks on it, and no mutex is held
+// across the call. Failures are logged only — there is no systemctl fallback.
+func (s *Service) SessionAction(action string) error {
+	method, ok := login1Methods[action]
+	if !ok {
+		return fmt.Errorf("unsupported session action %q", action)
+	}
+	run := func() {
+		call := s.login1Call
+		if call == nil {
+			call = s.defaultLogin1Call
+		}
+		if err := call(method, false); err != nil {
+			logger.Errorf("Power", "logind %s failed: %v", method, err)
+			return
+		}
+		logger.Infof("Power", "logind %s requested", method)
+	}
+	if s.srv != nil {
+		s.srv.Go(run)
+	} else {
+		go run()
+	}
+	return nil
+}
+
+// defaultLogin1Call issues a Manager call on the private system bus
+// connection (never the shared dbus.SystemBus() singleton).
+func (s *Service) defaultLogin1Call(method string, interactive bool) error {
+	if s.bus == nil {
+		return fmt.Errorf("no system bus connection")
+	}
+	obj := s.bus.Object(login1Dest, login1Path)
+	call := obj.Call(login1Iface+"."+method, 0, interactive)
+	return call.Err
 }
 
 // GovernorToProfile maps Linux cpufreq governor to Matushell profile name.

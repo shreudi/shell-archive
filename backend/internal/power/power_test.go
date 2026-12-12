@@ -3,6 +3,7 @@ package power
 import (
 	"os/exec"
 	"testing"
+	"time"
 )
 
 func TestGovernorMapping(t *testing.T) {
@@ -37,6 +38,69 @@ func TestSetProfileSysfsAsyncDoesNotBlock(t *testing.T) {
 	}
 	if err := svc.SetProfile("performance"); err != nil {
 		t.Fatalf("SetProfile(sysfs) returned unexpected sync error: %v", err)
+	}
+}
+
+type login1Call struct {
+	method      string
+	interactive bool
+}
+
+func TestSessionActionDispatchesLogin1Method(t *testing.T) {
+	cases := []struct {
+		action string
+		method string
+	}{
+		{"poweroff", "PowerOff"},
+		{"reboot", "Reboot"},
+		{"suspend", "Suspend"},
+		{"hibernate", "Hibernate"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.action, func(t *testing.T) {
+			called := make(chan login1Call, 1)
+			svc := &Service{
+				quit: make(chan struct{}),
+				login1Call: func(method string, interactive bool) error {
+					called <- login1Call{method, interactive}
+					return nil
+				},
+			}
+			if err := svc.SessionAction(tc.action); err != nil {
+				t.Fatalf("SessionAction(%q) returned unexpected error: %v", tc.action, err)
+			}
+			select {
+			case got := <-called:
+				if got.method != tc.method || got.interactive {
+					t.Errorf("login1 call = (%q, interactive=%v); want (%q, false)", got.method, got.interactive, tc.method)
+				}
+			case <-time.After(2 * time.Second):
+				t.Fatalf("SessionAction(%q) never dispatched the logind call", tc.action)
+			}
+		})
+	}
+}
+
+func TestSessionActionRejectsUnknownAction(t *testing.T) {
+	cases := []string{"", "logout", "lock", "PowerOff", " suspend", "poweroff "}
+	for _, action := range cases {
+		svc := &Service{
+			quit: make(chan struct{}),
+			login1Call: func(string, bool) error {
+				t.Error("login1Call must not run for an unsupported action")
+				return nil
+			},
+		}
+		if err := svc.SessionAction(action); err == nil {
+			t.Errorf("SessionAction(%q) should fail synchronously", action)
+		}
+	}
+}
+
+func TestDefaultLogin1CallNeedsBus(t *testing.T) {
+	svc := &Service{}
+	if err := svc.defaultLogin1Call("Suspend", false); err == nil {
+		t.Fatal("defaultLogin1Call without a bus connection should fail")
 	}
 }
 

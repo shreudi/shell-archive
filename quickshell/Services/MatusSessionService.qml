@@ -75,17 +75,21 @@ Item {
     }
 
     // Runs a session action. Suspend/hibernate honor lockBeforeSleep: the lock
-    // screen is engaged first and the systemctl call is deferred until the
-    // WlSessionLock has had time to establish (dispatch is async).
+    // screen is engaged first and the daemon session action is deferred until
+    // the WlSessionLock has had time to establish (dispatch is async).
     function run(action) {
         switch (action) {
         case "poweroff":
             MatusLogger.log("Ses", "Executing: poweroff")
-            Quickshell.execDetached(["systemctl", "poweroff"])
+            MatusDaemonService.send("session_action", {
+                "sessionAction": "poweroff"
+            })
             break
         case "reboot":
             MatusLogger.log("Ses", "Executing: reboot")
-            Quickshell.execDetached(["systemctl", "reboot"])
+            MatusDaemonService.send("session_action", {
+                "sessionAction": "reboot"
+            })
             break
         case "suspend":
             MatusLogger.log("Ses", "Executing: suspend")
@@ -97,7 +101,9 @@ Item {
                 root.pendingSleepAction = "suspend"
                 suspendDelayTimer.start()
             } else {
-                Quickshell.execDetached(["systemctl", "suspend"])
+                MatusDaemonService.send("session_action", {
+                    "sessionAction": "suspend"
+                })
             }
             break
         case "hibernate":
@@ -110,7 +116,9 @@ Item {
                 root.pendingSleepAction = "hibernate"
                 suspendDelayTimer.start()
             } else {
-                Quickshell.execDetached(["systemctl", "hibernate"])
+                MatusDaemonService.send("session_action", {
+                    "sessionAction": "hibernate"
+                })
             }
             break
         case "logout":
@@ -142,9 +150,13 @@ Item {
             const action = root.pendingSleepAction
             root.pendingSleepAction = ""
             if (action === "suspend")
-                Quickshell.execDetached(["systemctl", "suspend"])
+                MatusDaemonService.send("session_action", {
+                    "sessionAction": "suspend"
+                })
             else if (action === "hibernate")
-                Quickshell.execDetached(["systemctl", "hibernate"])
+                MatusDaemonService.send("session_action", {
+                    "sessionAction": "hibernate"
+                })
         }
     }
 }
