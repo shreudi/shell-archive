@@ -1,7 +1,10 @@
 #version 450
 
-// Press ripple (MatusRipple): an expanding circle clipped to the host item's
-// per-corner rounded rect, fading as it grows. Pure SDF, no textures.
+// Press ripple (MatusRipple): a soft expanding disc clipped to the host
+// item's per-corner rounded rect. Ported from ii-p3drovfx RippleButton's
+// RadialGradient (stops 0.0/0.3 solid, 0.5 transparent, as fractions of the
+// item width = 2 * radius, i.e. solid core to 0.6 * radius, feathered to
+// the edge). Pure SDF, no textures.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -39,13 +42,14 @@ void main() {
 
     vec2 px = qt_TexCoord0 * vec2(ubuf.widthPx, ubuf.heightPx) + vec2(ubuf.offsetX, ubuf.offsetY);
 
-    float circleD = length(px - vec2(ubuf.rippleCenterX, ubuf.rippleCenterY)) - ubuf.rippleRadius;
-    float aaCircle = max(fwidth(circleD), 0.001);
-    float circleMask = 1.0 - smoothstep(-aaCircle, aaCircle, circleD);
-    if (circleMask <= 0.0) {
+    float t = length(px - vec2(ubuf.rippleCenterX, ubuf.rippleCenterY)) / ubuf.rippleRadius;
+    if (t >= 1.0) {
         fragColor = vec4(0.0);
         return;
     }
+
+    // Linear ramp, matching GradientStop interpolation in ii's RadialGradient.
+    float circleMask = clamp((1.0 - t) / 0.4, 0.0, 1.0);
 
     // Per-corner rounded-rect mask: pick the radius by quadrant. The quadrant
     // sample is a good approximation of the true variable-radius SDF while
@@ -63,12 +67,11 @@ void main() {
         rrMask = 1.0 - smoothstep(-aaRR, aaRR, rrD);
     }
 
-    float mask = circleMask * rrMask;
-    if (mask <= 0.0) {
+    if (rrMask <= 0.0) {
         fragColor = vec4(0.0);
         return;
     }
 
-    float a = ubuf.rippleCol.a * ubuf.rippleOpacity * mask * ubuf.qt_Opacity;
+    float a = ubuf.rippleCol.a * ubuf.rippleOpacity * circleMask * rrMask * ubuf.qt_Opacity;
     fragColor = vec4(ubuf.rippleCol.rgb * a, a);
 }

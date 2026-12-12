@@ -4,7 +4,6 @@ import QtQuick
 MatusRipple {
     id: root
 
-    // --- Public API ---
     property bool vertical: false
     property real slotStartRadius: height / 2
     property real slotEndRadius: height / 2
