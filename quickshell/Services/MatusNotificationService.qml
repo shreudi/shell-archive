@@ -729,6 +729,7 @@ Item {
                 y: -9999
                 width: 128
                 height: 128
+                sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
                 cache: false
                 asynchronous: false
                 fillMode: Image.PreserveAspectCrop

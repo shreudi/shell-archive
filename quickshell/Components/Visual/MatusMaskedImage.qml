@@ -33,6 +33,8 @@ ClippingRectangle {
 
         anchors.fill: parent
         anchors.margins: root.margins
+        // Default decode bound from displayed size; an explicit caller sourceSize (alias) overrides this binding
+        sourceSize: Qt.size(Math.max(1, Math.round((root.width - root.margins * 2) * Screen.devicePixelRatio)), Math.max(1, Math.round((root.height - root.margins * 2) * Screen.devicePixelRatio)))
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false
