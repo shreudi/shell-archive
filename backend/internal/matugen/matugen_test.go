@@ -1,9 +1,12 @@
 package matugen
 
 import (
+	"context"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -153,5 +156,36 @@ func TestUpdateCurrentLink(t *testing.T) {
 
 	if resolved2 != targetPath2 {
 		t.Errorf("Updated symlink target = %q; want %q", resolved2, targetPath2)
+	}
+}
+
+func writeFakeMatugen(t *testing.T, script string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "fakematugen")
+	if err := os.WriteFile(path, []byte(script), 0755); err != nil {
+		t.Fatalf("write fake matugen: %v", err)
+	}
+	return path
+}
+
+func TestCombinedOutputCappedPassesSmallOutput(t *testing.T) {
+	path := writeFakeMatugen(t, "#!/bin/sh\necho out\necho oops >&2\nexit 3\n")
+	out, err := combinedOutputCapped(exec.CommandContext(context.Background(), path))
+	if err == nil || strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("expected exit-status error, got %v", err)
+	}
+	if s := string(out); !strings.Contains(s, "out") || !strings.Contains(s, "oops") {
+		t.Fatalf("combined output = %q; want stdout+stderr", s)
+	}
+}
+
+func TestCombinedOutputCappedBoundsFlood(t *testing.T) {
+	path := writeFakeMatugen(t, "#!/bin/sh\nhead -c 700000 /dev/zero\nhead -c 700000 /dev/zero >&2\n")
+	out, err := combinedOutputCapped(exec.CommandContext(context.Background(), path))
+	if err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("expected over-cap error, got %v", err)
+	}
+	if len(out) > maxCaptureBytes {
+		t.Fatalf("retained %d bytes; cap %d", len(out), maxCaptureBytes)
 	}
 }

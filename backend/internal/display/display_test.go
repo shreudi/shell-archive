@@ -1,7 +1,11 @@
 package display
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestPercentToRawSmallMaxPanel(t *testing.T) {
@@ -99,4 +103,33 @@ func TestDDCWorkerOnDemandClose(t *testing.T) {
 	svc.startDDCWorker()
 	svc.ddcQueue <- 50
 	svc.Close()
+}
+
+func writeFakeProbe(t *testing.T, script string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "fakeprobe")
+	if err := os.WriteFile(path, []byte(script), 0755); err != nil {
+		t.Fatalf("write fake probe: %v", err)
+	}
+	return path
+}
+
+func TestOutputWithTimeoutPassesSmallOutput(t *testing.T) {
+	path := writeFakeProbe(t, "#!/bin/sh\nprintf 'hello\\n'\n")
+	out, err := outputWithTimeout(5*time.Second, path)
+	if err != nil || string(out) != "hello\n" {
+		t.Fatalf("got %q, %v; want hello\\n, nil", out, err)
+	}
+}
+
+func TestOutputWithTimeoutCapsFlood(t *testing.T) {
+	path := writeFakeProbe(t, "#!/bin/sh\nhead -c 70000 /dev/zero\n")
+	start := time.Now()
+	out, err := outputWithTimeout(5*time.Second, path)
+	if err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("expected over-cap error, got out=%d bytes err=%v", len(out), err)
+	}
+	if elapsed := time.Since(start); elapsed > 4*time.Second {
+		t.Fatalf("flooding probe took %v; capped buffer must drain the pipe", elapsed)
+	}
 }

@@ -1,7 +1,9 @@
 package clipboard
 
 import (
+	"bufio"
 	"bytes"
+	"context"
 	"crypto/md5"
 	"encoding/hex"
 	"encoding/json"
@@ -40,6 +42,10 @@ func getLastHashFile() string { return runtimePath("clipboard-notif", ".last_has
 
 const (
 	maxClips = 10
+	// Bounds for subprocess output held/streamed by this package: a
+	// pathological cliphist store must not grow daemon RSS without limit.
+	maxCliphistListBytes = 16 << 20
+	maxClipImageBytes    = 64 << 20
 )
 
 var (
@@ -158,86 +164,137 @@ func (s *Service) registerHandlers() {
 
 // GetHistory queries cliphist list and returns parsed entries plus existing decoded image cache.
 func GetHistory() (ClipboardHistoryResponse, error) {
-	out, err := exec.Command("cliphist", "list").Output()
-	if err != nil {
-		return ClipboardHistoryResponse{
-			Entries:       []ClipboardEntry{},
-			DecodedImages: map[int]string{},
-		}, err
+	empty := ClipboardHistoryResponse{
+		Entries:       []ClipboardEntry{},
+		DecodedImages: map[int]string{},
 	}
-
-	entries := ParseCliphistList(out)
-	decoded := scanDecodedImages(getClipImageDir())
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "cliphist", "list")
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return empty, err
+	}
+	if err := cmd.Start(); err != nil {
+		return empty, err
+	}
+	entries, parseErr := parseCliphistList(stdout)
+	if parseErr != nil {
+		cancel() // unblock a producer still writing to the pipe
+	}
+	waitErr := cmd.Wait()
+	if parseErr != nil {
+		return empty, parseErr
+	}
+	if waitErr != nil {
+		return empty, waitErr
+	}
 
 	return ClipboardHistoryResponse{
 		Entries:       entries,
-		DecodedImages: decoded,
+		DecodedImages: scanDecodedImages(getClipImageDir()),
 	}, nil
+}
+
+// scanCliphistLines streams cliphist list output line by line, stopping
+// (with an error) once maxCliphistListBytes have been consumed. fn return
+// false stops the scan early without error.
+func scanCliphistLines(r io.Reader, fn func(line []byte) bool) error {
+	scanner := bufio.NewScanner(io.LimitReader(r, maxCliphistListBytes+1))
+	scanner.Buffer(make([]byte, 0, 64*1024), maxCliphistListBytes)
+	total := 0
+	for scanner.Scan() {
+		line := scanner.Bytes()
+		total += len(line) + 1
+		if total > maxCliphistListBytes {
+			return fmt.Errorf("cliphist list output exceeds %d bytes", maxCliphistListBytes)
+		}
+		if !fn(line) {
+			return nil
+		}
+	}
+	return scanner.Err()
+}
+
+func parseCliphistList(r io.Reader) ([]ClipboardEntry, error) {
+	entries := []ClipboardEntry{}
+	err := scanCliphistLines(r, func(line []byte) bool {
+		if entry, ok := parseCliphistLine(line); ok {
+			entries = append(entries, entry)
+		}
+		return true
+	})
+	if err != nil {
+		return nil, err
+	}
+	return entries, nil
 }
 
 // ParseCliphistList parses raw output from cliphist list into typed ClipboardEntry slices.
 func ParseCliphistList(output []byte) []ClipboardEntry {
-	if len(output) == 0 {
+	entries, err := parseCliphistList(bytes.NewReader(output))
+	if err != nil {
 		return []ClipboardEntry{}
 	}
-
-	lines := bytes.Split(output, []byte{'\n'})
-	entries := make([]ClipboardEntry, 0, len(lines))
-
-	for _, line := range lines {
-		if len(line) == 0 {
-			continue
-		}
-
-		tabIdx := bytes.IndexByte(line, '\t')
-		if tabIdx == -1 {
-			continue
-		}
-
-		id, err := strconv.Atoi(string(line[:tabIdx]))
-		if err != nil {
-			continue
-		}
-
-		content := string(line[tabIdx+1:])
-		isImage := false
-		imageType := ""
-		dimensions := ""
-
-		if strings.HasPrefix(content, "%%binary:") {
-			isImage = true
-			meta := strings.Split(content[9:], ":")
-			if len(meta) >= 2 {
-				dimensions = meta[0]
-				imageType = meta[1]
-			}
-			if imageType == "" {
-				imageType = "image/png"
-			}
-			content = ""
-		} else if strings.HasPrefix(content, "[[") && strings.Contains(content, "binary data") {
-			isImage = true
-			if dimMatch := dimRegex.FindString(content); dimMatch != "" {
-				dimensions = dimMatch
-			}
-			if typeMatch := typeRegex.FindString(content); typeMatch != "" {
-				imageType = "image/" + strings.ToLower(typeMatch)
-			} else {
-				imageType = "image/png"
-			}
-			content = ""
-		}
-
-		entries = append(entries, ClipboardEntry{
-			ID:         id,
-			Content:    content,
-			IsImage:    isImage,
-			ImageType:  imageType,
-			Dimensions: dimensions,
-		})
-	}
-
 	return entries
+}
+
+func parseCliphistLine(line []byte) (ClipboardEntry, bool) {
+	if len(line) == 0 {
+		return ClipboardEntry{}, false
+	}
+	tabIdx := bytes.IndexByte(line, '\t')
+	if tabIdx == -1 {
+		return ClipboardEntry{}, false
+	}
+	id, err := strconv.Atoi(string(line[:tabIdx]))
+	if err != nil {
+		return ClipboardEntry{}, false
+	}
+	content := string(line[tabIdx+1:])
+	entry := ClipboardEntry{ID: id, Content: content}
+	if strings.HasPrefix(content, "%%binary:") {
+		entry.IsImage = true
+		meta := strings.Split(content[9:], ":")
+		if len(meta) >= 2 {
+			entry.Dimensions = meta[0]
+			entry.ImageType = meta[1]
+		}
+		if entry.ImageType == "" {
+			entry.ImageType = "image/png"
+		}
+		entry.Content = ""
+	} else if strings.HasPrefix(content, "[[") && strings.Contains(content, "binary data") {
+		entry.IsImage = true
+		if dimMatch := dimRegex.FindString(content); dimMatch != "" {
+			entry.Dimensions = dimMatch
+		}
+		if typeMatch := typeRegex.FindString(content); typeMatch != "" {
+			entry.ImageType = "image/" + strings.ToLower(typeMatch)
+		} else {
+			entry.ImageType = "image/png"
+		}
+		entry.Content = ""
+	}
+	return entry, true
+}
+
+// findLineForID streams cliphist list output and returns a copy of the
+// first line beginning with `<id>\t`, capped at maxCliphistListBytes.
+func findLineForID(r io.Reader, id int) ([]byte, error) {
+	prefix := []byte(strconv.Itoa(id) + "\t")
+	var found []byte
+	err := scanCliphistLines(r, func(line []byte) bool {
+		if bytes.HasPrefix(line, prefix) {
+			found = bytes.Clone(line)
+			return false
+		}
+		return true
+	})
+	if err != nil {
+		return nil, err
+	}
+	return found, nil
 }
 
 // FindLineForID scans cliphist list output for the exact line beginning with `<id>\t`.
@@ -254,67 +311,91 @@ func FindLineForID(listOutput []byte, id int) []byte {
 
 // CopyEntry decodes a cliphist entry by ID and streams it directly to wl-copy.
 func CopyEntry(id int, isImage bool, imageType string) error {
-	decodeCmd := exec.Command("cliphist", "decode", strconv.Itoa(id))
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	decodeCmd := exec.CommandContext(ctx, "cliphist", "decode", strconv.Itoa(id))
 	var copyCmd *exec.Cmd
-
 	if isImage {
 		mime := imageType
 		if mime == "" {
 			mime = "image/png"
 		}
-		copyCmd = exec.Command("wl-copy", "-t", mime)
+		copyCmd = exec.CommandContext(ctx, "wl-copy", "-t", mime)
 	} else {
-		copyCmd = exec.Command("wl-copy")
+		copyCmd = exec.CommandContext(ctx, "wl-copy")
 	}
 
 	r, w := io.Pipe()
 	decodeCmd.Stdout = w
 	copyCmd.Stdin = r
+	var closeWOnce sync.Once
+	closeW := func() { closeWOnce.Do(func() { _ = w.Close() }) }
 
 	if err := decodeCmd.Start(); err != nil {
 		_ = r.Close()
-		_ = w.Close()
+		closeW()
 		return err
 	}
+	// Single owner of decodeCmd.Wait(): closing w after it returns gives
+	// wl-copy EOF; closeWOnce makes the main goroutine's close a no-op then.
+	decodeDone := make(chan error, 1)
+	go func() {
+		err := decodeCmd.Wait()
+		closeW()
+		decodeDone <- err
+	}()
+
 	if err := copyCmd.Start(); err != nil {
 		_ = r.Close()
-		_ = w.Close()
-		if decodeCmd.Process != nil {
-			_ = decodeCmd.Process.Kill()
-		}
-		_ = decodeCmd.Wait()
+		closeW()
+		cancel()
+		<-decodeDone
 		return err
 	}
 
-	defer func() {
-		_ = r.Close()
-		_ = w.Close()
-		if decodeCmd.Process != nil {
-			_ = decodeCmd.Process.Kill()
-		}
-	}()
-
-	go func() {
-		_ = decodeCmd.Wait()
-		_ = w.Close()
-	}()
-
-	return copyCmd.Wait()
+	copyErr := copyCmd.Wait()
+	_ = r.Close()
+	closeW()
+	cancel()
+	decodeErr := <-decodeDone
+	if copyErr != nil {
+		return copyErr
+	}
+	return decodeErr
 }
 
 // DeleteEntry deletes an entry by ID from cliphist and deletes any cached thumbnail file.
 func DeleteEntry(id int) error {
-	listOut, err := exec.Command("cliphist", "list").Output()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	listCmd := exec.CommandContext(ctx, "cliphist", "list")
+	stdout, err := listCmd.StdoutPipe()
 	if err != nil {
+		cancel()
 		return err
 	}
-
-	line := FindLineForID(listOut, id)
+	if err := listCmd.Start(); err != nil {
+		cancel()
+		return err
+	}
+	line, scanErr := findLineForID(stdout, id)
+	if line != nil || scanErr != nil {
+		cancel() // found (or overflow): no need to drain the rest
+	}
+	waitErr := listCmd.Wait()
+	cancel()
+	if scanErr != nil {
+		return scanErr
+	}
 	if len(line) == 0 {
+		if waitErr != nil {
+			return waitErr
+		}
 		return fmt.Errorf("entry with id %d not found in cliphist list", id)
 	}
 
-	cmd := exec.Command("cliphist", "delete")
+	deleteCtx, deleteCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer deleteCancel()
+	cmd := exec.CommandContext(deleteCtx, "cliphist", "delete")
 	cmd.Stdin = bytes.NewReader(line)
 	if err := cmd.Run(); err != nil {
 		return err
@@ -333,7 +414,9 @@ func DeleteEntry(id int) error {
 
 // Wipe clears all clipboard entries and wipes the image cache.
 func Wipe() error {
-	if err := exec.Command("cliphist", "wipe").Run(); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := exec.CommandContext(ctx, "cliphist", "wipe").Run(); err != nil {
 		return err
 	}
 
@@ -357,15 +440,44 @@ func DecodeImage(id int, imageType string) (string, string, error) {
 	}
 
 	tmp := fmt.Sprintf("%s.tmp.%d.%d", dest, os.Getpid(), time.Now().UnixNano())
-	cmd := exec.Command("cliphist", "decode", strconv.Itoa(id))
-	out, err := cmd.Output()
-	if err != nil || len(out) == 0 {
-		return "", "", fmt.Errorf("failed to decode image entry %d: %w", id, err)
-	}
-
-	if err := os.WriteFile(tmp, out, 0644); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "cliphist", "decode", strconv.Itoa(id))
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
 		return "", "", err
 	}
+	if err := cmd.Start(); err != nil {
+		return "", "", fmt.Errorf("failed to decode image entry %d: %w", id, err)
+	}
+	f, err := os.Create(tmp)
+	if err != nil {
+		cancel()
+		_ = cmd.Wait()
+		return "", "", err
+	}
+	n, copyErr := io.Copy(f, io.LimitReader(stdout, maxClipImageBytes+1))
+	if copyErr != nil || n > maxClipImageBytes {
+		cancel() // unblock a producer still writing to the pipe
+	}
+	closeErr := f.Close()
+	waitErr := cmd.Wait()
+	if copyErr != nil || waitErr != nil || closeErr != nil || n == 0 || n > maxClipImageBytes {
+		_ = os.Remove(tmp)
+		switch {
+		case copyErr != nil:
+			return "", "", fmt.Errorf("failed to decode image entry %d: %w", id, copyErr)
+		case n > maxClipImageBytes:
+			return "", "", fmt.Errorf("failed to decode image entry %d: image exceeds %d bytes", id, maxClipImageBytes)
+		case waitErr != nil:
+			return "", "", fmt.Errorf("failed to decode image entry %d: %w", id, waitErr)
+		case closeErr != nil:
+			return "", "", closeErr
+		default:
+			return "", "", fmt.Errorf("failed to decode image entry %d: empty output", id)
+		}
+	}
+	_ = os.Chmod(tmp, 0644)
 
 	if err := os.Rename(tmp, dest); err != nil {
 		_ = os.Remove(tmp)
@@ -414,8 +526,9 @@ func scanDecodedImages(dir string) map[int]string {
 }
 
 func (s *Service) seedInitialHash() {
-	typesCmd := exec.Command("wl-paste", "-l")
-	out, err := typesCmd.Output()
+	typesCtx, typesCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	out, err := exec.CommandContext(typesCtx, "wl-paste", "-l").Output()
+	typesCancel()
 	if err != nil {
 		return
 	}
@@ -432,14 +545,28 @@ func (s *Service) seedInitialHash() {
 		return
 	}
 
-	imgCmd := exec.Command("wl-paste", "--type", "image")
-	imgBytes, err := imgCmd.Output()
-	if err != nil || len(imgBytes) == 0 {
+	imgCtx, imgCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer imgCancel()
+	imgCmd := exec.CommandContext(imgCtx, "wl-paste", "--type", "image")
+	stdout, err := imgCmd.StdoutPipe()
+	if err != nil {
+		return
+	}
+	if err := imgCmd.Start(); err != nil {
+		return
+	}
+	// Stream through the hash instead of holding the whole image in RAM.
+	hasher := md5.New()
+	n, copyErr := io.Copy(hasher, stdout)
+	if copyErr != nil {
+		imgCancel() // unblock a producer still writing to the pipe
+	}
+	waitErr := imgCmd.Wait()
+	if copyErr != nil || n == 0 || waitErr != nil {
 		return
 	}
 
-	h := md5.Sum(imgBytes)
-	hashStr := hex.EncodeToString(h[:])
+	hashStr := hex.EncodeToString(hasher.Sum(nil))
 	_ = os.MkdirAll(getClipDir(), 0700)
 	_ = os.WriteFile(getLastHashFile(), []byte(hashStr), 0600)
 }
@@ -450,7 +577,8 @@ func (s *Service) startWatcher() {
 		exe = "matus"
 	}
 
-	cmd := exec.Command("wl-paste", "--type", "image", "--watch", exe, "clipnotify")
+	// Long-lived watcher: no timeout context (killed via Service.Close).
+	cmd := exec.CommandContext(context.Background(), "wl-paste", "--type", "image", "--watch", exe, "clipnotify")
 	if err := cmd.Start(); err != nil {
 		logger.Errorf("Clipboard", "Failed to start wl-paste watcher: %v", err)
 		return
@@ -502,9 +630,11 @@ func HandleClipNotify() {
 		return
 	}
 
-	_ = exec.Command("notify-send", "-a", "Clipboard", "-i", "file://"+outPath,
+	notifyCtx, notifyCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	_ = exec.CommandContext(notifyCtx, "notify-send", "-a", "Clipboard", "-i", "file://"+outPath,
 		"-h", "string:image-path:file://"+outPath, "-t", "4000",
 		"Image copied", "Image copied to clipboard").Run()
+	notifyCancel()
 
 	PruneOldClips(clipDir, maxClips)
 }

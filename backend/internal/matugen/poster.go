@@ -64,7 +64,7 @@ func GeneratePoster(posterDir, src string, cap int) (string, error) {
 	args := []string{"-nostdin", "-v", "error", "-y", "-i", clean, "-vf", scale, "-f", "image2", "-frames:v", "1", "-q:v", "5", tmp}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if out, err := exec.CommandContext(ctx, "ffmpeg", args...).CombinedOutput(); err != nil {
+	if out, err := combinedOutputCapped(exec.CommandContext(ctx, "ffmpeg", args...)); err != nil {
 		return "", fmt.Errorf("poster ffmpeg: %w (%s)", err, string(out))
 	}
 	if err := os.Rename(tmp, dest); err != nil {
