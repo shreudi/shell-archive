@@ -2,6 +2,8 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
+import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
@@ -23,15 +25,40 @@ Item {
     // --- Local State ---
     readonly property bool isPopoutOpen: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.toggleWidgetId === "systemMonitor"
 
+    // Demand signals mirror the surfaces' own gating (BarContent layouts, BackgroundWidgets loaders).
+    readonly property bool _barMonitorVisible: MatusConfig.bar.leftLayout.indexOf("systemMonitor") >= 0 || MatusConfig.bar.middleLayout.indexOf("systemMonitor") >= 0 || MatusConfig.bar.rightLayout.indexOf("systemMonitor") >= 0
+    readonly property bool _primaryFullscreen: Quickshell.screens.length > 0 && MatusHyprlandState.isMonitorFullscreen(Hyprland.monitorFor(Quickshell.screens[0]))
+    readonly property bool _primaryEditPresented: Quickshell.screens.length > 0 && MatusEditMode.presented && MatusEditMode.monitor === Quickshell.screens[0].name
+    readonly property bool _backgroundLoadable: MatusOverlays.shellReady && MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && (!_primaryFullscreen || _primaryEditPresented)
+    readonly property bool _backgroundResourcesVisible: _backgroundLoadable && MatusConfig.backgroundWidgets.resources.enabled && (!MatusConfig.backgroundWidgets.resources.freePositioning || MatusConfig.backgroundWidgets.resources.showCpu || MatusConfig.backgroundWidgets.resources.showRam || MatusConfig.backgroundWidgets.resources.showGpu || MatusConfig.backgroundWidgets.resources.showDisk)
+
+    // Demand-driven daemon sampling: 1s only while the popout is open,
+    // 10s for always-on background surfaces, paused (0) otherwise.
+    readonly property int _desiredIntervalMs: isPopoutOpen ? 1000 : (_barMonitorVisible || _backgroundResourcesVisible) ? 10000 : 0
+
+    // --- Functions ---
+    function _sendDesiredInterval() {
+        if (!MatusDaemonService.isConnected)
+            return
+        MatusDaemonService.send("set_metrics_interval", {
+            "intervalMs": _desiredIntervalMs
+        })
+        if (_desiredIntervalMs > 0)
+            MatusDaemonService.send("get_metrics")
+    }
+
     // --- Bindings & Listeners ---
-    onIsPopoutOpenChanged: {
-        if (MatusDaemonService.isConnected) {
-            MatusDaemonService.send("set_metrics_interval", {
-                "intervalMs": isPopoutOpen ? 1000 : 2000
-            })
-            if (isPopoutOpen)
-                MatusDaemonService.send("get_metrics")
+    on_DesiredIntervalMsChanged: _sendDesiredInterval()
+
+    Component.onCompleted: _sendDesiredInterval()
+
+    Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                root._sendDesiredInterval()
         }
+
+        target: MatusDaemonService
     }
 
     Connections {

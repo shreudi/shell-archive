@@ -243,6 +243,15 @@ func (s *Server) removeClient(conn net.Conn) {
 	logger.Debugf("Server", "Client disconnected (active clients: %d)", clientCount)
 }
 
+// ClientCount returns the number of currently connected clients.
+// Periodic producers (e.g. the metrics ticker) use it to skip work
+// nobody is listening for.
+func (s *Server) ClientCount() int {
+	s.clientsMu.RLock()
+	defer s.clientsMu.RUnlock()
+	return len(s.clients)
+}
+
 // Broadcast sends a typed message payload as a newline-delimited JSON line to all clients.
 func (s *Server) Broadcast(msgType string, data any) {
 	snap := s.clientSnap.Load()
