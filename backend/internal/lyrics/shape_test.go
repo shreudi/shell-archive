@@ -135,6 +135,48 @@ func TestShapeLines(t *testing.T) {
 			wantCues: []cueTime{{T: 10}, {T: 12}, {T: 15}},
 		},
 		{
+			name: "word before line start drops words",
+			// First word starts at 9 < line start 10: wordsFor rejects every
+			// word even though the texts concatenate to the line text.
+			source: []lyrics.Line{
+				{Start: 10, End: 14, Text: "Hi there", Words: []lyrics.Word{
+					{Start: 9, End: 11, Text: "Hi "},
+					{Start: 11, End: 14, Text: "there"},
+				}},
+			},
+			trackLength: 0,
+			wantGroups: []shapedGroup{
+				{T: 10, E: 14, X: "Hi there", Move: 1, Parts: []shapedPart{
+					{T: 10, E: 14, X: "Hi there", W: empty, Cues: empty},
+				}},
+			},
+			wantCues: []cueTime{{T: 10}, {T: 14}},
+		},
+		{
+			name: "end at or before last word start infers from next lane start",
+			// Explicit end 11 <= last word start 12, so the end is replaced by
+			// the next same-lane line start (20), clamping included.
+			source: []lyrics.Line{
+				{Start: 10, End: 11, Text: "Long words", Words: []lyrics.Word{
+					{Start: 10, End: 11, Text: "Long "},
+					{Start: 12, End: 15, Text: "words"},
+				}},
+				{Start: 20, End: 25, Text: "Next"},
+			},
+			trackLength: 0,
+			wantGroups: []shapedGroup{
+				{T: 10, E: 20, X: "Long words", Move: 1, Parts: []shapedPart{
+					{T: 10, E: 20, X: "Long words",
+						W:    []shapedWord{{T: 10, E: 11, X: "Long "}, {T: 12, E: 15, X: "words"}},
+						Cues: []shapedWord{{T: 10, E: 11, X: "Long "}, {T: 12, E: 15, X: "words"}}},
+				}},
+				{T: 20, E: 25, X: "Next", Move: 1, Parts: []shapedPart{
+					{T: 20, E: 25, X: "Next", W: empty, Cues: empty},
+				}},
+			},
+			wantCues: []cueTime{{T: 10}, {T: 12}, {T: 20}, {T: 25}},
+		},
+		{
 			name:        "empty source shapes to empty non-nil slices",
 			trackLength: 0,
 			wantGroups:  []shapedGroup{},
@@ -178,5 +220,27 @@ func TestFetchRequestTrackLength(t *testing.T) {
 	}
 	if absent.TrackLength != 0 {
 		t.Errorf("absent trackLength = %v, want 0 fallback", absent.TrackLength)
+	}
+}
+
+func TestNewLyricsReplyJSON(t *testing.T) {
+	// Nil result guards to an empty result; shaped/cueTimes are always
+	// present as [] (never omitted) so QML can tell the daemon shaped an
+	// empty result from a non-conforming reply.
+	reply := newLyricsReply(nil, 7, 0)
+	if reply.Serial != 7 {
+		t.Errorf("serial = %v, want 7", reply.Serial)
+	}
+	if reply.Shaped == nil || reply.CueTimes == nil {
+		t.Fatalf("shaped/cueTimes nil slices: %v / %v", reply.Shaped, reply.CueTimes)
+	}
+	data, err := json.Marshal(reply)
+	if err != nil {
+		t.Fatalf("marshal reply: %v", err)
+	}
+	for _, want := range []string{`"serial":7`, `"shaped":[]`, `"cueTimes":[]`} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("reply JSON = %s, want contains %s", data, want)
+		}
 	}
 }

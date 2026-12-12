@@ -228,8 +228,9 @@ Item {
                     part.e = Infinity
             }
         }
-        if (Array.isArray(data.cueTimes))
-            cueTimes = data.cueTimes
+        // Reset unconditionally: a reply without cueTimes must not arm the
+        // timer from the previous track's index (conforming daemon sends []).
+        cueTimes = Array.isArray(data.cueTimes) ? data.cueTimes : []
         if (result.length > 0) {
             synced = true
             lines = result
