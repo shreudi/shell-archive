@@ -153,3 +153,24 @@ func TestCollectorSkipsSamplingWithoutClients(t *testing.T) {
 		t.Errorf("samples after disconnect: got %d, want frozen %d", got, frozen)
 	}
 }
+
+// Start must not read interval outside the lock while a client flips
+// pause/resume concurrently (exercises the race detector).
+func TestCollectorStartConcurrentSetInterval(t *testing.T) {
+	c := New(nil, 20*time.Millisecond)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; i < 50; i++ {
+			if i%2 == 0 {
+				c.SetInterval(0)
+			} else {
+				c.SetInterval(20 * time.Millisecond)
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}()
+	c.Start()
+	<-done
+	c.Stop()
+}

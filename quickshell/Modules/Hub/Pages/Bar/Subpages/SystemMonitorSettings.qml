@@ -9,6 +9,21 @@ HubPageBase {
     title: "System Monitor Settings"
     isSubPage: true
 
+    // Prime the GPU list on open/reconnect so the picker exists even while demand-paused.
+    Component.onCompleted: {
+        if (MatusDaemonService.isConnected)
+            MatusDaemonService.send("get_metrics")
+    }
+
+    Connections {
+        function onIsConnectedChanged() {
+            if (MatusDaemonService.isConnected)
+                MatusDaemonService.send("get_metrics")
+        }
+
+        target: MatusDaemonService
+    }
+
     HubSectionHeader {
         text: "Styling"
         first: true

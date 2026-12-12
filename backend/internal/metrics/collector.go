@@ -141,14 +141,15 @@ func (c *Collector) SetInterval(d time.Duration) {
 			c.ticker.Reset(d)
 		}
 	}
+	nowPaused := c.paused
 	c.mu.Unlock()
 
 	switch {
-	case c.isPaused() && !wasPaused:
+	case nowPaused && !wasPaused:
 		logger.Infof("Metrics", "Collector paused (no consumers)")
-	case !c.isPaused() && wasPaused:
+	case !nowPaused && wasPaused:
 		logger.Infof("Metrics", "Collector resumed (interval: %v)", d)
-		if started {
+		if started && (c.srv == nil || c.srv.ClientCount() > 0) {
 			c.Broadcast()
 		}
 	}
@@ -191,7 +192,8 @@ func (c *Collector) Broadcast() {
 // Start begins the periodic metrics collection and broadcast loop.
 func (c *Collector) Start() {
 	c.mu.Lock()
-	period := c.interval
+	interval := c.interval
+	period := interval
 	if c.paused {
 		period = pausedTickPeriod
 	}
@@ -228,7 +230,7 @@ func (c *Collector) Start() {
 		}
 	}()
 
-	logger.Infof("Metrics", "Collector started (interval: %v, paused: %v)", c.interval, paused)
+	logger.Infof("Metrics", "Collector started (interval: %v, paused: %v)", interval, paused)
 }
 
 // Stop terminates the metrics collection loop.
