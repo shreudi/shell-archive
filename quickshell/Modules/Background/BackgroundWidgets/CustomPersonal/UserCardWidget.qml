@@ -407,11 +407,11 @@ BackgroundWidgetRoot {
                 MatusMaskedImage {
                     anchors.fill: parent
                     radius: Math.round(18 * root.renderScale)
-                    color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainerHigh
+                    color: Theming.secondaryContainer
                     source: root.avatarSource
                     sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                     fallbackIcon: "person"
-                    fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.40)
+                    fallbackIconColor: Theming.secondaryContainerOn
                     fallbackIconSize: Math.round(34 * root.renderScale)
                 }
             }
@@ -546,18 +546,26 @@ BackgroundWidgetRoot {
                     ClippingRectangle {
                         anchors.fill: parent
                         radius: Math.round(16 * root.renderScale)
-                        color: Theming.surfaceContainerHigh
+                        color: Theming.secondaryContainer
 
                         Image {
                             anchors.fill: parent
-                            source: root.wallpaperSource
+                            source: root.preview ? "" : root.wallpaperSource
                             sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: true
                             smooth: true
                             mipmap: true
-                            visible: root.wallpaperSource !== ""
+                            visible: !root.preview && root.wallpaperSource !== ""
+                        }
+
+                        // Catalog previews: watermark slot instead of the wallpaper banner
+                        MaterialWatermark {
+                            anchors.centerIn: parent
+                            scale: 0.62
+                            color: Theming.withAlpha(Theming.secondaryContainerOn, 0.35)
+                            visible: root.preview
                         }
                     }
                 }
@@ -575,20 +583,12 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainer
+                        color: Theming.secondaryContainer
                         source: root.avatarSource
                         sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                         fallbackIcon: "person"
-                        fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconColor: Theming.secondaryContainerOn
                         fallbackIconSize: Math.round(28 * root.renderScale)
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: Math.round(2 * root.renderScale)
-                            border.color: Theming.surfaceContainer
-                        }
                     }
                 }
             }
@@ -746,18 +746,26 @@ BackgroundWidgetRoot {
                     ClippingRectangle {
                         anchors.fill: parent
                         radius: Math.round(18 * root.renderScale)
-                        color: Theming.surfaceContainerHigh
+                        color: Theming.secondaryContainer
 
                         Image {
                             anchors.fill: parent
-                            source: root.wallpaperSource
+                            source: root.preview ? "" : root.wallpaperSource
                             sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: true
                             smooth: true
                             mipmap: true
-                            visible: root.wallpaperSource !== ""
+                            visible: !root.preview && root.wallpaperSource !== ""
+                        }
+
+                        // Catalog previews: watermark slot instead of the wallpaper banner
+                        MaterialWatermark {
+                            anchors.centerIn: parent
+                            scale: 0.75
+                            color: Theming.withAlpha(Theming.secondaryContainerOn, 0.35)
+                            visible: root.preview
                         }
                     }
                 }
@@ -793,20 +801,12 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainer
+                        color: Theming.secondaryContainer
                         source: root.avatarSource
                         sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                         fallbackIcon: "person"
-                        fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconColor: Theming.secondaryContainerOn
                         fallbackIconSize: Math.round(32 * root.renderScale)
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: Math.round(2 * root.renderScale)
-                            border.color: Theming.surfaceContainer
-                        }
                     }
                 }
             }

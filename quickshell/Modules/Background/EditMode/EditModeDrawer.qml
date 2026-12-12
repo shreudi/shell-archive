@@ -435,7 +435,7 @@ Item {
                             width: Math.max(0, homeFlick.width - Math.round(10 * Theming.paddingMultiplier))
                             spacing: Math.round(12 * Theming.spacingMultiplier)
 
-                            // Category cards with live preview bleed
+                            // Category cards with fitted live previews
                             Repeater {
                                 id: catRepeater
 

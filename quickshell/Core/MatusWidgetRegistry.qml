@@ -320,7 +320,7 @@ Singleton {
         {
             id: "atAGlance",
             name: "At a Glance",
-            category: "Custom & Personal",
+            category: "Personal",
             icon: "dashboard",
             subPageIdx: 7,
             configPath: "atAGlance"
@@ -328,7 +328,7 @@ Singleton {
         {
             id: "customText",
             name: "Custom Text",
-            category: "Custom & Personal",
+            category: "Personal",
             icon: "title",
             subPageIdx: 16,
             configPath: "customText"
@@ -336,7 +336,7 @@ Singleton {
         {
             id: "usercard.1x2",
             name: "User Card 1×2",
-            category: "Custom & Personal",
+            category: "Personal",
             icon: "person",
             subPageIdx: 17,
             configPath: "usercard.v1x2"
@@ -344,7 +344,7 @@ Singleton {
         {
             id: "usercard.2x2",
             name: "User Card 2×2",
-            category: "Custom & Personal",
+            category: "Personal",
             icon: "person",
             subPageIdx: 17,
             configPath: "usercard.v2x2"
@@ -352,7 +352,7 @@ Singleton {
         {
             id: "usercard.2x3",
             name: "User Card 2×3",
-            category: "Custom & Personal",
+            category: "Personal",
             icon: "person",
             subPageIdx: 17,
             configPath: "usercard.v2x3"
@@ -360,7 +360,7 @@ Singleton {
         {
             id: "sticker",
             name: "Stickers",
-            category: "Custom & Personal",
+            category: "Personal",
             icon: "note",
             subPageIdx: 18,
             configPath: "sticker"

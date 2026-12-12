@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Components.Buttons
@@ -18,8 +19,17 @@ Rectangle {
     property int count: 0
     property var catalog: null
     property bool previewsLive: false
+    property var tone: null
     // Entrance cascade scalar (drawer page transitions); 1 = settled
     property real cascadeT: 1.0
+
+    readonly property var effTone: card.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property var _hubTone: card.effTone
+    readonly property color _cardColor: card.effTone ? card.effTone.row : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    readonly property color _wellColor: card.effTone ? card.effTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    readonly property color _textColor: card.effTone ? card.effTone.on : Theming.surfaceOn
+    readonly property color _textVariantColor: card.effTone ? card.effTone.onVariant : Theming.surfaceVariantOn
+    readonly property color _hoverColor: card.effTone ? card.effTone.on : Theming.surfaceOn
 
     signal addRequested
     signal settingsRequested
@@ -27,7 +37,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: Math.round(182 * Theming.paddingMultiplier)
     radius: Math.round(26 * Theming.radiusMultiplier)
-    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    color: card._cardColor
     opacity: card.cascadeT
     scale: card.cascadeT
     transform: Translate {
@@ -55,7 +65,7 @@ Rectangle {
         // Hover state layer
         Rectangle {
             anchors.fill: parent
-            color: cardArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+            color: cardArea.containsMouse ? Theming.withAlpha(card._hoverColor, Theming.opacityHover) : "transparent"
         }
 
         ColumnLayout {
@@ -66,7 +76,7 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(128 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+                color: card._wellColor
 
                 BackgroundWidgetPreview {
                     anchors.fill: parent
@@ -98,7 +108,7 @@ Rectangle {
                             text: card.shapeText
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            color: card._textColor
                             elide: Text.ElideRight
                         }
 
@@ -106,7 +116,7 @@ Rectangle {
                             Layout.fillWidth: true
                             text: card.count > 0 ? (card.count + " pinned") : "Tap to add"
                             size: Theming.fontSizeSmaller
-                            color: Theming.surfaceVariantOn
+                            color: card._textVariantColor
                             elide: Text.ElideRight
                         }
                     }
@@ -116,8 +126,8 @@ Rectangle {
                         iconName: "tune"
                         buttonSize: Theming.iconCircleSize
                         iconSize: Theming.iconSizeSm
-                        bgColor: card.count > 0 ? Theming.primary : Theming.surfaceContainerHighest
-                        iconColor: card.count > 0 ? Theming.primaryOn : Theming.surfaceOn
+                        bgColor: card.count > 0 ? (card.effTone ? card.effTone.acc : Theming.primary) : (card.effTone ? card.effTone.pill : Theming.surfaceContainerHighest)
+                        iconColor: card.count > 0 ? (card.effTone ? card.effTone.accOn : Theming.primaryOn) : (card.effTone ? card.effTone.on : Theming.surfaceOn)
                         restShape: MaterialShape.Shape.Circle
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         onClicked: card.settingsRequested()

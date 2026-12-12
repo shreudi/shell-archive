@@ -16,7 +16,9 @@ Item {
     id: root
 
     readonly property string _targetId: MatusEditMode.widgetMenuTarget
-    readonly property var _entry: _targetId !== "" ? MatusWidgetRegistry.get(_targetId) : null
+    // Latched while shown so the close fade keeps its widget (target clears on close)
+    property string _shownTargetId: ""
+    readonly property var _entry: root._shownTargetId !== "" ? MatusWidgetRegistry.get(root._shownTargetId) : null
     readonly property int _subPageIdx: _entry ? _entry.subPageIdx : -1
     readonly property bool _shown: MatusEditMode.widgetMenuOpen && MatusEditMode.widgetMenuConfigOpen && root._subPageIdx >= 0
     // Beside the widget: right if it sits left of the screen center, else left
@@ -34,6 +36,11 @@ Item {
     property real _dragY: 0
     property real _grabDragX: 0
     property real _grabDragY: 0
+    // Frozen at close so the fade-out stays at the dragged spot instead of
+    // snapping back to the anchor when the target clears
+    property bool _frozen: false
+    property real _frozenX: 0
+    property real _frozenY: 0
 
     // subPageIdx -> settings page component (index-correlated with Hub subpages)
     readonly property var _pageForIdx: ({
@@ -66,9 +73,20 @@ Item {
     opacity: root._shown ? 1.0 : 0.0
     visible: opacity > 0.001
 
-    // Beside-widget anchor plus user drag, clamped inside the canvas
-    x: root.parent ? Math.max(0, Math.min(root.parent.width - width, root._anchorX + root._dragX)) : 0
-    y: root.parent ? Math.max(0, Math.min(root.parent.height - height, root._anchorY + root._dragY)) : 0
+    // Beside-widget anchor plus user drag, clamped inside the canvas;
+    // frozen in place while the close fade runs
+    x: root._frozen ? root._frozenX : (root.parent ? Math.max(0, Math.min(root.parent.width - width, root._anchorX + root._dragX)) : 0)
+    y: root._frozen ? root._frozenY : (root.parent ? Math.max(0, Math.min(root.parent.height - height, root._anchorY + root._dragY)) : 0)
+
+    on_ShownChanged: {
+        if (root._shown) {
+            root._frozen = false
+        } else {
+            root._frozenX = root.x
+            root._frozenY = root.y
+            root._frozen = true
+        }
+    }
 
     onVisibleChanged: {
         if (visible) {
@@ -89,8 +107,11 @@ Item {
 
     Connections {
         function onWidgetMenuTargetChanged() {
-            root._dragX = 0
-            root._dragY = 0
+            if (MatusEditMode.widgetMenuTarget !== "") {
+                root._shownTargetId = MatusEditMode.widgetMenuTarget
+                root._dragX = 0
+                root._dragY = 0
+            }
         }
 
         target: MatusEditMode
@@ -224,6 +245,7 @@ Item {
                     asynchronous: true
                     onLoaded: {
                         item.isSubPage = false
+                        item.hideFirstSectionHeader = true
                         // Neutral tones: the Hub chapter tint is painted for Hub's
                         // page background and clashes on this shellSurface panel
                         item.tone = null
