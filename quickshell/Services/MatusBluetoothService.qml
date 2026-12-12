@@ -475,6 +475,16 @@ Item {
         target: root.activeDevice
     }
 
+    // adapter.devices is a CONSTANT ObjectModel: device add/remove emits
+    // valuesChanged on it, never devicesChanged — refresh on both paths
+    Connections {
+        function onValuesChanged() {
+            root._refreshDeviceLists()
+        }
+
+        target: root.devices
+    }
+
     // Per-device flips that feed _refreshDeviceLists(); one inert
     // Connections per known device, torn down with the device
     Repeater {
