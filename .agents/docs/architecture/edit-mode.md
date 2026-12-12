@@ -44,7 +44,7 @@ During active edit mode (`MatusEditMode.active`), three surfaces coordinate on t
 
 ## 4. Registry, Custom Items & Undo/Redo
 
-- **`MatusWidgetRegistry`:** Catalogs all 19 background widget types (`id`, `name`, `category`, `icon`, `subPageIdx`, `configPath`). Array-backed widgets (`customImage`, `sticker`) use compound `registryId`s (`"<type>:<itemId>"`); `baseId()` / `itemId()` / `arrayListKey()` let selection, menus, config subpages, and undo/redo work uniformly for both singleton nodes and per-item array entries, while `isEnabled()` aligns container counts (`images.length > 0` / `stickers.length > 0`) with `BackgroundWidgetsCatalog`.
+- **`MatusWidgetRegistry`:** Catalogs all 19 background widget types (`id`, `name`, `category`, `icon`, `subPageIdx`, `configPath`). Array-backed widgets (`customImage`, `sticker`) use compound `registryId`s (`"<type>:<itemId>"`); `baseId()` / `itemId()` / `arrayListKey()` let selection, menus, config subpages, and undo/redo work uniformly for both singleton nodes and per-item array entries, while `isEnabled()` aligns container counts (`images.length > 0` / `stickers.length > 0`) with `BackgroundWidgetPreviewCatalog`.
 - **Closure history stacks:** `undoStack` / `redoStack` (capped at `EditModeMath.undoLimit = 50`) store `{ undo, redo }` closures reassigned immutably so QML bindings (`canUndo`, `canRedo`) update. `BackgroundWidgetWrapper` syncs `initialX` / `initialY`, preserves the declarative `cfg.scale` binding across resizes (`resizeCommitted`), and batches position clamping with scale into a single undo entry.
 
 ---

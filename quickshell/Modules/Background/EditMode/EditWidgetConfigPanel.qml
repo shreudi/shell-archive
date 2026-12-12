@@ -11,8 +11,7 @@ import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages as BWSubpages
 
-// Per-widget options panel: the widget's real Hub settings subpage hosted in a
-// floating surface-tiered card with a header bar.
+// Per-widget options panel hosting the widget's Hub settings subpage.
 Item {
     id: root
 

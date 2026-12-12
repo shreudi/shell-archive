@@ -13,11 +13,7 @@ import qs.Modules.Background.BackgroundWidgets.Productivity as ProductivityWidge
 import qs.Modules.Background.BackgroundWidgets.System as SystemWidgets
 import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
 
-// Live-preview factory for the shared widget catalog (Hub sections + edit-mode
-// drawer): builds each bare widget with material style and default size/scale.
-// Widgets that read MatusConfig internally (no host prop for that setting) still
-// reflect live config there — shortcut: previews force only the exposed props,
-// when widgets grow a preview mode this factory is the single place to thread it through.
+// Live-preview factory for the shared catalog; shortcut: previews force only exposed props.
 Item {
     id: root
 
@@ -166,7 +162,7 @@ Item {
             MatusIcon {
                 anchors.centerIn: parent
                 text: "person"
-                font.pixelSize: 64
+                font.pixelSize: Math.round(64 * Theming.fontMultiplier)
                 color: Theming.primaryContainerOn
                 visible: avatarImage.status !== Image.Ready
             }

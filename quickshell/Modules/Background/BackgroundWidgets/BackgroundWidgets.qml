@@ -119,7 +119,7 @@ Variants {
 
             sourceComponent: EditMode.CardPoster {
                 editTransform: canvasWindow._editTransform
-                gridVisible: gridCanvas.dragging || MatusConfig.backgroundWidgets.alwaysShowGrid
+                gridVisible: gridCanvas.dragging || gridCanvas.nudging || MatusConfig.backgroundWidgets.alwaysShowGrid
                 centerXActive: gridCanvas.centerXActive
                 centerYActive: gridCanvas.centerYActive
             }

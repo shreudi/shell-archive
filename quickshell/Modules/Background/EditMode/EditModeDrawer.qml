@@ -12,8 +12,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
-// Left-edge concaved sidebar: home page of category cards with live
-// preview bleed, subpage per category with live widget previews, and search.
+// Left-edge sidebar: category cards home, subpage per category, search.
 Item {
     id: root
 
@@ -183,7 +182,7 @@ Item {
         }
     }
 
-    // Linear scalar: per-item slices carry the easing (see _cascadeT)
+    // shortcut: linear scalar, per-item slices carry easing (see _cascadeT); upgrade if cascade timing moves to MatusMotion
     Behavior on _pageT {
         NumberAnimation {
             duration: root._cascadeTotalMs
