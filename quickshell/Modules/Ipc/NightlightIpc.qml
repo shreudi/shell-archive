@@ -10,7 +10,7 @@ import qs.Services
 IpcHandler {
     id: root
 
-    function unavailableError(): string {
+    function _unavailableError(): string {
         return MatusNightLightService.available ? "" : "error: night light unavailable (hyprsunset not available)"
     }
 
@@ -18,7 +18,7 @@ IpcHandler {
         var err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
         if (err !== "")
             return err
-        err = unavailableError()
+        err = _unavailableError()
         if (err !== "")
             return err
         MatusConfig.services.nightLight.enabled = false
@@ -33,7 +33,7 @@ IpcHandler {
         var err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
         if (err !== "")
             return err
-        err = unavailableError()
+        err = _unavailableError()
         if (err !== "")
             return err
         MatusConfig.services.nightLight.enabled = true
@@ -48,7 +48,7 @@ IpcHandler {
         var err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
         if (err !== "")
             return err
-        err = unavailableError()
+        err = _unavailableError()
         if (err !== "")
             return err
         MatusNightLightService.toggle()
@@ -61,6 +61,9 @@ IpcHandler {
     }
 
     function status(): string {
+        var err = _unavailableError()
+        if (err !== "")
+            return err
         return "enabled=" + MatusNightLightService.nightLightEnabled + " temp=" + MatusNightLightService.currentTemp + " mode=" + MatusNightLightService.currentMode
     }
 

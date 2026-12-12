@@ -185,6 +185,20 @@ func depVersion(bin string, args ...string) string {
 	return f[0] + " " + f[1]
 }
 
+func handleVersion(args []string) {
+	if len(args) > 0 {
+		usageError("version", "unknown argument %q", args[0])
+	}
+	printVersion()
+}
+
+func handleClipnotify(args []string) {
+	if len(args) > 0 {
+		usageError("clipnotify", "unknown argument %q", args[0])
+	}
+	clipboard.HandleClipNotify()
+}
+
 func printVersion() {
 	fmt.Printf("matus %s\n", version)
 	fmt.Println(depVersion("qs", "--version"))
@@ -212,7 +226,8 @@ Options:
   -v, --verbose       Enable verbose diagnostic logging
   -q, --quiet         Quiet mode (log errors only)
       --log-times     Include microsecond timestamps in log output
-  -s, --socket <path> Custom Unix socket path (default: $XDG_RUNTIME_DIR/matus.sock)
+  -s, --socket <path> Custom Unix socket path (or --socket=<path>;
+                        default: $XDG_RUNTIME_DIR/matus.sock)
       --no-qs         Run daemon server only without launching Quickshell
 `
 
@@ -282,7 +297,7 @@ Targets:
   keepawake   enable, disable, toggle, status
   cava        enable, disable, toggle, status
   lock        lock, status
-  nightlight  enable, disable, toggle, status
+  nightlight  enable, disable, toggle, set-enabled, status
   overview    toggle, open, close
   screenshot  fullscreen, region
   record      fullscreen, region, stop, pause, status
@@ -330,10 +345,10 @@ func commandList() []command {
 		{name: "screenshot", group: "Capture", short: "Capture fullscreen or region screenshot", help: screenshotHelp, run: handleScreenshot},
 		{name: "record", group: "Capture", short: "Start, stop, pause, or inspect screen recording", help: recordHelp, run: handleRecord},
 		{name: "shell", group: "Shell", short: "Invoke a shell IPC target: matus shell <target> <method> [args...]", help: shellHelp, run: handleShell},
-		{name: "version", short: "Print version", help: versionHelp, run: func([]string) { printVersion() }},
+		{name: "version", short: "Print version", help: versionHelp, run: handleVersion},
 		{name: "help", short: "Help for matus or a command", help: helpHelp, run: runHelpCommand},
 		{name: "skwd", help: skwdHelp, run: handleSkwd},
-		{name: "clipnotify", help: clipnotifyHelp, run: func([]string) { clipboard.HandleClipNotify() }},
+		{name: "clipnotify", help: clipnotifyHelp, run: handleClipnotify},
 	}
 }
 
@@ -377,7 +392,13 @@ func printHelp(topic string) {
 }
 
 func runHelpCommand(args []string) {
-	if len(args) > 0 {
+	if len(args) > 1 {
+		usageError("help", "usage: matus help [command]")
+	}
+	if len(args) == 1 {
+		if findCommand(args[0]) == nil {
+			unknownCommand(args[0])
+		}
 		printHelp(args[0])
 		return
 	}
@@ -466,13 +487,22 @@ func main() {
 	arg := os.Args[1]
 	switch arg {
 	case "-h", "--help":
+		if len(os.Args) > 3 {
+			usageError("help", "usage: matus --help [command]")
+		}
 		if len(os.Args) > 2 {
+			if findCommand(os.Args[2]) == nil {
+				unknownCommand(os.Args[2])
+			}
 			printHelp(os.Args[2])
 		} else {
 			printUsage()
 		}
 		return
 	case "-v", "--version":
+		if len(os.Args) > 2 {
+			usageError("version", "unknown argument %q", os.Args[2])
+		}
 		printVersion()
 		return
 	}
@@ -523,13 +553,16 @@ func handleRun(args []string) {
 		case arg == "--no-qs":
 			noQs = true
 		case arg == "-s" || arg == "--socket":
-			if i+1 >= len(args) {
+			if i+1 >= len(args) || args[i+1] == "" {
 				usageError("run", "%s requires a path", arg)
 			}
 			socketPath = args[i+1]
 			i++
 		case strings.HasPrefix(arg, "--socket="):
 			socketPath = strings.TrimPrefix(arg, "--socket=")
+			if socketPath == "" {
+				usageError("run", "--socket requires a path")
+			}
 		default:
 			usageError("run", "unknown flag %q (Quickshell args go after --)", arg)
 		}
@@ -895,7 +928,7 @@ func isDaemonArgv(argv []string) bool {
 		return false
 	}
 	base := filepath.Base(argv[0])
-	return base == "matus" || base == "main" || strings.Contains(base, "matus")
+	return base == "matus"
 }
 
 // isLeftover reports whether a parentless (ppid == 1) process carries an
@@ -927,6 +960,23 @@ func socketFromArgv(argv []string) string {
 		}
 	}
 	return ""
+}
+
+// liveSurvivors filters survivors against a fresh proc table: pids that
+// exited, turned zombie, or were recycled (comm changed) since enumeration
+// count as gone and must never be signalled.
+func liveSurvivors(survivors []int, unit, table map[int]*procInfo) []int {
+	var out []int
+	for _, pid := range survivors {
+		snap, ok := unit[pid]
+		if !ok {
+			continue
+		}
+		if info, ok := table[pid]; ok && info.state != "Z" && info.comm == snap.comm {
+			out = append(out, pid)
+		}
+	}
+	return out
 }
 
 // handleKill stops the whole matus unit as one thing: every `matus run`
@@ -1028,7 +1078,7 @@ func handleKill(args []string) {
 	var killed []string
 	if survivors := alive(); len(survivors) > 0 {
 		t := readProcTable()
-		for _, pid := range survivors {
+		for _, pid := range liveSurvivors(survivors, unit, t) {
 			info := t[pid]
 			_ = syscall.Kill(pid, syscall.SIGKILL)
 			if info.comm == "skwd-walld" {
@@ -1189,6 +1239,9 @@ func handleSkwd(args []string) {
 	if len(args) > 0 {
 		action = args[0]
 	}
+	if action != "apply" && len(args) > 1 {
+		usageError("skwd", "%s takes no arguments", action)
+	}
 
 	switch action {
 	case "status":
@@ -1225,9 +1278,15 @@ func handleSkwd(args []string) {
 		path := resolveWallpaperPath(args[1])
 		output := "*"
 		for i := 2; i < len(args); i++ {
-			if (args[i] == "-o" || args[i] == "--output") && i+1 < len(args) {
+			switch {
+			case args[i] == "-o" || args[i] == "--output":
+				if i+1 >= len(args) {
+					usageError("skwd", "%s requires an output name", args[i])
+				}
 				output = args[i+1]
 				i++
+			default:
+				usageError("skwd", "unknown argument %q", args[i])
 			}
 		}
 		resp, err := sendDaemonActionTimeout("skwd_apply", map[string]any{

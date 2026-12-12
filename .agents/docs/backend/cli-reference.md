@@ -85,7 +85,7 @@ Capture a screenshot (fullscreen, or region with `-r`). Standalone mode prints t
 
 ### `matus shell`
 
-Bare `matus shell` lists registered targets/methods (via `qs ipc show`; prints the target table if Quickshell is not running). `matus shell <target> <method> [args...]` invokes one method and prints its return string. Targets and methods (typed kebab-case):
+Bare `matus shell` lists registered targets/methods (via `qs ipc show`; prints the target table if Quickshell is not running). There is no `matus shell show`/`list` subcommand — bare `matus shell` is the listing form, and `show`/`list` as a target is a usage error. `matus shell <target> <method> [args...]` invokes one method and prints its return string. Targets and methods (typed kebab-case):
 
 | Target | Methods |
 | :--- | :--- |
@@ -96,7 +96,7 @@ Bare `matus shell` lists registered targets/methods (via `qs ipc show`; prints t
 | `keepawake` | `enable`, `disable`, `toggle`, `status` |
 | `cava` | `enable`, `disable`, `toggle`, `status` |
 | `lock` | `lock`, `status` |
-| `nightlight` | `enable`, `disable`, `toggle`, `status` (status also reports temp/mode) |
+| `nightlight` | `enable`, `disable`, `toggle`, `set-enabled <bool>`, `status` (status also reports temp/mode; all report `error: night light unavailable` when hyprsunset is absent) |
 | `overview` | `toggle`, `open`, `close` |
 | `screenshot` | `fullscreen`, `region` |
 | `record` | `fullscreen`, `region`, `stop`, `pause`, `status` |

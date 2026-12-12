@@ -100,7 +100,7 @@ When a user runs a CLI command such as `matus shell wallpaper set ~/Pictures/bg.
 
 1. `matus` CLI intercepts the command in `backend/cmd/matus/main.go`.
 2. `matus shell` is a generic passthrough: the kebab-case method name is converted to camelCase (`set-mode` → `setMode`, `stop-preview` → `stopPreview`) and forwarded; remaining args pass verbatim.
-3. Executes `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call wallpaper set /home/user/Pictures/bg.png`.
+3. Executes `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call wallpaper set ~/Pictures/bg.png` — args are passed verbatim: an unquoted `~` was already expanded by the user's shell before `matus` saw it, but a quoted `"~/…"` is *not* `~`-expanded by the CLI and reaches the handler literally.
 4. Quickshell routes the call to the registered `IpcHandler { target: "wallpaper" }`.
 5. The method runs on the Qt Quick event loop and returns the string response to the caller.
 

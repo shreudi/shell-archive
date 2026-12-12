@@ -116,7 +116,9 @@ func TestIsDaemonArgv(t *testing.T) {
 	}{
 		{[]string{"/usr/bin/matus", "run", "-d"}, true},
 		{[]string{"matus", "run", "--no-qs"}, true},
-		{[]string{"main", "run"}, true},
+		{[]string{"main", "run"}, false},
+		{[]string{"/usr/bin/matus-dev", "run"}, false},
+		{[]string{"xmatus", "run"}, false},
 		{[]string{"matus", "screenshot"}, false},
 		{[]string{"matus", "kill"}, false},
 		{[]string{"qs", "run"}, false},
@@ -126,6 +128,25 @@ func TestIsDaemonArgv(t *testing.T) {
 		if got := isDaemonArgv(tc.argv); got != tc.want {
 			t.Errorf("isDaemonArgv(%v) = %v; want %v", tc.argv, got, tc.want)
 		}
+	}
+}
+
+func TestLiveSurvivors(t *testing.T) {
+	unit := map[int]*procInfo{
+		1: {comm: "matus"},
+		2: {comm: "qs"},
+		3: {comm: "skwd-walld"},
+		4: {comm: "wl-paste"},
+	}
+	// 1 still alive; 2 recycled (comm changed); 3 exited (absent); 4 zombie.
+	table := map[int]*procInfo{
+		1: {comm: "matus", state: "S"},
+		2: {comm: "other", state: "S"},
+		4: {comm: "wl-paste", state: "Z"},
+	}
+	got := liveSurvivors([]int{1, 2, 3, 4, 99}, unit, table)
+	if len(got) != 1 || got[0] != 1 {
+		t.Errorf("liveSurvivors = %v; want [1]", got)
 	}
 }
 
