@@ -64,18 +64,6 @@ BackgroundWidgetRoot {
     width: implicitWidth
     height: implicitHeight
 
-    // Pre-entrance state — PopAnim.start() animates both to their final values
-    opacity: 0.0
-    scale: 0.9
-
-    Component.onCompleted: Qt.callLater(popAnim.start)
-
-    PopAnim {
-        id: popAnim
-
-        target: root
-    }
-
     SystemClock {
         id: clock
 

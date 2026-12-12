@@ -249,10 +249,6 @@ BackgroundWidgetRoot {
     implicitHeight: widgetHeight
     width: implicitWidth
     height: implicitHeight
-    opacity: 0.0
-    scale: 0.9
-
-    Component.onCompleted: Qt.callLater(popAnim.start)
 
     Component.onDestruction: {
         MatusState.desktopWidgetEditing = false
@@ -272,12 +268,6 @@ BackgroundWidgetRoot {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
-    }
-
-    PopAnim {
-        id: popAnim
-
-        target: root
     }
 
     // Style backdrop: ambient wallpaper (glass), flat M3 surface (material) or live dither blur (blur)

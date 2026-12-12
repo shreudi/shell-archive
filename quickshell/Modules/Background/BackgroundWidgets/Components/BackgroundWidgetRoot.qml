@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.Components.Animations
 
 // Shared root for grid canvas background widgets: per-widget scale, clamped
 // supersampled render scale, and canvas-coordinate tracking shared by every widget.
@@ -41,4 +42,16 @@ Item {
     }
     readonly property real visualCanvasX: root.canvasX - root.visualMarginX
     readonly property real visualCanvasY: root.canvasY - root.visualMarginY
+
+    // Pre-entrance state — PopAnim.start() animates both to their final values
+    opacity: 0.0
+    scale: 0.9
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
+    PopAnim {
+        id: popAnim
+
+        target: root
+    }
 }
