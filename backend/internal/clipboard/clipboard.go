@@ -196,24 +196,35 @@ func GetHistory() (ClipboardHistoryResponse, error) {
 	}, nil
 }
 
-// parseCliphistList streams cliphist list output line by line, stopping
-// (with an error) once maxCliphistListBytes have been consumed.
-func parseCliphistList(r io.Reader) ([]ClipboardEntry, error) {
+// scanCliphistLines streams cliphist list output line by line, stopping
+// (with an error) once maxCliphistListBytes have been consumed. fn return
+// false stops the scan early without error.
+func scanCliphistLines(r io.Reader, fn func(line []byte) bool) error {
 	scanner := bufio.NewScanner(io.LimitReader(r, maxCliphistListBytes+1))
 	scanner.Buffer(make([]byte, 0, 64*1024), maxCliphistListBytes)
-	entries := []ClipboardEntry{}
 	total := 0
 	for scanner.Scan() {
 		line := scanner.Bytes()
 		total += len(line) + 1
 		if total > maxCliphistListBytes {
-			return nil, fmt.Errorf("cliphist list output exceeds %d bytes", maxCliphistListBytes)
+			return fmt.Errorf("cliphist list output exceeds %d bytes", maxCliphistListBytes)
 		}
+		if !fn(line) {
+			return nil
+		}
+	}
+	return scanner.Err()
+}
+
+func parseCliphistList(r io.Reader) ([]ClipboardEntry, error) {
+	entries := []ClipboardEntry{}
+	err := scanCliphistLines(r, func(line []byte) bool {
 		if entry, ok := parseCliphistLine(line); ok {
 			entries = append(entries, entry)
 		}
-	}
-	if err := scanner.Err(); err != nil {
+		return true
+	})
+	if err != nil {
 		return nil, err
 	}
 	return entries, nil
@@ -271,21 +282,19 @@ func parseCliphistLine(line []byte) (ClipboardEntry, bool) {
 // findLineForID streams cliphist list output and returns a copy of the
 // first line beginning with `<id>\t`, capped at maxCliphistListBytes.
 func findLineForID(r io.Reader, id int) ([]byte, error) {
-	prefix := strconv.Itoa(id) + "\t"
-	scanner := bufio.NewScanner(io.LimitReader(r, maxCliphistListBytes+1))
-	scanner.Buffer(make([]byte, 0, 64*1024), maxCliphistListBytes)
-	total := 0
-	for scanner.Scan() {
-		line := scanner.Bytes()
-		total += len(line) + 1
-		if total > maxCliphistListBytes {
-			return nil, fmt.Errorf("cliphist list output exceeds %d bytes", maxCliphistListBytes)
+	prefix := []byte(strconv.Itoa(id) + "\t")
+	var found []byte
+	err := scanCliphistLines(r, func(line []byte) bool {
+		if bytes.HasPrefix(line, prefix) {
+			found = bytes.Clone(line)
+			return false
 		}
-		if bytes.HasPrefix(line, []byte(prefix)) {
-			return bytes.Clone(line), nil
-		}
+		return true
+	})
+	if err != nil {
+		return nil, err
 	}
-	return nil, scanner.Err()
+	return found, nil
 }
 
 // FindLineForID scans cliphist list output for the exact line beginning with `<id>\t`.

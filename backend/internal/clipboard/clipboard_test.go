@@ -47,6 +47,14 @@ func TestFindLineForID(t *testing.T) {
 	}
 }
 
+func TestParseCliphistListOverCap(t *testing.T) {
+	line := "1\t" + strings.Repeat("x", 1024) + "\n"
+	raw := strings.Repeat(line, (maxCliphistListBytes/1024)+2)
+	if _, err := parseCliphistList(strings.NewReader(raw)); err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("expected over-cap error, got %v", err)
+	}
+}
+
 func TestExtForMime(t *testing.T) {
 	tests := []struct {
 		mime     string
