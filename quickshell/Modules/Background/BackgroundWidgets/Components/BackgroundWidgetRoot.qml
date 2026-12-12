@@ -22,6 +22,8 @@ Item {
     readonly property real cellHeight2: root.cellHeight * 2 + root.cellSpacing
 
     property real widgetScale: 1.0
+    // False on array-backed widgets: every commit recreates them, so the entrance would replay on each move
+    property bool popAnimEnabled: true
     readonly property real effectiveScale: root.widgetScale
     readonly property real renderScale: Math.max(1.0, Math.min(3.0, root.effectiveScale))
     readonly property real visualMarginX: root.marginBaseX * (root.effectiveScale - 1.0) / 2.0
@@ -44,10 +46,11 @@ Item {
     readonly property real visualCanvasY: root.canvasY - root.visualMarginY
 
     // Pre-entrance state — PopAnim.start() animates both to their final values
-    opacity: 0.0
-    scale: 0.9
+    opacity: root.popAnimEnabled ? 0.0 : 1.0
+    scale: root.popAnimEnabled ? 0.9 : 1.0
 
-    Component.onCompleted: Qt.callLater(popAnim.start)
+    Component.onCompleted: if (root.popAnimEnabled)
+        Qt.callLater(popAnim.start)
 
     PopAnim {
         id: popAnim
