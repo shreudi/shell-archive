@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
@@ -27,6 +28,16 @@ BackgroundWidgetRoot {
     implicitHeight: displayText.implicitHeight
     width: implicitWidth
     height: implicitHeight
+    opacity: 0.0
+    scale: 0.9
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
+    PopAnim {
+        id: popAnim
+
+        target: root
+    }
 
     MatusText {
         id: displayText

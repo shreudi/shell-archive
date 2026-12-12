@@ -128,8 +128,11 @@ BackgroundWidgetRoot {
     implicitHeight: root.cardType !== "" ? root.cardHeight : (contentLoader.item ? contentLoader.item.implicitHeight : root.cardHeight)
     width: implicitWidth
     height: implicitHeight
+    opacity: 0.0
+    scale: 0.9
 
     Component.onCompleted: {
+        Qt.callLater(popAnim.start)
         Qt.callLater(() => {
             root.animationsReady = true
         })
@@ -153,6 +156,12 @@ BackgroundWidgetRoot {
     FrameAnimation {
         running: root.visible && root.isWaveMode
         onTriggered: root.phase += 0.04 * frameTime * 60
+    }
+
+    PopAnim {
+        id: popAnim
+
+        target: root
     }
 
     // Shared content loader

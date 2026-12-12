@@ -169,6 +169,8 @@ BackgroundWidgetRoot {
     implicitHeight: widgetHeight
     width: implicitWidth
     height: implicitHeight
+    opacity: 0.0
+    scale: 0.9
     state: root.sizeMode
 
     states: [
@@ -244,6 +246,8 @@ BackgroundWidgetRoot {
         }
     ]
 
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
     Behavior on widgetWidth {
         NumberAnimation {
             duration: MatusMotion.durationDefaultSpatial
@@ -258,6 +262,12 @@ BackgroundWidgetRoot {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
+    }
+
+    PopAnim {
+        id: popAnim
+
+        target: root
     }
 
     // Style backdrop: ambient wallpaper/art (glass), flat M3 surface (material) or live dither blur (blur)

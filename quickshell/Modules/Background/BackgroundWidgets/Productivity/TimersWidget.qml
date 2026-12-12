@@ -93,6 +93,8 @@ BackgroundWidgetRoot {
     implicitHeight: widgetHeight
     width: implicitWidth
     height: implicitHeight
+    opacity: 0.0
+    scale: 0.9
     state: root.vertical ? "vertical" : "horizontal"
 
     states: [
@@ -115,6 +117,8 @@ BackgroundWidgetRoot {
             }
         }
     ]
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
 
     // Retain high-precision rendering in stopwatch and countdown services only while visible and unlocked
     MatusServiceRef {
@@ -141,6 +145,12 @@ BackgroundWidgetRoot {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
+    }
+
+    PopAnim {
+        id: popAnim
+
+        target: root
     }
 
     // Shared content loader

@@ -48,6 +48,8 @@ Item {
     }
 
     implicitHeight: root.sleeping ? 0 : root.fullscreenHeight
+    opacity: 0.0
+    scale: 0.9
 
     onSoundActiveChanged: root.syncRetain()
 
@@ -55,11 +57,18 @@ Item {
         root.syncRetain()
         if (!MatusCavaService.active)
             contentRoot.opacity = 0
+        Qt.callLater(popAnim.start)
     }
 
     Component.onDestruction: {
         if (root.cavaRetained)
             MatusCavaService.release()
+    }
+
+    PopAnim {
+        id: popAnim
+
+        target: root
     }
 
     Timer {

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
@@ -40,6 +41,16 @@ BackgroundWidgetRoot {
     implicitHeight: root.widgetSize
     width: implicitWidth
     height: implicitHeight
+    opacity: 0.0
+    scale: 0.9
+
+    Component.onCompleted: Qt.callLater(popAnim.start)
+
+    PopAnim {
+        id: popAnim
+
+        target: root
+    }
 
     MatusSupersampled {
         anchors.fill: parent
