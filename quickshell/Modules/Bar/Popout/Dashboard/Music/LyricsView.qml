@@ -333,14 +333,14 @@ Item {
     }
 
     // Probes for measuring rows with the EXACT font and variable axes that draw them.
-    LineMeasure {
+    LyricsLineMeasure {
         id: boldMetrics
 
         size: root.leadFontSize
         weight: MatusText.Weight.Bold
     }
 
-    LineMeasure {
+    LyricsLineMeasure {
         id: backgroundMetrics
 
         size: Math.round(root.leadFontSize * 0.72)
@@ -529,33 +529,6 @@ Item {
         text: "Follow playback"
         textAlignment: Qt.AlignHCenter
         onClicked: root.resume()
-    }
-
-    // LineMeasure probe using MatusText with the exact Google Sans Flex variable axes
-    component LineMeasure: Item {
-        id: measure
-
-        property alias size: probe.size
-        property alias weight: probe.weight
-        property alias italic: probe.font.italic
-        readonly property real lineHeight: probe.implicitHeight
-
-        function advanceWidth(text) {
-            probe.text = text
-            return probe.implicitWidth
-        }
-
-        visible: false
-
-        MatusText {
-            id: probe
-
-            visible: false
-            text: "Ag"
-            renderType: Text.QtRendering
-            lineHeight: 1.25
-            wrapMode: Text.NoWrap
-        }
     }
 
     // Critically damped spring driving long scroll jumps, ported verbatim
