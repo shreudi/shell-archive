@@ -310,6 +310,8 @@ Item {
             // Drawer header: back button on subpages, title, full-settings shortcut
             RowLayout {
                 Layout.fillWidth: true
+                Layout.leftMargin: Theming.spacingSm
+                Layout.rightMargin: Theming.spacingSm
                 spacing: Math.round(10 * Theming.spacingMultiplier)
 
                 ColumnLayout {

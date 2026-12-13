@@ -170,6 +170,8 @@ Item {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
+                anchors.leftMargin: Theming.spacingMd + Math.round(6 * Theming.paddingMultiplier)
+                anchors.rightMargin: Theming.spacingMd + Math.round(6 * Theming.paddingMultiplier)
                 spacing: Math.round(10 * Theming.spacingMultiplier)
 
                 // Drag the panel by its header; translation is cumulative since grab
