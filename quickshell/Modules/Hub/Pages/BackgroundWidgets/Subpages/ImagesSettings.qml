@@ -8,6 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Components.Buttons
 import qs.Components.Rows
+import qs.Components.Shapes
 import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Hub.Components
@@ -43,6 +44,11 @@ HubPageBase {
                 return i
         }
         return 0
+    }
+
+    function _shapeTextFor(shape) {
+        var model = root._shapeModelFor(shape)
+        return model[root._shapeIndexFor(shape, model)].text
     }
 
     function entryFileName(entry) {
@@ -146,12 +152,14 @@ HubPageBase {
     }
 
     // Empty state card
-    Rectangle {
+    MatusConnectedRect {
+        id: emptyState
+
         visible: root.entries.length === 0
         Layout.fillWidth: true
         implicitHeight: Math.round(140 * Theming.paddingMultiplier)
-        radius: Theming.radiusLg
-        color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+        connected: false
+        standaloneRadius: Theming.radiusLg
 
         Column {
             anchors.centerIn: parent
@@ -161,7 +169,7 @@ HubPageBase {
                 anchors.horizontalCenter: parent.horizontalCenter
                 font.pixelSize: Math.round(40 * Theming.fontMultiplier)
                 text: "collections"
-                color: root.tone ? root.tone.acc : Theming.primary
+                color: emptyState.effTone ? emptyState.effTone.acc : Theming.primary
             }
 
             MatusText {
@@ -169,7 +177,7 @@ HubPageBase {
                 text: "No images pinned to desktop"
                 size: Theming.fontSizeNormal
                 weight: MatusText.Weight.Medium
-                color: Theming.surfaceVariantOn
+                color: emptyState.effTone ? emptyState.effTone.on : Theming.surfaceOn
             }
 
             MatusButton {
@@ -189,7 +197,7 @@ HubPageBase {
             values: root.entries
         }
 
-        delegate: Rectangle {
+        delegate: ColumnLayout {
             id: entryCard
 
             required property var modelData
@@ -197,29 +205,29 @@ HubPageBase {
 
             Layout.fillWidth: true
             Layout.topMargin: Theming.spacingMd
-            implicitHeight: cardCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
-            radius: Theming.radiusLg
-            color: root.tone ? root.tone.row : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            spacing: Math.round(2 * Theming.spacingMultiplier)
 
-            ColumnLayout {
-                id: cardCol
+            // Header segment: thumbnail preview, filename, browse, delete
+            MatusConnectedRect {
+                id: entryHeader
 
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Math.round(12 * Theming.paddingMultiplier)
-                spacing: Theming.spacingMd
+                Layout.fillWidth: true
+                first: true
+                implicitHeight: headerRow.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
 
-                // Header row: thumbnail preview, filename, shape selector, browse, delete
                 RowLayout {
-                    Layout.fillWidth: true
+                    id: headerRow
+
+                    anchors.fill: parent
+                    anchors.margins: Math.round(12 * Theming.paddingMultiplier)
                     spacing: Theming.spacingMd
 
-                    // Thumbnail box
+                    // Thumbnail masked by the entry's real shape (Rounded stays a plain round-rect)
                     ClippingRectangle {
                         Layout.preferredWidth: Math.round(48 * Theming.paddingMultiplier)
                         Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
-                        radius: Math.round(8 * Theming.radiusMultiplier)
+                        visible: (entryCard.modelData.shape || "Rounded") === "Rounded"
+                        radius: Theming.radiusSm
                         color: Theming.surfaceContainerHigh
 
                         Image {
@@ -235,45 +243,52 @@ HubPageBase {
                             anchors.centerIn: parent
                             visible: !entryCard.modelData.path || entryCard.modelData.path === ""
                             text: "add_photo_alternate"
-                            color: root.tone ? root.tone.acc : Theming.primary
+                            color: entryHeader.effTone ? entryHeader.effTone.acc : Theming.primary
                             font.pixelSize: Math.round(24 * Theming.fontMultiplier)
                         }
                     }
 
-                    // Metadata
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                        spacing: 2
+                    // Loader-gated like CustomImageWidget so Rounded entries never allocate the shape mask
+                    Loader {
+                        Layout.preferredWidth: Math.round(48 * Theming.paddingMultiplier)
+                        Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
+                        active: (entryCard.modelData.shape || "Rounded") !== "Rounded"
 
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: root.entryFileName(entryCard.modelData)
-                            size: Theming.fontSizeNormal
-                            weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
-                            elide: Text.ElideRight
-                        }
+                        sourceComponent: Component {
+                            ClippingMaterialShape {
+                                anchors.fill: parent
+                                shape: entryCard.modelData.shape
+                                color: Theming.surfaceContainerHigh
 
-                        MatusText {
-                            Layout.fillWidth: true
-                            text: (entryCard.modelData.size || 200) + "px · " + (entryCard.modelData.shape || "Rounded")
-                            size: Theming.fontSizeSmall
-                            color: Theming.surfaceVariantOn
+                                Image {
+                                    anchors.fill: parent
+                                    source: (entryCard.modelData.path && entryCard.modelData.path !== "") ? (entryCard.modelData.path.startsWith("/") ? "file://" + entryCard.modelData.path : entryCard.modelData.path) : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    cache: false
+                                    sourceSize: Qt.size(96, 96)
+                                    visible: entryCard.modelData.path && entryCard.modelData.path !== ""
+                                }
+
+                                MatusIcon {
+                                    anchors.centerIn: parent
+                                    visible: !entryCard.modelData.path || entryCard.modelData.path === ""
+                                    text: "add_photo_alternate"
+                                    color: entryHeader.effTone ? entryHeader.effTone.acc : Theming.primary
+                                    font.pixelSize: Math.round(24 * Theming.fontMultiplier)
+                                }
+                            }
                         }
                     }
 
-                    // Shape selector
-                    MatusSplitButton {
+                    // Filename
+                    MatusText {
+                        Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
-                        mode: MatusSplitButton.Mode.TextOnly
-                        model: root._shapeModelFor(entryCard.modelData.shape)
-                        currentIndex: root._shapeIndexFor(entryCard.modelData.shape, root._shapeModelFor(entryCard.modelData.shape))
-                        onSelected: function (idx) {
-                            root.commitEntry(entryCard.modelData.id, {
-                                shape: root._shapeModelFor(entryCard.modelData.shape)[idx].value
-                            })
-                        }
+                        text: root.entryFileName(entryCard.modelData)
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.Medium
+                        color: entryHeader.effTone ? entryHeader.effTone.on : Theming.surfaceOn
+                        elide: Text.ElideRight
                     }
 
                     // Browse image button
@@ -291,109 +306,232 @@ HubPageBase {
                         buttonSize: Theming.iconCircleSize
                         iconSize: Theming.iconSizeSm
                         iconName: "delete"
-                        iconColor: Theming.error
+                        bgColor: entryHeader.effTone ? entryHeader.effTone.bg : Theming.surfaceContainerHighest
+                        iconColor: entryHeader.effTone ? entryHeader.effTone.on : Theming.surfaceOn
+                        hoverColor: Theming.errorContainer
+                        hoverIconColor: Theming.errorContainerOn
                         onClicked: root.removeEntry(entryCard.modelData.id)
                     }
                 }
+            }
 
-                // Sizing slider
-                MatusSliderRow {
-                    id: sizeSlider
+            // Shape picker grid
+            MatusConnectedRect {
+                id: shapeSegment
 
-                    Layout.fillWidth: true
-                    first: true
-                    last: false
-                    connected: false
-                    title: "Image size"
-                    subtitle: "Dimensions of this photo on the desktop canvas"
-                    iconName: "photo_size_select_large"
-                    updateOnRelease: true
-                    value: entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
-                    minValue: 80
-                    maxValue: 400
-                    unit: " px"
-                    defaultValue: 200
-                    onSliderValueChanged: function (newVal) {
-                        root.commitEntry(entryCard.modelData.id, {
-                            size: newVal
-                        })
+                Layout.fillWidth: true
+                implicitHeight: shapeCol.implicitHeight + Math.round(24 * Theming.paddingMultiplier)
+
+                ColumnLayout {
+                    id: shapeCol
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Math.round(12 * Theming.paddingMultiplier)
+                    spacing: Math.round(10 * Theming.spacingMultiplier)
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        MatusIcon {
+                            Layout.alignment: Qt.AlignVCenter
+                            text: "shapes"
+                            color: shapeSegment.effTone ? shapeSegment.effTone.acc : Theming.primary
+                            font.pixelSize: Theming.iconSizeSm
+                        }
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignVCenter
+                            text: "Shape"
+                            size: Theming.fontSizeSmall
+                            weight: MatusText.Weight.Medium
+                            color: shapeSegment.effTone ? shapeSegment.effTone.on : Theming.surfaceOn
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                        }
+
+                        MatusText {
+                            Layout.alignment: Qt.AlignVCenter
+                            text: root._shapeTextFor(entryCard.modelData.shape)
+                            size: Theming.fontSizeSmall
+                            color: shapeSegment.effTone ? Theming.withAlpha(shapeSegment.effTone.on, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        }
                     }
-                    onResetClicked: {
-                        root.commitEntry(entryCard.modelData.id, {
-                            size: 200
-                        })
-                        sizeSlider.value = Qt.binding(function () {
-                            return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
-                        })
-                        MatusLogger.log("Set", "Custom image size reset to 200px")
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: 6
+                        columnSpacing: Math.round(6 * Theming.paddingMultiplier)
+                        rowSpacing: Math.round(6 * Theming.paddingMultiplier)
+
+                        Repeater {
+                            model: root._shapeModelFor(entryCard.modelData.shape)
+
+                            delegate: Item {
+                                id: shapeTile
+
+                                required property var modelData
+                                required property int index
+
+                                readonly property bool _selected: shapeTile.modelData.value === (entryCard.modelData.shape || "Rounded")
+                                readonly property color _tileBg: shapeTile._selected ? (shapeSegment.effTone ? shapeSegment.effTone.acc : Theming.primary) : (shapeSegment.effTone ? shapeSegment.effTone.well : Theming.surfaceContainerHigh)
+                                readonly property color _tileFg: shapeTile._selected ? (shapeSegment.effTone ? shapeSegment.effTone.accOn : Theming.primaryOn) : (shapeSegment.effTone ? shapeSegment.effTone.on : Theming.surfaceOn)
+
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Math.round(56 * Theming.paddingMultiplier)
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Theming.radiusSm
+                                    color: shapeTile._tileBg
+                                }
+
+                                // Rounded is a plain rect, not a MaterialShape name
+                                Rectangle {
+                                    visible: shapeTile.modelData.value === "Rounded"
+                                    anchors.centerIn: parent
+                                    width: Math.round(38 * Theming.paddingMultiplier)
+                                    height: width
+                                    radius: Math.round(10 * Theming.paddingMultiplier)
+                                    color: shapeTile._tileFg
+                                }
+
+                                MaterialShape {
+                                    visible: shapeTile.modelData.value !== "Rounded"
+                                    anchors.centerIn: parent
+                                    width: Math.round(38 * Theming.paddingMultiplier)
+                                    height: width
+                                    shapeString: shapeTile.modelData.value
+                                    color: shapeTile._tileFg
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Theming.radiusSm
+                                    color: tileArea.containsMouse ? Theming.withAlpha(shapeTile._tileFg, Theming.opacityHover) : "transparent"
+                                }
+
+                                MatusIcon {
+                                    visible: shapeTile._selected
+                                    anchors.top: parent.top
+                                    anchors.right: parent.right
+                                    anchors.margins: Math.round(4 * Theming.paddingMultiplier)
+                                    text: "check"
+                                    font.pixelSize: Theming.iconSizeSm
+                                    color: shapeTile._tileFg
+                                }
+
+                                MouseArea {
+                                    id: tileArea
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.commitEntry(entryCard.modelData.id, {
+                                        shape: shapeTile.modelData.value
+                                    })
+                                }
+                            }
+                        }
                     }
                 }
+            }
 
-                // Corner radius slider (when shape is Rounded)
-                MatusSliderRow {
-                    id: radiusSlider
+            // Sizing slider
+            MatusSliderRow {
+                id: sizeSlider
 
-                    Layout.fillWidth: true
-                    visible: (entryCard.modelData.shape || "Rounded") === "Rounded"
-                    first: false
-                    last: false
-                    connected: false
-                    title: "Corner radius"
-                    subtitle: "Soft corner curvature on the natural shape"
-                    iconName: "rounded_corner"
-                    updateOnRelease: true
-                    value: entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
-                    minValue: 0
-                    maxValue: 64
-                    unit: " px"
-                    defaultValue: 24
-                    onSliderValueChanged: function (newVal) {
-                        root.commitEntry(entryCard.modelData.id, {
-                            cornerRadius: newVal
-                        })
-                    }
-                    onResetClicked: {
-                        root.commitEntry(entryCard.modelData.id, {
-                            cornerRadius: 24
-                        })
-                        radiusSlider.value = Qt.binding(function () {
-                            return entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
-                        })
-                        MatusLogger.log("Set", "Custom image corner radius reset to 24px")
-                    }
+                Layout.fillWidth: true
+                connected: true
+                mode: MatusSliderRow.Mode.Title
+                title: "Image size"
+                iconName: "photo_size_select_large"
+                updateOnRelease: true
+                value: entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
+                minValue: 80
+                maxValue: 400
+                unit: " px"
+                defaultValue: 200
+                onSliderValueChanged: function (newVal) {
+                    root.commitEntry(entryCard.modelData.id, {
+                        size: newVal
+                    })
                 }
+                onResetClicked: {
+                    root.commitEntry(entryCard.modelData.id, {
+                        size: 200
+                    })
+                    sizeSlider.value = Qt.binding(function () {
+                        return entryCard.modelData.size !== undefined ? entryCard.modelData.size : 200
+                    })
+                    MatusLogger.log("Set", "Custom image size reset to 200px")
+                }
+            }
 
-                // Scale slider
-                MatusSliderRow {
-                    id: scaleSlider
+            // Corner radius slider (when shape is Rounded)
+            MatusSliderRow {
+                id: radiusSlider
 
-                    Layout.fillWidth: true
-                    first: false
-                    last: true
-                    connected: false
-                    title: "Scale"
-                    subtitle: "Visual scale percentage on desktop canvas"
-                    iconName: "aspect_ratio"
-                    updateOnRelease: true
-                    value: Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
-                    minValue: 50
-                    maxValue: 200
-                    unit: "%"
-                    defaultValue: 100
-                    onSliderValueChanged: function (newVal) {
-                        root.commitEntry(entryCard.modelData.id, {
-                            scale: newVal / 100
-                        })
-                    }
-                    onResetClicked: {
-                        root.commitEntry(entryCard.modelData.id, {
-                            scale: 1.0
-                        })
-                        scaleSlider.value = Qt.binding(function () {
-                            return Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
-                        })
-                        MatusLogger.log("Set", "Custom image scale reset to 100%")
-                    }
+                Layout.fillWidth: true
+                visible: (entryCard.modelData.shape || "Rounded") === "Rounded"
+                connected: true
+                mode: MatusSliderRow.Mode.Title
+                title: "Corner radius"
+                iconName: "rounded_corner"
+                updateOnRelease: true
+                value: entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
+                minValue: 0
+                maxValue: 64
+                unit: " px"
+                defaultValue: 24
+                onSliderValueChanged: function (newVal) {
+                    root.commitEntry(entryCard.modelData.id, {
+                        cornerRadius: newVal
+                    })
+                }
+                onResetClicked: {
+                    root.commitEntry(entryCard.modelData.id, {
+                        cornerRadius: 24
+                    })
+                    radiusSlider.value = Qt.binding(function () {
+                        return entryCard.modelData.cornerRadius !== undefined ? entryCard.modelData.cornerRadius : 24
+                    })
+                    MatusLogger.log("Set", "Custom image corner radius reset to 24px")
+                }
+            }
+
+            // Scale slider
+            MatusSliderRow {
+                id: scaleSlider
+
+                Layout.fillWidth: true
+                last: true
+                connected: true
+                mode: MatusSliderRow.Mode.Title
+                title: "Scale"
+                iconName: "aspect_ratio"
+                updateOnRelease: true
+                value: Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
+                minValue: 50
+                maxValue: 200
+                unit: "%"
+                defaultValue: 100
+                onSliderValueChanged: function (newVal) {
+                    root.commitEntry(entryCard.modelData.id, {
+                        scale: newVal / 100
+                    })
+                }
+                onResetClicked: {
+                    root.commitEntry(entryCard.modelData.id, {
+                        scale: 1.0
+                    })
+                    scaleSlider.value = Qt.binding(function () {
+                        return Math.round(((entryCard.modelData.scale !== undefined && entryCard.modelData.scale > 0) ? entryCard.modelData.scale : 1.0) * 100)
+                    })
+                    MatusLogger.log("Set", "Custom image scale reset to 100%")
                 }
             }
         }
