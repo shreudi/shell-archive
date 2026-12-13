@@ -1,7 +1,6 @@
 .pragma library
 
-// Pure entry-list ops shared by Images/Sticker settings; callers own the
-// MatusConfig root, enabled flag, and log lines.
+// Entry-list ops shared by Images/Sticker settings; callers own config root, enabled flag, log lines.
 function entryFileName(entry) {
     var p = entry.path || ""
     return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
