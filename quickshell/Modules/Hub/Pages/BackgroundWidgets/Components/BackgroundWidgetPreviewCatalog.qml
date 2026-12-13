@@ -61,9 +61,10 @@ Item {
     }
     readonly property Component cLyrics: Component {
         MediaWidgets.LyricsWidget {
+            preview: true
             fontSize: 20
             size: "medium"
-            showBackground: true
+            showBackground: false
             backgroundType: "art"
             alignment: "center"
             locked: true

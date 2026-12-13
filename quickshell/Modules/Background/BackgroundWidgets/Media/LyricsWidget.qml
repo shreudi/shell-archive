@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "../../../Bar/Popout/Dashboard/Music/LyricsLayout.js" as LyricsModel
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
@@ -20,13 +21,41 @@ Item {
     property string alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
     property bool invertColors: MatusConfig.backgroundWidgets.lyrics.invertColors ?? false
     property bool locked: true
+    // Catalog previews: simulated lyrics instead of the live service feed
+    property bool preview: false
+
+    // Simulated playback for edit mode / previews: real LyricsLine rendering off a fake clock
+    readonly property bool _simulating: root.preview || MatusEditMode.active
+    readonly property var _simTexts: ["this is a lyrics widget", "it sings the words you hear", "when a song is playing", "it lights up line by line", "but no song is playing", "so we're making this up", "la la la, still no music", "best widget on the desktop"]
+    readonly property int _simLineMs: MatusMotion.durationExtraLong1 * 4
+    readonly property real _simLineSec: root._simLineMs / 1000
+    readonly property var _simItems: LyricsModel.buildItems(root._simTexts.map((text, i) => ({
+                "t": i * root._simLineSec,
+                "e": (i + 1) * root._simLineSec,
+                "x": text,
+                "parts": [
+                    {
+                        "x": text,
+                        "t": i * root._simLineSec,
+                        "e": (i + 1) * root._simLineSec,
+                        "side": 0
+                    }
+                ]
+            })), LyricsModel.metrics.breakGap)
+    readonly property var _simPalette: Theming.rolePalette(root.invertColors)
+    property real _simTime: 0
+    readonly property int _simCentre: Math.min(root._simTexts.length - 1, Math.floor(root._simTime / root._simLineSec))
 
     readonly property var _player: MatusMprisService.activePlayer
+
     readonly property string _artUrl: root._player && root._player.trackArtUrl ? root._player.trackArtUrl.toString() : ""
+
     readonly property bool _hasArt: root._artUrl.length > 0
 
     readonly property real _screenWidth: root.Window.window ? root.Window.window.width : Screen.width
+
     readonly property real _screenHeight: root.Window.window ? root.Window.window.height : Screen.height
+
     readonly property real _canvasX: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -34,6 +63,7 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.x : 0) + (p3 ? p3.x : 0) + (p2 ? p2.x : 0) + (p1 ? p1.x : 0) + root.x
     }
+
     readonly property real _canvasY: {
         const p1 = root.parent
         const p2 = p1 ? p1.parent : null
@@ -41,9 +71,13 @@ Item {
         const p4 = p3 ? p3.parent : null
         return (p4 ? p4.y : 0) + (p3 ? p3.y : 0) + (p2 ? p2.y : 0) + (p1 ? p1.y : 0) + root.y
     }
+
     readonly property real _cornerRadius: 26
+
     readonly property real _linePitch: Math.ceil(root.fontSize * 1.25) + 18
+
     readonly property real _targetWidth: Math.max(380, Math.round(root.fontSize * 21))
+
     readonly property real _targetHeight: {
         switch (root.size.toLowerCase()) {
         case "small":
@@ -59,6 +93,28 @@ Item {
         }
     }
 
+    function _simFollow() {
+        const transcript = simTranscript
+        if (!transcript || transcript.count === 0)
+            return
+        const centre = root._simCentre
+        const oldY = transcript.contentY
+        transcript.cancelFlick()
+        transcript.positionViewAtIndex(centre, ListView.Center)
+        const delta = transcript.contentY - oldY
+        const wrapped = Math.abs(delta) > transcript.height
+        for (const row of transcript.contentItem.children) {
+            if (!row.push || row.index < 0)
+                continue
+            if (wrapped) {
+                row.settle()
+                continue
+            }
+            const lag = Math.abs(centre - row.index)
+            row.push(delta, Math.min(lag, LyricsModel.metrics.trackMaxPush) * row.moveDuration * LyricsModel.metrics.trackPushShare)
+        }
+    }
+
     implicitWidth: root._targetWidth
     implicitHeight: root._targetHeight
     width: implicitWidth
@@ -67,6 +123,12 @@ Item {
     scale: 0.9
 
     Component.onCompleted: Qt.callLater(popAnim.start)
+
+    on_SimCentreChanged: root._simFollow()
+    on_SimulatingChanged: {
+        if (root._simulating)
+            Qt.callLater(root._simFollow)
+    }
 
     PopAnim {
         id: popAnim
@@ -100,8 +162,88 @@ Item {
         anchors.bottomMargin: root.showBackground ? 12 : 2
         enabled: root.locked
 
+        // Simulated lyrics (edit mode / preview): real LyricsLine rows off a fake clock,
+        // so sweep, depth blur and push/settle springs match the live view exactly
+        Item {
+            id: simViewport
+
+            anchors.fill: parent
+            visible: root._simulating
+
+            LineMeasure {
+                id: simBoldMetrics
+
+                size: root.fontSize
+                weight: MatusText.Weight.Bold
+            }
+
+            LineMeasure {
+                id: simBackgroundMetrics
+
+                size: Math.round(root.fontSize * 0.72)
+                weight: MatusText.Weight.Medium
+                italic: true
+            }
+
+            ListView {
+                id: simTranscript
+
+                anchors.fill: parent
+                clip: true
+                interactive: false
+                reuseItems: true
+                cacheBuffer: Math.max(0, Math.round(height / 2))
+                spacing: Theming.spacingSm
+                model: root._simItems
+                boundsBehavior: Flickable.StopAtBounds
+                layer.enabled: visible && width > 0 && height > 0 && contentHeight > height
+                layer.effect: MatusFadeEffect {
+                    view: simTranscript
+                    fadeAmount: 0.16
+                }
+                header: Item {
+                    width: simTranscript.width
+                    height: Math.max(0, simTranscript.height / 2 - root._linePitch / 2)
+                }
+                footer: Item {
+                    width: simTranscript.width
+                    height: Math.max(0, simTranscript.height / 2 - root._linePitch / 2)
+                }
+
+                delegate: LyricsLine {
+                    id: line
+
+                    required property var modelData
+
+                    width: simTranscript.width
+                    item: modelData
+                    controller: simController
+                    clock: Math.abs(line.index - root._simCentre) <= 1 ? root._simTime : (line.index < root._simCentre ? Infinity : -1)
+                    promoted: line.index === root._simCentre
+                    centreItem: root._simCentre
+                    synced: true
+                    following: true
+                    playing: true
+                    sweep: true
+                    animationsEnabled: true
+                    desktopPalette: true
+                    leadFontSize: root.fontSize
+                    leadMetrics: simBoldMetrics
+                    backgroundMetrics: simBackgroundMetrics
+                    breakSize: Theming.iconSize
+                    textAlignment: root.alignment.toLowerCase() === "left" ? "left" : root.alignment.toLowerCase() === "right" ? "right" : "center"
+                    activeWordColor: root._simPalette.inverseSurface
+                    unsungWordColor: root._simPalette.primary
+                    inactiveLineColor: root._simPalette.primary
+                    textOnSurface: root._simPalette.surfaceOn
+                    shadowBaseColor: root._simPalette.shadow
+                }
+            }
+        }
+
         LyricsView {
             anchors.fill: parent
+            visible: !root._simulating
             leadFontSize: root.fontSize
             textAlignment: root.alignment
             invertColors: root.invertColors
@@ -109,6 +251,21 @@ Item {
             showEmptyStates: false
             interactive: root.locked
         }
+    }
+
+    // Simulation drivers: fake playback clock + inert controller (lines can't seek)
+    FrameAnimation {
+        id: simClock
+
+        running: root._simulating && root.visible
+        onTriggered: root._simTime = (root._simTime + frameTime) % (root._simTexts.length * root._simLineSec)
+    }
+
+    QtObject {
+        id: simController
+
+        property bool jumping: false
+        property bool canSeekLines: false
     }
 
     // Ambient blurred album art backdrop
@@ -194,6 +351,33 @@ Item {
                 radius: Math.max(0, root._cornerRadius - Math.round(6 * Theming.paddingMultiplier))
                 color: Theming.withAlpha(Theming.shadow, 0.22)
             }
+        }
+    }
+
+    // LineMeasure probe using MatusText with the exact Google Sans Flex variable axes (mirrors LyricsView)
+    component LineMeasure: Item {
+        id: measure
+
+        property alias size: probe.size
+        property alias weight: probe.weight
+        property alias italic: probe.font.italic
+        readonly property real lineHeight: probe.implicitHeight
+
+        function advanceWidth(text) {
+            probe.text = text
+            return probe.implicitWidth
+        }
+
+        visible: false
+
+        MatusText {
+            id: probe
+
+            visible: false
+            text: "Ag"
+            renderType: Text.QtRendering
+            lineHeight: 1.25
+            wrapMode: Text.NoWrap
         }
     }
 }
