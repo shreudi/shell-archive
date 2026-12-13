@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "EntryList.js" as EntryList
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -19,24 +20,16 @@ HubPageBase {
     property int _idCounter: 0
 
     function _entryFileName(entry) {
-        var p = entry.path || ""
-        return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
+        return EntryList.entryFileName(entry)
     }
 
     function _commitEntry(id, patch) {
-        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice()
-        for (let i = 0; i < arr.length; i++) {
-            if (arr[i].id === id)
-                arr[i] = Object.assign({}, arr[i], patch)
-        }
-        MatusConfig.backgroundWidgets.sticker.stickers = arr
+        MatusConfig.backgroundWidgets.sticker.stickers = EntryList.commitEntry(MatusConfig.backgroundWidgets.sticker.stickers, id, patch)
     }
 
     function _addEntry(path) {
-        var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice()
         root._idCounter++
-        arr.push({
-            id: Date.now().toString(36) + "_" + root._idCounter.toString(36),
+        MatusConfig.backgroundWidgets.sticker.stickers = EntryList.addEntry(MatusConfig.backgroundWidgets.sticker.stickers, EntryList.makeId(root._idCounter), {
             path: path || "",
             size: 200,
             outlineWidth: 8,
@@ -44,13 +37,12 @@ HubPageBase {
             x: -1,
             y: -1
         })
-        MatusConfig.backgroundWidgets.sticker.stickers = arr
         MatusConfig.backgroundWidgets.sticker.enabled = true
         MatusLogger.log("Set", "Sticker added")
     }
 
     function _removeEntry(id) {
-        var remaining = (MatusConfig.backgroundWidgets.sticker.stickers || []).filter(e => e.id !== id)
+        var remaining = EntryList.removeEntry(MatusConfig.backgroundWidgets.sticker.stickers, id)
         MatusConfig.backgroundWidgets.sticker.stickers = remaining
         if (remaining.length === 0)
             MatusConfig.backgroundWidgets.sticker.enabled = false
