@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -19,6 +20,10 @@ Rectangle {
     property bool previewsLive: false
     // Entrance cascade scalar (drawer page transitions); 1 = settled
     property real cascadeT: 1.0
+    // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
+    property real _hoverFactor: 1.0
     // Overrides the size footer (e.g. sticker pinned count in Hub)
     property string subtitle: ""
     property var tone: null
@@ -37,17 +42,42 @@ Rectangle {
     signal toggleRequested
     signal settingsRequested
 
+    function _syncHoverFactor() {
+        _hoverFactor = cascadeT > 0.99 ? (cardArea.containsPress ? pressScale : cardArea.containsMouse ? hoverScale : 1.0) : 1.0
+    }
+
     Layout.fillWidth: true
     implicitHeight: Math.round(212 * Theming.paddingMultiplier)
     radius: Math.round(26 * Theming.radiusMultiplier)
     color: card._cardColor
     opacity: card.cascadeT
-    scale: card.cascadeT
+    scale: card.cascadeT * card._hoverFactor
+    z: cardArea.containsMouse ? 2 : 0
     transform: Translate {
         y: (1.0 - card.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
     }
     layer.enabled: card.cascadeT > 0.001 && card.cascadeT < 0.999
     layer.smooth: true
+
+    onCascadeTChanged: card._syncHoverFactor()
+
+    Behavior on _hoverFactor {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Connections {
+        function onContainsMouseChanged() {
+            card._syncHoverFactor()
+        }
+
+        function onContainsPressChanged() {
+            card._syncHoverFactor()
+        }
+
+        target: cardArea
+    }
 
     // Rounded clipping for the hover layer and preview well (plain clip ignores radius)
     ClippingRectangle {
