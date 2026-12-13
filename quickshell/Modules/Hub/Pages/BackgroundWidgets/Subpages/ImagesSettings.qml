@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import "EntryList.js" as EntryList
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -50,24 +51,16 @@ HubPageBase {
     }
 
     function _entryFileName(entry) {
-        var p = entry.path || ""
-        return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
+        return EntryList.entryFileName(entry)
     }
 
     function _commitEntry(id, patch) {
-        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
-        for (let i = 0; i < arr.length; i++) {
-            if (arr[i].id === id)
-                arr[i] = Object.assign({}, arr[i], patch)
-        }
-        MatusConfig.backgroundWidgets.customImage.images = arr
+        MatusConfig.backgroundWidgets.customImage.images = EntryList.commitEntry(MatusConfig.backgroundWidgets.customImage.images, id, patch)
     }
 
     function _addEntry(path, shape) {
-        var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
         root._idCounter++
-        arr.push({
-            id: Date.now().toString(36) + "_" + root._idCounter.toString(36),
+        MatusConfig.backgroundWidgets.customImage.images = EntryList.addEntry(MatusConfig.backgroundWidgets.customImage.images, EntryList.makeId(root._idCounter), {
             path: path || "",
             size: 200,
             shape: shape || "Rounded",
@@ -75,13 +68,12 @@ HubPageBase {
             x: -1,
             y: -1
         })
-        MatusConfig.backgroundWidgets.customImage.images = arr
         MatusConfig.backgroundWidgets.customImage.enabled = true
         MatusLogger.log("Set", "Custom image added")
     }
 
     function _removeEntry(id) {
-        var remaining = (MatusConfig.backgroundWidgets.customImage.images || []).filter(e => e.id !== id)
+        var remaining = EntryList.removeEntry(MatusConfig.backgroundWidgets.customImage.images, id)
         MatusConfig.backgroundWidgets.customImage.images = remaining
         if (remaining.length === 0)
             MatusConfig.backgroundWidgets.customImage.enabled = false

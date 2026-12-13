@@ -170,14 +170,14 @@ Item {
             anchors.fill: parent
             visible: root._simulating
 
-            LineMeasure {
+            LyricsLineMeasure {
                 id: simBoldMetrics
 
                 size: root.fontSize
                 weight: MatusText.Weight.Bold
             }
 
-            LineMeasure {
+            LyricsLineMeasure {
                 id: simBackgroundMetrics
 
                 size: Math.round(root.fontSize * 0.72)
@@ -351,33 +351,6 @@ Item {
                 radius: Math.max(0, root._cornerRadius - Math.round(6 * Theming.paddingMultiplier))
                 color: Theming.withAlpha(Theming.shadow, 0.22)
             }
-        }
-    }
-
-    // LineMeasure probe using MatusText with the exact Google Sans Flex variable axes (mirrors LyricsView)
-    component LineMeasure: Item {
-        id: measure
-
-        property alias size: probe.size
-        property alias weight: probe.weight
-        property alias italic: probe.font.italic
-        readonly property real lineHeight: probe.implicitHeight
-
-        function advanceWidth(text) {
-            probe.text = text
-            return probe.implicitWidth
-        }
-
-        visible: false
-
-        MatusText {
-            id: probe
-
-            visible: false
-            text: "Ag"
-            renderType: Text.QtRendering
-            lineHeight: 1.25
-            wrapMode: Text.NoWrap
         }
     }
 }

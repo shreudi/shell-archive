@@ -51,28 +51,12 @@ Item {
     property real _frozenX: 0
     property real _frozenY: 0
 
-    // subPageIdx -> settings page component (index-correlated with Hub subpages)
-    readonly property var _pageForIdx: ({
-            1: cookieSettingsComp,
-            2: pixelSettingsComp,
-            3: stackedSettingsComp,
-            4: smoothSettingsComp,
-            5: weatherPillComp,
-            6: weatherCardComp,
-            7: atAGlanceComp,
-            8: calendarComp,
-            9: todoComp,
-            10: notesComp,
-            11: timersComp,
-            12: resourcesComp,
-            13: mediaComp,
-            14: visualiserComp,
-            15: imagesComp,
-            16: customTextComp,
-            17: userCardComp,
-            18: stickerComp,
-            19: lyricsComp
-        })
+    // subPageIdx -> settings page file (index-correlated with Hub subpages, 0 unused)
+    readonly property var _pageFiles: ["", "CookieClockSettings.qml", "PixelClockSettings.qml", "StackedClockSettings.qml", "SmoothClockSettings.qml", "WeatherPillSettings.qml", "WeatherCardSettings.qml", "AtAGlanceSettings.qml", "CalendarSettings.qml", "TodoSettings.qml", "NotesSettings.qml", "TimersSettings.qml", "ResourcesSettings.qml", "MediaSettings.qml", "VisualiserSettings.qml", "ImagesSettings.qml", "CustomTextSettings.qml", "UserCardSettings.qml", "StickerSettings.qml", "LyricsSettings.qml"]
+    readonly property url _pageUrl: {
+        var f = root._pageFiles[root._subPageIdx]
+        return f ? Qt.resolvedUrl("../../Hub/Pages/BackgroundWidgets/Subpages/" + f) : ""
+    }
 
     implicitWidth: Math.round(580 * Theming.paddingMultiplier)
     // Fits the loaded page's rows exactly (scrolls past the cap); the max-height fallback only applies while hidden pre-load
@@ -255,7 +239,7 @@ Item {
 
                     anchors.fill: parent
                     active: MatusEditMode.widgetMenuOpen || root._shown || root.visible
-                    sourceComponent: root._pageForIdx[root._subPageIdx] ?? null
+                    source: root._pageUrl
                     asynchronous: true
                     onLoaded: {
                         item.isSubPage = false
@@ -267,118 +251,5 @@ Item {
                 }
             }
         }
-    }
-    Component {
-        id: cookieSettingsComp
-
-        BWSubpages.CookieClockSettings {}
-    }
-
-    Component {
-        id: pixelSettingsComp
-
-        BWSubpages.PixelClockSettings {}
-    }
-
-    Component {
-        id: stackedSettingsComp
-
-        BWSubpages.StackedClockSettings {}
-    }
-
-    Component {
-        id: smoothSettingsComp
-
-        BWSubpages.SmoothClockSettings {}
-    }
-
-    Component {
-        id: weatherPillComp
-
-        BWSubpages.WeatherPillSettings {}
-    }
-
-    Component {
-        id: weatherCardComp
-
-        BWSubpages.WeatherCardSettings {}
-    }
-
-    Component {
-        id: atAGlanceComp
-
-        BWSubpages.AtAGlanceSettings {}
-    }
-
-    Component {
-        id: calendarComp
-
-        BWSubpages.CalendarSettings {}
-    }
-
-    Component {
-        id: todoComp
-
-        BWSubpages.TodoSettings {}
-    }
-
-    Component {
-        id: notesComp
-
-        BWSubpages.NotesSettings {}
-    }
-
-    Component {
-        id: timersComp
-
-        BWSubpages.TimersSettings {}
-    }
-
-    Component {
-        id: resourcesComp
-
-        BWSubpages.ResourcesSettings {}
-    }
-
-    Component {
-        id: mediaComp
-
-        BWSubpages.MediaSettings {}
-    }
-
-    Component {
-        id: visualiserComp
-
-        BWSubpages.VisualiserSettings {}
-    }
-
-    Component {
-        id: imagesComp
-
-        BWSubpages.ImagesSettings {}
-    }
-
-    Component {
-        id: customTextComp
-
-        BWSubpages.CustomTextSettings {}
-    }
-
-    Component {
-        id: userCardComp
-
-        BWSubpages.UserCardSettings {}
-    }
-
-    Component {
-        id: stickerComp
-
-        BWSubpages.StickerSettings {}
-    }
-
-    Component {
-        id: lyricsComp
-
-        BWSubpages.LyricsSettings {}
     }
 }
