@@ -1,14 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
-// Shared home category card (Hub home grid + edit-mode drawer): label over a
-// live representative preview bleeding off the right edge.
+// Shared home category card (Hub home grid + edit-mode drawer): label beside
+// a live representative preview fitted inside the right edge.
 Rectangle {
     id: card
 
@@ -20,119 +20,69 @@ Rectangle {
     property bool previewsLive: false
     // Entrance cascade scalar (drawer page transitions); 1 = settled
     property real cascadeT: 1.0
+    // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
+    property real _hoverFactor: 1.0
 
     readonly property color _surface: Theming.surfaceContainerLow
 
     signal activated
+
+    function _syncHoverFactor() {
+        _hoverFactor = cascadeT > 0.99 ? (cardArea.containsPress ? pressScale : cardArea.containsMouse ? hoverScale : 1.0) : 1.0
+    }
 
     Layout.fillWidth: true
     implicitHeight: Math.round(148 * Theming.paddingMultiplier)
     radius: Math.round(26 * Theming.radiusMultiplier)
     color: Theming.withAlpha(card._surface, MatusConfig.appearance.layerTransparency)
     opacity: card.cascadeT
-    scale: card.cascadeT
+    scale: card.cascadeT * card._hoverFactor
+    z: cardArea.containsMouse ? 2 : 0
     transform: Translate {
         y: (1.0 - card.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
     }
     layer.enabled: card.cascadeT > 0.001 && card.cascadeT < 0.999
     layer.smooth: true
 
-    // Rounded clipping for the bleed preview (plain clip ignores radius)
+    onCascadeTChanged: card._syncHoverFactor()
+
+    Behavior on _hoverFactor {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Connections {
+        function onContainsMouseChanged() {
+            card._syncHoverFactor()
+        }
+
+        function onContainsPressChanged() {
+            card._syncHoverFactor()
+        }
+
+        target: cardArea
+    }
+
+    // Rounded clipping for the preview (plain clip ignores radius)
     ClippingRectangle {
         anchors.fill: parent
         radius: card.radius
         color: "transparent"
 
-        // Live representative preview bleeding off the right edge, masked by
-        // horizontal + bottom fades into the card surface (opaque card bg
-        // underneath, so fading to transparent melts the preview in).
-        // Two nested mask hosts: a mask gradient is single-axis.
-        Item {
-            anchors.fill: parent
-            layer.enabled: card.previewsLive
-            layer.effect: MultiEffect {
-                maskEnabled: true
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-                maskSource: fadeMaskH
-
-                Rectangle {
-                    id: fadeMaskH
-
-                    anchors.fill: parent
-                    visible: false
-                    layer.enabled: true
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-
-                        // MatusFadeEffect-style profile, softened: near-0 at
-                        // the left edge, fully opaque between the fade bands,
-                        // softened at the right (bleed-off) edge
-                        GradientStop {
-                            position: 0.0
-                            color: Qt.rgba(0.0, 0.0, 0.0, 0.22)
-                        }
-                        GradientStop {
-                            position: 0.52
-                            color: Qt.rgba(0.0, 0.0, 0.0, 1.0)
-                        }
-                        GradientStop {
-                            position: 0.86
-                            color: Qt.rgba(0.0, 0.0, 0.0, 1.0)
-                        }
-                        GradientStop {
-                            position: 1.0
-                            color: Qt.rgba(0.0, 0.0, 0.0, 0.3)
-                        }
-                    }
-                }
-            }
-
-            Item {
-                anchors.fill: parent
-                layer.enabled: card.previewsLive
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskThresholdMin: 0.5
-                    maskSpreadAtMin: 1.0
-                    maskSource: fadeMaskV
-
-                    Rectangle {
-                        id: fadeMaskV
-
-                        anchors.fill: parent
-                        visible: false
-                        layer.enabled: true
-                        gradient: Gradient {
-                            // Bottom fade only; opaque through the top
-                            GradientStop {
-                                position: 0.0
-                                color: Qt.rgba(0.0, 0.0, 0.0, 1.0)
-                            }
-                            GradientStop {
-                                position: 0.74
-                                color: Qt.rgba(0.0, 0.0, 0.0, 1.0)
-                            }
-                            GradientStop {
-                                position: 1.0
-                                color: Qt.rgba(0.0, 0.0, 0.0, 0.3)
-                            }
-                        }
-                    }
-                }
-
-                BackgroundWidgetPreview {
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.right: parent.right
-                    width: Math.round(parent.width * 0.66)
-                    bleed: true
-                    catalog: card.catalog
-                    entry: card.representativeEntry
-                    shapeName: card.shapeName
-                    previewActive: card.previewsLive
-                }
-            }
+        // Live representative preview, fitted inside the right edge
+        BackgroundWidgetPreview {
+            anchors.right: parent.right
+            anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(Math.round(parent.width * 0.58), Math.round(parent.height * 1.7))
+            height: parent.height - Math.round(24 * Theming.paddingMultiplier)
+            catalog: card.catalog
+            entry: card.representativeEntry
+            shapeName: card.shapeName
+            previewActive: card.previewsLive
         }
     }
 

@@ -2,9 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Services
 import qs.Components.Shapes
-import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Calendar as CalendarWidgets
 import qs.Modules.Background.BackgroundWidgets.Clock as ClockWidgets
 import qs.Modules.Background.BackgroundWidgets.CustomPersonal as CustomPersonalWidgets
@@ -63,12 +61,11 @@ Item {
     }
     readonly property Component cLyrics: Component {
         MediaWidgets.LyricsWidget {
+            preview: true
             fontSize: 20
             size: "medium"
-            showBackground: true
-            backgroundType: "art"
+            showBackground: false
             alignment: "center"
-            locked: true
         }
     }
     readonly property Component cTodo: Component {
@@ -122,11 +119,27 @@ Item {
             widgetScale: 1.0
         }
     }
+    // Shape placeholders: primary-container silhouette with a watermark
+    // slot where the pinned image would go
     readonly property Component cShape: Component {
-        MaterialShape {
+        Item {
+            id: shapePlaceholder
+
+            property string shapeString: ""
+
             implicitWidth: 200
             implicitHeight: 200
-            color: Theming.primaryContainer
+
+            MaterialShape {
+                anchors.fill: parent
+                shapeString: shapePlaceholder.shapeString
+                color: Theming.primaryContainer
+            }
+
+            MaterialWatermark {
+                anchors.centerIn: parent
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.35)
+            }
         }
     }
     readonly property Component cRoundedShape: Component {
@@ -135,9 +148,14 @@ Item {
             implicitHeight: 200
             radius: 24
             color: Theming.primaryContainer
+
+            MaterialWatermark {
+                anchors.centerIn: parent
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.35)
+            }
         }
     }
-    // Home representative for Images: avatar photo placeholder in a cookie shape
+    // Home representative for Images: placeholder in a cookie shape
     readonly property Component cAvatarShape: Component {
         ClippingMaterialShape {
             implicitWidth: 200
@@ -145,26 +163,9 @@ Item {
             shape: "Cookie12Sided"
             color: Theming.primaryContainer
 
-            Image {
-                id: avatarImage
-
-                anchors.fill: parent
-                source: MatusFaceService.faceUrl
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: false
-                smooth: true
-                mipmap: true
-                sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
-                visible: status === Image.Ready
-            }
-
-            MatusIcon {
+            MaterialWatermark {
                 anchors.centerIn: parent
-                text: "person"
-                font.pixelSize: Math.round(64 * Theming.fontMultiplier)
-                color: Theming.primaryContainerOn
-                visible: avatarImage.status !== Image.Ready
+                color: Theming.withAlpha(Theming.primaryContainerOn, 0.35)
             }
         }
     }
@@ -177,7 +178,7 @@ Item {
             "Media": "music_note",
             "Productivity": "checklist",
             "System": "memory",
-            "Custom & Personal": "palette",
+            "Personal": "palette",
             "Images": "image"
         }
         return icons[category] || ""
@@ -189,10 +190,10 @@ Item {
             "Clocks": "clock.cookie",
             "Weather": "weather.card.1x1",
             "Calendar": "calendar.1x1",
-            "Media": "media.1x1",
+            "Media": "media.2x2",
             "Productivity": "todo.1x1",
             "System": "resources",
-            "Custom & Personal": "usercard.2x2"
+            "Personal": "usercard.2x2"
         }
         return reps[category] || ""
     }

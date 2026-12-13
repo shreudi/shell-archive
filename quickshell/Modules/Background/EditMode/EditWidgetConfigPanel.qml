@@ -16,7 +16,9 @@ Item {
     id: root
 
     readonly property string _targetId: MatusEditMode.widgetMenuTarget
-    readonly property var _entry: _targetId !== "" ? MatusWidgetRegistry.get(_targetId) : null
+    // Latched while shown so the close fade keeps its widget (target clears on close)
+    property string _shownTargetId: ""
+    readonly property var _entry: root._shownTargetId !== "" ? MatusWidgetRegistry.get(root._shownTargetId) : null
     readonly property int _subPageIdx: _entry ? _entry.subPageIdx : -1
     readonly property bool _shown: MatusEditMode.widgetMenuOpen && MatusEditMode.widgetMenuConfigOpen && root._subPageIdx >= 0
     // Beside the widget: right if it sits left of the screen center, else left
@@ -28,12 +30,26 @@ Item {
     }
     readonly property real _anchorX: root._anchor ? root._anchor.x : 0
     readonly property real _anchorY: root._anchor ? root._anchor.y : 0
+    // Scroll cap: panel never exceeds this even when the page's rows do
+    readonly property int _maxHeight: parent ? Math.min(parent.height - 2 * Math.round(16 * Theming.paddingMultiplier), Math.round(680 * Theming.paddingMultiplier)) : 0
+    // Everything around the well (panel margins, header, well gap, and the Hub
+    // page's top/bottom body margins) so fit height = chrome + page content
+    readonly property real _chromeHeight: 2 * Math.round(14 * Theming.paddingMultiplier) + headerBar.implicitHeight + Math.round(12 * Theming.spacingMultiplier) + 2 * Theming.spacingMd
+    // Visible rows of the loaded Hub page, tracked live as rows toggle or a Repeater grows
+    readonly property real _contentHeight: pageLoader.item ? pageLoader.item.flickable.contentHeight : 0
+    // Panel stays hidden until the async page lands, so the pre-load fallback height never renders
+    readonly property bool _pageReady: pageLoader.status === Loader.Ready || pageLoader.status === Loader.Error
 
     // User-drag offset from the anchor (header bar), reset when the panel reopens or switches widget
     property real _dragX: 0
     property real _dragY: 0
     property real _grabDragX: 0
     property real _grabDragY: 0
+    // Frozen at close so the fade-out stays at the dragged spot instead of
+    // snapping back to the anchor when the target clears
+    property bool _frozen: false
+    property real _frozenX: 0
+    property real _frozenY: 0
 
     // subPageIdx -> settings page component (index-correlated with Hub subpages)
     readonly property var _pageForIdx: ({
@@ -59,16 +75,28 @@ Item {
         })
 
     implicitWidth: Math.round(580 * Theming.paddingMultiplier)
-    implicitHeight: parent ? Math.min(parent.height - 2 * Math.round(16 * Theming.paddingMultiplier), Math.round(680 * Theming.paddingMultiplier)) : 0
+    // Fits the loaded page's rows exactly (scrolls past the cap); the max-height fallback only applies while hidden pre-load
+    implicitHeight: root._contentHeight > 0 ? Math.min(root._maxHeight, Math.ceil(root._chromeHeight + root._contentHeight)) : root._maxHeight
     // Zero geometry while hidden so the chrome window mask contributes nothing
     width: root.visible ? implicitWidth : 0
     height: root.visible ? implicitHeight : 0
-    opacity: root._shown ? 1.0 : 0.0
+    opacity: (root._shown && root._pageReady) ? 1.0 : 0.0
     visible: opacity > 0.001
 
-    // Beside-widget anchor plus user drag, clamped inside the canvas
-    x: root.parent ? Math.max(0, Math.min(root.parent.width - width, root._anchorX + root._dragX)) : 0
-    y: root.parent ? Math.max(0, Math.min(root.parent.height - height, root._anchorY + root._dragY)) : 0
+    // Beside-widget anchor plus user drag, clamped inside the canvas;
+    // frozen in place while the close fade runs
+    x: root._frozen ? root._frozenX : (root.parent ? Math.max(0, Math.min(root.parent.width - width, root._anchorX + root._dragX)) : 0)
+    y: root._frozen ? root._frozenY : (root.parent ? Math.max(0, Math.min(root.parent.height - height, root._anchorY + root._dragY)) : 0)
+
+    on_ShownChanged: {
+        if (root._shown) {
+            root._frozen = false
+        } else {
+            root._frozenX = root.x
+            root._frozenY = root.y
+            root._frozen = true
+        }
+    }
 
     onVisibleChanged: {
         if (visible) {
@@ -89,8 +117,11 @@ Item {
 
     Connections {
         function onWidgetMenuTargetChanged() {
-            root._dragX = 0
-            root._dragY = 0
+            if (MatusEditMode.widgetMenuTarget !== "") {
+                root._shownTargetId = MatusEditMode.widgetMenuTarget
+                root._dragX = 0
+                root._dragY = 0
+            }
         }
 
         target: MatusEditMode
@@ -139,6 +170,8 @@ Item {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
+                anchors.leftMargin: Theming.spacingMd + Math.round(6 * Theming.paddingMultiplier)
+                anchors.rightMargin: Theming.spacingMd + Math.round(6 * Theming.paddingMultiplier)
                 spacing: Math.round(10 * Theming.spacingMultiplier)
 
                 // Drag the panel by its header; translation is cumulative since grab
@@ -215,15 +248,18 @@ Item {
                 color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
                 clip: true
 
+                // Incubates behind the widget menu so "Widget options" opens ready;
+                // _shown starts loads that skip the menu, visible keeps it through the close fade
                 Loader {
                     id: pageLoader
 
                     anchors.fill: parent
-                    active: root.visible
+                    active: MatusEditMode.widgetMenuOpen || root._shown || root.visible
                     sourceComponent: root._pageForIdx[root._subPageIdx] ?? null
                     asynchronous: true
                     onLoaded: {
                         item.isSubPage = false
+                        item.hideFirstSectionHeader = true
                         // Neutral tones: the Hub chapter tint is painted for Hub's
                         // page background and clashes on this shellSurface panel
                         item.tone = null

@@ -15,6 +15,9 @@ ColumnLayout {
 
     required property string title
     property bool isSubPage: false
+    // Embedded hosts (edit-mode panel) already title the page; hide the
+    // opening section header that would repeat it
+    property bool hideFirstSectionHeader: false
     property Item pinnedHeader: null
     readonly property alias flickable: bodyFlickable
     default property alias contentData: contentCol.data
@@ -49,6 +52,8 @@ ColumnLayout {
         }
         for (let i = 0; i < kids.length; i++) {
             const c = kids[i]
+            if ((root.hideFirstSectionHeader || root.hubState === null) && c.objectName === "hubSectionHeader" && c.first === true && c.visible)
+                c.visible = false
             if (c.connected !== undefined) {
                 if (c.visible)
                     run.push(c)
@@ -79,6 +84,8 @@ ColumnLayout {
     Layout.fillHeight: true
     spacing: Math.round(8 * Theming.spacingMultiplier)
 
+    onHideFirstSectionHeaderChanged: Qt.callLater(root._updateEdges)
+
     onPinnedHeaderChanged: {
         if (root.pinnedHeader && pinnedSlot) {
             root.pinnedHeader.parent = pinnedSlot
@@ -98,9 +105,11 @@ ColumnLayout {
         })
     }
 
-    // Subpage title header
+    // Subpage title header. Gated on hubState too: embedded hosts (edit
+    // panel) have no Hub window, so the title never flashes before the
+    // loader's onLoaded cleanup runs.
     MatusText {
-        visible: root.isSubPage
+        visible: root.isSubPage && root.hubState !== null
         Layout.fillWidth: true
         Layout.leftMargin: Theming.spacingMd + contentCol._hPad
         Layout.rightMargin: Theming.spacingMd + contentCol._hPad

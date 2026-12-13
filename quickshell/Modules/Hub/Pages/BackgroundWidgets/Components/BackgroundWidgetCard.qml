@@ -2,8 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -18,27 +20,64 @@ Rectangle {
     property bool previewsLive: false
     // Entrance cascade scalar (drawer page transitions); 1 = settled
     property real cascadeT: 1.0
+    property real hoverScale: 1.02
+    property real pressScale: 0.97
     // Overrides the size footer (e.g. sticker pinned count in Hub)
     property string subtitle: ""
+    property var tone: null
+
+    // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
+    property real _hoverFactor: 1.0
 
     readonly property bool _added: card.entry ? MatusWidgetRegistry.isEnabled(card.entry.id) : false
     readonly property string _sizeLabel: card.catalog && card.entry ? card.catalog.sizeLabel(card.entry) : ""
     readonly property string _footerSub: card.subtitle !== "" ? card.subtitle : card._sizeLabel
+    readonly property var effTone: card.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property color _cardColor: card.effTone ? card.effTone.row : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    readonly property color _wellColor: card.effTone ? card.effTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+    readonly property color _textColor: card.effTone ? card.effTone.on : Theming.surfaceOn
+    readonly property color _textVariantColor: card.effTone ? card.effTone.onVariant : Theming.surfaceVariantOn
+    readonly property color _hoverColor: card.effTone ? card.effTone.on : Theming.surfaceOn
 
     signal toggleRequested
     signal settingsRequested
 
+    function _syncHoverFactor() {
+        _hoverFactor = cascadeT > 0.99 ? (cardArea.containsPress ? pressScale : cardArea.containsMouse ? hoverScale : 1.0) : 1.0
+    }
+
     Layout.fillWidth: true
     implicitHeight: Math.round(212 * Theming.paddingMultiplier)
     radius: Math.round(26 * Theming.radiusMultiplier)
-    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    color: card._cardColor
     opacity: card.cascadeT
-    scale: card.cascadeT
+    scale: card.cascadeT * card._hoverFactor
+    z: cardArea.containsMouse ? 2 : 0
     transform: Translate {
         y: (1.0 - card.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
     }
     layer.enabled: card.cascadeT > 0.001 && card.cascadeT < 0.999
     layer.smooth: true
+
+    onCascadeTChanged: card._syncHoverFactor()
+
+    Behavior on _hoverFactor {
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Connections {
+        function onContainsMouseChanged() {
+            card._syncHoverFactor()
+        }
+
+        function onContainsPressChanged() {
+            card._syncHoverFactor()
+        }
+
+        target: cardArea
+    }
 
     // Rounded clipping for the hover layer and preview well (plain clip ignores radius)
     ClippingRectangle {
@@ -59,7 +98,7 @@ Rectangle {
         // Hover state layer
         Rectangle {
             anchors.fill: parent
-            color: cardArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+            color: cardArea.containsMouse ? Theming.withAlpha(card._hoverColor, Theming.opacityHover) : "transparent"
         }
 
         ColumnLayout {
@@ -70,7 +109,7 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.round(148 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+                color: card._wellColor
 
                 BackgroundWidgetPreview {
                     anchors.fill: parent
@@ -102,7 +141,7 @@ Rectangle {
                             text: card.entry ? card.entry.name : ""
                             size: Theming.fontSizeNormal
                             weight: MatusText.Weight.Medium
-                            color: Theming.surfaceOn
+                            color: card._textColor
                             elide: Text.ElideRight
                         }
 
@@ -111,7 +150,7 @@ Rectangle {
                             Layout.fillWidth: true
                             text: card._footerSub
                             size: Theming.fontSizeSmaller
-                            color: Theming.surfaceVariantOn
+                            color: card._textVariantColor
                             elide: Text.ElideRight
                         }
                     }
@@ -123,6 +162,7 @@ Rectangle {
                         text: card._added ? "Added" : "Add"
                         textAlignment: Text.AlignHCenter
                         active: card._added
+                        tone: card.effTone
                         onClicked: card.toggleRequested()
                     }
 
@@ -132,8 +172,8 @@ Rectangle {
                         iconName: "tune"
                         buttonSize: Theming.iconCircleSize
                         iconSize: Theming.iconSizeSm
-                        bgColor: card._added ? Theming.primary : Theming.surfaceContainerHighest
-                        iconColor: card._added ? Theming.primaryOn : Theming.surfaceOn
+                        bgColor: card._added ? (card.effTone ? card.effTone.acc : Theming.primary) : (card.effTone ? card.effTone.pill : Theming.surfaceContainerHighest)
+                        iconColor: card._added ? (card.effTone ? card.effTone.accOn : Theming.primaryOn) : (card.effTone ? card.effTone.on : Theming.surfaceOn)
                         restShape: MaterialShape.Shape.Circle
                         morphShape: MaterialShape.Shape.Cookie9Sided
                         onClicked: card.settingsRequested()

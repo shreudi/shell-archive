@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -19,11 +20,6 @@ Item {
 
     readonly property int _rowWidth: Math.round(256 * Theming.paddingMultiplier)
     readonly property int _cardPad: Math.round(8 * Theming.paddingMultiplier)
-    readonly property var _paletteColors: {
-        var _dep = MatusMatugenService.schemePreviews
-        var swatch = MatusMatugenService.schemeSwatchFor(MatusConfig.wallpaper.matugenType)
-        return swatch.length === 3 ? swatch : [Theming.primary, Theming.secondary, Theming.tertiary]
-    }
 
     signal exitFinished
 
@@ -88,38 +84,49 @@ Item {
             anchors.centerIn: parent
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
-            // Current wallpaper header with active palette swatch badge
+            // Current wallpaper header with active palette tiles beside it
             Item {
                 width: root._rowWidth
                 height: Math.round(80 * Theming.paddingMultiplier)
                 visible: MatusConfig.wallpaper.enabled
 
-                ClippingRectangle {
+                Row {
                     anchors.fill: parent
-                    radius: Theming.radiusMd
-                    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+                    anchors.margins: Math.round(6 * Theming.paddingMultiplier)
+                    spacing: Math.round(4 * Theming.paddingMultiplier)
 
-                    MatusWallVisual {
-                        anchors.fill: parent
-                        path: MatusWallpaperService.currentPath
+                    ClippingRectangle {
+                        width: Math.round(112 * Theming.paddingMultiplier)
+                        height: parent.height
+                        radius: Theming.radiusSm
+                        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+
+                        MatusWallVisual {
+                            anchors.fill: parent
+                            path: MatusWallpaperService.currentPath
+                        }
                     }
-                }
 
-                // Active palette swatch, bottom-centered on the wallpaper
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Math.round(8 * Theming.paddingMultiplier)
-                    width: Math.round(36 * Theming.paddingMultiplier)
-                    height: width
-                    radius: width / 2
-                    color: Theming.shellSurface
+                    // Active palette: direct theme roles, widest first
+                    Rectangle {
+                        width: Math.round(56 * Theming.paddingMultiplier)
+                        height: parent.height
+                        radius: Theming.radiusSm
+                        color: Theming.primary
+                    }
 
-                    MatusColorSwatch {
-                        anchors.centerIn: parent
-                        width: Math.round(28 * Theming.paddingMultiplier)
-                        height: width
-                        colors: root._paletteColors
+                    Rectangle {
+                        width: Math.round(40 * Theming.paddingMultiplier)
+                        height: parent.height
+                        radius: Theming.radiusSm
+                        color: Theming.primaryContainer
+                    }
+
+                    Rectangle {
+                        width: Math.round(24 * Theming.paddingMultiplier)
+                        height: parent.height
+                        radius: Theming.radiusSm
+                        color: Theming.secondaryContainer
                     }
                 }
             }

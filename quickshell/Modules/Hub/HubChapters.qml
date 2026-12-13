@@ -49,8 +49,8 @@ Singleton {
             desc: "Desktop canvas, interactive widgets, and 20 styleable widgets.",
             iconName: "widgets",
             shape: MaterialShape.Shape.Cookie12Sided,
-            hueType: "secondary",
-            variant: 0,
+            hueType: "primary",
+            variant: 2,
             subpages: [
                 {
                     title: "Cookie clock",
@@ -283,8 +283,8 @@ Singleton {
             desc: "Lock screen widgets, clock styles, background blur, and PAM authentication.",
             iconName: "lock",
             shape: MaterialShape.Shape.Cookie6Sided,
-            hueType: "primary",
-            variant: 1,
+            hueType: "secondary",
+            variant: 2,
             subpages: []
         },
         {
@@ -293,7 +293,7 @@ Singleton {
             desc: "System services: night light, idle keep-awake, game mode, and screen recordings.",
             iconName: "settings",
             shape: MaterialShape.Shape.Sunny,
-            hueType: "tertiary",
+            hueType: "secondary",
             variant: 0,
             subpages: [
                 {
@@ -329,8 +329,8 @@ Singleton {
             desc: "Display, network connectivity, bluetooth devices, and audio volume.",
             iconName: "devices_other",
             shape: MaterialShape.Shape.Clover8Leaf,
-            hueType: "secondary",
-            variant: 2,
+            hueType: "tertiary",
+            variant: 0,
             subpages: [
                 {
                     title: "Display & monitors",
@@ -453,21 +453,21 @@ Singleton {
 
         if (variant === 1) {
             // Variant 1: Vibrant & warm-shifted (higher saturation, subtle warm hue nudge)
-            var deltaH = 0.018
-            var multS = 1.25
-            var multL = isDark ? 1.08 : 0.94
+            var deltaH = 0.008
+            var multS = 1.12
+            var multL = isDark ? 1.04 : 0.97
             bg = adjustHsl(baseCont, deltaH, multS, multL)
             on = adjustHsl(baseOn, deltaH, 1.0, 1.0)
-            acc = adjustHsl(baseAcc, deltaH, 1.15, isDark ? 1.04 : 0.96)
+            acc = adjustHsl(baseAcc, deltaH, 1.07, isDark ? 1.02 : 0.98)
             accOn = adjustHsl(baseAccOn, deltaH, 1.0, 1.0)
         } else if (variant === 2) {
             // Variant 2: Deep & cool-shifted (rich tone, subtle cool hue nudge)
-            var deltaH = -0.018
-            var multS = isDark ? 0.95 : 1.12
-            var multL = isDark ? 0.90 : 0.92
+            var deltaH = -0.008
+            var multS = isDark ? 0.98 : 1.06
+            var multL = isDark ? 0.95 : 0.96
             bg = adjustHsl(baseCont, deltaH, multS, multL)
             on = adjustHsl(baseOn, deltaH, 1.0, 1.0)
-            acc = adjustHsl(baseAcc, deltaH, 1.08, isDark ? 0.96 : 1.04)
+            acc = adjustHsl(baseAcc, deltaH, 1.04, isDark ? 0.98 : 1.02)
             accOn = adjustHsl(baseAccOn, deltaH, 1.0, 1.0)
         } else {
             // Variant 0: Canonical M3 role derivation

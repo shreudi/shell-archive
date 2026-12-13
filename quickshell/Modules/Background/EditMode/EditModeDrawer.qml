@@ -310,6 +310,8 @@ Item {
             // Drawer header: back button on subpages, title, full-settings shortcut
             RowLayout {
                 Layout.fillWidth: true
+                Layout.leftMargin: Theming.spacingSm
+                Layout.rightMargin: Theming.spacingSm
                 spacing: Math.round(10 * Theming.spacingMultiplier)
 
                 ColumnLayout {
@@ -435,7 +437,7 @@ Item {
                             width: Math.max(0, homeFlick.width - Math.round(10 * Theming.paddingMultiplier))
                             spacing: Math.round(12 * Theming.spacingMultiplier)
 
-                            // Category cards with live preview bleed
+                            // Category cards with fitted live previews
                             Repeater {
                                 id: catRepeater
 

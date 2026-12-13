@@ -19,6 +19,7 @@ MatusText {
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
 
+    objectName: "hubSectionHeader"
     // Width binding covers positioner parents; Layout parents override it
     // via fillWidth below.
     width: parent ? parent.width : implicitWidth

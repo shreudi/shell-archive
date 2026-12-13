@@ -20,28 +20,24 @@ import qs.Modules.Background.BackgroundWidgets.Components
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string sizeMode: "2x2"
     property string style: "material"
-    // Catalog previews: hide the real avatar behind the person fallback
+    // Catalog previews: hide real avatar, identity, and wallpaper behind placeholders
     property bool preview: false
 
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
-    // --- Media & User State ---
-    readonly property string username: MatusSystemService.username || "User"
-    readonly property string hostname: MatusSystemService.hostname || ""
+    readonly property string username: root.preview ? "username" : MatusSystemService.username || "User"
+    readonly property string hostname: root.preview ? "" : MatusSystemService.hostname || ""
     readonly property string avatarSource: root.preview ? "" : MatusFaceService.faceUrl
-    readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
+    readonly property string wallpaperSource: root.preview ? "" : MatusWallpaperService.stillImageUrl
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
 
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
-    // --- Time of Day & Weather State ---
     readonly property string greetingIcon: {
         const h = clock.date.getHours()
         if (h >= 5 && h < 12)
@@ -95,7 +91,6 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- Uptime Split Tokens ---
     readonly property int uptimeMinutesTotal: Math.max(0, Math.floor((clock.date.getTime() - MatusSystemService.bootTimeMs) / 60000))
 
     readonly property int uptimeDays: Math.floor(root.uptimeMinutesTotal / 1440)
@@ -112,7 +107,6 @@ BackgroundWidgetRoot {
         return root.uptimeMinutes + "m"
     }
 
-    // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: 12
 
     readonly property real singleWidth: 132
@@ -127,7 +121,6 @@ BackgroundWidgetRoot {
 
     readonly property real snapWidth3: root.singleWidth * 3 + root.cardSpacing * 2
 
-    // --- Style State Machine ---
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
 
     readonly property real dimOpacity: 0.65
@@ -155,7 +148,6 @@ BackgroundWidgetRoot {
 
     readonly property color lockBtnOn: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
 
-    // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x2":
@@ -182,12 +174,9 @@ BackgroundWidgetRoot {
 
     property real widgetHeight: targetHeight
 
-    // --- Functions ---
     function lockNow() {
         Hyprland.dispatch("hl.dsp.global('matushell:lock')")
     }
-
-    // --- Layout & Dimensions ---
 
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
@@ -388,7 +377,6 @@ BackgroundWidgetRoot {
     // SHARED SIZE-MODE CONTENT VIEWS
     // =========================================================================
 
-    // --- 1x2 Horizontal Greeting & Status Card Mode ---
     Component {
         id: oneByTwoContent
 
@@ -407,11 +395,11 @@ BackgroundWidgetRoot {
                 MatusMaskedImage {
                     anchors.fill: parent
                     radius: Math.round(18 * root.renderScale)
-                    color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainerHigh
+                    color: Theming.secondaryContainer
                     source: root.avatarSource
                     sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                     fallbackIcon: "person"
-                    fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.40)
+                    fallbackIconColor: Theming.secondaryContainerOn
                     fallbackIconSize: Math.round(34 * root.renderScale)
                 }
             }
@@ -524,7 +512,6 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x2 Square Hero Card Mode ---
     Component {
         id: twoByTwoContent
 
@@ -546,18 +533,26 @@ BackgroundWidgetRoot {
                     ClippingRectangle {
                         anchors.fill: parent
                         radius: Math.round(16 * root.renderScale)
-                        color: Theming.surfaceContainerHigh
+                        color: Theming.secondaryContainer
 
                         Image {
                             anchors.fill: parent
-                            source: root.wallpaperSource
+                            source: root.preview ? "" : root.wallpaperSource
                             sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: true
                             smooth: true
                             mipmap: true
-                            visible: root.wallpaperSource !== ""
+                            visible: !root.preview && root.wallpaperSource !== ""
+                        }
+
+                        // Catalog previews: watermark slot instead of the wallpaper banner
+                        MaterialWatermark {
+                            anchors.centerIn: parent
+                            scale: 0.62
+                            color: Theming.withAlpha(Theming.secondaryContainerOn, 0.35)
+                            visible: root.preview
                         }
                     }
                 }
@@ -575,20 +570,12 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainer
+                        color: Theming.secondaryContainer
                         source: root.avatarSource
                         sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                         fallbackIcon: "person"
-                        fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconColor: Theming.secondaryContainerOn
                         fallbackIconSize: Math.round(28 * root.renderScale)
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: Math.round(2 * root.renderScale)
-                            border.color: Theming.surfaceContainer
-                        }
                     }
                 }
             }
@@ -724,7 +711,6 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x3 Full Banner Stats Deck Mode ---
     Component {
         id: twoByThreeContent
 
@@ -746,18 +732,26 @@ BackgroundWidgetRoot {
                     ClippingRectangle {
                         anchors.fill: parent
                         radius: Math.round(18 * root.renderScale)
-                        color: Theming.surfaceContainerHigh
+                        color: Theming.secondaryContainer
 
                         Image {
                             anchors.fill: parent
-                            source: root.wallpaperSource
+                            source: root.preview ? "" : root.wallpaperSource
                             sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: true
                             smooth: true
                             mipmap: true
-                            visible: root.wallpaperSource !== ""
+                            visible: !root.preview && root.wallpaperSource !== ""
+                        }
+
+                        // Catalog previews: watermark slot instead of the wallpaper banner
+                        MaterialWatermark {
+                            anchors.centerIn: parent
+                            scale: 0.75
+                            color: Theming.withAlpha(Theming.secondaryContainerOn, 0.35)
+                            visible: root.preview
                         }
                     }
                 }
@@ -793,20 +787,12 @@ BackgroundWidgetRoot {
                     MatusMaskedImage {
                         anchors.fill: parent
                         radius: width / 2
-                        color: root.preview ? Theming.secondaryContainer : Theming.surfaceContainer
+                        color: Theming.secondaryContainer
                         source: root.avatarSource
                         sourceSize: Qt.size(Math.ceil(Math.max(1, parent.width) * 2), Math.ceil(Math.max(1, parent.height) * 2))
                         fallbackIcon: "person"
-                        fallbackIconColor: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(Theming.surfaceOn, 0.50)
+                        fallbackIconColor: Theming.secondaryContainerOn
                         fallbackIconSize: Math.round(32 * root.renderScale)
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            color: "transparent"
-                            border.width: Math.round(2 * root.renderScale)
-                            border.color: Theming.surfaceContainer
-                        }
                     }
                 }
             }
@@ -992,7 +978,6 @@ BackgroundWidgetRoot {
     component UserLockPillButton: Rectangle {
         id: lockBtn
 
-        // --- Public API ---
         property real buttonHeight: 36
 
         signal clicked
@@ -1068,7 +1053,6 @@ BackgroundWidgetRoot {
     component UserStatColumn: ColumnLayout {
         id: statCol
 
-        // --- Public API ---
         property var statValue: 0
         property string statLabel: ""
         property var statWeight: MatusText.Weight.DemiBold

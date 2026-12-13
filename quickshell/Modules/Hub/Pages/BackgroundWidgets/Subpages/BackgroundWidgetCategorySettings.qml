@@ -37,6 +37,7 @@ HubPageBase {
 
                 entry: modelData
                 catalog: previewCatalog
+                tone: root.tone
                 previewsLive: true
                 subtitle: modelData.id === "sticker" ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0) ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length) + " pinned") : "") : ""
                 onToggleRequested: MatusWidgetRegistry.toggle(modelData.id)
@@ -63,6 +64,7 @@ HubPageBase {
                 shapeText: modelData.text
                 count: MatusWidgetRegistry.shapeCount(modelData.value)
                 catalog: previewCatalog
+                tone: root.tone
                 previewsLive: true
                 onAddRequested: MatusWidgetRegistry.addShapeImage(shapeValue)
                 onSettingsRequested: root.hubState.openSubPage(15)
