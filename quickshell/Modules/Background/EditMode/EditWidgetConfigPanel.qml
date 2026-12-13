@@ -30,6 +30,15 @@ Item {
     }
     readonly property real _anchorX: root._anchor ? root._anchor.x : 0
     readonly property real _anchorY: root._anchor ? root._anchor.y : 0
+    // Scroll cap: panel never exceeds this even when the page's rows do
+    readonly property int _maxHeight: parent ? Math.min(parent.height - 2 * Math.round(16 * Theming.paddingMultiplier), Math.round(680 * Theming.paddingMultiplier)) : 0
+    // Everything around the well (panel margins, header, well gap, and the Hub
+    // page's top/bottom body margins) so fit height = chrome + page content
+    readonly property real _chromeHeight: 2 * Math.round(14 * Theming.paddingMultiplier) + headerBar.implicitHeight + Math.round(12 * Theming.spacingMultiplier) + 2 * Theming.spacingMd
+    // Visible rows of the loaded Hub page, tracked live as rows toggle or a Repeater grows
+    readonly property real _contentHeight: pageLoader.item ? pageLoader.item.flickable.contentHeight : 0
+    // Panel stays hidden until the async page lands, so the pre-load fallback height never renders
+    readonly property bool _pageReady: pageLoader.status === Loader.Ready || pageLoader.status === Loader.Error
 
     // User-drag offset from the anchor (header bar), reset when the panel reopens or switches widget
     property real _dragX: 0
@@ -66,11 +75,12 @@ Item {
         })
 
     implicitWidth: Math.round(580 * Theming.paddingMultiplier)
-    implicitHeight: parent ? Math.min(parent.height - 2 * Math.round(16 * Theming.paddingMultiplier), Math.round(680 * Theming.paddingMultiplier)) : 0
+    // Fits the loaded page's rows exactly (scrolls past the cap); the max-height fallback only applies while hidden pre-load
+    implicitHeight: root._contentHeight > 0 ? Math.min(root._maxHeight, Math.ceil(root._chromeHeight + root._contentHeight)) : root._maxHeight
     // Zero geometry while hidden so the chrome window mask contributes nothing
     width: root.visible ? implicitWidth : 0
     height: root.visible ? implicitHeight : 0
-    opacity: root._shown ? 1.0 : 0.0
+    opacity: (root._shown && root._pageReady) ? 1.0 : 0.0
     visible: opacity > 0.001
 
     // Beside-widget anchor plus user drag, clamped inside the canvas;
@@ -236,11 +246,13 @@ Item {
                 color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
                 clip: true
 
+                // Incubates behind the widget menu so "Widget options" opens ready;
+                // _shown starts loads that skip the menu, visible keeps it through the close fade
                 Loader {
                     id: pageLoader
 
                     anchors.fill: parent
-                    active: root.visible
+                    active: MatusEditMode.widgetMenuOpen || root._shown || root.visible
                     sourceComponent: root._pageForIdx[root._subPageIdx] ?? null
                     asynchronous: true
                     onLoaded: {
