@@ -29,7 +29,6 @@ Rectangle {
     property real _hoverFactor: 1.0
 
     readonly property var effTone: card.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: card.effTone
     readonly property color _cardColor: card.effTone ? card.effTone.row : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
     readonly property color _wellColor: card.effTone ? card.effTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     readonly property color _textColor: card.effTone ? card.effTone.on : Theming.surfaceOn

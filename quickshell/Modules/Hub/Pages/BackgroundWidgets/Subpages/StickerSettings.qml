@@ -15,17 +15,15 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Local State ---
-    readonly property var entries: MatusConfig.backgroundWidgets.sticker.stickers || []
-    property int idCounter: 0
+    readonly property var _entries: MatusConfig.backgroundWidgets.sticker.stickers || []
+    property int _idCounter: 0
 
-    // --- Functions ---
-    function entryFileName(entry) {
+    function _entryFileName(entry) {
         var p = entry.path || ""
         return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
     }
 
-    function commitEntry(id, patch) {
+    function _commitEntry(id, patch) {
         var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice()
         for (let i = 0; i < arr.length; i++) {
             if (arr[i].id === id)
@@ -34,11 +32,11 @@ HubPageBase {
         MatusConfig.backgroundWidgets.sticker.stickers = arr
     }
 
-    function addEntry(path) {
+    function _addEntry(path) {
         var arr = (MatusConfig.backgroundWidgets.sticker.stickers || []).slice()
-        root.idCounter++
+        root._idCounter++
         arr.push({
-            id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
+            id: Date.now().toString(36) + "_" + root._idCounter.toString(36),
             path: path || "",
             size: 200,
             outlineWidth: 8,
@@ -51,7 +49,7 @@ HubPageBase {
         MatusLogger.log("Set", "Sticker added")
     }
 
-    function removeEntry(id) {
+    function _removeEntry(id) {
         var remaining = (MatusConfig.backgroundWidgets.sticker.stickers || []).filter(e => e.id !== id)
         MatusConfig.backgroundWidgets.sticker.stickers = remaining
         if (remaining.length === 0)
@@ -59,7 +57,7 @@ HubPageBase {
         MatusLogger.log("Set", "Sticker removed")
     }
 
-    function browseFor(entry) {
+    function _browseFor(entry) {
         MatusYadService.pick({
             title: "Select Sticker Image",
             fileFilter: "Images | *.png *.svg *.webp *.gif",
@@ -67,21 +65,19 @@ HubPageBase {
         }, function (path) {
             if (path && path !== "") {
                 if (entry)
-                    root.commitEntry(entry.id, {
+                    root._commitEntry(entry.id, {
                         path: path
                     })
                 else
-                    root.addEntry(path)
+                    root._addEntry(path)
                 MatusLogger.log("Set", "Sticker path: " + path)
             }
         })
     }
 
-    // --- Bindings ---
     title: "Sticker Settings"
     isSubPage: true
 
-    // --- Configuration Rows ---
     HubSectionHeader {
         first: true
         text: "Configuration"
@@ -97,7 +93,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: root.entries.length > 0
+        visible: root._entries.length > 0
         interactive: false
         iconName: "auto_awesome"
         title: "Add sticker"
@@ -110,21 +106,20 @@ HubPageBase {
                 text: "Add Sticker"
                 iconName: "add"
                 showIcon: true
-                onClicked: root.browseFor(null)
+                onClicked: root._browseFor(null)
             }
         ]
     }
 
-    // --- Stickers List ---
     HubSectionHeader {
-        text: "Stickers (" + root.entries.length + ")"
+        text: "Stickers (" + root._entries.length + ")"
     }
 
     // Empty state card
     MatusConnectedRect {
         id: emptyState
 
-        visible: root.entries.length === 0
+        visible: root._entries.length === 0
         Layout.fillWidth: true
         implicitHeight: Math.round(140 * Theming.paddingMultiplier)
         connected: false
@@ -154,7 +149,7 @@ HubPageBase {
                 size: MatusButton.Size.S
                 text: "Add Sticker"
                 iconName: "add"
-                onClicked: root.browseFor(null)
+                onClicked: root._browseFor(null)
             }
         }
     }
@@ -163,7 +158,7 @@ HubPageBase {
     Repeater {
         model: ScriptModel {
             objectProp: "id"
-            values: root.entries
+            values: root._entries
         }
 
         delegate: ColumnLayout {
@@ -223,7 +218,7 @@ HubPageBase {
                     MatusText {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
-                        text: root.entryFileName(entryCard.modelData)
+                        text: root._entryFileName(entryCard.modelData)
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.Medium
                         color: entryHeader.effTone ? entryHeader.effTone.on : Theming.surfaceOn
@@ -236,7 +231,7 @@ HubPageBase {
                         size: MatusButton.Size.S
                         text: "Browse"
                         iconName: "folder_open"
-                        onClicked: root.browseFor(entryCard.modelData)
+                        onClicked: root._browseFor(entryCard.modelData)
                     }
 
                     // Delete button
@@ -249,7 +244,7 @@ HubPageBase {
                         iconColor: entryHeader.effTone ? entryHeader.effTone.on : Theming.surfaceOn
                         hoverColor: Theming.errorContainer
                         hoverIconColor: Theming.errorContainerOn
-                        onClicked: root.removeEntry(entryCard.modelData.id)
+                        onClicked: root._removeEntry(entryCard.modelData.id)
                     }
                 }
             }
@@ -270,12 +265,12 @@ HubPageBase {
                 unit: " px"
                 defaultValue: 200
                 onSliderValueChanged: function (newVal) {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         size: newVal
                     })
                 }
                 onResetClicked: {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         size: 200
                     })
                     sizeSlider.value = Qt.binding(function () {
@@ -301,12 +296,12 @@ HubPageBase {
                 unit: " px"
                 defaultValue: 8
                 onSliderValueChanged: function (newVal) {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         outlineWidth: newVal
                     })
                 }
                 onResetClicked: {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         outlineWidth: 8
                     })
                     glowWidthSlider.value = Qt.binding(function () {
@@ -334,7 +329,7 @@ HubPageBase {
                         currentIndex: entryCard.modelData.glowColor === "black" ? 0 : entryCard.modelData.glowColor === "primary" ? 2 : 1
                         onSelected: function (index) {
                             const colour = index === 0 ? "black" : index === 2 ? "primary" : "white"
-                            root.commitEntry(entryCard.modelData.id, {
+                            root._commitEntry(entryCard.modelData.id, {
                                 glowColor: colour
                             })
                             MatusLogger.log("Set", "Sticker glow colour: " + colour)
@@ -360,12 +355,12 @@ HubPageBase {
                 unit: "%"
                 defaultValue: 100
                 onSliderValueChanged: function (newVal) {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         scale: newVal / 100
                     })
                 }
                 onResetClicked: {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         scale: 1.0
                     })
                     scaleSlider.value = Qt.binding(function () {

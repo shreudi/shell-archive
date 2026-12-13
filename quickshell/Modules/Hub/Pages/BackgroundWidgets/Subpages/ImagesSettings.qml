@@ -16,20 +16,18 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Local State ---
-    readonly property var shapeModel: MatusWidgetRegistry.imageShapes
-    readonly property var entries: MatusConfig.backgroundWidgets.customImage.images || []
-    property int idCounter: 0
+    readonly property var _shapeModel: MatusWidgetRegistry.imageShapes
+    readonly property var _entries: MatusConfig.backgroundWidgets.customImage.images || []
+    property int _idCounter: 0
 
-    // --- Functions ---
     // Legacy shapes removed from the curated list stay selectable as-is instead of falling back to index 0
     function _shapeModelFor(shape) {
         var s = shape || "Rounded"
-        for (var i = 0; i < root.shapeModel.length; i++) {
-            if (root.shapeModel[i].value === s)
-                return root.shapeModel
+        for (var i = 0; i < root._shapeModel.length; i++) {
+            if (root._shapeModel[i].value === s)
+                return root._shapeModel
         }
-        return root.shapeModel.concat([
+        return root._shapeModel.concat([
             {
                 "value": s,
                 "text": s + " (legacy)"
@@ -51,12 +49,12 @@ HubPageBase {
         return model[root._shapeIndexFor(shape, model)].text
     }
 
-    function entryFileName(entry) {
+    function _entryFileName(entry) {
         var p = entry.path || ""
         return p !== "" ? p.split("/").pop() : "No image selected (showing placeholder)"
     }
 
-    function commitEntry(id, patch) {
+    function _commitEntry(id, patch) {
         var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
         for (let i = 0; i < arr.length; i++) {
             if (arr[i].id === id)
@@ -65,11 +63,11 @@ HubPageBase {
         MatusConfig.backgroundWidgets.customImage.images = arr
     }
 
-    function addEntry(path, shape) {
+    function _addEntry(path, shape) {
         var arr = (MatusConfig.backgroundWidgets.customImage.images || []).slice()
-        root.idCounter++
+        root._idCounter++
         arr.push({
-            id: Date.now().toString(36) + "_" + root.idCounter.toString(36),
+            id: Date.now().toString(36) + "_" + root._idCounter.toString(36),
             path: path || "",
             size: 200,
             shape: shape || "Rounded",
@@ -82,7 +80,7 @@ HubPageBase {
         MatusLogger.log("Set", "Custom image added")
     }
 
-    function removeEntry(id) {
+    function _removeEntry(id) {
         var remaining = (MatusConfig.backgroundWidgets.customImage.images || []).filter(e => e.id !== id)
         MatusConfig.backgroundWidgets.customImage.images = remaining
         if (remaining.length === 0)
@@ -90,7 +88,7 @@ HubPageBase {
         MatusLogger.log("Set", "Custom image removed")
     }
 
-    function browseFor(entry) {
+    function _browseFor(entry) {
         MatusYadService.pick({
             title: "Select Widget Image",
             fileFilter: "Images | *.png *.jpg *.jpeg *.webp *.avif *.bmp *.gif *.tiff *.tif",
@@ -98,21 +96,19 @@ HubPageBase {
         }, function (path) {
             if (path && path !== "") {
                 if (entry)
-                    root.commitEntry(entry.id, {
+                    root._commitEntry(entry.id, {
                         path: path
                     })
                 else
-                    root.addEntry(path)
+                    root._addEntry(path)
                 MatusLogger.log("Set", "Custom image path: " + path)
             }
         })
     }
 
-    // --- Bindings ---
     title: "Custom Images Settings"
     isSubPage: true
 
-    // --- Configuration Rows ---
     HubSectionHeader {
         first: true
         text: "Configuration"
@@ -128,7 +124,7 @@ HubPageBase {
     }
 
     MatusConnectedRow {
-        visible: root.entries.length > 0
+        visible: root._entries.length > 0
         interactive: false
         iconName: "add_photo_alternate"
         title: "Add pinned image"
@@ -141,21 +137,20 @@ HubPageBase {
                 text: "Add Image"
                 iconName: "add"
                 showIcon: true
-                onClicked: root.browseFor(null)
+                onClicked: root._browseFor(null)
             }
         ]
     }
 
-    // --- Pinned Images List ---
     HubSectionHeader {
-        text: "Pinned Images (" + root.entries.length + ")"
+        text: "Pinned Images (" + root._entries.length + ")"
     }
 
     // Empty state card
     MatusConnectedRect {
         id: emptyState
 
-        visible: root.entries.length === 0
+        visible: root._entries.length === 0
         Layout.fillWidth: true
         implicitHeight: Math.round(140 * Theming.paddingMultiplier)
         connected: false
@@ -185,7 +180,7 @@ HubPageBase {
                 size: MatusButton.Size.S
                 text: "Add Image"
                 iconName: "add"
-                onClicked: root.browseFor(null)
+                onClicked: root._browseFor(null)
             }
         }
     }
@@ -194,7 +189,7 @@ HubPageBase {
     Repeater {
         model: ScriptModel {
             objectProp: "id"
-            values: root.entries
+            values: root._entries
         }
 
         delegate: ColumnLayout {
@@ -248,7 +243,7 @@ HubPageBase {
                         }
                     }
 
-                    // Loader-gated like CustomImageWidget so Rounded entries never allocate the shape mask
+                    // Loader-gated like CustomImageWidget so Rounded _entries never allocate the shape mask
                     Loader {
                         Layout.preferredWidth: Math.round(48 * Theming.paddingMultiplier)
                         Layout.preferredHeight: Math.round(48 * Theming.paddingMultiplier)
@@ -284,7 +279,7 @@ HubPageBase {
                     MatusText {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
-                        text: root.entryFileName(entryCard.modelData)
+                        text: root._entryFileName(entryCard.modelData)
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.Medium
                         color: entryHeader.effTone ? entryHeader.effTone.on : Theming.surfaceOn
@@ -297,7 +292,7 @@ HubPageBase {
                         size: MatusButton.Size.S
                         text: "Browse"
                         iconName: "folder_open"
-                        onClicked: root.browseFor(entryCard.modelData)
+                        onClicked: root._browseFor(entryCard.modelData)
                     }
 
                     // Delete button
@@ -310,7 +305,7 @@ HubPageBase {
                         iconColor: entryHeader.effTone ? entryHeader.effTone.on : Theming.surfaceOn
                         hoverColor: Theming.errorContainer
                         hoverIconColor: Theming.errorContainerOn
-                        onClicked: root.removeEntry(entryCard.modelData.id)
+                        onClicked: root._removeEntry(entryCard.modelData.id)
                     }
                 }
             }
@@ -430,7 +425,7 @@ HubPageBase {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.commitEntry(entryCard.modelData.id, {
+                                    onClicked: root._commitEntry(entryCard.modelData.id, {
                                         shape: shapeTile.modelData.value
                                     })
                                 }
@@ -456,12 +451,12 @@ HubPageBase {
                 unit: " px"
                 defaultValue: 200
                 onSliderValueChanged: function (newVal) {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         size: newVal
                     })
                 }
                 onResetClicked: {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         size: 200
                     })
                     sizeSlider.value = Qt.binding(function () {
@@ -488,12 +483,12 @@ HubPageBase {
                 unit: " px"
                 defaultValue: 24
                 onSliderValueChanged: function (newVal) {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         cornerRadius: newVal
                     })
                 }
                 onResetClicked: {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         cornerRadius: 24
                     })
                     radiusSlider.value = Qt.binding(function () {
@@ -520,12 +515,12 @@ HubPageBase {
                 unit: "%"
                 defaultValue: 100
                 onSliderValueChanged: function (newVal) {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         scale: newVal / 100
                     })
                 }
                 onResetClicked: {
-                    root.commitEntry(entryCard.modelData.id, {
+                    root._commitEntry(entryCard.modelData.id, {
                         scale: 1.0
                     })
                     scaleSlider.value = Qt.binding(function () {

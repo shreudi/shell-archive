@@ -20,19 +20,19 @@ Rectangle {
     property bool previewsLive: false
     // Entrance cascade scalar (drawer page transitions); 1 = settled
     property real cascadeT: 1.0
-    // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
     property real hoverScale: 1.02
     property real pressScale: 0.97
-    property real _hoverFactor: 1.0
     // Overrides the size footer (e.g. sticker pinned count in Hub)
     property string subtitle: ""
     property var tone: null
+
+    // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
+    property real _hoverFactor: 1.0
 
     readonly property bool _added: card.entry ? MatusWidgetRegistry.isEnabled(card.entry.id) : false
     readonly property string _sizeLabel: card.catalog && card.entry ? card.catalog.sizeLabel(card.entry) : ""
     readonly property string _footerSub: card.subtitle !== "" ? card.subtitle : card._sizeLabel
     readonly property var effTone: card.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property var _hubTone: card.effTone
     readonly property color _cardColor: card.effTone ? card.effTone.row : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
     readonly property color _wellColor: card.effTone ? card.effTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     readonly property color _textColor: card.effTone ? card.effTone.on : Theming.surfaceOn

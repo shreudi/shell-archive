@@ -65,9 +65,7 @@ Item {
             fontSize: 20
             size: "medium"
             showBackground: false
-            backgroundType: "art"
             alignment: "center"
-            locked: true
         }
     }
     readonly property Component cTodo: Component {
