@@ -77,9 +77,13 @@ Item {
         const q = query.toLowerCase().trim()
         const terms = q.split(/\s+/).filter(t => t.length > 0)
         const results = []
+        // Read unconditionally so a frost-path flip re-runs this binding
+        const shellFrostAvailable = !MatusWallpaperService.walldRendering
 
         for (let i = 0; i < root._allEntries.length; i++) {
             const item = root._allEntries[i]
+            if (item.requiresShellFrost && !shellFrostAvailable)
+                continue
             if (root.itemMatches(item, terms)) {
                 results.push(item)
                 if (results.length >= 80)
