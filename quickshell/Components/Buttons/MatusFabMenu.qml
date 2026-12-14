@@ -39,12 +39,21 @@ Item {
     Rectangle {
         id: scrim
 
+        // Can't anchor to QsWindow.contentItem (not a parent/sibling), so size/position
+        // manually and stay a root child to keep stacking below fab/menu.
+        // shortcut: offset isn't re-tracked if ancestors move while expanded; add a
+        // TransformWatcher (see MatusSearchDropdown) if a consumer needs that.
+        readonly property var _windowContent: root.QsWindow ? root.QsWindow.contentItem : null
+
         visible: root.enableScrim && opacity > 0
         opacity: root.expanded ? 1.0 : 0.0
         color: root.scrimColor
         radius: Theming.radius
 
-        anchors.fill: root.QsWindow ? root.QsWindow.contentItem : parent
+        x: _windowContent ? -root.mapToItem(_windowContent, 0, 0).x : 0
+        y: _windowContent ? -root.mapToItem(_windowContent, 0, 0).y : 0
+        width: _windowContent ? _windowContent.width : parent.width
+        height: _windowContent ? _windowContent.height : parent.height
 
         Behavior on opacity {
             MatusAnim {
