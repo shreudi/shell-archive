@@ -4,8 +4,9 @@ import "QuickToggleCatalog.js" as QuickToggleCatalog
 import "QuickToggleLayout.js" as QuickToggleLayout
 import "../../../../../Core/MatusEqual.js" as MatusEqual
 import QtQuick
-import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.Core
+import qs.Components.Shapes
 import qs.Components.Visual
 
 // Single-panel quick toggle grid: 5-column bin-packed tile grid with
@@ -22,6 +23,8 @@ Item {
     readonly property int currentPage: 0
     property real baseCellHeight: Math.round(56 * Theming.paddingMultiplier)
     property int entranceTrigger: -1
+    // Minimum surface height (0 = content height); caller passes the scroll viewport height so the card always fills the view
+    property real minHeight: 0
 
     // --- Layout & Cell Metrics ---
     readonly property real baseCellWidth: {
@@ -305,11 +308,31 @@ Item {
             radius: Theming.radiusLg
         }
 
+        // Decorative corner mass clipped to the card, mirroring SidebarNotification's Sunny blob
+        ClippingRectangle {
+            anchors.fill: parent
+            color: "transparent"
+            topLeftRadius: Theming.radiusLg
+            topRightRadius: Theming.radiusLg
+            bottomLeftRadius: Theming.radiusLg
+            bottomRightRadius: Theming.radiusLg
+
+            MaterialShape {
+                width: Math.round(280 * Theming.paddingMultiplier)
+                height: width
+                x: -width * 0.32
+                y: parent.height - height * 0.62
+                shape: MaterialShape.Shape.Flower
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                rotation: 30
+            }
+        }
+
         Item {
             id: pageCanvas
 
             width: root.gridWidth
-            height: root.currentContentHeight
+            height: Math.max(root.currentContentHeight, root.minHeight > 0 ? Math.max(0, root.minHeight - root.surfacePad * 2) : 0)
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: root.surfacePad

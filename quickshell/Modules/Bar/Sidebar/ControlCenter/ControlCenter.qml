@@ -66,6 +66,7 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: quickGrid.implicitHeight
+                    minHeight: gridScroll.height
                     isOpen: root.isOpen
                     onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
                     onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
