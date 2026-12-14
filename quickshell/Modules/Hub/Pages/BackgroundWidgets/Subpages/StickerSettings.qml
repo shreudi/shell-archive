@@ -113,32 +113,63 @@ HubPageBase {
 
         visible: root._entries.length === 0
         Layout.fillWidth: true
-        implicitHeight: Math.round(140 * Theming.paddingMultiplier)
+        // Content-driven height + even padding: a fixed height overflows
+        // (badge/button touching the edges) whenever multipliers scale up
+        implicitHeight: emptyCol.implicitHeight + Math.round(64 * Theming.paddingMultiplier)
         connected: false
         standaloneRadius: Theming.radiusLg
 
         Column {
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
+            id: emptyCol
 
-            MatusIcon {
+            anchors.centerIn: parent
+            spacing: Math.round(10 * Theming.spacingMultiplier)
+
+            // Icon badge
+            Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                font.pixelSize: Math.round(40 * Theming.fontMultiplier)
-                text: "auto_awesome"
-                color: emptyState.effTone ? emptyState.effTone.acc : Theming.primary
+                width: Math.round(56 * Theming.paddingMultiplier)
+                height: width
+                radius: width / 2
+                color: emptyState.effTone ? emptyState.effTone.bg : Theming.primaryContainer
+
+                MatusIcon {
+                    anchors.centerIn: parent
+                    text: "auto_awesome"
+                    color: emptyState.effTone ? emptyState.effTone.on : Theming.primaryContainerOn
+                    font.pixelSize: Math.round(26 * Theming.fontMultiplier)
+                }
             }
 
             MatusText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "No stickers pinned to desktop"
-                size: Theming.fontSizeNormal
-                weight: MatusText.Weight.Medium
+                size: Theming.fontSizeLarge
+                weight: MatusText.Weight.DemiBold
                 color: emptyState.effTone ? emptyState.effTone.on : Theming.surfaceOn
             }
 
+            MatusText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, emptyState.width - Math.round(64 * Theming.paddingMultiplier))
+                text: "Browse for a picture to pin on your desktop, then drag it into place in edit mode"
+                size: Theming.fontSizeSmall
+                color: emptyState.effTone ? Theming.withAlpha(emptyState.effTone.on, Theming.opacityHint) : Theming.withAlpha(Theming.surfaceVariantOn, Theming.opacityHint)
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            Item {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 1
+                height: Math.round(4 * Theming.paddingMultiplier)
+            }
+
+            // Primary next action — active fill so it reads as the one CTA
             MatusButton {
                 anchors.horizontalCenter: parent.horizontalCenter
-                size: MatusButton.Size.S
+                size: MatusButton.Size.M
+                active: true
                 text: "Add Sticker"
                 iconName: "add"
                 onClicked: root._browseFor(null)
