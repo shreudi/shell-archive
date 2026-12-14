@@ -5,13 +5,13 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Shapes
 
-// Shared seek (previous/next) button for every media widget size variant:
-// circle at rest morphing to a cookie with a leap on hover, or a cookie at
-// rest when cookie is true. Bare renders a transparent shape (icon only).
+// Seek (previous/next) button shared by media widget variants
 MatusIconButton {
     id: root
 
     property var player: null
+    // Catalog preview: clicks never touch the real player
+    property bool preview: false
     property string direction: "previous"
     property bool cookie: true
     property bool bare: false
@@ -33,7 +33,7 @@ MatusIconButton {
     rippleColor: root._onBg
 
     onClicked: {
-        if (!root.player)
+        if (root.preview || !root.player)
             return
         if (root.direction === "next")
             root.player.next()

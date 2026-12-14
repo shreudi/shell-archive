@@ -4,8 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Thin squiggle seek slider shared by the media widget variants: wavy played
-// portion, straight remaining track, round thumb at the junction.
+// Squiggle seek slider shared by media widget variants
 Item {
     id: root
 

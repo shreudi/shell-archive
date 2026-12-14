@@ -7,18 +7,19 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Cookie play/pause button for the media widget variants: Cookie6Sided at
-// rest (paused), Cookie12Sided while playing, 180-degree rotation leap on
-// toggle and a slow continuous spin while playing (PlayPauseButton behavior).
+// Cookie play/pause button for media widget variants
 Item {
     id: root
 
     property var player: null
+    // Catalog preview: show simulated state, never touch the real player
+    property bool preview: false
+    property bool previewPlaying: false
     property real buttonSize: 52
     property real iconSize: 24
     property real playingScale: 1.15
 
-    readonly property bool isPlaying: root.player ? root.player.isPlaying : false
+    readonly property bool isPlaying: root.preview ? root.previewPlaying : (root.player ? root.player.isPlaying : false)
     readonly property real _size: root.buttonSize * (root.isPlaying ? root.playingScale : 1)
 
     property real _lastSpinTime: 0
@@ -173,6 +174,8 @@ Item {
             ripple.triggerRipple(mapped.x, mouse.y)
         }
         onClicked: {
+            if (root.preview)
+                return
             if (root.player)
                 root.player.togglePlaying()
             root.clicked()

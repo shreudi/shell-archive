@@ -4,14 +4,16 @@ import QtQuick
 import qs.Core
 import qs.Components.Buttons
 
-// Pill play/pause button (MatusButton) in the primary tone, shared by the
-// media widget variants that use a wide playback button.
+// Wide pill play/pause button shared by media widget variants
 MatusButton {
     id: root
 
     property var player: null
+    // Catalog preview: show simulated state, never touch the real player
+    property bool preview: false
+    property bool previewPlaying: false
 
-    readonly property bool isPlaying: root.player ? root.player.isPlaying : false
+    readonly property bool isPlaying: root.preview ? root.previewPlaying : (root.player ? root.player.isPlaying : false)
 
     iconName: root.isPlaying ? "pause" : "play_arrow"
     iconFill: 1
@@ -20,7 +22,7 @@ MatusButton {
     customTextColor: Theming.primaryOn
 
     onClicked: {
-        if (root.player)
+        if (!root.preview && root.player)
             root.player.togglePlaying()
     }
 }

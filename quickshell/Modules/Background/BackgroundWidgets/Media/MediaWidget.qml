@@ -11,15 +11,10 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Material 3 Expressive Media Player desktop widget: album art with glass glare,
-// ambient blurred backdrop, interactive seek tracks with scrub handles,
-// M3 shape-morph controls, wave seek slider, and graceful empty-state fallbacks across
-// 1x1, 1x2, 2x2, and 1x3 size modes.
-// One shared content tree driven by a style state machine.
+// M3 Expressive media player widget (1x1, 1x2, 2x2, 1x3)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string sizeMode: "1x3"
     property string style: "material"
     property string backgroundMode: "art"
@@ -34,7 +29,6 @@ BackgroundWidgetRoot {
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
-    // --- Media & Player State ---
     readonly property var player: MatusMprisService.activePlayer
     readonly property string artUrl: root.preview ? "" : (root.player && root.player.trackArtUrl ? root.player.trackArtUrl.toString() : "")
     readonly property string effectiveBgSource: {
@@ -50,32 +44,16 @@ BackgroundWidgetRoot {
     readonly property real trackPos: root.preview ? 64 : (root.player && root.player.position ? root.player.position : 0)
     readonly property real trackLen: root.preview ? 195 : (root.player && root.player.length ? root.player.length : 0)
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
 
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
-    // --- Layout & Dimension Tokens ---
-    readonly property real cardSpacing: root.cellSpacing
-
-    readonly property real singleWidth: root.cellWidth
-
-    readonly property real cardHeight: root.cellHeight
-
-    readonly property real doubleCardHeight: root.cellHeight2
     // 1x3 is a thin strip, not a full grid cell tall
     readonly property real oneByThreeHeight: 72
 
     readonly property real cornerRadius: 26
-    readonly property real cardRadius: root.sizeMode === "1x3" ? root.widgetHeight / 2 : root.sizeMode === "2x2" ? 48 : root.cornerRadius
+    readonly property real cardRadius: root.sizeMode === "1x3" ? root._widgetHeight / 2 : root.sizeMode === "2x2" ? 48 : root.cornerRadius
 
-    readonly property real snapWidth1: root.singleWidth
-
-    readonly property real snapWidth2: root.cellWidth2
-
-    readonly property real snapWidth3: root.cellWidth3
-
-    // --- Style State Machine ---
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
 
     readonly property real dimOpacity: 0.65
@@ -83,42 +61,10 @@ BackgroundWidgetRoot {
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
 
-    // Control pills & washes
+    property real _widgetWidth: cellWidth3
+    property real _widgetHeight: oneByThreeHeight
 
-    // --- Geometry & Dimensions ---
-    readonly property real targetWidth: {
-        switch (root.sizeMode) {
-        case "1x1":
-            return root.snapWidth1
-        case "1x2":
-        case "2x2":
-            return root.snapWidth2
-        case "1x3":
-        default:
-            return root.snapWidth3
-        }
-    }
-
-    readonly property real targetHeight: {
-        switch (root.sizeMode) {
-        case "1x1":
-        case "1x2":
-            return root.cardHeight
-        case "2x2":
-            return root.doubleCardHeight
-        case "1x3":
-            return root.oneByThreeHeight
-        default:
-            return root.cardHeight
-        }
-    }
-
-    property real widgetWidth: targetWidth
-
-    property real widgetHeight: targetHeight
-
-    // --- Helper Functions ---
-    function formatTime(seconds) {
+    function _formatTime(seconds) {
         if (!seconds || isNaN(seconds) || seconds <= 0)
             return "0:00"
         var mins = Math.floor(seconds / 60)
@@ -126,15 +72,13 @@ BackgroundWidgetRoot {
         return mins + ":" + (secs < 10 ? "0" : "") + secs
     }
 
-    function seekTo(seconds) {
-        if (root.player && root.player.canSeek && root.player.positionSupported && isFinite(seconds) && seconds >= 0)
+    function _seekTo(seconds) {
+        if (!root.preview && root.player && root.player.canSeek && root.player.positionSupported && isFinite(seconds) && seconds >= 0)
             root.player.position = seconds
     }
 
-    // --- Layout & Dimensions ---
-
-    implicitWidth: widgetWidth
-    implicitHeight: widgetHeight
+    implicitWidth: _widgetWidth
+    implicitHeight: _widgetHeight
     width: implicitWidth
     height: implicitHeight
     state: root.sizeMode
@@ -145,8 +89,8 @@ BackgroundWidgetRoot {
 
             PropertyChanges {
                 target: root
-                widgetWidth: root.snapWidth1
-                widgetHeight: root.cardHeight
+                _widgetWidth: root.cellWidth
+                _widgetHeight: root.cellHeight
             }
 
             PropertyChanges {
@@ -159,8 +103,8 @@ BackgroundWidgetRoot {
 
             PropertyChanges {
                 target: root
-                widgetWidth: root.snapWidth2
-                widgetHeight: root.cardHeight
+                _widgetWidth: root.cellWidth2
+                _widgetHeight: root.cellHeight
             }
 
             PropertyChanges {
@@ -173,8 +117,8 @@ BackgroundWidgetRoot {
 
             PropertyChanges {
                 target: root
-                widgetWidth: root.snapWidth2
-                widgetHeight: root.doubleCardHeight
+                _widgetWidth: root.cellWidth2
+                _widgetHeight: root.cellHeight2
             }
 
             PropertyChanges {
@@ -187,8 +131,8 @@ BackgroundWidgetRoot {
 
             PropertyChanges {
                 target: root
-                widgetWidth: root.snapWidth3
-                widgetHeight: root.oneByThreeHeight
+                _widgetWidth: root.cellWidth3
+                _widgetHeight: root.oneByThreeHeight
             }
 
             PropertyChanges {
@@ -198,7 +142,7 @@ BackgroundWidgetRoot {
         }
     ]
 
-    Behavior on widgetWidth {
+    Behavior on _widgetWidth {
         NumberAnimation {
             duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
@@ -206,7 +150,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    Behavior on widgetHeight {
+    Behavior on _widgetHeight {
         NumberAnimation {
             duration: MatusMotion.durationDefaultSpatial
             easing.type: Easing.BezierSpline
@@ -227,10 +171,6 @@ BackgroundWidgetRoot {
         anchors.fill: parent
         sourceComponent: oneByThreeContent
     }
-
-    // =========================================================================
-    // STYLE BACKDROPS
-    // =========================================================================
 
     // Glass: ambient blurred album art or wallpaper (configurable via backgroundMode) + specular glare
     Component {
@@ -368,7 +308,7 @@ BackgroundWidgetRoot {
                 MatusIcon {
                     anchors.centerIn: parent
                     text: root.preview || root.hasPlayer ? "music_note" : "music_off"
-                    font.pixelSize: Math.round(root.cardHeight * 0.35 * root.renderScale)
+                    font.pixelSize: Math.round(root.cellHeight * 0.35 * root.renderScale)
                     fill: 1
                     color: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(root.onSurface, 0.40)
                     visible: oneByOneArt.status !== Image.Ready && (root.preview || root.hasPlayer)
@@ -407,6 +347,7 @@ BackgroundWidgetRoot {
                     MediaSeekButton {
                         usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
+                        preview: root.preview
                         direction: "previous"
                         cookie: false
                         buttonSize: 30 * root.renderScale
@@ -415,6 +356,8 @@ BackgroundWidgetRoot {
 
                     MediaPlaybackCircleButton {
                         player: root.player
+                        preview: root.preview
+                        previewPlaying: root.isPlaying
                         buttonSize: 36 * root.renderScale
                         iconSize: 19 * root.renderScale
                     }
@@ -422,6 +365,7 @@ BackgroundWidgetRoot {
                     MediaSeekButton {
                         usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
+                        preview: root.preview
                         direction: "next"
                         cookie: false
                         buttonSize: 30 * root.renderScale
@@ -453,7 +397,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 1x2 Horizontal Media Card Mode ---
+    // 1x2 horizontal media card
     Component {
         id: oneByTwoContent
 
@@ -490,10 +434,12 @@ BackgroundWidgetRoot {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 6
                 spacing: 12
+                visible: root.preview || root.hasPlayer
 
                 MediaSeekButton {
                     usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
+                    preview: root.preview
                     direction: "previous"
                     buttonSize: 32
                     iconSize: 15
@@ -504,11 +450,14 @@ BackgroundWidgetRoot {
                     buttonHeight: 32
                     iconSize: 16
                     player: root.player
+                    preview: root.preview
+                    previewPlaying: root.isPlaying
                 }
 
                 MediaSeekButton {
                     usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
+                    preview: root.preview
                     direction: "next"
                     buttonSize: 32
                     iconSize: 15
@@ -518,7 +467,8 @@ BackgroundWidgetRoot {
             MatusText {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 5
-                text: root.formatTime(root.trackPos) + " / " + root.formatTime(root.trackLen)
+                visible: root.preview || root.hasPlayer
+                text: root._formatTime(root.trackPos) + " / " + root._formatTime(root.trackLen)
                 size: 12
                 color: Theming.withAlpha(root.onSurface, 0.85)
             }
@@ -533,6 +483,7 @@ BackgroundWidgetRoot {
                 Layout.topMargin: 6
                 Layout.leftMargin: 34
                 Layout.rightMargin: 34
+                visible: root.preview || root.hasPlayer
                 thumbSize: 12
                 pixelScale: root.renderScale
                 waveColor: Theming.withAlpha(root.onSurface, 0.38)
@@ -541,13 +492,13 @@ BackgroundWidgetRoot {
                 isPlaying: root.isPlaying
                 position: root.trackPos
                 duration: root.trackLen
-                canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
-                onSeekRequested: position => root.seekTo(position)
+                canSeek: !root.preview && root.player ? root.player.canSeek && root.player.positionSupported : false
+                onSeekRequested: position => root._seekTo(position)
             }
         }
     }
 
-    // --- 2x2 Square Card Mode ---
+    // 2x2 square card
     Component {
         id: twoByTwoContent
 
@@ -642,10 +593,12 @@ BackgroundWidgetRoot {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 14
                 spacing: 16
+                visible: root.preview || root.hasPlayer
 
                 MediaSeekButton {
                     usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
+                    preview: root.preview
                     direction: "previous"
                     cookie: false
                     buttonSize: 42
@@ -654,6 +607,8 @@ BackgroundWidgetRoot {
 
                 MediaPlaybackCircleButton {
                     player: root.player
+                    preview: root.preview
+                    previewPlaying: root.isPlaying
                     buttonSize: 52
                     iconSize: 24
                 }
@@ -661,6 +616,7 @@ BackgroundWidgetRoot {
                 MediaSeekButton {
                     usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
+                    preview: root.preview
                     direction: "next"
                     cookie: false
                     buttonSize: 42
@@ -677,6 +633,7 @@ BackgroundWidgetRoot {
                 Layout.leftMargin: 6
                 Layout.rightMargin: 6
                 Layout.topMargin: 10
+                visible: root.preview || root.hasPlayer
                 pixelScale: root.renderScale
                 waveColor: Theming.withAlpha(root.onSurface, 0.38)
                 trackColor: Theming.withAlpha(root.onSurface, 0.95)
@@ -684,21 +641,22 @@ BackgroundWidgetRoot {
                 isPlaying: root.isPlaying
                 position: root.trackPos
                 duration: root.trackLen
-                canSeek: root.player ? root.player.canSeek && root.player.positionSupported : false
-                onSeekRequested: position => root.seekTo(position)
+                canSeek: !root.preview && root.player ? root.player.canSeek && root.player.positionSupported : false
+                onSeekRequested: position => root._seekTo(position)
             }
 
             MatusText {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 5
-                text: root.formatTime(root.trackPos) + " / " + root.formatTime(root.trackLen)
+                visible: root.preview || root.hasPlayer
+                text: root._formatTime(root.trackPos) + " / " + root._formatTime(root.trackLen)
                 size: Theming.fontSizeSmall
                 color: Theming.withAlpha(root.onSurface, 0.85)
             }
         }
     }
 
-    // --- 1x3 Wide Pill Card Mode ---
+    // 1x3 wide pill card
     Component {
         id: oneByThreeContent
 
@@ -761,6 +719,7 @@ BackgroundWidgetRoot {
                 Layout.preferredWidth: 118
                 Layout.preferredHeight: 34
                 Layout.alignment: Qt.AlignVCenter
+                visible: root.preview || root.hasPlayer
                 radius: height / 2
                 color: (root.isBlur || root.isGlass) ? Theming.primaryContainer : Theming.tertiaryContainer
 
@@ -773,6 +732,7 @@ BackgroundWidgetRoot {
                     MediaSeekButton {
                         usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
+                        preview: root.preview
                         direction: "previous"
                         cookie: false
                         bare: true
@@ -787,6 +747,7 @@ BackgroundWidgetRoot {
                     MediaSeekButton {
                         usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
+                        preview: root.preview
                         direction: "next"
                         cookie: false
                         bare: true
@@ -798,6 +759,8 @@ BackgroundWidgetRoot {
                 MediaPlaybackCircleButton {
                     anchors.centerIn: parent
                     player: root.player
+                    preview: root.preview
+                    previewPlaying: root.isPlaying
                     buttonSize: 44
                     iconSize: 21
                     z: 2
