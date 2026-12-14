@@ -1095,10 +1095,21 @@ Variants {
         // Frost overlay: blurs widgets + visualiser while windows are open on this monitor.
         // Skipped in walld mode (matushell:frost handles it) and during edit mode/exit
         // (desktopStack is transformed into CardPoster, so an unscaled capture would duplicate it).
+        // Live only for the visualiser; otherwise frozen and refreshed at 1 Hz below
+        // (clocks/resources/media behind frost never go stale, at ~1/60 the capture cost).
         WindowBlur {
+            id: widgetBlur
+
             anchors.fill: parent
+            liveCapture: visLoader.active
             sourceItem: desktopStack
             blurActive: !canvasWindow._editPresented && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
+        }
+
+        // 1 Hz frost-refresh tick; no-op while frost is inactive or the visualiser is live
+        SystemClock {
+            precision: SystemClock.Seconds
+            onDateChanged: widgetBlur.refreshCapture()
         }
     }
 }
