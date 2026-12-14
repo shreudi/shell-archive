@@ -53,7 +53,8 @@ Item {
             contentHeight: contentCol.implicitHeight
             flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
-            layer.enabled: contentHeight > height
+            // Gate on settled overflow only: fill makes settled height max(natural, viewport), so overflow iff natural content (or the recording clearance) exceeds the viewport — transient animation heights must not toggle the fade
+            layer.enabled: quickGrid.naturalHeight > height || recordingSpacer.visible
 
             ColumnLayout {
                 id: contentCol
@@ -74,6 +75,8 @@ Item {
 
                 // Bottom scroll clearance when recording banner overlay is pinned
                 Item {
+                    id: recordingSpacer
+
                     Layout.fillWidth: true
                     Layout.preferredHeight: MatusRecorderService.isRecording ? Math.round(60 * Theming.paddingMultiplier) : 0
                     visible: MatusRecorderService.isRecording

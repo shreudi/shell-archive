@@ -6,6 +6,7 @@ import "../../../../../Core/MatusEqual.js" as MatusEqual
 import QtQuick
 import Quickshell.Widgets
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
@@ -113,6 +114,7 @@ Item {
 
     readonly property real emptyHeight: Math.round(180 * Theming.paddingMultiplier)
     readonly property real currentContentHeight: root.isEmpty ? root.emptyHeight : Math.max(root.pageHeight(0), root.editController ? root.editController.resizePreviewBottom : 0)
+    readonly property real naturalHeight: root.currentContentHeight + root.surfacePad * 2
 
     readonly property var allUsedTypes: {
         const types = []
@@ -267,6 +269,12 @@ Item {
     }
 
     // --- Child Objects ---
+    Behavior on minHeight {
+        MatusAnim {
+            type: MatusAnim.Standard
+        }
+    }
+
     QuickToggleEditController {
         id: editController
 
