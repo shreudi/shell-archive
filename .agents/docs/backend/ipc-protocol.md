@@ -636,7 +636,7 @@ Returns cached weather data (or forces an immediate network refresh).
 
 ### 3.11 Night Light (`nightlight`)
 
-#### `get_nightlight` / `set_nightlight` / `toggle_nightlight`
+#### `get_nightlight` / `set_nightlight`
 Queries or adjusts the display color temperature in Kelvin.
 - **Get:** `{"action": "get_nightlight"}`
 - **Set:**
@@ -648,7 +648,6 @@ Queries or adjusts the display color temperature in Kelvin.
     "currentMode": "manual"
   }
   ```
-- **Toggle:** `{"action": "toggle_nightlight"}`
 - **Response Broadcast (`"nightlight"`):**
   ```json
   {

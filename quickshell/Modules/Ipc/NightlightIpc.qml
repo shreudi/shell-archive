@@ -21,10 +21,7 @@ IpcHandler {
         err = _unavailableError()
         if (err !== "")
             return err
-        MatusConfig.services.nightLight.enabled = false
-        MatusNightLightService.nightLightEnabled = false
-        MatusNightLightService.scheduleOverride = false
-        MatusNightLightService.applySettings()
+        MatusNightLightService.setEnabled(false)
         MatusLogger.log("Ipc", "Night Light disabled via IPC")
         return "disabled"
     }
@@ -36,10 +33,7 @@ IpcHandler {
         err = _unavailableError()
         if (err !== "")
             return err
-        MatusConfig.services.nightLight.enabled = true
-        MatusNightLightService.nightLightEnabled = true
-        MatusNightLightService.scheduleOverride = false
-        MatusNightLightService.applySettings()
+        MatusNightLightService.setEnabled(true)
         MatusLogger.log("Ipc", "Night Light enabled via IPC")
         return "enabled"
     }
@@ -64,7 +58,7 @@ IpcHandler {
         var err = _unavailableError()
         if (err !== "")
             return err
-        return "enabled=" + MatusNightLightService.nightLightEnabled + " temp=" + MatusNightLightService.currentTemp + " mode=" + MatusNightLightService.currentMode
+        return "enabled=" + MatusNightLightService.nightLightEnabled + " temp=" + MatusNightLightService.currentTemp + " mode=" + MatusNightLightService.currentMode + " override=" + MatusNightLightService.scheduleOverride + " until=" + MatusState.nightLightOverrideUntil
     }
 
     target: "nightlight"

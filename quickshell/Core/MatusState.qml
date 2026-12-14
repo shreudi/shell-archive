@@ -32,6 +32,10 @@ Item {
     property alias pomodoroTargetTimestamp: adapter.pomodoroTargetTimestamp
     property alias pomodoroFinished: adapter.pomodoroFinished
 
+    property alias nightLightEnabled: adapter.nightLightEnabled
+    property alias nightLightScheduleOverride: adapter.nightLightScheduleOverride
+    property alias nightLightOverrideUntil: adapter.nightLightOverrideUntil
+
     // --- Local State & Synchronization ---
 
     Timer {
@@ -109,6 +113,9 @@ Item {
             property bool pomodoroActive: false
             property double pomodoroTargetTimestamp: 0
             property bool pomodoroFinished: false
+            property bool nightLightEnabled: false
+            property bool nightLightScheduleOverride: false
+            property double nightLightOverrideUntil: 0
         }
     }
 }

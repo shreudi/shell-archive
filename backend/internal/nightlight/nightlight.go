@@ -89,11 +89,6 @@ func (s *Service) registerHandlers() {
 		s.Apply(req)
 		return nil
 	})
-
-	s.srv.RegisterHandler("toggle_nightlight", func(client net.Conn, raw []byte) error {
-		s.Toggle()
-		return nil
-	})
 }
 
 // Data returns a snapshot of current night light state.
@@ -112,26 +107,6 @@ func (s *Service) broadcast() {
 	if s.srv != nil {
 		s.srv.Broadcast("nightlight", s.Data())
 	}
-}
-
-// Toggle inverts night light enabled state.
-func (s *Service) Toggle() {
-	s.mu.Lock()
-	if !s.available {
-		s.mu.Unlock()
-		return
-	}
-	s.enabled = !s.enabled
-	enabled := s.enabled
-	s.mu.Unlock()
-
-	logger.Debugf("NightLight", "Toggled enabled: %v", enabled)
-	if enabled {
-		s.startProcess()
-	} else {
-		s.stopProcess()
-	}
-	s.broadcast()
 }
 
 // Apply updates configuration fields and restarts hyprsunset if needed.
