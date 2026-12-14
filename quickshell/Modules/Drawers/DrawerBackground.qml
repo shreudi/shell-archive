@@ -26,13 +26,17 @@ Item {
     property real panelHeight: drawers ? drawers.panelHeight : 0
     property real panelRevealProgress: drawers ? drawers.revealProgress : 0
     property real _lastOpenWidth: 0
+    property real _revealJellyHeight: 0
     // Deform source: close squash takes priority; the reveal spring only deforms
     // the active reveal (kept through spatial overshoot via revealAnimating).
     readonly property var _revealSurface: root.drawers && root.drawers.reveal && root.drawers.revealAnimating ? drawerRevealJelly : null
     readonly property var _deformSurface: closeSurface.stretch !== 1 ? closeSurface : _revealSurface
     readonly property real _blobStretch: _deformSurface ? _deformSurface.stretch : 1
-    // Jelly across extent in px, shared by the field shapes and the spring.
+    // Jelly across extent in px, shared by the field shapes.
     readonly property real _across: (!root.isFloat && root.drawers && root.panelWidth > 0 && root.panelRevealProgress > 0) ? BlobJelly.jellyExtent(root.panelShapeHeight, root.roundedCornerRadius, root.panelRevealProgress) : 0
+    // Reveal-jelly source: latched-height twin of _across, gated to the
+    // active reveal. Moves only with panelRevealProgress, never reflows.
+    readonly property real _revealAcross: (!root.isFloat && root.drawers && root._revealJellyHeight > 0 && root.panelRevealProgress > 0 && root.drawers.reveal && root.drawers.revealAnimating) ? BlobJelly.jellyExtent(Math.max(root.drawerRadius + root.roundedCornerRadius, root._revealJellyHeight), root.roundedCornerRadius, root.panelRevealProgress) : 0
     // Content deform — consumed by DrawersContent through the shell
     // wiring (ShellBackgrounds → ShellWindow), no background-side writes.
     readonly property var contentDeformMatrix: _deformSurface ? _deformSurface.matrixFor(root.panelWidth, root.panelHeight, true, root.dockAtTop) : Qt.matrix4x4()
@@ -87,8 +91,14 @@ Item {
 
     onPanelRevealProgressChanged: {
         root._trackOpenWidth()
-        if (root.panelRevealProgress <= 0)
+        // Latch the drawers target height (not the Behavior-animated
+        // panelHeight) on the first revealed frame; release at closed.
+        if (root.panelRevealProgress > 0 && root._revealJellyHeight <= 0 && root.drawers)
+            root._revealJellyHeight = root.drawers.panelHeight
+        if (root.panelRevealProgress <= 0) {
+            root._revealJellyHeight = 0
             root._clearOpenWidthIfSettled()
+        }
     }
 
     anchors.fill: parent
@@ -127,7 +137,7 @@ Item {
     MatusJellySurface {
         id: drawerRevealJelly
 
-        source: root.drawers && root.drawers.reveal && root.drawers.revealAnimating ? root._across : 0
+        source: root._revealAcross
     }
 
     Connections {
