@@ -1125,13 +1125,6 @@ Item {
                         property real y: -1
                         property real scale: 1.0
                     }
-
-                    property JsonObject v2x3: JsonObject {
-                        property bool enabled: false
-                        property real x: -1
-                        property real y: -1
-                        property real scale: 1.0
-                    }
                 }
 
                 property JsonObject lyrics: JsonObject {

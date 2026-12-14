@@ -913,27 +913,6 @@ Variants {
                     }
                 }
 
-                // Media Player 2x3 widget (dragable)
-                Loader {
-                    active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.media.v2x3.enabled
-
-                    sourceComponent: BackgroundWidgetEntry {
-                        cfg: MatusConfig.backgroundWidgets.media.v2x3
-                        settingsSubPage: 13
-                        logTag: "Media Player 2x3"
-                        registryId: "media.2x3"
-                        defaultX: Math.round((canvasWindow.width - 420) / 2) + 144
-                        defaultY: 844
-
-                        MediaWidgets.MediaWidget {
-                            sizeMode: "2x3"
-                            style: MatusConfig.backgroundWidgets.media.style
-                            backgroundMode: MatusConfig.backgroundWidgets.media.backgroundMode || "art"
-                            widgetScale: MatusConfig.backgroundWidgets.media.v2x3.scale ?? 1.0
-                        }
-                    }
-                }
-
                 // Lyrics widget (dragable, resize grip targets font size — GPU-scale exception)
                 Loader {
                     active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.lyrics.enabled

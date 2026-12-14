@@ -222,14 +222,6 @@ Singleton {
             configPath: "media.v1x3"
         },
         {
-            id: "media.2x3",
-            name: "Media Player 2×3",
-            category: "Media",
-            icon: "music_note",
-            subPageIdx: 13,
-            configPath: "media.v2x3"
-        },
-        {
             id: "lyrics",
             name: "Lyrics",
             category: "Media",

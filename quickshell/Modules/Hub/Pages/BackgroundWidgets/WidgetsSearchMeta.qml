@@ -1126,17 +1126,6 @@ Singleton {
             chapterIdx: 1,
             subPageIdx: 12,
             section: "MEDIA PLAYER",
-            title: "Media Player 2×3",
-            subtitle: "Show the 2×3 media player on the desktop",
-            keywords: "media player 2x3 2×3 enabled desktop widget",
-            controlType: "toggle",
-            iconName: "music_note",
-            configKey: "backgroundWidgets.media.v2x3.enabled"
-        },
-        {
-            chapterIdx: 1,
-            subPageIdx: 12,
-            section: "MEDIA PLAYER",
             title: "Media preset",
             subtitle: "Ambient glass reflection or solid Material surface",
             keywords: "media style preset glass material blur",
