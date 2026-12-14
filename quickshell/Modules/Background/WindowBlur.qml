@@ -17,15 +17,11 @@ Item {
     // false the texture stays frozen (zero capture/blur cost per frame) and
     // hosts refresh it on discrete changes via refreshCapture().
     property bool liveCapture: false
-    property var _capture: null
+    property ShaderEffectSource _capture: null
     // Coalesces bursts (layout, sourceRect animation frames) into one update
     property bool _refreshQueued: false
 
     function refreshCapture() {
-        _queueRefresh()
-    }
-
-    function _queueRefresh() {
         if (liveCapture || _refreshQueued || _capture === null)
             return
         _refreshQueued = true
@@ -52,13 +48,13 @@ Item {
     // Final resting frame once continuous animation stops
     onLiveCaptureChanged: {
         if (!liveCapture)
-            _queueRefresh()
+            refreshCapture()
     }
 
-    onSourceItemChanged: _queueRefresh()
-    onSourceRectChanged: _queueRefresh()
-    onWidthChanged: _queueRefresh()
-    onHeightChanged: _queueRefresh()
+    onSourceItemChanged: refreshCapture()
+    onSourceRectChanged: refreshCapture()
+    onWidthChanged: refreshCapture()
+    onHeightChanged: refreshCapture()
 
     // Config-driven duration doesn't fit the MatusAnim preset grid
     NumberAnimation {
@@ -93,7 +89,7 @@ Item {
 
                 Component.onCompleted: {
                     root._capture = capture
-                    root._queueRefresh()
+                    root.refreshCapture()
                 }
                 Component.onDestruction: {
                     if (root._capture === capture)

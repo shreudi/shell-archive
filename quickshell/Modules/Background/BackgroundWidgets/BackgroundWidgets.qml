@@ -1109,7 +1109,8 @@ Variants {
         // 1 Hz frost-refresh tick; no-op while frost is inactive or the visualiser is live
         SystemClock {
             precision: SystemClock.Seconds
-            onDateChanged: widgetBlur.refreshCapture()
+            onDateChanged: if (canvasWindow.isPrimary)
+                widgetBlur.refreshCapture()
         }
     }
 }

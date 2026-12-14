@@ -311,6 +311,11 @@ Variants {
             y: -(height - parent.height) * parallaxState.fractionY
             z: 1
 
+            // Scale/size animations (launcherZoom, zoom at origin) don't move x/y (sourceRect)
+            onScaleChanged: wallpaperBlur.refreshCapture()
+            onWidthChanged: wallpaperBlur.refreshCapture()
+            onHeightChanged: wallpaperBlur.refreshCapture()
+
             Behavior on x {
                 enabled: parallaxState.active
 
@@ -400,7 +405,7 @@ Variants {
         readonly property bool layerReady: status === Image.Ready
         readonly property alias layerTranslate: layerTranslate
         // Entrance finished (or skipped): frost capture may freeze on this layer
-        readonly property bool entranceDone: skipEntrance || (layerReady && opacity >= 1 && scale === 1)
+        readonly property bool entranceDone: skipEntrance || (layerReady && opacity >= 1 && scale === 1 && layerTranslate.x === 0)
 
         function fadeOutAndDestroy() {
             lifecycle.fadeOutAndDestroy()
