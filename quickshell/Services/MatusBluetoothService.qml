@@ -487,7 +487,7 @@ Item {
 
     // Per-device flips that feed _refreshDeviceLists(); one inert
     // Connections per known device, torn down with the device
-    Repeater {
+    Instantiator {
         model: root.devices ? root.devices.values : []
 
         delegate: Connections {
