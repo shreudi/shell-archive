@@ -59,12 +59,18 @@ Item {
             widgetScale: 1.0
         }
     }
+    readonly property Component cVisualiser: Component {
+        MediaWidgets.BackgroundVisualiser {
+            preview: true
+        }
+    }
     readonly property Component cLyrics: Component {
         MediaWidgets.LyricsWidget {
             preview: true
             fontSize: 20
             size: "medium"
-            showBackground: false
+            showBackground: true
+            backgroundType: "default"
             alignment: "center"
         }
     }
@@ -273,7 +279,8 @@ Item {
             return root.cSticker.createObject(parent)
         if (id === "customImage")
             return root.cAvatarShape.createObject(parent)
-        // visualiser is a fullscreen shader surface — no meaningful tile preview
+        if (id === "visualiser")
+            return root.cVisualiser.createObject(parent)
         return null
     }
 }

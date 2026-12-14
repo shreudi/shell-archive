@@ -1481,12 +1481,12 @@ Singleton {
             subPageIdx: 19,
             section: "LYRICS WIDGET",
             title: "Background style",
-            subtitle: "Blurred album art, wallpaper blur, or subtle shadow scrim",
-            keywords: "lyrics background style art blur shadow scrim",
+            subtitle: "Solid card with accent shapes, blurred album art, wallpaper blur, or subtle shadow scrim",
+            keywords: "lyrics background style default solid card art blur shadow scrim",
             controlType: "option",
             iconName: "palette",
             configKey: "backgroundWidgets.lyrics.backgroundType",
-            options: ["art", "blur", "shadow"]
+            options: ["default", "art", "blur", "shadow"]
         },
         {
             chapterIdx: 1,

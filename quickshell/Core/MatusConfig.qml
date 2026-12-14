@@ -1141,7 +1141,7 @@ Item {
                     property int fontSize: 20
                     property string size: "medium"
                     property bool showBackground: true
-                    property string backgroundType: "art"
+                    property string backgroundType: "default"
                     property string alignment: "center"
                     property bool invertColors: false
                 }

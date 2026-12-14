@@ -139,14 +139,14 @@ BackgroundWidgetRoot {
 
     readonly property color dividerColor: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.15) : Theming.withAlpha(root.onSurface, 0.12)
 
-    // Lock pill button tokens
-    readonly property color lockBtnFillIdle: root.isMaterial ? Theming.primaryContainerOn : Theming.primary
+    // Lock pill button tokens: primary fill in every style (hover/press follow the CalendarWidget primary-button pattern)
+    readonly property color lockBtnFillIdle: Theming.primary
 
-    readonly property color lockBtnFillHover: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.90) : Theming.withAlpha(Theming.primary, 0.90)
+    readonly property color lockBtnFillHover: Theming.withAlpha(Theming.primary, 0.90)
 
-    readonly property color lockBtnFillPress: root.isMaterial ? Theming.withAlpha(Theming.primaryContainerOn, 0.80) : Theming.mix(Theming.primary, Theming.primaryOn, 0.75)
+    readonly property color lockBtnFillPress: Theming.mix(Theming.primary, Theming.primaryOn, 0.75)
 
-    readonly property color lockBtnOn: root.isMaterial ? Theming.primaryContainer : Theming.primaryOn
+    readonly property color lockBtnOn: Theming.primaryOn
 
     readonly property real targetWidth: {
         switch (root.sizeMode) {
@@ -493,18 +493,18 @@ BackgroundWidgetRoot {
                         Layout.fillWidth: true
                     }
 
-                    // Lock button: using the same icon button component as 2x2
+                    // Lock button: primary fill like the pill in 2x2/2x3
                     MatusIconButton {
                         iconName: "lock"
                         buttonSize: 28
                         iconSize: 14
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        bgColor: root.iconBtnBg
-                        hoverColor: Theming.primary
-                        iconColor: root.iconBtnOn
+                        bgColor: Theming.primary
+                        hoverColor: root.lockBtnFillHover
+                        iconColor: Theming.primaryOn
                         hoverIconColor: Theming.primaryOn
-                        rippleColor: Theming.primary
+                        rippleColor: Theming.primaryOn
                         onClicked: root.lockNow()
                     }
                 }
@@ -844,7 +844,7 @@ BackgroundWidgetRoot {
 
                     MatusText {
                         Layout.fillWidth: true
-                        text: root.greetingText + " • " + root.todayString
+                        text: root.greetingText
                         size: Theming.fontSizeSmall
                         weight: MatusText.Weight.Regular
                         color: Theming.withAlpha(root.onSurface, root.dimOpacity)

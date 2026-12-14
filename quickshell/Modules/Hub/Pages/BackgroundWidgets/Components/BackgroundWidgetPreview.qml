@@ -75,7 +75,7 @@ Item {
         y: (root.height - height) / 2
     }
 
-    // Icon fallback for entries without a tile preview (audio visualiser)
+    // Icon fallback for entries without a tile preview
     MatusIcon {
         anchors.centerIn: parent
         visible: root.previewActive && root._item === null && root.entry !== null && root.shapeName === "" && (root.Window.window ? root.Window.window.visible : true)

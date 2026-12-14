@@ -7,6 +7,7 @@ import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Music
 
@@ -17,7 +18,7 @@ Item {
     property int fontSize: MatusConfig.backgroundWidgets.lyrics.fontSize || 20
     property string size: (MatusConfig.backgroundWidgets.lyrics.size || "medium").toString()
     property bool showBackground: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
-    property string backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
+    property string backgroundType: MatusConfig.backgroundWidgets.lyrics.backgroundType || "default"
     property string alignment: MatusConfig.backgroundWidgets.lyrics.alignment || "center"
     property bool invertColors: MatusConfig.backgroundWidgets.lyrics.invertColors ?? false
     property bool locked: true
@@ -147,6 +148,8 @@ Item {
                 return blurBackdrop
             if (root.backgroundType === "shadow")
                 return shadowBackdrop
+            if (root.backgroundType === "default")
+                return defaultBackdrop
             return artBackdrop
         }
     }
@@ -350,6 +353,38 @@ Item {
                 anchors.margins: Math.round(6 * Theming.paddingMultiplier)
                 radius: Math.max(0, root._cornerRadius - Math.round(6 * Theming.paddingMultiplier))
                 color: Theming.withAlpha(Theming.shadow, 0.22)
+            }
+        }
+    }
+
+    // Flat M3 card with accent shapes peeking from the top/bottom edges (clipped to the card radius)
+    Component {
+        id: defaultBackdrop
+
+        ClippingRectangle {
+            anchors.fill: parent
+            radius: root._cornerRadius
+            color: Theming.surfaceContainer
+
+            MaterialShape {
+                readonly property real _size: Math.round(Math.max(96, parent.width * 0.24))
+
+                x: parent.width * 0.24 - _size / 2
+                y: -_size * 0.62
+                implicitSize: _size
+                shape: MaterialShape.Shape.Cookie9Sided
+                color: Theming.withAlpha(Theming.primary, 0.5)
+            }
+
+            MaterialShape {
+                readonly property real _size: Math.round(Math.max(96, parent.width * 0.24))
+
+                x: parent.width * 0.70 - _size / 2
+                y: parent.height - _size * 0.38
+                implicitSize: _size
+                shape: MaterialShape.Shape.Cookie9Sided
+                color: Theming.withAlpha(Theming.tertiary, 0.5)
+                rotation: 24
             }
         }
     }

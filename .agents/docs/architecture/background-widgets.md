@@ -87,7 +87,7 @@ Widgets use `BackgroundWidgetWrapper.qml` to handle positioning, drag handles, a
 
 ### 4.4 Lyrics Widget (`Media/LyricsWidget.qml`)
 - Renders live synced/unsynced lyrics on the desktop canvas backed by `MatusLyricsService` and `LyricsView.qml`.
-- Supports background toggle (transparent floating or card backdrop), backdrop styles (blurred album artwork or live wallpaper bokeh dither blur), and configurable text alignment (middle/center, left, right).
+- Supports background toggle (transparent floating or card backdrop), backdrop styles (`default` [flat `surfaceContainer` card with `primary`/`tertiary` accent shapes peeking from the top/bottom edges, clipped to the card radius], blurred album artwork, live wallpaper bokeh dither blur, or shadow scrim), and configurable text alignment (middle/center, left, right).
 - Footprint sizing driven by widget size presets (Small, Medium [default], Large) and native font size (14–32px, default 20px); the canvas resize grip adjusts the font size (see Scaling Exception below).
 - **Scaling Exception**: LyricsWidget is an explicit exception to GPU `scale` percentage transforms. GPU matrix scaling stretches offscreen `ShaderEffectSource` FBO textures used by the GLSL karaoke sweep, blurring font glyphs, so the widget never renders transformed: `BackgroundWidgetEntry.scaleToFontSize` forces `widgetScale` to 1.0 and maps the resize grip onto `lyrics.fontSize` (14–32px, default 20px, clamped; persisted on the config node, undoable in edit mode). The grip still shows a live GPU-scaled preview while dragging; the committed state is native font sizing only, keeping text razor-sharp. Size presets (Small/Medium/Large) independently control how many lines are visible.
 
