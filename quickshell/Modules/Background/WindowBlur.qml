@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.Core
+import qs.Services
 
 // Fullscreen frost overlay
 Item {
@@ -72,7 +73,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     visible: MatusConfig.wallpaper.windowBlur.dimStrength > 0
-                    color: Theming.withAlpha(Theming.surface, 0.6 * MatusConfig.wallpaper.windowBlur.dimStrength / 100.0)
+                    color: Theming.withAlpha(Theming.surface, MatusWindowFrost.shellDimAlpha())
                 }
             }
         }

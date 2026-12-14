@@ -1098,7 +1098,7 @@ Variants {
         WindowBlur {
             anchors.fill: parent
             sourceItem: desktopStack
-            blurActive: !canvasWindow._editPresented && (canvasWindow.isPrimary || visLoader.active) && MatusHyprlandState.windowBlurActive(canvasWindow.monitor, canvasWindow.fullscreen)
+            blurActive: !canvasWindow._editPresented && (canvasWindow.isPrimary || visLoader.active) && MatusWindowFrost.shellFrostActive(canvasWindow.monitor)
         }
     }
 }
