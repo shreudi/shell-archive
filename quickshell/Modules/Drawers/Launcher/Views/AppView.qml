@@ -269,7 +269,7 @@ Item {
                 index: rowItem.index
                 modelData: rowItem.modelData
                 list: list
-                iconSource: rowItem.modelData.kind === "app" ? (rowItem.modelData.entry && rowItem.modelData.entry.icon ? Quickshell.iconPath(rowItem.modelData.entry.icon) : "") : ""
+                iconSource: rowItem.modelData.kind === "app" ? (rowItem.modelData.entry && rowItem.modelData.entry.icon ? Quickshell.iconPath(rowItem.modelData.entry.icon, true) : "") : ""
                 iconText: rowItem.modelData.kind === "cmd" ? (rowItem.modelData.iconText || "") : ""
                 subtitleText: rowItem.modelData.subtitle || ""
             }

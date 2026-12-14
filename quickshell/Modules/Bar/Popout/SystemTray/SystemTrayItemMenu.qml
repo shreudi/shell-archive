@@ -164,7 +164,6 @@ StackView {
                             Layout.alignment: Qt.AlignVCenter
                             source: root.trayIcon
                             visible: root.trayIcon !== ""
-                            asynchronous: true
                         }
 
                         MatusText {
@@ -254,7 +253,6 @@ StackView {
                                         anchors.fill: parent
                                         visible: itemBg.modelData.buttonType === QsMenuButtonType.None && itemBg.modelData.icon !== ""
                                         source: itemBg.modelData.icon
-                                        asynchronous: true
                                     }
                                 }
 
