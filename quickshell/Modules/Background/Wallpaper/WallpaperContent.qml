@@ -42,6 +42,9 @@ Variants {
         readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
         readonly property int transitionDuration: resolvePreviewTransitionMode() === "none" ? 100 : 800
+        // True while the current layer's entrance transition runs (parallax pans
+        // are covered by WindowBlur's sourceRect refresh, so no flag needed there)
+        readonly property bool _layerTransitioning: currentLayer !== null && currentLayer.entranceDone === false
 
         function clamp01(value) {
             return Math.max(0, Math.min(1, value))
@@ -204,6 +207,9 @@ Variants {
 
         onCurrentPathChanged: showCurrent()
 
+        // Swap snapshot; settle handlers above re-refresh for async loads
+        onCurrentLayerChanged: wallpaperBlur.refreshCapture()
+
         onWalldRenderingChanged: {
             if (walldRendering) {
                 hideSurfaceTimer.restart()
@@ -229,6 +235,21 @@ Variants {
             }
 
             target: MatusConfig.wallpaper
+        }
+
+        // Resting-frame snapshot once the current layer settles: covers animated
+        // entrances (entranceDone flips) and skip-entrance swaps (ready flips)
+        Connections {
+            function onEntranceDoneChanged() {
+                if (bgRoot.currentLayer && bgRoot.currentLayer.entranceDone)
+                    wallpaperBlur.refreshCapture()
+            }
+            function onLayerReadyChanged() {
+                if (bgRoot.currentLayer && bgRoot.currentLayer.layerReady && bgRoot.currentLayer.entranceDone)
+                    wallpaperBlur.refreshCapture()
+            }
+
+            target: bgRoot.currentLayer
         }
 
         Connections {
@@ -289,6 +310,11 @@ Variants {
             y: -(height - parent.height) * parallaxState.fractionY
             z: 1
 
+            // Scale/size animations (launcherZoom, zoom at origin) don't move x/y (sourceRect)
+            onScaleChanged: wallpaperBlur.refreshCapture()
+            onWidthChanged: wallpaperBlur.refreshCapture()
+            onHeightChanged: wallpaperBlur.refreshCapture()
+
             Behavior on x {
                 enabled: parallaxState.active
 
@@ -340,10 +366,14 @@ Variants {
             }
         }
 
-        // Frost overlay: blurs the wallpaper while windows are open on this monitor
+        // Frost overlay: blurs the wallpaper while windows are open on this monitor.
+        // Frozen capture while idle; live only during a layer entrance transition.
         WindowBlur {
+            id: wallpaperBlur
+
             anchors.fill: parent
             z: 2
+            liveCapture: bgRoot._layerTransitioning
 
             sourceItem: staticWallpaperContainer
             // Visible region of the oversized parallax plane, in plane coordinates
@@ -373,6 +403,8 @@ Variants {
         property bool skipEntrance: false
         readonly property bool layerReady: status === Image.Ready
         readonly property alias layerTranslate: layerTranslate
+        // Entrance finished (or skipped): frost capture may freeze on this layer
+        readonly property bool entranceDone: skipEntrance || (layerReady && opacity >= 1 && scale === 1 && layerTranslate.x === 0)
 
         function fadeOutAndDestroy() {
             lifecycle.fadeOutAndDestroy()
