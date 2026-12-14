@@ -108,44 +108,15 @@ HubPageBase {
     }
 
     // Empty state card
-    MatusConnectedRect {
-        id: emptyState
-
+    HubEmptyStateCard {
         visible: root._entries.length === 0
         Layout.fillWidth: true
-        implicitHeight: Math.round(140 * Theming.paddingMultiplier)
-        connected: false
-        standaloneRadius: Theming.radiusLg
-
-        Column {
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
-
-            MatusIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                font.pixelSize: Math.round(40 * Theming.fontMultiplier)
-                text: "auto_awesome"
-                color: emptyState.effTone ? emptyState.effTone.acc : Theming.primary
-            }
-
-            MatusText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "No stickers pinned to desktop"
-                size: Theming.fontSizeNormal
-                weight: MatusText.Weight.Medium
-                color: emptyState.effTone ? emptyState.effTone.on : Theming.surfaceOn
-            }
-
-            MatusButton {
-                anchors.horizontalCenter: parent.horizontalCenter
-                size: MatusButton.Size.S
-                text: "Add Sticker"
-                iconName: "add"
-                onClicked: root._browseFor(null)
-            }
-        }
+        iconName: "auto_awesome"
+        title: "No stickers pinned to desktop"
+        hint: "Browse for a picture to pin on your desktop, then drag it into place in edit mode"
+        buttonText: "Add Sticker"
+        onCtaClicked: root._browseFor(null)
     }
-
     // Dynamic Sticker Cards
     Repeater {
         model: ScriptModel {
@@ -160,7 +131,8 @@ HubPageBase {
             required property int index
 
             Layout.fillWidth: true
-            Layout.topMargin: Theming.spacingMd
+            // First card sits directly under the section header like the empty state
+            Layout.topMargin: entryCard.index > 0 ? Theming.spacingMd : 0
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Header segment: thumbnail preview, filename, browse, delete
@@ -246,7 +218,6 @@ HubPageBase {
                 id: sizeSlider
 
                 Layout.fillWidth: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Sticker size"
                 iconName: "photo_size_select_large"
@@ -277,7 +248,6 @@ HubPageBase {
                 id: glowWidthSlider
 
                 Layout.fillWidth: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Outline glow width"
                 iconName: "contrast"
@@ -303,15 +273,13 @@ HubPageBase {
                 }
             }
 
-            // Glow colour selector
+            // Glow color selector
             MatusConnectedRow {
                 Layout.fillWidth: true
-                first: false
-                last: false
                 interactive: false
                 iconName: "invert_colors"
-                title: "Glow colour"
-                subtitle: "Colour of the glow silhouette"
+                title: "Glow color"
+                subtitle: "Color of the glow silhouette"
                 active: true
 
                 rightChildren: [
@@ -320,11 +288,11 @@ HubPageBase {
                         model: ["Black", "White", "Primary"]
                         currentIndex: entryCard.modelData.glowColor === "black" ? 0 : entryCard.modelData.glowColor === "primary" ? 2 : 1
                         onSelected: function (index) {
-                            const colour = index === 0 ? "black" : index === 2 ? "primary" : "white"
+                            const color = index === 0 ? "black" : index === 2 ? "primary" : "white"
                             root._commitEntry(entryCard.modelData.id, {
-                                glowColor: colour
+                                glowColor: color
                             })
-                            MatusLogger.log("Set", "Sticker glow colour: " + colour)
+                            MatusLogger.log("Set", "Sticker glow color: " + color)
                         }
                     }
                 ]
@@ -336,7 +304,6 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 last: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Scale"
                 iconName: "aspect_ratio"

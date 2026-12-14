@@ -10,8 +10,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Fill Mode Model ---
-    readonly property var fillModeModel: [
+    readonly property var _fillModeModel: [
         {
             "text": "Wave",
             "icon": "waves",
@@ -29,7 +28,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var styleModel: [
+    readonly property var _styleModel: [
         {
             "text": "Glass",
             "value": "glass"
@@ -44,30 +43,26 @@ HubPageBase {
         }
     ]
 
-    // --- Helper Functions ---
-    function fillModeIndex() {
+    function _fillModeIndex() {
         var mode = MatusConfig.backgroundWidgets.resources.fillMode || "wave"
-        for (let i = 0; i < fillModeModel.length; i++) {
-            if (fillModeModel[i].value === mode)
+        for (let i = 0; i < _fillModeModel.length; i++) {
+            if (_fillModeModel[i].value === mode)
                 return i
         }
         return 0
     }
 
-    function styleIndex() {
+    function _styleIndex() {
         var s = MatusConfig.backgroundWidgets.resources.style || "material"
-        for (let i = 0; i < styleModel.length; i++) {
-            if (styleModel[i].value === s)
+        for (let i = 0; i < _styleModel.length; i++) {
+            if (_styleModel[i].value === s)
                 return i
         }
         return 1
     }
 
-    // --- Bindings ---
     title: "System Resources Settings"
     isSubPage: true
-
-    // --- Rows ---
 
     HubSectionHeader {
         first: true
@@ -76,7 +71,7 @@ HubPageBase {
 
     MatusToggleRow {
         configKey: "backgroundWidgets.resources.enabled"
-        iconName: "memory"
+        iconName: "monitoring"
         title: "System resources"
         subtitle: "Hardware usage and stat cards"
         active: MatusConfig.backgroundWidgets.resources.enabled
@@ -113,11 +108,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.fillModeModel
-                currentIndex: root.fillModeIndex()
+                model: root._fillModeModel
+                currentIndex: root._fillModeIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.resources.fillMode = root.fillModeModel[index].value
-                    MatusLogger.log("Set", "Resources fill mode: " + root.fillModeModel[index].value)
+                    MatusConfig.backgroundWidgets.resources.fillMode = root._fillModeModel[index].value
+                    MatusLogger.log("Set", "Resources fill mode: " + root._fillModeModel[index].value)
                 }
             }
         ]
@@ -128,19 +123,24 @@ HubPageBase {
         interactive: false
         iconName: "category"
         title: "Preset"
-        subtitle: "Ambient glass reflection or solid Material surface"
+        subtitle: "Glass, frosted Blur, or solid Material surface"
         active: true
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.styleModel
-                currentIndex: root.styleIndex()
+                model: root._styleModel
+                currentIndex: root._styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.resources.style = root.styleModel[index].value
-                    MatusLogger.log("Set", "Resources preset: " + root.styleModel[index].value)
+                    MatusConfig.backgroundWidgets.resources.style = root._styleModel[index].value
+                    MatusLogger.log("Set", "Resources preset: " + root._styleModel[index].value)
                 }
             }
         ]
+    }
+
+    HubSectionHeader {
+        visible: MatusConfig.backgroundWidgets.resources.enabled
+        text: "Cards"
     }
 
     MatusToggleRow {

@@ -9,8 +9,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-    readonly property var orientationModel: [
+    readonly property var _orientationModel: [
         {
             "text": "Vertical",
             "value": "vertical"
@@ -21,7 +20,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var pixelFontModel: [
+    readonly property var _pixelFontModel: [
         {
             "text": "Google Sans Flex",
             "value": "gsans"
@@ -32,30 +31,27 @@ HubPageBase {
         }
     ]
 
-    // --- Index helpers ---
-    function orientationIndex() {
+    function _orientationIndex() {
         var s = MatusConfig.backgroundWidgets.clock.pixel.orientation
-        for (let i = 0; i < orientationModel.length; i++) {
-            if (orientationModel[i].value === s)
+        for (let i = 0; i < _orientationModel.length; i++) {
+            if (_orientationModel[i].value === s)
                 return i
         }
         return 0
     }
 
-    function pixelFontIndex() {
+    function _pixelFontIndex() {
         var s = MatusConfig.backgroundWidgets.clock.pixel.font
-        for (let i = 0; i < pixelFontModel.length; i++) {
-            if (pixelFontModel[i].value === s)
+        for (let i = 0; i < _pixelFontModel.length; i++) {
+            if (_pixelFontModel[i].value === s)
                 return i
         }
         return 0
     }
 
-    // --- Bindings ---
     title: "Pixel Clock Settings"
     isSubPage: true
 
-    // --- Rows ---
     HubSectionHeader {
         first: true
         text: "Pixel Clock"
@@ -80,11 +76,31 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.orientationModel
-                currentIndex: root.orientationIndex()
+                model: root._orientationModel
+                currentIndex: root._orientationIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.orientation = root.orientationModel[index].value
-                    MatusLogger.log("Set", "Pixel clock orientation: " + root.orientationModel[index].value)
+                    MatusConfig.backgroundWidgets.clock.pixel.orientation = root._orientationModel[index].value
+                    MatusLogger.log("Set", "Pixel clock orientation: " + root._orientationModel[index].value)
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
+        interactive: false
+        iconName: "text_fields"
+        title: "Typography"
+        subtitle: "Display typeface for digit rendering"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root._pixelFontModel
+                currentIndex: root._pixelFontIndex()
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.pixel.font = root._pixelFontModel[index].value
+                    MatusLogger.log("Set", "Pixel clock font: " + root._pixelFontModel[index].value)
                 }
             }
         ]
@@ -114,25 +130,5 @@ HubPageBase {
             MatusConfig.backgroundWidgets.clock.pixel.boldColor = value
             MatusLogger.log("Set", "Pixel clock bold color: " + value)
         }
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.pixel.enabled
-        interactive: false
-        iconName: "text_fields"
-        title: "Typography"
-        subtitle: "Display typeface for digit rendering"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.pixelFontModel
-                currentIndex: root.pixelFontIndex()
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.pixel.font = root.pixelFontModel[index].value
-                    MatusLogger.log("Set", "Pixel clock font: " + root.pixelFontModel[index].value)
-                }
-            }
-        ]
     }
 }

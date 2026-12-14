@@ -862,7 +862,6 @@ Item {
                     property bool showQuote: true
                     property bool showWeather: true
                     property bool showMedia: true
-                    property real customWidth: 275
                     property string alignment: "left"
                     property int fontSize: 24
                     property string greetingColor: "primaryContainer"

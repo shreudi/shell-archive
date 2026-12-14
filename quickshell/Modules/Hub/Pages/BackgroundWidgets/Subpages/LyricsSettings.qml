@@ -140,42 +140,26 @@ HubPageBase {
     }
 
     MatusSliderRow {
-        id: fontSizeSlider
-
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
-        connected: true
         title: "Font size"
         subtitle: "Native font pixel size for crisp, unscaled lyrics text"
         iconName: "format_size"
+        configKey: "backgroundWidgets.lyrics.fontSize"
         value: MatusConfig.backgroundWidgets.lyrics.fontSize || 20
         minValue: 14
         maxValue: 32
         unit: " px"
         defaultValue: 20
-        onSliderValueChanged: function (newValue) {
-            MatusConfig.backgroundWidgets.lyrics.fontSize = newValue
-            MatusLogger.log("Set", "Lyrics font size: " + newValue + "px")
-        }
-        onResetClicked: {
-            MatusConfig.backgroundWidgets.lyrics.fontSize = 20
-            fontSizeSlider.value = Qt.binding(function () {
-                return MatusConfig.backgroundWidgets.lyrics.fontSize
-            })
-            MatusLogger.log("Set", "Lyrics font size reset to 20px")
-        }
     }
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
+        configKey: "backgroundWidgets.lyrics.showBackground"
         iconName: "wallpaper"
         title: "Background card"
         subtitle: "Show background backdrop behind lyrics or float transparently"
         active: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
         checked: MatusConfig.backgroundWidgets.lyrics.showBackground ?? true
-        onToggled: {
-            MatusConfig.backgroundWidgets.lyrics.showBackground = !(MatusConfig.backgroundWidgets.lyrics.showBackground ?? true)
-            MatusLogger.log("Set", "Lyrics background enabled: " + MatusConfig.backgroundWidgets.lyrics.showBackground)
-        }
     }
 
     MatusConnectedRow {
@@ -220,14 +204,11 @@ HubPageBase {
 
     MatusToggleRow {
         visible: MatusConfig.backgroundWidgets.lyrics.enabled
+        configKey: "backgroundWidgets.lyrics.invertColors"
         iconName: "invert_colors"
         title: "Invert colors"
         subtitle: "Invert lyrics colors for better contrast on light wallpapers"
         active: MatusConfig.backgroundWidgets.lyrics.invertColors ?? false
         checked: MatusConfig.backgroundWidgets.lyrics.invertColors ?? false
-        onToggled: {
-            MatusConfig.backgroundWidgets.lyrics.invertColors = !(MatusConfig.backgroundWidgets.lyrics.invertColors ?? false)
-            MatusLogger.log("Set", "Lyrics invert colors: " + MatusConfig.backgroundWidgets.lyrics.invertColors)
-        }
     }
 }

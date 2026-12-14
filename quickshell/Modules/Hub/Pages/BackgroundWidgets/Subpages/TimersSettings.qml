@@ -10,9 +10,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-
-    readonly property var presetModel: [
+    readonly property var _presetModel: [
         {
             "text": "Glass",
             "value": "glass"
@@ -27,22 +25,17 @@ HubPageBase {
         }
     ]
 
-    // --- Index helpers ---
-
-    function presetIndex() {
+    function _presetIndex() {
         var s = MatusConfig.backgroundWidgets.timers.style || "material"
-        for (let i = 0; i < presetModel.length; i++) {
-            if (presetModel[i].value === s)
+        for (let i = 0; i < _presetModel.length; i++) {
+            if (_presetModel[i].value === s)
                 return i
         }
         return 1
     }
 
-    // --- Bindings ---
     title: "Productivity Timers Settings"
     isSubPage: true
-
-    // --- Rows ---
 
     HubSectionHeader {
         first: true
@@ -68,11 +61,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.presetModel
-                currentIndex: root.presetIndex()
+                model: root._presetModel
+                currentIndex: root._presetIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.timers.style = root.presetModel[index].value
-                    MatusLogger.log("Set", "Timers preset: " + root.presetModel[index].value)
+                    MatusConfig.backgroundWidgets.timers.style = root._presetModel[index].value
+                    MatusLogger.log("Set", "Timers preset: " + root._presetModel[index].value)
                 }
             }
         ]

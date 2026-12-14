@@ -9,8 +9,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-    readonly property var presetModel: [
+    readonly property var _presetModel: [
         {
             "text": "Glass",
             "value": "glass"
@@ -25,7 +24,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var shapeModel: [
+    readonly property var _shapeModel: [
         {
             "text": "3 Sides",
             "value": "Gem"
@@ -76,7 +75,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var dialModel: [
+    readonly property var _dialModel: [
         {
             "text": "Full",
             "value": "full"
@@ -95,7 +94,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var hourHandModel: [
+    readonly property var _hourHandModel: [
         {
             "text": "Fill",
             "value": "fill"
@@ -114,7 +113,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var minuteHandModel: [
+    readonly property var _minuteHandModel: [
         {
             "text": "Medium",
             "value": "medium"
@@ -137,7 +136,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var secondHandModel: [
+    readonly property var _secondHandModel: [
         {
             "text": "Dot",
             "value": "dot"
@@ -156,7 +155,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var dateStyleModel: [
+    readonly property var _dateStyleModel: [
         {
             "text": "Bubble",
             "value": "bubble"
@@ -175,8 +174,7 @@ HubPageBase {
         }
     ]
 
-    // --- Index helpers ---
-    function keyIndex(model, val, defaultIdx = 0) {
+    function _keyIndex(model, val, defaultIdx = 0) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === val)
                 return i
@@ -184,19 +182,17 @@ HubPageBase {
         return defaultIdx
     }
 
-    // --- Bindings ---
     title: "Cookie Clock Settings"
     isSubPage: true
 
-    // --- Rows ---
     HubSectionHeader {
         first: true
-        text: "Cookie Clock"
+        text: "Face"
     }
 
     MatusToggleRow {
         configKey: "backgroundWidgets.clock.cookie.enabled"
-        iconName: "schedule"
+        iconName: "cookie"
         title: "Cookie clock"
         subtitle: "M3 Expressive morphing cookie dial"
         active: MatusConfig.backgroundWidgets.clock.cookie.enabled
@@ -213,11 +209,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.presetModel
-                currentIndex: root.keyIndex(root.presetModel, MatusConfig.backgroundWidgets.clock.cookie.style || "material", 1)
+                model: root._presetModel
+                currentIndex: root._keyIndex(root._presetModel, MatusConfig.backgroundWidgets.clock.cookie.style || "material", 1)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.style = root.presetModel[index].value
-                    MatusLogger.log("Set", "Cookie clock preset: " + root.presetModel[index].value)
+                    MatusConfig.backgroundWidgets.clock.cookie.style = root._presetModel[index].value
+                    MatusLogger.log("Set", "Cookie clock preset: " + root._presetModel[index].value)
                 }
             }
         ]
@@ -233,71 +229,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.dialModel
-                currentIndex: root.keyIndex(root.dialModel, MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle)
+                model: root._dialModel
+                currentIndex: root._keyIndex(root._dialModel, MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle = root.dialModel[index].value
-                    MatusLogger.log("Set", "Cookie clock dial style: " + root.dialModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        interactive: false
-        iconName: "schedule"
-        title: "Hour hand"
-        subtitle: "Width and visual weight of the hour hand"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.hourHandModel
-                currentIndex: root.keyIndex(root.hourHandModel, MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle = root.hourHandModel[index].value
-                    MatusLogger.log("Set", "Cookie clock hour hand: " + root.hourHandModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        interactive: false
-        iconName: "schedule"
-        title: "Minute hand"
-        subtitle: "Width and visual weight of the minute hand"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.minuteHandModel
-                currentIndex: root.keyIndex(root.minuteHandModel, MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle = root.minuteHandModel[index].value
-                    MatusLogger.log("Set", "Cookie clock minute hand: " + root.minuteHandModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
-        interactive: false
-        iconName: "schedule"
-        title: "Second hand"
-        subtitle: "Continuous sweep, stepping or hidden second hand"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.secondHandModel
-                currentIndex: root.keyIndex(root.secondHandModel, MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle = root.secondHandModel[index].value
-                    MatusLogger.log("Set", "Cookie clock second hand: " + root.secondHandModel[index].value)
+                    MatusConfig.backgroundWidgets.clock.cookie.dialNumberStyle = root._dialModel[index].value
+                    MatusLogger.log("Set", "Cookie clock dial style: " + root._dialModel[index].value)
                 }
             }
         ]
@@ -313,11 +249,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.dateStyleModel
-                currentIndex: root.keyIndex(root.dateStyleModel, MatusConfig.backgroundWidgets.clock.cookie.dateStyle)
+                model: root._dateStyleModel
+                currentIndex: root._keyIndex(root._dateStyleModel, MatusConfig.backgroundWidgets.clock.cookie.dateStyle)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.dateStyle = root.dateStyleModel[index].value
-                    MatusLogger.log("Set", "Cookie clock date style: " + root.dateStyleModel[index].value)
+                    MatusConfig.backgroundWidgets.clock.cookie.dateStyle = root._dateStyleModel[index].value
+                    MatusLogger.log("Set", "Cookie clock date style: " + root._dateStyleModel[index].value)
                 }
             }
         ]
@@ -334,14 +270,84 @@ HubPageBase {
         rightChildren: [
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
-                model: root.shapeModel
-                currentIndex: root.keyIndex(root.shapeModel, MatusConfig.backgroundWidgets.clock.cookie.shape)
+                model: root._shapeModel
+                currentIndex: root._keyIndex(root._shapeModel, MatusConfig.backgroundWidgets.clock.cookie.shape)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.cookie.shape = root.shapeModel[index].value
-                    MatusLogger.log("Set", "Cookie clock shape: " + root.shapeModel[index].value)
+                    MatusConfig.backgroundWidgets.clock.cookie.shape = root._shapeModel[index].value
+                    MatusLogger.log("Set", "Cookie clock shape: " + root._shapeModel[index].value)
                 }
             }
         ]
+    }
+
+    HubSectionHeader {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        text: "Hands"
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        interactive: false
+        iconName: "schedule"
+        title: "Hour hand"
+        subtitle: "Width and visual weight of the hour hand"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root._hourHandModel
+                currentIndex: root._keyIndex(root._hourHandModel, MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.hourHandStyle = root._hourHandModel[index].value
+                    MatusLogger.log("Set", "Cookie clock hour hand: " + root._hourHandModel[index].value)
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        interactive: false
+        iconName: "timer"
+        title: "Minute hand"
+        subtitle: "Width and visual weight of the minute hand"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root._minuteHandModel
+                currentIndex: root._keyIndex(root._minuteHandModel, MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.minuteHandStyle = root._minuteHandModel[index].value
+                    MatusLogger.log("Set", "Cookie clock minute hand: " + root._minuteHandModel[index].value)
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        interactive: false
+        iconName: "av_timer"
+        title: "Second hand"
+        subtitle: "Continuous sweep, stepping or hidden second hand"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root._secondHandModel
+                currentIndex: root._keyIndex(root._secondHandModel, MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.cookie.secondHandStyle = root._secondHandModel[index].value
+                    MatusLogger.log("Set", "Cookie clock second hand: " + root._secondHandModel[index].value)
+                }
+            }
+        ]
+    }
+
+    HubSectionHeader {
+        visible: MatusConfig.backgroundWidgets.clock.cookie.enabled
+        text: "Display"
     }
 
     MatusToggleRow {

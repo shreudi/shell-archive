@@ -9,9 +9,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-
-    readonly property var backdropModel: [
+    readonly property var _backdropModel: [
         {
             "text": "Glass",
             "value": "glass"
@@ -26,24 +24,20 @@ HubPageBase {
         }
     ]
 
-    readonly property bool cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.style === "material"
+    readonly property bool _cardMaterialMode: MatusConfig.backgroundWidgets.weather.card.style === "material"
 
-    // --- Index helpers ---
-
-    function cardBackdropIndex() {
+    function _cardBackdropIndex() {
         var s = MatusConfig.backgroundWidgets.weather.card.style || "material"
-        for (let i = 0; i < root.backdropModel.length; i++) {
-            if (root.backdropModel[i].value === s)
+        for (let i = 0; i < root._backdropModel.length; i++) {
+            if (root._backdropModel[i].value === s)
                 return i
         }
         return 1
     }
 
-    // --- Bindings ---
     title: "Weather Card Settings"
     isSubPage: true
 
-    // --- Rows ---
     HubSectionHeader {
         first: true
         text: "Weather Card"
@@ -53,23 +47,23 @@ HubPageBase {
         interactive: false
         iconName: "blur_on"
         title: "Card backdrop"
-        subtitle: "Ambient glass reflection or solid Material surface"
+        subtitle: "Glass, frosted Blur, or solid Material surface"
         active: true
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.backdropModel
-                currentIndex: root.cardBackdropIndex()
+                model: root._backdropModel
+                currentIndex: root._cardBackdropIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.card.style = root.backdropModel[index].value
-                    MatusLogger.log("Set", "Weather card backdrop: " + root.backdropModel[index].value)
+                    MatusConfig.backgroundWidgets.weather.card.style = root._backdropModel[index].value
+                    MatusLogger.log("Set", "Weather card backdrop: " + root._backdropModel[index].value)
                 }
             }
         ]
     }
 
     ColorPaletteGrid {
-        visible: root.cardMaterialMode
+        visible: root._cardMaterialMode
         iconName: "palette"
         title: "Card background"
         subtitle: "Matugen role for the card surface"
@@ -82,7 +76,7 @@ HubPageBase {
     }
 
     ColorPaletteGrid {
-        visible: root.cardMaterialMode
+        visible: root._cardMaterialMode
         iconName: "palette"
         title: "Card accent"
         subtitle: "Matugen role for temperature, icons and highlights"

@@ -55,8 +55,10 @@ ColumnLayout {
             if ((root.hideFirstSectionHeader || root.hubState === null) && c.objectName === "hubSectionHeader" && c.first === true && c.visible)
                 c.visible = false
             if (c.connected !== undefined) {
-                if (c.visible)
+                if (c.visible && c.connected !== false)
                     run.push(c)
+                else if (c.visible)
+                    flush()
             } else if (c.visible && c.height > 0) {
                 flush()
             }

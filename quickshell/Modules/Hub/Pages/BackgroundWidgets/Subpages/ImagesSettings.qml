@@ -139,44 +139,15 @@ HubPageBase {
     }
 
     // Empty state card
-    MatusConnectedRect {
-        id: emptyState
-
+    HubEmptyStateCard {
         visible: root._entries.length === 0
         Layout.fillWidth: true
-        implicitHeight: Math.round(140 * Theming.paddingMultiplier)
-        connected: false
-        standaloneRadius: Theming.radiusLg
-
-        Column {
-            anchors.centerIn: parent
-            spacing: Theming.spacingSm
-
-            MatusIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                font.pixelSize: Math.round(40 * Theming.fontMultiplier)
-                text: "collections"
-                color: emptyState.effTone ? emptyState.effTone.acc : Theming.primary
-            }
-
-            MatusText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "No images pinned to desktop"
-                size: Theming.fontSizeNormal
-                weight: MatusText.Weight.Medium
-                color: emptyState.effTone ? emptyState.effTone.on : Theming.surfaceOn
-            }
-
-            MatusButton {
-                anchors.horizontalCenter: parent.horizontalCenter
-                size: MatusButton.Size.S
-                text: "Add Image"
-                iconName: "add"
-                onClicked: root._browseFor(null)
-            }
-        }
+        iconName: "collections"
+        title: "No images pinned to desktop"
+        hint: "Browse for a photo to pin on your desktop, then drag it into place in edit mode"
+        buttonText: "Add Image"
+        onCtaClicked: root._browseFor(null)
     }
-
     // Dynamic Image Cards
     Repeater {
         model: ScriptModel {
@@ -191,7 +162,8 @@ HubPageBase {
             required property int index
 
             Layout.fillWidth: true
-            Layout.topMargin: Theming.spacingMd
+            // First card sits directly under the section header like the empty state
+            Layout.topMargin: entryCard.index > 0 ? Theming.spacingMd : 0
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Header segment: thumbnail preview, filename, browse, delete
@@ -432,7 +404,6 @@ HubPageBase {
                 id: sizeSlider
 
                 Layout.fillWidth: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Image size"
                 iconName: "photo_size_select_large"
@@ -464,7 +435,6 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 visible: (entryCard.modelData.shape || "Rounded") === "Rounded"
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Corner radius"
                 iconName: "rounded_corner"
@@ -496,7 +466,6 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 last: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Scale"
                 iconName: "aspect_ratio"

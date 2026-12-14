@@ -56,8 +56,9 @@ MatusConnectedRect {
     implicitWidth: parent ? parent.width : 0
     height: layoutColumn.implicitHeight + root._verticalInset + root._bottomInset
     implicitHeight: height
-    // Participates in group rounding only when part of a connected group.
-    connected: root.first || root.last
+    // Connected by default like every other row: hosts derive first/last
+    // from the run, and a middle slider must not fall back to standalone
+    // radius (which the first||last binding caused).
     // Standardized disabled affordance for the whole row family — rows dim
     // as one unit; embedded controls must not add their own opacity dimming
     // or it compounds.
