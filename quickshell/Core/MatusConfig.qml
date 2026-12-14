@@ -791,7 +791,7 @@ Item {
                 property bool optimizeScenesOnBattery: true
 
                 property JsonObject windowBlur: JsonObject {
-                    property bool enabled: true
+                    property bool enabled: false
                     property int radius: 100
                     property int dimStrength: 60
                     property int fadeMs: 300
