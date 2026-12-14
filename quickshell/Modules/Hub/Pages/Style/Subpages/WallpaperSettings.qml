@@ -476,8 +476,8 @@ HubPageBase {
     MatusToggleRow {
         configKey: "wallpaper.windowBlur.enabled"
         iconName: "blur_on"
-        title: "Blur when windows open"
-        subtitle: "Frost the wallpaper and desktop widgets while windows are visible on the workspace"
+        title: "Blur background when windows open"
+        subtitle: "May significantly impact performance on lower-end hardware"
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.windowBlur.enabled
         checked: MatusConfig.wallpaper.windowBlur.enabled
@@ -491,7 +491,7 @@ HubPageBase {
         configKey: "wallpaper.windowBlur.dimStrength"
         iconName: "opacity"
         title: "Dim strength"
-        subtitle: "Tint the frost toward the theme surface color · 0% is pure frost"
+        subtitle: "Tint the frost toward the theme surface color"
         value: MatusConfig.wallpaper.windowBlur.dimStrength
         minValue: 0
         maxValue: 100
