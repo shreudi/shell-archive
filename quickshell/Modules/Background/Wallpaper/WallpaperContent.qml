@@ -38,7 +38,6 @@ Variants {
         property var currentLayer: null
         property var appliedLayer: null
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-        readonly property bool fullscreenMonitor: MatusHyprlandState.isMonitorFullscreen(monitor)
         readonly property bool previewActive: MatusWallpaperService.previewPath.length > 0
         readonly property bool walldRendering: MatusWallpaperService.walldRendering
         property bool delegatedSurfaceHidden: false
@@ -350,7 +349,7 @@ Variants {
             // Visible region of the oversized parallax plane, in plane coordinates
             sourceRect: Qt.rect(-staticWallpaperContainer.x, -staticWallpaperContainer.y, bgRoot.width, bgRoot.height)
             // walld owns rendering: the delegated surface beneath can't be captured from here
-            blurActive: MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor)
+            blurActive: MatusWindowFrost.shellFrostActive(monitor)
         }
 
         // createObject() wrapper

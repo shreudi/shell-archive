@@ -22,8 +22,7 @@ Variants {
         required property var modelData
 
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-        readonly property bool fullscreenMonitor: MatusHyprlandState.isMonitorFullscreen(monitor)
-        readonly property bool scrimActive: MatusHyprlandState.windowBlurActive(monitor, fullscreenMonitor, true)
+        readonly property bool scrimActive: MatusWindowFrost.compositorFrostActive(monitor)
 
         visible: scrimActive
 
@@ -34,7 +33,7 @@ Variants {
         screen: modelData
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Bottom
-        WlrLayershell.namespace: "matushell:frost"
+        WlrLayershell.namespace: MatusWindowFrost.frostNamespace
         mask: Region {}
         color: "transparent"
 
@@ -45,18 +44,19 @@ Variants {
             right: true
         }
 
-        // Dim tint; blur behind it comes from the matushell-blur layer rule.
-        // Vertical alpha ramp: the top crosses the frost ignore_alpha threshold
-        // before the bottom, so the frost sweeps down over the fade instead of
-        // popping. Values live in MatusConfig.frostTopAlpha/frostBottomAlpha
+        // Dim tint; blur behind it comes from the frost layer rule owned by
+        // MatusWindowFrost. Vertical alpha ramp: the top crosses the frost
+        // ignore_alpha threshold before the bottom, so the frost sweeps down
+        // over the fade instead of popping. Values live in
+        // MatusWindowFrost.frostTopAlpha/frostBottomAlpha
         // (ignore = 0.95 × bottom alpha); the carrier floor keeps real pixels
         // when dim is 0% — a fully transparent surface gives the compositor no
         // pixels to blur behind and the frost dies.
         Rectangle {
             id: scrimDim
 
-            readonly property real _topAlpha: MatusConfig.frostTopAlpha()
-            readonly property real _bottomAlpha: MatusConfig.frostBottomAlpha()
+            readonly property real _topAlpha: MatusWindowFrost.frostTopAlpha()
+            readonly property real _bottomAlpha: MatusWindowFrost.frostBottomAlpha()
 
             anchors.fill: parent
             gradient: Gradient {
