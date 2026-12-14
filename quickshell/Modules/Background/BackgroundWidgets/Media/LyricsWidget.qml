@@ -148,9 +148,9 @@ Item {
                 return blurBackdrop
             if (root.backgroundType === "shadow")
                 return shadowBackdrop
-            if (root.backgroundType === "default")
-                return defaultBackdrop
-            return artBackdrop
+            if (root.backgroundType === "art")
+                return artBackdrop
+            return defaultBackdrop
         }
     }
 
@@ -362,26 +362,24 @@ Item {
         id: defaultBackdrop
 
         ClippingRectangle {
+            readonly property real _shapeSize: Math.round(Math.max(96, width * 0.24))
+
             anchors.fill: parent
             radius: root._cornerRadius
             color: Theming.surfaceContainer
 
             MaterialShape {
-                readonly property real _size: Math.round(Math.max(96, parent.width * 0.24))
-
-                x: parent.width * 0.24 - _size / 2
-                y: -_size * 0.62
-                implicitSize: _size
+                x: parent.width * 0.24 - parent._shapeSize / 2
+                y: -parent._shapeSize * 0.62
+                implicitSize: parent._shapeSize
                 shape: MaterialShape.Shape.Cookie9Sided
                 color: Theming.withAlpha(Theming.primary, 0.5)
             }
 
             MaterialShape {
-                readonly property real _size: Math.round(Math.max(96, parent.width * 0.24))
-
-                x: parent.width * 0.70 - _size / 2
-                y: parent.height - _size * 0.38
-                implicitSize: _size
+                x: parent.width * 0.70 - parent._shapeSize / 2
+                y: parent.height - parent._shapeSize * 0.38
+                implicitSize: parent._shapeSize
                 shape: MaterialShape.Shape.Cookie9Sided
                 color: Theming.withAlpha(Theming.tertiary, 0.5)
                 rotation: 24

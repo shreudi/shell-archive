@@ -500,11 +500,11 @@ BackgroundWidgetRoot {
                         iconSize: 14
                         engage: MatusIconButton.Engage.Leap
                         morphShape: MaterialShape.Shape.Cookie9Sided
-                        bgColor: Theming.primary
+                        bgColor: root.lockBtnFillIdle
                         hoverColor: root.lockBtnFillHover
-                        iconColor: Theming.primaryOn
-                        hoverIconColor: Theming.primaryOn
-                        rippleColor: Theming.primaryOn
+                        iconColor: root.lockBtnOn
+                        hoverIconColor: root.lockBtnOn
+                        rippleColor: root.lockBtnOn
                         onClicked: root.lockNow()
                     }
                 }
