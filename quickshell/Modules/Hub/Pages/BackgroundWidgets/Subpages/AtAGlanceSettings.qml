@@ -11,8 +11,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-    readonly property var alignModel: [
+    readonly property var _alignModel: [
         {
             "text": "Left",
             "value": "left"
@@ -27,8 +26,7 @@ HubPageBase {
         }
     ]
 
-    // --- Functions ---
-    function keyIndex(model, key) {
+    function _keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
                 return i
@@ -36,15 +34,12 @@ HubPageBase {
         return 0
     }
 
-    // --- Bindings ---
     title: "At a Glance Settings"
     isSubPage: true
 
-    // --- Rows ---
-
     HubSectionHeader {
         first: true
-        text: "At a Glance"
+        text: "Content"
     }
 
     MatusToggleRow {
@@ -106,6 +101,11 @@ HubPageBase {
         checked: MatusConfig.backgroundWidgets.atAGlance.showMedia
     }
 
+    HubSectionHeader {
+        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
+        text: "Layout"
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
         interactive: false
@@ -116,11 +116,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.alignModel
-                currentIndex: root.keyIndex(root.alignModel, MatusConfig.backgroundWidgets.atAGlance.alignment)
+                model: root._alignModel
+                currentIndex: root._keyIndex(root._alignModel, MatusConfig.backgroundWidgets.atAGlance.alignment)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.atAGlance.alignment = root.alignModel[index].value
-                    MatusLogger.log("Set", "At a glance alignment: " + root.alignModel[index].value)
+                    MatusConfig.backgroundWidgets.atAGlance.alignment = root._alignModel[index].value
+                    MatusLogger.log("Set", "At a glance alignment: " + root._alignModel[index].value)
                 }
             }
         ]
@@ -130,7 +130,6 @@ HubPageBase {
         id: atAGlanceSizeSlider
 
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        connected: true
         title: "Base size"
         subtitle: "Pixel size of the date line; greeting and content scale off it"
         iconName: "format_size"
@@ -140,6 +139,11 @@ HubPageBase {
         maxValue: 60
         unit: " px"
         defaultValue: 24
+    }
+
+    HubSectionHeader {
+        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
+        text: "Colors"
     }
 
     ColorPaletteGrid {
@@ -178,19 +182,6 @@ HubPageBase {
         onPicked: function (value) {
             MatusConfig.backgroundWidgets.atAGlance.contentColor = value
             MatusLogger.log("Set", "At a glance content color: " + value)
-        }
-    }
-
-    MatusToggleRow {
-        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
-        iconName: "open_in_full"
-        title: "Reset width"
-        subtitle: "Return to hugging content width (drag the corner handle to resize)"
-        active: MatusConfig.backgroundWidgets.atAGlance.customWidth > 0
-        checked: false
-        onToggled: {
-            MatusConfig.backgroundWidgets.atAGlance.customWidth = 0
-            MatusLogger.log("Set", "At a glance width reset to content")
         }
     }
 }

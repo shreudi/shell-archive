@@ -10,7 +10,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    readonly property var alignModel: [
+    readonly property var _alignModel: [
         {
             "text": "Left",
             "value": "left"
@@ -25,7 +25,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var fontTypeModel: [
+    readonly property var _fontTypeModel: [
         {
             "text": "Regular",
             "value": "regular"
@@ -49,12 +49,12 @@ HubPageBase {
     ]
 
     // One input row per line; content is stored "\n"-joined
-    readonly property var contentLines: {
+    readonly property var _contentLines: {
         const c = MatusConfig.backgroundWidgets.customText.content
         return c.length > 0 ? c.split("\n") : [""]
     }
 
-    function keyIndex(model, key) {
+    function _keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
                 return i
@@ -62,16 +62,13 @@ HubPageBase {
         return 0
     }
 
-    function commitLines(lines) {
+    function _commitLines(lines) {
         MatusConfig.commitPathValue("backgroundWidgets.customText.content", lines.join("\n"))
         MatusLogger.log("Set", "Custom text content updated")
     }
 
-    // --- Bindings ---
     title: "Custom Text Settings"
     isSubPage: true
-
-    // --- Rows ---
 
     HubSectionHeader {
         first: true
@@ -89,7 +86,7 @@ HubPageBase {
 
     // One input row per content line
     Repeater {
-        model: root.contentLines.length
+        model: root._contentLines.length
 
         MatusTextInputRow {
             id: lineRow
@@ -99,26 +96,26 @@ HubPageBase {
             visible: MatusConfig.backgroundWidgets.customText.enabled
             title: lineRow.index === 0 ? "Content" : "Line " + (lineRow.index + 1)
             iconName: "edit"
-            active: (root.contentLines[lineRow.index] ?? "") !== ""
-            inputText: root.contentLines[lineRow.index] ?? ""
+            active: (root._contentLines[lineRow.index] ?? "") !== ""
+            inputText: root._contentLines[lineRow.index] ?? ""
             placeholderText: "Your text"
             showReset: false
 
             onTextSubmitted: function (text) {
-                const lines = root.contentLines.slice()
+                const lines = root._contentLines.slice()
                 lines[lineRow.index] = text
-                root.commitLines(lines)
+                root._commitLines(lines)
             }
 
             rightChildren: [
                 MatusIconButton {
-                    visible: root.contentLines.length > 1
+                    visible: root._contentLines.length > 1
                     iconName: "close"
 
                     onClicked: {
-                        const lines = root.contentLines.slice()
+                        const lines = root._contentLines.slice()
                         lines.splice(lineRow.index, 1)
-                        root.commitLines(lines)
+                        root._commitLines(lines)
                     }
                 }
             ]
@@ -138,7 +135,7 @@ HubPageBase {
                 size: MatusButton.Size.S
                 text: "Add line"
                 iconName: "add"
-                onClicked: root.commitLines(root.contentLines.concat([""]))
+                onClicked: root._commitLines(root._contentLines.concat([""]))
             }
         ]
     }
@@ -148,16 +145,13 @@ HubPageBase {
         title: "Font size"
         subtitle: "Pixel size of the free text"
         iconName: "format_size"
+        configKey: "backgroundWidgets.customText.fontSize"
+        defaultValue: 32
         suffix: "px"
         value: MatusConfig.backgroundWidgets.customText.fontSize
         from: 12
         to: 160
         stepSize: 2
-        onValueModified: function (newValue) {
-            var val = Math.max(12, Math.min(160, Math.round(newValue)))
-            MatusConfig.backgroundWidgets.customText.fontSize = val
-            MatusLogger.log("Set", "Custom text size: " + val + "px")
-        }
     }
 
     MatusConnectedRow {
@@ -170,11 +164,11 @@ HubPageBase {
 
         rightChildren: [
             MatusSplitButton {
-                model: root.fontTypeModel
-                currentIndex: root.keyIndex(root.fontTypeModel, MatusConfig.backgroundWidgets.customText.fontStyle || "regular")
+                model: root._fontTypeModel
+                currentIndex: root._keyIndex(root._fontTypeModel, MatusConfig.backgroundWidgets.customText.fontStyle || "regular")
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.customText.fontStyle = root.fontTypeModel[index].value
-                    MatusLogger.log("Set", "Custom text font style: " + root.fontTypeModel[index].value)
+                    MatusConfig.backgroundWidgets.customText.fontStyle = root._fontTypeModel[index].value
+                    MatusLogger.log("Set", "Custom text font style: " + root._fontTypeModel[index].value)
                 }
             }
         ]
@@ -190,11 +184,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.alignModel
-                currentIndex: root.keyIndex(root.alignModel, MatusConfig.backgroundWidgets.customText.alignment)
+                model: root._alignModel
+                currentIndex: root._keyIndex(root._alignModel, MatusConfig.backgroundWidgets.customText.alignment)
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.customText.alignment = root.alignModel[index].value
-                    MatusLogger.log("Set", "Custom text alignment: " + root.alignModel[index].value)
+                    MatusConfig.backgroundWidgets.customText.alignment = root._alignModel[index].value
+                    MatusLogger.log("Set", "Custom text alignment: " + root._alignModel[index].value)
                 }
             }
         ]

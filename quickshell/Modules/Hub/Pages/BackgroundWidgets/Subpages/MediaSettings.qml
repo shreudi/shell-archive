@@ -10,9 +10,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-
-    readonly property var backgroundModel: [
+    readonly property var _backgroundModel: [
         {
             "text": "Album Art",
             "icon": "image",
@@ -25,7 +23,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var styleModel: [
+    readonly property var _styleModel: [
         {
             "text": "Glass",
             "value": "glass"
@@ -40,33 +38,28 @@ HubPageBase {
         }
     ]
 
-    readonly property bool isGlass: (MatusConfig.backgroundWidgets.media.style || "material") === "glass"
+    readonly property bool _isGlass: (MatusConfig.backgroundWidgets.media.style || "material") === "glass"
 
-    // --- Index helpers ---
-
-    function styleIndex() {
+    function _styleIndex() {
         var s = MatusConfig.backgroundWidgets.media.style || "material"
-        for (let i = 0; i < styleModel.length; i++) {
-            if (styleModel[i].value === s)
+        for (let i = 0; i < _styleModel.length; i++) {
+            if (_styleModel[i].value === s)
                 return i
         }
         return 1
     }
 
-    function backgroundIndex() {
+    function _backgroundIndex() {
         var mode = MatusConfig.backgroundWidgets.media.backgroundMode || "art"
-        for (let i = 0; i < backgroundModel.length; i++) {
-            if (backgroundModel[i].value === mode)
+        for (let i = 0; i < _backgroundModel.length; i++) {
+            if (_backgroundModel[i].value === mode)
                 return i
         }
         return 0
     }
 
-    // --- Bindings ---
     title: "Media Player Settings"
     isSubPage: true
-
-    // --- Rows ---
 
     HubSectionHeader {
         first: true
@@ -77,23 +70,23 @@ HubPageBase {
         interactive: false
         iconName: "category"
         title: "Preset"
-        subtitle: "Ambient glass reflection or solid Material surface"
+        subtitle: "Glass, frosted Blur, or solid Material surface"
         active: true
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.styleModel
-                currentIndex: root.styleIndex()
+                model: root._styleModel
+                currentIndex: root._styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.media.style = root.styleModel[index].value
-                    MatusLogger.log("Set", "Media preset: " + root.styleModel[index].value)
+                    MatusConfig.backgroundWidgets.media.style = root._styleModel[index].value
+                    MatusLogger.log("Set", "Media preset: " + root._styleModel[index].value)
                 }
             }
         ]
     }
 
     MatusConnectedRow {
-        visible: root.isGlass
+        visible: root._isGlass
         interactive: false
         iconName: "wallpaper"
         title: "Background"
@@ -102,11 +95,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.backgroundModel
-                currentIndex: root.backgroundIndex()
+                model: root._backgroundModel
+                currentIndex: root._backgroundIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.media.backgroundMode = root.backgroundModel[index].value
-                    MatusLogger.log("Set", "Media background: " + root.backgroundModel[index].value)
+                    MatusConfig.backgroundWidgets.media.backgroundMode = root._backgroundModel[index].value
+                    MatusLogger.log("Set", "Media background: " + root._backgroundModel[index].value)
                 }
             }
         ]

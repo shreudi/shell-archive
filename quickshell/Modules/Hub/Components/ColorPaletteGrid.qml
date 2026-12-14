@@ -17,6 +17,9 @@ Column {
     property string currentKey: ""
     property bool first: false
     property bool last: false
+    // Marker for HubPageBase run membership: without it the grid breaks the
+    // run and never receives auto first/last, leaving small corners.
+    property bool connected: true
     property string iconName: ""
     property string title: ""
     property string subtitle: ""

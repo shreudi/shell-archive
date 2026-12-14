@@ -160,7 +160,8 @@ HubPageBase {
             required property int index
 
             Layout.fillWidth: true
-            Layout.topMargin: Theming.spacingMd
+            // First card sits directly under the section header like the empty state
+            Layout.topMargin: entryCard.index > 0 ? Theming.spacingMd : 0
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Header segment: thumbnail preview, filename, browse, delete
@@ -246,7 +247,6 @@ HubPageBase {
                 id: sizeSlider
 
                 Layout.fillWidth: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Sticker size"
                 iconName: "photo_size_select_large"
@@ -277,7 +277,6 @@ HubPageBase {
                 id: glowWidthSlider
 
                 Layout.fillWidth: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Outline glow width"
                 iconName: "contrast"
@@ -303,15 +302,13 @@ HubPageBase {
                 }
             }
 
-            // Glow colour selector
+            // Glow color selector
             MatusConnectedRow {
                 Layout.fillWidth: true
-                first: false
-                last: false
                 interactive: false
                 iconName: "invert_colors"
-                title: "Glow colour"
-                subtitle: "Colour of the glow silhouette"
+                title: "Glow color"
+                subtitle: "Color of the glow silhouette"
                 active: true
 
                 rightChildren: [
@@ -320,11 +317,11 @@ HubPageBase {
                         model: ["Black", "White", "Primary"]
                         currentIndex: entryCard.modelData.glowColor === "black" ? 0 : entryCard.modelData.glowColor === "primary" ? 2 : 1
                         onSelected: function (index) {
-                            const colour = index === 0 ? "black" : index === 2 ? "primary" : "white"
+                            const color = index === 0 ? "black" : index === 2 ? "primary" : "white"
                             root._commitEntry(entryCard.modelData.id, {
-                                glowColor: colour
+                                glowColor: color
                             })
-                            MatusLogger.log("Set", "Sticker glow colour: " + colour)
+                            MatusLogger.log("Set", "Sticker glow color: " + color)
                         }
                     }
                 ]
@@ -336,7 +333,6 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 last: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Scale"
                 iconName: "aspect_ratio"

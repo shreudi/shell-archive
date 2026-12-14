@@ -10,9 +10,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-
-    readonly property var styleModel: [
+    readonly property var _styleModel: [
         {
             "text": "Glass",
             "value": "glass"
@@ -27,22 +25,17 @@ HubPageBase {
         }
     ]
 
-    // --- Index helpers ---
-
-    function styleIndex() {
+    function _styleIndex() {
         var s = MatusConfig.backgroundWidgets.notes.style || "material"
-        for (let i = 0; i < styleModel.length; i++) {
-            if (styleModel[i].value === s)
+        for (let i = 0; i < _styleModel.length; i++) {
+            if (_styleModel[i].value === s)
                 return i
         }
         return 1
     }
 
-    // --- Bindings ---
     title: "Sticky Notes Settings"
     isSubPage: true
-
-    // --- Rows ---
 
     HubSectionHeader {
         first: true
@@ -58,11 +51,11 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.styleModel
-                currentIndex: root.styleIndex()
+                model: root._styleModel
+                currentIndex: root._styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.notes.style = root.styleModel[index].value
-                    MatusLogger.log("Set", "Notes preset: " + root.styleModel[index].value)
+                    MatusConfig.backgroundWidgets.notes.style = root._styleModel[index].value
+                    MatusLogger.log("Set", "Notes preset: " + root._styleModel[index].value)
                 }
             }
         ]

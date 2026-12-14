@@ -12,8 +12,6 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-
     // Build device model from PipeWire sinks. "auto" follows the default sink
     readonly property var deviceModel: {
         var auto = [
@@ -34,7 +32,7 @@ HubPageBase {
         return auto
     }
 
-    readonly property var styleModel: [
+    readonly property var _styleModel: [
         {
             "text": "Pure Wave",
             "value": "wave"
@@ -76,9 +74,7 @@ HubPageBase {
         }
     ]
 
-    // --- Index helpers ---
-
-    function sourceIndex() {
+    function _sourceIndex() {
         var src = MatusConfig.visualiser.source
         for (let i = 0; i < deviceModel.length; i++) {
             if (deviceModel[i].value === src)
@@ -87,15 +83,15 @@ HubPageBase {
         return 0
     }
 
-    function styleIndex() {
-        for (let i = 0; i < styleModel.length; i++) {
-            if (styleModel[i].value === MatusConfig.visualiser.style)
+    function _styleIndex() {
+        for (let i = 0; i < _styleModel.length; i++) {
+            if (_styleModel[i].value === MatusConfig.visualiser.style)
                 return i
         }
         return 0
     }
 
-    function fpsIndex() {
+    function _fpsIndex() {
         for (let i = 0; i < fpsModel.length; i++) {
             if (fpsModel[i].value === MatusConfig.visualiser.fps)
                 return i
@@ -103,11 +99,8 @@ HubPageBase {
         return 2
     }
 
-    // --- Bindings ---
     title: "Audio Visualiser Settings"
     isSubPage: true
-
-    // --- Rows ---
 
     HubSectionHeader {
         first: true
@@ -145,11 +138,11 @@ HubPageBase {
         rightChildren: [
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
-                model: root.styleModel
-                currentIndex: root.styleIndex()
+                model: root._styleModel
+                currentIndex: root._styleIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualiser.style = root.styleModel[index].value
-                    MatusLogger.log("Set", "Visualiser style: " + root.styleModel[index].value)
+                    MatusConfig.visualiser.style = root._styleModel[index].value
+                    MatusLogger.log("Set", "Visualiser style: " + root._styleModel[index].value)
                 }
             }
         ]
@@ -196,6 +189,11 @@ HubPageBase {
         }
     }
 
+    HubSectionHeader {
+        visible: MatusConfig.visualiser.enabled
+        text: "Tuning"
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.visualiser.enabled
         interactive: false
@@ -208,7 +206,7 @@ HubPageBase {
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
                 model: root.fpsModel
-                currentIndex: root.fpsIndex()
+                currentIndex: root._fpsIndex()
                 onSelected: function (index) {
                     MatusConfig.visualiser.fps = root.fpsModel[index].value
                     MatusLogger.log("Set", "Visualiser fps: " + root.fpsModel[index].value)
@@ -222,22 +220,19 @@ HubPageBase {
         title: "Frequency bars"
         subtitle: "Number of FFT bars sent by cava"
         iconName: "bar_chart"
+        configKey: "visualiser.bars"
+        defaultValue: 60
         value: MatusConfig.visualiser.bars
         from: 20
         to: 120
         stepSize: 10
-        onValueModified: function (newValue) {
-            var val = Math.max(20, Math.min(120, Math.round(newValue / 10) * 10))
-            MatusConfig.visualiser.bars = val
-            MatusLogger.log("Set", "Visualiser bars: " + val)
-        }
     }
 
     MatusStepperRow {
         visible: MatusConfig.visualiser.enabled
         title: "Gain"
         subtitle: "Amplitude gain of the visualiser"
-        iconName: "bar_chart"
+        iconName: "tune"
         configKey: "visualiser.gain"
         defaultValue: 0.5
         value: MatusConfig.visualiser.gain
@@ -271,7 +266,7 @@ HubPageBase {
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
                 model: root.deviceModel
-                currentIndex: root.sourceIndex()
+                currentIndex: root._sourceIndex()
                 onSelected: function (index) {
                     MatusConfig.visualiser.source = root.deviceModel[index].value
                     MatusLogger.log("Set", "Visualiser source: " + root.deviceModel[index].value)

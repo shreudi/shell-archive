@@ -151,9 +151,9 @@ Item {
         return Text.AlignLeft
     }
 
-    // Fixed-width mode: customWidth > 0 pins the width, else hug the visible lines.
-    // 275x120 only applies when every line is hidden, keeping an empty widget selectable
-    implicitWidth: root.cfg.customWidth > 0 ? root.cfg.customWidth : (content.implicitWidth > 0 ? content.implicitWidth : 275)
+    // Hug the visible lines; 275x120 only applies when every line is hidden,
+    // keeping an empty widget selectable
+    implicitWidth: content.implicitWidth > 0 ? content.implicitWidth : 275
     implicitHeight: content.implicitHeight > 0 ? content.implicitHeight : 120
     // Self-size the root — the wrapper reads implicit* only and nothing else
     // pushes size down, so an unsized root leaves the resize-handle anchors
@@ -239,7 +239,7 @@ Item {
     ColumnLayout {
         id: content
 
-        width: root.cfg.customWidth > 0 ? root.cfg.customWidth : content.implicitWidth
+        width: content.implicitWidth
         spacing: 8
 
         // Greeting line
@@ -250,7 +250,6 @@ Item {
             size: root.cfg.fontSize * 1.2
             weight: MatusText.Weight.DemiBold
             wrapMode: Text.WordWrap
-            Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
             horizontalAlignment: root.textAlignment()
         }
@@ -262,7 +261,6 @@ Item {
             color: root.dateColor
             size: root.cfg.fontSize
             wrapMode: Text.WordWrap
-            Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
             horizontalAlignment: root.textAlignment()
         }
@@ -297,7 +295,6 @@ Item {
                 }
                 return extent
             }
-            Layout.fillWidth: root.cfg.customWidth > 0
             Layout.alignment: root.layoutAlignment()
 
             MatusText {

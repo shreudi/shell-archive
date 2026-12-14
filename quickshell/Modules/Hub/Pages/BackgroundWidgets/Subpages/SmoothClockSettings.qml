@@ -8,11 +8,9 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Bindings ---
     title: "Smooth Clock Settings"
     isSubPage: true
 
-    // --- Rows ---
     HubSectionHeader {
         first: true
         text: "Smooth Clock"

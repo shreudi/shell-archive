@@ -191,7 +191,8 @@ HubPageBase {
             required property int index
 
             Layout.fillWidth: true
-            Layout.topMargin: Theming.spacingMd
+            // First card sits directly under the section header like the empty state
+            Layout.topMargin: entryCard.index > 0 ? Theming.spacingMd : 0
             spacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Header segment: thumbnail preview, filename, browse, delete
@@ -432,7 +433,6 @@ HubPageBase {
                 id: sizeSlider
 
                 Layout.fillWidth: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Image size"
                 iconName: "photo_size_select_large"
@@ -464,7 +464,6 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 visible: (entryCard.modelData.shape || "Rounded") === "Rounded"
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Corner radius"
                 iconName: "rounded_corner"
@@ -496,7 +495,6 @@ HubPageBase {
 
                 Layout.fillWidth: true
                 last: true
-                connected: true
                 mode: MatusSliderRow.Mode.Title
                 title: "Scale"
                 iconName: "aspect_ratio"

@@ -10,8 +10,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-    readonly property var alignModel: [
+    readonly property var _alignModel: [
         {
             "text": "Left",
             "value": "left"
@@ -26,7 +25,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var stackedWeightModel: [
+    readonly property var _stackedWeightModel: [
         {
             "text": "Light",
             "value": "light"
@@ -45,8 +44,7 @@ HubPageBase {
         }
     ]
 
-    // --- Index helpers ---
-    function keyIndex(model, key) {
+    function _keyIndex(model, key) {
         for (let i = 0; i < model.length; i++) {
             if (model[i].value === key)
                 return i
@@ -54,11 +52,9 @@ HubPageBase {
         return 0
     }
 
-    // --- Bindings ---
     title: "Stacked Clock Settings"
     isSubPage: true
 
-    // --- Rows ---
     HubSectionHeader {
         first: true
         text: "Stacked Clock"
@@ -81,6 +77,96 @@ HubPageBase {
         subtitle: "Weekday and ordinal day above the time"
         active: MatusConfig.backgroundWidgets.clock.stacked.showDate
         checked: MatusConfig.backgroundWidgets.clock.stacked.showDate
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
+        interactive: false
+        iconName: "format_align_left"
+        title: "Alignment"
+        subtitle: "Text alignment of the stacked elements"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root._alignModel
+                currentIndex: root._keyIndex(root._alignModel, MatusConfig.backgroundWidgets.clock.stacked.alignment)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.stacked.alignment = root._alignModel[index].value
+                    MatusLogger.log("Set", "Stacked clock align: " + root._alignModel[index].value)
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
+        interactive: false
+        iconName: "format_bold"
+        title: "Time font weight"
+        subtitle: "Weight applied to the time digits"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root._stackedWeightModel
+                currentIndex: root._keyIndex(root._stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.fontWeight)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.stacked.fontWeight = root._stackedWeightModel[index].value
+                    MatusLogger.log("Set", "Stacked clock font weight: " + root._stackedWeightModel[index].value)
+                }
+            }
+        ]
+    }
+
+    MatusConnectedRow {
+        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
+        interactive: false
+        iconName: "format_bold"
+        title: "Label font weight"
+        subtitle: "Weight applied to date and secondary text"
+        active: true
+
+        rightChildren: [
+            MatusConnectedButton {
+                model: root._stackedWeightModel
+                currentIndex: root._keyIndex(root._stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight)
+                onSelected: function (index) {
+                    MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight = root._stackedWeightModel[index].value
+                    MatusLogger.log("Set", "Stacked clock label weight: " + root._stackedWeightModel[index].value)
+                }
+            }
+        ]
+    }
+
+    MatusSliderRow {
+        id: timeSizeSlider
+
+        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
+        title: "Time size"
+        subtitle: "Pixel size of the time and day number"
+        iconName: "format_size"
+        configKey: "backgroundWidgets.clock.stacked.fontSize"
+        value: MatusConfig.backgroundWidgets.clock.stacked.fontSize
+        minValue: 40
+        maxValue: 200
+        unit: " px"
+        defaultValue: 84
+    }
+
+    MatusSliderRow {
+        id: labelSizeSlider
+
+        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
+        title: "Label size"
+        subtitle: "Pixel size of the weekday and meridian text"
+        iconName: "format_size"
+        configKey: "backgroundWidgets.clock.stacked.labelFontSize"
+        value: MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
+        minValue: 20
+        maxValue: 100
+        unit: " px"
+        defaultValue: 42
     }
 
     ColorPaletteGrid {
@@ -107,97 +193,5 @@ HubPageBase {
             MatusConfig.backgroundWidgets.clock.stacked.labelColor = value
             MatusLogger.log("Set", "Stacked clock label color: " + value)
         }
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        interactive: false
-        iconName: "format_align_left"
-        title: "Alignment"
-        subtitle: "Text alignment of the stacked elements"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.alignModel
-                currentIndex: root.keyIndex(root.alignModel, MatusConfig.backgroundWidgets.clock.stacked.alignment)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.alignment = root.alignModel[index].value
-                    MatusLogger.log("Set", "Stacked clock align: " + root.alignModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        interactive: false
-        iconName: "format_bold"
-        title: "Time font weight"
-        subtitle: "Weight applied to the time digits"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.stackedWeightModel
-                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.fontWeight)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.fontWeight = root.stackedWeightModel[index].value
-                    MatusLogger.log("Set", "Stacked clock font weight: " + root.stackedWeightModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusConnectedRow {
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        interactive: false
-        iconName: "format_bold"
-        title: "Label font weight"
-        subtitle: "Weight applied to date and secondary text"
-        active: true
-
-        rightChildren: [
-            MatusConnectedButton {
-                model: root.stackedWeightModel
-                currentIndex: root.keyIndex(root.stackedWeightModel, MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight)
-                onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.clock.stacked.labelFontWeight = root.stackedWeightModel[index].value
-                    MatusLogger.log("Set", "Stacked clock label weight: " + root.stackedWeightModel[index].value)
-                }
-            }
-        ]
-    }
-
-    MatusSliderRow {
-        id: timeSizeSlider
-
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        connected: true
-        title: "Time size"
-        subtitle: "Pixel size of the time and day number"
-        iconName: "format_size"
-        configKey: "backgroundWidgets.clock.stacked.fontSize"
-        value: MatusConfig.backgroundWidgets.clock.stacked.fontSize
-        minValue: 40
-        maxValue: 200
-        unit: " px"
-        defaultValue: 84
-    }
-
-    MatusSliderRow {
-        id: labelSizeSlider
-
-        visible: MatusConfig.backgroundWidgets.clock.stacked.enabled
-        connected: true
-        title: "Label size"
-        subtitle: "Pixel size of the weekday and meridian text"
-        iconName: "format_size"
-        configKey: "backgroundWidgets.clock.stacked.labelFontSize"
-        value: MatusConfig.backgroundWidgets.clock.stacked.labelFontSize
-        minValue: 20
-        maxValue: 100
-        unit: " px"
-        defaultValue: 42
     }
 }

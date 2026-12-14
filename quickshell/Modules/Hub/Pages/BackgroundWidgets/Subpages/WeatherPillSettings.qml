@@ -9,8 +9,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- Models ---
-    readonly property var backdropModel: [
+    readonly property var _backdropModel: [
         {
             "text": "Glass",
             "value": "glass"
@@ -25,23 +24,20 @@ HubPageBase {
         }
     ]
 
-    readonly property bool pillMaterialMode: MatusConfig.backgroundWidgets.weather.pill.enabled && (MatusConfig.backgroundWidgets.weather.pill.style === "material" || !MatusConfig.backgroundWidgets.weather.pill.style)
+    readonly property bool _pillMaterialMode: MatusConfig.backgroundWidgets.weather.pill.enabled && (MatusConfig.backgroundWidgets.weather.pill.style === "material" || !MatusConfig.backgroundWidgets.weather.pill.style)
 
-    // --- Index helpers ---
-    function pillBackdropIndex() {
+    function _pillBackdropIndex() {
         var s = MatusConfig.backgroundWidgets.weather.pill.style || "material"
-        for (let i = 0; i < root.backdropModel.length; i++) {
-            if (root.backdropModel[i].value === s)
+        for (let i = 0; i < root._backdropModel.length; i++) {
+            if (root._backdropModel[i].value === s)
                 return i
         }
         return 1
     }
 
-    // --- Bindings ---
     title: "Weather Pill Settings"
     isSubPage: true
 
-    // --- Rows ---
     HubSectionHeader {
         first: true
         text: "Weather Pill"
@@ -66,18 +62,18 @@ HubPageBase {
 
         rightChildren: [
             MatusConnectedButton {
-                model: root.backdropModel
-                currentIndex: root.pillBackdropIndex()
+                model: root._backdropModel
+                currentIndex: root._pillBackdropIndex()
                 onSelected: function (index) {
-                    MatusConfig.backgroundWidgets.weather.pill.style = root.backdropModel[index].value
-                    MatusLogger.log("Set", "Weather pill backdrop: " + root.backdropModel[index].value)
+                    MatusConfig.backgroundWidgets.weather.pill.style = root._backdropModel[index].value
+                    MatusLogger.log("Set", "Weather pill backdrop: " + root._backdropModel[index].value)
                 }
             }
         ]
     }
 
     ColorPaletteGrid {
-        visible: root.pillMaterialMode
+        visible: root._pillMaterialMode
         iconName: "palette"
         title: "Pill background"
         subtitle: "Matugen role for the pill surface"
@@ -90,7 +86,7 @@ HubPageBase {
     }
 
     ColorPaletteGrid {
-        visible: root.pillMaterialMode
+        visible: root._pillMaterialMode
         iconName: "palette"
         title: "Pill accent"
         subtitle: "Matugen role for the condition icon and temperature"
