@@ -96,12 +96,16 @@ Rectangle {
 
     property real buttonHeight: root.sizeHeight
     property real iconSize: root.sizeIconSize
+    property real restRadius: -1
     property bool ready: false
     readonly property real contentWidth: contentRow.implicitWidth + Theming.spacingLg * 2
     readonly property real stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0
     readonly property real targetRadius: {
         if (ma.containsPress)
             return root.pressedRadius
+
+        if (root.restRadius >= 0)
+            return root.restRadius
 
         if (root.active)
             return root.squareRadius
@@ -223,6 +227,7 @@ Rectangle {
             color: root.customTextColor !== null ? root.customTextColor : (root.active ? (root.effTone ? root.effTone.accOn : Theming.primaryOn) : (root.effTone ? root.effTone.on : Theming.surfaceOn))
             size: root.sizeFontSize
             weight: MatusText.Weight.DemiBold
+            verticalAlignment: Text.AlignVCenter
             Layout.fillHeight: true
             elide: Text.ElideRight
 

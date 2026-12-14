@@ -34,6 +34,7 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
+        // Pinned header: always keeps its own (style) height; the grid below fills what remains and follows it
         ControlCenterHeader {
             Layout.fillWidth: true
             isOpen: root.isOpen
@@ -94,8 +95,14 @@ Item {
             id: toggleTray
 
             Layout.fillWidth: true
+            // Animated layout height so the grid viewport (and its filled card) eases instead of snapping when the tray takes space
+            Layout.preferredHeight: toggleTray.implicitHeight
+            clip: true
             editMode: quickGrid.editMode
             panel: quickGrid
+            headerStyle: MatusConfig.sidebar.headerStyle
+            onHeaderStyleSelected: style => MatusConfig.sidebar.headerStyle = style
+            onDoneRequested: quickGrid.editMode = false
             opacity: quickGrid.editMode ? 1.0 : 0.0
             visible: opacity > 0.01
             scale: quickGrid.editMode ? 1.0 : 0.96
@@ -120,6 +127,12 @@ Item {
             }
 
             Behavior on scale {
+                MatusAnim {
+                    type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on Layout.preferredHeight {
                 MatusAnim {
                     type: MatusAnim.FastSpatial
                 }

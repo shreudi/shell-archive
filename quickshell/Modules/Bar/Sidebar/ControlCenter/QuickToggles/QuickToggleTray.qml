@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Visual
+import qs.Modules.Bar.Sidebar.ControlCenter
 
 // Unused-toggle catalog for the quick panel, hosted OUTSIDE the sidebar's
 // scrollable area: the host pins it to the bottom of the sidebar while
@@ -16,9 +17,12 @@ Item {
     // --- Public API ---
     required property var panel
     property bool editMode: false
+    property string headerStyle: "banner"
 
     signal openDialogRequested(string dialogId)
     signal dispatchAfterCloseRequested(var actionFn)
+    signal headerStyleSelected(string style)
+    signal doneRequested
 
     implicitHeight: visible && trayLoader.active && trayLoader.item ? trayLoader.item.implicitHeight : 0
 
@@ -37,8 +41,14 @@ Item {
             anchors.right: parent.right
             spacing: root.panel.spacing
 
-            // Edit header: names the tray and hosts the layout reset, which
-            // only appears once the layout drifts from the default.
+            // Header style picker lives at the top of the tray stack in edit mode
+            HeaderStylePicker {
+                width: parent.width
+                currentStyle: root.headerStyle
+                onStyleSelected: style => root.headerStyleSelected(style)
+            }
+
+            // Edit header: names the tray (layout reset lives beside Done below)
             RowLayout {
                 width: parent.width
                 spacing: Theming.spacing
@@ -48,15 +58,6 @@ Item {
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.DemiBold
                     color: Theming.surfaceVariantOn
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                }
-
-                MatusResetButton {
-                    isModified: root.panel.layoutModified
-                    onClicked: root.panel.resetLayout()
                 }
             }
 
@@ -232,6 +233,32 @@ Item {
                         weight: MatusText.Weight.Medium
                         color: Theming.primaryContainerOn
                     }
+                }
+            }
+
+            // Layout reset + exit edit mode, equal fill-width halves; resting radius/height match the hints banner above
+            RowLayout {
+                width: parent.width
+                spacing: Theming.spacing
+
+                MatusButton {
+                    Layout.fillWidth: true
+                    buttonHeight: root.panel.traySectionHeaderHeight
+                    restRadius: Theming.radiusLg
+                    active: true
+                    text: "Reset"
+                    textAlignment: Text.AlignHCenter
+                    onClicked: root.panel.resetLayout()
+                }
+
+                MatusButton {
+                    Layout.fillWidth: true
+                    buttonHeight: root.panel.traySectionHeaderHeight
+                    restRadius: Theming.radiusLg
+                    active: true
+                    text: "Done"
+                    textAlignment: Text.AlignHCenter
+                    onClicked: root.doneRequested()
                 }
             }
         }

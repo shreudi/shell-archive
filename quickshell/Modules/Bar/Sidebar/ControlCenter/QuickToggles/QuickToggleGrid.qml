@@ -269,12 +269,6 @@ Item {
     }
 
     // --- Child Objects ---
-    Behavior on minHeight {
-        MatusAnim {
-            type: MatusAnim.Standard
-        }
-    }
-
     QuickToggleEditController {
         id: editController
 
@@ -316,23 +310,30 @@ Item {
             radius: Theming.radiusLg
         }
 
-        // Decorative corner mass clipped to the card, mirroring SidebarNotification's Sunny blob
-        ClippingRectangle {
+        // Decorative corner mass clipped to the card; fixed-size ClippingRectangle avoids FBO reallocation when editSurface animates height
+        Item {
             anchors.fill: parent
-            color: "transparent"
-            topLeftRadius: Theming.radiusLg
-            topRightRadius: Theming.radiusLg
-            bottomLeftRadius: Theming.radiusLg
-            bottomRightRadius: Theming.radiusLg
+            clip: true
 
-            MaterialShape {
-                width: Math.round(280 * Theming.paddingMultiplier)
-                height: width
-                x: -width * 0.32
-                y: parent.height - height * 0.62
-                shape: MaterialShape.Shape.Flower
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                rotation: 30
+            ClippingRectangle {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                width: Math.ceil(flowerShape.width * 0.68)
+                height: Math.ceil(flowerShape.height * 0.62)
+                color: "transparent"
+                bottomLeftRadius: Theming.radiusLg
+
+                MaterialShape {
+                    id: flowerShape
+
+                    width: Math.round(280 * Theming.paddingMultiplier)
+                    height: width
+                    x: -width * 0.32
+                    y: 0
+                    shape: MaterialShape.Shape.Flower
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                    rotation: 30
+                }
             }
         }
 
