@@ -13,7 +13,7 @@ HubPageBase {
     id: root
 
     // Build device model from PipeWire sinks. "auto" follows the default sink
-    readonly property var deviceModel: {
+    readonly property var _deviceModel: {
         var auto = [
             {
                 text: "Auto (default)",
@@ -51,7 +51,7 @@ HubPageBase {
         }
     ]
 
-    readonly property var fpsModel: [
+    readonly property var _fpsModel: [
         {
             "text": "15 fps",
             "value": 15
@@ -76,8 +76,8 @@ HubPageBase {
 
     function _sourceIndex() {
         var src = MatusConfig.visualiser.source
-        for (let i = 0; i < deviceModel.length; i++) {
-            if (deviceModel[i].value === src)
+        for (let i = 0; i < _deviceModel.length; i++) {
+            if (_deviceModel[i].value === src)
                 return i
         }
         return 0
@@ -92,8 +92,8 @@ HubPageBase {
     }
 
     function _fpsIndex() {
-        for (let i = 0; i < fpsModel.length; i++) {
-            if (fpsModel[i].value === MatusConfig.visualiser.fps)
+        for (let i = 0; i < _fpsModel.length; i++) {
+            if (_fpsModel[i].value === MatusConfig.visualiser.fps)
                 return i
         }
         return 2
@@ -205,11 +205,11 @@ HubPageBase {
         rightChildren: [
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
-                model: root.fpsModel
+                model: root._fpsModel
                 currentIndex: root._fpsIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualiser.fps = root.fpsModel[index].value
-                    MatusLogger.log("Set", "Visualiser fps: " + root.fpsModel[index].value)
+                    MatusConfig.visualiser.fps = root._fpsModel[index].value
+                    MatusLogger.log("Set", "Visualiser fps: " + root._fpsModel[index].value)
                 }
             }
         ]
@@ -265,11 +265,11 @@ HubPageBase {
         rightChildren: [
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
-                model: root.deviceModel
+                model: root._deviceModel
                 currentIndex: root._sourceIndex()
                 onSelected: function (index) {
-                    MatusConfig.visualiser.source = root.deviceModel[index].value
-                    MatusLogger.log("Set", "Visualiser source: " + root.deviceModel[index].value)
+                    MatusConfig.visualiser.source = root._deviceModel[index].value
+                    MatusLogger.log("Set", "Visualiser source: " + root._deviceModel[index].value)
                 }
             }
         ]
