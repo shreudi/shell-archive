@@ -27,6 +27,11 @@ HubPageBase {
     ]
     readonly property var _backgroundTypeModel: [
         {
+            "text": "Default",
+            "icon": "web_asset",
+            "value": "default"
+        },
+        {
             "text": "Album Art",
             "icon": "image",
             "value": "art"
@@ -77,7 +82,7 @@ HubPageBase {
     }
 
     function _backgroundTypeIndex() {
-        var t = MatusConfig.backgroundWidgets.lyrics.backgroundType || "art"
+        var t = MatusConfig.backgroundWidgets.lyrics.backgroundType || "default"
         for (let i = 0; i < root._backgroundTypeModel.length; i++) {
             if (root._backgroundTypeModel[i].value === t)
                 return i
@@ -122,7 +127,8 @@ HubPageBase {
         active: true
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
+                mode: MatusSplitButton.Mode.TextOnly
                 model: root._sizeModel
                 currentIndex: root._sizeIndex()
                 onSelected: function (index) {
@@ -177,11 +183,11 @@ HubPageBase {
         interactive: false
         iconName: "palette"
         title: "Background style"
-        subtitle: "Blurred album art, wallpaper blur, or subtle shadow scrim"
+        subtitle: "Solid card with accent shapes, blurred album art, wallpaper blur, or subtle shadow scrim"
         active: true
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
                 model: root._backgroundTypeModel
                 currentIndex: root._backgroundTypeIndex()
                 onSelected: function (index) {
@@ -201,7 +207,7 @@ HubPageBase {
         active: true
 
         rightChildren: [
-            MatusConnectedButton {
+            MatusSplitButton {
                 model: root._alignmentModel
                 currentIndex: root._alignmentIndex()
                 onSelected: function (index) {

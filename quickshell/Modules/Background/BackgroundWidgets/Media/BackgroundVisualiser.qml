@@ -10,6 +10,9 @@ import qs.Components.Animations
 Item {
     id: root
 
+    // Catalog tile preview: simulated bars at fixed tile size, never retains cava
+    property bool preview: false
+
     // --- Layout & Geometry ---
     readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiser.color)
@@ -23,6 +26,8 @@ Item {
     readonly property bool soundActive: !MatusCavaService.isSilent || (MatusMprisService.activePlayer && MatusMprisService.activePlayer.isPlaying)
 
     function syncRetain() {
+        if (root.preview)
+            return
         if (soundActive) {
             silenceTimer.stop()
             if (!cavaRetained) {
@@ -37,23 +42,30 @@ Item {
     }
 
     function sleep() {
+        if (root.preview)
+            return
         fadeAnim.to = 0
         fadeAnim.restart()
     }
 
     function wake() {
+        if (root.preview)
+            return
         root.sleeping = false
         fadeAnim.to = 1
         fadeAnim.restart()
     }
 
-    implicitHeight: root.sleeping ? 0 : root.fullscreenHeight
+    implicitWidth: root.preview ? 300 : 0
+    implicitHeight: root.preview ? 140 : (root.sleeping ? 0 : root.fullscreenHeight)
 
     onSoundActiveChanged: root.syncRetain()
 
     Component.onCompleted: {
+        if (root.preview)
+            root.sleeping = false
         root.syncRetain()
-        if (!MatusCavaService.active)
+        if (!root.preview && !MatusCavaService.active)
             contentRoot.opacity = 0
     }
 
@@ -121,7 +133,11 @@ Item {
         Item {
             id: gpuContent
 
-            readonly property bool _animated: MatusConfig.visualiser.style === "glow"
+            readonly property bool _animated: MatusConfig.visualiser.style === "glow" || root.preview
+
+            // Simulated spectrum for catalog previews (reused buffer, rebuilt only on bar-count change)
+            property var _simData: []
+            property real _simTime: 0
 
             // Smoothed per-bar values + beat energy for the animated style,
             // mirrored from vacuited's VisualiserView (attack 45ms, decay 220ms,
@@ -131,7 +147,7 @@ Item {
             property real _beatEnergy: 0
 
             function _updateSmoothed(dtSec) {
-                const bars = MatusCavaService.cavaData
+                const bars = root.preview ? gpuContent._simData : MatusCavaService.cavaData
                 const n = bars.length
                 if (_smoothData.length !== n) {
                     _smoothData = new Array(n)
@@ -172,6 +188,22 @@ Item {
                 }
             }
 
+            function _genSimData() {
+                const wanted = Math.max(1, MatusCavaService.effectiveBars)
+                if (gpuContent._simData.length !== wanted) {
+                    gpuContent._simData = new Array(wanted)
+                    for (let i = 0; i < wanted; i++)
+                        gpuContent._simData[i] = 0
+                }
+                const t = gpuContent._simTime
+                const n = gpuContent._simData.length
+                for (let i = 0; i < n; i++) {
+                    const f = i / n
+                    const v = 0.42 + 0.30 * Math.sin(t * 2.1 + i * 0.55) * Math.sin(t * 0.9 + f * 6.0) + 0.16 * Math.sin(t * 5.3 + i * 1.7)
+                    gpuContent._simData[i] = Math.max(0.05, Math.min(1, v * (1.05 - f * 0.55)))
+                }
+            }
+
             anchors.fill: parent
 
             Canvas {
@@ -200,7 +232,7 @@ Item {
                     const n = bars.length
                     const g = dataCanvas.greys
                     const gain = gpuContent._animated ? 1.0 : MatusConfig.visualiser.gain
-                    if (n === 0 || MatusCavaService.isSilent) {
+                    if (n === 0 || (!root.preview && MatusCavaService.isSilent)) {
                         ctx.fillStyle = g[0]
                         ctx.fillRect(0, 0, width, 1)
                         dataCanvas.paintedZero = true
@@ -240,18 +272,23 @@ Item {
                 live: false
             }
 
-            // Time driver for the animated glow style; bar styles are
-            // cava-frame driven and leave the shader idle between updates
+            // Time driver for the animated glow style (and catalog previews,
+            // which animate simulated bars); live bar styles are cava-frame
+            // driven and leave the shader idle between updates
             FrameAnimation {
                 id: timeDriver
 
                 property real _accum: 0
 
-                running: shaderItem._style === "glow"
+                running: root.preview || shaderItem._style === "glow"
                 onTriggered: {
                     _accum += frameTime
+                    if (root.preview)
+                        gpuContent._simTime += frameTime
                     const minStep = 1.0 / Math.max(15, MatusConfig.visualiser.fps)
                     if (_accum >= minStep) {
+                        if (root.preview)
+                            gpuContent._genSimData()
                         gpuContent._updateSmoothed(_accum)
                         dataCanvas.requestPaint()
                         shaderItem.time += _accum
