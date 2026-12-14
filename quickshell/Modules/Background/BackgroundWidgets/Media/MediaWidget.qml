@@ -43,11 +43,12 @@ BackgroundWidgetRoot {
         return root.artUrl
     }
     readonly property bool hasPlayer: !!root.player
-    readonly property bool isPlaying: root.player ? root.player.isPlaying : false
-    readonly property string trackTitle: root.player ? (root.player.trackTitle || "Not Playing") : "No Media Player"
-    readonly property string trackArtist: root.player ? (root.player.trackArtist || "Play music to see metadata") : "Inactive"
-    readonly property real trackPos: root.player && root.player.position ? root.player.position : 0
-    readonly property real trackLen: root.player && root.player.length ? root.player.length : 0
+    // Catalog previews: simulated playing state with placeholder metadata
+    readonly property bool isPlaying: root.preview || (root.player ? root.player.isPlaying : false)
+    readonly property string trackTitle: root.preview ? "Track Title" : (root.player ? (root.player.trackTitle || "Not Playing") : "No Media Player")
+    readonly property string trackArtist: root.preview ? "Artist Name" : (root.player ? (root.player.trackArtist || "Play music to see metadata") : "Inactive")
+    readonly property real trackPos: root.preview ? 64 : (root.player && root.player.position ? root.player.position : 0)
+    readonly property real trackLen: root.preview ? 195 : (root.player && root.player.length ? root.player.length : 0)
 
     // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
@@ -366,11 +367,11 @@ BackgroundWidgetRoot {
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: "music_note"
+                    text: root.preview || root.hasPlayer ? "music_note" : "music_off"
                     font.pixelSize: Math.round(root.cardHeight * 0.35 * root.renderScale)
                     fill: 1
                     color: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(root.onSurface, 0.40)
-                    visible: oneByOneArt.status !== Image.Ready
+                    visible: oneByOneArt.status !== Image.Ready && (root.preview || root.hasPlayer)
                 }
 
                 // Bottom gradient scrim for control contrast
@@ -379,6 +380,7 @@ BackgroundWidgetRoot {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     height: 54 * root.renderScale
+                    visible: oneByOneArt.status === Image.Ready
                     gradient: Gradient {
                         orientation: Gradient.Vertical
 
@@ -400,9 +402,10 @@ BackgroundWidgetRoot {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottomMargin: 8 * root.renderScale
                     spacing: 6 * root.renderScale
-                    visible: root.hasPlayer
+                    visible: root.preview || root.hasPlayer
 
                     MediaSeekButton {
+                        usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
                         direction: "previous"
                         cookie: false
@@ -417,6 +420,7 @@ BackgroundWidgetRoot {
                     }
 
                     MediaSeekButton {
+                        usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
                         direction: "next"
                         cookie: false
@@ -429,7 +433,7 @@ BackgroundWidgetRoot {
                 ColumnLayout {
                     anchors.centerIn: parent
                     spacing: 4 * root.renderScale
-                    visible: !root.hasPlayer
+                    visible: !root.preview && !root.hasPlayer
 
                     MatusIcon {
                         Layout.alignment: Qt.AlignHCenter
@@ -488,6 +492,7 @@ BackgroundWidgetRoot {
                 spacing: 12
 
                 MediaSeekButton {
+                    usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
                     direction: "previous"
                     buttonSize: 32
@@ -502,6 +507,7 @@ BackgroundWidgetRoot {
                 }
 
                 MediaSeekButton {
+                    usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
                     direction: "next"
                     buttonSize: 32
@@ -531,7 +537,7 @@ BackgroundWidgetRoot {
                 pixelScale: root.renderScale
                 waveColor: Theming.withAlpha(root.onSurface, 0.38)
                 trackColor: Theming.withAlpha(root.onSurface, 0.95)
-                thumbColor: Theming.withAlpha(root.onSurface, 0.7)
+                thumbColor: root.onSurface
                 isPlaying: root.isPlaying
                 position: root.trackPos
                 duration: root.trackLen
@@ -565,21 +571,24 @@ BackgroundWidgetRoot {
                     renderScale: root.renderScale
 
                     MatusMaskedImage {
+                        id: twoByTwoArt
+
                         anchors.fill: parent
                         radius: Math.min(width, height) / 2
                         color: root.artPlaceholderBg
                         source: root.artUrl
                         sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
-                        fallbackIcon: "music_note"
+                        fallbackIcon: root.preview || root.hasPlayer ? "music_note" : "music_off"
                         fallbackIconColor: root.artPlaceholderIcon
                         fallbackIconSize: 40 * root.renderScale
 
-                        // Bottom scrim for overlay text contrast
+                        // Bottom scrim for overlay text contrast (real art only)
                         Rectangle {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
                             height: 56 * root.renderScale
+                            visible: !root.preview && root.hasPlayer && twoByTwoArt.status === Image.Ready
                             gradient: Gradient {
                                 orientation: Gradient.Vertical
 
@@ -595,13 +604,15 @@ BackgroundWidgetRoot {
                             }
                         }
 
-                        // Title and artist overlaid on the artwork
+                        // Title and artist overlaid on the artwork, centered;
+                        // only with a loaded cover (or preview placeholder)
                         ColumnLayout {
                             width: parent.width - 36 * root.renderScale
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 12 * root.renderScale
                             spacing: 1 * root.renderScale
+                            visible: root.preview || (root.hasPlayer && twoByTwoArt.status === Image.Ready)
 
                             MatusText {
                                 Layout.fillWidth: true
@@ -633,6 +644,7 @@ BackgroundWidgetRoot {
                 spacing: 16
 
                 MediaSeekButton {
+                    usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
                     direction: "previous"
                     cookie: false
@@ -647,6 +659,7 @@ BackgroundWidgetRoot {
                 }
 
                 MediaSeekButton {
+                    usePrimaryContainer: root.isBlur || root.isGlass
                     player: root.player
                     direction: "next"
                     cookie: false
@@ -667,7 +680,7 @@ BackgroundWidgetRoot {
                 pixelScale: root.renderScale
                 waveColor: Theming.withAlpha(root.onSurface, 0.38)
                 trackColor: Theming.withAlpha(root.onSurface, 0.95)
-                thumbColor: Theming.withAlpha(root.onSurface, 0.7)
+                thumbColor: root.onSurface
                 isPlaying: root.isPlaying
                 position: root.trackPos
                 duration: root.trackLen
@@ -711,7 +724,7 @@ BackgroundWidgetRoot {
                         color: root.artPlaceholderBg
                         source: root.artUrl
                         sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
-                        fallbackIcon: "music_note"
+                        fallbackIcon: root.preview || root.hasPlayer ? "music_note" : "music_off"
                         fallbackIconColor: root.artPlaceholderIcon
                         fallbackIconSize: 22 * root.renderScale
                     }
@@ -749,7 +762,7 @@ BackgroundWidgetRoot {
                 Layout.preferredHeight: 34
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: Theming.tertiaryContainer
+                color: (root.isBlur || root.isGlass) ? Theming.primaryContainer : Theming.tertiaryContainer
 
                 RowLayout {
                     anchors.fill: parent
@@ -758,6 +771,7 @@ BackgroundWidgetRoot {
                     spacing: 6
 
                     MediaSeekButton {
+                        usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
                         direction: "previous"
                         cookie: false
@@ -771,6 +785,7 @@ BackgroundWidgetRoot {
                     }
 
                     MediaSeekButton {
+                        usePrimaryContainer: root.isBlur || root.isGlass
                         player: root.player
                         direction: "next"
                         cookie: false

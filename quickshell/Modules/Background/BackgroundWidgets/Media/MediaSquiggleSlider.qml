@@ -15,7 +15,7 @@ Item {
     property bool isPlaying: false
     property color waveColor: Theming.withAlpha(Theming.surfaceOn, 0.4)
     property color trackColor: Theming.withAlpha(Theming.surfaceOn, 0.95)
-    property color thumbColor: Theming.withAlpha(Theming.surfaceOn, 0.7)
+    property color thumbColor: Theming.surfaceOn
     property real lineWidth: 2.5
     property real waveAmplitude: 3.25
     property real waveLength: 20
