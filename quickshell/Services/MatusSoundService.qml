@@ -99,8 +99,11 @@ Item {
             return
         }
 
+        const isExplicitPath = nameOrPath.startsWith("/") || nameOrPath.startsWith("file://")
+        if (!isExplicitPath && soundPoolLoader.active && !soundPoolLoader.item)
+            return
         let path = ""
-        if (nameOrPath.startsWith("/") || nameOrPath.startsWith("file://")) {
+        if (isExplicitPath) {
             path = nameOrPath.replace(/^file:\/\//, "")
         } else {
             MatusLogger.warn("Snd", "Unknown sound key, falling back to freedesktop .oga: " + nameOrPath)
@@ -165,7 +168,8 @@ Item {
     Loader {
         id: soundPoolLoader
 
-        active: MatusConfig.services.sound.enabled
+        active: MatusConfig.services.sound.enabled && MatusOverlays.shellReady
+        asynchronous: true
 
         sourceComponent: Item {
             readonly property var effects: ({
