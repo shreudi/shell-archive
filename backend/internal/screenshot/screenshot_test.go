@@ -92,7 +92,7 @@ func TestSaveAndCopy(t *testing.T) {
 	targetFile := filepath.Join(tmpDir, "sub", "crop.png")
 	dummyPNG := []byte("fake-png-content")
 
-	if err := saveAndCopy(dummyPNG, targetFile, false); err != nil {
+	if err := saveAndCopy(dummyPNG, targetFile); err != nil {
 		t.Fatalf("saveAndCopy failed: %v", err)
 	}
 
@@ -158,8 +158,6 @@ func TestSnipFinishErrors(t *testing.T) {
 		{name: "invalid mode", req: SnipFinishRequest{Mode: "bogus", SrcPath: src}},
 		{name: "save missing dest", req: SnipFinishRequest{Mode: "save", SrcPath: src}},
 		{name: "save missing src file", req: SnipFinishRequest{Mode: "save", SrcPath: filepath.Join(dir, "nope.png"), DestPath: filepath.Join(dir, "out.png")}},
-		{name: "copy missing src", req: SnipFinishRequest{Mode: "copy"}},
-		{name: "copy missing src file", req: SnipFinishRequest{Mode: "copy", SrcPath: filepath.Join(dir, "nope.png")}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

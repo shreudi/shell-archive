@@ -89,7 +89,6 @@ Item {
             "y": cropY,
             "width": cropWidth,
             "height": cropHeight,
-            "copy": true,
             "frozen": true
         })
         root.closeInstant()
@@ -133,8 +132,7 @@ Item {
         MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName)
         MatusSoundService.play("screen-capture")
         MatusDaemonService.send("snip_fullscreen", {
-            "monitor": monName,
-            "copy": true
+            "monitor": monName
         })
     }
 
