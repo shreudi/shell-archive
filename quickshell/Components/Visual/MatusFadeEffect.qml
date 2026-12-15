@@ -44,7 +44,7 @@ MultiEffect {
 
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: Boolean(root.view && root.view.visible && root.view.layer.enabled)
         gradient: Gradient {
             orientation: root.isHoriz ? Gradient.Horizontal : Gradient.Vertical
 

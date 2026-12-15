@@ -36,13 +36,18 @@ Item {
     width: implicitSize
     height: implicitSize
 
-    onShapeChanged: maskSource.scheduleUpdate()
-    onImplicitSizeChanged: maskSource.scheduleUpdate()
+    onShapeChanged: if (visible)
+        maskSource.scheduleUpdate()
+    onImplicitSizeChanged: if (visible)
+        maskSource.scheduleUpdate()
+    onVisibleChanged: if (visible)
+        maskSource.scheduleUpdate()
 
     onActiveChanged: if (active)
         splashAnim.restart()
 
-    Component.onCompleted: maskSource.scheduleUpdate()
+    Component.onCompleted: if (visible)
+        maskSource.scheduleUpdate()
 
     FrameAnimation {
         running: root.active
@@ -66,7 +71,7 @@ Item {
         id: shapeMask
 
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible
         layer.smooth: true
         shape: root.shape
         implicitSize: root.implicitSize

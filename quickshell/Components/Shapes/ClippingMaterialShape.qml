@@ -40,7 +40,7 @@ Item {
 
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: root.visible
 
         MaterialShape {
             id: mask
@@ -62,6 +62,7 @@ Item {
 
         sourceItem: container
         hideSource: true
+        live: root.visible
     }
 
     ShaderEffect {
