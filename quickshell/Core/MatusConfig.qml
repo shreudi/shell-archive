@@ -964,6 +964,7 @@ Item {
                     property bool showMedia: true
                     property string alignment: "left"
                     property int fontSize: 24
+                    property int maxWidth: 440
                     property string greetingColor: "primaryContainer"
                     property string dateColor: "surface"
                     property string contentColor: "surface"

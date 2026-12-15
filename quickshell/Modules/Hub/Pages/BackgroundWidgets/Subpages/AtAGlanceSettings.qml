@@ -141,6 +141,21 @@ HubPageBase {
         defaultValue: 24
     }
 
+    MatusSliderRow {
+        id: atAGlanceMaxWidthSlider
+
+        visible: MatusConfig.backgroundWidgets.atAGlance.enabled
+        title: "Max line width"
+        subtitle: "Fixed width of the text stack; longer lines elide cleanly"
+        iconName: "width"
+        configKey: "backgroundWidgets.atAGlance.maxWidth"
+        value: MatusConfig.backgroundWidgets.atAGlance.maxWidth
+        minValue: 200
+        maxValue: 900
+        unit: " px"
+        defaultValue: 440
+    }
+
     HubSectionHeader {
         visible: MatusConfig.backgroundWidgets.atAGlance.enabled
         text: "Colors"

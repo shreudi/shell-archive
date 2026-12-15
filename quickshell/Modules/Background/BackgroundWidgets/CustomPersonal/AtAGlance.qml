@@ -71,6 +71,10 @@ Item {
     readonly property color dateColor: Theming.roleColor(root.cfg.dateColor)
     readonly property color contentColor: Theming.roleColor(root.cfg.contentColor)
 
+    // Fixed width keeps the widget's anchor and alignment rock-solid across
+    // greeting, date, weather, quote and Now Playing track-title changes
+    readonly property real _fixedWidth: Math.max(200, root.cfg.maxWidth || 440)
+
     // --- Functions ---
 
     function pickGreeting() {
@@ -135,14 +139,6 @@ Item {
         }
     }
 
-    function layoutAlignment() {
-        if (root.cfg.alignment === "center")
-            return Qt.AlignHCenter
-        if (root.cfg.alignment === "right")
-            return Qt.AlignRight
-        return Qt.AlignLeft
-    }
-
     function textAlignment() {
         if (root.cfg.alignment === "center")
             return Text.AlignHCenter
@@ -151,9 +147,7 @@ Item {
         return Text.AlignLeft
     }
 
-    // Hug the visible lines; 275x120 only applies when every line is hidden,
-    // keeping an empty widget selectable
-    implicitWidth: content.implicitWidth > 0 ? content.implicitWidth : 275
+    implicitWidth: root._fixedWidth
     implicitHeight: content.implicitHeight > 0 ? content.implicitHeight : 120
     // Self-size the root — the wrapper reads implicit* only and nothing else
     // pushes size down, so an unsized root leaves the resize-handle anchors
@@ -239,7 +233,8 @@ Item {
     ColumnLayout {
         id: content
 
-        width: content.implicitWidth
+        anchors.left: parent.left
+        anchors.right: parent.right
         spacing: 8
 
         // Greeting line
@@ -249,8 +244,9 @@ Item {
             color: root.greetingColor
             size: root.cfg.fontSize * 1.2
             weight: MatusText.Weight.DemiBold
-            wrapMode: Text.WordWrap
-            Layout.alignment: root.layoutAlignment()
+            elide: Text.ElideRight
+            maximumLineCount: 1
+            Layout.fillWidth: true
             horizontalAlignment: root.textAlignment()
         }
 
@@ -260,14 +256,14 @@ Item {
             text: root.mediaMode ? root.mediaTitle : "It's " + root.dateString
             color: root.dateColor
             size: root.cfg.fontSize
-            wrapMode: Text.WordWrap
-            Layout.alignment: root.layoutAlignment()
+            elide: Text.ElideRight
+            maximumLineCount: 1
+            Layout.fillWidth: true
             horizontalAlignment: root.textAlignment()
         }
 
         // Rotating content: Now Playing artist, weather, Bluetooth battery or
-        // quote (stacked at the same spot; 400px caps the hugging width so
-        // lines wrap sanely)
+        // quote (stacked at the same spot with a constant single-line height)
         Item {
             id: contentStack
 
@@ -275,27 +271,11 @@ Item {
             readonly property bool weatherVisible: !contentStack.mediaVisible && root.cfg.showWeather && root.weatherReady
             readonly property bool bluetoothVisible: root.cfg.showQuote && !contentStack.mediaVisible && !contentStack.weatherVisible && root.displayedBluetooth !== ""
             readonly property bool quoteVisible: root.cfg.showQuote && !contentStack.mediaVisible && !contentStack.weatherVisible && root.displayedBluetooth === "" && root.displayedQuote !== ""
+            readonly property bool anyEnabled: root.cfg.showMedia || root.cfg.showWeather || root.cfg.showQuote
 
-            // Exactly one line shows at a time; measure whichever it is
-            implicitWidth: {
-                let extent = 0
-                for (let i = 0; i < children.length; i++) {
-                    const line = children[i]
-                    if (line.visible)
-                        extent = Math.max(extent, line.implicitWidth)
-                }
-                return Math.min(extent, 400)
-            }
-            implicitHeight: {
-                let extent = 0
-                for (let i = 0; i < children.length; i++) {
-                    const line = children[i]
-                    if (line.visible)
-                        extent = Math.max(extent, line.height)
-                }
-                return extent
-            }
-            Layout.alignment: root.layoutAlignment()
+            visible: contentStack.anyEnabled
+            Layout.fillWidth: true
+            implicitHeight: Math.max(mediaLine.implicitHeight, weatherLine.implicitHeight, btLine.implicitHeight, quoteLine.implicitHeight, Math.ceil(root.cfg.fontSize * 0.8 * 1.35))
 
             MatusText {
                 id: mediaLine
@@ -306,7 +286,8 @@ Item {
                 visible: opacity > 0.0
                 color: root.contentColor
                 size: root.cfg.fontSize * 0.8
-                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+                maximumLineCount: 1
                 horizontalAlignment: root.textAlignment()
 
                 Behavior on opacity {
@@ -326,7 +307,8 @@ Item {
                 visible: opacity > 0.0
                 color: root.contentColor
                 size: root.cfg.fontSize * 0.8
-                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+                maximumLineCount: 1
                 horizontalAlignment: root.textAlignment()
 
                 Behavior on opacity {
@@ -346,7 +328,8 @@ Item {
                 visible: opacity > 0.0
                 color: root.contentColor
                 size: root.cfg.fontSize * 0.8
-                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+                maximumLineCount: 1
                 horizontalAlignment: root.textAlignment()
 
                 Behavior on opacity {
@@ -366,7 +349,8 @@ Item {
                 visible: opacity > 0.0
                 color: root.contentColor
                 size: root.cfg.fontSize * 0.8
-                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+                maximumLineCount: 1
                 horizontalAlignment: root.textAlignment()
 
                 Behavior on opacity {
