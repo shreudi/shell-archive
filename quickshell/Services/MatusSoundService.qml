@@ -13,36 +13,6 @@ Item {
     property real _lastUiSoundMs: 0
     property real _lastPanelSoundMs: 0
 
-    readonly property var _ogaPaths: ({
-            "complete": "/usr/share/sounds/freedesktop/stereo/complete.oga",
-            "alarm": "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga",
-            "alarm-clock-elapsed": "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga",
-            "camera-shutter": "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga",
-            "screen-capture": "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga",
-            "screenshot": "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga",
-            "color-picker": "/usr/share/sounds/freedesktop/stereo/dialog-information.oga",
-            "pick-color": "/usr/share/sounds/freedesktop/stereo/dialog-information.oga",
-            "recording-start": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
-            "record-start": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
-            "recording-stop": "/usr/share/sounds/freedesktop/stereo/message.oga",
-            "record-stop": "/usr/share/sounds/freedesktop/stereo/message.oga",
-            "dialog-warning": "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga",
-            "warning": "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga",
-            "alert": "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga",
-            "dialog-error": "/usr/share/sounds/freedesktop/stereo/dialog-error.oga",
-            "error": "/usr/share/sounds/freedesktop/stereo/dialog-error.oga",
-            "dialog-information": "/usr/share/sounds/freedesktop/stereo/dialog-information.oga",
-            "info": "/usr/share/sounds/freedesktop/stereo/dialog-information.oga",
-            "notification": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
-            "message": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
-            "message-new-instant": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
-            "bell": "/usr/share/sounds/freedesktop/stereo/bell.oga",
-            "trash-empty": "/usr/share/sounds/freedesktop/stereo/trash-empty.oga",
-            "device-added": "/usr/share/sounds/freedesktop/stereo/device-added.oga",
-            "device-removed": "/usr/share/sounds/freedesktop/stereo/device-removed.oga",
-            "power-unplug": "/usr/share/sounds/freedesktop/stereo/power-unplug.oga"
-        })
-
     readonly property var _categoryMap: ({
             "ui-click": "ui",
             "ui-nav": "ui",
@@ -132,8 +102,6 @@ Item {
         let path = ""
         if (nameOrPath.startsWith("/") || nameOrPath.startsWith("file://")) {
             path = nameOrPath.replace(/^file:\/\//, "")
-        } else if (root._ogaPaths[nameOrPath]) {
-            path = root._ogaPaths[nameOrPath]
         } else {
             MatusLogger.warn("Snd", "Unknown sound key, falling back to freedesktop .oga: " + nameOrPath)
             path = "/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga"
@@ -220,7 +188,34 @@ Item {
                     "lockscreen": lockscreenEffect,
                     "unlockscreen": unlockscreenEffect,
                     "charging-started": chargingStartedEffect,
-                    "low-battery": lowBatteryEffect
+                    "low-battery": lowBatteryEffect,
+                    "complete": completeEffect,
+                    "alarm": alarmClockElapsedEffect,
+                    "alarm-clock-elapsed": alarmClockElapsedEffect,
+                    "camera-shutter": cameraShutterEffect,
+                    "screen-capture": cameraShutterEffect,
+                    "screenshot": cameraShutterEffect,
+                    "color-picker": dialogInformationEffect,
+                    "pick-color": dialogInformationEffect,
+                    "dialog-information": dialogInformationEffect,
+                    "info": dialogInformationEffect,
+                    "recording-start": messageNewInstantEffect,
+                    "record-start": messageNewInstantEffect,
+                    "notification": messageNewInstantEffect,
+                    "message": messageNewInstantEffect,
+                    "message-new-instant": messageNewInstantEffect,
+                    "recording-stop": messageEffect,
+                    "record-stop": messageEffect,
+                    "dialog-warning": dialogWarningEffect,
+                    "warning": dialogWarningEffect,
+                    "alert": dialogWarningEffect,
+                    "dialog-error": dialogWarningEffect,
+                    "error": dialogWarningEffect,
+                    "bell": bellEffect,
+                    "trash-empty": trashEmptyEffect,
+                    "device-added": deviceAddedEffect,
+                    "device-removed": deviceRemovedEffect,
+                    "power-unplug": deviceRemovedEffect
                 })
 
             SoundVoicePool {
@@ -361,6 +356,83 @@ Item {
 
                 audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/LowBattery.wav")
+            }
+
+            SoundEffect {
+                id: completeEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/complete.wav")
+            }
+
+            SoundEffect {
+                id: alarmClockElapsedEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/alarm_clock_elapsed.wav")
+            }
+
+            SoundEffect {
+                id: cameraShutterEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/camera_shutter.wav")
+            }
+
+            SoundEffect {
+                id: dialogInformationEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/dialog_information.wav")
+            }
+
+            SoundEffect {
+                id: messageNewInstantEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/message_new_instant.wav")
+            }
+
+            SoundEffect {
+                id: messageEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/message.wav")
+            }
+
+            SoundEffect {
+                id: dialogWarningEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/dialog_warning.wav")
+            }
+
+            SoundEffect {
+                id: bellEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/bell.wav")
+            }
+
+            SoundEffect {
+                id: trashEmptyEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/trash_empty.wav")
+            }
+
+            SoundEffect {
+                id: deviceAddedEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/device_added.wav")
+            }
+
+            SoundEffect {
+                id: deviceRemovedEffect
+
+                audioDevice: mediaDevices.defaultAudioOutput
+                source: Qt.resolvedUrl("../assets/sounds/device_removed.wav")
             }
         }
     }
