@@ -804,8 +804,10 @@ func cropAndEncodePNG(buf *ShmBuffer, format uint32, yInverted bool, crop image.
 	}
 
 	var out bytes.Buffer
-	out.Grow(dstW*dstH*4 + dstH*16 + 1024)
-	enc := png.Encoder{CompressionLevel: png.NoCompression}
+	out.Grow(min(dstW*dstH, 1<<20))
+	// BestSpeed keeps encoding fast while shrinking PNGs well below cliphist's 5 MiB store limit
+	// (NoCompression produces >5 MiB payloads on large regions/fullscreen that cliphist silently drops).
+	enc := png.Encoder{CompressionLevel: png.BestSpeed}
 	if err := enc.Encode(&out, img); err != nil {
 		return nil, 0, 0, fmt.Errorf("encode png: %w", err)
 	}
