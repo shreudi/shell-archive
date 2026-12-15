@@ -43,7 +43,7 @@ HubPageBase {
         unit: "%"
         defaultValue: 50
         enabled: MatusConfig.services.sound.enabled
-        onSliderValueChanged: MatusSoundService.playPreview("ui-tick")
+        onSliderValueChanged: MatusSoundService.playPreview(MatusSoundService.keys.uiTick)
     }
 
     MatusSliderRow {
@@ -59,7 +59,7 @@ HubPageBase {
         unit: "%"
         defaultValue: 75
         enabled: MatusConfig.services.sound.enabled
-        onSliderValueChanged: MatusSoundService.playPreview("complete")
+        onSliderValueChanged: MatusSoundService.playPreview(MatusSoundService.keys.complete)
     }
 
     HubSectionHeader {

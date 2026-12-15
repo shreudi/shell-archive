@@ -211,9 +211,9 @@ Item {
             return
         if (root.isCharging) {
             root._lowBatteryAlerted = false
-            MatusSoundService.play("charging-started")
+            MatusSoundService.play(MatusSoundService.keys.chargingStarted)
         } else if (!root.isFull && root._device && root._device.state !== UPowerDeviceState.PendingCharge) {
-            MatusSoundService.play("power-unplug")
+            MatusSoundService.play(MatusSoundService.keys.powerUnplug)
         }
     }
 
@@ -222,7 +222,7 @@ Item {
             return
         if (!root.isCharging && root.percentage > 0 && root.percentage <= 15 && !root._lowBatteryAlerted) {
             root._lowBatteryAlerted = true
-            MatusSoundService.play("low-battery")
+            MatusSoundService.play(MatusSoundService.keys.lowBattery)
         } else if (root.percentage > 20) {
             root._lowBatteryAlerted = false
         }
