@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -28,6 +29,7 @@ Item {
     property real bounceExpand: Math.round(12 * Theming.paddingMultiplier)
     property real bounceCompress: Math.round(6 * Theming.paddingMultiplier)
     property var tone: null
+    property bool soundEnabled: true
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property color _activeColor: root.effTone ? root.effTone.acc : Theming.primary
@@ -189,7 +191,11 @@ Item {
                             row.pressedIndex = -1
                         ripple.fadeRipple()
                     }
-                    onClicked: root.selected(index)
+                    onClicked: {
+                        if (root.soundEnabled)
+                            MatusSoundService.playUi("ui-click")
+                        root.selected(index)
+                    }
                 }
 
                 Behavior on width {

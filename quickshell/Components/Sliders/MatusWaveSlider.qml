@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 
 // Material 3 Expressive Wave Slider (Figma Spec Geometry)
@@ -18,6 +19,7 @@ Item {
     property bool isPlaying: false
     property bool seekEnabled: true
     property bool revealActive: true
+    property bool soundEnabled: true
 
     // --- Wave Math ---
     property int frequency: 7
@@ -296,6 +298,8 @@ Item {
         onReleased: function (mouse) {
             if (root._dragging) {
                 root._dragPos = Math.max(0, Math.min(1, mouse.x / root.width))
+                if (root.soundEnabled)
+                    MatusSoundService.playUi("ui-tick")
                 root.seekRequested(root.from + root._dragPos * root._range)
                 root._dragging = false
             }

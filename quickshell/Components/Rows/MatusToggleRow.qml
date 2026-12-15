@@ -24,6 +24,7 @@ MatusConnectedRow {
     }
 
     active: root.checked
+    clickSound: root.checked ? "ui-toggle-off" : "ui-toggle-on"
     isPressed: root.interactive && root.enabled && (root._rowPressed || toggleSwitch.pressed)
     onClicked: root.toggle()
 
@@ -33,6 +34,7 @@ MatusConnectedRow {
 
             tone: root.effTone
             checked: root.checked
+            soundEnabled: root.soundEnabled
             onToggled: root.toggle()
         }
     ]

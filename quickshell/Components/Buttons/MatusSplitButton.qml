@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -40,6 +41,7 @@ Item {
     property real pressScale: 0.97
     property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
     property var tone: null
+    property bool soundEnabled: true
 
     // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
@@ -191,6 +193,8 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 enabled: root.enabled
                 onClicked: {
+                    if (root.soundEnabled)
+                        MatusSoundService.playUi("ui-click")
                     root.actionClicked()
                     if (root.leftOpensMenu)
                         root.expanded = !root.expanded
@@ -285,7 +289,11 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 enabled: root.enabled
-                onClicked: root.expanded = !root.expanded
+                onClicked: {
+                    if (root.soundEnabled)
+                        MatusSoundService.playUi("ui-click")
+                    root.expanded = !root.expanded
+                }
             }
         }
     }
@@ -496,6 +504,8 @@ Item {
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
+                                        if (root.soundEnabled)
+                                            MatusSoundService.playUi("ui-click")
                                         root.selected(menuItem.index)
                                         root.expanded = false
                                     }

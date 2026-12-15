@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Components.Shapes
@@ -16,6 +17,7 @@ MatusConnectedRect {
     property bool showIconCircle: true
     property int iconShape: MaterialShape.Shape.Cookie4Sided
     property bool expanded: false
+    property bool soundEnabled: true
     default property alias innerContent: detailHost.sourceComponent
     property alias source: detailHost.source
     property alias sourceComponent: detailHost.sourceComponent
@@ -138,6 +140,8 @@ MatusConnectedRect {
                     ripple.triggerRipple(mouse.x, mouse.y)
                 }
                 onClicked: {
+                    if (root.soundEnabled)
+                        MatusSoundService.playUi("ui-click")
                     root.expanded = !root.expanded
                 }
             }

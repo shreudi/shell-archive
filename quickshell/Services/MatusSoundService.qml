@@ -2,24 +2,42 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import qs.Core
+import qs.Services
 
-// Sound effect service: maps semantic event names to system/custom sound files
-// and executes playback via pw-play with volume scaling.
 Item {
     id: root
 
-    // --- Functions ---
-    function resolveSoundPath(nameOrPath) {
-        if (!nameOrPath)
-            return ""
+    property real _lastUiSoundMs: 0
 
-        if (nameOrPath.startsWith("/") || nameOrPath.startsWith("file://"))
-            return nameOrPath.replace(/^file:\/\//, "")
+    readonly property var _soundEffects: ({
+            "ui-click": uiClickEffect,
+            "effect-tick": uiClickEffect,
+            "ui-nav": uiNavEffect,
+            "ui-toggle": uiToggleOnEffect,
+            "ui-toggle-on": uiToggleOnEffect,
+            "ui-toggle-off": uiToggleOffEffect,
+            "ui-tick": uiTickEffect,
+            "edit-enter": editEnterEffect,
+            "edit-exit": editExitEffect,
+            "grid-sweep": gridSweepEffect,
+            "widget-select": widgetSelectEffect,
+            "widget-snap": widgetSnapEffect,
+            "widget-lock": widgetLockEffect,
+            "widget-unlock": widgetUnlockEffect,
+            "lockscreen": lockscreenEffect,
+            "unlockscreen": unlockscreenEffect,
+            "lock": lockscreenEffect,
+            "unlock": unlockscreenEffect,
+            "charging-started": chargingStartedEffect,
+            "power-plug": chargingStartedEffect,
+            "low-battery": lowBatteryEffect
+        })
 
-        const soundMap = {
+    readonly property var _ogaPaths: ({
             "complete": "/usr/share/sounds/freedesktop/stereo/complete.oga",
             "alarm": "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga",
             "alarm-clock-elapsed": "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga",
@@ -39,36 +57,239 @@ Item {
             "error": "/usr/share/sounds/freedesktop/stereo/dialog-error.oga",
             "dialog-information": "/usr/share/sounds/freedesktop/stereo/dialog-information.oga",
             "info": "/usr/share/sounds/freedesktop/stereo/dialog-information.oga",
+            "notification": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
             "message": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
             "message-new-instant": "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga",
             "bell": "/usr/share/sounds/freedesktop/stereo/bell.oga",
             "trash-empty": "/usr/share/sounds/freedesktop/stereo/trash-empty.oga",
             "device-added": "/usr/share/sounds/freedesktop/stereo/device-added.oga",
             "device-removed": "/usr/share/sounds/freedesktop/stereo/device-removed.oga",
-            "power-plug": "/usr/share/sounds/freedesktop/stereo/power-plug.oga",
             "power-unplug": "/usr/share/sounds/freedesktop/stereo/power-unplug.oga"
+        })
+
+    readonly property var _categoryMap: ({
+            "ui-click": "ui",
+            "effect-tick": "ui",
+            "ui-nav": "ui",
+            "ui-toggle": "ui",
+            "ui-toggle-on": "ui",
+            "ui-toggle-off": "ui",
+            "ui-tick": "ui",
+            "edit-enter": "ui",
+            "edit-exit": "ui",
+            "grid-sweep": "ui",
+            "widget-select": "ui",
+            "widget-snap": "ui",
+            "widget-lock": "ui",
+            "widget-unlock": "ui",
+            "lockscreen": "lock",
+            "unlockscreen": "lock",
+            "lock": "lock",
+            "unlock": "lock",
+            "charging-started": "power",
+            "power-plug": "power",
+            "power-unplug": "power",
+            "low-battery": "power",
+            "device-added": "power",
+            "device-removed": "power",
+            "camera-shutter": "capture",
+            "screen-capture": "capture",
+            "screenshot": "capture",
+            "color-picker": "capture",
+            "pick-color": "capture",
+            "recording-start": "capture",
+            "record-start": "capture",
+            "recording-stop": "capture",
+            "record-stop": "capture",
+            "complete": "timers",
+            "alarm": "timers",
+            "alarm-clock-elapsed": "timers",
+            "notification": "notifications",
+            "message": "notifications",
+            "message-new-instant": "notifications"
+        })
+
+    function _isCategoryAllowed(category: string): bool {
+        const snd = MatusConfig.services.sound
+        switch (category) {
+        case "ui":
+            return snd.uiInteractions
+        case "lock":
+            return snd.lockUnlock
+        case "power":
+            return snd.powerBattery
+        case "capture":
+            return snd.captureRecording
+        case "timers":
+            return snd.timersAlarms
+        case "notifications":
+            return snd.notifications && !MatusNotificationService.dndEnabled
+        default:
+            return true
+        }
+    }
+
+    function _volumeForCategory(category: string): int {
+        const snd = MatusConfig.services.sound
+        if (category === "timers" || category === "notifications")
+            return snd.alertsVolume
+        return snd.uiVolume
+    }
+
+    function _playUnchecked(nameOrPath: string, volPercent: int): void {
+        if (volPercent <= 0)
+            return
+        const vol = Math.max(0.01, Math.min(1.0, volPercent / 100.0))
+        const effect = root._soundEffects[nameOrPath]
+        if (effect) {
+            effect.volume = vol
+            effect.play()
+            return
         }
 
-        return soundMap[nameOrPath] || ("/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga")
-    }
+        let path = ""
+        if (nameOrPath.startsWith("/") || nameOrPath.startsWith("file://")) {
+            path = nameOrPath.replace(/^file:\/\//, "")
+        } else {
+            path = root._ogaPaths[nameOrPath] || ("/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga")
+        }
 
-    function play(nameOrPath) {
-        if (!MatusConfig.services.sound.enabled || MatusConfig.services.sound.volume <= 0)
-            return
-        const path = resolveSoundPath(nameOrPath)
         if (!path)
             return
-        const vol = Math.max(0.01, Math.min(1.0, MatusConfig.services.sound.volume / 100.0)).toFixed(2)
-        Quickshell.execDetached(["pw-play", "--volume", vol, "--media-role=event", path])
+        Quickshell.execDetached(["pw-play", "--volume", vol.toFixed(2), "--media-role=event", path])
     }
 
-    // One-time pw-play presence probe at service instantiation: old MatusAlerts
-    // had a paplay fallback; without pw-play every sound would silently no-op.
+    function play(nameOrPath: string): void {
+        if (!nameOrPath || !MatusConfig.services.sound.enabled)
+            return
+        if (MatusGamemodeService.active && MatusConfig.services.gamemode.muteSoundEffects)
+            return
+        const category = root._categoryMap[nameOrPath] || "other"
+        if (!root._isCategoryAllowed(category))
+            return
+        if (category === "ui" && nameOrPath !== "edit-enter" && nameOrPath !== "edit-exit" && nameOrPath !== "grid-sweep") {
+            const now = Date.now()
+            if (now - root._lastUiSoundMs < 40)
+                return
+            root._lastUiSoundMs = now
+        }
+
+        root._playUnchecked(nameOrPath, root._volumeForCategory(category))
+    }
+
+    function playUi(kind: string): void {
+        root.play(kind || "ui-click")
+    }
+
+    function playPreview(kind: string): void {
+        if (!kind)
+            return
+        const category = root._categoryMap[kind] || "ui"
+        root._playUnchecked(kind, root._volumeForCategory(category))
+    }
+
+    SoundEffect {
+        id: uiClickEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/ui_click.wav")
+    }
+
+    SoundEffect {
+        id: uiNavEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/ui_nav.wav")
+    }
+
+    SoundEffect {
+        id: uiToggleOnEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/ui_toggle_on.wav")
+    }
+
+    SoundEffect {
+        id: uiToggleOffEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/ui_toggle_off.wav")
+    }
+
+    SoundEffect {
+        id: uiTickEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
+    }
+
+    SoundEffect {
+        id: editEnterEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/edit_enter.wav")
+    }
+
+    SoundEffect {
+        id: editExitEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/edit_exit.wav")
+    }
+
+    SoundEffect {
+        id: gridSweepEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/grid_sweep.wav")
+    }
+
+    SoundEffect {
+        id: widgetSelectEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/widget_select.wav")
+    }
+
+    SoundEffect {
+        id: widgetSnapEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/widget_snap.wav")
+    }
+
+    SoundEffect {
+        id: widgetLockEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/widget_lock.wav")
+    }
+
+    SoundEffect {
+        id: widgetUnlockEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/widget_unlock.wav")
+    }
+
+    SoundEffect {
+        id: lockscreenEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/lockscreen.wav")
+    }
+
+    SoundEffect {
+        id: unlockscreenEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/unlockscreen.wav")
+    }
+
+    SoundEffect {
+        id: chargingStartedEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/ChargingStarted.wav")
+    }
+
+    SoundEffect {
+        id: lowBatteryEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/LowBattery.wav")
+    }
+
+    // One-time pw-play presence probe at service instantiation
     Process {
         command: ["sh", "-c", "command -v pw-play"]
         onExited: function (exitCode, exitStatus) {
             if (exitCode !== 0)
-                MatusLogger.warn("Snd", "pw-play not found — sound effects will not play")
+                MatusLogger.warn("Snd", "pw-play not found — oga sound effects will not play")
         }
         Component.onCompleted: running = true
     }

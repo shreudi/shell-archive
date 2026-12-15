@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar
@@ -18,6 +19,7 @@ Item {
     property real spacing: Theming.spacingSm
     property alias hovered: ma.containsMouse
     property bool clickable: true
+    property bool soundEnabled: true
     property int orientation: 0
 
     // --- Layout ---
@@ -93,8 +95,11 @@ Item {
             }
         }
         onClicked: {
-            if (root.clickable)
+            if (root.clickable) {
+                if (root.soundEnabled)
+                    MatusSoundService.playUi("ui-click")
                 root.clicked()
+            }
         }
     }
 }

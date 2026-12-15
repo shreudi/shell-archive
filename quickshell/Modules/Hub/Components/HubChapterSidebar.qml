@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -278,7 +279,10 @@ ColumnLayout {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: groupDelegate.setCollapsed(groupDelegate._expanded)
+                            onClicked: {
+                                MatusSoundService.playUi("ui-click")
+                                groupDelegate.setCollapsed(groupDelegate._expanded)
+                            }
                         }
                     }
 
@@ -521,7 +525,10 @@ ColumnLayout {
             onPressed: function (mouse) {
                 ripple.triggerRipple(mouse.x, mouse.y)
             }
-            onClicked: pillRoot.clicked()
+            onClicked: {
+                MatusSoundService.playUi("ui-nav")
+                pillRoot.clicked()
+            }
         }
     }
 }

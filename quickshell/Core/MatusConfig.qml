@@ -1283,12 +1283,20 @@ Item {
 
                 property JsonObject sound: JsonObject {
                     property bool enabled: true
-                    property int volume: 50
+                    property int uiVolume: 50
+                    property int alertsVolume: 75
+                    property bool uiInteractions: true
+                    property bool lockUnlock: true
+                    property bool powerBattery: true
+                    property bool captureRecording: true
+                    property bool timersAlarms: true
+                    property bool notifications: true
                 }
 
                 property JsonObject gamemode: JsonObject {
                     property bool dnd: true
                     property bool keepAwake: true
+                    property bool muteSoundEffects: true
                     property bool disableShellOnFullscreen: true
                     property bool cavaDisable: true
                     property bool wallpaperDisable: true

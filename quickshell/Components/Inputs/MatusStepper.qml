@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -24,6 +25,7 @@ Item {
     property real pressedRadius: Theming.radiusSm
     property real buttonSpacing: Math.round(2 * Theming.spacingMultiplier)
     property var tone: null
+    property bool soundEnabled: true
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property color _activeColor: root.effTone ? root.effTone.acc : Theming.primary
@@ -48,6 +50,8 @@ Item {
         var next = Math.min(root.to, Math.round((root.value + root.stepSize) * 100000) / 100000)
         if (next > root.value) {
             root.value = next
+            if (root.soundEnabled)
+                MatusSoundService.playUi("ui-tick")
             root.valueModified(root.value)
         } else {
             root.stopAutoRepeat()
@@ -60,6 +64,8 @@ Item {
         var next = Math.max(root.from, Math.round((root.value - root.stepSize) * 100000) / 100000)
         if (next < root.value) {
             root.value = next
+            if (root.soundEnabled)
+                MatusSoundService.playUi("ui-tick")
             root.valueModified(root.value)
         } else {
             root.stopAutoRepeat()

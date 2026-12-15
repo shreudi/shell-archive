@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -168,8 +169,10 @@ Item {
             root.canvas.setCenterActive(false, false)
             root.canvas.setNudging(false)
         }
-        if (root.x !== root.dragStartX || root.y !== root.dragStartY)
+        if (root.x !== root.dragStartX || root.y !== root.dragStartY) {
+            MatusSoundService.playUi("widget-snap")
             root.positionCommitted(root.x, root.y)
+        }
     }
 
     function beginResize(mouse) {
@@ -311,8 +314,10 @@ Item {
         root.y = root.clampY(root.y)
         if (root.canvas)
             root.canvas.setCenterActive(false, false)
-        if (root.x !== root.dragStartX || root.y !== root.dragStartY)
+        if (root.x !== root.dragStartX || root.y !== root.dragStartY) {
+            MatusSoundService.playUi("widget-snap")
             root.positionCommitted(root.x, root.y)
+        }
     }
 
     // Unlocked-canvas keyboard focus: arrows nudge, Esc releases focus.
@@ -439,15 +444,20 @@ Item {
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
                 if (MatusEditMode.active) {
-                    if (root.registryId !== "")
+                    if (root.registryId !== "") {
+                        MatusSoundService.playUi("widget-select")
                         MatusEditMode.openWidgetMenu(root.registryId, root._sceneRect())
+                    }
                 } else if (root.canvas) {
                     root.canvas.locked = !root.canvas.locked
+                    MatusSoundService.playUi(root.canvas.locked ? "widget-lock" : "widget-unlock")
                     MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)
                 }
             } else if (MatusEditMode.active && root.registryId !== "") {
+                MatusSoundService.playUi("widget-select")
                 MatusEditMode.selectWidget(root.registryId)
             } else if (!root._dragLocked) {
+                MatusSoundService.playUi("widget-select")
                 // Unlocked canvas: click-focus this widget for arrow nudging
                 if (MatusEditMode.selectedItem && MatusEditMode.selectedItem !== root)
                     MatusEditMode.selectedItem.finishNudge()
@@ -607,7 +617,10 @@ Item {
                     enabled: !root._dragLocked && !root.dragging
                     cursorShape: root._dragLocked ? Qt.ArrowCursor : Qt.PointingHandCursor
 
-                    onClicked: root.cycleMode()
+                    onClicked: {
+                        MatusSoundService.playUi("widget-snap")
+                        root.cycleMode()
+                    }
 
                     MatusIcon {
                         anchors.centerIn: parent

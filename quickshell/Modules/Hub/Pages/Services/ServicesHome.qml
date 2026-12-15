@@ -48,6 +48,13 @@ HubPageBase {
         onClicked: root.hubState.openSubPage(4)
     }
 
+    HubNavRow {
+        iconName: "volume_up"
+        title: "Sound Effects"
+        subtitle: "Configure UI feedback, system event sounds, and volume levels"
+        onClicked: root.hubState.openSubPage(6)
+    }
+
     HubSectionHeader {
         text: "Notifications & OSD"
     }
@@ -55,7 +62,7 @@ HubPageBase {
     HubNavRow {
         iconName: "notifications"
         title: "Notification Settings"
-        subtitle: "Popup position, do not disturb, fullscreen behavior, and sound effects"
+        subtitle: "Popup position, do not disturb, and fullscreen behavior"
         onClicked: root.hubState.openSubPage(5)
     }
 

@@ -57,22 +57,4 @@ HubPageBase {
         active: checked
         checked: MatusConfig.appearance.showCriticalAlways
     }
-
-    // Sound Effects
-    HubSectionHeader {
-        text: "Sound Effects"
-    }
-
-    MatusSliderRow {
-        updateOnRelease: true
-        iconName: value === 0 ? "volume_off" : "volume_up"
-        title: "Sound effects volume"
-        subtitle: value === 0 ? "Sound effects muted" : "System and notification sound level"
-        configKey: "services.sound.volume"
-        value: MatusConfig.services.sound.volume
-        minValue: 0
-        maxValue: 100
-        unit: "%"
-        defaultValue: 100
-    }
 }

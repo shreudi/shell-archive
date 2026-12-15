@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import "QuickToggleResize.js" as Resize
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -235,16 +236,21 @@ Item {
 
             onClicked: mouse => {
                 if (mouse.button === Qt.RightButton) {
-                    if (root.effectiveTileState.hasMenu)
+                    if (root.effectiveTileState.hasMenu) {
+                        MatusSoundService.playUi("ui-click")
                         root.openMenu()
+                    }
                     return
                 }
                 // Expanded tiles route surface clicks to dialog sheet; icon circle retains toggle.
                 // Audio/mic keep toggle on surface.
-                if ((root.isWide || root.isTall) && root.effectiveTileState.hasMenu && root.effectiveTileState.endpointType !== "audio" && root.effectiveTileState.endpointType !== "mic")
+                if ((root.isWide || root.isTall) && root.effectiveTileState.hasMenu && root.effectiveTileState.endpointType !== "audio" && root.effectiveTileState.endpointType !== "mic") {
+                    MatusSoundService.playUi("ui-click")
                     root.openMenu()
-                else
+                } else {
+                    MatusSoundService.playUi(root.effectiveTileState.toggled ? "ui-toggle-off" : "ui-toggle-on")
                     root.clicked()
+                }
             }
 
             onPressAndHold: mouse => {
@@ -272,9 +278,18 @@ Item {
             editMode: root.editMode
             isDragging: root.isDragging
 
-            onToggled: root.clicked()
-            onMenuRequested: root.openMenu()
-            onIconClicked: root.iconClicked()
+            onToggled: {
+                MatusSoundService.playUi(root.effectiveTileState.toggled ? "ui-toggle-off" : "ui-toggle-on")
+                root.clicked()
+            }
+            onMenuRequested: {
+                MatusSoundService.playUi("ui-click")
+                root.openMenu()
+            }
+            onIconClicked: {
+                MatusSoundService.playUi("ui-click")
+                root.iconClicked()
+            }
         }
 
         MatusRipple {

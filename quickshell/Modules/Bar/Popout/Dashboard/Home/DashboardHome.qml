@@ -95,7 +95,10 @@ RowLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.clockClicked()
+                    onClicked: {
+                        MatusSoundService.playUi("ui-nav")
+                        root.clockClicked()
+                    }
                 }
             }
 
@@ -149,7 +152,10 @@ RowLayout {
                     anchors.fill: parent
                     z: -1
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusFaceService.pickImage()
+                    onClicked: {
+                        MatusSoundService.playUi("ui-nav")
+                        MatusFaceService.pickImage()
+                    }
                 }
             }
         }
@@ -203,7 +209,10 @@ RowLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.musicClicked()
+                    onClicked: {
+                        MatusSoundService.playUi("ui-nav")
+                        root.musicClicked()
+                    }
                 }
             }
 
@@ -251,7 +260,10 @@ RowLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.weatherClicked()
+                    onClicked: {
+                        MatusSoundService.playUi("ui-nav")
+                        root.weatherClicked()
+                    }
                 }
             }
         }
@@ -269,7 +281,10 @@ RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(146 * Theming.paddingMultiplier)
 
-            onClicked: root.controlCenterClicked()
+            onClicked: {
+                MatusSoundService.playUi("ui-nav")
+                root.controlCenterClicked()
+            }
         }
 
         HomeQuickActions {
@@ -278,9 +293,18 @@ RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            onBatteryClicked: root.batteryClicked()
-            onNotificationsClicked: root.notificationsClicked()
-            onNotesClicked: root.notesClicked()
+            onBatteryClicked: {
+                MatusSoundService.playUi("ui-nav")
+                root.batteryClicked()
+            }
+            onNotificationsClicked: {
+                MatusSoundService.playUi("ui-nav")
+                root.notificationsClicked()
+            }
+            onNotesClicked: {
+                MatusSoundService.playUi("ui-nav")
+                root.notesClicked()
+            }
         }
     }
 
@@ -329,6 +353,7 @@ RowLayout {
             anchors.margins: Theming.panelPadding
 
             onDayClicked: function (day) {
+                MatusSoundService.playUi("ui-nav")
                 root.calendarClicked()
             }
         }
@@ -339,7 +364,10 @@ RowLayout {
             anchors.fill: parent
             z: -1
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.calendarClicked()
+            onClicked: {
+                MatusSoundService.playUi("ui-nav")
+                root.calendarClicked()
+            }
         }
     }
 }

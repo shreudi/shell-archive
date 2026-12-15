@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -13,6 +14,7 @@ Rectangle {
 
     property bool active: false
     property bool clickEnabled: true
+    property bool soundEnabled: true
     property var customColor: undefined
     property var customActiveColor: undefined
     property var tone: null
@@ -106,6 +108,10 @@ Rectangle {
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y)
         }
-        onClicked: tile.clicked()
+        onClicked: {
+            if (tile.soundEnabled)
+                MatusSoundService.playUi("ui-click")
+            tile.clicked()
+        }
     }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -40,6 +41,7 @@ Rectangle {
     property real hoverScale: 1.05
     property real pressScale: 0.94
     property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
+    property bool soundEnabled: true
     property alias hovered: ma.containsMouse
 
     // --- Local State ---
@@ -230,8 +232,11 @@ Rectangle {
                 mouse.accepted = false
         }
         onClicked: {
-            if (root.clickable)
+            if (root.clickable) {
+                if (root.soundEnabled)
+                    MatusSoundService.playUi("ui-click")
                 root.clicked()
+            }
         }
     }
 }

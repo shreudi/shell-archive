@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.Core
+import qs.Services
 
 Item {
     id: root
@@ -33,6 +34,8 @@ Item {
     readonly property string testVoltage: "3.862 V"
 
     property var _device: UPower.displayDevice
+    property bool _soundInitialized: false
+    property bool _lowBatteryAlerted: false
 
     property bool isPresent: testActive || (_device != null && _device.ready && _device.isLaptopBattery)
 
@@ -192,8 +195,43 @@ Item {
         return "battery_android_" + Math.max(0, Math.min(6, Math.floor(percentage * 7 / 100)))
     }
 
+    function _initSoundBaseline(): void {
+        if (root._soundInitialized || !root.isPresent)
+            return
+        root._soundInitialized = true
+        root._lowBatteryAlerted = !root.isCharging && root.percentage > 0 && root.percentage <= 15
+    }
+
+    onIsPresentChanged: {
+        if (root.isPresent && !root._soundInitialized)
+            root._initSoundBaseline()
+    }
+
+    onIsChargingChanged: {
+        if (!root._soundInitialized || !root.isPresent || root.testActive)
+            return
+        if (root.isCharging) {
+            root._lowBatteryAlerted = false
+            MatusSoundService.play("charging-started")
+        } else if (!root.isFull && root._device && root._device.state !== UPowerDeviceState.PendingCharge) {
+            MatusSoundService.play("power-unplug")
+        }
+    }
+
+    onPercentageChanged: {
+        if (!root._soundInitialized || !root.isPresent || root.testActive)
+            return
+        if (!root.isCharging && root.percentage > 0 && root.percentage <= 15 && !root._lowBatteryAlerted) {
+            root._lowBatteryAlerted = true
+            MatusSoundService.play("low-battery")
+        } else if (root.percentage > 20) {
+            root._lowBatteryAlerted = false
+        }
+    }
+
     // Startup warning so a test mode left on is obvious
     Component.onCompleted: {
+        root._initSoundBaseline()
         if (testActive)
             MatusLogger.warn("Bat", "Test mode active — battery data is fake")
     }

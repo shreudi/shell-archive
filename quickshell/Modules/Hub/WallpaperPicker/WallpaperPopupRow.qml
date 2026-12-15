@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -88,7 +89,10 @@ Item {
             onPressed: function (mouse) {
                 rowRipple.triggerRipple(mouse.x, mouse.y)
             }
-            onClicked: root.clicked()
+            onClicked: {
+                MatusSoundService.playUi("ui-click")
+                root.clicked()
+            }
         }
     }
 }

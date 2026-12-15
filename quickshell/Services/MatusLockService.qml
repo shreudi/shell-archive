@@ -218,6 +218,7 @@ Item {
         root.isAuthenticating = false
         root.unlocking = true
         root.unlockFocusedMonitor = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+        MatusSoundService.play("unlockscreen")
         MatusLogger.log("Lock", "Unlocking initiated, scheduling workspace restore")
         restoreTimer.restart()
     }
@@ -262,6 +263,7 @@ Item {
         onTriggered: {
             root.lockPending = false
             root.locked = true
+            MatusSoundService.play("lockscreen")
             root.lockInitiated()
             MatusLogger.log("Lock", "Screen locked on dedicated workspaces: " + JSON.stringify(root.temporaryWorkspaces))
         }

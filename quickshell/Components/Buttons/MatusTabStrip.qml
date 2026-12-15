@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -26,6 +27,7 @@ Item {
     property int tabPaddingH: Math.round(14 * Theming.paddingMultiplier)
 
     property var tone: null
+    property bool soundEnabled: true
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     property color trackColor: root.effTone ? root.effTone.bg : Theming.primaryContainer
     property color activeColor: root.effTone ? root.effTone.acc : Theming.primary
@@ -337,7 +339,11 @@ Item {
                         if (root._hoveredIndex === tabItem.index)
                             root._hoveredIndex = -1
                     }
-                    onClicked: root.tabSelected(tabItem.index)
+                    onClicked: {
+                        if (root.soundEnabled)
+                            MatusSoundService.playUi("ui-nav")
+                        root.tabSelected(tabItem.index)
+                    }
                 }
             }
         }

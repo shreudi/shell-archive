@@ -160,6 +160,7 @@ Item {
             enabled: root._isInstalled && !root._isBusy
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: {
+                MatusSoundService.playUi("ui-nav")
                 var installed = MatusWallpaperService.weItemMap[root._itemId]
                 if (installed && installed.path) {
                     MatusLogger.log("Wp", "Applying installed workshop wallpaper: " + installed.path)
