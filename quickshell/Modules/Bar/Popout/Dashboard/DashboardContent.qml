@@ -31,6 +31,7 @@ RowLayout {
     property real maxHeight: 0
     property bool showNav: true
     property bool island: false
+    readonly property real effectiveMaxHeight: root.maxHeight > 0 ? root.maxHeight : (!root.bar || !root.bar.screen ? 600 : Math.max(300, root.bar.screen.height - root._popupMaxMargin))
 
     // --- Local State ---
     property int activeIndex: 0
@@ -39,8 +40,7 @@ RowLayout {
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader, notificationsLoader, batteryLoader, controlCenterLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
     readonly property int _popupMaxMargin: 80
-    readonly property real effectiveMaxHeight: root.maxHeight > 0 ? root.maxHeight : (!root.bar || !root.bar.screen ? 600 : Math.max(300, root.bar.screen.height - root._popupMaxMargin))
-    readonly property real maxViewHeight: root.effectiveMaxHeight - Theming.panelPadding * 2
+    readonly property real _maxViewHeight: root.effectiveMaxHeight - Theming.panelPadding * 2
 
     // --- Signals ---
     // Bubble-up from views so the popout host can close
@@ -253,7 +253,7 @@ RowLayout {
             sourceComponent: DashboardControlCenterModule.DashboardControlCenter {
                 isOpen: root.isOpen && root.activeIndex === 7
                 bar: root.bar
-                maxHeight: root.maxViewHeight
+                maxHeight: root._maxViewHeight
                 onCloseRequested: root.focusRequested()
                 onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
             }

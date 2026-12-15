@@ -646,6 +646,7 @@ Item {
                 property JsonObject dashboard: JsonObject {
                     property bool showNav: false
                     property string mode: "connected"
+                    property string headerStyle: "banner"
                     property JsonObject quickToggles: JsonObject {
                         property int columns: 8
                         property var pages: root.defaultDashboardPages

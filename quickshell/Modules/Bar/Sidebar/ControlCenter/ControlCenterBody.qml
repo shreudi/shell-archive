@@ -15,12 +15,12 @@ import qs.Modules.Bar.Sidebar.ControlCenter.QuickToggles
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property bool settingsOpen: false
     property var bar: null
     property var gridConfig: (MatusConfig.sidebar && MatusConfig.sidebar.quickToggles) ? MatusConfig.sidebar.quickToggles : null
     property var defaultPages: MatusConfig.defaultSidebarPages
+    property string headerStyle: MatusConfig.sidebar ? MatusConfig.sidebar.headerStyle : "banner"
     property bool fillGridHeight: false
     property bool fadeOnOverflow: false
     property bool scrollableTray: false
@@ -29,9 +29,9 @@ Item {
     property alias editMode: quickGrid.editMode
     readonly property real naturalHeight: header.implicitHeight + Theming.spacingMd + contentCol.implicitHeight
 
-    // --- Signals ---
     signal openDialogRequested(string dialogId)
     signal dispatchAfterCloseRequested(var actionFn)
+    signal headerStyleSelected(string style)
     signal closeRequested
 
     // Ref held while the CC content tree is alive
@@ -47,8 +47,7 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: root.clampedHeight < 0 ? parent.bottom : undefined
-        height: root.clampedHeight >= 0 ? root.clampedHeight : implicitHeight
+        height: root.clampedHeight >= 0 ? root.clampedHeight : parent.height
         spacing: Theming.spacingMd
 
         layer.enabled: root.blurProgress > 0.001
@@ -67,6 +66,7 @@ Item {
             isOpen: root.isOpen
             editMode: quickGrid.editMode
             settingsOpen: root.settingsOpen
+            headerStyle: root.headerStyle
             onEditModeToggled: quickGrid.editMode = !quickGrid.editMode
             onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
             onCloseRequested: root.closeRequested()
@@ -105,8 +105,20 @@ Item {
                 }
 
                 // Scrollable edit-mode tray (Dashboard landscape layout)
-                Tray {
-                    visible: root.scrollableTray && opacity > 0.01
+                Loader {
+                    id: scrollableTrayLoader
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: item ? item.implicitHeight : 0
+                    active: root.scrollableTray
+                    visible: active && item && item.opacity > 0.01
+                    sourceComponent: trayComponent
+
+                    Behavior on Layout.preferredHeight {
+                        MatusAnim {
+                            type: quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.FastEffects
+                        }
+                    }
                 }
 
                 // Bottom scroll clearance when recording banner overlay is pinned
@@ -127,8 +139,20 @@ Item {
         }
 
         // Pinned bottom edit-mode tray (Sidebar portrait layout)
-        Tray {
-            visible: !root.scrollableTray && opacity > 0.01
+        Loader {
+            id: pinnedTrayLoader
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: item ? item.implicitHeight : 0
+            active: !root.scrollableTray
+            visible: active && item && item.opacity > 0.01
+            sourceComponent: trayComponent
+
+            Behavior on Layout.preferredHeight {
+                MatusAnim {
+                    type: quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.FastEffects
+                }
+            }
         }
     }
 
@@ -171,48 +195,44 @@ Item {
         }
     }
 
-    component Tray: QuickToggleTray {
-        id: toggleTray
+    Component {
+        id: trayComponent
 
-        Layout.fillWidth: true
-        Layout.preferredHeight: toggleTray.implicitHeight
-        clip: true
-        editMode: quickGrid.editMode
-        panel: quickGrid
-        headerStyle: MatusConfig.sidebar.headerStyle
-        onHeaderStyleSelected: style => MatusConfig.sidebar.headerStyle = style
-        onDoneRequested: quickGrid.editMode = false
-        opacity: quickGrid.editMode ? 1.0 : 0.0
-        scale: quickGrid.editMode ? 1.0 : 0.96
+        QuickToggleTray {
+            id: toggleTray
 
-        onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
-        onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+            clip: true
+            editMode: quickGrid.editMode
+            panel: quickGrid
+            headerStyle: root.headerStyle
+            onHeaderStyleSelected: style => root.headerStyleSelected(style)
+            onDoneRequested: quickGrid.editMode = false
+            opacity: quickGrid.editMode ? 1.0 : 0.0
+            scale: quickGrid.editMode ? 1.0 : 0.96
 
-        transform: Translate {
-            y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)
+            onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
 
-            Behavior on y {
+            transform: Translate {
+                y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)
+
+                Behavior on y {
+                    MatusAnim {
+                        type: MatusAnim.FastSpatial
+                    }
+                }
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            Behavior on scale {
                 MatusAnim {
                     type: MatusAnim.FastSpatial
                 }
-            }
-        }
-
-        Behavior on opacity {
-            MatusAnim {
-                type: MatusAnim.FastEffects
-            }
-        }
-
-        Behavior on scale {
-            MatusAnim {
-                type: MatusAnim.FastSpatial
-            }
-        }
-
-        Behavior on Layout.preferredHeight {
-            MatusAnim {
-                type: quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.FastEffects
             }
         }
     }

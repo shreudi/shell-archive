@@ -9,7 +9,6 @@ Item {
     id: root
 
     property bool isOpen: false
-    property bool settingsOpen: false
     property var bar: null
     property real maxHeight: 0
     property alias editMode: body.editMode
@@ -55,15 +54,16 @@ Item {
 
         anchors.fill: parent
         isOpen: root.isOpen
-        settingsOpen: root.settingsOpen
         bar: root.bar
         gridConfig: MatusConfig.bar.dashboard.quickToggles
         defaultPages: MatusConfig.defaultDashboardPages
+        headerStyle: MatusConfig.bar.dashboard.headerStyle
         fillGridHeight: false
         fadeOnOverflow: false
         scrollableTray: true
         clampedHeight: root._clampedNaturalHeight
         blurProgress: dialogHost.openProgress
+        onHeaderStyleSelected: style => MatusConfig.bar.dashboard.headerStyle = style
         onOpenDialogRequested: dialogId => root.openDialog(dialogId)
         onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
         onCloseRequested: root.closeRequested()
