@@ -79,10 +79,12 @@ BackgroundWidgetRoot {
     width: implicitWidth
     height: implicitHeight
 
-    // Measure intrinsic content size through an offscreen dummy layout
+    // Measure stable intrinsic bounds using widest reference strings so the
+    // widget never shifts as digits or day names change width
     ClockContent {
         id: dummyContent
 
+        measureMode: true
         visible: false
     }
 
@@ -108,13 +110,14 @@ BackgroundWidgetRoot {
     component ClockContent: ColumnLayout {
         id: content
 
-        width: content.implicitWidth
+        property bool measureMode: false
+
         spacing: 0
 
         // Day name ("mon")
         MatusText {
             visible: root.cfg.showDate
-            text: root.dayName
+            text: content.measureMode ? "wed" : root.dayName
             color: root.labelColor
             opacity: 0.8
             size: root.cfg.labelFontSize * root.renderScale
@@ -126,7 +129,7 @@ BackgroundWidgetRoot {
         // Ordinal day number ("08th") — pulled up into the day name
         MatusText {
             visible: root.cfg.showDate
-            text: root.dayNumber
+            text: content.measureMode ? "28th" : root.dayNumber
             color: root.labelColor
             size: root.cfg.fontSize * root.renderScale
             axes: root.weightAxes(root.cfg.labelFontWeight)
@@ -136,7 +139,7 @@ BackgroundWidgetRoot {
 
         // Time line
         MatusText {
-            text: root.displayHours + ":" + root.displayMinutes
+            text: content.measureMode ? "00:00" : root.displayHours + ":" + root.displayMinutes
             color: root.timeColor
             size: root.cfg.fontSize * root.renderScale
             axes: root.weightAxes(root.cfg.fontWeight)
@@ -148,7 +151,7 @@ BackgroundWidgetRoot {
         // Meridian tag — 12h only
         MatusText {
             visible: root.is12Hour
-            text: root.meridian
+            text: content.measureMode ? (root.uppercaseMeridiem ? "PM" : "pm") : root.meridian
             color: root.labelColor
             opacity: 0.8
             size: (root.cfg.labelFontSize + 6) * root.renderScale

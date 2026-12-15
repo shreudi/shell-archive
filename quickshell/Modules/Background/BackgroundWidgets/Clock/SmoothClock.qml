@@ -14,6 +14,7 @@ Item {
 
     // --- Local State ---
     readonly property date now: clock.date
+    readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property string timeString: Qt.formatTime(now, MatusConfig.services.clock.format)
     readonly property string dateString: Qt.formatDate(now, "ddd, MMM d")
     readonly property bool hasWeather: MatusWeatherService.temperature !== ""
@@ -43,6 +44,22 @@ Item {
         precision: SystemClock.Minutes
     }
 
+    // Offscreen reference measuring the widest time string so the clock's
+    // width and date/weather column position never shift as digits tick
+    MatusText {
+        id: timeReference
+
+        visible: false
+        text: root.is12Hour ? "00:00 PM" : "00:00"
+        size: 96
+        axes: ({
+                "wght": 700,
+                "wdth": 100,
+                "ROND": 100,
+                "opsz": 144
+            })
+    }
+
     RowLayout {
         id: contentLayout
 
@@ -59,12 +76,14 @@ Item {
                     "ROND": 100,
                     "opsz": 144
                 })
+            Layout.preferredWidth: timeReference.implicitWidth
             Layout.alignment: Qt.AlignVCenter
         }
 
-        // Centered date and weather information column
+        // Date and weather information column (fixed width so weather changes never shift the widget)
         ColumnLayout {
             visible: root.showDateAndWeather
+            Layout.preferredWidth: 240
             Layout.alignment: Qt.AlignVCenter
             spacing: 4
 
@@ -78,7 +97,10 @@ Item {
                         "wdth": 100,
                         "ROND": 100
                     })
+                elide: Text.ElideRight
+                maximumLineCount: 1
                 horizontalAlignment: Text.AlignLeft
+                Layout.fillWidth: true
                 Layout.alignment: Qt.AlignLeft
             }
 
@@ -86,7 +108,8 @@ Item {
             RowLayout {
                 visible: root.hasWeather
                 spacing: Theming.spacingSm
-                Layout.alignment: Qt.AlignHCenter
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignLeft
 
                 MatusIcon {
                     text: MatusWeatherService.iconName !== "" ? MatusWeatherService.iconName : "wb_sunny"
@@ -127,6 +150,9 @@ Item {
                             "wdth": 100,
                             "ROND": 100
                         })
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+                    Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                 }
             }

@@ -336,41 +336,24 @@ BackgroundWidgetRoot {
                     }
                 }
 
-                // Overlay transport controls (shared seek + playback buttons)
-                RowLayout {
+                // Overlay transport pill (matches 1x3: bare skips inside pill, cookie play button centered on top)
+                MediaTransportPill {
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottomMargin: 8 * root.renderScale
-                    spacing: 6 * root.renderScale
+                    anchors.bottomMargin: 11 * root.renderScale
                     visible: root.preview || root.hasPlayer
-
-                    MediaSeekButton {
-                        usePrimaryContainer: root.isBlur || root.isGlass
-                        player: root.player
-                        preview: root.preview
-                        direction: "previous"
-                        cookie: false
-                        buttonSize: 30 * root.renderScale
-                        iconSize: 16 * root.renderScale
-                    }
-
-                    MediaPlaybackCircleButton {
-                        player: root.player
-                        preview: root.preview
-                        previewPlaying: root.isPlaying
-                        buttonSize: 36 * root.renderScale
-                        iconSize: 19 * root.renderScale
-                    }
-
-                    MediaSeekButton {
-                        usePrimaryContainer: root.isBlur || root.isGlass
-                        player: root.player
-                        preview: root.preview
-                        direction: "next"
-                        cookie: false
-                        buttonSize: 30 * root.renderScale
-                        iconSize: 16 * root.renderScale
-                    }
+                    player: root.player
+                    preview: root.preview
+                    previewPlaying: root.isPlaying
+                    usePrimaryContainer: root.isBlur || root.isGlass
+                    scaleFactor: root.renderScale
+                    pillWidth: 112
+                    pillHeight: 32
+                    sideMargin: 6
+                    seekSize: 28
+                    seekIconSize: 16
+                    cookieSize: 40
+                    cookieIconSize: 19
                 }
 
                 // Empty state (no player)
@@ -715,56 +698,13 @@ BackgroundWidgetRoot {
 
             // Tertiary pill with flat skips; the cookie play button
             // overlaps the pill center, larger than the pill itself.
-            Rectangle {
-                Layout.preferredWidth: 118
-                Layout.preferredHeight: 34
+            MediaTransportPill {
                 Layout.alignment: Qt.AlignVCenter
                 visible: root.preview || root.hasPlayer
-                radius: height / 2
-                color: (root.isBlur || root.isGlass) ? Theming.primaryContainer : Theming.tertiaryContainer
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 6
-
-                    MediaSeekButton {
-                        usePrimaryContainer: root.isBlur || root.isGlass
-                        player: root.player
-                        preview: root.preview
-                        direction: "previous"
-                        cookie: false
-                        bare: true
-                        buttonSize: 30
-                        iconSize: 16
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                    }
-
-                    MediaSeekButton {
-                        usePrimaryContainer: root.isBlur || root.isGlass
-                        player: root.player
-                        preview: root.preview
-                        direction: "next"
-                        cookie: false
-                        bare: true
-                        buttonSize: 30
-                        iconSize: 16
-                    }
-                }
-
-                MediaPlaybackCircleButton {
-                    anchors.centerIn: parent
-                    player: root.player
-                    preview: root.preview
-                    previewPlaying: root.isPlaying
-                    buttonSize: 44
-                    iconSize: 21
-                    z: 2
-                }
+                player: root.player
+                preview: root.preview
+                previewPlaying: root.isPlaying
+                usePrimaryContainer: root.isBlur || root.isGlass
             }
         }
     }
