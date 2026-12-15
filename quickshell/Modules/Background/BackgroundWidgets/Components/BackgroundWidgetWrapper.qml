@@ -450,7 +450,7 @@ Item {
                     }
                 } else if (root.canvas) {
                     root.canvas.locked = !root.canvas.locked
-                    MatusSoundService.playUi(root.canvas.locked ? "widget-lock" : "widget-unlock")
+                    MatusSoundService.playUi(root.canvas.locked ? "switch-alt-off" : "switch-alt-on")
                     MatusLogger.log("BgW", "Widgets locked: " + root.canvas.locked)
                 }
             } else if (MatusEditMode.active && root.registryId !== "") {

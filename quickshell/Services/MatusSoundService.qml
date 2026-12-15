@@ -18,17 +18,19 @@ Item {
             "ui-click": uiClickEffect,
             "effect-tick": uiClickEffect,
             "ui-nav": uiNavEffect,
-            "ui-toggle": uiToggleOnEffect,
-            "ui-toggle-on": uiToggleOnEffect,
-            "ui-toggle-off": uiToggleOffEffect,
+            "ui-toggle": switchOnEffect,
+            "ui-toggle-on": switchOnEffect,
+            "ui-toggle-off": switchOffEffect,
+            "switch-on": switchOnEffect,
+            "switch-off": switchOffEffect,
+            "switch-alt-on": switchAltOnEffect,
+            "switch-alt-off": switchAltOffEffect,
             "ui-tick": uiTickEffect,
             "edit-enter": editEnterEffect,
             "edit-exit": editExitEffect,
             "grid-sweep": gridSweepEffect,
             "widget-select": widgetSelectEffect,
             "widget-snap": widgetSnapEffect,
-            "widget-lock": widgetLockEffect,
-            "widget-unlock": widgetUnlockEffect,
             "panel-open": panelOpenEffect,
             "panel-close": panelCloseEffect,
             "lockscreen": lockscreenEffect,
@@ -77,14 +79,16 @@ Item {
             "ui-toggle": "ui",
             "ui-toggle-on": "ui",
             "ui-toggle-off": "ui",
+            "switch-on": "ui",
+            "switch-off": "ui",
+            "switch-alt-on": "ui",
+            "switch-alt-off": "ui",
             "ui-tick": "ui",
             "edit-enter": "ui",
             "edit-exit": "ui",
             "grid-sweep": "ui",
             "widget-select": "ui",
             "widget-snap": "ui",
-            "widget-lock": "ui",
-            "widget-unlock": "ui",
             "panel-open": "panel",
             "panel-close": "panel",
             "lockscreen": "lock",
@@ -219,18 +223,6 @@ Item {
     }
 
     SoundEffect {
-        id: uiToggleOnEffect
-
-        source: Qt.resolvedUrl("../assets/sounds/ui_toggle_on.wav")
-    }
-
-    SoundEffect {
-        id: uiToggleOffEffect
-
-        source: Qt.resolvedUrl("../assets/sounds/ui_toggle_off.wav")
-    }
-
-    SoundEffect {
         id: uiTickEffect
 
         source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
@@ -267,15 +259,27 @@ Item {
     }
 
     SoundEffect {
-        id: widgetLockEffect
+        id: switchOnEffect
 
-        source: Qt.resolvedUrl("../assets/sounds/widget_lock.wav")
+        source: Qt.resolvedUrl("../assets/sounds/switch_on.wav")
     }
 
     SoundEffect {
-        id: widgetUnlockEffect
+        id: switchOffEffect
 
-        source: Qt.resolvedUrl("../assets/sounds/widget_unlock.wav")
+        source: Qt.resolvedUrl("../assets/sounds/switch_off.wav")
+    }
+
+    SoundEffect {
+        id: switchAltOnEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/switch_alt_on.wav")
+    }
+
+    SoundEffect {
+        id: switchAltOffEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/switch_alt_off.wav")
     }
 
     SoundEffect {
