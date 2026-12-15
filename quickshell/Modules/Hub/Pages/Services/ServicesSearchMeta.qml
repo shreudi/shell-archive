@@ -77,9 +77,8 @@ Singleton {
             title: "Night Light",
             subtitle: "Reduce blue light to ease eye strain",
             keywords: "night light enabled blue warm gammastep eye strain",
-            controlType: "toggle",
-            iconName: "bedtime",
-            configKey: "services.nightLight.enabled"
+            controlType: "nav",
+            iconName: "bedtime"
         },
         {
             chapterIdx: 5,

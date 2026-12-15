@@ -36,6 +36,7 @@ HubPageBase {
     MatusToggleRow {
         iconName: "bedtime"
         title: "Enable Now"
+        enabled: MatusNightLightService.available && MatusNightLightService.nightLightEnabled
         subtitle: MatusNightLightService.scheduleOverride ? "Returns at next scheduled night" : "Apply night temperature now"
         active: MatusNightLightService.scheduleOverride
         checked: MatusNightLightService.scheduleOverride
