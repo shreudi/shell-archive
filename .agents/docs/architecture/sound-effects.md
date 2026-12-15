@@ -3,8 +3,8 @@
 <!--
 Agent Navigation Card:
 - Domain: Shell-Wide Audio Feedback, Low-Latency Sound Playback, Voice Pooling & Asset Pipeline
-- Primary Code Locations: `quickshell/Services/MatusSoundService.qml`, `quickshell/assets/sounds/`, `quickshell/Modules/Hub/Pages/SoundEffectsSettings.qml`
-- Key Symbols: `MatusSoundService`, `SoundVoicePool`, `MediaDevices`, `MatusConfig.services.sound`
+- Primary Code Locations: `quickshell/Services/MatusSoundService.qml`, `quickshell/Services/MatusStartService.qml`, `quickshell/assets/sounds/`, `quickshell/Modules/Hub/Pages/SoundEffectsSettings.qml`
+- Key Symbols: `MatusSoundService`, `SoundVoicePool`, `MediaDevices`, `MatusStartService.sound`, `MatusConfig.services.sound`
 - Related Docs: .agents/docs/architecture/system-services.md, .agents/docs/constraints/performance.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/settings-hub.md
 - Relevant Skills: docs-writer, code-structure
 -->
@@ -27,15 +27,27 @@ All bundled `.wav` files in `quickshell/assets/sounds/` are encoded as **48000 H
 
 ### 1.3 Live Default Sink Binding (`MediaDevices`)
 In Qt 6 on Linux/PipeWire, a long-lived `SoundEffect` captures the default output device at instantiation and can become **stale** (playing to a disconnected sink or going silent) when headphones are plugged in, Bluetooth connects, or the default sink changes in WirePlumber.
-- `MatusSoundService` instantiates `MediaDevices { id: mediaDevices }` and binds `audioDevice: mediaDevices.defaultAudioOutput` on every `SoundEffect` instance so output routing follows system sink switches immediately.
+- `MatusSoundService` instantiates `MediaDevices { id: mediaDevices }` **inside** `soundPoolLoader.sourceComponent` and binds `audioDevice: mediaDevices.defaultAudioOutput` on every `SoundEffect` instance so output routing follows system sink switches immediately while keeping zero PipeWire/PulseAudio device monitors alive when sounds are disabled.
+- **Qt 6 value-type gotcha:** `SoundEffect.audioDevice` is a C++ `QAudioDevice` value type (`audioDevice` has no QML class name `AudioDevice` for `required property` declarations). Wrapper components like `SoundVoicePool` accept `required property MediaDevices mediaDevices` and bind `pool.mediaDevices.defaultAudioOutput` directly on each inner `SoundEffect`.
 
 ### 1.4 Round-Robin Voice Pooling (`SoundVoicePool`)
 Calling `.play()` on a `SoundEffect` that is already playing abruptly cuts off the previous playback and restarts it, causing audible clipping on rapid triggers.
-- High-frequency UI sounds (`ui-click`, `ui-tick`, `key-type`, `key-delete`) use the inline `SoundVoicePool` component: **4 preloaded `SoundEffect` voices** that rotate round-robin, preferring an idle voice (`!v.playing && v.status === SoundEffect.Ready`).
+- High-frequency UI sounds (`ui-click`, `ui-tick`, `key-type`, `key-delete`) use the inline `SoundVoicePool` component: **2 preloaded `SoundEffect` voices** that rotate round-robin, preferring an idle voice (`!v.playing && v.status === SoundEffect.Ready`). Since these clips are ~35–50ms and gated by 20–40ms cooldowns, 2 voices prevent overlap cutoff without unnecessary memory overhead.
 - Low-frequency sounds (`panel-open`, `panel-close`, `lockscreen`, `charging-started`, system alerts, etc.) use single `SoundEffect` instances guarded by `status === SoundEffect.Ready`.
 
-### 1.5 Lazy Pool Instantiation (`Loader`)
-All `SoundEffect` instances and `SoundVoicePool`s live inside `Loader { id: soundPoolLoader; active: MatusConfig.services.sound.enabled }`. When sound effects are disabled in config, zero audio resources are allocated at startup.
+### 1.5 Asynchronous Boot-Anchored Lazy Pool (`Loader`)
+All `SoundEffect` instances, `SoundVoicePool`s, and `MediaDevices` live inside:
+```qml
+Loader {
+    id: soundPoolLoader
+
+    active: MatusConfig.services.sound.enabled && MatusOverlays.shellReady
+    asynchronous: true
+}
+```
+- **Why `MatusStartService` + `asynchronous: true`?** `MatusSoundService` is anchored at boot in `MatusStartService` (`readonly property var sound: MatusSoundService`) and waits for `MatusOverlays.shellReady`, then incubates the pool asynchronously in the background. Without boot anchoring + `asynchronous: true`, the first user click would synchronously instantiate `MediaDevices` and ~30 `SoundEffect` objects on the 8ms QML thread, freezing the UI.
+- **Incubation guard:** While `soundPoolLoader.active && !soundPoolLoader.item`, `_playUnchecked` returns early for non-path keys instead of falling through to `pw-play`.
+- **Unload behavior:** When `MatusConfig.services.sound.enabled` becomes `false`, `soundPoolLoader` destroys all `SoundEffect`s, `SoundVoicePool`s, and `MediaDevices` (note: QtMultimedia `.so` shared libraries stay mapped in process memory until Quickshell restarts).
 
 ---
 

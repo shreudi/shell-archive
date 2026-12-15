@@ -138,7 +138,7 @@ Matushell separates system interactions across an explicit 5-tier integration la
 - **Backend:** Historical per-interface bandwidth tracking. Kept in codebase for future network telemetry widgets.
 
 ### 2.27 Sound Effects Service (`MatusSoundService.qml`)
-- **Backend:** Lazy-loaded `QtMultimedia.SoundEffect` pool (`soundPoolLoader`, gated on `MatusConfig.services.sound.enabled`) backed by 48 kHz 16-bit mono PCM `.wav` assets, live `MediaDevices.defaultAudioOutput` sink binding, and 4-voice round-robin `SoundVoicePool` for rapid UI sounds (`pw-play` kept only as fallback for custom file paths). See [sound-effects.md](sound-effects.md) for full architecture, usage, and asset rules.
+- **Backend:** Boot-anchored (`MatusStartService.sound`), asynchronously lazy-loaded `QtMultimedia.SoundEffect` pool (`soundPoolLoader`, gated on `MatusConfig.services.sound.enabled && MatusOverlays.shellReady`) backed by 48 kHz 16-bit mono PCM `.wav` assets, live `MediaDevices.defaultAudioOutput` sink binding (inside the `Loader`), and 2-voice round-robin `SoundVoicePool` for rapid UI sounds (`pw-play` kept only as fallback for custom file paths). See [sound-effects.md](sound-effects.md) for full architecture, usage, and asset rules.
 
 ---
 
