@@ -58,7 +58,7 @@ Rectangle {
     signal dispatchAfterCloseRequested(var actionFn)
     signal closeRequested
 
-    implicitHeight: root.effectiveStyle === "banner" ? Math.round(200 * Theming.paddingMultiplier) : root.effectiveStyle === "hero" ? Math.round(176 * Theming.paddingMultiplier) : root.effectiveStyle === "headline" ? Math.round(132 * Theming.paddingMultiplier) : root.effectiveStyle === "split" ? Math.round(156 * Theming.paddingMultiplier) : Math.round(56 * Theming.paddingMultiplier)
+    implicitHeight: root.effectiveStyle === "banner" ? Math.round(200 * Theming.paddingMultiplier) : root.effectiveStyle === "hero" ? Math.round(176 * Theming.paddingMultiplier) : root.effectiveStyle === "headline" ? Math.round(124 * Theming.paddingMultiplier) : root.effectiveStyle === "split" ? Math.round(156 * Theming.paddingMultiplier) : Math.round(56 * Theming.paddingMultiplier)
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     clip: true
@@ -843,10 +843,10 @@ Rectangle {
             MaterialShape {
                 id: headlineWatermark
 
-                width: Math.round(170 * Theming.paddingMultiplier)
+                width: Math.round(190 * Theming.paddingMultiplier)
                 height: width
-                x: parent.width - width * 0.55
-                y: -height * 0.35
+                x: parent.width - width * 0.45
+                y: parent.height - height * 0.58
                 shape: MaterialShape.Shape.SoftBurst
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
                 rotation: 18
