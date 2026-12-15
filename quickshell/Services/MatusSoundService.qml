@@ -186,6 +186,10 @@ Item {
     }
 
     // Lazy-loaded SoundEffect pool so disabled sound effects allocate zero audio resources
+    MediaDevices {
+        id: mediaDevices
+    }
+
     Loader {
         id: soundPoolLoader
 
@@ -218,120 +222,140 @@ Item {
             SoundEffect {
                 id: uiClickEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/ui_click.wav")
             }
 
             SoundEffect {
                 id: uiNavEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/ui_nav.wav")
             }
 
             SoundEffect {
                 id: uiTickEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
             }
 
             SoundEffect {
                 id: keyTypeEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/key_type.wav")
             }
 
             SoundEffect {
                 id: keyDeleteEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/key_delete.wav")
             }
 
             SoundEffect {
                 id: editEnterEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/edit_enter.wav")
             }
 
             SoundEffect {
                 id: editExitEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/edit_exit.wav")
             }
 
             SoundEffect {
                 id: gridSweepEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/grid_sweep.wav")
             }
 
             SoundEffect {
                 id: widgetSelectEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/widget_select.wav")
             }
 
             SoundEffect {
                 id: widgetSnapEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/widget_snap.wav")
             }
 
             SoundEffect {
                 id: switchOnEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/switch_on.wav")
             }
 
             SoundEffect {
                 id: switchOffEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/switch_off.wav")
             }
 
             SoundEffect {
                 id: switchAltOnEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/switch_alt_on.wav")
             }
 
             SoundEffect {
                 id: switchAltOffEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/switch_alt_off.wav")
             }
 
             SoundEffect {
                 id: panelOpenEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/panel_open.wav")
             }
 
             SoundEffect {
                 id: panelCloseEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/panel_close.wav")
             }
 
             SoundEffect {
                 id: lockscreenEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/lockscreen.wav")
             }
 
             SoundEffect {
                 id: unlockscreenEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/unlockscreen.wav")
             }
 
             SoundEffect {
                 id: chargingStartedEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/ChargingStarted.wav")
             }
 
             SoundEffect {
                 id: lowBatteryEffect
 
+                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/LowBattery.wav")
             }
         }
