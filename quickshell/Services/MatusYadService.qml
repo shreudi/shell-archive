@@ -13,6 +13,8 @@ import qs.Core
 Item {
     id: root
 
+    readonly property bool picking: proc.running
+
     // --- Internal state ---
 
     readonly property string home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
