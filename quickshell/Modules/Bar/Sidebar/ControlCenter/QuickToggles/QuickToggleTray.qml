@@ -245,7 +245,7 @@ Item {
                     Layout.fillWidth: true
                     buttonHeight: root.panel.traySectionHeaderHeight
                     restRadius: Theming.radiusLg
-                    active: true
+                    active: false
                     text: "Reset"
                     textAlignment: Text.AlignHCenter
                     onClicked: root.panel.resetLayout()

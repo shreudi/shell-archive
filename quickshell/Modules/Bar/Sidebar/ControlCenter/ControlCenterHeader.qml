@@ -25,15 +25,17 @@ Rectangle {
     property bool enableBanner: true
     property string headerStyle: MatusConfig.sidebar.headerStyle
 
-    readonly property string effectiveStyle: {
-        if (!root.enableBanner)
-            return "compact"
-        const style = root.headerStyle === "media" ? "headline" : root.headerStyle
-        return root._styles.indexOf(style) >= 0 ? style : "banner"
-    }
+    readonly property string effectiveStyle: root.enableBanner ? HeaderStyles.normalize(root.headerStyle) : "compact"
 
     // --- Internal State ---
-    readonly property var _styles: ["banner", "compact", "hero", "headline", "split"]
+    // Unscaled ms bases: RevealAnim and ActionButton's leapRevealTimer pass these through MatusMotion.scaledMs()
+    readonly property int _actionRevealDelayMs: 220
+    readonly property int _actionStaggerStepMs: 35
+    readonly property int _revealStep1Ms: 120
+    readonly property int _revealStep2Ms: 140
+    readonly property int _revealStep3Ms: 170
+    readonly property int _revealStep4Ms: 200
+    readonly property int _revealStep5Ms: 240
 
     readonly property string greetingText: {
         const hour = new Date().getHours()
@@ -69,74 +71,143 @@ Rectangle {
         }
     }
 
-    // Wallpaper banner face (original)
-    BannerFace {
+    // Only the active header face is instantiated
+    Loader {
+        id: faceLoader
+
         anchors.fill: parent
-        visible: root.effectiveStyle === "banner"
-        revealed: root.isOpen && visible
-        editMode: root.editMode
-        settingsOpen: root.settingsOpen
-        greetingText: root.greetingText
-        formattedUsername: root.formattedUsername
-        uptimeString: MatusSystemService.uptimeString
-        onEditModeToggled: root.editModeToggled()
-        onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+        sourceComponent: {
+            switch (root.effectiveStyle) {
+            case "compact":
+                return compactFaceComp
+            case "hero":
+                return heroFaceComp
+            case "headline":
+                return headlineFaceComp
+            case "split":
+                return splitFaceComp
+            default:
+                return bannerFaceComp
+            }
+        }
     }
 
-    // Twin-pill compact row
-    CompactFace {
-        anchors.fill: parent
-        visible: root.effectiveStyle === "compact"
-        revealed: root.isOpen && visible
-        editMode: root.editMode
-        settingsOpen: root.settingsOpen
-        greetingText: root.greetingText
-        formattedUsername: root.formattedUsername
-        uptimeString: MatusSystemService.uptimeString
-        onEditModeToggled: root.editModeToggled()
-        onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+    Component {
+        id: bannerFaceComp
+
+        BannerFace {
+            anchors.fill: parent
+            revealed: root.isOpen
+            editMode: root.editMode
+            settingsOpen: root.settingsOpen
+            greetingText: root.greetingText
+            formattedUsername: root.formattedUsername
+            uptimeString: MatusSystemService.uptimeString
+            onEditModeToggled: root.editModeToggled()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+        }
     }
 
-    // Full-bleed wallpaper poster
-    HeroFace {
-        anchors.fill: parent
-        visible: root.effectiveStyle === "hero"
-        revealed: root.isOpen && visible
-        editMode: root.editMode
-        settingsOpen: root.settingsOpen
-        greetingText: root.greetingText
-        formattedUsername: root.formattedUsername
-        uptimeString: MatusSystemService.uptimeString
-        onEditModeToggled: root.editModeToggled()
-        onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+    Component {
+        id: compactFaceComp
+
+        CompactFace {
+            anchors.fill: parent
+            revealed: root.isOpen
+            editMode: root.editMode
+            settingsOpen: root.settingsOpen
+            greetingText: root.greetingText
+            formattedUsername: root.formattedUsername
+            uptimeString: MatusSystemService.uptimeString
+            onEditModeToggled: root.editModeToggled()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+        }
     }
 
-    // Atmospheric typographic header
-    HeadlineFace {
-        anchors.fill: parent
-        visible: root.effectiveStyle === "headline"
-        revealed: root.isOpen && visible
-        editMode: root.editMode
-        settingsOpen: root.settingsOpen
-        greetingText: root.greetingText
-        formattedUsername: root.formattedUsername
-        uptimeString: MatusSystemService.uptimeString
-        onEditModeToggled: root.editModeToggled()
-        onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+    Component {
+        id: heroFaceComp
+
+        HeroFace {
+            anchors.fill: parent
+            revealed: root.isOpen
+            editMode: root.editMode
+            settingsOpen: root.settingsOpen
+            greetingText: root.greetingText
+            formattedUsername: root.formattedUsername
+            uptimeString: MatusSystemService.uptimeString
+            onEditModeToggled: root.editModeToggled()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+        }
     }
 
-    // Side-by-side wallpaper & tonal card
-    SplitFace {
-        anchors.fill: parent
-        visible: root.effectiveStyle === "split"
-        revealed: root.isOpen && visible
-        editMode: root.editMode
-        settingsOpen: root.settingsOpen
-        greetingText: root.greetingText
-        formattedUsername: root.formattedUsername
-        uptimeString: MatusSystemService.uptimeString
-        onEditModeToggled: root.editModeToggled()
-        onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+    Component {
+        id: headlineFaceComp
+
+        HeadlineFace {
+            anchors.fill: parent
+            revealed: root.isOpen
+            editMode: root.editMode
+            settingsOpen: root.settingsOpen
+            greetingText: root.greetingText
+            formattedUsername: root.formattedUsername
+            uptimeString: MatusSystemService.uptimeString
+            onEditModeToggled: root.editModeToggled()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+        }
+    }
+
+    Component {
+        id: splitFaceComp
+
+        SplitFace {
+            anchors.fill: parent
+            revealed: root.isOpen
+            editMode: root.editMode
+            settingsOpen: root.settingsOpen
+            greetingText: root.greetingText
+            formattedUsername: root.formattedUsername
+            uptimeString: MatusSystemService.uptimeString
+            onEditModeToggled: root.editModeToggled()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
+        }
+    }
+
+    // Shared uptime badge pill used across Hero, Headline, and Split faces
+    component UptimePill: Rectangle {
+        id: uptimeRoot
+
+        required property string uptimeString
+        property color pillColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+        property color textColor: Theming.surfaceVariantOn
+        property int textWeight: MatusText.Weight.Regular
+        property real verticalPad: Math.round(6 * Theming.paddingMultiplier)
+        property var textFeatures: ({})
+
+        radius: height / 2
+        color: uptimeRoot.pillColor
+        implicitWidth: uptimeRow.implicitWidth + Theming.spacingMd
+        implicitHeight: uptimeRow.implicitHeight + uptimeRoot.verticalPad
+
+        RowLayout {
+            id: uptimeRow
+
+            anchors.centerIn: parent
+            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+            Rectangle {
+                width: Math.round(6 * Theming.paddingMultiplier)
+                height: width
+                radius: width / 2
+                color: Theming.primary
+            }
+
+            MatusText {
+                text: "Up • " + uptimeRoot.uptimeString
+                size: Theming.fontSizeSmall
+                weight: uptimeRoot.textWeight
+                color: uptimeRoot.textColor
+            }
+        }
     }
 
     // Shared user avatar with edit-mode badge
@@ -230,7 +301,7 @@ Rectangle {
         required property bool settingsOpen
         required property real btnSize
         property bool revealed: false
-        property int revealDelay: 220
+        property int revealDelay: root._actionRevealDelayMs
 
         readonly property bool _isPill: mode === "pill"
         readonly property bool _isEditActive: action === "edit" && editMode
@@ -276,7 +347,8 @@ Rectangle {
         property bool revealed: false
         property string mode: "cookie"
         property real buttonSize: Theming.iconCircleSize
-        property int revealBaseDelay: 220
+        property int revealBaseDelay: root._actionRevealDelayMs
+        property color pillColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
         readonly property var _actions: ["edit", "settings", "lock", "power"]
 
         signal editModeToggled
@@ -317,7 +389,7 @@ Rectangle {
                     settingsOpen: actionsRoot.settingsOpen
                     btnSize: actionsRoot.buttonSize
                     revealed: actionsRoot.revealed
-                    revealDelay: actionsRoot.revealBaseDelay + index * 35
+                    revealDelay: actionsRoot.revealBaseDelay + index * root._actionStaggerStepMs
                     onActionClicked: a => actionsRoot._dispatch(a)
                 }
             }
@@ -330,7 +402,7 @@ Rectangle {
             anchors.fill: parent
             visible: actionsRoot.mode === "pill"
             radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+            color: actionsRoot.pillColor
             implicitWidth: segRow.implicitWidth + Math.round(6 * Theming.spacingMultiplier)
             implicitHeight: segRow.implicitHeight + Math.round(6 * Theming.spacingMultiplier)
 
@@ -698,32 +770,11 @@ Rectangle {
                 id: heroTopSlide
             }
 
-            Rectangle {
-                radius: height / 2
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                implicitWidth: heroUptimeRow.implicitWidth + Theming.spacingMd
-                implicitHeight: heroUptimeRow.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
-
-                RowLayout {
-                    id: heroUptimeRow
-
-                    anchors.centerIn: parent
-                    spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                    Rectangle {
-                        width: Math.round(6 * Theming.paddingMultiplier)
-                        height: width
-                        radius: width / 2
-                        color: Theming.primary
-                    }
-
-                    MatusText {
-                        text: "Up • " + heroFace.uptimeString
-                        size: Theming.fontSizeSmall
-                        weight: MatusText.Weight.Medium
-                        color: Theming.surfaceOn
-                    }
-                }
+            UptimePill {
+                uptimeString: heroFace.uptimeString
+                verticalPad: Math.round(8 * Theming.paddingMultiplier)
+                textColor: Theming.surfaceOn
+                textWeight: MatusText.Weight.Medium
             }
 
             Item {
@@ -733,7 +784,7 @@ Rectangle {
             HeaderActions {
                 mode: "cookie"
                 revealed: heroFace.revealed
-                revealBaseDelay: 200
+                revealBaseDelay: root._revealStep4Ms
                 buttonSize: Math.round(32 * Theming.paddingMultiplier)
                 editMode: heroFace.editMode
                 settingsOpen: heroFace.settingsOpen
@@ -876,31 +927,8 @@ Rectangle {
                     id: headlineTopSlide
                 }
 
-                Rectangle {
-                    radius: height / 2
-                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                    implicitWidth: headlineUptimeRow.implicitWidth + Theming.spacingMd
-                    implicitHeight: headlineUptimeRow.implicitHeight + Math.round(6 * Theming.paddingMultiplier)
-
-                    RowLayout {
-                        id: headlineUptimeRow
-
-                        anchors.centerIn: parent
-                        spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        Rectangle {
-                            width: Math.round(6 * Theming.paddingMultiplier)
-                            height: width
-                            radius: width / 2
-                            color: Theming.primary
-                        }
-
-                        MatusText {
-                            text: "Up • " + headlineFace.uptimeString
-                            size: Theming.fontSizeSmall
-                            color: Theming.surfaceVariantOn
-                        }
-                    }
+                UptimePill {
+                    uptimeString: headlineFace.uptimeString
                 }
 
                 Item {
@@ -910,7 +938,7 @@ Rectangle {
                 HeaderActions {
                     mode: "cookie"
                     revealed: headlineFace.revealed
-                    revealBaseDelay: 200
+                    revealBaseDelay: root._revealStep4Ms
                     buttonSize: Math.round(32 * Theming.paddingMultiplier)
                     editMode: headlineFace.editMode
                     settingsOpen: headlineFace.settingsOpen
@@ -1087,38 +1115,13 @@ Rectangle {
                     }
 
                     // Compact uptime badge
-                    Rectangle {
-                        radius: height / 2
-                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-                        implicitWidth: splitUptimeRow.implicitWidth + Theming.spacingMd
-                        implicitHeight: splitUptimeRow.implicitHeight + Math.round(4 * Theming.paddingMultiplier)
-
-                        RowLayout {
-                            id: splitUptimeRow
-
-                            anchors.centerIn: parent
-                            spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                            Rectangle {
-                                width: Math.round(6 * Theming.paddingMultiplier)
-                                height: width
-                                radius: width / 2
-                                color: Theming.primary
-                            }
-
-                            MatusText {
-                                text: "Up • " + splitFace.uptimeString
-                                size: Theming.fontSizeSmall
-                                color: Theming.surfaceVariantOn
-                                axes: ({
-                                        "wght": 600,
-                                        "wdth": 100
-                                    })
-                                font.features: ({
-                                        "tnum": 1
-                                    })
-                            }
-                        }
+                    UptimePill {
+                        uptimeString: splitFace.uptimeString
+                        pillColor: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+                        verticalPad: Math.round(4 * Theming.paddingMultiplier)
+                        textFeatures: ({
+                                "tnum": 1
+                            })
                     }
 
                     Item {
@@ -1130,6 +1133,7 @@ Rectangle {
 
                         Layout.alignment: Qt.AlignRight
                         mode: "pill"
+                        pillColor: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
                         buttonSize: Math.round(30 * Theming.paddingMultiplier)
                         editMode: splitFace.editMode
                         settingsOpen: splitFace.settingsOpen

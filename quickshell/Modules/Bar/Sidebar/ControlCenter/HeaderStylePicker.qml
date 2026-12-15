@@ -12,29 +12,7 @@ Item {
     id: root
 
     property string currentStyle: "banner"
-    readonly property string _normalizedStyle: root.currentStyle === "media" ? "headline" : root.currentStyle
-    readonly property var _styles: [
-        {
-            id: "banner",
-            label: "Banner"
-        },
-        {
-            id: "compact",
-            label: "Compact"
-        },
-        {
-            id: "hero",
-            label: "Hero"
-        },
-        {
-            id: "headline",
-            label: "Headline"
-        },
-        {
-            id: "split",
-            label: "Split"
-        }
-    ]
+    readonly property string _normalizedStyle: HeaderStyles.normalize(root.currentStyle)
 
     signal styleSelected(string style)
 
@@ -59,7 +37,7 @@ Item {
             spacing: Theming.spacingSm
 
             Repeater {
-                model: root._styles
+                model: HeaderStyles.styles
 
                 delegate: MatusChip {
                     required property var modelData

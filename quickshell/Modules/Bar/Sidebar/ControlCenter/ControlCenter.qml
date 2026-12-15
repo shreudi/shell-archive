@@ -134,7 +134,7 @@ Item {
 
             Behavior on Layout.preferredHeight {
                 MatusAnim {
-                    type: MatusAnim.FastSpatial
+                    type: quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.FastEffects
                 }
             }
         }
