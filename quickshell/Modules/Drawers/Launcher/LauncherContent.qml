@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
@@ -229,6 +230,8 @@ Item {
     TextField {
         id: searchField
 
+        property int _prevLen: 0
+
         anchors.left: parent.left
         anchors.right: parent.right
         y: root.dockAtTop ? (controlHints.y + controlHints.height + Theming.spacing) : (root.height - height - Theming.spacing - controlHints.height)
@@ -262,7 +265,12 @@ Item {
                 }
             }
         }
+        onTextEdited: {
+            MatusSoundService.playKey(searchField.text.length < searchField._prevLen)
+            searchField._prevLen = searchField.text.length
+        }
         onTextChanged: {
+            searchField._prevLen = searchField.text.length
             if (root.modeSwitching)
                 return
             const text = searchField.text

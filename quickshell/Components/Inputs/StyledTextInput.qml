@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
@@ -206,6 +207,8 @@ Item {
         TextInput {
             id: inputField
 
+            property int _prevLen: 0
+
             enabled: root.inputEnabled
             opacity: root.inputEnabled ? 1 : Theming.opacityDisabled
             x: root.leadingInset
@@ -229,9 +232,12 @@ Item {
                 width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
             }
             onTextEdited: {
+                MatusSoundService.playKey(text.length < _prevLen)
+                _prevLen = text.length
                 root.text = text
                 root.textEdited(text)
             }
+            onTextChanged: _prevLen = text.length
             onAccepted: root.accepted()
             onActiveFocusChanged: {
                 if (!activeFocus) {

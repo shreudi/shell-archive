@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Sliders
@@ -199,7 +200,10 @@ Item {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.hubState.openChapter(chapterCard.chapterIdx)
+                                onClicked: {
+                                    MatusSoundService.playUi("ui-nav")
+                                    root.hubState.openChapter(chapterCard.chapterIdx)
+                                }
                             }
                         }
 

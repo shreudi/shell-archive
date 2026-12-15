@@ -26,6 +26,8 @@ Item {
             "switch-alt-on": switchAltOnEffect,
             "switch-alt-off": switchAltOffEffect,
             "ui-tick": uiTickEffect,
+            "key-type": keyTypeEffect,
+            "key-delete": keyDeleteEffect,
             "edit-enter": editEnterEffect,
             "edit-exit": editExitEffect,
             "grid-sweep": gridSweepEffect,
@@ -84,6 +86,8 @@ Item {
             "switch-alt-on": "ui",
             "switch-alt-off": "ui",
             "ui-tick": "ui",
+            "key-type": "ui",
+            "key-delete": "ui",
             "edit-enter": "ui",
             "edit-exit": "ui",
             "grid-sweep": "ui",
@@ -180,7 +184,8 @@ Item {
             return
         if (category === "ui" && nameOrPath !== "edit-enter" && nameOrPath !== "edit-exit" && nameOrPath !== "grid-sweep") {
             const now = Date.now()
-            if (now - root._lastUiSoundMs < 40)
+            const cooldown = (nameOrPath === "key-type" || nameOrPath === "key-delete") ? 20 : 40
+            if (now - root._lastUiSoundMs < cooldown)
                 return
             root._lastUiSoundMs = now
         }
@@ -197,6 +202,10 @@ Item {
 
     function playUi(kind: string): void {
         root.play(kind || "ui-click")
+    }
+
+    function playKey(isDelete: bool): void {
+        root.play(isDelete ? "key-delete" : "key-type")
     }
 
     function playPanel(isOpen: bool): void {
@@ -226,6 +235,18 @@ Item {
         id: uiTickEffect
 
         source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
+    }
+
+    SoundEffect {
+        id: keyTypeEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/key_type.wav")
+    }
+
+    SoundEffect {
+        id: keyDeleteEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/key_delete.wav")
     }
 
     SoundEffect {
