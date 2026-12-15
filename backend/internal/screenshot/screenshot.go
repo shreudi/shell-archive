@@ -570,8 +570,7 @@ func (s *Service) SnipRegion(req SnipRegionRequest) (*SnipDoneData, error) {
 		dstPath = filepath.Join(snipDir, defaultCropFile)
 	}
 
-	copied := req.Copy
-	if err := saveAndCopy(pngBytes, dstPath, copied); err != nil {
+	if err := saveAndCopy(pngBytes, dstPath); err != nil {
 		return nil, fmt.Errorf("save and copy: %w", err)
 	}
 
@@ -581,7 +580,7 @@ func (s *Service) SnipRegion(req SnipRegionRequest) (*SnipDoneData, error) {
 		Path:   dstPath,
 		Width:  actualW,
 		Height: actualH,
-		Copied: copied,
+		Copied: true,
 		Saved:  req.Save,
 	}, nil
 }
@@ -610,8 +609,7 @@ func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, erro
 		dstPath = filepath.Join(snipDir, defaultCropFile)
 	}
 
-	copied := req.Copy
-	if err := saveAndCopy(pngBytes, dstPath, copied); err != nil {
+	if err := saveAndCopy(pngBytes, dstPath); err != nil {
 		return nil, fmt.Errorf("save and copy: %w", err)
 	}
 
@@ -621,7 +619,7 @@ func (s *Service) SnipFullscreen(req SnipFullscreenRequest) (*SnipDoneData, erro
 		Path:   dstPath,
 		Width:  actualW,
 		Height: actualH,
-		Copied: copied,
+		Copied: true,
 		Saved:  req.Save,
 	}, nil
 }
@@ -804,8 +802,10 @@ func cropAndEncodePNG(buf *ShmBuffer, format uint32, yInverted bool, crop image.
 	}
 
 	var out bytes.Buffer
-	out.Grow(dstW*dstH*4 + dstH*16 + 1024)
-	enc := png.Encoder{CompressionLevel: png.NoCompression}
+	out.Grow(min(dstW*dstH, 1<<20))
+	// BestSpeed keeps encoding fast while shrinking PNGs well below cliphist's 5 MiB store limit
+	// (NoCompression produces >5 MiB payloads on large regions/fullscreen that cliphist silently drops).
+	enc := png.Encoder{CompressionLevel: png.BestSpeed}
 	if err := enc.Encode(&out, img); err != nil {
 		return nil, 0, 0, fmt.Errorf("encode png: %w", err)
 	}
@@ -813,7 +813,7 @@ func cropAndEncodePNG(buf *ShmBuffer, format uint32, yInverted bool, crop image.
 	return out.Bytes(), dstW, dstH, nil
 }
 
-func saveAndCopy(pngBytes []byte, dstPath string, copyClipboard bool) error {
+func saveAndCopy(pngBytes []byte, dstPath string) error {
 	dir := filepath.Dir(dstPath)
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return fmt.Errorf("mkdir %s: %w", dir, err)
@@ -828,26 +828,18 @@ func saveAndCopy(pngBytes []byte, dstPath string, copyClipboard bool) error {
 		return fmt.Errorf("rename to %s: %w", dstPath, err)
 	}
 
-	// Touch suppression flag so clipboard watcher does not trigger duplicate notification
-	if err := os.MkdirAll(snipDir, 0700); err == nil {
-		suppressFlag := filepath.Join(snipDir, ".suppress_clipboard_notif")
-		_ = os.WriteFile(suppressFlag, []byte("1"), 0600)
-	}
-
-	if copyClipboard {
-		cmd := exec.Command("wl-copy", "--type", "image/png")
-		cmd.Stdin = bytes.NewReader(pngBytes)
-		if err := cmd.Run(); err != nil {
-			logger.Warnf("Screenshot", "wl-copy failed: %v", err)
-		}
+	cmd := exec.Command("wl-copy", "--type", "image/png")
+	cmd.Stdin = bytes.NewReader(pngBytes)
+	if err := cmd.Run(); err != nil {
+		logger.Warnf("Screenshot", "wl-copy failed: %v", err)
 	}
 
 	return nil
 }
 
 // SnipFinish completes a finished snip off the QML thread: save copies the
-// staged crop to its destination and notifies with View/Folder actions;
-// copy pipes the crop to wl-copy. No shell — the socket is the interface.
+// staged crop to its destination and notifies with View/Folder actions.
+// No shell — the socket is the interface.
 func (s *Service) SnipFinish(req SnipFinishRequest) error {
 	switch req.Mode {
 	case "save":
@@ -862,23 +854,6 @@ func (s *Service) SnipFinish(req SnipFinishRequest) error {
 			fileName = filepath.Base(req.DestPath)
 		}
 		notifySaved(req.DestPath, fileName)
-		return nil
-	case "copy":
-		if req.SrcPath == "" {
-			return fmt.Errorf("snip_finish copy: srcPath required")
-		}
-		f, err := os.Open(req.SrcPath)
-		if err != nil {
-			return fmt.Errorf("open snip crop: %w", err)
-		}
-		defer func() { _ = f.Close() }()
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		cmd := exec.CommandContext(ctx, "wl-copy", "--type", "image/png")
-		cmd.Stdin = f
-		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("wl-copy snip: %w", err)
-		}
 		return nil
 	default:
 		return fmt.Errorf("snip_finish: invalid mode %q", req.Mode)

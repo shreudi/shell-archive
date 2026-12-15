@@ -89,7 +89,6 @@ Item {
             "y": cropY,
             "width": cropWidth,
             "height": cropHeight,
-            "copy": false,
             "frozen": true
         })
         root.closeInstant()
@@ -133,8 +132,7 @@ Item {
         MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName)
         MatusSoundService.play("screen-capture")
         MatusDaemonService.send("snip_fullscreen", {
-            "monitor": monName,
-            "copy": false
+            "monitor": monName
         })
     }
 
@@ -150,14 +148,6 @@ Item {
             "fileName": fileName
         })
         // Linger a beat so the save visibly completes before the slide-out.
-        saveDismissTimer.restart()
-    }
-
-    function copySnip() {
-        MatusDaemonService.send("snip_finish", {
-            "mode": "copy",
-            "srcPath": root.cropPath
-        })
         saveDismissTimer.restart()
     }
 
@@ -259,7 +249,6 @@ Item {
             screen: root.lastSnipScreen
 
             onSaveRequested: root.saveSnip()
-            onCopyRequested: root.copySnip()
             onEditRequested: root.editSnip()
             onDismissRequested: root.dismissPreview()
             onCloseFinished: thumbnailLoader.active = false

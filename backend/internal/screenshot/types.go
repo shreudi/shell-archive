@@ -9,7 +9,6 @@ type SnipRegionRequest struct {
 	Y       int    `json:"y"`
 	Width   int    `json:"width"`
 	Height  int    `json:"height"`
-	Copy    bool   `json:"copy"`
 	Save    bool   `json:"save"`
 	Path    string `json:"path"`
 	Frozen  bool   `json:"frozen"`
@@ -18,7 +17,6 @@ type SnipRegionRequest struct {
 // SnipFullscreenRequest represents a fullscreen screenshot request from Quickshell.
 type SnipFullscreenRequest struct {
 	Monitor string `json:"monitor"`
-	Copy    bool   `json:"copy"`
 	Save    bool   `json:"save"`
 	Path    string `json:"path"`
 	Frozen  bool   `json:"frozen"`
@@ -50,13 +48,13 @@ type SnipArmRequest struct{}
 type SnipDisarmRequest struct{}
 
 // SnipFinishRequest asks the daemon to finish a captured snip off the QML
-// thread: copy the staged crop to the clipboard, or save it to destPath and
-// notify. Replaces QML-side bash exec (ScreenSnip saveSnip/copySnip).
+// thread by saving the staged crop to destPath and notifying. Replaces
+// QML-side bash exec (ScreenSnip saveSnip).
 type SnipFinishRequest struct {
-	Mode     string `json:"mode"`     // "save" | "copy"
+	Mode     string `json:"mode"`     // "save"
 	SrcPath  string `json:"srcPath"`  // staged crop file
-	DestPath string `json:"destPath"` // save mode only
-	FileName string `json:"fileName"` // save mode only, shown in the notification
+	DestPath string `json:"destPath"` // save destination
+	FileName string `json:"fileName"` // shown in the notification
 }
 
 // ColorPickedData represents the response payload emitted when a color is sampled.

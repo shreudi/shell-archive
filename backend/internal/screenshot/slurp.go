@@ -248,7 +248,6 @@ func CaptureFullscreenStandalone(dstPath string) (*SnipDoneData, error) {
 	return svc.SnipFullscreen(SnipFullscreenRequest{
 		Monitor: monName,
 		Path:    dstPath,
-		Copy:    false,
 	})
 }
 
@@ -275,6 +274,5 @@ func CaptureRegionStandalone(x, y, w, h int, dstPath string) (*SnipDoneData, err
 		Width:   lw,
 		Height:  lh,
 		Path:    dstPath,
-		Copy:    false,
 	})
 }
