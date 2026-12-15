@@ -118,10 +118,14 @@ Item {
             return
         const vol = Math.max(0.01, Math.min(1.0, volPercent / 100.0))
         const effects = soundPoolLoader.item ? soundPoolLoader.item.effects : null
-        const effect = effects ? effects[nameOrPath] : null
-        if (effect) {
-            effect.volume = vol
-            effect.play()
+        const target = effects ? effects[nameOrPath] : null
+        if (target) {
+            if (typeof target.playWithVolume === "function") {
+                target.playWithVolume(vol)
+            } else if (target.status === SoundEffect.Ready) {
+                target.volume = vol
+                target.play()
+            }
             return
         }
 
@@ -219,7 +223,7 @@ Item {
                     "low-battery": lowBatteryEffect
                 })
 
-            SoundEffect {
+            SoundVoicePool {
                 id: uiClickEffect
 
                 audioDevice: mediaDevices.defaultAudioOutput
@@ -233,21 +237,21 @@ Item {
                 source: Qt.resolvedUrl("../assets/sounds/ui_nav.wav")
             }
 
-            SoundEffect {
+            SoundVoicePool {
                 id: uiTickEffect
 
                 audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
             }
 
-            SoundEffect {
+            SoundVoicePool {
                 id: keyTypeEffect
 
                 audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/key_type.wav")
             }
 
-            SoundEffect {
+            SoundVoicePool {
                 id: keyDeleteEffect
 
                 audioDevice: mediaDevices.defaultAudioOutput
@@ -369,5 +373,62 @@ Item {
                 MatusLogger.warn("Snd", "pw-play not found — oga sound effects will not play")
         }
         Component.onCompleted: running = true
+    }
+
+    component SoundVoicePool: Item {
+        id: pool
+
+        required property url source
+        required property AudioDevice audioDevice
+        property int _cursor: 0
+        readonly property list<SoundEffect> _voices: [v0, v1, v2, v3]
+
+        function playWithVolume(vol: real): void {
+            const n = pool._voices.length
+            for (let i = 0; i < n; i++) {
+                const idx = (pool._cursor + i) % n
+                const v = pool._voices[idx]
+                if (v.status === SoundEffect.Ready && !v.playing) {
+                    pool._cursor = (idx + 1) % n
+                    v.volume = vol
+                    v.play()
+                    return
+                }
+            }
+            const fallback = pool._voices[pool._cursor]
+            pool._cursor = (pool._cursor + 1) % n
+            if (fallback.status === SoundEffect.Ready) {
+                fallback.volume = vol
+                fallback.play()
+            }
+        }
+
+        SoundEffect {
+            id: v0
+
+            audioDevice: pool.audioDevice
+            source: pool.source
+        }
+
+        SoundEffect {
+            id: v1
+
+            audioDevice: pool.audioDevice
+            source: pool.source
+        }
+
+        SoundEffect {
+            id: v2
+
+            audioDevice: pool.audioDevice
+            source: pool.source
+        }
+
+        SoundEffect {
+            id: v3
+
+            audioDevice: pool.audioDevice
+            source: pool.source
+        }
     }
 }
