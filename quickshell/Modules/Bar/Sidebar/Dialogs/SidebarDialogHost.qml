@@ -18,6 +18,8 @@ Item {
     property var bar: null
     property string effectiveMode: "float"
     property bool isLeft: false
+    property real cardWidth: Math.round(width * 0.92)
+    property real cardHeight: Math.round(height * 0.60)
 
     readonly property bool isFloat: effectiveMode === "float"
     readonly property bool isWaterdrop: effectiveMode === "waterdrop"
@@ -104,8 +106,8 @@ Item {
         id: dialogCard
 
         anchors.centerIn: parent
-        width: Math.round(parent.width * 0.92)
-        height: Math.round(parent.height * 0.60)
+        width: root.cardWidth
+        height: root.cardHeight
         radius: Theming.radiusLg
         color: Theming.surfaceContainerLow
         border.width: 1

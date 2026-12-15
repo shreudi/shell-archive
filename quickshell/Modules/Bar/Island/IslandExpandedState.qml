@@ -33,6 +33,7 @@ Item {
 
     signal focusRequested
     signal closeRequested
+    signal dispatchAfterCloseRequested(var actionFn)
 
     // --- JavaScript Functions ---
     function resolveDashboardViewIndex(viewIndexOrName) {
@@ -151,6 +152,7 @@ Item {
             showNav: false
 
             onFocusRequested: root.focusRequested()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
         }
 
         opacity: root.mode === IslandExpandedState.Mode.Dashboard ? 1 : 0

@@ -113,6 +113,100 @@ Item {
             }
         ]]
 
+    // Canonical default 8-column landscape dashboard quick-toggle layout.
+    readonly property var defaultDashboardPages: [[
+            {
+                "id": "network",
+                "sizeH": 1,
+                "sizeW": 4,
+                "type": "network"
+            },
+            {
+                "id": "bluetooth",
+                "sizeH": 1,
+                "sizeW": 4,
+                "type": "bluetooth"
+            },
+            {
+                "id": "volumeSlider",
+                "sizeH": 1,
+                "sizeW": 4,
+                "type": "volumeSlider"
+            },
+            {
+                "id": "brightnessSlider",
+                "sizeH": 1,
+                "sizeW": 4,
+                "type": "brightnessSlider"
+            },
+            {
+                "id": "micSlider",
+                "sizeH": 1,
+                "sizeW": 4,
+                "type": "micSlider"
+            },
+            {
+                "id": "audio",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "audio"
+            },
+            {
+                "id": "mic",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "mic"
+            },
+            {
+                "id": "nightLight",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "nightLight"
+            },
+            {
+                "id": "idleInhibitor",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "idleInhibitor"
+            },
+            {
+                "id": "dnd",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "dnd"
+            },
+            {
+                "id": "gameMode",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "gameMode"
+            },
+            {
+                "id": "powerProfile",
+                "sizeH": 1,
+                "sizeW": 4,
+                "type": "powerProfile"
+            },
+            {
+                "id": "screenRecord",
+                "sizeH": 1,
+                "sizeW": 2,
+                "type": "screenRecord"
+            },
+            {
+                "id": "screenSnip",
+                "sizeH": 1,
+                "sizeW": 1,
+                "type": "screenSnip"
+            },
+            {
+                "id": "colorPicker",
+                "sizeH": 1,
+                "sizeW": 1,
+                "type": "colorPicker"
+            }
+        ]]
+
     // --- Public API: Domain Objects ---
 
     property JsonObject bar: adapter.bar
@@ -552,6 +646,11 @@ Item {
                 property JsonObject dashboard: JsonObject {
                     property bool showNav: false
                     property string mode: "connected"
+                    property string headerStyle: "banner"
+                    property JsonObject quickToggles: JsonObject {
+                        property int columns: 8
+                        property var pages: root.defaultDashboardPages
+                    }
                 }
 
                 // Gate connected frame thickness to (2-12) range with logging if out of range

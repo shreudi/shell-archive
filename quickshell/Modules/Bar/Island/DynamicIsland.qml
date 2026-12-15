@@ -59,6 +59,8 @@ Item {
     // independent islands by the hosted IslandBackground spring.
     property var deforms: null
     readonly property var morphDeformMatrix: MatusConfig.bar.mode === "connected" ? BlobJelly.deform(root.deforms, "island") : islandBackground.deformMatrix
+    property var _pendingActionCallback: null
+    readonly property bool _isClosingMorph: !root.isExpanded && (expandedState.visible || widthAnim.running || heightAnim.running)
 
     function registerPopup() {
         if (!popupRegistered) {
@@ -106,6 +108,26 @@ Item {
         root.morphDuration = MatusMotion.durationDefaultSpatial
         root.morphCurve = MatusMotion.curveDefaultSpatial
         expandedState.closeSession()
+    }
+
+    function _flushPendingAction() {
+        if (root._isClosingMorph || !root._pendingActionCallback)
+            return
+        const callback = root._pendingActionCallback
+        root._pendingActionCallback = null
+        Qt.callLater(callback)
+    }
+
+    function dispatchAfterClose(actionFn) {
+        if (!actionFn)
+            return
+        if (root.isExpanded || root._isClosingMorph) {
+            root._pendingActionCallback = actionFn
+            if (root.isExpanded)
+                root.close()
+        } else {
+            actionFn()
+        }
     }
 
     function openPower() {
@@ -238,6 +260,11 @@ Item {
         }
     }
 
+    on_IsClosingMorphChanged: {
+        if (!root._isClosingMorph)
+            root._flushPendingAction()
+    }
+
     Component.onDestruction: {
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
@@ -248,6 +275,8 @@ Item {
         enabled: MatusOverlays.shellReady
 
         NumberAnimation {
+            id: widthAnim
+
             duration: root.morphDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.morphCurve
@@ -258,6 +287,8 @@ Item {
         enabled: MatusOverlays.shellReady
 
         NumberAnimation {
+            id: heightAnim
+
             duration: root.morphDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.morphCurve
@@ -405,6 +436,7 @@ Item {
             visible: opacity > 0.01
             onFocusRequested: root.close()
             onCloseRequested: root.close()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterClose(fn)
 
             Behavior on opacity {
                 MatusAnim {

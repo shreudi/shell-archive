@@ -16,9 +16,11 @@ Item {
     id: root
 
     // --- Public API ---
+    property var config: (MatusConfig.sidebar && MatusConfig.sidebar.quickToggles) ? MatusConfig.sidebar.quickToggles : null
+    property var defaultPages: MatusConfig.defaultSidebarPages
     property bool editMode: false
     property bool isOpen: false
-    property int columns: (MatusConfig.sidebar && MatusConfig.sidebar.quickToggles) ? MatusConfig.sidebar.quickToggles.columns || 5 : 5
+    property int columns: root.config ? (root.config.columns || 5) : 5
     property real spacing: Math.round(6 * Theming.spacingMultiplier)
     property real surfacePad: Math.round(12 * Theming.paddingMultiplier)
     readonly property int currentPage: 0
@@ -61,7 +63,7 @@ Item {
     // --- Model & Pages State ---
     readonly property var rawConfigPages: {
         root.layoutRevision
-        return (MatusConfig.sidebar && MatusConfig.sidebar.quickToggles) ? MatusConfig.sidebar.quickToggles.pages : null
+        return root.config ? root.config.pages : null
     }
 
     readonly property var pages: {
@@ -105,7 +107,7 @@ Item {
     }
 
     readonly property bool isEmpty: !root.positionedPages || root.positionedPages.length === 0 || !root.positionedPages[0] || root.positionedPages[0].length === 0
-    readonly property var _defaultNormalizedPages: QuickToggleCatalog.normalizePages(MatusConfig.defaultSidebarPages, root.columns)
+    readonly property var _defaultNormalizedPages: QuickToggleCatalog.normalizePages(root.defaultPages, root.columns)
     readonly property bool layoutModified: {
         if (!MatusConfig.configLoaded)
             return false
@@ -205,7 +207,8 @@ Item {
     function resetLayout() {
         if (root.editController.active)
             root.editController.cancel()
-        MatusConfig.sidebar.quickToggles.pages = MatusConfig.defaultSidebarPages
+        if (root.config)
+            root.config.pages = root.defaultPages
         root.layoutRevision++
     }
 
@@ -272,7 +275,7 @@ Item {
     QuickToggleEditController {
         id: editController
 
-        config: MatusConfig.sidebar.quickToggles
+        config: root.config
         persistedPages: root.pages
         columns: root.columns
         cellWidth: root.baseCellWidth

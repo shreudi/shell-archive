@@ -14,8 +14,7 @@ Item {
     property alias isOpen: overlay.isOpen
 
     // --- Layout & Geometry ---
-    readonly property int popupMaxMargin: 80
-    readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
+    property var _pendingActionCallback: null
 
     signal closeFinished
 
@@ -28,6 +27,17 @@ Item {
     function close() {
         MatusLogger.log("Dash", "Closing dashboard")
         overlay.close()
+    }
+
+    function dispatchAfterClose(actionFn) {
+        if (!actionFn)
+            return
+        if (overlay.isOpen) {
+            root._pendingActionCallback = actionFn
+            root.close()
+        } else {
+            actionFn()
+        }
     }
 
     function toggle() {
@@ -61,11 +71,15 @@ Item {
         fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2
-        popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, root.maxHeight)
+        popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, content.effectiveMaxHeight)
         contentHeight: popupHeight
         onCloseRequested: root.close()
         onCloseFinished: {
             content.closeSession()
+            const callback = root._pendingActionCallback
+            root._pendingActionCallback = null
+            if (callback)
+                Qt.callLater(callback)
             root.closeFinished()
         }
 
@@ -81,6 +95,7 @@ Item {
                 if (overlay.isOpen)
                     root.close()
             }
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterClose(fn)
             anchors.margins: Theming.panelPadding
         }
     }

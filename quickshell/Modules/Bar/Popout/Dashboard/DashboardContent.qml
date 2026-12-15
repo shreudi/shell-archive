@@ -9,6 +9,7 @@ import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Battery
 import qs.Modules.Bar.Popout.Dashboard.Clock
 import qs.Modules.Bar.Popout.Dashboard.Components
+import qs.Modules.Bar.Popout.Dashboard.ControlCenter as DashboardControlCenterModule
 import qs.Modules.Bar.Popout.Dashboard.Home
 import qs.Modules.Bar.Popout.Dashboard.Music
 import qs.Modules.Bar.Popout.Dashboard.Notes
@@ -27,8 +28,10 @@ RowLayout {
     // --- Public API ---
     property bool isOpen: false
     property var bar: null
+    property real maxHeight: 0
     property bool showNav: true
     property bool island: false
+    readonly property real effectiveMaxHeight: root.maxHeight > 0 ? root.maxHeight : (!root.bar || !root.bar.screen ? 600 : Math.max(300, root.bar.screen.height - root._popupMaxMargin))
 
     // --- Local State ---
     property int activeIndex: 0
@@ -36,10 +39,13 @@ RowLayout {
     readonly property bool canGoBack: root.backStack.length > 1
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader, notificationsLoader, batteryLoader, controlCenterLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
+    readonly property int _popupMaxMargin: 80
+    readonly property real _maxViewHeight: root.effectiveMaxHeight - Theming.panelPadding * 2
 
     // --- Signals ---
     // Bubble-up from views so the popout host can close
     signal focusRequested
+    signal dispatchAfterCloseRequested(var actionFn)
 
     // --- Functions ---
     // Maps view names (bar widgets / DynamicIsland) to indices — shared by both hosts.
@@ -80,6 +86,8 @@ RowLayout {
     function closeSession() {
         root.backStack = [0]
         activeIndex = 0
+        if (controlCenterLoader.item)
+            controlCenterLoader.item.resetSession()
     }
 
     spacing: Theming.spacingMd
@@ -242,9 +250,12 @@ RowLayout {
             opacity: root.activeIndex === 7 ? 1 : 0
             visible: opacity > 0.01
 
-            sourceComponent: DashboardPlaceholder {
-                icon: "tune"
-                title: "Control Center"
+            sourceComponent: DashboardControlCenterModule.DashboardControlCenter {
+                isOpen: root.isOpen && root.activeIndex === 7
+                bar: root.bar
+                maxHeight: root._maxViewHeight
+                onCloseRequested: root.focusRequested()
+                onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
             }
 
             Behavior on opacity {
