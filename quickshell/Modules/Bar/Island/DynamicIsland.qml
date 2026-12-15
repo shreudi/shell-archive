@@ -60,6 +60,7 @@ Item {
     property var deforms: null
     readonly property var morphDeformMatrix: MatusConfig.bar.mode === "connected" ? BlobJelly.deform(root.deforms, "island") : islandBackground.deformMatrix
     property var _pendingActionCallback: null
+    readonly property bool _isClosingMorph: !root.isExpanded && (expandedState.visible || widthAnim.running || heightAnim.running)
 
     function registerPopup() {
         if (!popupRegistered) {
@@ -109,12 +110,21 @@ Item {
         expandedState.closeSession()
     }
 
+    function _flushPendingAction() {
+        if (root._isClosingMorph || !root._pendingActionCallback)
+            return
+        const callback = root._pendingActionCallback
+        root._pendingActionCallback = null
+        Qt.callLater(callback)
+    }
+
     function dispatchAfterClose(actionFn) {
         if (!actionFn)
             return
-        if (root.isExpanded) {
+        if (root.isExpanded || root._isClosingMorph) {
             root._pendingActionCallback = actionFn
-            root.close()
+            if (root.isExpanded)
+                root.close()
         } else {
             actionFn()
         }
@@ -250,6 +260,11 @@ Item {
         }
     }
 
+    on_IsClosingMorphChanged: {
+        if (!root._isClosingMorph)
+            root._flushPendingAction()
+    }
+
     Component.onDestruction: {
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
@@ -260,6 +275,8 @@ Item {
         enabled: MatusOverlays.shellReady
 
         NumberAnimation {
+            id: widthAnim
+
             duration: root.morphDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.morphCurve
@@ -270,6 +287,8 @@ Item {
         enabled: MatusOverlays.shellReady
 
         NumberAnimation {
+            id: heightAnim
+
             duration: root.morphDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.morphCurve
@@ -418,13 +437,6 @@ Item {
             onFocusRequested: root.close()
             onCloseRequested: root.close()
             onDispatchAfterCloseRequested: fn => root.dispatchAfterClose(fn)
-            onVisibleChanged: {
-                if (!visible && root._pendingActionCallback) {
-                    const callback = root._pendingActionCallback
-                    root._pendingActionCallback = null
-                    Qt.callLater(callback)
-                }
-            }
 
             Behavior on opacity {
                 MatusAnim {
