@@ -153,14 +153,6 @@ Item {
         saveDismissTimer.restart()
     }
 
-    function copySnip() {
-        MatusDaemonService.send("snip_finish", {
-            "mode": "copy",
-            "srcPath": root.cropPath
-        })
-        saveDismissTimer.restart()
-    }
-
     function editSnip() {
         // swappy is an interactive GUI editor, so it stays QML-side: it must
         // launch in the user's session and reads the crop directly (skip cleanup).
@@ -259,7 +251,6 @@ Item {
             screen: root.lastSnipScreen
 
             onSaveRequested: root.saveSnip()
-            onCopyRequested: root.copySnip()
             onEditRequested: root.editSnip()
             onDismissRequested: root.dismissPreview()
             onCloseFinished: thumbnailLoader.active = false

@@ -28,7 +28,7 @@ PanelWindow {
     property bool entered: false
 
     readonly property bool active: root.previewOpen || root.isHiding
-    readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || copyMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
+    readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
 
     // --- Layout & Geometry ---
     readonly property bool flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
@@ -69,7 +69,6 @@ PanelWindow {
 
     // --- Signals ---
     signal saveRequested
-    signal copyRequested
     signal editRequested
     signal dismissRequested
 
@@ -282,38 +281,6 @@ PanelWindow {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.saveRequested()
-                        }
-                    }
-
-                    // Copy button
-                    Rectangle {
-                        id: copyBtn
-
-                        Layout.preferredWidth: root.toolbarBtnHeight
-                        Layout.preferredHeight: root.toolbarBtnHeight
-                        radius: root.toolbarBtnHeight / 2
-                        color: copyMa.pressed ? Theming.mix(Theming.surfaceContainerHighest, Theming.surfaceOn, 0.75) : (copyMa.containsMouse ? Theming.mix(Theming.surfaceContainerHighest, Theming.surfaceOn, 0.88) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency))
-
-                        Behavior on color {
-                            MatusColorAnim {
-                                type: MatusAnim.FastEffects
-                            }
-                        }
-
-                        MatusIcon {
-                            anchors.centerIn: parent
-                            text: "content_copy"
-                            font.pixelSize: Theming.iconSize
-                            color: Theming.surfaceOn
-                        }
-
-                        MouseArea {
-                            id: copyMa
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.copyRequested()
                         }
                     }
 
