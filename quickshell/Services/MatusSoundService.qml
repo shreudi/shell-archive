@@ -221,7 +221,6 @@ Item {
             SoundVoicePool {
                 id: uiClickEffect
 
-                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/ui_click.wav")
             }
 
@@ -235,21 +234,18 @@ Item {
             SoundVoicePool {
                 id: uiTickEffect
 
-                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
             }
 
             SoundVoicePool {
                 id: keyTypeEffect
 
-                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/key_type.wav")
             }
 
             SoundVoicePool {
                 id: keyDeleteEffect
 
-                audioDevice: mediaDevices.defaultAudioOutput
                 source: Qt.resolvedUrl("../assets/sounds/key_delete.wav")
             }
 
@@ -451,7 +447,6 @@ Item {
         id: pool
 
         required property url source
-        required property AudioDevice audioDevice
         property int _cursor: 0
         readonly property list<SoundEffect> _voices: [v0, v1, v2, v3]
 
@@ -478,28 +473,28 @@ Item {
         SoundEffect {
             id: v0
 
-            audioDevice: pool.audioDevice
+            audioDevice: mediaDevices.defaultAudioOutput
             source: pool.source
         }
 
         SoundEffect {
             id: v1
 
-            audioDevice: pool.audioDevice
+            audioDevice: mediaDevices.defaultAudioOutput
             source: pool.source
         }
 
         SoundEffect {
             id: v2
 
-            audioDevice: pool.audioDevice
+            audioDevice: mediaDevices.defaultAudioOutput
             source: pool.source
         }
 
         SoundEffect {
             id: v3
 
-            audioDevice: pool.audioDevice
+            audioDevice: mediaDevices.defaultAudioOutput
             source: pool.source
         }
     }
