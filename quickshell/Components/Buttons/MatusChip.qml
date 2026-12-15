@@ -238,6 +238,7 @@ Rectangle {
             color: root._effTextColor
             size: root._sizeFontSize
             weight: MatusText.Weight.Medium
+            verticalAlignment: Text.AlignVCenter
             Layout.fillHeight: true
             elide: Text.ElideRight
 

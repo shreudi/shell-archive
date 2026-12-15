@@ -34,6 +34,7 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
+        // Pinned header: always keeps its own (style) height; the grid below fills what remains and follows it
         ControlCenterHeader {
             Layout.fillWidth: true
             isOpen: root.isOpen
@@ -53,7 +54,8 @@ Item {
             contentHeight: contentCol.implicitHeight
             flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
-            layer.enabled: contentHeight > height
+            // Gate on settled overflow only: fill makes settled height max(natural, viewport), so overflow iff natural content (or the recording clearance) exceeds the viewport — transient animation heights must not toggle the fade
+            layer.enabled: quickGrid.naturalHeight > height || recordingSpacer.visible
 
             ColumnLayout {
                 id: contentCol
@@ -66,6 +68,7 @@ Item {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: quickGrid.implicitHeight
+                    minHeight: gridScroll.height
                     isOpen: root.isOpen
                     onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
                     onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
@@ -73,6 +76,8 @@ Item {
 
                 // Bottom scroll clearance when recording banner overlay is pinned
                 Item {
+                    id: recordingSpacer
+
                     Layout.fillWidth: true
                     Layout.preferredHeight: MatusRecorderService.isRecording ? Math.round(60 * Theming.paddingMultiplier) : 0
                     visible: MatusRecorderService.isRecording
@@ -90,8 +95,14 @@ Item {
             id: toggleTray
 
             Layout.fillWidth: true
+            // Animated layout height so the grid viewport (and its filled card) eases instead of snapping when the tray takes space
+            Layout.preferredHeight: toggleTray.implicitHeight
+            clip: true
             editMode: quickGrid.editMode
             panel: quickGrid
+            headerStyle: MatusConfig.sidebar.headerStyle
+            onHeaderStyleSelected: style => MatusConfig.sidebar.headerStyle = style
+            onDoneRequested: quickGrid.editMode = false
             opacity: quickGrid.editMode ? 1.0 : 0.0
             visible: opacity > 0.01
             scale: quickGrid.editMode ? 1.0 : 0.96
@@ -118,6 +129,12 @@ Item {
             Behavior on scale {
                 MatusAnim {
                     type: MatusAnim.FastSpatial
+                }
+            }
+
+            Behavior on Layout.preferredHeight {
+                MatusAnim {
+                    type: quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.FastEffects
                 }
             }
         }

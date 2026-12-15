@@ -690,6 +690,7 @@ Item {
 
             property JsonObject sidebar: JsonObject {
                 property int width: 450
+                property string headerStyle: "banner"
                 property JsonObject quickToggles: JsonObject {
                     property int columns: 5
                     property var pages: root.defaultSidebarPages
