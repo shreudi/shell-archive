@@ -5,7 +5,6 @@ import QtQuick
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.Core
-import qs.Services
 
 Item {
     id: root

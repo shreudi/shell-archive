@@ -6,43 +6,12 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import qs.Core
-import qs.Services
 
 Item {
     id: root
 
     property real _lastUiSoundMs: 0
     property real _lastPanelSoundMs: 0
-
-    readonly property var _soundEffects: ({
-            "ui-click": uiClickEffect,
-            "effect-tick": uiClickEffect,
-            "ui-nav": uiNavEffect,
-            "ui-toggle": switchOnEffect,
-            "ui-toggle-on": switchOnEffect,
-            "ui-toggle-off": switchOffEffect,
-            "switch-on": switchOnEffect,
-            "switch-off": switchOffEffect,
-            "switch-alt-on": switchAltOnEffect,
-            "switch-alt-off": switchAltOffEffect,
-            "ui-tick": uiTickEffect,
-            "key-type": keyTypeEffect,
-            "key-delete": keyDeleteEffect,
-            "edit-enter": editEnterEffect,
-            "edit-exit": editExitEffect,
-            "grid-sweep": gridSweepEffect,
-            "widget-select": widgetSelectEffect,
-            "widget-snap": widgetSnapEffect,
-            "panel-open": panelOpenEffect,
-            "panel-close": panelCloseEffect,
-            "lockscreen": lockscreenEffect,
-            "unlockscreen": unlockscreenEffect,
-            "lock": lockscreenEffect,
-            "unlock": unlockscreenEffect,
-            "charging-started": chargingStartedEffect,
-            "power-plug": chargingStartedEffect,
-            "low-battery": lowBatteryEffect
-        })
 
     readonly property var _ogaPaths: ({
             "complete": "/usr/share/sounds/freedesktop/stereo/complete.oga",
@@ -76,13 +45,9 @@ Item {
 
     readonly property var _categoryMap: ({
             "ui-click": "ui",
-            "effect-tick": "ui",
             "ui-nav": "ui",
-            "ui-toggle": "ui",
             "ui-toggle-on": "ui",
             "ui-toggle-off": "ui",
-            "switch-on": "ui",
-            "switch-off": "ui",
             "switch-alt-on": "ui",
             "switch-alt-off": "ui",
             "ui-tick": "ui",
@@ -97,10 +62,7 @@ Item {
             "panel-close": "panel",
             "lockscreen": "lock",
             "unlockscreen": "lock",
-            "lock": "lock",
-            "unlock": "lock",
             "charging-started": "power",
-            "power-plug": "power",
             "power-unplug": "power",
             "low-battery": "power",
             "device-added": "power",
@@ -155,7 +117,8 @@ Item {
         if (volPercent <= 0)
             return
         const vol = Math.max(0.01, Math.min(1.0, volPercent / 100.0))
-        const effect = root._soundEffects[nameOrPath]
+        const effects = soundPoolLoader.item ? soundPoolLoader.item.effects : null
+        const effect = effects ? effects[nameOrPath] : null
         if (effect) {
             effect.volume = vol
             effect.play()
@@ -165,8 +128,11 @@ Item {
         let path = ""
         if (nameOrPath.startsWith("/") || nameOrPath.startsWith("file://")) {
             path = nameOrPath.replace(/^file:\/\//, "")
+        } else if (root._ogaPaths[nameOrPath]) {
+            path = root._ogaPaths[nameOrPath]
         } else {
-            path = root._ogaPaths[nameOrPath] || ("/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga")
+            MatusLogger.warn("Snd", "Unknown sound key, falling back to freedesktop .oga: " + nameOrPath)
+            path = "/usr/share/sounds/freedesktop/stereo/" + nameOrPath + ".oga"
         }
 
         if (!path)
@@ -213,130 +179,162 @@ Item {
     }
 
     function playPreview(kind: string): void {
-        if (!kind)
+        if (!kind || !MatusConfig.services.sound.enabled)
             return
         const category = root._categoryMap[kind] || "ui"
         root._playUnchecked(kind, root._volumeForCategory(category))
     }
 
-    SoundEffect {
-        id: uiClickEffect
+    // Lazy-loaded SoundEffect pool so disabled sound effects allocate zero audio resources
+    Loader {
+        id: soundPoolLoader
 
-        source: Qt.resolvedUrl("../assets/sounds/ui_click.wav")
-    }
+        active: MatusConfig.services.sound.enabled
 
-    SoundEffect {
-        id: uiNavEffect
+        sourceComponent: Item {
+            readonly property var effects: ({
+                    "ui-click": uiClickEffect,
+                    "ui-nav": uiNavEffect,
+                    "ui-toggle-on": switchOnEffect,
+                    "ui-toggle-off": switchOffEffect,
+                    "switch-alt-on": switchAltOnEffect,
+                    "switch-alt-off": switchAltOffEffect,
+                    "ui-tick": uiTickEffect,
+                    "key-type": keyTypeEffect,
+                    "key-delete": keyDeleteEffect,
+                    "edit-enter": editEnterEffect,
+                    "edit-exit": editExitEffect,
+                    "grid-sweep": gridSweepEffect,
+                    "widget-select": widgetSelectEffect,
+                    "widget-snap": widgetSnapEffect,
+                    "panel-open": panelOpenEffect,
+                    "panel-close": panelCloseEffect,
+                    "lockscreen": lockscreenEffect,
+                    "unlockscreen": unlockscreenEffect,
+                    "charging-started": chargingStartedEffect,
+                    "low-battery": lowBatteryEffect
+                })
 
-        source: Qt.resolvedUrl("../assets/sounds/ui_nav.wav")
-    }
+            SoundEffect {
+                id: uiClickEffect
 
-    SoundEffect {
-        id: uiTickEffect
+                source: Qt.resolvedUrl("../assets/sounds/ui_click.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
-    }
+            SoundEffect {
+                id: uiNavEffect
 
-    SoundEffect {
-        id: keyTypeEffect
+                source: Qt.resolvedUrl("../assets/sounds/ui_nav.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/key_type.wav")
-    }
+            SoundEffect {
+                id: uiTickEffect
 
-    SoundEffect {
-        id: keyDeleteEffect
+                source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/key_delete.wav")
-    }
+            SoundEffect {
+                id: keyTypeEffect
 
-    SoundEffect {
-        id: editEnterEffect
+                source: Qt.resolvedUrl("../assets/sounds/key_type.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/edit_enter.wav")
-    }
+            SoundEffect {
+                id: keyDeleteEffect
 
-    SoundEffect {
-        id: editExitEffect
+                source: Qt.resolvedUrl("../assets/sounds/key_delete.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/edit_exit.wav")
-    }
+            SoundEffect {
+                id: editEnterEffect
 
-    SoundEffect {
-        id: gridSweepEffect
+                source: Qt.resolvedUrl("../assets/sounds/edit_enter.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/grid_sweep.wav")
-    }
+            SoundEffect {
+                id: editExitEffect
 
-    SoundEffect {
-        id: widgetSelectEffect
+                source: Qt.resolvedUrl("../assets/sounds/edit_exit.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/widget_select.wav")
-    }
+            SoundEffect {
+                id: gridSweepEffect
 
-    SoundEffect {
-        id: widgetSnapEffect
+                source: Qt.resolvedUrl("../assets/sounds/grid_sweep.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/widget_snap.wav")
-    }
+            SoundEffect {
+                id: widgetSelectEffect
 
-    SoundEffect {
-        id: switchOnEffect
+                source: Qt.resolvedUrl("../assets/sounds/widget_select.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/switch_on.wav")
-    }
+            SoundEffect {
+                id: widgetSnapEffect
 
-    SoundEffect {
-        id: switchOffEffect
+                source: Qt.resolvedUrl("../assets/sounds/widget_snap.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/switch_off.wav")
-    }
+            SoundEffect {
+                id: switchOnEffect
 
-    SoundEffect {
-        id: switchAltOnEffect
+                source: Qt.resolvedUrl("../assets/sounds/switch_on.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/switch_alt_on.wav")
-    }
+            SoundEffect {
+                id: switchOffEffect
 
-    SoundEffect {
-        id: switchAltOffEffect
+                source: Qt.resolvedUrl("../assets/sounds/switch_off.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/switch_alt_off.wav")
-    }
+            SoundEffect {
+                id: switchAltOnEffect
 
-    SoundEffect {
-        id: panelOpenEffect
+                source: Qt.resolvedUrl("../assets/sounds/switch_alt_on.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/panel_open.wav")
-    }
+            SoundEffect {
+                id: switchAltOffEffect
 
-    SoundEffect {
-        id: panelCloseEffect
+                source: Qt.resolvedUrl("../assets/sounds/switch_alt_off.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/panel_close.wav")
-    }
+            SoundEffect {
+                id: panelOpenEffect
 
-    SoundEffect {
-        id: lockscreenEffect
+                source: Qt.resolvedUrl("../assets/sounds/panel_open.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/lockscreen.wav")
-    }
+            SoundEffect {
+                id: panelCloseEffect
 
-    SoundEffect {
-        id: unlockscreenEffect
+                source: Qt.resolvedUrl("../assets/sounds/panel_close.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/unlockscreen.wav")
-    }
+            SoundEffect {
+                id: lockscreenEffect
 
-    SoundEffect {
-        id: chargingStartedEffect
+                source: Qt.resolvedUrl("../assets/sounds/lockscreen.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/ChargingStarted.wav")
-    }
+            SoundEffect {
+                id: unlockscreenEffect
 
-    SoundEffect {
-        id: lowBatteryEffect
+                source: Qt.resolvedUrl("../assets/sounds/unlockscreen.wav")
+            }
 
-        source: Qt.resolvedUrl("../assets/sounds/LowBattery.wav")
+            SoundEffect {
+                id: chargingStartedEffect
+
+                source: Qt.resolvedUrl("../assets/sounds/ChargingStarted.wav")
+            }
+
+            SoundEffect {
+                id: lowBatteryEffect
+
+                source: Qt.resolvedUrl("../assets/sounds/LowBattery.wav")
+            }
+        }
     }
 
     // One-time pw-play presence probe at service instantiation

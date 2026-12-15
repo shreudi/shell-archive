@@ -272,8 +272,8 @@ Item {
     }
 
     onIsExpandedChanged: {
-        if (MatusOverlays.shellReady)
-            MatusSoundService.playPanel(isExpanded)
+        if (!isExpanded && MatusOverlays.shellReady)
+            MatusSoundService.playPanel(false)
     }
 
     Behavior on width {
