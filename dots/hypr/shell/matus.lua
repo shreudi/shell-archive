@@ -51,9 +51,9 @@ fn.create_bind(vars.kbEmojiPicker, hl.dsp.global("matushell:emoji"))
 
 ---- Capture ----
 fn.create_bind(vars.kbColorPicker, hl.dsp.global("matushell:colorPicker"))
-fn.create_bind(vars.kbScreenshotRegion, hl.dsp.global("matushell:screenshotRegion"))
-fn.create_bind(vars.kbScreenshotFullscreen, hl.dsp.global("matushell:screenshotFullscreenNow"), locked)
-fn.create_bind(vars.kbRecordFullscreen, hl.dsp.global("matushell:recordFullscreenNow"))
+fn.create_bind(vars.kbScreenshotRegion, hl.dsp.exec_cmd("matus screenshot -r"))
+fn.create_bind(vars.kbScreenshotFullscreen, hl.dsp.exec_cmd("matus screenshot"), locked)
+fn.create_bind(vars.kbRecordFullscreen, hl.dsp.exec_cmd("matus record"))
 
 ---- Brightness / volume via the shell OSD ----
 fn.create_bind(vars.kbBrightnessUp, hl.dsp.global("matushell:brightnessUp"), locked_repeating)
