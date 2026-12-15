@@ -31,6 +31,15 @@ PanelWindow {
     readonly property int _originX: (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.x !== undefined) ? _monitor.lastIpcObject.x : (overviewScreen ? overviewScreen.x : 0)
     readonly property int _originY: (_monitor && _monitor.lastIpcObject && _monitor.lastIpcObject.y !== undefined) ? _monitor.lastIpcObject.y : (overviewScreen ? overviewScreen.y : 0)
     readonly property int _activeWorkspaceId: (_monitor && _monitor.activeWorkspace) ? _monitor.activeWorkspace.id : (Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1)
+    readonly property bool _parallaxActive: MatusConfig.configLoaded && MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
+    readonly property real _parallaxZoom: _parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
+    readonly property int _parallaxChunkSize: 10
+    readonly property int _currentWsId: (_targetWorkspaceId > 0 && !_targetIsSpecial) ? _targetWorkspaceId : Math.max(1, _activeWorkspaceId)
+    readonly property real _wsFraction: Math.max(0, Math.min(1, ((_currentWsId - 1) % _parallaxChunkSize) / (_parallaxChunkSize - 1)))
+    readonly property real _targetFractionX: (_parallaxActive && !MatusConfig.wallpaper.parallaxVertical) ? _wsFraction : 0.5
+    readonly property real _targetFractionY: (_parallaxActive && MatusConfig.wallpaper.parallaxVertical) ? _wsFraction : 0.5
+    property real _parallaxFractionX: _targetFractionX
+    property real _parallaxFractionY: _targetFractionY
 
     signal closeRequested
     signal windowActivated(bool switchedWorkspace)
@@ -77,6 +86,26 @@ PanelWindow {
         }
     }
 
+    Behavior on _parallaxFractionX {
+        enabled: root._parallaxActive && root.isActive
+
+        NumberAnimation {
+            duration: MatusMotion.durationLong4
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveStandardDecel
+        }
+    }
+
+    Behavior on _parallaxFractionY {
+        enabled: root._parallaxActive && root.isActive
+
+        NumberAnimation {
+            duration: MatusMotion.durationLong4
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveStandardDecel
+        }
+    }
+
     // Escape key closes overview
     Item {
         focus: root.isActive
@@ -93,14 +122,12 @@ PanelWindow {
         layer.enabled: root.isFading
 
         // Fullscreen wallpaper backing: holds empty workspace background until overview fully unmaps
-        Image {
+        Item {
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            source: MatusWallpaperService.stillImageUrl.length > 0 ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-            sourceSize: overviewScreen ? Qt.size(overviewScreen.width, overviewScreen.height) : undefined
-            asynchronous: true
-            cache: false
+            clip: true
             z: 0
+
+            ParallaxWallpaper {}
         }
 
         // Outer dark backdrop: dims margins during overview, fades smoothly on exit
@@ -129,6 +156,8 @@ PanelWindow {
             anchors.margins: targetMargin
             z: 2
             transform: Scale {
+                id: bgScale
+
                 origin.x: bgCanvas.width / 2
                 origin.y: bgCanvas.height / 2
                 xScale: bgCanvas.width > 0 ? 1 + (2 * bgCanvas.targetMargin / bgCanvas.width) * (1 - root.progress) : 1
@@ -151,13 +180,13 @@ PanelWindow {
                 radius: Math.round(36 * Theming.radiusMultiplier * root.progress)
                 color: Theming.surfaceContainer
 
-                Image {
-                    anchors.fill: parent
-                    fillMode: Image.PreserveAspectCrop
-                    source: MatusWallpaperService.stillImageUrl.length > 0 ? MatusWallpaperService.stillImageUrl : Qt.resolvedUrl("../../../assets/wallpaper/matushell.png")
-                    sourceSize: overviewScreen ? Qt.size(Math.round(overviewScreen.width * Screen.devicePixelRatio), Math.round(overviewScreen.height * Screen.devicePixelRatio)) : undefined
-                    asynchronous: true
-                    cache: false
+                ParallaxWallpaper {
+                    counterScaleX: 1 / bgScale.xScale
+                    counterScaleY: 1 / bgScale.yScale
+                    hostOffsetX: bgCanvas.targetMargin
+                    hostOffsetY: bgCanvas.targetMargin
+                    hostCenterX: bgCanvas.width / 2
+                    hostCenterY: bgCanvas.height / 2
                 }
 
                 Rectangle {
@@ -351,6 +380,52 @@ PanelWindow {
                     onCloseRequested: root.closeRequested()
                 }
             }
+        }
+    }
+
+    component ParallaxWallpaper: Image {
+        id: wallImg
+
+        property real counterScaleX: 1.0
+        property real counterScaleY: 1.0
+        property real hostOffsetX: 0
+        property real hostOffsetY: 0
+        property real hostCenterX: root.width / 2
+        property real hostCenterY: root.height / 2
+        readonly property url _defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+        property bool _loadFailed: false
+
+        width: root.width * root._parallaxZoom
+        height: root.height * root._parallaxZoom
+        x: (root.width - width) * root._parallaxFractionX - wallImg.hostOffsetX
+        y: (root.height - height) * root._parallaxFractionY - wallImg.hostOffsetY
+        source: (!wallImg._loadFailed && MatusWallpaperService.stillImageUrl !== "") ? MatusWallpaperService.stillImageUrl : wallImg._defaultWallpaper
+        fillMode: Image.PreserveAspectCrop
+        cache: true
+        // Synchronous decode hits the already-warmed WallpaperContent/Lockscreen cache key without flicker
+        asynchronous: false
+        sourceSize: root.overviewScreen ? Qt.size(Math.round(root.overviewScreen.width * root._parallaxZoom * Screen.devicePixelRatio), Math.round(root.overviewScreen.height * root._parallaxZoom * Screen.devicePixelRatio)) : undefined
+
+        transform: Scale {
+            origin.x: wallImg.hostCenterX - wallImg.x
+            origin.y: wallImg.hostCenterY - wallImg.y
+            xScale: wallImg.counterScaleX
+            yScale: wallImg.counterScaleY
+        }
+
+        onStatusChanged: {
+            if (status === Image.Error)
+                wallImg._loadFailed = true
+            else if (status === Image.Ready)
+                wallImg._loadFailed = false
+        }
+
+        Connections {
+            function onStillImageUrlChanged() {
+                wallImg._loadFailed = false
+            }
+
+            target: MatusWallpaperService
         }
     }
 }
