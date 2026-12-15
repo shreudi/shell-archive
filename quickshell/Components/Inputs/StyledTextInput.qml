@@ -232,8 +232,7 @@ Item {
                 width: Math.max(1, Math.round(2 * Theming.paddingMultiplier))
             }
             onTextEdited: {
-                MatusSoundService.playKey(text.length < _prevLen)
-                _prevLen = text.length
+                _prevLen = MatusSoundService.playKeyEdit(_prevLen, text.length)
                 root.text = text
                 root.textEdited(text)
             }

@@ -10,8 +10,48 @@ import qs.Core
 Item {
     id: root
 
+    readonly property var keys: ({
+            uiClick: "ui-click",
+            uiNav: "ui-nav",
+            uiToggleOn: "ui-toggle-on",
+            uiToggleOff: "ui-toggle-off",
+            switchAltOn: "switch-alt-on",
+            switchAltOff: "switch-alt-off",
+            uiTick: "ui-tick",
+            keyType: "key-type",
+            keyDelete: "key-delete",
+            editEnter: "edit-enter",
+            editExit: "edit-exit",
+            gridSweep: "grid-sweep",
+            widgetSelect: "widget-select",
+            widgetSnap: "widget-snap",
+            panelOpen: "panel-open",
+            panelClose: "panel-close",
+            lockscreen: "lockscreen",
+            unlockscreen: "unlockscreen",
+            chargingStarted: "charging-started",
+            powerUnplug: "power-unplug",
+            lowBattery: "low-battery",
+            deviceAdded: "device-added",
+            deviceRemoved: "device-removed",
+            cameraShutter: "camera-shutter",
+            colorPicker: "color-picker",
+            recordingStart: "recording-start",
+            recordingStop: "recording-stop",
+            complete: "complete",
+            alarm: "alarm",
+            notification: "notification",
+            message: "message",
+            dialogInformation: "dialog-information",
+            dialogWarning: "dialog-warning",
+            dialogError: "dialog-error",
+            bell: "bell",
+            trashEmpty: "trash-empty"
+        })
+
     property real _lastUiSoundMs: 0
     property real _lastPanelSoundMs: 0
+    property bool _pwPlayProbed: false
 
     readonly property var _categoryMap: ({
             "ui-click": "ui",
@@ -51,7 +91,16 @@ Item {
             "alarm-clock-elapsed": "timers",
             "notification": "notifications",
             "message": "notifications",
-            "message-new-instant": "notifications"
+            "message-new-instant": "notifications",
+            "dialog-information": "system",
+            "info": "system",
+            "dialog-warning": "system",
+            "warning": "system",
+            "alert": "system",
+            "dialog-error": "system",
+            "error": "system",
+            "bell": "system",
+            "trash-empty": "system"
         })
 
     function _isCategoryAllowed(category: string): bool {
@@ -112,6 +161,10 @@ Item {
 
         if (!path)
             return
+        if (!root._pwPlayProbed) {
+            root._pwPlayProbed = true
+            pwPlayCheck.running = true
+        }
         Quickshell.execDetached(["pw-play", "--volume", vol.toFixed(2), "--media-role=event", path])
     }
 
@@ -147,6 +200,11 @@ Item {
 
     function playKey(isDelete: bool): void {
         root.play(isDelete ? "key-delete" : "key-type")
+    }
+
+    function playKeyEdit(prevLen: int, newLen: int): int {
+        root.playKey(newLen < prevLen)
+        return newLen
     }
 
     function playPanel(isOpen: bool): void {
@@ -443,14 +501,15 @@ Item {
         }
     }
 
-    // One-time pw-play presence probe at service instantiation
+    // Lazy pw-play presence probe, triggered only if the fallback path is used
     Process {
+        id: pwPlayCheck
+
         command: ["sh", "-c", "command -v pw-play"]
         onExited: function (exitCode, exitStatus) {
             if (exitCode !== 0)
-                MatusLogger.warn("Snd", "pw-play not found — oga sound effects will not play")
+                MatusLogger.warn("Snd", "pw-play not found — fallback sound effects will not play")
         }
-        Component.onCompleted: running = true
     }
 
     component SoundVoicePool: Item {

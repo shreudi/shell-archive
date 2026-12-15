@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Shell-Wide Audio Feedback, Low-Latency Sound Playback, Voice Pooling & Asset Pipeline
-- Primary Code Locations: `quickshell/Services/MatusSoundService.qml`, `quickshell/Services/MatusStartService.qml`, `quickshell/assets/sounds/`, `quickshell/Modules/Hub/Pages/SoundEffectsSettings.qml`
+- Primary Code Locations: `quickshell/Services/MatusSoundService.qml`, `quickshell/Services/MatusStartService.qml`, `quickshell/assets/sounds/`, `quickshell/Modules/Hub/Pages/Services/Subpages/SoundEffectsSettings.qml`
 - Key Symbols: `MatusSoundService`, `SoundVoicePool`, `MediaDevices`, `MatusStartService.sound`, `MatusConfig.services.sound`
 - Related Docs: .agents/docs/architecture/system-services.md, .agents/docs/constraints/performance.md, .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/settings-hub.md
 - Relevant Skills: docs-writer, code-structure
@@ -18,7 +18,7 @@ Matushell provides low-latency, non-blocking audio feedback across UI interactio
 ### 1.1 `QtMultimedia.SoundEffect` Over `pw-play` Subprocesses
 UI and system feedback sounds are played via `QtMultimedia.SoundEffect` backed by preloaded uncompressed `.wav` assets in `quickshell/assets/sounds/`.
 - **Why not `pw-play`?** Forking `pw-play` via `Quickshell.execDetached` incurs ~30–100ms of process-spawn and PipeWire client-connection latency per trigger and violates the zero-fork performance budget in [performance.md](../constraints/performance.md).
-- **Fallback only:** `pw-play --media-role=event` is retained strictly as a fallback for explicit user file paths (`/` or `file://`) and unknown keys (which log a `MatusLogger.warn("Snd", ...)`).
+- **Fallback only:** `pw-play --media-role=event` is retained strictly as a fallback for explicit user file paths (`/` or `file://`) and unknown keys (which log a `MatusLogger.warn("Snd", ...)`). Its `command -v pw-play` presence check is triggered lazily on the first fallback call (zero boot-time `Process` spawns).
 
 ### 1.2 48 kHz / 16-bit Mono PCM Assets
 All bundled `.wav` files in `quickshell/assets/sounds/` are encoded as **48000 Hz, 16-bit signed PCM, mono**.
@@ -59,15 +59,18 @@ Import `qs.Services` and call one of the typed entry points on `MatusSoundServic
 import qs.Services
 
 // Generic playback (routes by _categoryMap, checks enabled/gamemode/DND/cooldowns)
-MatusSoundService.play("camera-shutter")
+// Prefer MatusSoundService.keys.* constants for new callers to avoid key typos
+MatusSoundService.play(MatusSoundService.keys.cameraShutter)
 
 // UI interaction shorthand (defaults to "ui-click" when kind is empty)
-MatusSoundService.playUi("ui-nav")
-MatusSoundService.playUi("ui-toggle-on")
+MatusSoundService.playUi(MatusSoundService.keys.uiNav)
+MatusSoundService.playUi(MatusSoundService.keys.uiToggleOn)
 
 // Keyboard typing / backspace feedback
 MatusSoundService.playKey(false) // "key-type"
 MatusSoundService.playKey(true)  // "key-delete"
+// Text-input helper: plays delete/type sound and returns newLen
+_prevLen = MatusSoundService.playKeyEdit(_prevLen, text.length)
 
 // Panel / drawer / overlay open & close
 MatusSoundService.playPanel(true)  // "panel-open"
@@ -90,6 +93,7 @@ Every sound key maps to a category in `_categoryMap`, which controls its toggle 
 | `capture` | `captureRecording` | `uiVolume` | — |
 | `timers` | `timersAlarms` | `alertsVolume` | — |
 | `notifications` | `notifications` | `alertsVolume` | Suppressed when `MatusNotificationService.dndEnabled` is `true` |
+| `system` | *(always on when enabled)* | `uiVolume` | Dialog/alert/bell/trash system feedback |
 
 All `play()` calls are globally gated by:
 1. `MatusConfig.services.sound.enabled`
@@ -112,6 +116,7 @@ To prevent double-firing open sounds when panels transition:
    ffmpeg -i input.ogg -ar 48000 -ac 1 -c:a pcm_s16le quickshell/assets/sounds/my_sound.wav
    ```
 2. **Register the key** in `MatusSoundService.qml`:
+   - Add a named constant to `keys` (e.g. `mySound: "my-sound"`).
    - Add `"my-sound": "<category>"` to `_categoryMap`.
    - Declare a `SoundEffect` (or `SoundVoicePool` if rapid-fire) inside `soundPoolLoader.sourceComponent` with `audioDevice: mediaDevices.defaultAudioOutput` and `source: Qt.resolvedUrl("../assets/sounds/my_sound.wav")`.
    - Expose `"my-sound": mySoundEffect` in `effects`.

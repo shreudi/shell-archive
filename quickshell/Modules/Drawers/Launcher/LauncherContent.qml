@@ -265,10 +265,7 @@ Item {
                 }
             }
         }
-        onTextEdited: {
-            MatusSoundService.playKey(searchField.text.length < searchField._prevLen)
-            searchField._prevLen = searchField.text.length
-        }
+        onTextEdited: searchField._prevLen = MatusSoundService.playKeyEdit(searchField._prevLen, searchField.text.length)
         onTextChanged: {
             searchField._prevLen = searchField.text.length
             if (root.modeSwitching)
