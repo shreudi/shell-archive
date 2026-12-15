@@ -206,7 +206,7 @@ Rectangle {
         }
 
         RotationAnimator on rotation {
-            running: root.spinning
+            running: root.spinning && root.visible
             loops: Animation.Infinite
             from: 0
             to: 360

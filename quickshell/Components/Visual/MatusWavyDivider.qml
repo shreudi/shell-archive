@@ -37,7 +37,7 @@ Item {
         fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/wavydivider.frag.qsb")
 
         NumberAnimation on waveProgress {
-            running: root.running
+            running: root.running && root.visible
             from: 0
             to: 1
             duration: MatusMotion.scaledMs(2200)

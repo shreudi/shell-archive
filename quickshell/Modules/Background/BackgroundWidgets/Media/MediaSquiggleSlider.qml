@@ -25,30 +25,22 @@ Item {
 
     property bool _dragging: false
     property real _dragRatio: 0
-    property real _phase: 0
+    property real _waveProgress: 0
     // Flatten-on-pause, mirroring MatusWaveSlider: amplitude eases to 0
     // when playback stops so the played portion settles into the track.
     property real _amp: root.isPlaying ? root.waveAmplitude : 0
 
     readonly property real _ratio: root._dragging ? root._dragRatio : (root.duration > 0 ? Math.max(0, Math.min(1, root.position / root.duration)) : 0)
     readonly property real _thumbX: Math.max(root.thumbSize / 2, Math.min(root.width - root.thumbSize / 2, root._ratio * root.width))
-    readonly property real _midY: root.height / 2
+    readonly property real _k: 2 * Math.PI / Math.max(1, root.waveLength)
+    readonly property real _phase: -root._waveProgress * 2 * Math.PI
+    readonly property real _capX: Math.min(root.lineWidth / 2, root._thumbX)
+    readonly property real _endX: Math.max(root._capX, root._thumbX)
 
     signal seekRequested(real position)
 
     implicitWidth: 100
     implicitHeight: 18
-
-    on_RatioChanged: canvas.requestPaint()
-    onWidthChanged: canvas.requestPaint()
-    onHeightChanged: canvas.requestPaint()
-    onWaveColorChanged: canvas.requestPaint()
-    onTrackColorChanged: canvas.requestPaint()
-    onThumbColorChanged: canvas.requestPaint()
-    onPixelScaleChanged: canvas.requestPaint()
-    on_PhaseChanged: canvas.requestPaint()
-    on_AmpChanged: canvas.requestPaint()
-    Component.onCompleted: canvas.requestPaint()
 
     Behavior on _amp {
         MatusAnim {
@@ -57,61 +49,55 @@ Item {
     }
 
     // Traveling wave while playing, same 2s loop as MatusWaveSlider.
-    NumberAnimation on _phase {
+    NumberAnimation on _waveProgress {
         running: root.isPlaying && root.visible
         from: 0
-        to: 6.2832
-        duration: 2000
+        to: 1
+        duration: MatusMotion.scaledMs(2000)
         easing.type: Easing.Linear
         loops: Animation.Infinite
     }
 
-    // Squiggle + straight track + thumb. Repainted on ratio/size/color
-    // changes and per-frame from the phase loop while playing (tiny canvas).
-    Canvas {
-        id: canvas
+    // Remaining straight track
+    Rectangle {
+        x: root._thumbX
+        width: Math.max(0, root.width - x)
+        height: root.lineWidth
+        radius: height / 2
+        anchors.verticalCenter: parent.verticalCenter
+        color: root.trackColor
+        visible: width > 0
+    }
 
-        width: Math.max(1, Math.round(root.width * root.pixelScale))
-        height: Math.max(1, Math.round(root.height * root.pixelScale))
-        antialiasing: true
-        transformOrigin: Item.TopLeft
-        scale: 1 / Math.max(1, root.pixelScale)
+    // Played squiggle rendered via GPU SDF shader (no CPU 2D Canvas)
+    ShaderEffect {
+        property real itemWidth: width
+        property real itemHeight: height
+        property real capX: root._capX
+        property real endX: root._endX
+        property real filledWidth: root._thumbX
+        property real lineWidth: root.lineWidth
+        property real amplitude: root._amp
+        property real k: root._k
+        property real phase: root._phase
+        property real tcR: root.lineWidth / 2
+        property color fillColor: root.waveColor
 
-        onPaint: {
-            const ctx = getContext("2d")
-            ctx.setTransform(1, 0, 0, 1, 0, 0)
-            ctx.clearRect(0, 0, width, height)
-            ctx.scale(root.pixelScale, root.pixelScale)
+        anchors.fill: parent
+        z: 1
+        blending: true
+        fragmentShader: Qt.resolvedUrl("../../../../Shaders/qsb/waveslider.frag.qsb")
+    }
 
-            const mid = root._midY
-            const thumbX = root._thumbX
-            const k = 2 * Math.PI / Math.max(1, root.waveLength)
-
-            // Played squiggle
-            ctx.strokeStyle = root.waveColor
-            ctx.lineWidth = root.lineWidth
-            ctx.lineCap = "round"
-            ctx.lineJoin = "round"
-            ctx.beginPath()
-            ctx.moveTo(0, mid)
-            for (var x = 0; x <= thumbX; x += 2)
-                ctx.lineTo(x, mid + root._amp * Math.sin(k * x - root._phase))
-            ctx.lineTo(thumbX, mid + root._amp * Math.sin(k * thumbX - root._phase))
-            ctx.stroke()
-
-            // Remaining straight track
-            ctx.strokeStyle = root.trackColor
-            ctx.beginPath()
-            ctx.moveTo(thumbX, mid)
-            ctx.lineTo(root.width, mid)
-            ctx.stroke()
-
-            // Thumb
-            ctx.fillStyle = root.thumbColor
-            ctx.beginPath()
-            ctx.arc(thumbX, mid, root.thumbSize / 2, 0, Math.PI * 2)
-            ctx.fill()
-        }
+    // Thumb
+    Rectangle {
+        x: root._thumbX - width / 2
+        width: root.thumbSize
+        height: root.thumbSize
+        radius: width / 2
+        anchors.verticalCenter: parent.verticalCenter
+        color: root.thumbColor
+        z: 2
     }
 
     MouseArea {
