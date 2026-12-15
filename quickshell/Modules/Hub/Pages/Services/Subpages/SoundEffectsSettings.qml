@@ -21,7 +21,7 @@ HubPageBase {
         configKey: "services.sound.enabled"
         iconName: checked ? "volume_up" : "volume_off"
         title: "System sound effects"
-        subtitle: checked ? "Play feedback sounds for UI and system events" : "All shell sound effects muted"
+        subtitle: checked ? "Play feedback sounds for UI and system events (May increase RAM usage)" : "All shell sound effects muted"
         active: checked
         checked: MatusConfig.services.sound.enabled
     }
