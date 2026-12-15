@@ -12,6 +12,7 @@ Item {
     id: root
 
     property real _lastUiSoundMs: 0
+    property real _lastPanelSoundMs: 0
 
     readonly property var _soundEffects: ({
             "ui-click": uiClickEffect,
@@ -28,6 +29,8 @@ Item {
             "widget-snap": widgetSnapEffect,
             "widget-lock": widgetLockEffect,
             "widget-unlock": widgetUnlockEffect,
+            "panel-open": panelOpenEffect,
+            "panel-close": panelCloseEffect,
             "lockscreen": lockscreenEffect,
             "unlockscreen": unlockscreenEffect,
             "lock": lockscreenEffect,
@@ -82,6 +85,8 @@ Item {
             "widget-snap": "ui",
             "widget-lock": "ui",
             "widget-unlock": "ui",
+            "panel-open": "panel",
+            "panel-close": "panel",
             "lockscreen": "lock",
             "unlockscreen": "lock",
             "lock": "lock",
@@ -114,6 +119,8 @@ Item {
         switch (category) {
         case "ui":
             return snd.uiInteractions
+        case "panel":
+            return snd.panels
         case "lock":
             return snd.lockUnlock
         case "power":
@@ -174,11 +181,22 @@ Item {
             root._lastUiSoundMs = now
         }
 
+        if (category === "panel") {
+            const now = Date.now()
+            if (now - root._lastPanelSoundMs < 60)
+                return
+            root._lastPanelSoundMs = now
+        }
+
         root._playUnchecked(nameOrPath, root._volumeForCategory(category))
     }
 
     function playUi(kind: string): void {
         root.play(kind || "ui-click")
+    }
+
+    function playPanel(isOpen: bool): void {
+        root.play(isOpen ? "panel-open" : "panel-close")
     }
 
     function playPreview(kind: string): void {
@@ -258,6 +276,18 @@ Item {
         id: widgetUnlockEffect
 
         source: Qt.resolvedUrl("../assets/sounds/widget_unlock.wav")
+    }
+
+    SoundEffect {
+        id: panelOpenEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/panel_open.wav")
+    }
+
+    SoundEffect {
+        id: panelCloseEffect
+
+        source: Qt.resolvedUrl("../assets/sounds/panel_close.wav")
     }
 
     SoundEffect {

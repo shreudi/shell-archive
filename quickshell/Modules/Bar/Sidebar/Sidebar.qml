@@ -183,6 +183,7 @@ Item {
     function close() {
         if (!isOpen)
             return
+        MatusSoundService.playPanel(false)
         isOpen = false
         revealProgress = 0
     }

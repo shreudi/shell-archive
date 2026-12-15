@@ -77,6 +77,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        configKey: "services.sound.panels"
+        iconName: "layers"
+        title: "Panels & Overlays"
+        subtitle: checked ? "Play subtle transition sounds when opening or closing panels" : "Disabled"
+        active: checked
+        checked: MatusConfig.services.sound.panels
+        enabled: MatusConfig.services.sound.enabled
+    }
+
+    MatusToggleRow {
         configKey: "services.sound.lockUnlock"
         iconName: "lock"
         title: "Lock & Unlock"

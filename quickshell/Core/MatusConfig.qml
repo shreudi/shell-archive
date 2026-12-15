@@ -1286,6 +1286,7 @@ Item {
                     property int uiVolume: 50
                     property int alertsVolume: 75
                     property bool uiInteractions: true
+                    property bool panels: true
                     property bool lockUnlock: true
                     property bool powerBattery: true
                     property bool captureRecording: true

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Overlays
 import qs.Modules.Hub
@@ -81,6 +82,7 @@ MatusFloatingWindow {
     enableShadow: false
     minimumSize: Qt.size(960, 640)
 
+    onIsOpenChanged: MatusSoundService.playPanel(isOpen)
     onCloseFinished: {
         const page = chapterView.currentItem?.currentItem
         if (page && typeof page.resetDropdowns === "function")

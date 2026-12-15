@@ -140,6 +140,8 @@ Item {
     // --- Event Handlers & Connections ---
     onRevealChanged: {
         revealProgress = reveal ? 1 : 0
+        if (MatusOverlays.shellReady)
+            MatusSoundService.playPanel(reveal)
     }
 
     onIsBottomChanged: {

@@ -552,6 +552,17 @@ Singleton {
             chapterIdx: 5,
             subPageIdx: 5,
             section: "CATEGORIES",
+            title: "Panels & Overlays",
+            subtitle: "Play subtle transition sounds when opening or closing panels",
+            keywords: "sound effects panels overlays drawer popout launcher hub swoosh",
+            controlType: "toggle",
+            iconName: "layers",
+            configKey: "services.sound.panels"
+        },
+        {
+            chapterIdx: 5,
+            subPageIdx: 5,
+            section: "CATEGORIES",
             title: "Lock & Unlock",
             subtitle: "Play sounds when locking or unlocking the session",
             keywords: "sound effects lock unlock lockscreen session",
