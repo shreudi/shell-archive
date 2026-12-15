@@ -59,6 +59,7 @@ Item {
     // independent islands by the hosted IslandBackground spring.
     property var deforms: null
     readonly property var morphDeformMatrix: MatusConfig.bar.mode === "connected" ? BlobJelly.deform(root.deforms, "island") : islandBackground.deformMatrix
+    property var _pendingActionCallback: null
 
     function registerPopup() {
         if (!popupRegistered) {
@@ -106,6 +107,17 @@ Item {
         root.morphDuration = MatusMotion.durationDefaultSpatial
         root.morphCurve = MatusMotion.curveDefaultSpatial
         expandedState.closeSession()
+    }
+
+    function dispatchAfterClose(actionFn) {
+        if (!actionFn)
+            return
+        if (root.isExpanded) {
+            root._pendingActionCallback = actionFn
+            root.close()
+        } else {
+            actionFn()
+        }
     }
 
     function openPower() {
@@ -405,6 +417,14 @@ Item {
             visible: opacity > 0.01
             onFocusRequested: root.close()
             onCloseRequested: root.close()
+            onDispatchAfterCloseRequested: fn => root.dispatchAfterClose(fn)
+            onVisibleChanged: {
+                if (!visible && root._pendingActionCallback) {
+                    const callback = root._pendingActionCallback
+                    root._pendingActionCallback = null
+                    Qt.callLater(callback)
+                }
+            }
 
             Behavior on opacity {
                 MatusAnim {
