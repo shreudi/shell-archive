@@ -117,27 +117,97 @@ Item {
         return Qt.rect(x, y, Math.ceil(Math.min(root.width, right)) - x, Math.ceil(Math.min(root.height, bottom)) - y)
     }
 
+    function _cornersEqual(a: var, b: var): bool {
+        if (a === b)
+            return true
+        if (!a || !b)
+            return false
+        return a.tl === b.tl && a.tr === b.tr && a.br === b.br && a.bl === b.bl
+    }
+
+    function _joinsEqual(a: var, b: var): bool {
+        if (a === b)
+            return true
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length)
+            return false
+        for (let i = 0; i < a.length; i++) {
+            if (a[i] !== b[i])
+                return false
+        }
+        return true
+    }
+
+    function _shapesEqual(a: var, b: var): bool {
+        const listA = a ?? []
+        const listB = b ?? []
+        if (listA === listB)
+            return true
+        if (listA.length !== listB.length)
+            return false
+        for (let i = 0; i < listA.length; i++) {
+            const sa = listA[i]
+            const sb = listB[i]
+            if (sa === sb)
+                continue
+            if (!sa || !sb)
+                return false
+            if (sa.id !== sb.id || sa.x !== sb.x || sa.y !== sb.y || sa.width !== sb.width || sa.height !== sb.height || sa.radius !== sb.radius || sa.fuse !== sb.fuse || sa.material !== sb.material)
+                return false
+            if (!_cornersEqual(sa.corners, sb.corners) || !_joinsEqual(sa.joins, sb.joins))
+                return false
+        }
+        return true
+    }
+
+    function _dentsEqual(a: var, b: var): bool {
+        const listA = a ?? []
+        const listB = b ?? []
+        if (listA === listB)
+            return true
+        if (listA.length !== listB.length)
+            return false
+        for (let i = 0; i < listA.length; i++) {
+            const da = listA[i]
+            const db = listB[i]
+            if (da === db)
+                continue
+            if (!da || !db)
+                return false
+            if (da.x !== db.x || da.y !== db.y || da.radius !== db.radius || da.depth !== db.depth)
+                return false
+        }
+        return true
+    }
+
     function _flushShapes() {
         if (!root._shapesDirty)
             return
         root._shapesDirty = false
-        root._shapeSnapshot = root.shapes ?? []
-        root._dentSnapshot = root.dents ?? []
+        const nextShapes = root.shapes ?? []
+        const nextDents = root.dents ?? []
+        if (_shapesEqual(nextShapes, root._shapeSnapshot) && _dentsEqual(nextDents, root._dentSnapshot))
+            return
+        root._shapeSnapshot = nextShapes
+        root._dentSnapshot = nextDents
         root._shapeRevision++
     }
 
     onShapesChanged: {
+        if (_shapesEqual(root.shapes, root._shapeSnapshot))
+            return
         root._shapesDirty = true
         // Hidden windows skip frame requests; exposure renders the dirty state anyway.
         const win = root.Window.window
-        if (win?.visible)
+        if (root.visible && win?.visible)
             win.update()
     }
 
     onDentsChanged: {
+        if (_dentsEqual(root.dents, root._dentSnapshot))
+            return
         root._shapesDirty = true
         const win = root.Window.window
-        if (win?.visible)
+        if (root.visible && win?.visible)
             win.update()
     }
 

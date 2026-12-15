@@ -65,10 +65,11 @@ Item {
     Item {
         id: shadowHost
 
+        visible: root.visible && (pillShape.visible || notchField.visible)
         width: Math.max(root.width, root.maxWidth) + 2 * (root.shadowMargin + root.roundedCornerRadius)
         height: Math.max(root.height, root.maxHeight) + 2 * root.shadowMargin
         anchors.centerIn: parent
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.enabled: visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
 
         layer.effect: MultiEffect {
