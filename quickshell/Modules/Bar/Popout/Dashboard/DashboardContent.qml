@@ -28,6 +28,7 @@ RowLayout {
     // --- Public API ---
     property bool isOpen: false
     property var bar: null
+    property real maxHeight: 0
     property bool showNav: true
     property bool island: false
 
@@ -37,7 +38,7 @@ RowLayout {
     readonly property bool canGoBack: root.backStack.length > 1
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader, notificationsLoader, batteryLoader, controlCenterLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
-    readonly property real maxViewHeight: (!root.bar || !root.bar.screen ? 600 : Math.max(300, root.bar.screen.height - 80)) - Theming.panelPadding * 2
+    readonly property real maxViewHeight: (root.maxHeight > 0 ? root.maxHeight : (!root.bar || !root.bar.screen ? 600 : Math.max(300, root.bar.screen.height - 80))) - Theming.panelPadding * 2
 
     // --- Signals ---
     // Bubble-up from views so the popout host can close

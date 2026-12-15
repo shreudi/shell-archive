@@ -23,6 +23,7 @@ Item {
 
     property string _activeDialog: ""
     readonly property real _naturalHeight: header.implicitHeight + Theming.spacingMd + contentCol.implicitHeight
+    readonly property real _clampedNaturalHeight: root.maxHeight > 0 ? Math.min(root._naturalHeight, root.maxHeight) : root._naturalHeight
     readonly property real _dialogMinHeight: root._activeDialog !== "" ? Math.round(420 * Theming.paddingMultiplier) : 0
     readonly property real _targetHeight: Math.max(root._naturalHeight, root._dialogMinHeight)
 
@@ -61,11 +62,16 @@ Item {
         service: MatusNightLightService
     }
 
-    // Main landscape stack: pinned header + scrollable grid & edit tray
+    // Main landscape stack: pinned header + scrollable grid & edit tray.
+    // Sized to _clampedNaturalHeight instead of anchors.fill so opening a dialog
+    // never resizes mainLayout while its MultiEffect blur layer is active.
     ColumnLayout {
         id: mainLayout
 
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: root._clampedNaturalHeight
         spacing: Theming.spacingMd
 
         layer.enabled: dialogHost.openProgress > 0.001
@@ -99,7 +105,6 @@ Item {
             contentHeight: contentCol.implicitHeight
             flickableDirection: Flickable.VerticalFlick
             boundsBehavior: Flickable.StopAtBounds
-            layer.enabled: visible && contentCol.implicitHeight > height + 1
 
             ColumnLayout {
                 id: contentCol

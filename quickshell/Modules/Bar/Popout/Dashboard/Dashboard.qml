@@ -91,6 +91,7 @@ Item {
 
             isOpen: overlay.isOpen
             bar: root.bar
+            maxHeight: root.maxHeight
             showNav: MatusConfig.bar.dashboard.showNav
             anchors.fill: parent
             onFocusRequested: {
