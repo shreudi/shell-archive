@@ -103,12 +103,6 @@ func TestSaveAndCopy(t *testing.T) {
 	if !bytes.Equal(readBack, dummyPNG) {
 		t.Errorf("Saved content does not match")
 	}
-
-	// Verify suppression flag was written
-	suppressFile := filepath.Join(snipDir, ".suppress_clipboard_notif")
-	if _, err := os.Stat(suppressFile); err != nil {
-		t.Errorf("Suppression flag not found: %v", err)
-	}
 }
 
 func TestCopyFile(t *testing.T) {

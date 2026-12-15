@@ -828,12 +828,6 @@ func saveAndCopy(pngBytes []byte, dstPath string, copyClipboard bool) error {
 		return fmt.Errorf("rename to %s: %w", dstPath, err)
 	}
 
-	// Touch suppression flag so clipboard watcher does not trigger duplicate notification
-	if err := os.MkdirAll(snipDir, 0700); err == nil {
-		suppressFlag := filepath.Join(snipDir, ".suppress_clipboard_notif")
-		_ = os.WriteFile(suppressFlag, []byte("1"), 0600)
-	}
-
 	if copyClipboard {
 		cmd := exec.Command("wl-copy", "--type", "image/png")
 		cmd.Stdin = bytes.NewReader(pngBytes)

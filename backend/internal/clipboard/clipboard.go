@@ -37,7 +37,6 @@ func runtimePath(subpaths ...string) string {
 
 func getClipDir() string      { return runtimePath("clipboard-notif") }
 func getClipImageDir() string { return runtimePath("cliphist-image") }
-func getLockFile() string     { return runtimePath("snip", ".suppress_clipboard_notif") }
 func getLastHashFile() string { return runtimePath("clipboard-notif", ".last_hash") }
 
 const (
@@ -602,10 +601,6 @@ func (s *Service) startWatcher() {
 
 // HandleClipNotify processes image bytes piped via stdin from wl-paste --watch.
 func HandleClipNotify() {
-	if IsSuppressed(getLockFile(), 3*time.Second) {
-		return
-	}
-
 	data, err := io.ReadAll(os.Stdin)
 	if err != nil || len(data) == 0 {
 		return
@@ -637,15 +632,6 @@ func HandleClipNotify() {
 	notifyCancel()
 
 	PruneOldClips(clipDir, maxClips)
-}
-
-// IsSuppressed checks whether the lock file exists and was modified within threshold.
-func IsSuppressed(path string, threshold time.Duration) bool {
-	info, err := os.Stat(path)
-	if err != nil {
-		return false
-	}
-	return time.Since(info.ModTime()) < threshold
 }
 
 // PruneOldClips deletes all but the N most recent clip_*.png files in the target directory.
