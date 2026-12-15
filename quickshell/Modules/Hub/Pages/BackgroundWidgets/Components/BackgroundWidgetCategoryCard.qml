@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -120,6 +121,9 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: card.activated()
+        onClicked: {
+            MatusSoundService.playUi("ui-nav")
+            card.activated()
+        }
     }
 }

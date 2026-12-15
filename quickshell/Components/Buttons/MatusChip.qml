@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -38,6 +39,7 @@ Rectangle {
     property var tone: null
     property real chipHeight: root._sizeHeight
     property real iconSize: root._sizeIconSize
+    property bool soundEnabled: true
     readonly property alias hovered: ma.containsMouse
     readonly property alias pressed: ma.containsPress
 
@@ -270,6 +272,8 @@ Rectangle {
                 ripple.triggerRipple(mouse.x, mouse.y)
         }
         onClicked: function (mouse) {
+            if (root.soundEnabled)
+                MatusSoundService.playUi("ui-click")
             if (mouse.button === Qt.RightButton) {
                 root.rightClicked()
             } else {

@@ -233,6 +233,7 @@ Item {
         // from applyWallpaper (as matugen can take some time doing user's posthook)
         // so colour doesnt flicker briefly to previous.
         if (root.sourcePreviewActive) {
+            MatusSoundService.playUi("ui-nav")
             MatusMatugenService.holdPreview()
             MatusMatugenService.setSourceIndex(MatusMatugenService.previewSourceIndex)
             MatusMatugenService.previewSourceIndex = -1
@@ -241,6 +242,7 @@ Item {
             return
         }
         root.applyingWallpaper = true
+        MatusSoundService.playUi("ui-nav")
         MatusWallpaperService.applyWallpaper(targetUrl, !MatusConfig.wallpaper.livePreview)
         MatusLogger.log("Launcher", "Applied wallpaper from carousel")
         closeRequested()
@@ -622,6 +624,7 @@ Item {
                         if (wpCard.isCurrent) {
                             root.activateCurrent()
                         } else {
+                            MatusSoundService.playUi("ui-nav")
                             carousel.currentIndex = wpCard.index
                         }
                     }
@@ -684,7 +687,10 @@ Item {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: MatusMatugenService.previewSourceIndex = swatchSlot.index
+                                    onClicked: {
+                                        MatusSoundService.playUi("ui-click")
+                                        MatusMatugenService.previewSourceIndex = swatchSlot.index
+                                    }
                                 }
                             }
                         }

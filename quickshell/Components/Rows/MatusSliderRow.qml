@@ -31,6 +31,7 @@ MatusConnectedRect {
     property string configKey: ""
     property int sliderVariant: MatusSlider.Variant.S
     property bool updateOnRelease: false
+    property bool soundEnabled: true
     readonly property bool _hasTitle: root.title !== ""
     readonly property bool _hasSubtitle: root.mode === MatusSliderRow.Mode.TitleSubtitle && root.subtitle !== ""
     readonly property real _horizontalInset: Math.round(8 * Theming.paddingMultiplier)
@@ -132,6 +133,7 @@ MatusConnectedRect {
             unit: root.unit
             enabled: root.enabled
             active: root.active
+            soundEnabled: root.soundEnabled
             onMoved: {
                 if (!root.updateOnRelease)
                     root._commitValue(Math.round(slider.value))

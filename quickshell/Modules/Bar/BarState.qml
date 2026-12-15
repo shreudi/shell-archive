@@ -104,6 +104,16 @@ Item {
     readonly property real alongOffset: orientation === BarGeometry.Orientation.Vertical ? orientationOffsetY : orientationOffsetX
     readonly property var offsetDelta: geometry ? geometry.offsetDelta(alongOffset, acrossOffset) : Qt.rect(0, 0, 0, 0)
 
+    onBarRevealChanged: {
+        if (MatusOverlays.shellReady)
+            MatusSoundService.playPanel(barReveal)
+    }
+
+    onDynamicIslandRevealChanged: {
+        if (MatusOverlays.shellReady && orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive)
+            MatusSoundService.playPanel(dynamicIslandReveal)
+    }
+
     // --- Child Objects ---
     // Position flip restarts the slide-in from the new edge;
     // geometry owns orientation/edge so the bar bools are gone.

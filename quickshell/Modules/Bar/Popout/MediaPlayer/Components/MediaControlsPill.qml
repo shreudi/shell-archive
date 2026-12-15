@@ -88,6 +88,7 @@ Rectangle {
             morphDuration: MatusMotion.durationShort4
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
+                MatusSoundService.playUi("ui-click")
                 if (root.player)
                     root.player.shuffle = !root.player.shuffle
             }
@@ -102,6 +103,7 @@ Rectangle {
             iconSize: Theming.iconSizeMd
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
+                MatusSoundService.playUi("ui-click")
                 MatusMprisService.previousOrRewind()
                 playPauseBtn.playReveal()
             }
@@ -119,6 +121,7 @@ Rectangle {
             iconSize: root.playPauseIconSize
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
+                MatusSoundService.playUi("ui-click")
                 if (root.player) {
                     const next = !(root.optimisticActive ? root.optimisticIsPlaying : root.player.isPlaying)
                     root.player.togglePlaying()
@@ -138,6 +141,7 @@ Rectangle {
             iconSize: Theming.iconSizeMd
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
+                MatusSoundService.playUi("ui-click")
                 if (root.player)
                     root.player.next()
                 playPauseBtn.playReveal()
@@ -157,6 +161,7 @@ Rectangle {
             morphDuration: MatusMotion.durationShort4
             Layout.alignment: Qt.AlignVCenter
             onClicked: {
+                MatusSoundService.playUi("ui-click")
                 if (root.player) {
                     if (root.player.loopState === MprisLoopState.None)
                         root.player.loopState = MprisLoopState.Playlist

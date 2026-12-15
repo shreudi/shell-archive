@@ -271,6 +271,11 @@ Item {
         unregisterPopup()
     }
 
+    onIsExpandedChanged: {
+        if (!isExpanded && MatusOverlays.shellReady)
+            MatusSoundService.playPanel(false)
+    }
+
     Behavior on width {
         enabled: MatusOverlays.shellReady
 

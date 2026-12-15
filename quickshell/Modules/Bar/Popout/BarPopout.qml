@@ -298,6 +298,9 @@ Item {
             unregisterPopup()
             return
         }
+        if (!isOpen)
+            return
+        MatusSoundService.playPanel(false)
         MatusOverlays.closingPopout = root
         isOpen = false
     }

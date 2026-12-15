@@ -35,6 +35,11 @@ RowLayout {
     signal notificationsClicked
     signal notesClicked
 
+    function _nav(action): void {
+        MatusSoundService.playUi(MatusSoundService.keys.uiNav)
+        action()
+    }
+
     implicitWidth: 3 * Theming.spacingMd + wideCardMinWidth + narrowCardWidth + calendar.implicitWidth + Theming.panelPadding * 2 + quickActionsWidth
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
     spacing: Theming.spacingMd
@@ -95,7 +100,7 @@ RowLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.clockClicked()
+                    onClicked: root._nav(root.clockClicked)
                 }
             }
 
@@ -149,7 +154,7 @@ RowLayout {
                     anchors.fill: parent
                     z: -1
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: MatusFaceService.pickImage()
+                    onClicked: root._nav(MatusFaceService.pickImage)
                 }
             }
         }
@@ -203,7 +208,7 @@ RowLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.musicClicked()
+                    onClicked: root._nav(root.musicClicked)
                 }
             }
 
@@ -251,7 +256,7 @@ RowLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.weatherClicked()
+                    onClicked: root._nav(root.weatherClicked)
                 }
             }
         }
@@ -269,7 +274,7 @@ RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(146 * Theming.paddingMultiplier)
 
-            onClicked: root.controlCenterClicked()
+            onClicked: root._nav(root.controlCenterClicked)
         }
 
         HomeQuickActions {
@@ -278,9 +283,9 @@ RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            onBatteryClicked: root.batteryClicked()
-            onNotificationsClicked: root.notificationsClicked()
-            onNotesClicked: root.notesClicked()
+            onBatteryClicked: root._nav(root.batteryClicked)
+            onNotificationsClicked: root._nav(root.notificationsClicked)
+            onNotesClicked: root._nav(root.notesClicked)
         }
     }
 
@@ -329,7 +334,7 @@ RowLayout {
             anchors.margins: Theming.panelPadding
 
             onDayClicked: function (day) {
-                root.calendarClicked()
+                root._nav(root.calendarClicked)
             }
         }
 
@@ -339,7 +344,7 @@ RowLayout {
             anchors.fill: parent
             z: -1
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.calendarClicked()
+            onClicked: root._nav(root.calendarClicked)
         }
     }
 }

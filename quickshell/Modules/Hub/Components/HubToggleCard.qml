@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
@@ -22,6 +23,7 @@ Rectangle {
     property int morphShape: MaterialShape.Shape.SoftBurst
     property bool checked: false
     property bool interactive: true
+    property bool soundEnabled: true
     property bool nudgeOnHover: true
     property real hoverScale: 1.02
     property real pressScale: 0.97
@@ -188,6 +190,10 @@ Rectangle {
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y)
         }
-        onClicked: root.toggled(!root.checked)
+        onClicked: {
+            if (root.soundEnabled)
+                MatusSoundService.playUi(root.checked ? "ui-toggle-off" : "ui-toggle-on")
+            root.toggled(!root.checked)
+        }
     }
 }

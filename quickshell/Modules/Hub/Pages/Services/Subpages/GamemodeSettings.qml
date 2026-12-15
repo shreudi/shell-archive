@@ -57,6 +57,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        configKey: "services.gamemode.muteSoundEffects"
+        iconName: "volume_off"
+        title: "Mute sound effects"
+        subtitle: MatusConfig.services.gamemode.muteSoundEffects ? "Silence shell UI and system sound effects during Game Mode" : "Disabled"
+        active: MatusConfig.services.gamemode.muteSoundEffects
+        checked: MatusConfig.services.gamemode.muteSoundEffects
+        enabled: !MatusGamemodeService.active
+    }
+
+    MatusToggleRow {
         configKey: "services.gamemode.cavaDisable"
         iconName: "graphic_eq"
         title: "Disable CAVA"

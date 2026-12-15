@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import M3Shapes
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
@@ -21,6 +22,7 @@ Item {
     property bool isAuthenticating: false
     property bool isCapsLock: false
     property real maxWidth: Math.round(380 * Theming.paddingMultiplier)
+    property int _prevBufferLen: 0
 
     // --- Local State ---
     readonly property var shapeQueue: {
@@ -44,6 +46,14 @@ Item {
 
     signal submitted
     signal focusRequested
+
+    onBufferChanged: {
+        if (root.buffer.length > root._prevBufferLen)
+            MatusSoundService.playKey(false)
+        else if (root.buffer.length < root._prevBufferLen && (root.buffer.length > 0 || root._prevBufferLen === 1))
+            MatusSoundService.playKey(true)
+        root._prevBufferLen = root.buffer.length
+    }
 
     // --- Layout & Geometry ---
     implicitHeight: Math.round(Theming.rowHeight * 1.15)

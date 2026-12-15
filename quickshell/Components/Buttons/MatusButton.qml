@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -38,6 +39,7 @@ Rectangle {
     property real pressScale: 0.97
     property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
     property var tone: null
+    property bool soundEnabled: true
     readonly property alias hovered: ma.containsMouse
 
     // Sizing presets lookup table: height, iconSize, fontSize, pressedRadius, squareRadius
@@ -255,7 +257,11 @@ Rectangle {
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y)
         }
-        onClicked: root.clicked()
+        onClicked: {
+            if (root.soundEnabled)
+                MatusSoundService.playUi("ui-click")
+            root.clicked()
+        }
     }
 
     Behavior on topLeftRadius {

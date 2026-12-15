@@ -32,6 +32,7 @@ This directory contains the authoritative developer documentation, architecture 
 | **[hub-tones.md](architecture/hub-tones.md)** | Hub color tones, chapter palettes, surface tiering, illustrator theming | `HubTones`, chapter palettes, row vs well vs frame surface tiering |
 | **[capture-and-overlays.md](architecture/capture-and-overlays.md)** | Screen snip, screen recording, loupe color picker, Lockscreen, Polkit | `ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `WlSessionLockSurface`, `PolkitDialog`, `MatusCenteredModal` |
 | **[system-services.md](architecture/system-services.md)** | Hybrid service integration (Native C++ vs Go socket) | `MatusDaemonService`, `MatusAudioService`, `MatusNetworkService`, `MatusTaskbarService`, `MatusResourceService`, `quickshell/Core/` |
+| **[sound-effects.md](architecture/sound-effects.md)** | Shell-wide low-latency audio feedback, voice pooling & 48 kHz asset pipeline | `MatusSoundService`, `SoundVoicePool`, `MediaDevices`, `MatusConfig.services.sound`, `quickshell/assets/sounds/` |
 | **[ipc-and-cli.md](architecture/ipc-and-cli.md)** | Quickshell frontend IPC handlers & CLI routing | `Quickshell.IpcHandler`, `quickshell/Modules/Ipc/`, `WallpaperIpc`, `ThemeIpc`, `CavaIpc`, `DndIpc`, `LockIpc`, `OverviewIpc`, `matus shell` |
 | **[edit-mode.md](architecture/edit-mode.md)** | Desktop right-click menu & background-widget edit mode | `MatusEditMode`, `MatusWidgetRegistry`, `EditModeLogic`, `matushell:desktopmenu`, `matushell:editmode`, shrink-card viewport, undo/redo closures, catalog drawer |
 | **[background-widgets.md](architecture/background-widgets.md)** | Desktop wallpaper canvas & grid snapping | `matushell:bgwidgets`, `BackgroundWidgetWrapper`, `CookieClock`, `PixelClock`, `StackedClock`, `Weather`, `WeatherPill` |
@@ -98,6 +99,7 @@ When starting any task, consult this table to find the required reading:
 | :--- | :--- |
 | **Modifying or adding a Go backend subsystem or CLI command** | `.agents/docs/backend/architecture.md`, `.agents/docs/backend/ipc-protocol.md`, `.agents/docs/backend/cli-reference.md` |
 | **Adding or modifying a QML service or hardware listener** | `.agents/docs/constraints/performance.md`, `.agents/docs/architecture/system-services.md`, `.agents/docs/backend/ipc-protocol.md` |
+| **Adding or modifying desktop sound effects or audio feedback** | `.agents/docs/architecture/sound-effects.md`, `.agents/docs/constraints/performance.md` |
 | **Creating or styling UI components or buttons** | `.agents/docs/ui/design-tokens.md`, `.agents/docs/ui/colours-hierarchy.md`, `.agents/docs/ui/components.md` |
 | **Implementing animations, transitions, or size morphs** | `.agents/docs/ui/motion-and-shapes.md`, `.agents/docs/constraints/performance.md` |
 | **Modifying status bar, dock, popouts, or unified layer window** | `.agents/docs/architecture/unified-shell.md`, `.agents/docs/architecture/bar-panels.md`, `.agents/docs/architecture/drawers.md` |

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
@@ -14,6 +15,8 @@ MatusConnectedRect {
     property alias active: rowLayout.active
     property alias showIconCircle: rowLayout.showIconCircle
     property bool interactive: true
+    property bool soundEnabled: true
+    property string clickSound: "ui-click"
     property bool nudgeOnHover: true
     property real hoverScale: 1.01
     property real pressScale: 0.96
@@ -92,6 +95,10 @@ MatusConnectedRect {
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y)
         }
-        onClicked: root.clicked()
+        onClicked: {
+            if (root.soundEnabled)
+                MatusSoundService.playUi(root.clickSound)
+            root.clicked()
+        }
     }
 }

@@ -122,6 +122,8 @@ Item {
         }
     }
 
+    onIsOpenChanged: MatusSoundService.playPanel(isOpen)
+
     Timer {
         id: holdTimer
 

@@ -21,6 +21,7 @@ Singleton {
     property var drawersContent: null
     property var systemTrayPopup: null
     property var activeOverlay: null
+    property var _prevActiveOverlay: null
     // Popout animating closed — its slap can outlive activeOverlay; read by
     // BarPopoutBackground for the band slap.
     property var closingPopout: null
@@ -163,6 +164,12 @@ Singleton {
                 flushOverlay(key)
             }
         }
+    }
+
+    onActiveOverlayChanged: {
+        if (root.activeOverlay !== null && root._prevActiveOverlay !== root.activeOverlay)
+            MatusSoundService.playPanel(true)
+        root._prevActiveOverlay = root.activeOverlay
     }
 
     onFlushOverlays: {

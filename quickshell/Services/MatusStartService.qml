@@ -29,4 +29,5 @@ QtObject {
     readonly property var lock: MatusLockService
     readonly property var notification: MatusNotificationService
     readonly property var taskbar: MatusTaskbarService
+    readonly property var sound: MatusSoundService
 }

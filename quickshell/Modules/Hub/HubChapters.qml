@@ -320,6 +320,11 @@ Singleton {
                     title: "Notifications",
                     iconName: "notifications",
                     pageCompId: 5
+                },
+                {
+                    title: "Sound effects",
+                    iconName: "volume_up",
+                    pageCompId: 6
                 }
             ]
         },

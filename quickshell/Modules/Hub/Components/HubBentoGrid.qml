@@ -340,6 +340,7 @@ Item {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: mouse => {
                                             mouse.accepted = true
+                                            MatusSoundService.playUi("ui-click")
                                             if (swatchSlot.hasRealSource)
                                                 MatusMatugenService.setSourceIndex(swatchSlot.index)
                                             else

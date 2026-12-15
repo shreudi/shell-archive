@@ -160,8 +160,10 @@ Item {
                     cardRipple.triggerRipple(mouse.x, mouse.y)
             }
             onClicked: {
-                if (!root.isBlocked)
+                if (!root.isBlocked) {
+                    MatusSoundService.playUi("ui-nav")
                     root.activated()
+                }
             }
         }
 
@@ -282,7 +284,10 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: MatusMatugenService.setSourceIndex(swatchSlot.index)
+                            onClicked: {
+                                MatusSoundService.playUi("ui-click")
+                                MatusMatugenService.setSourceIndex(swatchSlot.index)
+                            }
                         }
                     }
                 }

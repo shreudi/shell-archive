@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
@@ -92,7 +93,10 @@ Rectangle {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: card.toggleRequested()
+            onClicked: {
+                MatusSoundService.playUi(card._added ? "ui-toggle-off" : "ui-toggle-on")
+                card.toggleRequested()
+            }
         }
 
         // Hover state layer
@@ -162,8 +166,12 @@ Rectangle {
                         text: card._added ? "Added" : "Add"
                         textAlignment: Text.AlignHCenter
                         active: card._added
+                        soundEnabled: false
                         tone: card.effTone
-                        onClicked: card.toggleRequested()
+                        onClicked: {
+                            MatusSoundService.playUi(card._added ? "ui-toggle-off" : "ui-toggle-on")
+                            card.toggleRequested()
+                        }
                     }
 
                     MatusIconButton {

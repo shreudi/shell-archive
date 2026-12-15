@@ -301,6 +301,11 @@ Singleton {
                 Component {
                     NotificationsSettings {}
                 }
+
+                // id: 6
+                Component {
+                    SoundEffectsSettings {}
+                }
             }
         },
         // 6 — System & Devices

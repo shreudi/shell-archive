@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Shapes
@@ -88,7 +89,10 @@ Rectangle {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: card.addRequested()
+            onClicked: {
+                MatusSoundService.playUi("widget-select")
+                card.addRequested()
+            }
         }
 
         // Hover state layer

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -80,6 +81,9 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: mouse => ripple.triggerRipple(mouse.x, mouse.y)
-        onClicked: root.hubState.openChapter(root.chapterIdx)
+        onClicked: {
+            MatusSoundService.playUi("ui-nav")
+            root.hubState.openChapter(root.chapterIdx)
+        }
     }
 }

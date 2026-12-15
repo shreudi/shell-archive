@@ -143,6 +143,8 @@ RowLayout {
                 TextField {
                     id: searchInput
 
+                    property int _prevLen: 0
+
                     anchors.fill: parent
                     verticalAlignment: TextInput.AlignVCenter
                     background: null
@@ -156,6 +158,8 @@ RowLayout {
                     text: root.hubState.searchQuery
 
                     onTextEdited: {
+                        MatusSoundService.playKey(text.length < _prevLen)
+                        _prevLen = text.length
                         if (text.trim().length === 0) {
                             searchDebounceTimer.stop()
                             root.hubState.searchQuery = ""
@@ -169,6 +173,7 @@ RowLayout {
                     Keys.onEscapePressed: {
                         searchDebounceTimer.stop()
                         text = ""
+                        _prevLen = 0
                         root.hubState.openHome()
                     }
                 }

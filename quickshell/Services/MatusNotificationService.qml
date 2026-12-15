@@ -693,8 +693,10 @@ Item {
             notificationAdded(notifData)
 
             // History records regardless of DND/popup gating — only transients skip
-            if (!notifData.isTransient)
+            if (!notifData.isTransient) {
                 _addToHistory(notifData)
+                MatusSoundService.play("notification")
+            }
 
             if (!notifData.isTransient && root._shouldShowPopup(notifData.urgency)) {
                 root._addPopup(notifData)

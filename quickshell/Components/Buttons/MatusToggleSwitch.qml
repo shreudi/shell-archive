@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -9,6 +10,7 @@ Rectangle {
 
     property bool checked: false
     property var tone: null
+    property bool soundEnabled: true
     property real _progress: checked ? 1 : 0
 
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
@@ -73,7 +75,11 @@ Rectangle {
 
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.toggled()
+        onClicked: {
+            if (root.soundEnabled)
+                MatusSoundService.playUi(root.checked ? "ui-toggle-off" : "ui-toggle-on")
+            root.toggled()
+        }
     }
 
     // Track recolor (FastEffects: colors never overshoot).

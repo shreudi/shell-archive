@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Templates as T
 import Quickshell
 import qs.Core
+import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
@@ -48,6 +49,7 @@ T.Slider {
     property bool showValueIndicator: true
     property string unit: ""
     property bool flipIndicator: false
+    property bool soundEnabled: true
     readonly property bool isIndicatorVisible: valueIndicator.visible
 
     property color inactiveColor: Theming.withAlpha(root.effTone ? root.effTone.bg : Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
@@ -154,6 +156,7 @@ T.Slider {
     readonly property real _requiredIndicatorClearance: root._indicatorHeight + root._indicatorGap
     property real _containerTopY: 0
     property bool _insufficientTopClearance: false
+    property bool _wasPressed: false
     readonly property bool _effectiveFlipBelow: !root.isVertical && (root.flipIndicator || root._insufficientTopClearance)
     readonly property real _handleTrackCenter: root.handle ? root.handle.x + (root.handle.width / 2) : 0
     readonly property real _indicatorWidth: Math.max(root._indicatorHeight, indicatorText.implicitWidth + Math.round(28 * Theming.spacingMultiplier))
@@ -204,8 +207,14 @@ T.Slider {
     onIsVerticalChanged: root._updateIndicatorPlacement()
     onParentChanged: root._updateIndicatorPlacement()
     onPressedChanged: {
-        if (root.pressed)
+        if (root.pressed) {
+            root._wasPressed = true
             root._updateIndicatorPlacement()
+        } else if (root._wasPressed) {
+            root._wasPressed = false
+            if (root.soundEnabled)
+                MatusSoundService.playUi("ui-tick")
+        }
     }
     Component.onCompleted: root._updateIndicatorPlacement()
 

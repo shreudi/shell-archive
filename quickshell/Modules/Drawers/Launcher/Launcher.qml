@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Core
+import qs.Services
 
 // Launcher panel: hosts LauncherContent and exposes the open/close/toggle
 // entry points consumed by the drawers host.
@@ -60,6 +61,7 @@ Item {
 
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
     implicitWidth: launcherContent.implicitWidth + 2 * Theming.panelPaddingLg
+    onIsOpenChanged: MatusSoundService.playPanel(isOpen)
     focus: true
 
     // Launcher UI content — search field, results list, and command views.
