@@ -58,7 +58,7 @@ Rectangle {
     signal dispatchAfterCloseRequested(var actionFn)
     signal closeRequested
 
-    implicitHeight: root.effectiveStyle === "banner" ? Math.round(200 * Theming.paddingMultiplier) : root.effectiveStyle === "hero" ? Math.round(176 * Theming.paddingMultiplier) : root.effectiveStyle === "headline" ? Math.round(124 * Theming.paddingMultiplier) : root.effectiveStyle === "split" ? Math.round(156 * Theming.paddingMultiplier) : Math.round(56 * Theming.paddingMultiplier)
+    implicitHeight: root.effectiveStyle === "banner" ? Math.round(200 * Theming.paddingMultiplier) : root.effectiveStyle === "hero" ? Math.round(176 * Theming.paddingMultiplier) : root.effectiveStyle === "headline" ? Math.round(132 * Theming.paddingMultiplier) : root.effectiveStyle === "split" ? Math.round(156 * Theming.paddingMultiplier) : Math.round(56 * Theming.paddingMultiplier)
     radius: Theming.radius
     color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
     clip: true
@@ -73,6 +73,7 @@ Rectangle {
     BannerFace {
         anchors.fill: parent
         visible: root.effectiveStyle === "banner"
+        revealed: root.isOpen && visible
         editMode: root.editMode
         settingsOpen: root.settingsOpen
         greetingText: root.greetingText
@@ -82,10 +83,11 @@ Rectangle {
         onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
     }
 
-    // Single dense row, no wallpaper
+    // Twin-pill compact row
     CompactFace {
         anchors.fill: parent
         visible: root.effectiveStyle === "compact"
+        revealed: root.isOpen && visible
         editMode: root.editMode
         settingsOpen: root.settingsOpen
         greetingText: root.greetingText
@@ -95,10 +97,11 @@ Rectangle {
         onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
     }
 
-    // Identity left, wallpaper panel with 2x2 actions right
+    // Full-bleed wallpaper poster
     HeroFace {
         anchors.fill: parent
         visible: root.effectiveStyle === "hero"
+        revealed: root.isOpen && visible
         editMode: root.editMode
         settingsOpen: root.settingsOpen
         greetingText: root.greetingText
@@ -108,10 +111,11 @@ Rectangle {
         onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
     }
 
-    // Hero greeting type, uptime chip, connected action pill
+    // Atmospheric typographic header
     HeadlineFace {
         anchors.fill: parent
         visible: root.effectiveStyle === "headline"
+        revealed: root.isOpen && visible
         editMode: root.editMode
         settingsOpen: root.settingsOpen
         greetingText: root.greetingText
@@ -121,10 +125,11 @@ Rectangle {
         onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
     }
 
-    // PrimaryContainer band over neutral row, avatar overlapping the seam
+    // Side-by-side wallpaper & tonal card
     SplitFace {
         anchors.fill: parent
         visible: root.effectiveStyle === "split"
+        revealed: root.isOpen && visible
         editMode: root.editMode
         settingsOpen: root.settingsOpen
         greetingText: root.greetingText
@@ -215,13 +220,17 @@ Rectangle {
         }
     }
 
-    // One header action button; colors/shapes adapt to the face's action mode ("cookie" or "segmented")
+    // One header action button; colors/shapes adapt to the face's action mode ("cookie" or "pill")
     component ActionButton: MatusIconButton {
+        id: actionBtn
+
         required property string action
         required property string mode
         required property bool editMode
         required property bool settingsOpen
         required property real btnSize
+        property bool revealed: false
+        property int revealDelay: 220
 
         readonly property bool _isPill: mode === "pill"
         readonly property bool _isEditActive: action === "edit" && editMode
@@ -243,6 +252,19 @@ Rectangle {
         hoverIconColor: Theming.primaryOn
         rippleColor: Theming.primaryOn
         onClicked: actionClicked(action)
+        onRevealedChanged: {
+            if (revealed && !_isPill)
+                leapRevealTimer.restart()
+            else
+                leapRevealTimer.stop()
+        }
+
+        Timer {
+            id: leapRevealTimer
+
+            interval: MatusMotion.scaledMs(actionBtn.revealDelay)
+            onTriggered: actionBtn.triggerLeap()
+        }
     }
 
     // The four header actions in a face-specific arrangement ("cookie" row or "pill" container)
@@ -251,8 +273,10 @@ Rectangle {
 
         required property bool editMode
         required property bool settingsOpen
+        property bool revealed: false
         property string mode: "cookie"
         property real buttonSize: Theming.iconCircleSize
+        property int revealBaseDelay: 220
         readonly property var _actions: ["edit", "settings", "lock", "power"]
 
         signal editModeToggled
@@ -285,12 +309,15 @@ Rectangle {
 
                 delegate: ActionButton {
                     required property string modelData
+                    required property int index
 
                     action: modelData
                     mode: "cookie"
                     editMode: actionsRoot.editMode
                     settingsOpen: actionsRoot.settingsOpen
                     btnSize: actionsRoot.buttonSize
+                    revealed: actionsRoot.revealed
+                    revealDelay: actionsRoot.revealBaseDelay + index * 35
                     onActionClicked: a => actionsRoot._dispatch(a)
                 }
             }
@@ -335,6 +362,7 @@ Rectangle {
     component BannerFace: Item {
         id: bannerFace
 
+        required property bool revealed
         required property bool editMode
         required property bool settingsOpen
         required property string greetingText
@@ -388,7 +416,16 @@ Rectangle {
             }
         }
 
+        RevealAnim {
+            target: wallpaperArea
+            trigger: bannerFace.revealed
+            fromScale: 1.04
+            delayBase: 120
+        }
+
         HeaderAvatar {
+            id: bannerAvatar
+
             anchors.left: parent.left
             anchors.leftMargin: Theming.spacingMd
             anchors.top: wallpaperArea.bottom
@@ -397,16 +434,36 @@ Rectangle {
             ringWidth: Math.round(3 * Theming.paddingMultiplier)
             shape: MaterialShape.Shape.Clover8Leaf
             editMode: bannerFace.editMode
+
+            transform: Translate {
+                id: bannerAvatarSlide
+            }
+        }
+
+        RevealAnim {
+            target: bannerAvatar
+            trigger: bannerFace.revealed
+            slide: bannerAvatarSlide
+            vertical: true
+            offset: Math.round(12 * Theming.spacingMultiplier)
+            fromScale: 0.72
+            delayBase: 170
         }
 
         // Greeting & uptime column
         ColumnLayout {
+            id: bannerGreetCol
+
             anchors.left: parent.left
             anchors.leftMargin: Theming.spacingMd + Math.round(52 * Theming.paddingMultiplier) + Theming.spacingSm
             anchors.right: actions.left
             anchors.rightMargin: Theming.spacingSm
             y: wallpaperArea.height + (bannerFace._bottomBarHeight - height) / 2
             spacing: -Math.round(4 * Theming.fontMultiplier)
+
+            transform: Translate {
+                id: bannerGreetSlide
+            }
 
             MatusText {
                 Layout.fillWidth: true
@@ -426,6 +483,14 @@ Rectangle {
             }
         }
 
+        RevealAnim {
+            target: bannerGreetCol
+            trigger: bannerFace.revealed
+            slide: bannerGreetSlide
+            offset: -Math.round(10 * Theming.spacingMultiplier)
+            delayBase: 210
+        }
+
         HeaderActions {
             id: actions
 
@@ -434,10 +499,25 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: (bannerFace._bottomBarHeight - implicitHeight) / 2
             mode: "cookie"
+            revealed: bannerFace.revealed
+            revealBaseDelay: 250
             editMode: bannerFace.editMode
             settingsOpen: bannerFace.settingsOpen
             onEditModeToggled: bannerFace.editModeToggled()
             onDispatchAfterCloseRequested: fn => bannerFace.dispatchAfterCloseRequested(fn)
+
+            transform: Translate {
+                id: bannerActionsSlide
+            }
+        }
+
+        RevealAnim {
+            target: actions
+            trigger: bannerFace.revealed
+            slide: bannerActionsSlide
+            offset: Math.round(10 * Theming.spacingMultiplier)
+            fromScale: 0.9
+            delayBase: 240
         }
     }
 
@@ -445,6 +525,7 @@ Rectangle {
     component CompactFace: Item {
         id: compactFace
 
+        required property bool revealed
         required property bool editMode
         required property bool settingsOpen
         required property string greetingText
@@ -464,11 +545,17 @@ Rectangle {
 
             // Left identity pill: hugs avatar + greeting naturally; spacer takes remaining gap
             Rectangle {
+                id: compactIdentityPill
+
                 Layout.preferredWidth: compactAvatar.width + compactGreet.implicitWidth + Theming.spacingSm + Math.round(19 * Theming.paddingMultiplier)
                 Layout.maximumWidth: Math.max(0, compactRow.width - compactActions.implicitWidth - Theming.spacingSm * 3)
                 implicitHeight: Math.round(42 * Theming.paddingMultiplier)
                 radius: height / 2
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+
+                transform: Translate {
+                    id: compactPillSlide
+                }
 
                 RowLayout {
                     anchors.fill: parent
@@ -498,6 +585,14 @@ Rectangle {
                 }
             }
 
+            RevealAnim {
+                target: compactIdentityPill
+                trigger: compactFace.revealed
+                slide: compactPillSlide
+                offset: -Math.round(12 * Theming.spacingMultiplier)
+                delayBase: 140
+            }
+
             Item {
                 Layout.fillWidth: true
             }
@@ -512,6 +607,18 @@ Rectangle {
                 settingsOpen: compactFace.settingsOpen
                 onEditModeToggled: compactFace.editModeToggled()
                 onDispatchAfterCloseRequested: fn => compactFace.dispatchAfterCloseRequested(fn)
+
+                transform: Translate {
+                    id: compactActionsSlide
+                }
+            }
+
+            RevealAnim {
+                target: compactActions
+                trigger: compactFace.revealed
+                slide: compactActionsSlide
+                offset: Math.round(12 * Theming.spacingMultiplier)
+                delayBase: 190
             }
         }
     }
@@ -520,6 +627,7 @@ Rectangle {
     component HeroFace: Item {
         id: heroFace
 
+        required property bool revealed
         required property bool editMode
         required property bool settingsOpen
         required property string greetingText
@@ -531,6 +639,8 @@ Rectangle {
 
         // Full-bleed wallpaper with bottom scrim (Loader so clip texture is created fresh when visible)
         Loader {
+            id: heroWallpaper
+
             anchors.fill: parent
             active: heroFace.visible
             sourceComponent: Component {
@@ -567,13 +677,26 @@ Rectangle {
             }
         }
 
+        RevealAnim {
+            target: heroWallpaper
+            trigger: heroFace.revealed
+            fromScale: 1.04
+            delayBase: 120
+        }
+
         // Top floating row: uptime pill left, cookie actions right
         RowLayout {
+            id: heroTopRow
+
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: Theming.spacingMd
             spacing: Theming.spacingSm
+
+            transform: Translate {
+                id: heroTopSlide
+            }
 
             Rectangle {
                 radius: height / 2
@@ -609,12 +732,23 @@ Rectangle {
 
             HeaderActions {
                 mode: "cookie"
+                revealed: heroFace.revealed
+                revealBaseDelay: 200
                 buttonSize: Math.round(32 * Theming.paddingMultiplier)
                 editMode: heroFace.editMode
                 settingsOpen: heroFace.settingsOpen
                 onEditModeToggled: heroFace.editModeToggled()
                 onDispatchAfterCloseRequested: fn => heroFace.dispatchAfterCloseRequested(fn)
             }
+        }
+
+        RevealAnim {
+            target: heroTopRow
+            trigger: heroFace.revealed
+            slide: heroTopSlide
+            vertical: true
+            offset: -Math.round(10 * Theming.spacingMultiplier)
+            delayBase: 170
         }
 
         // Bottom identity dock
@@ -626,15 +760,37 @@ Rectangle {
             spacing: Theming.spacingMd
 
             HeaderAvatar {
+                id: heroAvatar
+
                 size: Math.round(52 * Theming.paddingMultiplier)
                 ringWidth: Math.round(2 * Theming.paddingMultiplier)
                 shape: MaterialShape.Shape.Cookie9Sided
                 editMode: heroFace.editMode
+
+                transform: Translate {
+                    id: heroAvatarSlide
+                }
+            }
+
+            RevealAnim {
+                target: heroAvatar
+                trigger: heroFace.revealed
+                slide: heroAvatarSlide
+                vertical: true
+                offset: Math.round(12 * Theming.spacingMultiplier)
+                fromScale: 0.75
+                delayBase: 200
             }
 
             ColumnLayout {
+                id: heroGreetCol
+
                 Layout.fillWidth: true
                 spacing: -Math.round(2 * Theming.fontMultiplier)
+
+                transform: Translate {
+                    id: heroGreetSlide
+                }
 
                 MatusText {
                     Layout.fillWidth: true
@@ -654,13 +810,22 @@ Rectangle {
                     elide: Text.ElideRight
                 }
             }
+
+            RevealAnim {
+                target: heroGreetCol
+                trigger: heroFace.revealed
+                slide: heroGreetSlide
+                offset: -Math.round(10 * Theming.spacingMultiplier)
+                delayBase: 240
+            }
         }
     }
 
-    // Atmospheric typographic header: subtle shape watermark, top avatar + actions, full-width bold greeting
+    // Atmospheric typographic header: subtle shape watermark, top uptime + actions, full-width bold greeting
     component HeadlineFace: Item {
         id: headlineFace
 
+        required property bool revealed
         required property bool editMode
         required property bool settingsOpen
         required property string greetingText
@@ -676,6 +841,8 @@ Rectangle {
             clip: true
 
             MaterialShape {
+                id: headlineWatermark
+
                 width: Math.round(170 * Theming.paddingMultiplier)
                 height: width
                 x: parent.width - width * 0.55
@@ -683,6 +850,13 @@ Rectangle {
                 shape: MaterialShape.Shape.SoftBurst
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
                 rotation: 18
+            }
+
+            RevealAnim {
+                target: headlineWatermark
+                trigger: headlineFace.revealed
+                fromScale: 0.8
+                delayBase: 130
             }
         }
 
@@ -693,8 +867,14 @@ Rectangle {
 
             // Top utility row: uptime chip left, cookie actions right (no avatar)
             RowLayout {
+                id: headlineTopRow
+
                 Layout.fillWidth: true
                 spacing: Theming.spacingSm
+
+                transform: Translate {
+                    id: headlineTopSlide
+                }
 
                 Rectangle {
                     radius: height / 2
@@ -729,6 +909,8 @@ Rectangle {
 
                 HeaderActions {
                     mode: "cookie"
+                    revealed: headlineFace.revealed
+                    revealBaseDelay: 200
                     buttonSize: Math.round(32 * Theming.paddingMultiplier)
                     editMode: headlineFace.editMode
                     settingsOpen: headlineFace.settingsOpen
@@ -737,26 +919,73 @@ Rectangle {
                 }
             }
 
+            RevealAnim {
+                target: headlineTopRow
+                trigger: headlineFace.revealed
+                slide: headlineTopSlide
+                vertical: true
+                offset: -Math.round(8 * Theming.spacingMultiplier)
+                delayBase: 170
+            }
+
             Item {
                 Layout.fillHeight: true
             }
 
-            // Full-width display greeting
-            MatusText {
+            // Expressive typographic lockup (variable-font slant & weight)
+            ColumnLayout {
+                id: headlineGreet
+
                 Layout.fillWidth: true
-                text: headlineFace.greetingText + " " + headlineFace.formattedUsername
-                size: Theming.fontSizeLarger
-                weight: MatusText.Weight.DemiBold
-                color: Theming.surfaceOn
-                elide: Text.ElideRight
+                spacing: -Math.round(4 * Theming.fontMultiplier)
+
+                transform: Translate {
+                    id: headlineGreetSlide
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: headlineFace.greetingText.replace(/,$/, "").toUpperCase()
+                    size: Theming.fontSizeSmall
+                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    elide: Text.ElideRight
+                    axes: ({
+                            "wght": 700,
+                            "wdth": 110,
+                            "slnt": -6
+                        })
+                }
+
+                MatusText {
+                    Layout.fillWidth: true
+                    text: headlineFace.formattedUsername
+                    size: Math.round(28 * Theming.fontMultiplier)
+                    color: Theming.primary
+                    elide: Text.ElideRight
+                    axes: ({
+                            "wght": 800,
+                            "wdth": 100,
+                            "slnt": -10
+                        })
+                }
+            }
+
+            RevealAnim {
+                target: headlineGreet
+                trigger: headlineFace.revealed
+                slide: headlineGreetSlide
+                vertical: true
+                offset: Math.round(12 * Theming.spacingMultiplier)
+                delayBase: 220
             }
         }
     }
 
-    // Side-by-side split: wallpaper + Flower avatar tile left, tonal identity & pill-actions card right
+    // Side-by-side split: wallpaper portrait tile left, tonal identity & pill-actions card right
     component SplitFace: Item {
         id: splitFace
 
+        required property bool revealed
         required property bool editMode
         required property bool settingsOpen
         required property string greetingText
@@ -775,6 +1004,8 @@ Rectangle {
 
             // Left wallpaper portrait tile (no avatar)
             Loader {
+                id: splitWallpaper
+
                 Layout.preferredWidth: Math.round(splitFace.width * 0.36)
                 Layout.fillHeight: true
                 active: splitFace.visible
@@ -790,43 +1021,104 @@ Rectangle {
                         }
                     }
                 }
+
+                transform: Translate {
+                    id: splitWallSlide
+                }
+            }
+
+            RevealAnim {
+                target: splitWallpaper
+                trigger: splitFace.revealed
+                slide: splitWallSlide
+                offset: -Math.round(12 * Theming.spacingMultiplier)
+                fromScale: 0.94
+                delayBase: 130
             }
 
             // Right tonal identity + action pill card
             Rectangle {
+                id: splitRightCard
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: splitFace._innerRadius
                 color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
 
+                transform: Translate {
+                    id: splitCardSlide
+                }
+
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: Theming.spacingMd
-                    spacing: Math.round(2 * Theming.spacingMultiplier)
+                    spacing: Math.round(4 * Theming.spacingMultiplier)
 
-                    MatusText {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: splitFace.greetingText
-                        size: Theming.fontSizeSmall
-                        color: Theming.surfaceVariantOn
-                        elide: Text.ElideRight
+                        spacing: -Math.round(4 * Theming.fontMultiplier)
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: splitFace.greetingText.replace(/,$/, "").toUpperCase()
+                            size: Theming.fontSizeSmall
+                            color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                            elide: Text.ElideRight
+                            axes: ({
+                                    "wght": 700,
+                                    "wdth": 115,
+                                    "slnt": -6
+                                })
+                        }
+
+                        MatusText {
+                            Layout.fillWidth: true
+                            text: splitFace.formattedUsername
+                            size: Math.round(30 * Theming.fontMultiplier)
+                            color: Theming.primary
+                            elide: Text.ElideRight
+                            axes: ({
+                                    "wght": 800,
+                                    "wdth": 100,
+                                    "slnt": -10,
+                                    "ROND": 100
+                                })
+                        }
                     }
 
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: splitFace.formattedUsername
-                        size: Theming.fontSizeLarge
-                        weight: MatusText.Weight.DemiBold
-                        color: Theming.surfaceOn
-                        elide: Text.ElideRight
-                    }
+                    // Compact uptime badge
+                    Rectangle {
+                        radius: height / 2
+                        color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+                        implicitWidth: splitUptimeRow.implicitWidth + Theming.spacingMd
+                        implicitHeight: splitUptimeRow.implicitHeight + Math.round(4 * Theming.paddingMultiplier)
 
-                    MatusText {
-                        Layout.fillWidth: true
-                        text: "Up • " + splitFace.uptimeString
-                        size: Theming.fontSizeSmall
-                        color: Theming.surfaceVariantOn
-                        elide: Text.ElideRight
+                        RowLayout {
+                            id: splitUptimeRow
+
+                            anchors.centerIn: parent
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
+
+                            Rectangle {
+                                width: Math.round(6 * Theming.paddingMultiplier)
+                                height: width
+                                radius: width / 2
+                                color: Theming.primary
+                            }
+
+                            MatusText {
+                                text: "Up • " + splitFace.uptimeString
+                                size: Theming.fontSizeSmall
+                                color: Theming.surfaceVariantOn
+                                axes: ({
+                                        "wght": 600,
+                                        "wdth": 100
+                                    })
+                                font.features: ({
+                                        "tnum": 1
+                                    })
+                            }
+                        }
                     }
 
                     Item {
@@ -834,6 +1126,8 @@ Rectangle {
                     }
 
                     HeaderActions {
+                        id: splitActions
+
                         Layout.alignment: Qt.AlignRight
                         mode: "pill"
                         buttonSize: Math.round(30 * Theming.paddingMultiplier)
@@ -841,8 +1135,30 @@ Rectangle {
                         settingsOpen: splitFace.settingsOpen
                         onEditModeToggled: splitFace.editModeToggled()
                         onDispatchAfterCloseRequested: fn => splitFace.dispatchAfterCloseRequested(fn)
+
+                        transform: Translate {
+                            id: splitActionsSlide
+                        }
+                    }
+
+                    RevealAnim {
+                        target: splitActions
+                        trigger: splitFace.revealed
+                        slide: splitActionsSlide
+                        vertical: true
+                        offset: Math.round(8 * Theming.spacingMultiplier)
+                        delayBase: 230
                     }
                 }
+            }
+
+            RevealAnim {
+                target: splitRightCard
+                trigger: splitFace.revealed
+                slide: splitCardSlide
+                offset: Math.round(12 * Theming.spacingMultiplier)
+                fromScale: 0.96
+                delayBase: 170
             }
         }
     }
