@@ -41,7 +41,7 @@ PanelWindow {
 
     visible: true
     WlrLayershell.namespace: "matushell:shell"
-    WlrLayershell.layer: fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay
+    WlrLayershell.layer: (shellWindow._editSandboxActive && MatusEditMode.suppressedForPicker) ? WlrLayer.Bottom : (fullscreenDisabled ? WlrLayer.Top : WlrLayer.Overlay)
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
 

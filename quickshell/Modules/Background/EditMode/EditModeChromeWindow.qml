@@ -21,8 +21,8 @@ PanelWindow {
     color: "transparent"
     visible: MatusEditMode.presented
     WlrLayershell.namespace: "matushell:editmode"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: (MatusEditMode.active || MatusEditMode._focusHeld) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.layer: MatusEditMode.suppressedForPicker ? WlrLayer.Bottom : WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: ((MatusEditMode.active && !MatusEditMode.suppressedForPicker) || MatusEditMode._focusHeld) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors {
         top: true
@@ -41,6 +41,11 @@ PanelWindow {
     }
 
     Connections {
+        function onSuppressedForPickerChanged() {
+            if (!MatusEditMode.suppressedForPicker && MatusEditMode.active)
+                chromeFocus.forceActiveFocus()
+        }
+
         function onWidgetMenuOpenChanged() {
             if (!MatusEditMode.widgetMenuOpen)
                 chromeFocus.forceActiveFocus()

@@ -43,6 +43,8 @@ Singleton {
     property var redoStack: []
 
     readonly property bool presented: active || _animatingOut || _closingHold
+    // Drop edit-mode surfaces to Bottom while yad (normal Hyprland window) is open
+    readonly property bool suppressedForPicker: presented && MatusYadService.picking
     readonly property real cardRadius: Math.round(24 * Theming.radiusMultiplier)
     readonly property bool showBar: active && (drawerSection === "bar" || drawerSection === "style")
     readonly property bool showDock: active && (drawerSection === "dock" || drawerSection === "style")

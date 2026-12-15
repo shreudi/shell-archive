@@ -48,9 +48,9 @@ Variants {
 
         visible: (!fullscreen || canvasWindow._editPresented) && (isPrimary || visLoader.active)
         screen: modelData
-        // Raise to Top while active in edit mode; drop immediately to Bottom on
-        // exit so the expand/sweep animation finishes behind windows/overlays.
-        WlrLayershell.layer: (canvasWindow._isEditScreen && MatusEditMode.active) ? WlrLayer.Top : WlrLayer.Bottom
+        // Raise to Top while active in edit mode; drop to Bottom on exit or while
+        // a yad file picker is open so the Hyprland dialog stays above the canvas.
+        WlrLayershell.layer: (canvasWindow._isEditScreen && MatusEditMode.active && !MatusEditMode.suppressedForPicker) ? WlrLayer.Top : WlrLayer.Bottom
         WlrLayershell.namespace: "matushell:bgwidgets"
         // OnDemand only while a widget edits text (todo/notes) on primary screen outside edit mode
         WlrLayershell.keyboardFocus: (canvasWindow.isPrimary && !MatusEditMode.active && (MatusState.desktopWidgetEditing || MatusState.desktopWidgetFocused)) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
