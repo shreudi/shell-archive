@@ -393,7 +393,6 @@ PanelWindow {
         property real hostCenterX: root.width / 2
         property real hostCenterY: root.height / 2
         readonly property url _defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
-        readonly property real _cacheZoom: (MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0) ? MatusConfig.wallpaper.parallaxZoom : 1.0
         property bool _loadFailed: false
 
         width: root.width * root._parallaxZoom
@@ -405,7 +404,7 @@ PanelWindow {
         cache: true
         // Synchronous decode hits the already-warmed WallpaperContent/Lockscreen cache key without flicker
         asynchronous: false
-        sourceSize: root.overviewScreen ? Qt.size(Math.round(root.overviewScreen.width * wallImg._cacheZoom * Screen.devicePixelRatio), Math.round(root.overviewScreen.height * wallImg._cacheZoom * Screen.devicePixelRatio)) : undefined
+        sourceSize: root.overviewScreen ? Qt.size(Math.round(root.overviewScreen.width * root._parallaxZoom * Screen.devicePixelRatio), Math.round(root.overviewScreen.height * root._parallaxZoom * Screen.devicePixelRatio)) : undefined
 
         transform: Scale {
             origin.x: wallImg.hostCenterX - wallImg.x
