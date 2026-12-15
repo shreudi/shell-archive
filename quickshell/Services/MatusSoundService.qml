@@ -161,10 +161,6 @@ Item {
     }
 
     // Lazy-loaded SoundEffect pool so disabled sound effects allocate zero audio resources
-    MediaDevices {
-        id: mediaDevices
-    }
-
     Loader {
         id: soundPoolLoader
 
@@ -172,6 +168,8 @@ Item {
         asynchronous: true
 
         sourceComponent: Item {
+            id: soundPool
+
             readonly property var effects: ({
                     "ui-click": uiClickEffect,
                     "ui-nav": uiNavEffect,
@@ -222,9 +220,14 @@ Item {
                     "power-unplug": deviceRemovedEffect
                 })
 
+            MediaDevices {
+                id: mediaDevices
+            }
+
             SoundVoicePool {
                 id: uiClickEffect
 
+                mediaDevices: mediaDevices
                 source: Qt.resolvedUrl("../assets/sounds/ui_click.wav")
             }
 
@@ -238,18 +241,21 @@ Item {
             SoundVoicePool {
                 id: uiTickEffect
 
+                mediaDevices: mediaDevices
                 source: Qt.resolvedUrl("../assets/sounds/ui_tick.wav")
             }
 
             SoundVoicePool {
                 id: keyTypeEffect
 
+                mediaDevices: mediaDevices
                 source: Qt.resolvedUrl("../assets/sounds/key_type.wav")
             }
 
             SoundVoicePool {
                 id: keyDeleteEffect
 
+                mediaDevices: mediaDevices
                 source: Qt.resolvedUrl("../assets/sounds/key_delete.wav")
             }
 
@@ -451,8 +457,9 @@ Item {
         id: pool
 
         required property url source
+        required property MediaDevices mediaDevices
         property int _cursor: 0
-        readonly property list<SoundEffect> _voices: [v0, v1, v2, v3]
+        readonly property list<SoundEffect> _voices: [v0, v1]
 
         function playWithVolume(vol: real): void {
             const n = pool._voices.length
@@ -477,28 +484,14 @@ Item {
         SoundEffect {
             id: v0
 
-            audioDevice: mediaDevices.defaultAudioOutput
+            audioDevice: pool.mediaDevices.defaultAudioOutput
             source: pool.source
         }
 
         SoundEffect {
             id: v1
 
-            audioDevice: mediaDevices.defaultAudioOutput
-            source: pool.source
-        }
-
-        SoundEffect {
-            id: v2
-
-            audioDevice: mediaDevices.defaultAudioOutput
-            source: pool.source
-        }
-
-        SoundEffect {
-            id: v3
-
-            audioDevice: mediaDevices.defaultAudioOutput
+            audioDevice: pool.mediaDevices.defaultAudioOutput
             source: pool.source
         }
     }
