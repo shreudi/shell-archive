@@ -14,8 +14,6 @@ Item {
     property alias isOpen: overlay.isOpen
 
     // --- Layout & Geometry ---
-    readonly property int popupMaxMargin: 80
-    readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     property var _pendingActionCallback: null
 
     signal closeFinished
@@ -73,7 +71,7 @@ Item {
         fixedMiddlePan: true
         bar: root.bar
         popupWidth: content.implicitWidth + Theming.panelPadding * 2
-        popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, root.maxHeight)
+        popupHeight: Math.min(content.implicitHeight + Theming.panelPadding * 2, content.effectiveMaxHeight)
         contentHeight: popupHeight
         onCloseRequested: root.close()
         onCloseFinished: {
@@ -91,7 +89,6 @@ Item {
 
             isOpen: overlay.isOpen
             bar: root.bar
-            maxHeight: root.maxHeight
             showNav: MatusConfig.bar.dashboard.showNav
             anchors.fill: parent
             onFocusRequested: {
