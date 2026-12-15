@@ -1302,6 +1302,7 @@ Item {
                     property bool disableShellOnFullscreen: true
                     property bool cavaDisable: true
                     property bool wallpaperDisable: true
+                    property bool disableWindowBlur: true
                     property bool nightLightDisable: true
                     property bool hyprAnimations: true
                     property bool hyprBlur: true

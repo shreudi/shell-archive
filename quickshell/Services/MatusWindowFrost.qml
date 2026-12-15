@@ -22,6 +22,8 @@ Item {
     function _frostActive(monitor: var, compositor: bool): bool {
         if (!MatusConfig.configLoaded || MatusWallpaperService.walldRendering !== compositor)
             return false
+        if (MatusGamemodeService.active && MatusConfig.services.gamemode.disableWindowBlur)
+            return false
         return MatusConfig.wallpaper.windowBlur.enabled && MatusHyprlandState.monitorHasWindows(monitor) && !MatusHyprlandState.isMonitorFullscreen(monitor) && !MatusLockService.locked
     }
 
