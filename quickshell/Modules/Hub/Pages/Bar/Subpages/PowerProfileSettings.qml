@@ -46,4 +46,25 @@ HubPageBase {
         checked: MatusConfig.bar.widgets.powerProfile.showPercentage
         configKey: "bar.widgets.powerProfile.showPercentage"
     }
+
+    MatusConnectedRow {
+        interactive: false
+        active: true
+        iconName: "ads_click"
+        title: "Click action"
+        subtitle: MatusConfig.bar.widgets.powerProfile.clickAction === "dashboard" ? "Opens the dashboard battery view" : "Toggles the power profile popout"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Popout", "Dashboard"]
+                currentIndex: MatusConfig.bar.widgets.powerProfile.clickAction === "dashboard" ? 1 : 0
+                onSelected: function (index) {
+                    const action = index === 1 ? "dashboard" : "popout"
+                    MatusConfig.bar.widgets.powerProfile.clickAction = action
+                    MatusLogger.log("Set", "Power profile click action: " + action)
+                }
+            }
+        ]
+    }
 }

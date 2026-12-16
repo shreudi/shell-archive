@@ -1156,6 +1156,18 @@ Singleton {
         },
         {
             chapterIdx: 2,
+            subPageIdx: 10,
+            section: "MEDIA PLAYER",
+            title: "Click action",
+            subtitle: "Open the media player popout or dashboard music view",
+            keywords: "media player click action popout dashboard music",
+            controlType: "option",
+            iconName: "ads_click",
+            configKey: "bar.widgets.mediaPlayer.clickAction",
+            options: ["popout", "dashboard"]
+        },
+        {
+            chapterIdx: 2,
             subPageIdx: 11,
             section: "POWER PROFILE",
             title: "Power profile",
@@ -1196,6 +1208,18 @@ Singleton {
             controlType: "toggle",
             iconName: "percent",
             configKey: "bar.widgets.powerProfile.showPercentage"
+        },
+        {
+            chapterIdx: 2,
+            subPageIdx: 11,
+            section: "POWER PROFILE",
+            title: "Click action",
+            subtitle: "Open the power profile popout or dashboard battery view",
+            keywords: "power profile battery click action popout dashboard",
+            controlType: "option",
+            iconName: "ads_click",
+            configKey: "bar.widgets.powerProfile.clickAction",
+            options: ["popout", "dashboard"]
         },
         {
             chapterIdx: 2,

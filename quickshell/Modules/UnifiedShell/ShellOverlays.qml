@@ -224,6 +224,10 @@ Item {
         }
 
         function onTogglePowerProfile(anchorWidget) {
+            if (MatusConfig.bar.widgets.powerProfile.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("battery", anchorWidget || null)
+                return
+            }
             if (anchorWidget)
                 MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [anchorWidget])
             else

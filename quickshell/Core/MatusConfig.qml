@@ -557,6 +557,7 @@ Item {
 
                     property JsonObject mediaPlayer: JsonObject {
                         property string style: "material"
+                        property string clickAction: "popout"
                     }
 
                     property JsonObject tray: JsonObject {
@@ -580,6 +581,7 @@ Item {
                         property string style: "material"
                         property bool batteryOnly: true
                         property bool showPercentage: true
+                        property string clickAction: "popout"
                     }
 
                     property JsonObject controlCenter: JsonObject {
