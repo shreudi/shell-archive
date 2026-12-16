@@ -86,6 +86,9 @@ Item {
             return MatusEditMode.showDock && MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0
         return launcherActive || showDock
     }
+    property bool _ready: false
+    property int _revealDuration: MatusMotion.durationDefaultSpatial
+    property var _revealCurve: MatusMotion.curveDefaultSpatial
     property real revealProgress: 0
     // Keep reveal deformation through spatial overshoot, which can cross 1 before settling.
     readonly property bool revealAnimating: revealAnimation.running
@@ -137,8 +140,14 @@ Item {
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
     }
 
+    function _updateRevealMotion() {
+        _revealDuration = isFloat ? (reveal ? MatusMotion.durationMedium4 : MatusMotion.durationMedium3) : (reveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3)
+        _revealCurve = isFloat ? (reveal ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveEmphasizedAccel) : MatusMotion.curveDefaultSpatial
+    }
+
     // --- Event Handlers & Connections ---
     onRevealChanged: {
+        _updateRevealMotion()
         revealProgress = reveal ? 1 : 0
         if (MatusOverlays.shellReady)
             MatusSoundService.playPanel(reveal)
@@ -153,6 +162,9 @@ Item {
     }
 
     Component.onCompleted: {
+        _updateRevealMotion()
+        revealProgress = reveal ? 1 : 0
+        _ready = true
         MatusOverlays.drawersContent = root
         MatusOverlays.registerOverlay("launcher", launcherLoader, true)
     }
@@ -280,7 +292,7 @@ Item {
                 panelScreen: root.screen
                 hovered: root.dockHovered
                 previewCardHovered: dockPreview.hovered
-                opacity: (root.launcherActive || !dockInstance.isActive) ? 0 : 1
+                opacity: (root.launcherActive || drawerMotion.isSlide || (!dockInstance.isActive && root.revealProgress <= 0)) ? 0 : 1
                 visible: opacity > 0.01
 
                 onLauncherRequested: root.toggleLauncher()
@@ -298,7 +310,7 @@ Item {
                 active: false
                 asynchronous: true
                 anchors.fill: parent
-                opacity: root.launcherActive ? 1 : 0
+                opacity: (root.launcherActive || (drawerMotion.isSlide && root.revealProgress > 0)) ? 1 : 0
                 visible: opacity > 0.01
                 focus: true
                 sourceComponent: Launcher {}
@@ -404,13 +416,15 @@ Item {
 
     // only animate reveal after shell ready
     Behavior on revealProgress {
-        enabled: MatusOverlays.shellReady
+        enabled: root._ready && MatusOverlays.shellReady
 
-        MatusAnim {
+        // Float mode matches Sidebar float's emphasized motion tokens.
+        NumberAnimation {
             id: revealAnimation
 
-            type: MatusAnim.DefaultSpatial
-            duration: root.reveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3
+            duration: root._revealDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._revealCurve
         }
     }
 }
