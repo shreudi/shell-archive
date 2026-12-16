@@ -48,6 +48,8 @@ StackView {
     // animation source) so the morph bubbles up through SystemTrayPopup's
     // plain contentHeight binding into the popout curtain and background.
     Behavior on implicitHeight {
+        enabled: root.implicitHeight > 0
+
         MatusAnim {
             type: MatusAnim.DefaultSpatial
         }

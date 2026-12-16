@@ -42,7 +42,7 @@ Item {
     readonly property real floatOffsetX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? -root._floatSlideDist : root._floatSlideDist) : 0
     readonly property real floatOffsetY: root.isSideOpen ? 0 : (root._isBottomBar ? root._floatSlideDist : -root._floatSlideDist)
     readonly property real floatOpacity: root.contentSpatialProgress
-    readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.floatProgress - 0.15) / 0.85))
+    readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.floatProgress - 0.35) / 0.65))
     readonly property real _floatOpenInwardSettle: 16 * Theming.paddingMultiplier * (1 - root._floatOpenRamp)
     readonly property real _floatCloseScale: Math.max(0, Math.min(1, root.bgHeight / Math.max(1, root.contentHeight)))
     readonly property real _floatOriginX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? 0 : contentSlot.width) : contentSlot.width / 2
@@ -539,7 +539,7 @@ Item {
                     y: root.isSideOpen ? (root.isConnected && (root.isDockedBottom || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0) : 0
                     width: !root.isConnected ? root.popupWidth : (root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth)
                     height: !root.isConnected ? Math.max(0, root.bgHeight) : (root.isSideOpen ? root.contentHeight : Math.max(0, root.contentHeight * root.contentSpatialProgress))
-                    clip: root.isConnected || !root.isOpen
+                    clip: root.isConnected || root.contentSpatialProgress < 1
 
                     // Sliding content host, frosted mid-slide (arrives
                     // frosted and sharpens on open, frosts out on close)
