@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Bar
 
 // Isolated float background: independent floating islands for left, middle,
@@ -78,14 +78,7 @@ Item {
             radius: MatusConfig.bar.floatRadius
             color: Theming.surface
 
-            RectangularShadow {
-                anchors.fill: parent
-                z: -1
-                visible: MatusConfig.appearance.shadowsEnabled
-                radius: parent.radius
-                blur: Theming.shellShadowBlurMax
-                color: Theming.withAlpha(Theming.shellShadowColor, Theming.shellShadowOpacity)
-            }
+            MatusShellShadow {}
         }
     }
 }

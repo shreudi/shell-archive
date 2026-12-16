@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import qs.Core
+import qs.Components.Visual
 
 // Floating-mode card backgrounds shared by BarPopoutBackground and BarPopoutTopBackground.
 Repeater {
@@ -24,13 +24,6 @@ Repeater {
             y: modelData.floatOffsetY
         }
 
-        RectangularShadow {
-            anchors.fill: parent
-            z: -1
-            visible: MatusConfig.appearance.shadowsEnabled
-            radius: parent.radius
-            blur: Theming.shellShadowBlurMax
-            color: Theming.withAlpha(Theming.shellShadowColor, Theming.shellShadowOpacity)
-        }
+        MatusShellShadow {}
     }
 }

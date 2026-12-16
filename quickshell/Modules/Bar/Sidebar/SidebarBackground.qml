@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
-import QtQuick.Effects
 import qs.Core
+import qs.Components.Visual
 
 // Background silhouette for the Sidebar (right-edge by default, left-edge when bar is on the right)
 Item {
@@ -108,14 +108,7 @@ Item {
             radius: Theming.radiusLg
             color: Theming.surface
 
-            RectangularShadow {
-                anchors.fill: parent
-                z: -1
-                visible: MatusConfig.appearance.shadowsEnabled
-                radius: parent.radius
-                blur: Theming.shellShadowBlurMax
-                color: Theming.withAlpha(Theming.shellShadowColor, Theming.shellShadowOpacity)
-            }
+            MatusShellShadow {}
         }
     }
 }

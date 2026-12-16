@@ -181,8 +181,9 @@ void main() {
     float matSum = 0.0;
     float nearSum = 0.0;
     // Nothing draws past drawExtent, and a shape's fillet can reach up to its fuse radius
-    // (u.extent.w) + shadowMargin; when blending materials, nearness stops at 64.
-    float cull = max(shapeReach + shadowMargin, blendMaterials ? (u.extent.y + 64.0) : drawExtent);
+    // (u.extent.w) + shadowMargin + outward shapeDent; when blending materials, nearness stops at 64.
+    float outwardDent = max(0.0, -u.shapeDentDepth);
+    float cull = max(shapeReach + shadowMargin + outwardDent, blendMaterials ? (u.extent.y + 64.0) : drawExtent);
     int count = int(u.extent.x + 0.5);
     for (int i = 0; i < count; ++i) {
         vec4 s = shapeAt(i);
@@ -235,16 +236,16 @@ void main() {
     vec3 outRgb = paint * srcAlpha;
     float outAlpha = srcAlpha;
 
-    if (shadowMargin > 0.0 && united > -aa) {
-        float sDist = max(united, 0.0);
+    if (shadowMargin > 0.0 && (united > -aa || srcAlpha < 0.999)) {
         float sigma = shadowMargin * 0.35;
-        // Exact Gaussian half-plane CDF: 0.5 * erfc(sDist / (sqrt(2) * sigma))
+        // Exact Gaussian half-plane CDF: 0.5 * erfc(united / (sqrt(2) * sigma))
         // via Abramowitz & Stegun 7.1.27 (matches MultiEffect Gaussian blur falloff).
-        float sx = sDist / (1.41421356 * sigma);
+        float sx = abs(united) / (1.41421356 * sigma);
         float sp = 1.0 + sx * (0.278393 + sx * (0.230389 + sx * (0.000972 + sx * 0.078108)));
         float sp2 = sp * sp;
-        float g = 0.5 / (sp2 * sp2);
-        float fade = 1.0 - smoothstep(shadowMargin * 0.8, shadowMargin, sDist);
+        float halfErfc = 0.5 / (sp2 * sp2);
+        float g = united < 0.0 ? (1.0 - halfErfc) : halfErfc;
+        float fade = 1.0 - smoothstep(shadowMargin * 0.8, shadowMargin, max(united, 0.0));
         float shAlpha = g * fade * u.shadow.y * u.shadowColor.a;
         vec3 shRgb = u.shadowColor.rgb * shAlpha;
         outRgb += shRgb * (1.0 - srcAlpha);
