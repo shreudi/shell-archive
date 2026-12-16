@@ -20,6 +20,7 @@ Item {
     property var bar: null
     property bool expanded: false
     readonly property bool isOpen: isExpanded
+    readonly property string dashboardView: expandedMode === IslandExpandedState.Mode.Dashboard ? expandedState.dashboardView : ""
     readonly property bool fixedMiddlePan: true
     readonly property real parallaxPanX: bar ? bar.width / 2 : width / 2
 

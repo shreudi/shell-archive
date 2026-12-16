@@ -65,6 +65,8 @@ Item {
     BarPopout {
         id: overlay
 
+        readonly property string dashboardView: content.activeViewName
+
         positionMode: (root.bar && root.bar.geometry && root.bar.geometry.isVertical) ? BarPopout.PositionMode.EdgeAnchoredTop : BarPopout.PositionMode.Centered
         // Vertical Dashboard is top-anchored, not bar-anchored: own Float/Connected
         connectedMode: (root.bar && root.bar.geometry && root.bar.geometry.isVertical) ? (MatusConfig.bar.dashboard.mode === "connected") : (MatusConfig.appearance.popoutMode === "connected")

@@ -264,6 +264,12 @@ Singleton {
                     iconName: "dashboard",
                     pageCompId: 17,
                     group: "Widgets"
+                },
+                {
+                    title: "Notifications",
+                    iconName: "notifications",
+                    pageCompId: 18,
+                    group: "Widgets"
                 }
             ]
         },

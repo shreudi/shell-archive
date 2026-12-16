@@ -265,7 +265,7 @@ Singleton {
             id: "notificationToggle",
             name: "Notifications",
             icon: "notifications",
-            subPageIdx: -1,
+            subPageIdx: 18,
             styleOptions: [
                 {
                     text: "Material",

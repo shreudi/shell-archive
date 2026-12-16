@@ -584,6 +584,11 @@ Item {
 
                     property JsonObject controlCenter: JsonObject {
                         property string style: "material"
+                        property string clickAction: "sidebar"
+                    }
+
+                    property JsonObject notifications: JsonObject {
+                        property string clickAction: "sidebar"
                     }
 
                     property JsonObject workspaces: JsonObject {

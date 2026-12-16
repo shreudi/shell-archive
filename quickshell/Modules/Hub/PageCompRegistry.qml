@@ -250,6 +250,11 @@ Singleton {
                 Component {
                     DashboardSettings {}
                 }
+
+                // id: 18
+                Component {
+                    BarNotificationsSettings {}
+                }
             }
         },
         // 3 — Dock & Launcher

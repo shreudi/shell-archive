@@ -28,11 +28,22 @@ Item {
     // toggleWidgetId identifies it among all popouts.
     readonly property bool ccOpen: {
         const overlay = MatusOverlays.activeOverlay
-        return overlay !== null && (overlay.isPopout === true || overlay.isSidebar === true) && overlay.toggleWidgetId === "controlCenterToggle"
+        if (!overlay)
+            return false
+        if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard")
+            return overlay.dashboardView === "controlcenter"
+        return (overlay.isPopout === true || overlay.isSidebar === true) && overlay.toggleWidgetId === "controlCenterToggle"
     }
     readonly property bool hasQuickActions: MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
     readonly property bool isRecording: MatusRecorderService.isRecording
     readonly property bool hasActiveActions: isRecording || hasQuickActions
+
+    function _toggle(): void {
+        if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard")
+            MatusOverlays.toggleDashboard("controlcenter", root)
+        else
+            MatusOverlays.toggleControlCenter()
+    }
 
     // Dash lines forward on open, reversed on close. Animated relative to
     // the current offset so a mid-flight interrupt stays continuous.
@@ -69,7 +80,7 @@ Item {
         slotStartRadius: root.slotStartRadius
         slotEndRadius: root.slotEndRadius
         spacing: root.hasActiveActions ? actionGap : 0
-        onClicked: MatusOverlays.toggleControlCenter()
+        onClicked: root._toggle()
 
         GridLayout {
             id: statusRow
@@ -285,7 +296,7 @@ Item {
             onPressed: function (mouse) {
                 chrome.triggerRipple(mouse.x, mouse.y)
             }
-            onClicked: MatusOverlays.toggleControlCenter()
+            onClicked: root._toggle()
         }
 
         // Indicator row (horizontal) / column (vertical) — materialView sizes from the visible one

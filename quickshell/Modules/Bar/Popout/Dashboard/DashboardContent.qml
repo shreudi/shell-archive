@@ -37,6 +37,8 @@ RowLayout {
     property int activeIndex: 0
     property var backStack: [0]
     readonly property bool canGoBack: root.backStack.length > 1
+    readonly property list<string> viewNames: ["home", "weather", "music", "clock", "notes", "notifications", "battery", "controlcenter"]
+    readonly property string activeViewName: viewNames[activeIndex] ?? "home"
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader, notificationsLoader, batteryLoader, controlCenterLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
     readonly property int _popupMaxMargin: 80
