@@ -7,29 +7,39 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubCardSurface — Base interactive card container for Hub bento tiles.
-// Provides tonal container styling, hover corner-radius morphing, and press ripple.
+// Base interactive card container for Hub bento tiles.
 Rectangle {
     id: root
 
-    // --- Public API ---
     required property int chapterIdx
     required property HubState hubState
     property bool showChapterNumber: true
+    property real cascadeT: 1.0
     readonly property bool hovered: cardArea.containsMouse
     default property alias content: contentContainer.data
 
-    // --- Local State ---
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
     readonly property var tone: HubChapters.toneFor(root.chapterIdx)
+    property real _hoverFactor: 1.0
 
-    // --- Bindings ---
+    function _syncHoverFactor(): void {
+        root._hoverFactor = root.cascadeT > 0.99 ? (cardArea.pressed ? 0.98 : (cardArea.containsMouse ? 1.008 : 1.0)) : 1.0
+    }
+
     color: root.tone.bg
     radius: cardArea.containsMouse ? Math.round(44 * Theming.radiusMultiplier) : Math.round(28 * Theming.radiusMultiplier)
-    scale: cardArea.pressed ? 0.98 : (cardArea.containsMouse ? 1.008 : 1.0)
+    opacity: Math.max(0.0, Math.min(1.0, root.cascadeT))
+    scale: (0.85 + 0.15 * root.cascadeT) * root._hoverFactor
     transformOrigin: Item.Center
     z: cardArea.containsMouse ? 2 : 1
     clip: true
+    transform: Translate {
+        y: (1.0 - root.cascadeT) * Math.round(20 * Theming.paddingMultiplier)
+    }
+    layer.enabled: root.cascadeT > 0.001 && root.cascadeT < 0.999
+    layer.smooth: true
+
+    onCascadeTChanged: root._syncHoverFactor()
 
     Behavior on radius {
         MatusAnim {
@@ -37,10 +47,22 @@ Rectangle {
         }
     }
 
-    Behavior on scale {
+    Behavior on _hoverFactor {
         MatusAnim {
             type: MatusAnim.FastSpatial
         }
+    }
+
+    Connections {
+        function onContainsMouseChanged() {
+            root._syncHoverFactor()
+        }
+
+        function onPressedChanged() {
+            root._syncHoverFactor()
+        }
+
+        target: cardArea
     }
 
     // --- Child Objects ---

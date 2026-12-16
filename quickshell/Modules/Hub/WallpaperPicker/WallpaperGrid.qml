@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Visual
 
 // Shared responsive wallpaper thumbnail grid with edge fade and themed scrollbar.
@@ -12,6 +13,18 @@ GridView {
     readonly property int itemWidth: Math.max(0, cellWidth - Theming.spacingMd)
     readonly property int itemHeight: Math.max(0, cellHeight - Theming.spacingMd)
     readonly property int _desktopBreakpoint: Math.round(900 * Theming.paddingMultiplier)
+
+    function cascadeTFor(index: int): real {
+        return cascade.tFor(index)
+    }
+
+    function resetCascade(): void {
+        cascade.reset()
+    }
+
+    function restartCascade(): void {
+        cascade.restart()
+    }
 
     clip: true
     flickableDirection: Flickable.VerticalFlick
@@ -28,6 +41,24 @@ GridView {
     layer.effect: MatusFadeEffect {
         view: root
         fadeBottom: false
+    }
+
+    Component.onCompleted: {
+        if (visible)
+            Qt.callLater(cascade.restart)
+    }
+
+    onVisibleChanged: {
+        if (visible)
+            cascade.restart()
+        else
+            cascade.reset()
+    }
+
+    MatusCascade {
+        id: cascade
+
+        count: Math.min(20, Math.max(1, root.count))
     }
 
     ScrollBar.vertical: MatusScrollBar {

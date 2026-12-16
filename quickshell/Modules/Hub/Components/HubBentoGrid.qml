@@ -40,14 +40,44 @@ Item {
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
 
+    function _cardCascade(idx: int): real {
+        return cascade.tFor(idx)
+    }
+
     function resetScroll(): void {
         gridFlickable.contentY = 0
     }
 
+    Component.onCompleted: {
+        if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+            Qt.callLater(cascade.restart)
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            if (root.hubState.viewMode === HubState.ViewMode.Home)
+                cascade.restart()
+        } else {
+            cascade.reset()
+        }
+    }
+
+    MatusCascade {
+        id: cascade
+
+        count: 9
+        enterMs: MatusMotion.durationSlowSpatial
+        stepMs: 36
+        capMs: 360
+    }
+
     Connections {
         function onViewModeChanged() {
-            if (root.hubState.viewMode === HubState.ViewMode.Home)
+            if (root.hubState.viewMode === HubState.ViewMode.Home) {
                 root.resetScroll()
+                if (root.visible)
+                    cascade.restart()
+            }
         }
 
         function onHomeRequested() {
@@ -101,6 +131,7 @@ Item {
                     height: root.row1Height
                     chapterIdx: 0
                     hubState: root.hubState
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Background wallpaper masked to card silhouette
                     ClippingRectangle {
@@ -369,6 +400,7 @@ Item {
                     height: root.row1Height
                     chapterIdx: 1
                     hubState: root.hubState
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // 1. Clock Visualiser — clipped to card's rounded corner, positioned at bottom-right (7/10 visible)
                     ClippingRectangle {
@@ -447,6 +479,7 @@ Item {
                     height: root.row2Height
                     chapterIdx: 2
                     hubState: root.hubState
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Left-Side: Vertical Floating Status Bar Illustrator
                     HubBarIllustrator {
@@ -518,6 +551,7 @@ Item {
                     height: root.row2Height
                     chapterIdx: 3
                     hubState: root.hubState
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Top-Left: Large Chapter Shape Badge
                     MaterialShapeIcon {
@@ -589,6 +623,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 4
                     hubState: root.hubState
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -639,6 +674,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 5
                     hubState: root.hubState
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -703,6 +739,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 6
                     hubState: root.hubState
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -790,6 +827,7 @@ Item {
         width: root.halfWidth
         height: root.row4Height
         hubState: root.hubState
+        cascadeT: root._cardCascade(stripRoot.chapterIdx)
 
         RowLayout {
             anchors.fill: parent

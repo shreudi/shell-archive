@@ -31,6 +31,7 @@ ColumnLayout {
     readonly property bool revealActive: _completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
     property bool _completed: false
     property var _edgeHooked: new Map()
+    property var _scrollHooked: new Map()
 
     // Connected-group edges are derived, not declared: every visible connected
     // row/illustrator in the content column gets first/last from its run; a
@@ -80,6 +81,27 @@ ColumnLayout {
         }
     }
 
+    function _hookScrollAnimate(): void {
+        const col = contentCol
+        if (!col)
+            return
+        const kids = col.children
+        for (let i = 0; i < kids.length; i++) {
+            const c = kids[i]
+            if (!c || root._scrollHooked.get(c))
+                continue
+            if (c.model !== undefined && c.delegate !== undefined)
+                continue
+            root._scrollHooked.set(c, true)
+            scrollAnimatorComp.createObject(c, {
+                targetItem: c,
+                flickable: bodyFlickable,
+                contentContainer: col,
+                pageRoot: root
+            })
+        }
+    }
+
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
     Layout.fillWidth: true
@@ -101,9 +123,10 @@ ColumnLayout {
             root.pinnedHeader.anchors.fill = pinnedSlot
         }
         Qt.callLater(() => {
-            _completed = true
             root._hookEdges()
             root._updateEdges()
+            root._hookScrollAnimate()
+            _completed = true
         })
     }
 
@@ -210,6 +233,7 @@ ColumnLayout {
                     spacing: Math.round(2 * Theming.spacingMultiplier)
                     onChildrenChanged: {
                         root._hookEdges()
+                        root._hookScrollAnimate()
                         Qt.callLater(root._updateEdges)
                     }
                 }
@@ -217,6 +241,73 @@ ColumnLayout {
                 ScrollBar.vertical: MatusScrollBar {
                     thickness: Theming.spacingMd
                     flickable: bodyFlickable
+                }
+            }
+        }
+    }
+
+    // Per-child scroll-reveal animator (ii-p3drovfx ScrollAnimate pattern):
+    // appends centered Scale (0.92 -> 1.0) + Translate (20px -> 0) without touching opacity.
+    Component {
+        id: scrollAnimatorComp
+
+        QtObject {
+            id: anim
+
+            required property Item targetItem
+            required property Flickable flickable
+            required property Item contentContainer
+            required property Item pageRoot
+
+            property bool _armed: false
+            readonly property real _restOffset: Math.round(20 * Theming.paddingMultiplier)
+            readonly property real _topBuffer: Math.round(60 * Theming.paddingMultiplier)
+            readonly property real _bottomBuffer: Math.round(100 * Theming.paddingMultiplier)
+            readonly property bool _inView: {
+                if (!anim._armed || !anim.pageRoot || !anim.pageRoot.revealActive)
+                    return false
+                if (!anim.targetItem || !anim.flickable || !anim.contentContainer)
+                    return false
+                if (!anim.targetItem.visible || anim.targetItem.height <= 0 || anim.flickable.height <= 0)
+                    return false
+                const relY = anim.contentContainer.y + anim.targetItem.y - anim.flickable.contentY
+                return (relY + anim.targetItem.height) >= -anim._topBuffer && relY <= (anim.flickable.height + anim._bottomBuffer)
+            }
+            property real _scaleVal: anim._inView ? 1.0 : 0.92
+            property real _translateYVal: anim._inView ? 0.0 : anim._restOffset
+
+            readonly property Scale _scaleTx: Scale {
+                origin.x: anim.targetItem ? anim.targetItem.width / 2 : 0
+                origin.y: anim.targetItem ? anim.targetItem.height / 2 : 0
+                xScale: anim._scaleVal
+                yScale: anim._scaleVal
+            }
+
+            readonly property Translate _translateTx: Translate {
+                y: anim._translateYVal
+            }
+
+            Component.onCompleted: {
+                if (anim.targetItem) {
+                    const list = []
+                    for (let i = 0; i < anim.targetItem.transform.length; i++)
+                        list.push(anim.targetItem.transform[i])
+                    list.push(anim._scaleTx)
+                    list.push(anim._translateTx)
+                    anim.targetItem.transform = list
+                }
+                Qt.callLater(() => anim._armed = true)
+            }
+
+            Behavior on _scaleVal {
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
+                }
+            }
+
+            Behavior on _translateYVal {
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
                 }
             }
         }

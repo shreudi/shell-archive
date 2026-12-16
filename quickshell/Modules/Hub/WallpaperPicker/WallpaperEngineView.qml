@@ -110,6 +110,28 @@ Item {
         }
     }
 
+    onSearchQueryChanged: {
+        if (weGrid.visible)
+            weGrid.restartCascade()
+    }
+    onActiveCategoryChanged: {
+        if (weGrid.visible)
+            weGrid.restartCascade()
+    }
+    onActiveSortChanged: {
+        if (weGrid.visible)
+            weGrid.restartCascade()
+    }
+
+    Connections {
+        function onWeSearchingChanged() {
+            if (!MatusWallpaperService.weSearching && wsGrid.visible && wsGrid.count > 0)
+                wsGrid.restartCascade()
+        }
+
+        target: MatusWallpaperService
+    }
+
     // Parallax blocker banner
     Item {
         anchors.fill: parent
@@ -222,7 +244,14 @@ Item {
                 WallpaperGrid {
                     id: weGrid
 
+                    property int _lastCount: 0
+
                     anchors.fill: parent
+                    onCountChanged: {
+                        if (_lastCount === 0 && count > 0 && visible)
+                            restartCascade()
+                        _lastCount = count
+                    }
 
                     model: ScriptModel {
                         objectProp: "id"
@@ -230,6 +259,7 @@ Item {
                     }
 
                     delegate: WallpaperMediaCard {
+                        required property int index
                         required property var modelData
 
                         readonly property string _itemPath: (modelData && modelData.path) || ""
@@ -239,6 +269,7 @@ Item {
 
                         width: weGrid.itemWidth
                         height: weGrid.itemHeight
+                        cascadeT: weGrid.cascadeTFor(index)
                         mediaPath: _itemPath
                         titleText: _itemTitle
                         isCurrent: MatusWallpaperService.isCurrentWallpaper(_itemPath)
@@ -316,6 +347,7 @@ Item {
                     delegate: WallpaperWorkshopCard {
                         width: wsGrid.itemWidth
                         height: wsGrid.itemHeight
+                        cascadeT: wsGrid.cascadeTFor(index)
                         tone: root.effTone
                     }
                 }
