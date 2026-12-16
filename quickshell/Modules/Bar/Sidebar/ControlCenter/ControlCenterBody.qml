@@ -27,6 +27,7 @@ Item {
     property real clampedHeight: -1
     property real blurProgress: 0
     property alias editMode: quickGrid.editMode
+    property bool _trayOpen: false
     readonly property real naturalHeight: header.implicitHeight + Theming.spacingMd + contentCol.implicitHeight
 
     signal openDialogRequested(string dialogId)
@@ -39,6 +40,18 @@ Item {
         service: MatusNightLightService
     }
 
+    // Set tray animation type before _trayOpen flips so Behavior never reads the previous direction's curve
+    Connections {
+        function onEditModeChanged() {
+            const animType = quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
+            scrollableTrayAnim.type = animType
+            pinnedTrayAnim.type = animType
+            root._trayOpen = quickGrid.editMode
+        }
+
+        target: quickGrid
+    }
+
     // Main vertical stack: pinned header, scrollable grid, and optional pinned edit tray.
     // When clampedHeight >= 0, height is pinned explicitly so MultiEffect blur never resizes mid-fade.
     ColumnLayout {
@@ -48,7 +61,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         height: root.clampedHeight >= 0 ? root.clampedHeight : parent.height
-        spacing: Theming.spacingMd
+        spacing: 0
 
         layer.enabled: root.blurProgress > 0.001
         layer.smooth: true
@@ -78,6 +91,7 @@ Item {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.topMargin: Theming.spacingMd
             contentWidth: width
             contentHeight: contentCol.implicitHeight
             flickableDirection: Flickable.VerticalFlick
@@ -109,14 +123,17 @@ Item {
                     id: scrollableTrayLoader
 
                     Layout.fillWidth: true
-                    Layout.preferredHeight: item ? item.implicitHeight : 0
+                    Layout.preferredHeight: root._trayOpen && item ? item.implicitHeight : 0
                     active: root.scrollableTray
-                    visible: active && item && item.opacity > 0.01
+                    visible: active && item && (quickGrid.editMode || item.opacity > 0.01 || Layout.preferredHeight > 0.5)
                     sourceComponent: trayComponent
 
                     Behavior on Layout.preferredHeight {
                         MatusAnim {
-                            type: quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.FastEffects
+                            id: scrollableTrayAnim
+
+                            type: MatusAnim.StandardSmall
+                            easing.bezierCurve: type === MatusAnim.FastSpatial ? MatusMotion.curveFastSpatial : MatusMotion.curveStandardDecel
                         }
                     }
                 }
@@ -138,20 +155,34 @@ Item {
             }
         }
 
-        // Pinned bottom edit-mode tray (Sidebar portrait layout)
-        Loader {
-            id: pinnedTrayLoader
+        // Pinned bottom edit-mode tray (Sidebar portrait layout); absorbs its top gap so visible=false never snaps spacing
+        Item {
+            id: pinnedTraySlot
 
             Layout.fillWidth: true
-            Layout.preferredHeight: item ? item.implicitHeight : 0
-            active: !root.scrollableTray
-            visible: active && item && item.opacity > 0.01
-            sourceComponent: trayComponent
+            Layout.preferredHeight: root._trayOpen && pinnedTrayLoader.item ? pinnedTrayLoader.item.implicitHeight + Theming.spacingMd : 0
+            visible: !root.scrollableTray && Boolean(pinnedTrayLoader.item) && (quickGrid.editMode || pinnedTrayLoader.item.opacity > 0.01 || Layout.preferredHeight > 0.5)
+            clip: true
 
             Behavior on Layout.preferredHeight {
                 MatusAnim {
-                    type: quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.FastEffects
+                    id: pinnedTrayAnim
+
+                    type: MatusAnim.StandardSmall
+                    easing.bezierCurve: type === MatusAnim.FastSpatial ? MatusMotion.curveFastSpatial : MatusMotion.curveStandardDecel
                 }
+            }
+
+            Loader {
+                id: pinnedTrayLoader
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.topMargin: Theming.spacingMd
+                height: Math.max(0, parent.height - Theming.spacingMd)
+                active: !root.scrollableTray
+                sourceComponent: trayComponent
             }
         }
     }
@@ -207,33 +238,81 @@ Item {
             headerStyle: root.headerStyle
             onHeaderStyleSelected: style => root.headerStyleSelected(style)
             onDoneRequested: quickGrid.editMode = false
-            opacity: quickGrid.editMode ? 1.0 : 0.0
-            scale: quickGrid.editMode ? 1.0 : 0.96
+            opacity: 0.0
+            scale: 0.96
 
             onOpenDialogRequested: dialogId => root.openDialogRequested(dialogId)
             onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
 
             transform: Translate {
-                y: quickGrid.editMode ? 0 : Math.round(16 * Theming.spacingMultiplier)
+                id: trayTranslate
 
-                Behavior on y {
-                    MatusAnim {
-                        type: MatusAnim.FastSpatial
+                y: Math.round(16 * Theming.spacingMultiplier)
+            }
+
+            states: State {
+                name: "editing"
+                when: quickGrid.editMode
+
+                PropertyChanges {
+                    toggleTray.opacity: 1.0
+                    toggleTray.scale: 1.0
+                    trayTranslate.y: 0
+                }
+            }
+
+            transitions: [
+                Transition {
+                    from: ""
+                    to: "editing"
+
+                    ParallelAnimation {
+                        MatusAnim {
+                            target: toggleTray
+                            property: "opacity"
+                            type: MatusAnim.FastEffects
+                        }
+
+                        MatusAnim {
+                            target: toggleTray
+                            property: "scale"
+                            type: MatusAnim.FastSpatial
+                        }
+
+                        MatusAnim {
+                            target: trayTranslate
+                            property: "y"
+                            type: MatusAnim.FastSpatial
+                        }
+                    }
+                },
+                Transition {
+                    from: "editing"
+                    to: ""
+
+                    ParallelAnimation {
+                        MatusAnim {
+                            target: toggleTray
+                            property: "opacity"
+                            type: MatusAnim.FastEffects
+                        }
+
+                        MatusAnim {
+                            target: toggleTray
+                            property: "scale"
+                            type: MatusAnim.StandardSmall
+                            easing.bezierCurve: MatusMotion.curveStandardDecel
+                        }
+
+                        MatusAnim {
+                            target: trayTranslate
+                            property: "y"
+                            type: MatusAnim.StandardSmall
+                            easing.bezierCurve: MatusMotion.curveStandardDecel
+                        }
                     }
                 }
-            }
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-
-            Behavior on scale {
-                MatusAnim {
-                    type: MatusAnim.FastSpatial
-                }
-            }
+            ]
         }
     }
 }
