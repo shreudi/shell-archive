@@ -164,7 +164,26 @@ HubPageBase {
 
             readonly property bool customMode: Theming.isCustomSource
             readonly property bool pickerEnabled: !customMode && MatusConfig.wallpaper.enabled
-            readonly property var _customColors: [Theming.primary, Theming.secondary, Theming.tertiary, Theming.primaryContainer]
+            readonly property var _customColors: {
+                const bg = root.tone ? root.tone.bg : Theming.primaryContainer
+                const candidates = [Theming.primary, Theming.secondary, Theming.tertiary, Theming.surface, Theming.surfaceContainerHigh, Theming.error]
+                const picked = []
+                for (let i = 0; i < candidates.length && picked.length < 4; i++) {
+                    const c = candidates[i]
+                    if (Qt.colorEqual(c, bg))
+                        continue
+                    let dup = false
+                    for (let j = 0; j < picked.length; j++) {
+                        if (Qt.colorEqual(picked[j], c)) {
+                            dup = true
+                            break
+                        }
+                    }
+                    if (!dup)
+                        picked.push(c)
+                }
+                return picked
+            }
             readonly property real _spacing: Theming.spacingSm
             readonly property int _count: customMode ? _customColors.length : Math.max(1, MatusMatugenService.sourceColors.length)
             readonly property real _totalGaps: Math.max(0, _count - 1) * _spacing
