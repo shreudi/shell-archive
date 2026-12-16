@@ -99,12 +99,10 @@ Item {
         return resizeHeightJelly.matrixFor(root.popupWidth, root.popupHeight, true, atStart, root.isSideOpen).times(resizeWidthJelly.matrixFor(root.popupWidth, root.popupHeight, false, atStart))
     }
     property real contentSpatialProgress: 0
-    property var contentDuration: MatusMotion.durationDefaultSpatial
-    property var _contentCurve: MatusMotion.curveDefaultSpatial
+    property int contentDuration: MatusMotion.durationDefaultSpatial
     readonly property bool compressJelly: !root.isSideOpen && root.growthEdge === BarGeometry.Edge.Start
     // Jelly outputs: blobJelly drives the waterdrop-style reveal/hide squash &
     // stretch; closeSurface drives the frame/bar dent slap on close.
-    readonly property real _acrossExtent: root.isConnected ? root.acrossExtentFor(root.isSideOpen ? root.popupWidth : root.contentHeight) : 0
     readonly property real stretch: blobJelly.stretch
     readonly property var dent: closeSurface.dent
     readonly property var deformMatrix: {
@@ -135,6 +133,8 @@ Item {
     }
 
     property bool _teardownPending: false
+    property var _contentCurve: MatusMotion.curveDefaultSpatial
+    readonly property real _acrossExtent: root.isConnected ? root.acrossExtentFor(root.isSideOpen ? root.popupWidth : root.contentHeight) : 0
     readonly property real _floatSlideDist: 35 * Theming.paddingMultiplier * (1 - root.contentSpatialProgress)
     readonly property bool _isBottomBar: !root.isEdgeAnchored && !root.isSideOpen && root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
     readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.contentSpatialProgress - 0.35) / 0.65))
@@ -147,7 +147,7 @@ Item {
     signal closeRequested
     signal closeFinished
 
-    function acrossExtentFor(extent) {
+    function acrossExtentFor(extent: real): real {
         return root.isOpen ? BlobJelly.jellyExtent(extent, root.roundedCornerRadius, root.contentSpatialProgress) : extent * Math.max(0, root.contentSpatialProgress)
     }
 
@@ -378,7 +378,7 @@ Item {
         if (isOpen) {
             root._teardownPending = false
             MatusOverlays.addVisibleOverlay(root)
-            // Restores the default the close path overrode with durationFastSpatial
+            // Restores the default spatial/float-open tokens overridden on close
             root.contentDuration = root.isConnected ? MatusMotion.durationDefaultSpatial : MatusMotion.durationMedium4
             root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedDecel
             root.contentSpatialProgress = 1
@@ -388,7 +388,6 @@ Item {
                 MatusOverlays.activeOverlay.close()
             MatusOverlays.activeOverlay = root
         } else {
-            // Connected close keeps curveDefaultSpatial with durationLong3; float closes with Medium3.
             root.contentDuration = root.isConnected ? MatusMotion.durationLong3 : MatusMotion.durationMedium3
             root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedAccel
             root.contentSpatialProgress = 0
