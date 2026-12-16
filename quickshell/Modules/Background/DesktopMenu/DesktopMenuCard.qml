@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
 
@@ -16,55 +15,62 @@ Item {
 
     property bool canEditDesktop: true
     property bool closing: false
-    property bool shown: false
 
     readonly property int _rowWidth: Math.round(256 * Theming.paddingMultiplier)
     readonly property int _cardPad: Math.round(8 * Theming.paddingMultiplier)
+    readonly property real _scaleCollapsed: 0.94
+    readonly property real _animationOffset: 12
+
+    property bool _isOpen: false
+    property bool _animating: false
+    property real _openProgress: _isOpen ? 1 : 0
+
+    readonly property real _animY: _animationOffset * (1 - _openProgress)
+    readonly property real _scaleValue: _scaleCollapsed + (1.0 - _scaleCollapsed) * _openProgress
+    readonly property real _opacityValue: _isOpen ? 1 : Math.min(1, _openProgress)
 
     signal exitFinished
 
     function beginEnter() {
-        exitDoneTimer.stop()
-        root.shown = true
-        cardPop.reset()
-        Qt.callLater(cardPop.start)
+        Qt.callLater(function () {
+            if (root.closing)
+                return
+            root._isOpen = true
+        })
     }
 
     implicitWidth: cardBg.width
     implicitHeight: cardBg.height
     width: implicitWidth
     height: implicitHeight
-    opacity: root.shown ? 1.0 : 0.0
 
     onClosingChanged: {
         if (root.closing) {
-            root.shown = false
-            exitDoneTimer.restart()
-        } else {
-            exitDoneTimer.stop()
+            if (root._openProgress <= 0 && !root._animating)
+                root.exitFinished()
+            else
+                root._isOpen = false
         }
     }
 
-    Behavior on opacity {
-        MatusAnim {
-            type: MatusAnim.FastEffects
+    on_IsOpenChanged: {
+        _animating = true
+        _openProgress = _isOpen ? 1 : 0
+    }
+
+    Behavior on _openProgress {
+        NumberAnimation {
+            duration: root._isOpen ? MatusMotion.durationDefaultEffects : MatusMotion.durationFastEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._isOpen ? MatusMotion.curveDefaultEffects : MatusMotion.curveFastEffects
+            onRunningChanged: {
+                if (!running && root._animating) {
+                    root._animating = false
+                    if (!root._isOpen)
+                        root.exitFinished()
+                }
+            }
         }
-    }
-
-    // Behaviors have no completion callback; the exit duration matches the
-    // effects leg, then the window unmaps.
-    Timer {
-        id: exitDoneTimer
-
-        interval: MatusMotion.durationFastEffects
-        onTriggered: root.exitFinished()
-    }
-
-    // Widget-add scale entrance; grows from the cursor corner it opened at
-    PopAnim {
-        id: cardPop
-
-        target: cardBg
     }
 
     Rectangle {
@@ -74,9 +80,10 @@ Item {
         height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
-        opacity: 0.0
-        scale: 0.9
-        transformOrigin: Item.TopLeft
+        opacity: root._opacityValue
+        scale: root._scaleValue
+        y: root._animY
+        transformOrigin: Item.Center
 
         Column {
             id: menuColumn
