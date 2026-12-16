@@ -32,16 +32,17 @@ Item {
     readonly property Item dockEdgeMaskItem: dockHoverZoneActive ? bottomEdgeArea : null
     readonly property Item dockContentMaskItem: reveal ? drawerViewport : null
     readonly property Item dockBufferMaskItem: dockHoverZoneActive && reveal ? topBufferArea : null
-    readonly property Item dockPreviewMaskItem: previewBgVisible ? dockPreview : null
+    readonly property Item dockPreviewMaskItem: dockPreview.shown ? dockPreview : null
 
     // --- Preview Contract (consumed by DockPreviewBackground + ShellMask) ---
     // DrawersContent fills the window, so these coordinates are window
     // coordinates
-    readonly property bool previewBgVisible: dockPreview.shown
-    readonly property real previewBgX: dockPreview.x
-    readonly property real previewBgY: dockPreview.y
-    readonly property real previewBgWidth: dockPreview.width
-    readonly property real previewBgHeight: dockPreview.height
+    readonly property bool previewBgVisible: dockPreview.bgVisible
+    readonly property real previewBgX: dockPreview.bgX
+    readonly property real previewBgY: dockPreview.bgY
+    readonly property real previewBgWidth: dockPreview.bgWidth
+    readonly property real previewBgHeight: dockPreview.bgHeight
+    readonly property real previewFloatOffsetY: dockPreview.floatOffsetY
 
     // --- Keyboard & Space Reservation ---
     property bool needsKeyboardFocus: launcherActive
@@ -365,6 +366,7 @@ Item {
         id: dockPreview
 
         z: 10001
+        dockAtTop: root.dockAtTop
 
         // Lifts the card off the dock edge by one spacing
         y: root.dockAtTop ? drawerViewport.y + drawerContent.y + drawerContent.height + Theming.spacing : drawerViewport.y + drawerContent.y - height - Theming.spacing

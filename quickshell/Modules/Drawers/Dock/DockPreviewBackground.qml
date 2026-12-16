@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 import qs.Components.Visual
-import qs.Components.Animations
 
 // Background card of the dock hover preview: a detached rounded card hosted on
 // the shared shell background layer, so the one shell-wide fade covers it too.
@@ -17,18 +16,12 @@ Item {
     readonly property real contentY: drawers ? drawers.previewBgY : 0
     readonly property real contentWidth: drawers ? drawers.previewBgWidth : 0
     readonly property real contentHeight: drawers ? drawers.previewBgHeight : 0
+    readonly property real floatOffsetY: drawers ? drawers.previewFloatOffsetY : 0
 
     anchors.fill: parent
-    visible: opacity > 0.01
-    opacity: root.previewVisible ? 1 : 0
+    visible: root.previewVisible
 
-    Behavior on opacity {
-        MatusAnim {
-            type: MatusAnim.SlowEffects
-        }
-    }
-
-    // Plain rounded rectangle at the exact content rect
+    // Floating-mode card matching BarPopoutFloatCards
     Rectangle {
         x: Math.round(root.contentX)
         y: Math.round(root.contentY)
@@ -36,6 +29,10 @@ Item {
         height: root.contentHeight
         radius: MatusConfig.dock.floatRadius
         color: Theming.surface
+
+        transform: Translate {
+            y: root.floatOffsetY
+        }
 
         MatusShellShadow {}
     }
