@@ -130,9 +130,9 @@ Item {
 
     // Background geometry, consumed by the unified shell background.
     // Field geometry meets the bar and frame exactly; the SDF union handles their join.
-    readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin)
+    readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin + (!root.isConnected && !root.isOpen ? (root.popupWidth - root.bgWidth) / 2 : 0))
     readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (bar ? (root.isConnected ? (bar.geometry.startPos - bgHeight) : (bar.geometry.startPos - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? 0 : root.shadowMargin)))
-    readonly property real bgWidth: !root.isConnected ? root.popupWidth : (isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding))
+    readonly property real bgWidth: !root.isConnected ? (root.isOpen ? root.popupWidth : root.popupWidth * root._floatCloseScale) : (isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding))
     readonly property real bgHeight: !root.isConnected ? (root.effectiveFloatHeroHeight + (root.contentHeight - root.effectiveFloatHeroHeight) * root.contentSpatialProgress) : (isSideOpen ? (contentHeight + connectionPadding) : (contentHeight + bottomCornerSize) * contentSpatialProgress)
 
     // Parallax pan contract
