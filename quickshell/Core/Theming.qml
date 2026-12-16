@@ -59,6 +59,7 @@ Item {
         return overrideMode.length > 0 ? overrideMode : MatusConfig.theme.mode
     }
     property bool _initialColorsLoaded: false
+    property bool _revertingOled: false
 
     // --- Public API: Color Roles ---
     // 1:1 mapping of the internal palette JSON (M3 roles per mode) to Theming
@@ -815,10 +816,14 @@ Item {
     // OLED-dark until the recolor; the authoritative persisted sync happens
     // on the fresh palette load in colorFile.onLoaded.
     onOledModeChanged: {
+        if (_revertingOled)
+            return
         if (oledMode && !oledAllowed) {
             const reason = "Switch to a dark-capable palette to enable OLED mode"
             MatusLogger.warn("Theme", reason)
+            _revertingOled = true
             MatusConfig.appearance.oledMode = false
+            _revertingOled = false
             themeChangeBlocked(reason)
             return
         }

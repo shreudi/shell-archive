@@ -82,14 +82,19 @@ HubPageBase {
     readonly property var _customModel: {
         var _dep = Theming.currentTheme + (Theming.oledMode ? "1" : "0")
         return MatusMatugenService.customSchemes.map(function (item) {
-            var s = MatusMatugenService.customSwatchFor(item.id)
             return {
                 "text": item.name,
                 "value": item.id,
-                "colors": s.length === 3 ? s : [Theming.primary, Theming.primaryContainer, Theming.surfaceContainer],
+                "colors": MatusMatugenService.customSwatchFor(item.id),
                 "disabled": Theming.oledMode && !item.hasDark
             }
         })
+    }
+
+    readonly property bool _storedCustomSupportsDark: {
+        var _dep = MatusMatugenService.customSchemes.length
+        var entry = MatusMatugenService.customSchemeById(MatusConfig.theme.customScheme)
+        return entry ? entry.hasDark === true : true
     }
 
     readonly property var _sourceModel: [
@@ -103,8 +108,9 @@ HubPageBase {
         {
             "value": "custom",
             "label": "Custom",
-            "desc": "Curated & custom JSON palettes",
-            "icon": "palette"
+            "desc": (Theming.oledMode && !root._storedCustomSupportsDark) ? "Saved palette is light-only (disable OLED)" : "Curated & custom JSON palettes",
+            "icon": "palette",
+            "disabled": Theming.oledMode && !root._storedCustomSupportsDark
         }
     ]
 

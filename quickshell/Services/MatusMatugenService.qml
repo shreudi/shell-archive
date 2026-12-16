@@ -128,14 +128,16 @@ Item {
 
     function customSwatchFor(id: string) {
         const entry = root.customSchemeById(id)
-        if (!entry || !entry.swatch)
-            return []
-        const m = Theming.currentTheme
-        const preferred = entry.swatch[m]
-        if (preferred && preferred.length === 3)
-            return preferred
-        const fallback = m === "dark" ? entry.swatch.light : entry.swatch.dark
-        return fallback && fallback.length === 3 ? fallback : []
+        if (entry && entry.swatch) {
+            const m = Theming.currentTheme
+            const preferred = entry.swatch[m]
+            if (preferred && preferred.length === 3)
+                return preferred
+            const fallback = m === "dark" ? entry.swatch.light : entry.swatch.dark
+            if (fallback && fallback.length === 3)
+                return fallback
+        }
+        return [Theming.primary, Theming.primaryContainer, Theming.surfaceContainer]
     }
 
     function _syncCustomMetadata() {

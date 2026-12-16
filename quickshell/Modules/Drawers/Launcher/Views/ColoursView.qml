@@ -8,7 +8,6 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Components
 
-// Colour source & custom palette picker — mirrors SchemeView as a launcher view.
 Item {
     id: root
 
@@ -23,7 +22,8 @@ Item {
         var dynSwatch = MatusMatugenService.schemeSwatchFor(MatusConfig.theme.matugenType)
         var list = [
             {
-                "id": "__dynamic__",
+                "id": "dynamic",
+                "isDynamic": true,
                 "name": "Dynamic",
                 "desc": MatusConfig.wallpaper.enabled ? "Colours from wallpaper" : "Wallpaper manager disabled",
                 "colors": dynSwatch.length === 3 ? dynSwatch : [Theming.primary, Theming.primaryContainer, Theming.surfaceContainer],
@@ -33,7 +33,6 @@ Item {
         var schemes = MatusMatugenService.customSchemes
         for (var i = 0; i < schemes.length; i++) {
             var item = schemes[i]
-            var swatch = MatusMatugenService.customSwatchFor(item.id)
             var desc = item.description || "Custom colour palette"
             if (item.hasDark && !item.hasLight)
                 desc += " · Dark only"
@@ -44,9 +43,10 @@ Item {
                 desc += " · Unavailable in OLED mode"
             list.push({
                 "id": item.id,
+                "isDynamic": false,
                 "name": item.name || item.id,
                 "desc": desc,
-                "colors": swatch.length === 3 ? swatch : [Theming.primary, Theming.primaryContainer, Theming.surfaceContainer],
+                "colors": MatusMatugenService.customSwatchFor(item.id),
                 "disabled": blockedOled
             })
         }
@@ -76,7 +76,7 @@ Item {
     }
 
     function applyEntry(entry: var) {
-        if (entry.id === "__dynamic__") {
+        if (entry.isDynamic === true) {
             if (!MatusMatugenService.selectDynamicSource())
                 return
             MatusLogger.log("Launcher", "Colour source: dynamic")
@@ -148,7 +148,7 @@ Item {
             required property int index
             required property var modelData
 
-            readonly property bool active: modelData.id === "__dynamic__" ? !Theming.isCustomSource : (Theming.isCustomSource && MatusConfig.theme.customScheme === modelData.id)
+            readonly property bool active: modelData.isDynamic === true ? !Theming.isCustomSource : (Theming.isCustomSource && MatusConfig.theme.customScheme === modelData.id)
             readonly property bool disabled: modelData.disabled === true
 
             width: ListView.view.width

@@ -348,12 +348,6 @@ func materializeMatugenInput(theme *customTheme, requestedMode string, imagePath
 }
 
 func buildMatugenLeafMap(darkMap, lightMap map[string]string, mode string, lowercaseKeys bool) map[string]map[string]matugenColorLeaf {
-	norm := func(k string) string {
-		if lowercaseKeys {
-			return strings.ToLower(k)
-		}
-		return k
-	}
 	indexMap := func(src map[string]string) map[string]string {
 		if !lowercaseKeys {
 			return src
@@ -370,10 +364,10 @@ func buildMatugenLeafMap(darkMap, lightMap map[string]string, mode string, lower
 
 	keys := make(map[string]struct{}, len(darkIdx)+len(lightIdx))
 	for k := range darkIdx {
-		keys[norm(k)] = struct{}{}
+		keys[k] = struct{}{}
 	}
 	for k := range lightIdx {
-		keys[norm(k)] = struct{}{}
+		keys[k] = struct{}{}
 	}
 
 	out := make(map[string]map[string]matugenColorLeaf, len(keys))

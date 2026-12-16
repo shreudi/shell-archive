@@ -293,10 +293,7 @@ Item {
                                     readonly property var colors: {
                                         if (Theming.isCustomSource) {
                                             var _dep = Theming.currentTheme + MatusConfig.theme.customScheme + MatusMatugenService.customSchemes.length
-                                            var custom = MatusMatugenService.customSwatchFor(MatusConfig.theme.customScheme)
-                                            if (custom && custom.length === 3)
-                                                return custom
-                                            return [Theming.primary, Theming.primaryContainer, Theming.surfaceContainer]
+                                            return MatusMatugenService.customSwatchFor(MatusConfig.theme.customScheme)
                                         }
                                         if (hasRealSource) {
                                             var s = MatusMatugenService.sourceSwatchFor(swatchSlot.index)
