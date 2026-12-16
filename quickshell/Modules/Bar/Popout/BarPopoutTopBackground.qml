@@ -20,18 +20,7 @@ Item {
     property bool hasBar: false
     property bool frameActive: false
 
-    readonly property var _overlays: {
-        if (!root.hasBar)
-            return []
-        const all = MatusOverlays.visibleOverlays
-        const out = []
-        for (let i = 0; i < all.length; i++) {
-            const o = all[i]
-            if (o && o.isPopout === true && o.isEdgeAnchored === true)
-                out.push(o)
-        }
-        return out
-    }
+    readonly property var _overlays: root.hasBar ? MatusOverlays.visibleOverlaysWhere(o => o.isPopout === true && o.isEdgeAnchored === true) : []
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
 
     // Blob-field feeder: body hangs from the top edge (bezel-side corners 0,
@@ -75,18 +64,7 @@ Item {
                     }
                     return shapes
                 })(),
-            dents: (() => {
-                    if (!root.frameActive)
-                        return []
-                    const out = []
-                    const list = root._overlays
-                    for (let i = 0; i < list.length; i++) {
-                        const d = list[i].dent
-                        if (d)
-                            out.push(d)
-                    }
-                    return out
-                })(),
+            dents: root.frameActive ? MatusOverlays.collectOverlayDents(root._overlays) : [],
             deforms: ({})
         })
 
@@ -94,25 +72,7 @@ Item {
     anchors.fill: parent
 
     // Floating-mode cards
-    Repeater {
+    BarPopoutFloatCards {
         model: root._overlays
-
-        Rectangle {
-            required property var modelData
-
-            visible: modelData !== null && !modelData.isConnected
-            x: modelData.bgX
-            y: modelData.bgY
-            width: modelData.bgWidth
-            height: modelData.bgHeight
-            radius: Theming.radiusLg
-            color: Theming.surface
-            opacity: modelData.floatOpacity
-
-            transform: Translate {
-                x: modelData.floatOffsetX
-                y: modelData.floatOffsetY
-            }
-        }
     }
 }

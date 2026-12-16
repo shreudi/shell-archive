@@ -16,24 +16,8 @@ Item {
     property bool hasBar: false
 
     // Popouts only load on the primary screen (overlaysLoader gate);
-    readonly property var _overlays: {
-        if (!root.hasBar)
-            return []
-        const all = MatusOverlays.visibleOverlays
-        const out = []
-        for (let i = 0; i < all.length; i++) {
-            const o = all[i]
-            if (o && o.isPopout === true && o.isEdgeAnchored !== true)
-                out.push(o)
-        }
-        return out
-    }
-    readonly property var _focusPopout: {
-        const active = MatusOverlays.activeOverlay
-        if (root.hasBar && active && active.isPopout === true && active.isEdgeAnchored !== true)
-            return active
-        return root._overlays.length > 0 ? root._overlays[root._overlays.length - 1] : null
-    }
+    readonly property var _overlays: root.hasBar ? MatusOverlays.visibleOverlaysWhere(o => o.isPopout === true && o.isEdgeAnchored !== true) : []
+    readonly property var _focusPopout: MatusOverlays.focusOverlay(root._overlays)
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     // Jelly across extents in px for the focused popout, shared by coupling.
     readonly property real _acrossWidth: root._focusPopout ? BlobJelly.jellyExtent(_focusPopout.popupWidth, _focusPopout.roundedCornerRadius, _focusPopout.contentSpatialProgress) : 0
@@ -110,16 +94,7 @@ Item {
                     }
                     return shapes
                 })(),
-            dents: (() => {
-                    const out = []
-                    const list = root._overlays
-                    for (let i = 0; i < list.length; i++) {
-                        const d = list[i].dent
-                        if (d)
-                            out.push(d)
-                    }
-                    return out
-                })(),
+            dents: MatusOverlays.collectOverlayDents(root._overlays),
             shapeDent: (() => {
                     const p = root._focusPopout
                     const dent = p ? p.dent : null
@@ -160,25 +135,7 @@ Item {
     }
 
     // Floating-mode cards
-    Repeater {
+    BarPopoutFloatCards {
         model: root._overlays
-
-        Rectangle {
-            required property var modelData
-
-            visible: modelData !== null && !modelData.isConnected
-            x: modelData.bgX
-            y: modelData.bgY
-            width: modelData.bgWidth
-            height: modelData.bgHeight
-            radius: Theming.radiusLg
-            color: Theming.surface
-            opacity: modelData.floatOpacity
-
-            transform: Translate {
-                x: modelData.floatOffsetX
-                y: modelData.floatOffsetY
-            }
-        }
     }
 }

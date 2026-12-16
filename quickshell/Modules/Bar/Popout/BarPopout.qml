@@ -34,19 +34,9 @@ Item {
     property bool connectedMode: MatusConfig.appearance.popoutMode === "connected"
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
-    property bool _teardownPending: false
     readonly property real effectiveFloatHeroHeight: root.floatHeroHeight > 0 ? Math.min(root.contentHeight, root.floatHeroHeight) : Math.min(root.contentHeight, Math.round(root.contentHeight * 0.45))
-    readonly property real floatProgress: root.contentSpatialProgress
-    readonly property real _floatSlideDist: 35 * Theming.paddingMultiplier * (1 - root.contentSpatialProgress)
-    readonly property bool _isBottomBar: !root.isEdgeAnchored && !root.isSideOpen && root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
     readonly property real floatOffsetX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? -root._floatSlideDist : root._floatSlideDist) : 0
     readonly property real floatOffsetY: root.isSideOpen ? 0 : (root._isBottomBar ? root._floatSlideDist : -root._floatSlideDist)
-    readonly property real floatOpacity: root.contentSpatialProgress
-    readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.floatProgress - 0.35) / 0.65))
-    readonly property real _floatOpenInwardSettle: 16 * Theming.paddingMultiplier * (1 - root._floatOpenRamp)
-    readonly property real _floatCloseScale: Math.max(0, Math.min(1, root.bgHeight / Math.max(1, root.contentHeight)))
-    readonly property real _floatOriginX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? 0 : contentSlot.width) : contentSlot.width / 2
-    readonly property real _floatOriginY: root.isSideOpen ? contentSlot.height / 2 : (root._isBottomBar ? contentSlot.height : 0)
 
     property string anchorSection: "right"
     readonly property Item effectiveAnchorWidget: {
@@ -142,6 +132,15 @@ Item {
             return bar.width / 2
         return bgX + bgWidth / 2
     }
+
+    property bool _teardownPending: false
+    readonly property real _floatSlideDist: 35 * Theming.paddingMultiplier * (1 - root.contentSpatialProgress)
+    readonly property bool _isBottomBar: !root.isEdgeAnchored && !root.isSideOpen && root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
+    readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.contentSpatialProgress - 0.35) / 0.65))
+    readonly property real _floatOpenInwardSettle: 16 * Theming.paddingMultiplier * (1 - root._floatOpenRamp)
+    readonly property real _floatCloseScale: Math.max(0, Math.min(1, root.bgHeight / Math.max(1, root.contentHeight)))
+    readonly property real _floatOriginX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? 0 : contentSlot.width) : contentSlot.width / 2
+    readonly property real _floatOriginY: root.isSideOpen ? 0 : (root._isBottomBar ? contentSlot.height : 0)
 
     signal closeRequested
     signal closeFinished
@@ -534,7 +533,7 @@ Item {
                     y: root.isSideOpen ? (root.isConnected && (root.isDockedBottom || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0) : 0
                     width: !root.isConnected ? root.popupWidth : (root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth)
                     height: !root.isConnected ? Math.max(0, root.bgHeight) : (root.isSideOpen ? root.contentHeight : Math.max(0, root.contentHeight * root.contentSpatialProgress))
-                    clip: root.isConnected || root.contentSpatialProgress < 1
+                    clip: root.isConnected || (!root.isOpen && root.contentSpatialProgress < 1)
 
                     // Sliding content host, frosted mid-slide (arrives
                     // frosted and sharpens on open, frosts out on close)
@@ -564,7 +563,7 @@ Item {
                         height: root.contentHeight
                         x: root.isConnected ? (root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (-root.popupWidth * (1 - root.contentSpatialProgress)) : 0) : 0) : 0
                         y: root.isConnected ? ((root.isSideOpen || (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)) ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))) : 0
-                        opacity: root.isConnected ? (root.isOpen ? 1 : root.contentSpatialProgress) : (root.isOpen ? root._floatOpenRamp : root._floatCloseScale * root.floatOpacity)
+                        opacity: root.isConnected ? (root.isOpen ? 1 : root.contentSpatialProgress) : (root.isOpen ? root._floatOpenRamp : root._floatCloseScale * root.contentSpatialProgress)
                         visible: opacity > 0
                     }
                 }

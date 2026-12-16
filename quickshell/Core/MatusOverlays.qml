@@ -92,7 +92,7 @@ Singleton {
         lastUsed = stamps
     }
 
-    function addVisibleOverlay(overlay) {
+    function addVisibleOverlay(overlay: var): void {
         if (!overlay)
             return
         if (visibleOverlays.indexOf(overlay) !== -1)
@@ -102,13 +102,44 @@ Singleton {
         visibleOverlays = next
     }
 
-    function removeVisibleOverlay(overlay) {
+    function removeVisibleOverlay(overlay: var): void {
         const idx = visibleOverlays.indexOf(overlay)
         if (idx === -1)
             return
         const next = visibleOverlays.slice()
         next.splice(idx, 1)
         visibleOverlays = next
+    }
+
+    function visibleOverlaysWhere(predicate: var): var {
+        const all = visibleOverlays
+        const out = []
+        for (let i = 0; i < all.length; i++) {
+            const o = all[i]
+            if (o && predicate(o))
+                out.push(o)
+        }
+        return out
+    }
+
+    function focusOverlay(overlays: var): var {
+        if (!overlays || overlays.length === 0)
+            return null
+        if (activeOverlay && overlays.indexOf(activeOverlay) !== -1)
+            return activeOverlay
+        return overlays[overlays.length - 1]
+    }
+
+    function collectOverlayDents(overlays: var): var {
+        if (!overlays || overlays.length === 0)
+            return []
+        const out = []
+        for (let i = 0; i < overlays.length; i++) {
+            const d = overlays[i].dent
+            if (d)
+                out.push(d)
+        }
+        return out
     }
 
     function flushOverlay(key) {

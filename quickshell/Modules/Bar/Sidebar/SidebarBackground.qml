@@ -21,24 +21,8 @@ Item {
         return bar.screen === targetScreen
     }
 
-    readonly property var _overlays: {
-        if (!root.hasBar)
-            return []
-        const all = MatusOverlays.visibleOverlays
-        const out = []
-        for (let i = 0; i < all.length; i++) {
-            const o = all[i]
-            if (o && o.isSidebar === true)
-                out.push(o)
-        }
-        return out
-    }
-    readonly property var _focusSidebar: {
-        const active = MatusOverlays.activeOverlay
-        if (root.hasBar && active && active.isSidebar === true)
-            return active
-        return root._overlays.length > 0 ? root._overlays[root._overlays.length - 1] : null
-    }
+    readonly property var _overlays: root.hasBar ? MatusOverlays.visibleOverlaysWhere(o => o.isSidebar === true) : []
+    readonly property var _focusSidebar: MatusOverlays.focusOverlay(root._overlays)
     readonly property bool isBarRight: (root.bar && root.bar.geometry) ? root.bar.geometry.isRight : (MatusConfig.bar.position === "right")
     readonly property bool isLeft: _focusSidebar ? (_focusSidebar.isLeft === true) : isBarRight
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
@@ -101,18 +85,7 @@ Item {
                     }
                     return shapes
                 })(),
-            dents: (() => {
-                    if (!root.frameActive)
-                        return []
-                    const out = []
-                    const list = root._overlays
-                    for (let i = 0; i < list.length; i++) {
-                        const d = list[i].dent
-                        if (d)
-                            out.push(d)
-                    }
-                    return out
-                })(),
+            dents: root.frameActive ? MatusOverlays.collectOverlayDents(root._overlays) : [],
             deforms: ({})
         })
 

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Bar.Popout
 
@@ -12,13 +13,13 @@ BarPopout {
     id: root
 
     property var trayItemData: null
-    property bool _pendingOpen: false
-    property real _switchProgress: 1
     readonly property real maxHeight: {
         const available = !bar || !bar.screen ? 360 : (bar.geometry && bar.geometry.isVertical ? Math.max(160, bar.screen.height - 2 * MatusConfig.bar.floatEdgeMargin - 80) : Math.max(160, (bar.geometry && bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) ? (bar.geometry.startPos - 80) : (bar.screen.height - (bar.geometry.endPos + 80))))
         return Math.min(380 * Theming.paddingMultiplier, available)
         // capped to 380
     }
+    property bool _pendingOpen: false
+    property real _switchProgress: 1
 
     function toggle(widget, data) {
         if (isOpen && anchorWidget === widget) {
@@ -77,16 +78,14 @@ BarPopout {
         }
     }
 
-    NumberAnimation {
+    MatusAnim {
         id: switchAnim
 
+        type: MatusAnim.Type.FastEffects
         target: root
         property: "_switchProgress"
         from: 0
         to: 1
-        duration: MatusMotion.durationFastEffects
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: MatusMotion.curveFastEffects
     }
 
     SystemTrayItemMenu {

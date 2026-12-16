@@ -122,7 +122,7 @@ Item {
         return merged
     }
 
-    function _insertStrongestDent(strongest, dent) {
+    function _insertStrongestDent(strongest: var, dent: var): void {
         if (!dent)
             return
         let insertAt = strongest.length
