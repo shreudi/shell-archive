@@ -40,12 +40,12 @@ Item {
         service: MatusNightLightService
     }
 
-    // Set tray animation type before _trayOpen flips so Behavior never reads the previous direction's curve
+    // Set tray curve before _trayOpen flips so Behavior never reads the previous direction's curve
     Connections {
         function onEditModeChanged() {
-            const animType = quickGrid.editMode ? MatusAnim.FastSpatial : MatusAnim.StandardSmall
-            scrollableTrayAnim.type = animType
-            pinnedTrayAnim.type = animType
+            const curve = quickGrid.editMode ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedDecel
+            scrollableTrayAnim.easing.bezierCurve = curve
+            pinnedTrayAnim.easing.bezierCurve = curve
             root._trayOpen = quickGrid.editMode
         }
 
@@ -132,8 +132,7 @@ Item {
                         MatusAnim {
                             id: scrollableTrayAnim
 
-                            type: MatusAnim.StandardSmall
-                            easing.bezierCurve: type === MatusAnim.FastSpatial ? MatusMotion.curveFastSpatial : MatusMotion.curveStandardDecel
+                            type: MatusAnim.DefaultSpatial
                         }
                     }
                 }
@@ -168,8 +167,7 @@ Item {
                 MatusAnim {
                     id: pinnedTrayAnim
 
-                    type: MatusAnim.StandardSmall
-                    easing.bezierCurve: type === MatusAnim.FastSpatial ? MatusMotion.curveFastSpatial : MatusMotion.curveStandardDecel
+                    type: MatusAnim.DefaultSpatial
                 }
             }
 
