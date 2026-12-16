@@ -77,13 +77,14 @@ Item {
             height: modelData.rect.height
             radius: MatusConfig.bar.floatRadius
             color: Theming.surface
-            layer.enabled: visible && MatusConfig.appearance.shadowsEnabled
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: MatusConfig.appearance.shadowsEnabled
-                blurMax: Theming.shellShadowBlurMax
-                shadowColor: Theming.shellShadowColor
-                shadowOpacity: Theming.shellShadowOpacity
+
+            RectangularShadow {
+                anchors.fill: parent
+                z: -1
+                visible: MatusConfig.appearance.shadowsEnabled
+                radius: parent.radius
+                blur: Theming.shellShadowBlurMax
+                color: Theming.withAlpha(Theming.shellShadowColor, Theming.shellShadowOpacity)
             }
         }
     }

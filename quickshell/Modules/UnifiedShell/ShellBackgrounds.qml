@@ -163,7 +163,9 @@ Item {
 
         // The ONE fade for the whole silhouette (opaque in OLED mode, baseTransparency
         // otherwise) — never per container, see bar-panels.md §1.4.
+        // Group-opacity flattening is only needed when translucent; opaque 1.0 allocates 0 FBOs.
         opacity: Theming.shellSurfaceOpacity
+        layer.enabled: Theming.shellSurfaceOpacity < 0.999
         anchors.fill: parent
 
         BarBackgrounds.BarBackground {
