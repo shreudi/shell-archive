@@ -168,7 +168,7 @@ Item {
         }
 
         RotationAnimator on rotation {
-            running: root.type === MatusCircularProgress.Type.Normal && root.indeterminate
+            running: root.visible && root.revealActive && root.type === MatusCircularProgress.Type.Normal && root.indeterminate
             from: 0
             to: 360
             duration: MatusMotion.durationExtraLong2
@@ -240,7 +240,7 @@ Item {
     }
 
     NumberAnimation on waveProgress {
-        running: root.revealActive && (root.type === MatusCircularProgress.Type.Wavy ? root.animated : root.indeterminate)
+        running: root.visible && root.revealActive && (root.type === MatusCircularProgress.Type.Wavy ? root.animated : root.indeterminate)
         from: 0
         to: 1
         duration: MatusMotion.scaledMs(2500)

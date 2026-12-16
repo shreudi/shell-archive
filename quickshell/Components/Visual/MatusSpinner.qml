@@ -17,7 +17,7 @@ MatusIcon {
     renderType: Text.QtRendering
 
     RotationAnimator on rotation {
-        running: root.running
+        running: root.running && root.visible
         loops: Animation.Infinite
         from: 0
         to: 360

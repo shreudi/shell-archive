@@ -60,7 +60,7 @@ Item {
 
     // Master 0→1 progress driving the disjoint segment edges.
     NumberAnimation on _progress {
-        running: root.running
+        running: root.running && root.visible
         from: 0
         to: 1
         duration: 1800
