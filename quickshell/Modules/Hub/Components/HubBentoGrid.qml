@@ -40,14 +40,57 @@ Item {
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
 
+    property real _cascadeProgress: 0.0
+    property bool _cascadeSnapping: false
+    readonly property int _cardCount: 9
+    readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMs(root._cardCount)
+
     function resetScroll(): void {
         gridFlickable.contentY = 0
     }
 
+    function _resetCascade(): void {
+        root._cascadeSnapping = true
+        root._cascadeProgress = 0.0
+        root._cascadeSnapping = false
+    }
+
+    function _restartCascade(): void {
+        root._resetCascade()
+        root._cascadeProgress = 1.0
+    }
+
+    Component.onCompleted: {
+        if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+            Qt.callLater(root._restartCascade)
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            if (root.hubState.viewMode === HubState.ViewMode.Home)
+                root._restartCascade()
+        } else {
+            root._resetCascade()
+        }
+    }
+
+    // Linear scalar; per-card slices carry MatusMotion.easeSpatial (EditModeDrawer pattern)
+    Behavior on _cascadeProgress {
+        enabled: !root._cascadeSnapping
+
+        NumberAnimation {
+            duration: root._cascadeTotalMs
+            alwaysRunToEnd: true
+        }
+    }
+
     Connections {
         function onViewModeChanged() {
-            if (root.hubState.viewMode === HubState.ViewMode.Home)
+            if (root.hubState.viewMode === HubState.ViewMode.Home) {
                 root.resetScroll()
+                if (root.visible)
+                    root._restartCascade()
+            }
         }
 
         function onHomeRequested() {
@@ -101,6 +144,7 @@ Item {
                     height: root.row1Height
                     chapterIdx: 0
                     hubState: root.hubState
+                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
 
                     // Background wallpaper masked to card silhouette
                     ClippingRectangle {
@@ -369,6 +413,7 @@ Item {
                     height: root.row1Height
                     chapterIdx: 1
                     hubState: root.hubState
+                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
 
                     // 1. Clock Visualiser — clipped to card's rounded corner, positioned at bottom-right (7/10 visible)
                     ClippingRectangle {
@@ -447,6 +492,7 @@ Item {
                     height: root.row2Height
                     chapterIdx: 2
                     hubState: root.hubState
+                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
 
                     // Left-Side: Vertical Floating Status Bar Illustrator
                     HubBarIllustrator {
@@ -518,6 +564,7 @@ Item {
                     height: root.row2Height
                     chapterIdx: 3
                     hubState: root.hubState
+                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
 
                     // Top-Left: Large Chapter Shape Badge
                     MaterialShapeIcon {
@@ -589,6 +636,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 4
                     hubState: root.hubState
+                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -639,6 +687,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 5
                     hubState: root.hubState
+                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
 
                     RowLayout {
                         anchors.fill: parent
@@ -703,6 +752,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 6
                     hubState: root.hubState
+                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
 
                     RowLayout {
                         anchors.fill: parent
@@ -790,6 +840,7 @@ Item {
         width: root.halfWidth
         height: root.row4Height
         hubState: root.hubState
+        cascadeT: MatusMotion.cascadeT(root._cascadeProgress, stripRoot.chapterIdx, root._cardCount)
 
         RowLayout {
             anchors.fill: parent
