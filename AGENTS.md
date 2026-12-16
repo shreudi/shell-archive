@@ -20,6 +20,7 @@ Matushell is a custom Quickshell-based desktop shell for Hyprland (`quickshell/`
 | [`code-convention`](.agents/skills/code-convention/SKILL.md) | Writing or refactoring QML (authoritative section ordering, `_` internal state, building-block comments)          |
 | [`code-structure`](.agents/skills/code-structure/SKILL.md)   | Adding services, refactoring shared logic, deciding where code belongs (Core/Services/Components/Modules/Backend) |
 | [`backend-dev`](.agents/skills/backend-dev/SKILL.md)         | Developing Go daemon subsystems in `backend/`, Unix socket IPC (`matus.sock`), `dux-go`, `skwd-walld`             |
+| [`deps-sync`](.agents/skills/deps-sync/SKILL.md)             | Adding/removing Arch/AUR deps, fonts, shaders, or permissions — keeping `install.sh` and `matus doctor` in sync   |
 | [`code-review`](.agents/skills/code-review/SKILL.md)         | Reviewing a branch, PR, or diff against Matushell standards and spec                                              |
 | [`docs-writer`](.agents/skills/docs-writer/SKILL.md)         | Capturing non-obvious patterns, architectural decisions, or solved bugs into `.agents/docs/`                      |
 

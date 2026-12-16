@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -259,5 +260,191 @@ func TestQsTargetArgs(t *testing.T) {
 	}
 	if strings.TrimSpace(args[1]) == "" {
 		t.Errorf("empty target path or name in qsTargetArgs()")
+	}
+}
+
+func TestBuildDetachedRunArgs(t *testing.T) {
+	tests := []struct {
+		in   []string
+		want []string
+	}{
+		{[]string{"-d"}, []string{"run"}},
+		{[]string{"-d", "-v", "--", "-p", "/tmp/shell.qml", "-d"}, []string{"run", "-v", "--", "-p", "/tmp/shell.qml", "-d"}},
+		{[]string{"--detach", "-s", "/tmp/a.sock"}, []string{"run", "-s", "/tmp/a.sock"}},
+		{nil, []string{"run"}},
+	}
+	for _, tc := range tests {
+		got := buildDetachedRunArgs(tc.in)
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("buildDetachedRunArgs(%v) = %v; want %v", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestExtractRunArgs(t *testing.T) {
+	tests := []struct {
+		argv      []string
+		wantFlags []string
+		wantQs    []string
+	}{
+		{
+			argv:      []string{"/usr/local/bin/matus", "run", "-d", "-v", "--", "-p", "/path/shell.qml"},
+			wantFlags: []string{"-v"},
+			wantQs:    []string{"-p", "/path/shell.qml"},
+		},
+		{
+			argv:      []string{"matus", "run", "--detach", "--no-qs", "-s", "/tmp/m.sock"},
+			wantFlags: []string{"--no-qs", "-s", "/tmp/m.sock"},
+			wantQs:    nil,
+		},
+		{
+			argv:      []string{"matus", "kill"},
+			wantFlags: nil,
+			wantQs:    nil,
+		},
+	}
+	for _, tc := range tests {
+		gotFlags, gotQs := extractRunArgs(tc.argv)
+		if !slices.Equal(gotFlags, tc.wantFlags) || !slices.Equal(gotQs, tc.wantQs) {
+			t.Errorf("extractRunArgs(%v) = (%v, %v); want (%v, %v)", tc.argv, gotFlags, gotQs, tc.wantFlags, tc.wantQs)
+		}
+	}
+}
+
+func TestBuildRestartRunArgs(t *testing.T) {
+	prev := []string{"matus", "run", "-v", "--", "-p", "/worktree/quickshell/shell.qml"}
+
+	tests := []struct {
+		name          string
+		explicitFlags []string
+		explicitQs    []string
+		hasExplicitQs bool
+		prevArgv      []string
+		want          []string
+	}{
+		{
+			name:     "bare restart preserves previous daemon flags and qs target",
+			prevArgv: prev,
+			want:     []string{"-d", "-v", "--", "-p", "/worktree/quickshell/shell.qml"},
+		},
+		{
+			name:          "explicit run flags override previous flags while keeping qs target",
+			explicitFlags: []string{"-q"},
+			prevArgv:      prev,
+			want:          []string{"-d", "-q", "--", "-p", "/worktree/quickshell/shell.qml"},
+		},
+		{
+			name:          "explicit qs args override previous qs target",
+			explicitQs:    []string{"-c", "matushell"},
+			hasExplicitQs: true,
+			prevArgv:      prev,
+			want:          []string{"-d", "-v", "--", "-c", "matushell"},
+		},
+		{
+			name:     "no previous daemon starts detached with defaults",
+			prevArgv: nil,
+			want:     []string{"-d"},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := buildRestartRunArgs(tc.explicitFlags, tc.explicitQs, tc.hasExplicitQs, tc.prevArgv)
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("buildRestartRunArgs() = %v; want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestParseRunFlags(t *testing.T) {
+	tests := []struct {
+		name              string
+		args              []string
+		allowForce        bool
+		wantErr           bool
+		wantVerbose       bool
+		wantForce         bool
+		wantDetach        bool
+		wantSocket        string
+		wantExplicitFlags []string
+		wantQsArgs        []string
+		wantDoubleDash    bool
+	}{
+		{
+			name:              "run flags with pass-through qs args",
+			args:              []string{"-v", "-d", "-s", "/tmp/m.sock", "--", "-p", "/tmp/shell.qml"},
+			allowForce:        false,
+			wantVerbose:       true,
+			wantDetach:        true,
+			wantSocket:        "/tmp/m.sock",
+			wantExplicitFlags: []string{"-v", "-s", "/tmp/m.sock"},
+			wantQsArgs:        []string{"-p", "/tmp/shell.qml"},
+			wantDoubleDash:    true,
+		},
+		{
+			name:              "restart accepts -f and --socket=",
+			args:              []string{"-f", "--socket=/tmp/r.sock", "--no-qs"},
+			allowForce:        true,
+			wantForce:         true,
+			wantSocket:        "/tmp/r.sock",
+			wantExplicitFlags: []string{"--socket=/tmp/r.sock", "--no-qs"},
+		},
+		{
+			name:       "run rejects -f",
+			args:       []string{"-f"},
+			allowForce: false,
+			wantErr:    true,
+		},
+		{
+			name:       "missing socket value errors",
+			args:       []string{"-s"},
+			allowForce: false,
+			wantErr:    true,
+		},
+		{
+			name:       "empty --socket= errors",
+			args:       []string{"--socket="},
+			allowForce: true,
+			wantErr:    true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRunFlags(tc.args, tc.allowForce)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("parseRunFlags(%v, %v) expected error, got nil", tc.args, tc.allowForce)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("parseRunFlags(%v, %v) unexpected error: %v", tc.args, tc.allowForce, err)
+			}
+			if got.verbose != tc.wantVerbose || got.force != tc.wantForce || got.detach != tc.wantDetach || got.hasDoubleDash != tc.wantDoubleDash {
+				t.Errorf("parseRunFlags flags mismatch: got %+v", got)
+			}
+			if tc.wantSocket != "" && got.socketPath != tc.wantSocket {
+				t.Errorf("socketPath = %q; want %q", got.socketPath, tc.wantSocket)
+			}
+			if !slices.Equal(got.explicitFlags, tc.wantExplicitFlags) {
+				t.Errorf("explicitFlags = %v; want %v", got.explicitFlags, tc.wantExplicitFlags)
+			}
+			if !slices.Equal(got.qsArgs, tc.wantQsArgs) {
+				t.Errorf("qsArgs = %v; want %v", got.qsArgs, tc.wantQsArgs)
+			}
+		})
+	}
+}
+
+func TestRestartAndDoctorRegistered(t *testing.T) {
+	for _, name := range []string{"restart", "doctor"} {
+		cmd := findCommand(name)
+		if cmd == nil {
+			t.Fatalf("command %q not registered", name)
+		}
+		if cmd.group != "Daemon" || cmd.short == "" || cmd.help == "" {
+			t.Errorf("command %q missing group/short/help: %+v", name, cmd)
+		}
 	}
 }
