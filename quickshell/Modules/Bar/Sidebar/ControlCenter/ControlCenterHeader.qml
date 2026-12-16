@@ -886,21 +886,30 @@ Rectangle {
         signal editModeToggled
         signal dispatchAfterCloseRequested(var actionFn)
 
-        // Subtle decorative corner shape
+        // Subtle decorative corner shape; fixed-size ClippingRectangle avoids FBO reallocation when the header animates height
         Item {
             anchors.fill: parent
             clip: true
 
-            MaterialShape {
-                id: headlineWatermark
+            ClippingRectangle {
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                width: Math.ceil(headlineWatermark.width * 0.65)
+                height: Math.ceil(headlineWatermark.height * 0.78)
+                color: "transparent"
+                bottomRightRadius: Theming.radius
 
-                width: Math.round(190 * Theming.paddingMultiplier)
-                height: width
-                x: parent.width - width * 0.45
-                y: parent.height - height * 0.58
-                shape: MaterialShape.Shape.SoftBurst
-                color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                rotation: 18
+                MaterialShape {
+                    id: headlineWatermark
+
+                    width: Math.round(190 * Theming.paddingMultiplier)
+                    height: width
+                    x: parent.width - width * 0.45
+                    y: parent.height - height * 0.58
+                    shape: MaterialShape.Shape.SoftBurst
+                    color: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
+                    rotation: 18
+                }
             }
 
             RevealAnim {
