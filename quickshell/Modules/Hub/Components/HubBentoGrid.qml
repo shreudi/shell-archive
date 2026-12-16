@@ -40,55 +40,35 @@ Item {
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
 
-    property real _cascadeProgress: 0.0
-    property bool _cascadeSnapping: false
-    readonly property int _cardCount: 9
-    readonly property int _cascadeEnterMs: MatusMotion.durationSlowSpatial
-    readonly property int _cascadeStepMs: 36
-    readonly property int _cascadeCapMs: 360
-    readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMsWith(root._cardCount, root._cascadeEnterMs, root._cascadeStepMs, root._cascadeCapMs)
-
     function _cardCascade(idx: int): real {
-        return MatusMotion.cascadeTWith(root._cascadeProgress, idx, root._cardCount, root._cascadeEnterMs, root._cascadeStepMs, root._cascadeCapMs)
+        return cascade.tFor(idx)
     }
 
     function resetScroll(): void {
         gridFlickable.contentY = 0
     }
 
-    function _resetCascade(): void {
-        root._cascadeSnapping = true
-        root._cascadeProgress = 0.0
-        root._cascadeSnapping = false
-    }
-
-    function _restartCascade(): void {
-        root._resetCascade()
-        root._cascadeProgress = 1.0
-    }
-
     Component.onCompleted: {
         if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
-            Qt.callLater(root._restartCascade)
+            Qt.callLater(cascade.restart)
     }
 
     onVisibleChanged: {
         if (visible) {
             if (root.hubState.viewMode === HubState.ViewMode.Home)
-                root._restartCascade()
+                cascade.restart()
         } else {
-            root._resetCascade()
+            cascade.reset()
         }
     }
 
-    // Linear scalar; per-card slices carry MatusMotion.easeSpatial (EditModeDrawer pattern)
-    Behavior on _cascadeProgress {
-        enabled: !root._cascadeSnapping
+    MatusCascade {
+        id: cascade
 
-        NumberAnimation {
-            duration: root._cascadeTotalMs
-            alwaysRunToEnd: true
-        }
+        count: 9
+        enterMs: MatusMotion.durationSlowSpatial
+        stepMs: 36
+        capMs: 360
     }
 
     Connections {
@@ -96,7 +76,7 @@ Item {
             if (root.hubState.viewMode === HubState.ViewMode.Home) {
                 root.resetScroll()
                 if (root.visible)
-                    root._restartCascade()
+                    cascade.restart()
             }
         }
 

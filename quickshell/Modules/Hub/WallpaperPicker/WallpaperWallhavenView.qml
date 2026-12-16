@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
+import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
@@ -13,42 +14,23 @@ Item {
 
     property var tone: null
     readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
-    property real _cascadeProgress: 0.0
-    property bool _cascadeSnapping: false
-    readonly property int _cascadeCount: 4
-    readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMs(root._cascadeCount)
-
-    function _resetCascade(): void {
-        root._cascadeSnapping = true
-        root._cascadeProgress = 0.0
-        root._cascadeSnapping = false
-    }
-
-    function _restartCascade(): void {
-        root._resetCascade()
-        root._cascadeProgress = 1.0
-    }
 
     Component.onCompleted: {
         if (visible)
-            Qt.callLater(root._restartCascade)
+            Qt.callLater(cascade.restart)
     }
 
     onVisibleChanged: {
         if (visible)
-            root._restartCascade()
+            cascade.restart()
         else
-            root._resetCascade()
+            cascade.reset()
     }
 
-    // Linear scalar; per-item slices carry MatusMotion.easeSpatial (EditModeDrawer pattern)
-    Behavior on _cascadeProgress {
-        enabled: !root._cascadeSnapping
+    MatusCascade {
+        id: cascade
 
-        NumberAnimation {
-            duration: root._cascadeTotalMs
-            alwaysRunToEnd: true
-        }
+        count: 4
     }
 
     ColumnLayout {
@@ -59,7 +41,7 @@ Item {
         MaterialShapeIcon {
             id: wallhavenIcon
 
-            readonly property real _t: MatusMotion.cascadeT(root._cascadeProgress, 0, root._cascadeCount)
+            readonly property real _t: cascade.tFor(0)
 
             Layout.alignment: Qt.AlignHCenter
             shape: MaterialShape.Shape.Clover8Leaf
@@ -79,7 +61,7 @@ Item {
         MatusText {
             id: wallhavenTitle
 
-            readonly property real _t: MatusMotion.cascadeT(root._cascadeProgress, 1, root._cascadeCount)
+            readonly property real _t: cascade.tFor(1)
 
             Layout.alignment: Qt.AlignHCenter
             text: "Wallhaven Integration"
@@ -96,7 +78,7 @@ Item {
         MatusText {
             id: wallhavenDesc
 
-            readonly property real _t: MatusMotion.cascadeT(root._cascadeProgress, 2, root._cascadeCount)
+            readonly property real _t: cascade.tFor(2)
 
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
@@ -115,7 +97,7 @@ Item {
         Rectangle {
             id: wallhavenBadge
 
-            readonly property real _t: MatusMotion.cascadeT(root._cascadeProgress, 3, root._cascadeCount)
+            readonly property real _t: cascade.tFor(3)
 
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: statusRow.implicitWidth + (Theming.spacingMd * 2)

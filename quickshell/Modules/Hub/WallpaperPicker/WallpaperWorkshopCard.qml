@@ -48,8 +48,6 @@ Item {
     transform: Translate {
         y: (1.0 - root.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
     }
-    layer.enabled: root.cascadeT > 0.001 && root.cascadeT < 0.999
-    layer.smooth: true
 
     Rectangle {
         id: wsThumb
