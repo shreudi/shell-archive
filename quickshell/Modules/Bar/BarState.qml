@@ -89,8 +89,10 @@ Item {
     property bool _ready: false
     property int _revealDuration: MatusMotion.durationDefaultSpatial
     property var _revealCurve: MatusMotion.curveDefaultSpatial
+    property int _islandRevealDuration: MatusMotion.durationDefaultSpatial
+    property var _islandRevealCurve: MatusMotion.curveDefaultSpatial
     property real revealProgress: 0
-    property real dynamicIslandRevealProgress: dynamicIslandReveal ? 1 : 0
+    property real dynamicIslandRevealProgress: 0
     readonly property real dynamicIslandSilhouetteProgress: orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive ? dynamicIslandRevealProgress : revealProgress
     property real orientationOffsetX: 0
     property real orientationOffsetY: 0
@@ -113,9 +115,16 @@ Item {
         _revealCurve = _isFloatMode ? (barReveal ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveEmphasizedAccel) : MatusMotion.curveDefaultSpatial
     }
 
+    function _updateIslandRevealMotion() {
+        _islandRevealDuration = isDynamicIslandPill ? (dynamicIslandReveal ? MatusMotion.durationMedium4 : MatusMotion.durationMedium3) : (dynamicIslandReveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3)
+        _islandRevealCurve = isDynamicIslandPill ? (dynamicIslandReveal ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveEmphasizedAccel) : MatusMotion.curveDefaultSpatial
+    }
+
     Component.onCompleted: {
         _updateRevealMotion()
+        _updateIslandRevealMotion()
         revealProgress = barReveal ? 1 : 0
+        dynamicIslandRevealProgress = dynamicIslandReveal ? 1 : 0
         _ready = true
     }
 
@@ -127,6 +136,8 @@ Item {
     }
 
     onDynamicIslandRevealChanged: {
+        _updateIslandRevealMotion()
+        dynamicIslandRevealProgress = dynamicIslandReveal ? 1 : 0
         if (MatusOverlays.shellReady && orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive)
             MatusSoundService.playPanel(dynamicIslandReveal)
     }
@@ -205,12 +216,13 @@ Item {
     }
 
     Behavior on dynamicIslandRevealProgress {
-        enabled: MatusOverlays.shellReady
+        enabled: root._ready && MatusOverlays.shellReady
 
+        // Pill island matches Sidebar float's emphasized motion tokens.
         NumberAnimation {
-            duration: root.dynamicIslandReveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3
+            duration: root._islandRevealDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            easing.bezierCurve: root._islandRevealCurve
         }
     }
 }
