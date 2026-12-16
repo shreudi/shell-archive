@@ -23,8 +23,12 @@ BarPopout {
             close()
             return
         }
-        if (isOpen)
-            close()
+        if (isOpen) {
+            anchorWidget = widget
+            trayItemData = data
+            reanchor()
+            return
+        }
         anchorWidget = widget
         trayItemData = data
         open()
@@ -55,6 +59,7 @@ BarPopout {
         id: menuContent
 
         anchors.fill: parent
+        animateHeight: root.isOpen && root.contentSpatialProgress >= 1
         menuHandle: root.trayItemData ? root.trayItemData.menu : null
         trayTitle: root.trayItemData ? root.trayItemData.title : ""
         trayIcon: root.trayItemData ? root.trayItemData.icon : ""
