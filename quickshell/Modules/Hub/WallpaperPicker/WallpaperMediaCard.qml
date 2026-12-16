@@ -23,10 +23,19 @@ Item {
     property string typeBadgeIcon: "animation"
     property bool typeBadgeError: false
     property bool showBrokenIcon: false
+    property real cascadeT: 1.0
     property var tone: null
     readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     signal activated
+
+    opacity: root.cascadeT
+    scale: root.cascadeT
+    transform: Translate {
+        y: (1.0 - root.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
+    }
+    layer.enabled: root.cascadeT > 0.001 && root.cascadeT < 0.999
+    layer.smooth: true
 
     GridView.onReused: {
         nameAnim.reset()
@@ -40,7 +49,7 @@ Item {
         radius: Theming.radiusMd
         color: root.effTone.well
         opacity: root.isBlocked ? Theming.opacityDisabled : 1.0
-        scale: (thumbMouse.pressed && !root.isBlocked) ? 0.98 : (thumbHover.hovered && !root.isBlocked ? 1.02 : 1.0)
+        scale: root.cascadeT > 0.99 ? ((thumbMouse.pressed && !root.isBlocked) ? 0.98 : (thumbHover.hovered && !root.isBlocked ? 1.02 : 1.0)) : 1.0
         z: thumbHover.hovered ? 1 : 0
 
         Behavior on scale {

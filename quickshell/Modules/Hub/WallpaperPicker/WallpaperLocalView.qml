@@ -24,6 +24,13 @@ Item {
     readonly property var _videoExts: ["mp4", "m4v", "mkv", "webm", "mov", "avi"]
     readonly property var _allExts: MatusConfig.wallpaper.parallaxEnabled ? _staticExts : _staticExts.concat(_gifExts, _videoExts)
     readonly property var _categoryExtensions: [_allExts, _staticExts, MatusConfig.wallpaper.parallaxEnabled ? [] : _gifExts, MatusConfig.wallpaper.parallaxEnabled ? [] : _videoExts]
+    property bool _pendingCascade: true
+
+    function _triggerFilterCascade(): void {
+        root._pendingCascade = true
+        if (localGrid.visible && folderModel.status === FolderListModel.Ready)
+            localGrid.restartCascade()
+    }
 
     function applyRandom(): void {
         const count = localGrid.count
@@ -34,6 +41,10 @@ Item {
         if (fileUrl)
             MatusWallpaperService.applyWallpaper(fileUrl, true)
     }
+
+    onSearchQueryChanged: root._triggerFilterCascade()
+    onActiveCategoryChanged: root._triggerFilterCascade()
+    onActiveSortChanged: root._triggerFilterCascade()
 
     // Disabled placeholder — wallpaper manager is off
     ColumnLayout {
@@ -108,9 +119,17 @@ Item {
             showDotAndDotDot: false
             caseSensitive: false
             sortCaseSensitive: false
+            onFolderChanged: root._pendingCascade = true
+            onStatusChanged: {
+                if (status === FolderListModel.Ready && root._pendingCascade && localGrid.visible) {
+                    root._pendingCascade = false
+                    localGrid.restartCascade()
+                }
+            }
         }
 
         delegate: WallpaperMediaCard {
+            required property int index
             required property url fileUrl
             required property string fileName
 
@@ -118,6 +137,7 @@ Item {
 
             width: localGrid.itemWidth
             height: localGrid.itemHeight
+            cascadeT: localGrid.cascadeTFor(index)
             mediaPath: fileUrl
             titleText: fileName
             isCurrent: MatusWallpaperService.isCurrentWallpaper(fileUrl)

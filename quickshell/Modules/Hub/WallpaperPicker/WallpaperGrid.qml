@@ -12,6 +12,25 @@ GridView {
     readonly property int itemWidth: Math.max(0, cellWidth - Theming.spacingMd)
     readonly property int itemHeight: Math.max(0, cellHeight - Theming.spacingMd)
     readonly property int _desktopBreakpoint: Math.round(900 * Theming.paddingMultiplier)
+    property real _cascadeProgress: 0.0
+    property bool _cascadeSnapping: false
+    readonly property int _cascadeCount: Math.min(20, Math.max(1, root.count))
+    readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMs(root._cascadeCount)
+
+    function cascadeTFor(index: int): real {
+        return MatusMotion.cascadeT(root._cascadeProgress, index, root._cascadeCount)
+    }
+
+    function resetCascade(): void {
+        root._cascadeSnapping = true
+        root._cascadeProgress = 0.0
+        root._cascadeSnapping = false
+    }
+
+    function restartCascade(): void {
+        root.resetCascade()
+        root._cascadeProgress = 1.0
+    }
 
     clip: true
     flickableDirection: Flickable.VerticalFlick
@@ -28,6 +47,28 @@ GridView {
     layer.effect: MatusFadeEffect {
         view: root
         fadeBottom: false
+    }
+
+    Component.onCompleted: {
+        if (visible)
+            Qt.callLater(root.restartCascade)
+    }
+
+    onVisibleChanged: {
+        if (visible)
+            root.restartCascade()
+        else
+            root.resetCascade()
+    }
+
+    // Linear scalar; per-tile slices carry MatusMotion.easeSpatial (EditModeDrawer pattern)
+    Behavior on _cascadeProgress {
+        enabled: !root._cascadeSnapping
+
+        NumberAnimation {
+            duration: root._cascadeTotalMs
+            alwaysRunToEnd: true
+        }
     }
 
     ScrollBar.vertical: MatusScrollBar {

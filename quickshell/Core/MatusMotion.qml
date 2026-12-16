@@ -84,4 +84,50 @@ Item {
     function scaledMs(base: int): int {
         return Math.max(1, Math.round(base * (MatusConfig.animation.speedScale / 100.0)))
     }
+
+    // Total duration (enter + capped stagger) for a cascading list/grid of `count` items
+    function cascadeTotalMs(count: int): int {
+        const cap = scaledMs(320)
+        const step = scaledMs(22)
+        return durationDefaultSpatial + Math.min(cap, Math.max(0, count - 1) * step)
+    }
+
+    // Per-item eased cascade scalar in [0, 1+] from a linear progress scalar (0..1)
+    function cascadeT(progress: real, index: int, count: int): real {
+        if (progress <= 0.0)
+            return 0.0
+        if (progress >= 1.0)
+            return 1.0
+        const enter = durationDefaultSpatial
+        const cap = scaledMs(320)
+        const step = scaledMs(22)
+        const maxDelay = Math.min(cap, Math.max(0, count - 1) * step)
+        const total = enter + maxDelay
+        const delay = Math.min(maxDelay, Math.max(0, index) * step)
+        const t = Math.max(0.0, Math.min(1.0, (progress * total - delay) / enter))
+        return easeSpatial(t)
+    }
+
+    // Cubic-bezier Y for curveDefaultSpatial at X=t (bisection; X is monotonic)
+    function easeSpatial(t: real): real {
+        if (t <= 0.0)
+            return 0.0
+        if (t >= 1.0)
+            return 1.0
+        const c = curveDefaultSpatial
+        let lo = 0.0
+        let hi = 1.0
+        let u = t
+        for (let i = 0; i < 10; i++) {
+            const v = 1.0 - u
+            const x = 3 * v * v * u * c[0] + 3 * v * u * u * c[2] + u * u * u
+            if (x < t)
+                lo = u
+            else
+                hi = u
+            u = (lo + hi) / 2
+        }
+        const v = 1.0 - u
+        return 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u
+    }
 }
