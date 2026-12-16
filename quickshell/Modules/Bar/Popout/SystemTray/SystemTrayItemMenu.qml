@@ -17,6 +17,7 @@ StackView {
     property string trayTitle: ""
     property string trayIcon: ""
     property bool animateHeight: true
+    readonly property bool hasMenuItems: currentItem ? currentItem.hasMenuItems : false
 
     signal triggered
 
@@ -83,6 +84,7 @@ StackView {
 
         required property var handle
         property bool isSubMenu: false
+        readonly property bool hasMenuItems: menuRepeater.count > 0
         readonly property real rowHeight: Math.round(28 * Theming.paddingMultiplier)
         readonly property bool showHeader: !isSubMenu && (root.trayTitle !== "" || root.trayIcon !== "")
 
@@ -203,6 +205,8 @@ StackView {
                     }
 
                     Repeater {
+                        id: menuRepeater
+
                         model: menuOpener.children
 
                         delegate: Rectangle {

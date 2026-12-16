@@ -483,26 +483,6 @@ Item {
         width: root.popupWidth + root.connectionPadding + 2 * root.shadowMargin
         height: ((root.isSideOpen || (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)) ? root.contentHeight : root.popupHeight) + 2 * root.shadowMargin
 
-        Behavior on x {
-            enabled: !root.isConnected && root.isOpen && root.contentSpatialProgress >= 1
-
-            NumberAnimation {
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveStandard
-            }
-        }
-
-        Behavior on y {
-            enabled: !root.isConnected && root.isOpen && root.contentSpatialProgress >= 1
-
-            NumberAnimation {
-                duration: MatusMotion.durationFastSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveStandard
-            }
-        }
-
         Item {
             id: contentHost
 

@@ -12,6 +12,8 @@ BarPopout {
     id: root
 
     property var trayItemData: null
+    property bool _pendingOpen: false
+    property real _switchProgress: 1
     readonly property real maxHeight: {
         const available = !bar || !bar.screen ? 360 : (bar.geometry && bar.geometry.isVertical ? Math.max(160, bar.screen.height - 2 * MatusConfig.bar.floatEdgeMargin - 80) : Math.max(160, (bar.geometry && bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) ? (bar.geometry.startPos - 80) : (bar.screen.height - (bar.geometry.endPos + 80))))
         return Math.min(380 * Theming.paddingMultiplier, available)
@@ -27,11 +29,17 @@ BarPopout {
             anchorWidget = widget
             trayItemData = data
             reanchor()
+            switchAnim.restart()
             return
         }
         anchorWidget = widget
         trayItemData = data
-        open()
+        if (menuContent.hasMenuItems) {
+            open()
+        } else {
+            _pendingOpen = true
+            pendingOpenFallback.restart()
+        }
     }
 
     // Constant width and rounded height prevent NaN calculations and Wayland window resize lag
@@ -42,6 +50,8 @@ BarPopout {
     onCloseRequested: close()
 
     onCloseFinished: {
+        _pendingOpen = false
+        pendingOpenFallback.stop()
         anchorWidget = null
         trayItemData = null
     }
@@ -55,6 +65,30 @@ BarPopout {
             MatusOverlays.systemTrayPopup = null
     }
 
+    Timer {
+        id: pendingOpenFallback
+
+        interval: 120
+        onTriggered: {
+            if (root._pendingOpen) {
+                root._pendingOpen = false
+                root.open()
+            }
+        }
+    }
+
+    NumberAnimation {
+        id: switchAnim
+
+        target: root
+        property: "_switchProgress"
+        from: 0
+        to: 1
+        duration: MatusMotion.durationFastEffects
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: MatusMotion.curveFastEffects
+    }
+
     SystemTrayItemMenu {
         id: menuContent
 
@@ -63,6 +97,19 @@ BarPopout {
         menuHandle: root.trayItemData ? root.trayItemData.menu : null
         trayTitle: root.trayItemData ? root.trayItemData.title : ""
         trayIcon: root.trayItemData ? root.trayItemData.icon : ""
+        opacity: 0.45 + 0.55 * root._switchProgress
+
+        transform: Translate {
+            y: 6 * Theming.paddingMultiplier * (1 - root._switchProgress)
+        }
+
+        onHasMenuItemsChanged: {
+            if (hasMenuItems && root._pendingOpen) {
+                root._pendingOpen = false
+                pendingOpenFallback.stop()
+                Qt.callLater(() => root.open())
+            }
+        }
 
         onTriggered: root.closeRequested()
     }
