@@ -238,7 +238,12 @@ void main() {
     if (shadowMargin > 0.0 && united > -aa) {
         float sDist = max(united, 0.0);
         float sigma = shadowMargin * 0.35;
-        float g = 0.5 * exp(-(sDist * sDist) / (2.0 * sigma * sigma));
+        // Exact Gaussian half-plane CDF: 0.5 * erfc(sDist / (sqrt(2) * sigma))
+        // via Abramowitz & Stegun 7.1.27 (matches MultiEffect Gaussian blur falloff).
+        float sx = sDist / (1.41421356 * sigma);
+        float sp = 1.0 + sx * (0.278393 + sx * (0.230389 + sx * (0.000972 + sx * 0.078108)));
+        float sp2 = sp * sp;
+        float g = 0.5 / (sp2 * sp2);
         float fade = 1.0 - smoothstep(shadowMargin * 0.8, shadowMargin, sDist);
         float shAlpha = g * fade * u.shadow.y * u.shadowColor.a;
         vec3 shRgb = u.shadowColor.rgb * shAlpha;
