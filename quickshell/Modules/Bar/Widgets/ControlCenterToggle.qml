@@ -24,8 +24,8 @@ Item {
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
     // --- Local State ---
-    // The CC popout publishes itself as activeOverlay while open (BarPopout.open);
-    // toggleWidgetId identifies it among all popouts.
+    // Whichever surface clickAction routes to publishes itself as activeOverlay:
+    // the Dashboard ("controlcenter" view) or the sidebar/popout via toggleWidgetId.
     readonly property bool ccOpen: {
         const overlay = MatusOverlays.activeOverlay
         if (!overlay)
