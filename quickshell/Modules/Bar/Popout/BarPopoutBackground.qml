@@ -146,5 +146,11 @@ Item {
         anchors.fill: parent
         radius: Theming.radiusLg
         color: Theming.surface
+        opacity: root._popout ? root._popout.floatOpacity : 0
+
+        transform: Translate {
+            x: root._popout ? root._popout.floatOffsetX : 0
+            y: root._popout ? root._popout.floatOffsetY : 0
+        }
     }
 }
