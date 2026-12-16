@@ -19,7 +19,7 @@ Item {
     property bool expanded: false
     property real maxWidth: 0
     property real maxHeight: 0
-    property var morphCurve: MatusMotion.curveStandard
+    property var morphCurve: MatusMotion.curveDefaultSpatial
 
     readonly property bool isIsland: bar && bar.geometry.isDynamicIslandActive
     // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
@@ -91,10 +91,8 @@ Item {
             color: MatusConfig.bar.island.transparent ? Theming.shellSurface : Theming.surface
 
             Behavior on radius {
-                NumberAnimation {
-                    duration: MatusMotion.durationFastSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: root.morphCurve
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
                 }
             }
         }

@@ -79,6 +79,7 @@ Item {
         id: notchJelly
 
         source: root._across
+        separateDentSpring: true
         dentEnabled: root.frameActive && root.bar && !root.bar.state.dynamicIslandReveal && root.bar.state.dynamicIslandSilhouetteProgress <= BlobJelly.closeSlapGate
         dentX: {
             const rect = root.bar && root.bar.dynamicIslandHitbox ? root.bar.dynamicIslandHitbox.hitboxRect : null
