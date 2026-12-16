@@ -32,6 +32,7 @@ Rectangle {
     readonly property color _cardColor: card.effTone ? card.effTone.row : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
     readonly property color _textColor: card.effTone ? card.effTone.on : Theming.surfaceOn
     readonly property color _textVariantColor: card.effTone ? card.effTone.onVariant : Theming.surfaceVariantOn
+    readonly property color _hoverColor: card.effTone ? card.effTone.on : Theming.surfaceOn
 
     signal activated
 
@@ -96,7 +97,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: card.radius
-        color: cardArea.containsMouse ? Theming.withAlpha(card._textColor, Theming.opacityHover) : "transparent"
+        color: cardArea.containsMouse ? Theming.withAlpha(card._hoverColor, Theming.opacityHover) : "transparent"
     }
 
     ColumnLayout {
