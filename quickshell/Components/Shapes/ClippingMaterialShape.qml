@@ -29,6 +29,9 @@ Item {
     implicitWidth: implicitSize
     implicitHeight: implicitSize
 
+    onVisibleChanged: if (visible)
+        contentSource.scheduleUpdate()
+
     Item {
         id: container
 
@@ -66,7 +69,7 @@ Item {
     }
 
     ShaderEffect {
-        property var rect: maskLayer
+        property var rect: maskLayer.layer.enabled ? maskLayer : null
         property color backgroundColor: root.color
         property color borderColor: "transparent"
         property var content: contentSource
