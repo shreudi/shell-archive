@@ -87,24 +87,31 @@ Item {
 
     // Total duration (enter + capped stagger) for a cascading list/grid of `count` items
     function cascadeTotalMs(count: int): int {
-        const cap = scaledMs(320)
-        const step = scaledMs(22)
-        return durationDefaultSpatial + Math.min(cap, Math.max(0, count - 1) * step)
+        return cascadeTotalMsWith(count, durationDefaultSpatial, 22, 320)
+    }
+
+    function cascadeTotalMsWith(count: int, enterMs: int, stepMs: int, capMs: int): int {
+        const cap = scaledMs(capMs)
+        const step = scaledMs(stepMs)
+        return enterMs + Math.min(cap, Math.max(0, count - 1) * step)
     }
 
     // Per-item eased cascade scalar in [0, 1+] from a linear progress scalar (0..1)
     function cascadeT(progress: real, index: int, count: int): real {
+        return cascadeTWith(progress, index, count, durationDefaultSpatial, 22, 320)
+    }
+
+    function cascadeTWith(progress: real, index: int, count: int, enterMs: int, stepMs: int, capMs: int): real {
         if (progress <= 0.0)
             return 0.0
         if (progress >= 1.0)
             return 1.0
-        const enter = durationDefaultSpatial
-        const cap = scaledMs(320)
-        const step = scaledMs(22)
+        const cap = scaledMs(capMs)
+        const step = scaledMs(stepMs)
         const maxDelay = Math.min(cap, Math.max(0, count - 1) * step)
-        const total = enter + maxDelay
+        const total = enterMs + maxDelay
         const delay = Math.min(maxDelay, Math.max(0, index) * step)
-        const t = Math.max(0.0, Math.min(1.0, (progress * total - delay) / enter))
+        const t = Math.max(0.0, Math.min(1.0, (progress * total - delay) / enterMs))
         return easeSpatial(t)
     }
 

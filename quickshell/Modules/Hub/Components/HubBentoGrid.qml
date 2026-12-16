@@ -43,7 +43,14 @@ Item {
     property real _cascadeProgress: 0.0
     property bool _cascadeSnapping: false
     readonly property int _cardCount: 9
-    readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMs(root._cardCount)
+    readonly property int _cascadeEnterMs: MatusMotion.durationSlowSpatial
+    readonly property int _cascadeStepMs: 36
+    readonly property int _cascadeCapMs: 360
+    readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMsWith(root._cardCount, root._cascadeEnterMs, root._cascadeStepMs, root._cascadeCapMs)
+
+    function _cardCascade(idx: int): real {
+        return MatusMotion.cascadeTWith(root._cascadeProgress, idx, root._cardCount, root._cascadeEnterMs, root._cascadeStepMs, root._cascadeCapMs)
+    }
 
     function resetScroll(): void {
         gridFlickable.contentY = 0
@@ -144,7 +151,7 @@ Item {
                     height: root.row1Height
                     chapterIdx: 0
                     hubState: root.hubState
-                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Background wallpaper masked to card silhouette
                     ClippingRectangle {
@@ -413,7 +420,7 @@ Item {
                     height: root.row1Height
                     chapterIdx: 1
                     hubState: root.hubState
-                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // 1. Clock Visualiser — clipped to card's rounded corner, positioned at bottom-right (7/10 visible)
                     ClippingRectangle {
@@ -492,7 +499,7 @@ Item {
                     height: root.row2Height
                     chapterIdx: 2
                     hubState: root.hubState
-                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Left-Side: Vertical Floating Status Bar Illustrator
                     HubBarIllustrator {
@@ -564,7 +571,7 @@ Item {
                     height: root.row2Height
                     chapterIdx: 3
                     hubState: root.hubState
-                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Top-Left: Large Chapter Shape Badge
                     MaterialShapeIcon {
@@ -636,7 +643,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 4
                     hubState: root.hubState
-                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -687,7 +694,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 5
                     hubState: root.hubState
-                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -752,7 +759,7 @@ Item {
                     height: root.row3Height
                     chapterIdx: 6
                     hubState: root.hubState
-                    cascadeT: MatusMotion.cascadeT(root._cascadeProgress, chapterIdx, root._cardCount)
+                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -840,7 +847,7 @@ Item {
         width: root.halfWidth
         height: root.row4Height
         hubState: root.hubState
-        cascadeT: MatusMotion.cascadeT(root._cascadeProgress, stripRoot.chapterIdx, root._cardCount)
+        cascadeT: root._cardCascade(stripRoot.chapterIdx)
 
         RowLayout {
             anchors.fill: parent

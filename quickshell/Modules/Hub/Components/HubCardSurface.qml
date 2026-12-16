@@ -28,13 +28,13 @@ Rectangle {
 
     color: root.tone.bg
     radius: cardArea.containsMouse ? Math.round(44 * Theming.radiusMultiplier) : Math.round(28 * Theming.radiusMultiplier)
-    opacity: root.cascadeT
-    scale: root.cascadeT * root._hoverFactor
+    opacity: Math.max(0.0, Math.min(1.0, root.cascadeT))
+    scale: (0.85 + 0.15 * root.cascadeT) * root._hoverFactor
     transformOrigin: Item.Center
     z: cardArea.containsMouse ? 2 : 1
     clip: true
     transform: Translate {
-        y: (1.0 - root.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
+        y: (1.0 - root.cascadeT) * Math.round(20 * Theming.paddingMultiplier)
     }
     layer.enabled: root.cascadeT > 0.001 && root.cascadeT < 0.999
     layer.smooth: true
