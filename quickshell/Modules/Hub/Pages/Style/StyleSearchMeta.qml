@@ -247,6 +247,15 @@ Singleton {
             chapterIdx: 0,
             subPageIdx: 2,
             section: "THEME",
+            title: "Colour source",
+            subtitle: "Switch between dynamic wallpaper colours and custom palettes",
+            keywords: "colour color source dynamic wallpaper custom theme palette json",
+            controlType: "nav"
+        },
+        {
+            chapterIdx: 0,
+            subPageIdx: 2,
+            section: "THEME",
             title: "Theme mode",
             subtitle: "Dark, light, or smart system-following theme",
             keywords: "theme mode dark light smart system",
@@ -270,8 +279,17 @@ Singleton {
             keywords: "scheme type tonal spot content expressive fidelity fruit salad monochrome neutral rainbow vibrant smart matugen",
             controlType: "option",
             iconName: "invert_colors",
-            configKey: "wallpaper.matugenType",
+            configKey: "theme.matugenType",
             options: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"]
+        },
+        {
+            chapterIdx: 0,
+            subPageIdx: 2,
+            section: "THEME",
+            title: "Custom colours",
+            subtitle: "Tokyo Night, Gruvbox, Catppuccin, Nord and user JSON palettes",
+            keywords: "custom colours colors palette tokyo night gruvbox catppuccin nord dracula rose pine kanagawa everforest solarized",
+            controlType: "nav"
         },
         {
             chapterIdx: 0,

@@ -76,12 +76,19 @@ Column {
                     id: swatchTile
 
                     required property var modelData
+                    readonly property bool itemDisabled: modelData.disabled === true
 
                     tone: root.effTone
                     width: (swatchGrid.width - (root.effectiveColumns - 1) * swatchGrid.columnSpacing) / root.effectiveColumns
                     height: (swatchGrid.height - (Math.max(1, root.rowCount) - 1) * swatchGrid.rowSpacing) / Math.max(1, root.rowCount)
                     active: modelData.value === root.currentKey
-                    onClicked: root.picked(modelData.value)
+                    enabled: !swatchTile.itemDisabled
+                    clickEnabled: !swatchTile.itemDisabled
+                    opacity: swatchTile.itemDisabled ? Theming.opacityDisabled : 1.0
+                    onClicked: {
+                        if (!swatchTile.itemDisabled)
+                            root.picked(modelData.value)
+                    }
 
                     Column {
                         anchors.centerIn: parent

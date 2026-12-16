@@ -158,21 +158,24 @@ HubPageBase {
             }
         }
 
-        // Horizontally Oriented Source Color Rectangle Picker
+        // Horizontally Oriented Source Color Picker (Dynamic) or Theme Palette Strip (Custom)
         Item {
             id: sourceColorHost
 
-            readonly property bool pickerEnabled: MatusConfig.wallpaper.enabled
+            readonly property bool customMode: Theming.isCustomSource
+            readonly property bool pickerEnabled: !customMode && MatusConfig.wallpaper.enabled
+            readonly property var _customColors: [Theming.primary, Theming.secondary, Theming.tertiary, Theming.primaryContainer]
             readonly property real _spacing: Theming.spacingSm
-            readonly property int _count: Math.max(1, MatusMatugenService.sourceColors.length)
+            readonly property int _count: customMode ? _customColors.length : Math.max(1, MatusMatugenService.sourceColors.length)
             readonly property real _totalGaps: Math.max(0, _count - 1) * _spacing
             readonly property real _availW: width - _totalGaps
+            readonly property real _equalW: _count > 0 ? (_availW / _count) : _availW
             readonly property real _inactiveW: Math.round(_availW * 0.18)
             readonly property real _activeW: _count > 1 ? (_availW - (_count - 1) * _inactiveW) : _availW
 
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(54 * Theming.paddingMultiplier)
-            opacity: pickerEnabled ? 1.0 : Theming.opacityDisabled
+            opacity: (customMode || pickerEnabled) ? 1.0 : Theming.opacityDisabled
 
             Component.onCompleted: MatusMatugenService.ensureSourceColors()
 
@@ -180,23 +183,23 @@ HubPageBase {
                 id: sourceRow
 
                 anchors.fill: parent
-                visible: MatusMatugenService.sourceColors.length > 0
+                visible: sourceColorHost.customMode || MatusMatugenService.sourceColors.length > 0
                 spacing: sourceColorHost._spacing
 
                 Repeater {
-                    model: MatusMatugenService.sourceColors.length
+                    model: sourceColorHost.customMode ? sourceColorHost._customColors.length : MatusMatugenService.sourceColors.length
 
                     Rectangle {
                         id: srcCard
 
                         required property int index
 
-                        readonly property bool active: MatusMatugenService.sourceIndex === index
-                        readonly property color sourceColor: MatusMatugenService.sourceColors[index] || "transparent"
+                        readonly property bool active: !sourceColorHost.customMode && MatusMatugenService.sourceIndex === index
+                        readonly property color sourceColor: sourceColorHost.customMode ? sourceColorHost._customColors[index] : (MatusMatugenService.sourceColors[index] || "transparent")
 
-                        width: active ? sourceColorHost._activeW : sourceColorHost._inactiveW
+                        width: sourceColorHost.customMode ? sourceColorHost._equalW : (active ? sourceColorHost._activeW : sourceColorHost._inactiveW)
                         height: sourceRow.height
-                        radius: Math.round((active ? 20 : 14) * Theming.radiusMultiplier)
+                        radius: Math.round((sourceColorHost.customMode ? 16 : (active ? 20 : 14)) * Theming.radiusMultiplier)
                         color: srcCard.sourceColor
 
                         Behavior on width {
@@ -217,12 +220,12 @@ HubPageBase {
                             }
                         }
 
-                        // Subtle hover overlay when inactive
+                        // Subtle hover overlay when inactive (dynamic mode only)
                         Rectangle {
                             anchors.fill: parent
                             color: Theming.scrim
                             radius: srcCard.radius
-                            opacity: (cardHover.hovered && !srcCard.active) ? 0.12 : 0.0
+                            opacity: (!sourceColorHost.customMode && cardHover.hovered && !srcCard.active) ? 0.12 : 0.0
 
                             Behavior on opacity {
                                 MatusAnim {
@@ -231,7 +234,7 @@ HubPageBase {
                             }
                         }
 
-                        // Checkmark circle badge centered inside the active rectangle
+                        // Checkmark circle badge centered inside the active rectangle (dynamic mode only)
                         Rectangle {
                             id: checkCircle
 
@@ -267,7 +270,8 @@ HubPageBase {
                         HoverHandler {
                             id: cardHover
 
-                            cursorShape: Qt.PointingHandCursor
+                            enabled: sourceColorHost.pickerEnabled
+                            cursorShape: sourceColorHost.pickerEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         }
 
                         TapHandler {
@@ -286,7 +290,7 @@ HubPageBase {
 
             MaterialWatermark {
                 anchors.centerIn: parent
-                visible: MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !sourceColorHost.pickerEnabled)
+                visible: !sourceColorHost.customMode && MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !sourceColorHost.pickerEnabled)
             }
         }
     }

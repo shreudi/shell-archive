@@ -350,10 +350,10 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                // Right: Scheme type & Live badge
+                // Right: Scheme type or Custom palette badge
                 MatusText {
                     Layout.alignment: Qt.AlignVCenter
-                    text: (MatusConfig.wallpaper.matugenType || "TONAL-SPOT").toUpperCase().replace("SCHEME-", "") + " · LIVE"
+                    text: Theming.isCustomSource ? (Theming.customSchemeLabel || MatusConfig.theme.customScheme || "CUSTOM").toUpperCase() + " · CUSTOM" : (MatusConfig.theme.matugenType || "TONAL-SPOT").toUpperCase().replace("SCHEME-", "") + " · LIVE"
                     family: Theming.fontFamilyMono
                     size: Theming.fontSizeSmaller
                     weight: MatusText.Weight.Medium
