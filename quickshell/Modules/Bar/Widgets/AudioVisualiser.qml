@@ -27,7 +27,7 @@ MatusBarPillWidget {
     onClicked: {
         const action = MatusConfig.visualiser.clickAction
         if (action === "mediaPlayer")
-            MatusOverlays.toggleMediaPlayer(root)
+            MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [root])
         else if (action === "dashboard")
             MatusOverlays.toggleDashboard("music", root)
     }

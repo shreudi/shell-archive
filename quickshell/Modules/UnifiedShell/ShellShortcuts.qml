@@ -84,12 +84,8 @@ Item {
         appid: "matushell"
         name: "mediaPlayer"
         description: "Toggle media player"
-        onPressed: if (!popoutsDisabled) {
-            if (MatusConfig.bar.widgets.mediaPlayer.clickAction === "dashboard")
-                MatusOverlays.toggleDashboard("music", null)
-            else
-                MatusOverlays.toggleMediaPlayer(null)
-        }
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleMediaPlayer(null)
     }
 
     GlobalShortcut {

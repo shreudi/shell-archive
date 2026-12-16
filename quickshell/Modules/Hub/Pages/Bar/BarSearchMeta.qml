@@ -1416,6 +1416,16 @@ Singleton {
             chapterIdx: 2,
             subPageIdx: 17,
             section: "NOTIFICATIONS",
+            title: "Bar toggle style",
+            subtitle: "Plain circular icon or expressive Material cookie button",
+            keywords: "notifications style simple material toggle cookie",
+            controlType: "nav",
+            iconName: "notifications"
+        },
+        {
+            chapterIdx: 2,
+            subPageIdx: 17,
+            section: "NOTIFICATIONS",
             title: "Click action",
             subtitle: "Open the sidebar or dashboard notifications view",
             keywords: "notifications click action sidebar dashboard toggle",

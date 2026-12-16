@@ -211,6 +211,10 @@ Item {
         }
 
         function onToggleMediaPlayer(anchorWidget) {
+            if (MatusConfig.bar.widgets.mediaPlayer.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("music", anchorWidget || null)
+                return
+            }
             if (anchorWidget)
                 MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [anchorWidget])
             else
