@@ -10,7 +10,7 @@ Agent Navigation Card:
 
 | Domain | Sections |
 | :--- | :--- |
-| **GPU / Rendering** | §1, §2, §11, §14 |
+| **GPU / Rendering** | §1, §2, §11, §14, §16 |
 | **Services / I/O / Timers** | §3, §4, §5, §6, §13 |
 | **UI / Lifecycle / RAM** | §7, §8, §9, §10, §12, §15 |
 
@@ -24,7 +24,8 @@ Setting `layer.enabled: true` allocates an offscreen GPU texture.
 *   **Rule (Animations):** Only enable layers during spatial transforms (scale/opacity animations): `layer.enabled: panelAnim._animating`.
 *   **Rule (Static / Simple Items):** Never use `layer.enabled` on solid rectangles, scrims, or simple container items.
 *   **Rule (Resizing Items):** Never use layers on components whose size is animating (e.g., detail expansion, list filtering). The GPU texture is re-allocated every frame as size changes, causing frame drops and visual artifacts.
-*   **Exception (Self-Masking Panels):** The rule above is overridden by panels that follow the [`ShaderEffectSource` self-masking architecture](../ui/advanced-masking.md) (e.g., the Drawers panel). There `layer.enabled` must stay `true` permanently — even while the shape group's size animates — because the flattened FBO *is* the mask texture; without it `MultiEffect` has nothing to cut against and nothing renders. The per-frame reallocation is the cost of seam-free transparency. If such a panel ever janks during morph, switch to a fixed-max-size bounding box; never disable the layer.
+*   **Rule (No Nested FBOs in 60fps Animating Containers):** Never nest `layer.enabled: true` or `MultiEffect` blur inside a continuously animating container (`RotationAnimation`, `FrameAnimation` — e.g., `CookieClock` glass/blur). Every animation frame dirties the parent transform and forces all nested FBOs and blur passes to re-render at 60fps.
+*   **Exception (Unified Shell & Self-Masking Panels):** The resizing rule above is overridden by `ShellBackgrounds` (`BlobField` SDF + `MultiEffect` shadow wrapper) and panels following the [`ShaderEffectSource` self-masking architecture](../ui/advanced-masking.md). There `layer.enabled` stays `true` while active because the flattened FBO *is* the shadow/mask texture. Guard shape-feed updates so `BlobField` does not trigger redundant fullscreen redraws when geometry is unchanged.
 
 ---
 
@@ -44,8 +45,9 @@ ClippingRectangle {
 }
 ```
 *   **Rule (MultiEffect Restriction):** Restrict `MultiEffect` strictly to use cases requiring shader post-processing (drop shadows, blur, or inverted cutouts like the frame ring). Never allocate `layer.enabled` + `MultiEffect` solely to clip an image or rectangle to rounded corners.
-*   **Rule (Gating layer.enabled to Active Animations):** Shaders and effects (e.g. `MatusRipple`, `MediaShapeButton`, `PlayPauseButton`) must bind `layer.enabled` strictly to active animation states (`layer.enabled: ripple.running`), remaining `false` while idle to release GPU offscreen textures.
-*   **Rule (Gating Scroll-Fade Layers to Overflow):** Scrollable fade wrappers (`MatusFadeFlickable`, `MatusFadeEffect`) must gate `layer.enabled` on `visible && (contentHeight > height || contentWidth > width)` (matching orientation) so non-overflowing views allocate zero offscreen FBOs and do not trigger full-viewport FBO re-renders on hover or slider drags.
+*   **Rule (Gating `layer.enabled` to Active States):** Effects and masks (e.g. `MediaShapeButton`, `PlayPauseButton`, `ClippingMaterialShape`, `LiquidShape`, `IslandBackground` shadows) must bind `layer.enabled` strictly to `visible` or active animation states, remaining `false` while hidden or idle to release GPU offscreen textures.
+*   **Rule (Gating Scroll-Fade Layers & Internal Masks):** Scrollable fade wrappers (`MatusFadeFlickable`, `MatusFadeEffect`) must gate both the host `layer.enabled` and any internal mask item's `layer.enabled` on `visible && (contentHeight > height || contentWidth > width)` (matching orientation) so non-overflowing or hidden views allocate zero offscreen FBOs.
+*   **Rule (Explicitly Gate `ShaderEffectSource.live`):** `ShaderEffectSource.live` defaults to `true` in QtQuick. Always bind `live: visible` (or `live: false` for static captures) so hidden or idle components do not continuously re-capture FBOs on child updates.
 
 ---
 
@@ -184,7 +186,8 @@ Continuous UI events (slider drags) can flood system backends. Decide between li
 Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the single-threaded QML engine if implemented via software rasterization:
 *   **Rule (No Full-Screen 2D Canvas):** Never use QML `<Canvas>` with a 2D context (`getContext("2d")`) for screen-wide or high-frequency procedural drawing. Path operations (`quadraticCurveTo`, `arc`, `fill`, `createLinearGradient`) execute on the GUI thread, taking 10–25ms+ per frame and stalling the entire shell.
 *   **Pattern (1-Pixel Data Texture + `ShaderEffect`):** Pass dynamic bar arrays into the GPU pipeline via a 1-pixel-high offscreen `Canvas` where each bar level is drawn as a 1x1 grayscale texel (`<0.02ms` CPU time). A `ShaderEffectSource` feeds this into a `ShaderEffect` running a compiled fragment shader (`.frag.qsb`), offloading all curve generation, anti-aliasing, and gradients to the GPU. (`renderTarget` note: Qt 6 ignores this property entirely — `FramebufferObject` included; `Canvas.Image` is the only supported target per qquickcanvasitem.cpp — so any value works and none of them can leak.)
-*   **Pattern (Zero-Allocation Parser & Frame Suppression):** High-frequency stream parsers (like Cava) must never use `String.split()`, `Array.map()`, or `.push()` inside `SplitParser.onRead` (creates thousands of transient objects per second in Qt V4 engine). Parse character codes in place (`charCodeAt`) into a reused scratch buffer, and perform a frame-equality check (`framesEqual`) to skip property reassignment when levels are unchanged.
+*   **Pattern (Zero-Allocation Stream Parsing & Frame Suppression):** Cava audio parsing, refcounting, 5s silence gating, and `framesEqual` delta suppression run in the Go daemon (`backend/internal/cava/cava.go`) before broadcasting over `matus.sock`. Any QML-side high-frequency stream parser must likewise avoid per-frame allocations (`String.split()`, `Array.map()`, `.push()`) and skip redundant property reassignments.
+*   **Rule (Gate All Infinite Animations on `visible`):** Every `Animation` with `loops: Animation.Infinite` and every `FrameAnimation` must include `visible` in its `running` binding (e.g., `running: root.running && root.visible`) so hidden components never wake the Qt render thread at 60fps.
 *   **Rule (Silence Auto-Sleep):** Deactivate visualiser loaders after 3–5 seconds of silence, tearing down shader and texture resources until audio resumes.
 
 ---
@@ -224,5 +227,13 @@ Popout services running high-frequency animation timers (`MatusStopwatchService`
 Fullscreen overlay windows (`ScreenSnip`, `ScreenRecorder`, `ColorPicker`, `WorkspaceOverview`) spanning all monitors allocate large Wayland surfaces, compile shaders, decode fullscreen wallpapers, and register client listeners:
 *   **Rule (Lazy Variants Model):** Gate `Variants.model` on an initialization flag (`model: root.initialized ? Quickshell.screens : []`), setting `initialized = true` only on first shortcut trigger.
 *   **Rule (Sleep/Lock Flush):** Bind `MatusIdleService.sleepRequested` and `MatusState.sessionLocked` (or `MatusLockService.locked`) to tear down overlay window variants (`initialized = false`), flushing VRAM surfaces while the user is away (and after close animation completes for `WorkspaceOverview`).
+
+---
+
+## 16. Compositor Blur & Live Wallpaper (`skwd-walld`) Interaction
+
+Live video/shader wallpapers (`skwd-walld` / `skwd-wall-vk`) continuously submit frames to Hyprland, preventing deep GPU idle states (e.g., NVIDIA P8) and causing P3 ↔ P5 clock hunting in `nvtop` when composited every frame:
+*   **Rule (Pause Live Wallpapers When Covered):** Use `wallpaper.pauseOnWindow` (`MatusWallpaperService` → `skwd_set_paused`) to pause `skwd-walld` when windows are visible on the workspace, dropping `skwd-wall-vk` to 0% GPU/NVDEC.
+*   **Rule (Suppress Frost/Blur in Fullscreen & Game Mode):** `MatusWindowFrost._frostActive()` must disable `matushell:frost` and shell `WindowBlur` when a monitor is fullscreen or when Game Mode is active (gated by `services.gamemode.disableWindowBlur`).
 
 
