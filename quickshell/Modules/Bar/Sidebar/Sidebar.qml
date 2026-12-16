@@ -189,7 +189,7 @@ Item {
         if (!isOpen)
             return
         MatusSoundService.playPanel(false)
-        root._revealDuration = root.isFloat ? MatusMotion.durationMedium1 : MatusMotion.durationDefaultSpatial
+        root._revealDuration = root.isFloat ? MatusMotion.durationMedium3 : MatusMotion.durationDefaultSpatial
         root._revealCurve = root.isFloat ? MatusMotion.curveEmphasizedAccel : MatusMotion.curveDefaultSpatial
         isOpen = false
         revealProgress = 0
