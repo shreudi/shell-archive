@@ -296,13 +296,15 @@ type matugenColorLeaf struct {
 }
 
 type matugenInputDoc struct {
+	Image  string                                 `json:"image"`
 	Colors map[string]map[string]matugenColorLeaf `json:"colors"`
 	Base16 map[string]map[string]matugenColorLeaf `json:"base16,omitempty"`
 }
 
-// materializeMatugenInput builds a matugen 4.x `matugen json` input document
-// with `default` explicitly populated from the resolved dark/light mode.
-func materializeMatugenInput(theme *customTheme, requestedMode string) ([]byte, string, error) {
+// materializeMatugenInput builds a matugen 4.x `--import-json` override document
+// with `default` explicitly populated from the resolved dark/light mode, lowercase
+// base16 keys (`base00`..`base0f`), and `image` for external templates.
+func materializeMatugenInput(theme *customTheme, requestedMode string, imagePath string) ([]byte, string, string, error) {
 	mode := strings.ToLower(strings.TrimSpace(requestedMode))
 	if mode != "light" && mode != "dark" {
 		if len(theme.Dark) > 0 {
@@ -322,7 +324,15 @@ func materializeMatugenInput(theme *customTheme, requestedMode string) ([]byte, 
 		activeRoles = theme.Light
 	}
 	if len(activeRoles) == 0 {
-		return nil, "", fmt.Errorf("custom theme %q has no colors for mode %q", theme.ID, mode)
+		return nil, "", "", fmt.Errorf("custom theme %q has no colors for mode %q", theme.ID, mode)
+	}
+
+	seedHex := activeRoles["source_color"]
+	if seedHex == "" {
+		seedHex = activeRoles["primary"]
+	}
+	if seedHex == "" {
+		seedHex = activeRoles["background"]
 	}
 
 	// Collect union of role keys across dark & light so both modes are present in output.
@@ -356,23 +366,35 @@ func materializeMatugenInput(theme *customTheme, requestedMode string) ([]byte, 
 	}
 
 	doc := matugenInputDoc{
+		Image:  imagePath,
 		Colors: colorsOut,
 	}
 
-	// Optional base16 mapping.
+	// Optional base16 mapping (matugen expects lowercase base00..base0f).
 	if len(theme.Base16Dark) > 0 || len(theme.Base16Light) > 0 {
 		b16Keys := make(map[string]struct{}, len(theme.Base16Dark)+len(theme.Base16Light))
 		for k := range theme.Base16Dark {
-			b16Keys[k] = struct{}{}
+			b16Keys[strings.ToLower(k)] = struct{}{}
 		}
 		for k := range theme.Base16Light {
-			b16Keys[k] = struct{}{}
+			b16Keys[strings.ToLower(k)] = struct{}{}
+		}
+		lookup := func(m map[string]string, lowerKey string) string {
+			if v := m[lowerKey]; v != "" {
+				return v
+			}
+			for k, v := range m {
+				if strings.ToLower(k) == lowerKey {
+					return v
+				}
+			}
+			return ""
 		}
 		b16Out := make(map[string]map[string]matugenColorLeaf, len(b16Keys))
 		for key := range b16Keys {
 			entry := make(map[string]matugenColorLeaf, 3)
-			darkHex := theme.Base16Dark[key]
-			lightHex := theme.Base16Light[key]
+			darkHex := lookup(theme.Base16Dark, key)
+			lightHex := lookup(theme.Base16Light, key)
 			if darkHex == "" {
 				darkHex = lightHex
 			}
@@ -393,13 +415,14 @@ func materializeMatugenInput(theme *customTheme, requestedMode string) ([]byte, 
 
 	data, err := json.Marshal(doc)
 	if err != nil {
-		return nil, "", err
+		return nil, "", "", err
 	}
-	return data, mode, nil
+	return data, mode, seedHex, nil
 }
 
-// recolorCustom applies a custom colour palette via `matugen json` so both
-// Matushell (~/.cache/matushell/colors.json) and external Matugen templates recolor.
+// recolorCustom applies a custom colour palette via `matugen color hex --import-json`
+// so matugen provides full native template context (`is_dark_mode`, `mode`, `palettes`)
+// while overriding `colors`, `base16`, and `image` from the custom palette.
 func (s *Service) recolorCustom(req RecolorRequest) error {
 	schemeID := strings.TrimSpace(req.CustomScheme)
 	if schemeID == "" {
@@ -420,7 +443,8 @@ func (s *Service) recolorCustom(req RecolorRequest) error {
 		requestedMode = "dark"
 	}
 
-	payload, resolvedMode, err := materializeMatugenInput(theme, requestedMode)
+	imagePath := CleanPath(req.Path)
+	payload, resolvedMode, seedHex, err := materializeMatugenInput(theme, requestedMode, imagePath)
 	if err != nil {
 		return err
 	}
@@ -432,8 +456,9 @@ func (s *Service) recolorCustom(req RecolorRequest) error {
 		return fmt.Errorf("failed to write custom matugen input: %w", err)
 	}
 
-	args := []string{"json", s.customInputPath,
+	args := []string{"color", "hex", seedHex,
 		"-m", resolvedMode,
+		"--import-json", s.customInputPath,
 		"-j", "hex",
 		"--old-json-output",
 		"-q",
@@ -448,7 +473,7 @@ func (s *Service) recolorCustom(req RecolorRequest) error {
 
 	out, err := combinedOutputCapped(cmd)
 	if err != nil {
-		return fmt.Errorf("matugen json execution failed: %w (%s)", err, string(out))
+		return fmt.Errorf("matugen custom execution failed: %w (%s)", err, string(out))
 	}
 
 	palette, err := s.parseMatugenRaw(out)

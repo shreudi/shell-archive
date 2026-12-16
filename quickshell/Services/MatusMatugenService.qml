@@ -220,6 +220,7 @@ Item {
             var okCustom = MatusDaemonService.send("recolor", {
                 "source": "custom",
                 "customScheme": schemeId,
+                "path": MatusConfig.wallpaper.enabled ? MatusWallpaperService.resolvedPath() : "",
                 "mode": Theming.effectiveMode,
                 "oled": Theming.oledMatugenScope
             })

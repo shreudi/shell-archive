@@ -120,12 +120,12 @@
       "base07": "#08bdba",
       "base08": "#3ddbd9",
       "base09": "#78a9ff",
-      "base0A": "#ee5396",
-      "base0B": "#33b1ff",
-      "base0C": "#ff7eb6",
-      "base0D": "#42be65",
-      "base0E": "#be95ff",
-      "base0F": "#82cfff"
+      "base0a": "#ee5396",
+      "base0b": "#33b1ff",
+      "base0c": "#ff7eb6",
+      "base0d": "#42be65",
+      "base0e": "#be95ff",
+      "base0f": "#82cfff"
     },
     "light": {
       "base00": "#ffffff",
@@ -138,12 +138,12 @@
       "base07": "#08bdba",
       "base08": "#ff7eb6",
       "base09": "#ee5396",
-      "base0A": "#ff6f00",
-      "base0B": "#42be65",
-      "base0C": "#0f62fe",
-      "base0D": "#673ab7",
-      "base0E": "#be95ff",
-      "base0F": "#37474f"
+      "base0a": "#ff6f00",
+      "base0b": "#42be65",
+      "base0c": "#0f62fe",
+      "base0d": "#673ab7",
+      "base0e": "#be95ff",
+      "base0f": "#37474f"
     }
   }
 }

@@ -178,22 +178,31 @@ func TestMaterializeMatugenInput(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			data, resolved, err := materializeMatugenInput(themes[tc.schemeID], tc.requestedMode)
+			data, resolved, seedHex, err := materializeMatugenInput(themes[tc.schemeID], tc.requestedMode, "/tmp/wall.png")
 			if err != nil {
 				t.Fatalf("materializeMatugenInput failed: %v", err)
 			}
 			if resolved != tc.wantMode {
 				t.Errorf("resolved mode = %q, want %q", resolved, tc.wantMode)
 			}
+			if !hexColorRegex.MatchString(seedHex) {
+				t.Errorf("invalid seedHex = %q", seedHex)
+			}
 			var doc matugenInputDoc
 			if err := json.Unmarshal(data, &doc); err != nil {
 				t.Fatalf("unmarshal materialized doc: %v", err)
+			}
+			if doc.Image != "/tmp/wall.png" {
+				t.Errorf("image = %q, want /tmp/wall.png", doc.Image)
 			}
 			if got := doc.Colors["background"]["default"].Color; got != tc.wantBG {
 				t.Errorf("default background = %q, want %q", got, tc.wantBG)
 			}
 			if len(doc.Base16) != 16 {
 				t.Errorf("base16 len = %d, want 16", len(doc.Base16))
+			}
+			if _, ok := doc.Base16["base0a"]; !ok {
+				t.Errorf("expected lowercase base0a key in base16")
 			}
 		})
 	}
