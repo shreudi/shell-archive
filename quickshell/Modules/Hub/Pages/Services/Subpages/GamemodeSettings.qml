@@ -87,6 +87,16 @@ HubPageBase {
     }
 
     MatusToggleRow {
+        configKey: "services.gamemode.disableWindowBlur"
+        iconName: "blur_off"
+        title: "Disable Window Blur"
+        subtitle: MatusConfig.services.gamemode.disableWindowBlur ? "Turn off wallpaper frost and window blur during Game Mode" : "Disabled"
+        active: MatusConfig.services.gamemode.disableWindowBlur
+        checked: MatusConfig.services.gamemode.disableWindowBlur
+        enabled: !MatusGamemodeService.active
+    }
+
+    MatusToggleRow {
         configKey: "services.gamemode.disableShellOnFullscreen"
         iconName: "fullscreen"
         title: "Disable Shell on Fullscreen"

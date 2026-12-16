@@ -304,6 +304,17 @@ Singleton {
             chapterIdx: 5,
             subPageIdx: 2,
             section: "SHELL OVERRIDES",
+            title: "Disable Window Blur",
+            subtitle: "Turn off wallpaper frost and window blur during Game Mode",
+            keywords: "game mode window blur frost disable wallpaper",
+            controlType: "toggle",
+            iconName: "blur_off",
+            configKey: "services.gamemode.disableWindowBlur"
+        },
+        {
+            chapterIdx: 5,
+            subPageIdx: 2,
+            section: "SHELL OVERRIDES",
             title: "Disable Shell on Fullscreen",
             subtitle: "Hide the bar, dock, and popouts while a window is fullscreen",
             keywords: "game mode shell disable fullscreen bar dock",
