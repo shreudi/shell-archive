@@ -3,7 +3,12 @@
 -- matushell shell module → user free config.
 local home = os.getenv("HOME")
 local hypr = home .. "/.config/hypr"
+local matus = home .. "/.config/matushell/hypr"
 package.path = package.path .. ";" .. hypr .. "/?.lua"
+
+-- User overrides live outside the deployed config dir (in matushell's own
+-- config)
+os.execute("mkdir -p '" .. matus .. "'")
 
 -- Create a file if it doesn't exist, optionally with initial content
 local function maybe_create(file, content)
@@ -43,9 +48,11 @@ end
 -- Maybe set current colours to defaults
 maybe_copy(hypr .. "/scheme/default.lua", hypr .. "/scheme/current.lua")
 
--- User variable overrides, merged over the defaults in variables.lua
-maybe_create(hypr .. "/user/variables.lua", "return {}\n")
-local overrides = require("user.variables")
+-- User variable overrides, merged over the defaults in variables.lua.
+-- Loaded with dofile: their filenames collide with core modules on
+-- package.path, and require() would resolve to the deployed defaults first.
+maybe_create(matus .. "/variables.lua", "return {}\n")
+local overrides = dofile(matus .. "/variables.lua")
 if type(overrides) == "table" then
     local vars = require("variables")
     for k, v in pairs(overrides) do
@@ -80,10 +87,10 @@ require("shell.matus")
 
 -- User free config: monitors, extra binds/rules, anything you want
 maybe_create(
-    hypr .. "/user/hyprland.lua",
+    matus .. "/hyprland.lua",
     '-- Free-form Hyprland config. Loaded after every core module.\n'
-        .. 'local vars   = require("variables")\n'
-        .. 'local scheme = require("scheme.current")\n'
-        .. 'local fn     = require("hyprland.functions")\n'
+    .. 'local vars   = require("variables")\n'
+    .. 'local scheme = require("scheme.current")\n'
+    .. 'local fn     = require("hyprland.functions")\n'
 )
-require("user.hyprland")
+dofile(matus .. "/hyprland.lua")

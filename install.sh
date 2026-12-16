@@ -508,11 +508,31 @@ deploy_tapes_dotfiles() {
   fi
 
   info "Installing dotfiles via tapes..."
-  tapes install "$PROJECT_ROOT/dots" -n matushell || {
-    err "Failed to install dots with tapes"
+  # The tape is a ~/.config snapshot, so dots/matushell must NOT go in: a
+  # tapes insert would swap ~/.config/matushell/hypr and clobber the user's
+  # live overrides. Stage dots without it.
+  local staging
+  staging=$(mktemp -d) || {
+    err "Could not create staging dir for tapes"
     exit 1
   }
+  cp -r "$PROJECT_ROOT/dots/." "$staging/"
+  rm -rf "$staging/matushell"
+  if ! tapes install "$staging" -n matushell; then
+    rm -rf "$staging"
+    err "Failed to install dots with tapes"
+    exit 1
+  fi
+  rm -rf "$staging"
   ok "Tapes package 'matushell' installed successfully"
+  # User override templates live in dots/matushell/hypr; deploy them to
+  # matushell's config dir (only if missing)
+  migrate_hypr_user_overrides
+  if [ ! -d "$HOME/.config/matushell/hypr" ]; then
+    mkdir -p "$HOME/.config/matushell"
+    cp -r "$PROJECT_ROOT/dots/matushell/hypr" "$HOME/.config/matushell/hypr"
+    ok "User override template copied -> $HOME/.config/matushell/hypr"
+  fi
   echo ""
 
   echo -e "${BOLD}--- papirus-folders sudoers (matugen post-hook) ---${NC}"
@@ -525,9 +545,34 @@ deploy_tapes_dotfiles() {
 }
 
 # --- Hypr user overrides ---
-# dots/hypr/user holds personal overrides that hyprland.lua requires, so on
-# re-installs over an existing real config dir ask before touching it: user
-# overrides are never removed or backed up unless explicitly confirmed.
+# User overrides live in matushell's own config dir (~/.config/matushell/hypr)
+# so they survive hypr deploys and tape insert/eject cycles. The template ships
+# in dots/matushell/hypr (mirroring that runtime path). Users upgrading from
+# the old layout (~/.config/hypr/user) get migrated automatically, no prompt.
+migrate_hypr_user_overrides() {
+  local old="$HOME/.config/hypr/user"
+  local new="$HOME/.config/matushell/hypr"
+
+  [ -d "$old" ] || return 0
+
+  mkdir -p "$(dirname "$new")"
+  if [ ! -d "$new" ]; then
+    if mv "$old" "$new"; then
+      ok "Migrated user overrides: $old -> $new"
+    else
+      warn "Could not migrate $old — deploy will proceed, copy stays in place"
+      return 0
+    fi
+  elif ! diff -rq "$old" "$new" >/dev/null 2>&1; then
+    ensure_backup_dir
+    mv "$old" "$BACKUP_DIR/hypr-user"
+    warn "$new already exists — kept it, old copy moved to $BACKUP_DIR/hypr-user"
+  else
+    rm -rf "$old"
+  fi
+  echo ""
+}
+
 deploy_hypr_config() {
   if [ "${DOT_WANT[HYPR]}" != true ]; then
     info "Skipping hypr (not selected)"
@@ -537,103 +582,29 @@ deploy_hypr_config() {
 
   local src="$PROJECT_ROOT/dots/hypr"
   local dest="$HOME/.config/hypr"
+  local user_src="$PROJECT_ROOT/dots/matushell/hypr"
+  local user_dest="$HOME/.config/matushell/hypr"
 
   if [ ! -d "$src" ]; then
     err "Source directory not found: $src"
     return 1
   fi
-
-  local src_canon
-  src_canon=$(cd "$src" && pwd -P)
-
-  # Fresh install, or already symlinked to the repo: install_config migrates a
-  # repo symlink to a real dir (copy) and there is nothing to protect.
-  if [ ! -e "$dest" ] || { [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$src_canon" ]; }; then
-    install_config "$src" "$dest" "copy"
-    echo ""
-    return 0
+  if [ ! -d "$user_src" ]; then
+    err "User overrides directory not found: $user_src"
+    return 1
   fi
 
-  # Real dir without a user/ overrides folder: default behavior is safe.
-  if [ ! -d "$dest/user" ]; then
-    install_config "$src" "$dest" "copy"
-    echo ""
-    return 0
-  fi
+  migrate_hypr_user_overrides
 
-  echo "  Existing hypr user overrides found at $dest/user"
-  local choice
-  choice=$(prompt_choice "  (R)eplace them (backed up) or (k)eep them untouched?" "k" "r k")
-  echo ""
+  install_config "$src" "$dest" "copy"
 
-  ensure_backup_dir
-  local staging
-  staging=$(mktemp -d "$HOME/.config/hypr-user-keep.XXXXXX") || {
-    err "Could not create staging dir — aborting, nothing was changed"
-    exit 1
-  }
-  local staged_user="$staging/user"
-
-  # Between the first mv and the restore below, the kept overrides exist only
-  # in staging. Command failures are checked explicitly (errexit is disabled
-  # inside this function because the caller runs it in a || context); the
-  # INT/TERM trap covers Ctrl-C mid-copy, which explicit checks cannot.
-  restore_kept_user() {
-    trap - INT TERM
-    if [ ! -e "$dest" ] && [ -d "$BACKUP_DIR/hypr" ]; then
-      mv "$BACKUP_DIR/hypr" "$dest" 2>/dev/null || true
-      warn "Interrupted — original hypr config restored from $BACKUP_DIR/hypr"
-    fi
-    if [ -d "$staged_user" ] && [ ! -e "$dest/user" ]; then
-      mkdir -p "$dest" 2>/dev/null || true
-      if mv "$staged_user" "$dest/user" 2>/dev/null; then
-        warn "Interrupted — kept user overrides restored to $dest/user"
-        rm -rf "$staging" 2>/dev/null || true
-      else
-        warn "Interrupted — user overrides could not be restored, they are in: $staging"
-      fi
-    elif [ -d "$staged_user" ]; then
-      warn "Interrupted — user overrides left in: $staging"
-    fi
-    exit 1
-  }
-  trap restore_kept_user INT TERM
-
-  if ! mv "$dest/user" "$staging/user"; then
-    trap - INT TERM
-    rm -rf "$staging"
-    err "Failed to stage $dest/user — aborting before any change"
-    exit 1
+  # Fresh installs get the template; an existing dir is the user's live
+  # config and is never touched.
+  if [ ! -d "$user_dest" ]; then
+    mkdir -p "$(dirname "$user_dest")"
+    cp -r "$user_src" "$user_dest"
+    ok "User override template copied -> $user_dest"
   fi
-  if ! mv "$dest" "$BACKUP_DIR/hypr"; then
-    mv "$staging/user" "$dest/user"
-    trap - INT TERM
-    rm -rf "$staging"
-    err "Failed to back up $dest — aborting, user overrides restored"
-    exit 1
-  fi
-  warn "Moved existing hypr config to $BACKUP_DIR/hypr"
-
-  if ! install_config "$src" "$dest" "copy"; then
-    restore_kept_user
-  fi
-  if [ "$choice" = "k" ]; then
-    rm -rf "$dest/user"
-    if mv "$staged_user" "$dest/user"; then
-      ok "Kept existing user overrides at $dest/user"
-      rm -rf "$staging"
-    else
-      warn "Could not restore user overrides — they are kept in: $staging"
-    fi
-  else
-    if mv "$staged_user" "$BACKUP_DIR/hypr-user"; then
-      warn "Backed up previous user overrides to $BACKUP_DIR/hypr-user"
-      rm -rf "$staging"
-    else
-      warn "Could not store old user overrides — they are kept in: $staging"
-    fi
-  fi
-  trap - INT TERM
   echo ""
 }
 
