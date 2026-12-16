@@ -453,7 +453,7 @@ Item {
             return
         }
         applyUsesTransition = useTransition === true
-        const dynamicTheme = MatusConfig.theme.source === "wallpaper"
+        const dynamicTheme = !Theming.isCustomSource
         if (dynamicTheme) {
             // Hold the live preview palette first the hold releases when the new
             // palette lands, without it the shell would flash back to the old

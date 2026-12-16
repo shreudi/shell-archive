@@ -936,18 +936,9 @@ func (s *Service) parseTrioEntry(output []byte) (TrioEntry, error) {
 }
 
 func writeAtomicJSON(filePath string, v any) error {
-	dir := filepath.Dir(filePath)
-	_ = os.MkdirAll(dir, 0755)
-
 	data, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-
-	tmp := fmt.Sprintf("%s.tmp.%d.%d", filePath, os.Getpid(), time.Now().UnixNano())
-	if err := os.WriteFile(tmp, data, 0644); err != nil {
-		return err
-	}
-
-	return os.Rename(tmp, filePath)
+	return writeAtomicBytes(filePath, data)
 }

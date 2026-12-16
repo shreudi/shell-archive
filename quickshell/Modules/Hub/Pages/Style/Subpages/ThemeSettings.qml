@@ -79,7 +79,7 @@ HubPageBase {
         }
     })
 
-    readonly property var customModel: {
+    readonly property var _customModel: {
         var _dep = Theming.currentTheme + (Theming.oledMode ? "1" : "0")
         return MatusMatugenService.customSchemes.map(function (item) {
             var s = MatusMatugenService.customSwatchFor(item.id)
@@ -92,7 +92,7 @@ HubPageBase {
         })
     }
 
-    readonly property var sourceModel: [
+    readonly property var _sourceModel: [
         {
             "value": "wallpaper",
             "label": "Dynamic",
@@ -151,7 +151,7 @@ HubPageBase {
             columns: 2
             tileHeight: Math.round(92 * Theming.paddingMultiplier)
             useShapeIcon: true
-            model: root.sourceModel
+            model: root._sourceModel
             currentValue: MatusConfig.theme.source
             onSelected: function (value) {
                 if (value === "wallpaper")
@@ -588,7 +588,7 @@ HubPageBase {
         title: "Custom colours"
         subtitle: Theming.customSchemeLabel || MatusConfig.theme.customScheme
         columns: 5
-        model: root.customModel
+        model: root._customModel
         currentKey: MatusConfig.theme.customScheme
         onPicked: function (value) {
             MatusMatugenService.selectCustomScheme(value)

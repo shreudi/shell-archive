@@ -60,14 +60,13 @@ IpcHandler {
     }
 
     function setCustomScheme(id: string): string {
-        var clean = id.toLowerCase().trim()
-        var entry = MatusMatugenService.customSchemeById(clean)
+        var entry = MatusMatugenService.customSchemeById(id.trim())
         if (!entry)
             return "error: unknown custom scheme '" + id + "'"
-        if (!MatusMatugenService.selectCustomScheme(clean))
-            return "error: custom scheme '" + clean + "' is not available in OLED mode"
-        MatusLogger.log("Ipc", "Custom scheme set to " + clean + " via IPC")
-        return clean
+        if (!MatusMatugenService.selectCustomScheme(entry.id))
+            return "error: custom scheme '" + entry.id + "' is not available in OLED mode"
+        MatusLogger.log("Ipc", "Custom scheme set to " + entry.id + " via IPC")
+        return entry.id
     }
 
     function getCustomSchemes(): string {
@@ -81,7 +80,7 @@ IpcHandler {
     }
 
     function setSchemeType(type: string): string {
-        if (MatusConfig.theme.source !== "wallpaper")
+        if (Theming.isCustomSource)
             return "error: scheme type is only available in dynamic (wallpaper) colour mode"
 
         var clean = type.toLowerCase().trim()

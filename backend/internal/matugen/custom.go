@@ -233,7 +233,6 @@ func (s *Service) loadCustomThemes() (map[string]*customTheme, []string) {
 	}
 
 	// 2. Merge user drop-in themes from ~/.config/matushell/themes/*.json.
-	var userOrder []string
 	if s.themesDir != "" {
 		if dirEntries, err := os.ReadDir(s.themesDir); err == nil {
 			for _, entry := range dirEntries {
@@ -250,9 +249,6 @@ func (s *Service) loadCustomThemes() (map[string]*customTheme, []string) {
 				if err != nil {
 					logger.Warnf("Matugen", "Skipping invalid user theme %s: %v", entry.Name(), err)
 					continue
-				}
-				if _, exists := themes[theme.ID]; !exists {
-					userOrder = append(userOrder, theme.ID)
 				}
 				themes[theme.ID] = theme
 			}
@@ -276,7 +272,6 @@ func (s *Service) loadCustomThemes() (map[string]*customTheme, []string) {
 	}
 	sort.Strings(extra)
 	order = append(order, extra...)
-	_ = userOrder
 
 	return themes, order
 }
@@ -335,20 +330,56 @@ func materializeMatugenInput(theme *customTheme, requestedMode string, imagePath
 		seedHex = activeRoles["background"]
 	}
 
-	// Collect union of role keys across dark & light so both modes are present in output.
-	roleKeys := make(map[string]struct{}, len(theme.Dark)+len(theme.Light))
-	for k := range theme.Dark {
-		roleKeys[k] = struct{}{}
-	}
-	for k := range theme.Light {
-		roleKeys[k] = struct{}{}
+	doc := matugenInputDoc{
+		Image:  imagePath,
+		Colors: buildMatugenLeafMap(theme.Dark, theme.Light, mode, false),
 	}
 
-	colorsOut := make(map[string]map[string]matugenColorLeaf, len(roleKeys))
-	for role := range roleKeys {
-		entry := make(map[string]matugenColorLeaf, 3)
-		darkHex := theme.Dark[role]
-		lightHex := theme.Light[role]
+	// Optional base16 mapping (matugen expects lowercase base00..base0f).
+	if len(theme.Base16Dark) > 0 || len(theme.Base16Light) > 0 {
+		doc.Base16 = buildMatugenLeafMap(theme.Base16Dark, theme.Base16Light, mode, true)
+	}
+
+	data, err := json.Marshal(doc)
+	if err != nil {
+		return nil, "", "", err
+	}
+	return data, mode, seedHex, nil
+}
+
+func buildMatugenLeafMap(darkMap, lightMap map[string]string, mode string, lowercaseKeys bool) map[string]map[string]matugenColorLeaf {
+	norm := func(k string) string {
+		if lowercaseKeys {
+			return strings.ToLower(k)
+		}
+		return k
+	}
+	indexMap := func(src map[string]string) map[string]string {
+		if !lowercaseKeys {
+			return src
+		}
+		dst := make(map[string]string, len(src))
+		for k, v := range src {
+			dst[strings.ToLower(k)] = v
+		}
+		return dst
+	}
+
+	darkIdx := indexMap(darkMap)
+	lightIdx := indexMap(lightMap)
+
+	keys := make(map[string]struct{}, len(darkIdx)+len(lightIdx))
+	for k := range darkIdx {
+		keys[norm(k)] = struct{}{}
+	}
+	for k := range lightIdx {
+		keys[norm(k)] = struct{}{}
+	}
+
+	out := make(map[string]map[string]matugenColorLeaf, len(keys))
+	for key := range keys {
+		darkHex := darkIdx[key]
+		lightHex := lightIdx[key]
 		if darkHex == "" {
 			darkHex = lightHex
 		}
@@ -359,65 +390,13 @@ func materializeMatugenInput(theme *customTheme, requestedMode string, imagePath
 		if mode == "light" {
 			defHex = lightHex
 		}
-		entry["dark"] = matugenColorLeaf{Color: darkHex}
-		entry["light"] = matugenColorLeaf{Color: lightHex}
-		entry["default"] = matugenColorLeaf{Color: defHex}
-		colorsOut[role] = entry
-	}
-
-	doc := matugenInputDoc{
-		Image:  imagePath,
-		Colors: colorsOut,
-	}
-
-	// Optional base16 mapping (matugen expects lowercase base00..base0f).
-	if len(theme.Base16Dark) > 0 || len(theme.Base16Light) > 0 {
-		b16Keys := make(map[string]struct{}, len(theme.Base16Dark)+len(theme.Base16Light))
-		for k := range theme.Base16Dark {
-			b16Keys[strings.ToLower(k)] = struct{}{}
+		out[key] = map[string]matugenColorLeaf{
+			"dark":    {Color: darkHex},
+			"light":   {Color: lightHex},
+			"default": {Color: defHex},
 		}
-		for k := range theme.Base16Light {
-			b16Keys[strings.ToLower(k)] = struct{}{}
-		}
-		lookup := func(m map[string]string, lowerKey string) string {
-			if v := m[lowerKey]; v != "" {
-				return v
-			}
-			for k, v := range m {
-				if strings.ToLower(k) == lowerKey {
-					return v
-				}
-			}
-			return ""
-		}
-		b16Out := make(map[string]map[string]matugenColorLeaf, len(b16Keys))
-		for key := range b16Keys {
-			entry := make(map[string]matugenColorLeaf, 3)
-			darkHex := lookup(theme.Base16Dark, key)
-			lightHex := lookup(theme.Base16Light, key)
-			if darkHex == "" {
-				darkHex = lightHex
-			}
-			if lightHex == "" {
-				lightHex = darkHex
-			}
-			defHex := darkHex
-			if mode == "light" {
-				defHex = lightHex
-			}
-			entry["dark"] = matugenColorLeaf{Color: darkHex}
-			entry["light"] = matugenColorLeaf{Color: lightHex}
-			entry["default"] = matugenColorLeaf{Color: defHex}
-			b16Out[key] = entry
-		}
-		doc.Base16 = b16Out
 	}
-
-	data, err := json.Marshal(doc)
-	if err != nil {
-		return nil, "", "", err
-	}
-	return data, mode, seedHex, nil
+	return out
 }
 
 // recolorCustom applies a custom colour palette via `matugen color hex --import-json`
@@ -431,6 +410,15 @@ func (s *Service) recolorCustom(req RecolorRequest) error {
 
 	themes, _ := s.loadCustomThemes()
 	theme, ok := themes[schemeID]
+	if !ok {
+		for id, candidate := range themes {
+			if strings.EqualFold(id, schemeID) {
+				theme = candidate
+				ok = true
+				break
+			}
+		}
+	}
 	if !ok {
 		return fmt.Errorf("unknown custom colour scheme %q", schemeID)
 	}
@@ -449,40 +437,45 @@ func (s *Service) recolorCustom(req RecolorRequest) error {
 		return err
 	}
 
-	s.recolorMu.Lock()
-	defer s.recolorMu.Unlock()
+	if err := func() error {
+		s.recolorMu.Lock()
+		defer s.recolorMu.Unlock()
 
-	if err := writeAtomicBytes(s.customInputPath, payload); err != nil {
-		return fmt.Errorf("failed to write custom matugen input: %w", err)
-	}
+		if err := writeAtomicBytes(s.customInputPath, payload); err != nil {
+			return fmt.Errorf("failed to write custom matugen input: %w", err)
+		}
 
-	args := []string{"color", "hex", seedHex,
-		"-m", resolvedMode,
-		"--import-json", s.customInputPath,
-		"-j", "hex",
-		"--old-json-output",
-		"-q",
-	}
-	if req.Oled {
-		args = append(args, "--import-json-string", oledImportJSON)
-	}
+		args := []string{"color", "hex", seedHex,
+			"-m", resolvedMode,
+			"--import-json", s.customInputPath,
+			"-j", "hex",
+			"--old-json-output",
+			"-q",
+		}
+		if req.Oled {
+			args = append(args, "--import-json-string", oledImportJSON)
+		}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "matugen", args...)
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, "matugen", args...)
 
-	out, err := combinedOutputCapped(cmd)
-	if err != nil {
-		return fmt.Errorf("matugen custom execution failed: %w (%s)", err, string(out))
-	}
+		out, err := combinedOutputCapped(cmd)
+		if err != nil {
+			return fmt.Errorf("matugen custom execution failed: %w (%s)", err, string(out))
+		}
 
-	palette, err := s.parseMatugenRaw(out)
-	if err != nil {
-		return fmt.Errorf("failed to parse custom palette output: %w", err)
-	}
+		palette, err := s.parseMatugenRaw(out)
+		if err != nil {
+			return fmt.Errorf("failed to parse custom palette output: %w", err)
+		}
 
-	if err := writeAtomicJSON(s.colorsPath, palette); err != nil {
-		return fmt.Errorf("failed to write palette file: %w", err)
+		if err := writeAtomicJSON(s.colorsPath, palette); err != nil {
+			return fmt.Errorf("failed to write palette file: %w", err)
+		}
+		return nil
+	}(); err != nil {
+		return err
 	}
 
 	logger.Infof("Matugen", "Custom recolor completed: %s (mode: %s, oled: %v)", theme.ID, resolvedMode, req.Oled)

@@ -19,7 +19,7 @@ Item {
     property var customSchemes: []
     property bool customSchemesSettled: false
 
-    readonly property bool isCustomMode: MatusConfig.theme.source === "custom"
+    readonly property bool isCustomMode: Theming.isCustomSource
 
     // Chosen source index for the current wallpaper; 0 = matugen default.
     readonly property int sourceIndex: root.indexFor(root.wallpaperKey)
@@ -110,16 +110,23 @@ Item {
         MatusDaemonService.send("get_custom_schemes")
     }
 
-    function customSchemeById(id) {
+    function customSchemeById(id: string) {
+        const clean = id.trim()
+        if (clean.length === 0)
+            return null
         const list = root.customSchemes
+        const lower = clean.toLowerCase()
+        let caseInsensitiveMatch = null
         for (let i = 0; i < list.length; i++) {
-            if (list[i].id === id)
+            if (list[i].id === clean)
                 return list[i]
+            if (!caseInsensitiveMatch && list[i].id.toLowerCase() === lower)
+                caseInsensitiveMatch = list[i]
         }
-        return null
+        return caseInsensitiveMatch
     }
 
-    function customSwatchFor(id) {
+    function customSwatchFor(id: string) {
         const entry = root.customSchemeById(id)
         if (!entry || !entry.swatch)
             return []
@@ -144,7 +151,7 @@ Item {
         }
     }
 
-    function selectCustomScheme(id): bool {
+    function selectCustomScheme(id: string): bool {
         const entry = root.customSchemeById(id)
         if (entry && Theming.oledMode && !entry.hasDark) {
             const reason = "Light-only palettes are not available in OLED mode"
@@ -152,11 +159,12 @@ Item {
             Theming.themeChangeBlocked(reason)
             return false
         }
+        const resolvedId = entry ? entry.id : id
         MatusConfig.theme.source = "custom"
-        MatusConfig.theme.customScheme = id
+        MatusConfig.theme.customScheme = resolvedId
         Theming.clearModeOverride()
         root._syncCustomMetadata()
-        MatusLogger.log("Mat", "Custom colour palette: " + id)
+        MatusLogger.log("Mat", "Custom colour palette: " + resolvedId)
         Theming.recolorRequested()
         return true
     }

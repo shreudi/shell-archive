@@ -136,7 +136,7 @@ Item {
     // waits for present() (same frame as isOpen = true) so closing never
     // re-filters or rebuilds models mid-animation.
     function notifyClosed() {
-        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader]
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader, coloursLoader]
         for (let i = 0; i < loaders.length; i++) {
             if (loaders[i].item && loaders[i].item.dismiss)
                 loaders[i].item.dismiss()

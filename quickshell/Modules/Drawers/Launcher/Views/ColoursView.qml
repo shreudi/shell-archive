@@ -75,7 +75,7 @@ Item {
         applyEntry(_filteredEntries[colourList.currentIndex])
     }
 
-    function applyEntry(entry) {
+    function applyEntry(entry: var) {
         if (entry.id === "__dynamic__") {
             if (!MatusMatugenService.selectDynamicSource())
                 return
@@ -158,7 +158,7 @@ Item {
             // Selection / hover / press tint
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: 1
+                anchors.margins: Math.round(1 * Theming.paddingMultiplier)
                 radius: Theming.radiusSm
                 color: {
                     if (colourMouse.pressed)
@@ -188,8 +188,8 @@ Item {
 
                 MatusColorSwatch {
                     colors: colourDelegate.modelData.colors
-                    width: Theming.iconSizeXl
-                    height: width
+                    Layout.preferredWidth: Theming.iconSizeXl
+                    Layout.preferredHeight: Theming.iconSizeXl
                     Layout.alignment: Qt.AlignVCenter
                 }
 

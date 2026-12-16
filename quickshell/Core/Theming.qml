@@ -573,25 +573,11 @@ Item {
             themeChangeBlocked(reason)
             return reason
         }
-        if (isCustomSource) {
-            if (mode === "smart") {
-                const reason = "Smart mode requires Dynamic wallpaper colours"
-                MatusLogger.warn("Theme", reason)
-                themeChangeBlocked(reason)
-                return reason
-            }
-            if (mode === "dark" && !customSupportsDark) {
-                const reason = "Current custom palette is light-only"
-                MatusLogger.warn("Theme", reason)
-                themeChangeBlocked(reason)
-                return reason
-            }
-            if (mode === "light" && !customSupportsLight) {
-                const reason = "Current custom palette is dark-only"
-                MatusLogger.warn("Theme", reason)
-                themeChangeBlocked(reason)
-                return reason
-            }
+        const blocked = _checkCustomModeAllowed(mode)
+        if (blocked.length > 0) {
+            MatusLogger.warn("Theme", blocked)
+            themeChangeBlocked(blocked)
+            return blocked
         }
         if (MatusConfig.theme.mode === mode && overrideMode.length === 0)
             return ""
@@ -607,6 +593,18 @@ Item {
         return ""
     }
 
+    function _checkCustomModeAllowed(mode: string): string {
+        if (!isCustomSource)
+            return ""
+        if (mode === "smart")
+            return "Smart mode requires Dynamic wallpaper colours"
+        if (mode === "dark" && !customSupportsDark)
+            return "Current custom palette is light-only"
+        if (mode === "light" && !customSupportsLight)
+            return "Current custom palette is dark-only"
+        return ""
+    }
+
     // ThemeToggle (bar): session-only override — does NOT persist to theme.mode.
     // If the user set "smart" in Settings, that preference survives; the override
     // is cleared on the next applyWallpaper() or colour source change.
@@ -619,19 +617,11 @@ Item {
             return reason
         }
         var mode = currentTheme === "dark" ? "light" : "dark"
-        if (isCustomSource) {
-            if (mode === "dark" && !customSupportsDark) {
-                const reason = "Current custom palette is light-only"
-                MatusLogger.warn("Theme", reason)
-                themeChangeBlocked(reason)
-                return reason
-            }
-            if (mode === "light" && !customSupportsLight) {
-                const reason = "Current custom palette is dark-only"
-                MatusLogger.warn("Theme", reason)
-                themeChangeBlocked(reason)
-                return reason
-            }
+        const blocked = _checkCustomModeAllowed(mode)
+        if (blocked.length > 0) {
+            MatusLogger.warn("Theme", blocked)
+            themeChangeBlocked(blocked)
+            return blocked
         }
         overrideMode = mode
         currentTheme = mode
@@ -836,6 +826,17 @@ Item {
         updateAutoTheme(!oledMode)
         if (!oledMode)
             recolorRequested()
+    }
+
+    // Handles startup races or late catalog arrival where oledMode was already
+    // persisted true alongside a light-only custom palette.
+    onOledAllowedChanged: {
+        if (!oledAllowed && oledMode) {
+            const reason = "OLED mode disabled (light-only custom palette)"
+            MatusLogger.warn("Theme", reason)
+            MatusConfig.appearance.oledMode = false
+            themeChangeBlocked(reason)
+        }
     }
 
     // Scope flip while OLED is on changes whether generation carries the

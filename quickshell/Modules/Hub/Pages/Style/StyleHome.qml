@@ -162,8 +162,8 @@ HubPageBase {
         Item {
             id: sourceColorHost
 
-            readonly property bool customMode: Theming.isCustomSource
-            readonly property bool pickerEnabled: !customMode && MatusConfig.wallpaper.enabled
+            readonly property bool _customMode: Theming.isCustomSource
+            readonly property bool pickerEnabled: !_customMode && MatusConfig.wallpaper.enabled
             readonly property var _customColors: {
                 const bg = root.tone ? root.tone.bg : Theming.primaryContainer
                 const candidates = [Theming.primary, Theming.secondary, Theming.tertiary, Theming.surface, Theming.surfaceContainerHigh, Theming.error]
@@ -185,7 +185,7 @@ HubPageBase {
                 return picked
             }
             readonly property real _spacing: Theming.spacingSm
-            readonly property int _count: customMode ? _customColors.length : Math.max(1, MatusMatugenService.sourceColors.length)
+            readonly property int _count: _customMode ? _customColors.length : Math.max(1, MatusMatugenService.sourceColors.length)
             readonly property real _totalGaps: Math.max(0, _count - 1) * _spacing
             readonly property real _availW: width - _totalGaps
             readonly property real _equalW: _count > 0 ? (_availW / _count) : _availW
@@ -194,7 +194,7 @@ HubPageBase {
 
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(54 * Theming.paddingMultiplier)
-            opacity: (customMode || pickerEnabled) ? 1.0 : Theming.opacityDisabled
+            opacity: (_customMode || pickerEnabled) ? 1.0 : Theming.opacityDisabled
 
             Component.onCompleted: MatusMatugenService.ensureSourceColors()
 
@@ -202,23 +202,23 @@ HubPageBase {
                 id: sourceRow
 
                 anchors.fill: parent
-                visible: sourceColorHost.customMode || MatusMatugenService.sourceColors.length > 0
+                visible: sourceColorHost._customMode || MatusMatugenService.sourceColors.length > 0
                 spacing: sourceColorHost._spacing
 
                 Repeater {
-                    model: sourceColorHost.customMode ? sourceColorHost._customColors.length : MatusMatugenService.sourceColors.length
+                    model: sourceColorHost._customMode ? sourceColorHost._customColors.length : MatusMatugenService.sourceColors.length
 
                     Rectangle {
                         id: srcCard
 
                         required property int index
 
-                        readonly property bool active: !sourceColorHost.customMode && MatusMatugenService.sourceIndex === index
-                        readonly property color sourceColor: sourceColorHost.customMode ? sourceColorHost._customColors[index] : (MatusMatugenService.sourceColors[index] || "transparent")
+                        readonly property bool active: !sourceColorHost._customMode && MatusMatugenService.sourceIndex === index
+                        readonly property color sourceColor: sourceColorHost._customMode ? sourceColorHost._customColors[index] : (MatusMatugenService.sourceColors[index] || "transparent")
 
-                        width: sourceColorHost.customMode ? sourceColorHost._equalW : (active ? sourceColorHost._activeW : sourceColorHost._inactiveW)
+                        width: sourceColorHost._customMode ? sourceColorHost._equalW : (active ? sourceColorHost._activeW : sourceColorHost._inactiveW)
                         height: sourceRow.height
-                        radius: Math.round((sourceColorHost.customMode ? 16 : (active ? 20 : 14)) * Theming.radiusMultiplier)
+                        radius: Math.round((sourceColorHost._customMode ? 16 : (active ? 20 : 14)) * Theming.radiusMultiplier)
                         color: srcCard.sourceColor
 
                         Behavior on width {
@@ -244,7 +244,7 @@ HubPageBase {
                             anchors.fill: parent
                             color: Theming.scrim
                             radius: srcCard.radius
-                            opacity: (!sourceColorHost.customMode && cardHover.hovered && !srcCard.active) ? 0.12 : 0.0
+                            opacity: (!sourceColorHost._customMode && cardHover.hovered && !srcCard.active) ? 0.12 : 0.0
 
                             Behavior on opacity {
                                 MatusAnim {
@@ -309,7 +309,7 @@ HubPageBase {
 
             MaterialWatermark {
                 anchors.centerIn: parent
-                visible: !sourceColorHost.customMode && MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !sourceColorHost.pickerEnabled)
+                visible: !sourceColorHost._customMode && MatusMatugenService.sourceColors.length === 0 && (MatusMatugenService.sourceColorsSettled || !sourceColorHost.pickerEnabled)
             }
         }
     }
