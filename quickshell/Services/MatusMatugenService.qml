@@ -16,6 +16,10 @@ Item {
     readonly property var schemeTypes: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"]
     property var schemePreviews: ({})
     property var sourceColors: []
+    property var customSchemes: []
+    property bool customSchemesSettled: false
+
+    readonly property bool isCustomMode: MatusConfig.theme.source === "custom"
 
     // Chosen source index for the current wallpaper; 0 = matugen default.
     readonly property int sourceIndex: root.indexFor(root.wallpaperKey)
@@ -31,14 +35,14 @@ Item {
     readonly property string schemeCacheKey: root.wallpaperKey + "-" + root.sourceIndex
 
     // Trios are tied to the scheme type (invalidated on change).
-    readonly property string trioKey: MatusConfig.wallpaper.matugenType
+    readonly property string trioKey: MatusConfig.theme.matugenType
 
     // Internal palette file (Theming.qml watches it).
     readonly property string palettePath: MatusWallpaperService.cacheDir + "/colors.json"
 
     // Live color-preview contract for the launcher carousel.
     readonly property string previewKey: {
-        if (!MatusConfig.wallpaper.enabled)
+        if (root.isCustomMode || !MatusConfig.wallpaper.enabled)
             return ""
         var resolved = MatusWallpaperService.resolvedPath()
         var wp = MatusWallpaperService.previewPath
@@ -46,9 +50,9 @@ Item {
         if (clean.length === 0 || clean === resolved) {
             if (root.previewSourceIndex < 0 || root.previewSourceIndex === root.sourceIndex)
                 return ""
-            return resolved + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.previewSourceIndex
+            return resolved + "|" + Theming.effectiveMode + "|" + MatusConfig.theme.matugenType + "|" + root.previewSourceIndex
         }
-        return clean + "|" + Theming.effectiveMode + "|" + MatusConfig.wallpaper.matugenType + "|" + root.indexFor(MatusWallpaperService.hashPath(clean))
+        return clean + "|" + Theming.effectiveMode + "|" + MatusConfig.theme.matugenType + "|" + root.indexFor(MatusWallpaperService.hashPath(clean))
     }
 
     // Live source-colour dry-run override for the APPLIED wallpaper.
@@ -83,7 +87,7 @@ Item {
 
     // Requests daemon to ensure scheme previews for the current wallpaper and source index.
     function ensureSchemePreviews() {
-        if (!MatusConfig.wallpaper.enabled)
+        if (root.isCustomMode || !MatusConfig.wallpaper.enabled)
             return
         MatusDaemonService.send("ensure_scheme_previews", {
             "path": MatusWallpaperService.resolvedPath(),
@@ -93,12 +97,81 @@ Item {
 
     // Requests daemon to ensure source colors and trios for the current wallpaper.
     function ensureSourceColors() {
-        if (!MatusConfig.wallpaper.enabled)
+        if (root.isCustomMode || !MatusConfig.wallpaper.enabled)
             return
         MatusDaemonService.send("ensure_source_colors", {
             "path": MatusWallpaperService.resolvedPath(),
-            "type": MatusConfig.wallpaper.matugenType
+            "type": MatusConfig.theme.matugenType
         })
+    }
+
+    // Requests daemon to re-scan built-in + user drop-in custom colour palettes.
+    function refreshCustomSchemes() {
+        MatusDaemonService.send("get_custom_schemes")
+    }
+
+    function customSchemeById(id) {
+        const list = root.customSchemes
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].id === id)
+                return list[i]
+        }
+        return null
+    }
+
+    function customSwatchFor(id) {
+        const entry = root.customSchemeById(id)
+        if (!entry || !entry.swatch)
+            return []
+        const m = Theming.currentTheme
+        const preferred = entry.swatch[m]
+        if (preferred && preferred.length === 3)
+            return preferred
+        const fallback = m === "dark" ? entry.swatch.light : entry.swatch.dark
+        return fallback && fallback.length === 3 ? fallback : []
+    }
+
+    function _syncCustomMetadata() {
+        const entry = root.customSchemeById(MatusConfig.theme.customScheme)
+        if (entry) {
+            Theming.customSupportsDark = entry.hasDark === true
+            Theming.customSupportsLight = entry.hasLight === true
+            Theming.customSchemeLabel = entry.name || entry.id
+        } else {
+            Theming.customSupportsDark = true
+            Theming.customSupportsLight = true
+            Theming.customSchemeLabel = MatusConfig.theme.customScheme || ""
+        }
+    }
+
+    function selectCustomScheme(id): bool {
+        const entry = root.customSchemeById(id)
+        if (entry && Theming.oledMode && !entry.hasDark) {
+            const reason = "Light-only palettes are not available in OLED mode"
+            MatusLogger.warn("Mat", reason)
+            Theming.themeChangeBlocked(reason)
+            return false
+        }
+        MatusConfig.theme.source = "custom"
+        MatusConfig.theme.customScheme = id
+        Theming.clearModeOverride()
+        root._syncCustomMetadata()
+        MatusLogger.log("Mat", "Custom colour palette: " + id)
+        Theming.recolorRequested()
+        return true
+    }
+
+    function selectDynamicSource(): bool {
+        if (!MatusConfig.wallpaper.enabled) {
+            MatusLogger.warn("Mat", "Dynamic colours require wallpaper manager to be enabled")
+            return false
+        }
+        MatusConfig.theme.source = "wallpaper"
+        Theming.clearModeOverride()
+        root._syncCustomMetadata()
+        MatusLogger.log("Mat", "Colour source: dynamic (wallpaper)")
+        Theming.recolorRequested()
+        return true
     }
 
     function schemeSwatchFor(schemeType) {
@@ -141,6 +214,19 @@ Item {
 
     // Triggers full recolor via Go daemon; returns false when the send was dropped.
     function recolor() {
+        if (root.isCustomMode) {
+            const schemeId = MatusConfig.theme.customScheme || "tokyo-night"
+            MatusLogger.log("Mat", "Recoloring custom palette " + schemeId + " (mode " + Theming.effectiveMode + ")")
+            var okCustom = MatusDaemonService.send("recolor", {
+                "source": "custom",
+                "customScheme": schemeId,
+                "mode": Theming.effectiveMode,
+                "oled": Theming.oledMatugenScope
+            })
+            if (!okCustom)
+                root._recolorQueued = true
+            return okCustom
+        }
         if (!MatusConfig.wallpaper.enabled)
             return false
         // The persisted index map arrives async after boot/reload — reading
@@ -152,9 +238,10 @@ Item {
         var p = MatusWallpaperService.resolvedPath()
         MatusLogger.log("Mat", "Recoloring mode " + Theming.effectiveMode + ": " + p)
         var ok = MatusDaemonService.send("recolor", {
+            "source": "wallpaper",
             "path": p,
             "mode": Theming.effectiveMode,
-            "type": MatusConfig.wallpaper.matugenType,
+            "type": MatusConfig.theme.matugenType,
             "sourceIndex": root.sourceIndex,
             "oled": Theming.oledMatugenScope
         })
@@ -164,12 +251,12 @@ Item {
         return ok
     }
 
-    // Boot recolor waits for config, the daemon, and the persisted source
-    // indexes so the palette is generated with the user's override applied.
-    // The flag is only consumed once the send actually goes through, and each
-    // settled precondition re-kicks this so whichever arrives last triggers it.
+    // Boot recolor waits for config, the daemon, and (in dynamic mode) persisted
+    // source indexes so the palette is generated with the user's override applied.
     function maybeStartupRecolor() {
-        if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusDaemonService.isConnected || !root.indexesSettled)
+        if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusDaemonService.isConnected)
+            return
+        if (!root.isCustomMode && !root.indexesSettled)
             return
         if (root.recolor())
             root.startupRecolorDone = true
@@ -196,7 +283,7 @@ Item {
         MatusDaemonService.send("preview_recolor", {
             "path": path,
             "mode": Theming.effectiveMode,
-            "type": MatusConfig.wallpaper.matugenType,
+            "type": MatusConfig.theme.matugenType,
             "sourceIndex": idx,
             "oled": Theming.oledMatugenScope
         })
@@ -245,9 +332,11 @@ Item {
     }
 
     Component.onCompleted: {
+        root._syncCustomMetadata()
         root.maybeStartupRecolor()
         if (MatusDaemonService.isConnected) {
             MatusDaemonService.send("get_source_indexes")
+            root.refreshCustomSchemes()
             root.ensureSchemePreviews()
             root.ensureSourceColors()
         }
@@ -300,9 +389,18 @@ Item {
                 return
             }
 
+            if (type === "custom_schemes") {
+                root.customSchemes = data.schemes || []
+                root.customSchemesSettled = true
+                root._syncCustomMetadata()
+                return
+            }
+
             if (type === "recolor_done") {
-                root.ensureSchemePreviews()
-                root.ensureSourceColors()
+                if (data.source !== "custom") {
+                    root.ensureSchemePreviews()
+                    root.ensureSourceColors()
+                }
                 return
             }
         }
@@ -314,6 +412,7 @@ Item {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected) {
                 MatusDaemonService.send("get_source_indexes")
+                root.refreshCustomSchemes()
                 root.maybeStartupRecolor()
                 root.ensureSchemePreviews()
                 root.ensureSourceColors()
@@ -321,6 +420,18 @@ Item {
         }
 
         target: MatusDaemonService
+    }
+
+    Connections {
+        function onCustomSchemeChanged() {
+            root._syncCustomMetadata()
+        }
+
+        function onSourceChanged() {
+            root._syncCustomMetadata()
+        }
+
+        target: MatusConfig.theme
     }
 
     Connections {

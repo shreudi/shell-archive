@@ -29,9 +29,35 @@ Item {
     // (scope "shell").
     readonly property bool oledMatugenScope: oledMode && MatusConfig.appearance.oledScope === "matugen"
 
-    // The mode matugen actually runs with: OLED forces dark; otherwise session
-    // override if active, else the persisted colorScheme preference.
-    readonly property string effectiveMode: oledMode ? "dark" : (overrideMode.length > 0 ? overrideMode : MatusConfig.wallpaper.colorScheme)
+    // Active color source ("wallpaper" dynamic vs "custom" preset JSON).
+    readonly property bool isCustomSource: MatusConfig.theme.source === "custom"
+    readonly property bool canRecolor: isCustomSource || MatusConfig.wallpaper.enabled
+
+    // Synced by MatusMatugenService for the active custom palette.
+    property bool customSupportsDark: true
+    property bool customSupportsLight: true
+    property string customSchemeLabel: ""
+
+    readonly property bool supportsDark: !isCustomSource || customSupportsDark
+    readonly property bool supportsLight: !isCustomSource || customSupportsLight
+    readonly property bool oledAllowed: !isCustomSource || customSupportsDark
+
+    // The mode matugen actually runs with: OLED forces dark; single-mode custom
+    // palettes lock to their only available mode; "smart" in custom mode resolves
+    // to currentTheme while keeping the persisted preference intact for dynamic mode.
+    readonly property string effectiveMode: {
+        if (oledMode)
+            return "dark"
+        if (isCustomSource) {
+            if (!customSupportsDark && customSupportsLight)
+                return "light"
+            if (customSupportsDark && !customSupportsLight)
+                return "dark"
+            const chosen = overrideMode.length > 0 ? overrideMode : MatusConfig.theme.mode
+            return chosen === "smart" ? currentTheme : chosen
+        }
+        return overrideMode.length > 0 ? overrideMode : MatusConfig.theme.mode
+    }
     property bool _initialColorsLoaded: false
 
     // --- Public API: Color Roles ---
@@ -524,8 +550,9 @@ Item {
         // happens on the fresh palette load in colorFile.onLoaded. In-memory
         // currentTheme is restored immediately even if that recolor never
         // comes (daemon down).
-        if (!suppressPersist && !oledMode && previewPalette === null && MatusConfig.wallpaper.colorScheme !== "smart" && MatusConfig.wallpaper.colorScheme !== detected)
-            MatusConfig.wallpaper.colorScheme = detected
+        const persistableCustom = !isCustomSource || (customSupportsDark && customSupportsLight)
+        if (!suppressPersist && !oledMode && previewPalette === null && persistableCustom && MatusConfig.theme.mode !== "smart" && MatusConfig.theme.mode !== detected)
+            MatusConfig.theme.mode = detected
     }
 
     // Swaps the live preview palette (null clears). Input is a fully
@@ -538,7 +565,7 @@ Item {
     // User-requested mode change: persist + flip currentTheme immediately + trigger a
     // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
     // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
-    // Returns "" on success, or the rejection reason (OLED dark-lock).
+    // Returns "" on success, or the rejection reason (OLED dark-lock / single-mode custom).
     function setThemeMode(mode): string {
         if (oledMode) {
             const reason = "Blocked by OLED mode (dark theme locked)"
@@ -546,24 +573,44 @@ Item {
             themeChangeBlocked(reason)
             return reason
         }
-        if (MatusConfig.wallpaper.colorScheme === mode && overrideMode.length === 0)
+        if (isCustomSource) {
+            if (mode === "smart") {
+                const reason = "Smart mode requires Dynamic wallpaper colours"
+                MatusLogger.warn("Theme", reason)
+                themeChangeBlocked(reason)
+                return reason
+            }
+            if (mode === "dark" && !customSupportsDark) {
+                const reason = "Current custom palette is light-only"
+                MatusLogger.warn("Theme", reason)
+                themeChangeBlocked(reason)
+                return reason
+            }
+            if (mode === "light" && !customSupportsLight) {
+                const reason = "Current custom palette is dark-only"
+                MatusLogger.warn("Theme", reason)
+                themeChangeBlocked(reason)
+                return reason
+            }
+        }
+        if (MatusConfig.theme.mode === mode && overrideMode.length === 0)
             return ""
         overrideMode = ""
-        MatusConfig.wallpaper.colorScheme = mode
+        MatusConfig.theme.mode = mode
         if (mode !== "smart")
             currentTheme = mode
         MatusLogger.log("Theme", "Recoloring to " + mode)
-        if (MatusConfig.wallpaper.enabled)
+        if (canRecolor)
             recolorRequested()
         if (mode !== "smart")
             themeModeChanged()
         return ""
     }
 
-    // ThemeToggle (bar): session-only override — does NOT persist to colorScheme.
+    // ThemeToggle (bar): session-only override — does NOT persist to theme.mode.
     // If the user set "smart" in Settings, that preference survives; the override
-    // is cleared on the next applyWallpaper() call.
-    // Returns "" on success, or the rejection reason (OLED dark-lock).
+    // is cleared on the next applyWallpaper() or colour source change.
+    // Returns "" on success, or the rejection reason (OLED dark-lock / single-mode custom).
     function toggleTheme(): string {
         if (oledMode) {
             const reason = "Blocked by OLED mode (dark theme locked)"
@@ -572,10 +619,24 @@ Item {
             return reason
         }
         var mode = currentTheme === "dark" ? "light" : "dark"
+        if (isCustomSource) {
+            if (mode === "dark" && !customSupportsDark) {
+                const reason = "Current custom palette is light-only"
+                MatusLogger.warn("Theme", reason)
+                themeChangeBlocked(reason)
+                return reason
+            }
+            if (mode === "light" && !customSupportsLight) {
+                const reason = "Current custom palette is dark-only"
+                MatusLogger.warn("Theme", reason)
+                themeChangeBlocked(reason)
+                return reason
+            }
+        }
         overrideMode = mode
         currentTheme = mode
         MatusLogger.log("Theme", "Session override: " + mode)
-        if (MatusConfig.wallpaper.enabled)
+        if (canRecolor)
             recolorRequested()
         themeModeChanged()
         return ""
@@ -764,6 +825,13 @@ Item {
     // OLED-dark until the recolor; the authoritative persisted sync happens
     // on the fresh palette load in colorFile.onLoaded.
     onOledModeChanged: {
+        if (oledMode && !oledAllowed) {
+            const reason = "Switch to a dark-capable palette to enable OLED mode"
+            MatusLogger.warn("Theme", reason)
+            MatusConfig.appearance.oledMode = false
+            themeChangeBlocked(reason)
+            return
+        }
         MatusLogger.log("Theme", "OLED mode: " + oledMode)
         updateAutoTheme(!oledMode)
         if (!oledMode)
