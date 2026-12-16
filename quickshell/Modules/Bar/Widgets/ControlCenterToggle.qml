@@ -38,13 +38,6 @@ Item {
     readonly property bool isRecording: MatusRecorderService.isRecording
     readonly property bool hasActiveActions: isRecording || hasQuickActions
 
-    function _toggle(): void {
-        if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard")
-            MatusOverlays.toggleDashboard("controlcenter", root)
-        else
-            MatusOverlays.toggleControlCenter()
-    }
-
     // Dash lines forward on open, reversed on close. Animated relative to
     // the current offset so a mid-flight interrupt stays continuous.
     onCcOpenChanged: {
@@ -80,7 +73,7 @@ Item {
         slotStartRadius: root.slotStartRadius
         slotEndRadius: root.slotEndRadius
         spacing: root.hasActiveActions ? actionGap : 0
-        onClicked: root._toggle()
+        onClicked: MatusOverlays.toggleControlCenter()
 
         GridLayout {
             id: statusRow
@@ -296,7 +289,7 @@ Item {
             onPressed: function (mouse) {
                 chrome.triggerRipple(mouse.x, mouse.y)
             }
-            onClicked: root._toggle()
+            onClicked: MatusOverlays.toggleControlCenter()
         }
 
         // Indicator row (horizontal) / column (vertical) — materialView sizes from the visible one

@@ -22,10 +22,10 @@ dispatch "controlCenter"
 sleep 0.5
 
 echo ""
-echo "--- Notification panel toggle ---"
-dispatch "notificationPanel"
+echo "--- Notification view toggle ---"
+dispatch "notificationView"
 sleep 1.5
-dispatch "notificationPanel"
+dispatch "notificationView"
 sleep 0.5
 
 echo ""

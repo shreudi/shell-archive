@@ -186,6 +186,10 @@ Item {
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
+            if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("controlcenter", null)
+                return
+            }
             // Control Center lives as the sidebar's first view (page 0)
             MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [0])
         }
@@ -198,6 +202,10 @@ Item {
         }
 
         function onToggleNotifPanel() {
+            if (MatusConfig.bar.widgets.notifications.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("notifications", null)
+                return
+            }
             // The notification panel lives as the sidebar's second view
             MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [1])
         }
