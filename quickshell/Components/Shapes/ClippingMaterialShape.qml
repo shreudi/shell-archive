@@ -62,6 +62,7 @@ Item {
 
         sourceItem: container
         hideSource: true
+        live: root.visible
     }
 
     ShaderEffect {

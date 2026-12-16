@@ -312,7 +312,7 @@ BackgroundWidgetRoot {
 
                 anchors.fill: parent
                 visible: false
-                layer.enabled: true
+                layer.enabled: !root.surfaceHidden && root.visible
                 layer.smooth: true
                 shapeString: MatusConfig.backgroundWidgets.clock.cookie.shape
                 color: "black"
@@ -321,7 +321,7 @@ BackgroundWidgetRoot {
             // Shadow container wrapper
             Item {
                 anchors.fill: parent
-                layer.enabled: true
+                layer.enabled: !root.surfaceHidden && root.visible
                 layer.effect: MultiEffect {
                     shadowEnabled: true
                     shadowColor: Theming.withAlpha(Theming.shadow, 0.35)
@@ -331,7 +331,7 @@ BackgroundWidgetRoot {
                 // Glass stack masked to the cookie shape
                 Item {
                     anchors.fill: parent
-                    layer.enabled: true
+                    layer.enabled: !root.surfaceHidden && root.visible
                     layer.smooth: true
                     layer.effect: MultiEffect {
                         maskEnabled: true
@@ -417,7 +417,7 @@ BackgroundWidgetRoot {
 
                 anchors.fill: parent
                 visible: false
-                layer.enabled: true
+                layer.enabled: !root.surfaceHidden && root.visible
                 layer.smooth: true
                 shapeString: MatusConfig.backgroundWidgets.clock.cookie.shape
                 color: "black"
@@ -426,7 +426,7 @@ BackgroundWidgetRoot {
             // Shadow container wrapper
             Item {
                 anchors.fill: parent
-                layer.enabled: true
+                layer.enabled: !root.surfaceHidden && root.visible
                 layer.effect: MultiEffect {
                     shadowEnabled: true
                     shadowColor: Theming.withAlpha(Theming.shadow, 0.35)
@@ -436,7 +436,7 @@ BackgroundWidgetRoot {
                 // Liquid Frosted Blur backdrop masked to cookie shape
                 Item {
                     anchors.fill: parent
-                    layer.enabled: true
+                    layer.enabled: !root.surfaceHidden && root.visible
                     layer.smooth: true
                     layer.effect: MultiEffect {
                         maskEnabled: true

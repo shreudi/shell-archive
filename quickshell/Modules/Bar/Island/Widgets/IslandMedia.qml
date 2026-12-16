@@ -492,6 +492,7 @@ RowLayout {
             sourceItem: litText
             hideSource: true
             smooth: true
+            live: root.lyricActive && face.visible && face.text !== ""
         }
 
         ShaderEffect {

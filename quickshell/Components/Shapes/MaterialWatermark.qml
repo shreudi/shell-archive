@@ -46,8 +46,6 @@ Item {
         anchors.left: parent.horizontalCenter
         anchors.leftMargin: 4 * Theming.paddingMultiplier
         anchors.bottom: parent.bottom
-        layer.enabled: true
-        layer.smooth: true
         rotation: -5
         transform: Scale {
             xScale: -1
