@@ -24,11 +24,15 @@ Item {
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
     // --- Local State ---
-    // The CC popout publishes itself as activeOverlay while open (BarPopout.open);
-    // toggleWidgetId identifies it among all popouts.
+    // Whichever surface clickAction routes to publishes itself as activeOverlay:
+    // the Dashboard ("controlcenter" view) or the sidebar/popout via toggleWidgetId.
     readonly property bool ccOpen: {
         const overlay = MatusOverlays.activeOverlay
-        return overlay !== null && (overlay.isPopout === true || overlay.isSidebar === true) && overlay.toggleWidgetId === "controlCenterToggle"
+        if (!overlay)
+            return false
+        if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard")
+            return overlay.dashboardView === "controlcenter"
+        return (overlay.isPopout === true || overlay.isSidebar === true) && overlay.toggleWidgetId === "controlCenterToggle"
     }
     readonly property bool hasQuickActions: MatusNightLightService.nightLightEnabled || MatusIdleService.idleInhibited || MatusNotificationService.dndEnabled
     readonly property bool isRecording: MatusRecorderService.isRecording

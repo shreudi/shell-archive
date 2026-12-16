@@ -142,7 +142,7 @@ Expandable detail rows inside panels (Network/Bluetooth/Audio sub-views) wrap th
 - **Structure:** `ControlCenter.qml` + `ControlCenterHeader.qml` (host page) with a `QuickToggleGrid` of user-editable quick toggles (`QuickToggles/` — see [quick-toggles.md](quick-toggles.md) for the face/presentation/state-adapter taxonomy) and `Components/RecordingSection.qml`.
 - **Expandable Detail Dialogs:** expand chevrons open warm detail dialogs (`NetworkDetail.qml`, `BluetoothDetail.qml`, `AudioInputDetail.qml`/`AudioOutputDetail.qml`) through `../Dialogs/SidebarDialogHost.qml`.
 - **Audio/Brightness Sliders:** `QuickToggleSlider` with `suppressOsd()` integration to prevent redundant OSD popups.
-- **Toggle routing:** `MatusOverlays.toggleControlCenter` opens the sidebar on page 0; `toggleToPage` routes notification toggles to page 1 of the same warm host.
+- **Toggle routing:** `MatusOverlays.toggleControlCenter` opens the sidebar on page 0, or Dashboard's `controlcenter` view when `bar.widgets.controlCenter.clickAction` is `"dashboard"`; `toggleToPage` routes notification toggles to page 1 of the same warm host (see 6.4).
 
 ### 6.2 Multi-View Dashboard (`quickshell/Modules/Bar/Popout/Dashboard/`)
 - **Structure:** Tabbed navigation (`DashboardNav.qml`) as a vertical rail on the right of the active view: a subset in `DashboardContent.viewMap` order (Home, Weather, Music, Clock, Notes; Notifications/Battery/Control Center hidden). Home shows the full quick-actions column in both hosts; the island hides the rail (`showNav:false`).
@@ -157,7 +157,7 @@ Expandable detail rows inside panels (Network/Bluetooth/Audio sub-views) wrap th
 - **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard Music tab card (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService`, whose clock runs globally once lyrics exist).
 
 ### 6.4 Notification Panel (`quickshell/Modules/Bar/Sidebar/Notifications/`)
-- **Not a popout anymore:** the notification panel renders as the sidebar's second view (`SidebarNotification` wrapping the shared `NotificationView`, page index 1 in `SidebarContent`, with `SidebarPlaceholder` remaining page 2). `MatusOverlays.toggleNotifPanel` routes to `requestOverlay("controlCenter", "toggleToPage", [1])` — `Sidebar.toggleToPage()` opens the sidebar on that page, or closes it when it is already showing.
+- **Not a popout anymore:** the notification panel renders as the sidebar's second view (`SidebarNotification` wrapping the shared `NotificationView`, page index 1 in `SidebarContent`, with `SidebarPlaceholder` remaining page 2). `MatusOverlays.toggleNotifPanel` routes to `requestOverlay("controlCenter", "toggleToPage", [1])` — `Sidebar.toggleToPage()` opens the sidebar on that page, or closes it when it is already showing — unless `bar.widgets.notifications.clickAction` is `"dashboard"`, which toggles Dashboard's `notifications` view instead.
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.
 - **Shared domain:** the toast popup window `Notifications.qml` with its `NotificationPopupCard`, center view `NotificationView.qml`, `NotificationGroupedCard`, and `Components/` live in the root module `quickshell/Modules/Notifications/` — the toast surface is a standalone `matushell:notifpopup` PanelWindow, not a popout.
 

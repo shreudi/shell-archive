@@ -29,6 +29,7 @@ Item {
     property var bar: null
     property int mode: IslandExpandedState.Mode.None
     readonly property real activeViewProgress: Math.max(dashboardLoader.opacity, powerContent.opacity, authContent.opacity, notifPopupContent.opacity)
+    readonly property string dashboardView: dashboardLoader.item ? dashboardLoader.item.activeViewName : ""
     property var pendingDashboardView: null
 
     signal focusRequested

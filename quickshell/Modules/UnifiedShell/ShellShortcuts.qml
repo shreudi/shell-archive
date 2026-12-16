@@ -51,8 +51,8 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
-        name: "notificationPanel"
-        description: "Toggle notification panel"
+        name: "notificationView"
+        description: "Toggle notification view"
         onPressed: if (!popoutsDisabled)
             MatusOverlays.toggleNotifPanel()
     }

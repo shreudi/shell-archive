@@ -27,4 +27,25 @@ HubPageBase {
             }
         ]
     }
+
+    MatusConnectedRow {
+        interactive: false
+        active: true
+        iconName: "ads_click"
+        title: "Click action"
+        subtitle: MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard" ? "Opens the dashboard control center view" : "Toggles the control center sidebar"
+
+        rightChildren: [
+            MatusConnectedButton {
+                mode: MatusConnectedButton.Mode.TextOnly
+                model: ["Sidebar", "Dashboard"]
+                currentIndex: MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard" ? 1 : 0
+                onSelected: function (index) {
+                    const action = index === 1 ? "dashboard" : "sidebar"
+                    MatusConfig.bar.widgets.controlCenter.clickAction = action
+                    MatusLogger.log("Set", "Control Center click action: " + action)
+                }
+            }
+        ]
+    }
 }

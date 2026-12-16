@@ -37,6 +37,8 @@ RowLayout {
     property int activeIndex: 0
     property var backStack: [0]
     readonly property bool canGoBack: root.backStack.length > 1
+    readonly property var viewNames: ["home", "weather", "music", "clock", "notes", "notifications", "battery", "controlcenter"]
+    readonly property string activeViewName: viewNames[activeIndex] ?? "home"
     readonly property var views: [homeView, weatherLoader, musicLoader, clockLoader, notesLoader, notificationsLoader, batteryLoader, controlCenterLoader]
     readonly property Item activeView: views[activeIndex].item ?? views[activeIndex]
     readonly property int _popupMaxMargin: 80
@@ -50,17 +52,10 @@ RowLayout {
     // --- Functions ---
     // Maps view names (bar widgets / DynamicIsland) to indices — shared by both hosts.
     function viewIndex(view) {
-        const viewMap = {
-            "home": 0,
-            "weather": 1,
-            "music": 2,
-            "clock": 3,
-            "notes": 4,
-            "notifications": 5,
-            "battery": 6,
-            "controlcenter": 7
-        }
-        return typeof view === "number" ? view : (viewMap[view] ?? 0)
+        if (typeof view === "number")
+            return view
+        const idx = root.viewNames.indexOf(view)
+        return idx >= 0 ? idx : 0
     }
 
     function selectView(index) {

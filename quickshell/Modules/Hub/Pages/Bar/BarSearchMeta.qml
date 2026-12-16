@@ -1156,6 +1156,18 @@ Singleton {
         },
         {
             chapterIdx: 2,
+            subPageIdx: 10,
+            section: "MEDIA PLAYER",
+            title: "Click action",
+            subtitle: "Open the media player popout or dashboard music view",
+            keywords: "media player click action popout dashboard music",
+            controlType: "option",
+            iconName: "ads_click",
+            configKey: "bar.widgets.mediaPlayer.clickAction",
+            options: ["popout", "dashboard"]
+        },
+        {
+            chapterIdx: 2,
             subPageIdx: 11,
             section: "POWER PROFILE",
             title: "Power profile",
@@ -1199,6 +1211,18 @@ Singleton {
         },
         {
             chapterIdx: 2,
+            subPageIdx: 11,
+            section: "POWER PROFILE",
+            title: "Click action",
+            subtitle: "Open the power profile popout or dashboard battery view",
+            keywords: "power profile battery click action popout dashboard",
+            controlType: "option",
+            iconName: "ads_click",
+            configKey: "bar.widgets.powerProfile.clickAction",
+            options: ["popout", "dashboard"]
+        },
+        {
+            chapterIdx: 2,
             subPageIdx: 12,
             section: "POWER MENU",
             title: "Power menu",
@@ -1238,6 +1262,18 @@ Singleton {
             iconName: "tune",
             configKey: "bar.widgets.controlCenter.style",
             options: ["simple", "material"]
+        },
+        {
+            chapterIdx: 2,
+            subPageIdx: 13,
+            section: "CONTROL CENTER",
+            title: "Click action",
+            subtitle: "Open the sidebar or dashboard control center view",
+            keywords: "control center click action sidebar dashboard toggle",
+            controlType: "option",
+            iconName: "ads_click",
+            configKey: "bar.widgets.controlCenter.clickAction",
+            options: ["sidebar", "dashboard"]
         },
         {
             chapterIdx: 2,
@@ -1365,6 +1401,38 @@ Singleton {
             iconName: "page_header",
             configKey: "bar.dashboard.mode",
             options: ["float", "connected"]
+        },
+        {
+            chapterIdx: 2,
+            subPageIdx: 17,
+            section: "NOTIFICATIONS",
+            title: "Notifications",
+            subtitle: "Notification center bar toggle widget",
+            keywords: "notifications toggle bell badge bar widget",
+            controlType: "nav",
+            iconName: "notifications"
+        },
+        {
+            chapterIdx: 2,
+            subPageIdx: 17,
+            section: "NOTIFICATIONS",
+            title: "Bar toggle style",
+            subtitle: "Plain circular icon or expressive Material cookie button",
+            keywords: "notifications style simple material toggle cookie",
+            controlType: "nav",
+            iconName: "notifications"
+        },
+        {
+            chapterIdx: 2,
+            subPageIdx: 17,
+            section: "NOTIFICATIONS",
+            title: "Click action",
+            subtitle: "Open the sidebar or dashboard notifications view",
+            keywords: "notifications click action sidebar dashboard toggle",
+            controlType: "option",
+            iconName: "ads_click",
+            configKey: "bar.widgets.notifications.clickAction",
+            options: ["sidebar", "dashboard"]
         }
     ]
 }

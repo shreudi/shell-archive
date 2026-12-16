@@ -186,6 +186,10 @@ Item {
     // To toggle overlays
     Connections {
         function onToggleControlCenter() {
+            if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("controlcenter", null)
+                return
+            }
             // Control Center lives as the sidebar's first view (page 0)
             MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [0])
         }
@@ -198,11 +202,19 @@ Item {
         }
 
         function onToggleNotifPanel() {
+            if (MatusConfig.bar.widgets.notifications.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("notifications", null)
+                return
+            }
             // The notification panel lives as the sidebar's second view
             MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [1])
         }
 
         function onToggleMediaPlayer(anchorWidget) {
+            if (MatusConfig.bar.widgets.mediaPlayer.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("music", anchorWidget || null)
+                return
+            }
             if (anchorWidget)
                 MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [anchorWidget])
             else
@@ -216,6 +228,10 @@ Item {
         }
 
         function onTogglePowerProfile(anchorWidget) {
+            if (MatusConfig.bar.widgets.powerProfile.clickAction === "dashboard") {
+                MatusOverlays.toggleDashboard("battery", anchorWidget || null)
+                return
+            }
             if (anchorWidget)
                 MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [anchorWidget])
             else
