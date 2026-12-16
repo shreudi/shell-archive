@@ -388,8 +388,8 @@ Item {
                 MatusOverlays.activeOverlay.close()
             MatusOverlays.activeOverlay = root
         } else {
-            // Connected close matches the bar waterdrop hide tokens; float closes with Medium3.
-            root.contentDuration = root.isConnected ? MatusMotion.durationDefaultSpatial : MatusMotion.durationMedium3
+            // Connected close keeps curveDefaultSpatial with durationLong3; float closes with Medium3.
+            root.contentDuration = root.isConnected ? MatusMotion.durationLong3 : MatusMotion.durationMedium3
             root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedAccel
             root.contentSpatialProgress = 0
         }

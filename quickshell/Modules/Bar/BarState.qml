@@ -180,7 +180,7 @@ Item {
         enabled: MatusOverlays.shellReady
 
         NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
+            duration: root.barReveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }
@@ -190,7 +190,7 @@ Item {
         enabled: MatusOverlays.shellReady
 
         NumberAnimation {
-            duration: MatusMotion.durationDefaultSpatial
+            duration: root.dynamicIslandReveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveDefaultSpatial
         }

@@ -410,6 +410,7 @@ Item {
             id: revealAnimation
 
             type: MatusAnim.DefaultSpatial
+            duration: root.reveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3
         }
     }
 }
