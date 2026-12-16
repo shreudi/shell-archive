@@ -125,23 +125,40 @@ HubPageBase {
     }
 
     // Color Source Selector (Dynamic wallpaper vs Custom palettes)
-    HubOptionGrid {
-        Layout.fillWidth: true
-        Layout.bottomMargin: Math.round(8 * Theming.spacingMultiplier)
+    MatusConnectedRow {
         tone: root.tone
+        active: true
+        interactive: false
         iconName: "style"
         title: "Colour source"
         subtitle: Theming.isCustomSource ? "Custom · " + (Theming.customSchemeLabel || MatusConfig.theme.customScheme) : "Dynamic · Wallpaper colours"
-        columns: 2
-        tileHeight: Math.round(92 * Theming.paddingMultiplier)
-        useShapeIcon: true
-        model: root.sourceModel
-        currentValue: MatusConfig.theme.source
-        onSelected: function (value) {
-            if (value === "wallpaper")
-                MatusMatugenService.selectDynamicSource()
-            else
-                MatusMatugenService.selectCustomScheme(MatusConfig.theme.customScheme)
+    }
+
+    MatusConnectedRect {
+        tone: root.tone
+        Layout.fillWidth: true
+        implicitHeight: sourceOptionGrid.implicitHeight + Math.round(20 * Theming.paddingMultiplier)
+
+        HubOptionGrid {
+            id: sourceOptionGrid
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
+            tone: root.tone
+            columns: 2
+            tileHeight: Math.round(92 * Theming.paddingMultiplier)
+            useShapeIcon: true
+            model: root.sourceModel
+            currentValue: MatusConfig.theme.source
+            onSelected: function (value) {
+                if (value === "wallpaper")
+                    MatusMatugenService.selectDynamicSource()
+                else
+                    MatusMatugenService.selectCustomScheme(MatusConfig.theme.customScheme)
+            }
         }
     }
 
