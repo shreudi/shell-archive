@@ -49,15 +49,17 @@ var (
 
 // Service coordinates all Matugen operations, dry-runs, caching, and previews.
 type Service struct {
-	srv           *server.Server
-	cacheDir      string
-	schemeDir     string
-	sourceDir     string
-	colorsPath    string
-	indexesPath   string
-	currentLink   string
-	matugenImgDir string
-	posterDir     string
+	srv             *server.Server
+	cacheDir        string
+	schemeDir       string
+	sourceDir       string
+	colorsPath      string
+	indexesPath     string
+	currentLink     string
+	matugenImgDir   string
+	posterDir       string
+	themesDir       string
+	customInputPath string
 
 	previewMu     sync.Mutex
 	previewCancel context.CancelFunc
@@ -84,11 +86,13 @@ func New(srv *server.Server) *Service {
 		configHome = filepath.Join(home, ".config")
 	}
 	currentLink := filepath.Join(configHome, "matushell", "current")
+	themesDir := filepath.Join(configHome, "matushell", "themes")
 	cacheDir := filepath.Join(cacheBase, "matushell")
 	posterDir := filepath.Join(cacheDir, "wallposters")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")
+	customInputPath := filepath.Join(cacheDir, "custom-matugen-input.json")
 	indexesPath := filepath.Join(cacheDir, "source-indexes.json")
 	matugenImgDir := filepath.Join(cacheBase, "matugen", "images")
 
@@ -97,16 +101,18 @@ func New(srv *server.Server) *Service {
 	_ = os.MkdirAll(posterDir, 0755)
 
 	s := &Service{
-		srv:           srv,
-		cacheDir:      cacheDir,
-		schemeDir:     schemeDir,
-		sourceDir:     sourceDir,
-		colorsPath:    colorsPath,
-		indexesPath:   indexesPath,
-		currentLink:   currentLink,
-		matugenImgDir: matugenImgDir,
-		posterDir:     posterDir,
-		indexes:       make(map[string]int),
+		srv:             srv,
+		cacheDir:        cacheDir,
+		schemeDir:       schemeDir,
+		sourceDir:       sourceDir,
+		colorsPath:      colorsPath,
+		indexesPath:     indexesPath,
+		currentLink:     currentLink,
+		matugenImgDir:   matugenImgDir,
+		posterDir:       posterDir,
+		themesDir:       themesDir,
+		customInputPath: customInputPath,
+		indexes:         make(map[string]int),
 	}
 
 	s.loadIndexes()
@@ -282,6 +288,18 @@ func (s *Service) registerHandlers() {
 		s.SetSourceIndex(req.WallpaperKey, req.Index)
 		return nil
 	})
+
+	// Custom Colour Schemes Catalog
+	s.srv.RegisterHandler("get_custom_schemes", func(client net.Conn, raw []byte) error {
+		s.srv.Go(func() {
+			if s.srv != nil {
+				s.srv.Broadcast("custom_schemes", map[string]any{
+					"schemes": s.ListCustomSchemes(),
+				})
+			}
+		})
+		return nil
+	})
 }
 
 // updateCurrentLink updates the ~/.config/matushell/current symlink atomically.
@@ -438,6 +456,10 @@ func combinedOutputCapped(cmd *exec.Cmd) ([]byte, error) {
 
 // Recolor runs active recoloring and writes ~/.cache/matushell/colors.json.
 func (s *Service) Recolor(req RecolorRequest) error {
+	if req.Source == "custom" {
+		return s.recolorCustom(req)
+	}
+
 	clean := CleanPath(req.Path)
 	if clean == "" {
 		return fmt.Errorf("empty wallpaper path")
@@ -914,18 +936,9 @@ func (s *Service) parseTrioEntry(output []byte) (TrioEntry, error) {
 }
 
 func writeAtomicJSON(filePath string, v any) error {
-	dir := filepath.Dir(filePath)
-	_ = os.MkdirAll(dir, 0755)
-
 	data, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-
-	tmp := fmt.Sprintf("%s.tmp.%d.%d", filePath, os.Getpid(), time.Now().UnixNano())
-	if err := os.WriteFile(tmp, data, 0644); err != nil {
-		return err
-	}
-
-	return os.Rename(tmp, filePath)
+	return writeAtomicBytes(filePath, data)
 }

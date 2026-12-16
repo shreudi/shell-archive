@@ -282,15 +282,20 @@ Item {
                             spacing: Math.round(8 * Theming.spacingMultiplier)
 
                             Repeater {
-                                model: 4
+                                model: Theming.isCustomSource ? 1 : 4
 
                                 Item {
                                     id: swatchSlot
 
                                     required property int index
-                                    readonly property bool hasRealSource: MatusMatugenService.sourceColors.length > swatchSlot.index
+                                    readonly property bool hasRealSource: !Theming.isCustomSource && MatusMatugenService.sourceColors.length > swatchSlot.index
                                     readonly property bool active: hasRealSource && ((MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index)
                                     readonly property var colors: {
+                                        if (Theming.isCustomSource) {
+                                            var _dep = Theming.currentTheme + MatusConfig.theme.customScheme
+                                            var _schemes = MatusMatugenService.customSchemes
+                                            return MatusMatugenService.customSwatchFor(MatusConfig.theme.customScheme)
+                                        }
                                         if (hasRealSource) {
                                             var s = MatusMatugenService.sourceSwatchFor(swatchSlot.index)
                                             if (s && s.length > 0)
@@ -308,7 +313,7 @@ Item {
                                     width: Math.round(24 * Theming.paddingMultiplier)
                                     height: width
 
-                                    // Active ring indicator
+                                    // Active ring indicator (dynamic source index only)
                                     Rectangle {
                                         anchors.fill: parent
                                         anchors.margins: -Math.round(3 * Theming.paddingMultiplier)
@@ -316,13 +321,13 @@ Item {
                                         color: "transparent"
                                         border.width: Math.round(2 * Theming.paddingMultiplier)
                                         border.color: cardStyle.tone.acc
-                                        visible: swatchSlot.active
+                                        visible: !Theming.isCustomSource && swatchSlot.active
                                     }
 
                                     MatusColorSwatch {
                                         anchors.fill: parent
                                         colors: swatchSlot.colors
-                                        opacity: swatchSlot.active ? 1.0 : 0.85
+                                        opacity: (Theming.isCustomSource || swatchSlot.active) ? 1.0 : 0.85
                                         scale: swatchSlot.active ? 1.08 : (swatchHover.hovered ? 1.06 : 1.0)
 
                                         Behavior on scale {
@@ -341,7 +346,7 @@ Item {
                                         onClicked: mouse => {
                                             mouse.accepted = true
                                             MatusSoundService.playUi("ui-click")
-                                            if (swatchSlot.hasRealSource)
+                                            if (!Theming.isCustomSource && swatchSlot.hasRealSource)
                                                 MatusMatugenService.setSourceIndex(swatchSlot.index)
                                             else
                                                 cardStyle.hubState.openChapter(0)

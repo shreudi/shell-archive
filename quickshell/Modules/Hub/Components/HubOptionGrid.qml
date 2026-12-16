@@ -114,18 +114,21 @@ ColumnLayout {
                 id: tile
 
                 required property var modelData
+                readonly property bool itemDisabled: modelData.disabled === true
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.tileHeight
                 tone: root.effTone
                 active: root.currentValue === modelData.value
                 customActiveColor: root.accColor
-                clickEnabled: root.interactive
+                enabled: !tile.itemDisabled
+                clickEnabled: root.interactive && !tile.itemDisabled
+                opacity: tile.itemDisabled ? Theming.opacityDisabled : 1.0
                 nudgeOnHover: root.nudgeOnHover
                 hoverScale: root.hoverScale
                 pressScale: root.pressScale
                 onClicked: {
-                    if (root.interactive)
+                    if (root.interactive && !tile.itemDisabled)
                         root.selected(modelData.value)
                 }
 

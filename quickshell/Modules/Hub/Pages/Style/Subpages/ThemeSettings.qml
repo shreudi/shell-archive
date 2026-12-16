@@ -10,8 +10,6 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub.Components
 
-// Note this is temporarily disabled if wallpaper is disabled, but later in future will be enabled regardless of state
-// When support for custom color scheme is added (Non Dynamic - Wallpaper independent) this will be enabled regardless of wallpaper state.
 HubPageBase {
     id: root
 
@@ -81,6 +79,41 @@ HubPageBase {
         }
     })
 
+    readonly property var _customModel: {
+        var _dep = Theming.currentTheme + (Theming.oledMode ? "1" : "0")
+        return MatusMatugenService.customSchemes.map(function (item) {
+            return {
+                "text": item.name,
+                "value": item.id,
+                "colors": MatusMatugenService.customSwatchFor(item.id),
+                "disabled": Theming.oledMode && !item.hasDark
+            }
+        })
+    }
+
+    readonly property bool _storedCustomSupportsDark: {
+        var _dep = MatusMatugenService.customSchemes
+        var entry = MatusMatugenService.customSchemeById(MatusConfig.theme.customScheme)
+        return entry ? entry.hasDark === true : true
+    }
+
+    readonly property var _sourceModel: [
+        {
+            "value": "wallpaper",
+            "label": "Dynamic",
+            "desc": MatusConfig.wallpaper.enabled ? "Colours from wallpaper" : "Wallpaper manager disabled",
+            "icon": "wallpaper",
+            "disabled": !MatusConfig.wallpaper.enabled
+        },
+        {
+            "value": "custom",
+            "label": "Custom",
+            "desc": (Theming.oledMode && !root._storedCustomSupportsDark) ? "Saved palette is light-only (disable OLED)" : "Curated & custom JSON palettes",
+            "icon": "palette",
+            "disabled": Theming.oledMode && !root._storedCustomSupportsDark
+        }
+    ]
+
     function typeLabel(value) {
         for (var i = 0; i < schemeTypes.length; i++) {
             if (schemeTypes[i].value === value)
@@ -97,13 +130,64 @@ HubPageBase {
         transparentBg: false
     }
 
+    // Color Source Selector (Dynamic wallpaper vs Custom palettes)
     MatusConnectedRow {
-        enabled: MatusConfig.wallpaper.enabled
-        active: MatusConfig.wallpaper.enabled
+        tone: root.tone
+        active: true
+        interactive: false
+        iconName: "style"
+        title: "Colour source"
+        subtitle: Theming.isCustomSource ? "Custom · " + (Theming.customSchemeLabel || MatusConfig.theme.customScheme) : "Dynamic · Wallpaper colours"
+    }
+
+    MatusConnectedRect {
+        tone: root.tone
+        Layout.fillWidth: true
+        implicitHeight: sourceOptionGrid.implicitHeight + Math.round(20 * Theming.paddingMultiplier)
+
+        HubOptionGrid {
+            id: sourceOptionGrid
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: Math.round(12 * Theming.paddingMultiplier)
+            anchors.rightMargin: Math.round(12 * Theming.paddingMultiplier)
+            tone: root.tone
+            columns: 2
+            tileHeight: Math.round(92 * Theming.paddingMultiplier)
+            useShapeIcon: true
+            model: root._sourceModel
+            currentValue: MatusConfig.theme.source
+            onSelected: function (value) {
+                if (value === "wallpaper")
+                    MatusMatugenService.selectDynamicSource()
+                else
+                    MatusMatugenService.selectCustomScheme(MatusConfig.theme.customScheme)
+            }
+        }
+    }
+
+    MatusConnectedRow {
+        enabled: Theming.canRecolor
+        active: Theming.canRecolor
         interactive: false
         iconName: "palette"
         title: "Theme mode"
-        subtitle: Theming.oledMode ? "OLED · Dark" : MatusConfig.wallpaper.colorScheme === "smart" ? "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light") : MatusConfig.wallpaper.colorScheme === "light" ? "Light" : "Dark"
+        subtitle: {
+            if (Theming.oledMode)
+                return "OLED · Dark"
+            if (Theming.isCustomSource) {
+                if (!Theming.supportsLight)
+                    return "Dark · Dark-only palette"
+                if (!Theming.supportsDark)
+                    return "Light · Light-only palette"
+                return Theming.effectiveMode === "light" ? "Light" : "Dark"
+            }
+            if (MatusConfig.theme.mode === "smart")
+                return "Smart · " + (Theming.currentTheme === "dark" ? "Dark" : "Light")
+            return MatusConfig.theme.mode === "light" ? "Light" : "Dark"
+        }
     }
 
     // Theme Mode Selector — expressive visual preview tiles
@@ -111,7 +195,7 @@ HubPageBase {
         tone: root.tone
         Layout.fillWidth: true
         implicitHeight: Math.round(165 * Theming.paddingMultiplier)
-        enabled: MatusConfig.wallpaper.enabled && !Theming.oledMode
+        enabled: Theming.canRecolor && !Theming.oledMode
 
         GridLayout {
             anchors.fill: parent
@@ -126,7 +210,10 @@ HubPageBase {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 tone: root.tone
-                active: MatusConfig.wallpaper.colorScheme === "dark"
+                enabled: Theming.supportsDark
+                clickEnabled: Theming.supportsDark
+                opacity: Theming.supportsDark ? 1.0 : Theming.opacityDisabled
+                active: Theming.isCustomSource ? (Theming.effectiveMode === "dark") : (MatusConfig.theme.mode === "dark")
                 onClicked: Theming.setThemeMode("dark")
 
                 ColumnLayout {
@@ -188,7 +275,10 @@ HubPageBase {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 tone: root.tone
-                active: MatusConfig.wallpaper.colorScheme === "light"
+                enabled: Theming.supportsLight
+                clickEnabled: Theming.supportsLight
+                opacity: Theming.supportsLight ? 1.0 : Theming.opacityDisabled
+                active: Theming.isCustomSource ? (Theming.effectiveMode === "light") : (MatusConfig.theme.mode === "light")
                 onClicked: Theming.setThemeMode("light")
 
                 ColumnLayout {
@@ -254,7 +344,10 @@ HubPageBase {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 tone: root.tone
-                active: MatusConfig.wallpaper.colorScheme === "smart"
+                enabled: !Theming.isCustomSource
+                clickEnabled: !Theming.isCustomSource
+                opacity: !Theming.isCustomSource ? 1.0 : Theming.opacityDisabled
+                active: !Theming.isCustomSource && MatusConfig.theme.mode === "smart"
                 onClicked: Theming.setThemeMode("smart")
 
                 ColumnLayout {
@@ -368,9 +461,10 @@ HubPageBase {
         }
     }
 
-    // Source Color Selector
+    // Source Color Selector (Dynamic mode only)
     MatusConnectedRow {
         tone: root.tone
+        visible: !Theming.isCustomSource
         enabled: MatusConfig.wallpaper.enabled
         active: MatusConfig.wallpaper.enabled
         interactive: false
@@ -381,6 +475,7 @@ HubPageBase {
 
     MatusConnectedRect {
         tone: root.tone
+        visible: !Theming.isCustomSource
         Layout.fillWidth: true
         implicitHeight: Math.round(122 * Theming.paddingMultiplier)
         enabled: MatusConfig.wallpaper.enabled
@@ -401,7 +496,7 @@ HubPageBase {
                     required property int index
 
                     readonly property var swatch: {
-                        var _dep = Theming.currentTheme + MatusConfig.wallpaper.matugenType + MatusMatugenService.sourceTriosType + (MatusMatugenService.sourceTrios ? "" : "")
+                        var _dep = Theming.currentTheme + MatusConfig.theme.matugenType + MatusMatugenService.sourceTriosType + (MatusMatugenService.sourceTrios ? "" : "")
                         return MatusMatugenService.sourceSwatchFor(srcTile.index)
                     }
 
@@ -469,24 +564,43 @@ HubPageBase {
         }
     }
 
-    // Scheme Type Preview
+    // Scheme Type Preview (Dynamic mode only)
     ColorPaletteGrid {
         tone: root.tone
+        visible: !Theming.isCustomSource
         enabled: MatusConfig.wallpaper.enabled
-        last: true
+        last: !Theming.isCustomSource
         iconName: "invert_colors"
         title: "Scheme type"
-        subtitle: root.typeLabel(MatusConfig.wallpaper.matugenType)
+        subtitle: root.typeLabel(MatusConfig.theme.matugenType)
         columns: 5
         model: root.schemeModel
-        currentKey: MatusConfig.wallpaper.matugenType
+        currentKey: MatusConfig.theme.matugenType
         onPicked: function (value) {
-            MatusConfig.wallpaper.matugenType = value
+            MatusConfig.theme.matugenType = value
             MatusLogger.log("Set", "Scheme type: " + value)
             Theming.recolorRequested()
         }
 
         Component.onCompleted: MatusMatugenService.ensureSchemePreviews()
+    }
+
+    // Custom Colour Palettes (Custom mode only)
+    ColorPaletteGrid {
+        tone: root.tone
+        visible: Theming.isCustomSource
+        last: Theming.isCustomSource
+        iconName: "palette"
+        title: "Custom colours"
+        subtitle: Theming.customSchemeLabel || MatusConfig.theme.customScheme
+        columns: 5
+        model: root._customModel
+        currentKey: MatusConfig.theme.customScheme
+        onPicked: function (value) {
+            MatusMatugenService.selectCustomScheme(value)
+        }
+
+        Component.onCompleted: MatusMatugenService.refreshCustomSchemes()
     }
 
     // Inline reusable theme mode preview card

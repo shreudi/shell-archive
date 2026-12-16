@@ -121,6 +121,8 @@ Item {
     function filterCommands() {
         const query = commandMode ? filterText.substring(1).toLowerCase().trim() : filterText.toLowerCase().trim()
         filteredCommands = LauncherCommands.commands.filter(function (c) {
+            if (!LauncherCommands.isCommandAvailable(c))
+                return false
             const nameMatch = c.name.toLowerCase().indexOf(query) !== -1
             const shorthandMatch = (c.shorthands || []).some(function (s) {
                 return s.toLowerCase().indexOf(query) !== -1

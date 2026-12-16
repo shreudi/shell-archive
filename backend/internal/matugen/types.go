@@ -61,11 +61,30 @@ type MatugenRawOutput struct {
 
 // RecolorRequest describes an incoming recolor command.
 type RecolorRequest struct {
-	Path        string `json:"path"`
-	Mode        string `json:"mode"`
-	Type        string `json:"type"`
-	SourceIndex int    `json:"sourceIndex"`
-	Oled        bool   `json:"oled,omitempty"`
+	Source       string `json:"source,omitempty"`
+	CustomScheme string `json:"customScheme,omitempty"`
+	Path         string `json:"path"`
+	Mode         string `json:"mode"`
+	Type         string `json:"type"`
+	SourceIndex  int    `json:"sourceIndex"`
+	Oled         bool   `json:"oled,omitempty"`
+}
+
+// CustomSchemeSwatch holds 3-color preview triples [primary, primary_container, surface_container] per mode.
+type CustomSchemeSwatch struct {
+	Dark  []string `json:"dark,omitempty"`
+	Light []string `json:"light,omitempty"`
+}
+
+// CustomSchemeInfo is the summary metadata sent to QML for pickers and swatches.
+type CustomSchemeInfo struct {
+	ID          string             `json:"id"`
+	Name        string             `json:"name"`
+	Description string             `json:"description"`
+	HasDark     bool               `json:"hasDark"`
+	HasLight    bool               `json:"hasLight"`
+	UserDefined bool               `json:"userDefined,omitempty"`
+	Swatch      CustomSchemeSwatch `json:"swatch"`
 }
 
 // PreviewRecolorRequest describes an incoming live preview recolor command.

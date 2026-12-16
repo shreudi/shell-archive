@@ -453,17 +453,22 @@ Item {
             return
         }
         applyUsesTransition = useTransition === true
-        // Hold the live preview palette first the hold releases when the new
-        // palette lands, without it the shell would flash back to the old
-        // applied colors for the whole recolor
-        MatusMatugenService.holdPreview()
+        const dynamicTheme = !Theming.isCustomSource
+        if (dynamicTheme) {
+            // Hold the live preview palette first the hold releases when the new
+            // palette lands, without it the shell would flash back to the old
+            // applied colors for the whole recolor
+            MatusMatugenService.holdPreview()
+        }
         MatusConfig.wallpaper.path = "file://" + clean
-        MatusMatugenService.startupRecolorDone = true
-        // an apply counts as the startup recolor
-        Theming.clearModeOverride()
-        // clear session override so persisted preference applies
-        MatusLogger.log("Wp", "Running matugen on \"" + clean + "\"")
-        MatusMatugenService.recolor()
+        if (dynamicTheme) {
+            MatusMatugenService.startupRecolorDone = true
+            // an apply counts as the startup recolor
+            Theming.clearModeOverride()
+            // clear session override so persisted preference applies
+            MatusLogger.log("Wp", "Running matugen on \"" + clean + "\"")
+            MatusMatugenService.recolor()
+        }
 
         previewDirection = 0
         previewPath = ""

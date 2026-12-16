@@ -143,7 +143,8 @@ HubPageBase {
         configKey: "appearance.oledMode"
         iconName: "dark_mode"
         title: "OLED mode"
-        subtitle: "All-black surfaces with no transparency, locked to dark theme"
+        enabled: Theming.oledAllowed || MatusConfig.appearance.oledMode
+        subtitle: Theming.oledAllowed ? "All-black surfaces with no transparency, locked to dark theme" : "Switch to a dark-capable colour palette to enable OLED mode"
         checked: MatusConfig.appearance.oledMode
     }
 

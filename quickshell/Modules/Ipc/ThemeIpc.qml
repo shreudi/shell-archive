@@ -33,11 +33,56 @@ IpcHandler {
         return Theming.currentTheme
     }
 
+    function getColorSource(): string {
+        return MatusConfig.theme.source
+    }
+
+    function setColorSource(source: string): string {
+        var clean = source.toLowerCase().trim()
+        if (clean === "dynamic")
+            clean = "wallpaper"
+        if (clean !== "wallpaper" && clean !== "custom")
+            return "error: invalid color source '" + source + "'. Expected 'wallpaper' (or 'dynamic') or 'custom'"
+        if (clean === "wallpaper") {
+            if (!MatusMatugenService.selectDynamicSource())
+                return "error: dynamic colours require wallpaper manager to be enabled"
+            MatusLogger.log("Ipc", "Color source set to wallpaper via IPC")
+            return "wallpaper"
+        }
+        if (!MatusMatugenService.selectCustomScheme(MatusConfig.theme.customScheme))
+            return "error: current custom palette is incompatible with OLED mode"
+        MatusLogger.log("Ipc", "Color source set to custom via IPC")
+        return "custom"
+    }
+
+    function getCustomScheme(): string {
+        return MatusConfig.theme.customScheme
+    }
+
+    function setCustomScheme(id: string): string {
+        var entry = MatusMatugenService.customSchemeById(id.trim())
+        if (!entry)
+            return "error: unknown custom scheme '" + id + "'"
+        if (!MatusMatugenService.selectCustomScheme(entry.id))
+            return "error: custom scheme '" + entry.id + "' is not available in OLED mode"
+        MatusLogger.log("Ipc", "Custom scheme set to " + entry.id + " via IPC")
+        return entry.id
+    }
+
+    function getCustomSchemes(): string {
+        return MatusMatugenService.customSchemes.map(function (s) {
+            return s.id
+        }).join("\n")
+    }
+
     function getSchemeType(): string {
-        return MatusConfig.wallpaper.matugenType
+        return MatusConfig.theme.matugenType
     }
 
     function setSchemeType(type: string): string {
+        if (Theming.isCustomSource)
+            return "error: scheme type is only available in dynamic (wallpaper) colour mode"
+
         var clean = type.toLowerCase().trim()
         if (!clean.startsWith("scheme-"))
             clean = "scheme-" + clean
@@ -46,7 +91,7 @@ IpcHandler {
         if (validTypes.indexOf(clean) < 0)
             return "error: invalid scheme type '" + type + "'. Valid types: " + validTypes.join(", ")
 
-        MatusConfig.wallpaper.matugenType = clean
+        MatusConfig.theme.matugenType = clean
         MatusLogger.log("Ipc", "Scheme type set to " + clean + " via IPC")
         Theming.recolorRequested()
         return clean
@@ -63,7 +108,7 @@ IpcHandler {
     }
 
     function status(): string {
-        return "mode=" + Theming.currentTheme + " effectiveMode=" + Theming.effectiveMode + " scheme=" + MatusConfig.wallpaper.matugenType
+        return "source=" + MatusConfig.theme.source + " mode=" + Theming.currentTheme + " effectiveMode=" + Theming.effectiveMode + " scheme=" + MatusConfig.theme.matugenType + " custom=" + MatusConfig.theme.customScheme
     }
 
     target: "theme"

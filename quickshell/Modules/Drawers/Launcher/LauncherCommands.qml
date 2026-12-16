@@ -18,6 +18,7 @@ QtObject {
     property Component calculatorView: CalculatorView {}
     property Component wallpaperView: WallpaperView {}
     property Component schemeView: SchemeView {}
+    property Component coloursView: ColoursView {}
 
     // For Plugins:
     // In the future action could be an exec detached instead
@@ -58,6 +59,15 @@ QtObject {
             "placeholder": "Search wallpapers...",
             "shorthands": ["wallpaper", "wp"],
             "view": wallpaperView
+        },
+        {
+            "name": "colours",
+            "description": "Choose dynamic or custom colour palette",
+            "icon": "palette",
+            "shape": MaterialShape.Shape.Flower,
+            "placeholder": "Search colours...",
+            "shorthands": ["colours", "colors", "colour", "color"],
+            "view": coloursView
         },
         {
             "name": "scheme",
@@ -118,8 +128,17 @@ QtObject {
     // Search-icon shape for modes without an active command (apps, ">browse").
     readonly property int defaultShape: MaterialShape.Shape.Cookie6Sided
 
+    function isCommandAvailable(cmd) {
+        if (!cmd)
+            return false
+        if (cmd.name === "scheme" && MatusConfig.theme.source !== "wallpaper")
+            return false
+        return true
+    }
+
     function byName(name) {
-        return commands.find(cmd => cmd.name === name) || null
+        const cmd = commands.find(c => c.name === name) || null
+        return isCommandAvailable(cmd) ? cmd : null
     }
 
     // Detects ">shorthand [arg]" input and maps it to a matching view command.
@@ -130,7 +149,7 @@ QtObject {
 
         for (let i = 0; i < commands.length; i++) {
             const cmd = commands[i]
-            if (cmd.action)
+            if (cmd.action || !isCommandAvailable(cmd))
                 continue
             const shorthands = cmd.shorthands || [cmd.name]
             for (let j = 0; j < shorthands.length; j++) {

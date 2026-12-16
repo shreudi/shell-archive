@@ -215,6 +215,7 @@ Item {
     property JsonObject lockscreen: adapter.lockscreen
     property JsonObject appearance: adapter.appearance
     property JsonObject animation: adapter.animation
+    property JsonObject theme: adapter.theme
     property JsonObject wallpaper: adapter.wallpaper
     property JsonObject visualiser: adapter.visualiser
     property JsonObject backgroundWidgets: adapter.backgroundWidgets
@@ -283,6 +284,32 @@ Item {
             return
         _warnedUnknownPaths[path] = true
         MatusLogger.warn("Cfg", "Unknown config path: " + path)
+    }
+
+    // One-time migration for legacy wallpaper.colorScheme / wallpaper.matugenType keys.
+    function _migrateLegacyThemeConfig(): bool {
+        try {
+            const rawText = configFile.text()
+            if (!rawText)
+                return false
+            const parsed = JSON.parse(rawText)
+            if (parsed.theme !== undefined || !parsed.wallpaper)
+                return false
+            let migrated = false
+            if (typeof parsed.wallpaper.colorScheme === "string" && parsed.wallpaper.colorScheme.length > 0) {
+                adapter.theme.mode = parsed.wallpaper.colorScheme
+                migrated = true
+            }
+            if (typeof parsed.wallpaper.matugenType === "string" && parsed.wallpaper.matugenType.length > 0) {
+                adapter.theme.matugenType = parsed.wallpaper.matugenType
+                migrated = true
+            }
+            if (migrated)
+                MatusLogger.log("Cfg", "Migrated legacy wallpaper theme settings to theme.*")
+            return migrated
+        } catch (e) {
+            return false
+        }
     }
 
     // --- Dynamic Hyprland Layer Rules ---
@@ -435,7 +462,12 @@ Item {
             }
         }
         onLoaded: {
+            const migrated = root._migrateLegacyThemeConfig()
             _fileLoaded = true
+            if (migrated) {
+                blockReloadTimer.restart()
+                writeDebounceTimer.restart()
+            }
         }
         onAdapterUpdated: {
             if (_fileLoaded) {
@@ -852,6 +884,13 @@ Item {
                 }
             }
 
+            property JsonObject theme: JsonObject {
+                property string source: "wallpaper"
+                property string mode: "smart"
+                property string matugenType: "scheme-smart"
+                property string customScheme: "tokyo-night"
+            }
+
             property JsonObject wallpaper: JsonObject {
                 property bool enabled: true
                 property string path: ""
@@ -867,8 +906,6 @@ Item {
                 property bool parallaxPanel: true
                 property bool launcherZoom: true
                 property real launcherZoomAmount: 1.05
-                property string colorScheme: "smart"
-                property string matugenType: "scheme-smart"
                 property bool pauseOnWindow: false
                 property bool pauseOnBattery: true
                 property bool optimizeScenesOnBattery: true

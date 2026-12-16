@@ -46,6 +46,8 @@ Item {
             return wallpaperLoader
         if (root.mode === "scheme")
             return schemeLoader
+        if (root.mode === "colours")
+            return coloursLoader
         return appLoader
     }
     readonly property Item activeItem: activeLoader.item
@@ -55,7 +57,7 @@ Item {
 
     // --- Mode Switching ---
     function cancelAllPending() {
-        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader]
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader, coloursLoader]
         for (let i = 0; i < loaders.length; i++) {
             const item = loaders[i].item
             if (!item)
@@ -134,7 +136,7 @@ Item {
     // waits for present() (same frame as isOpen = true) so closing never
     // re-filters or rebuilds models mid-animation.
     function notifyClosed() {
-        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader]
+        const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader, coloursLoader]
         for (let i = 0; i < loaders.length; i++) {
             if (loaders[i].item && loaders[i].item.dismiss)
                 loaders[i].item.dismiss()
@@ -157,7 +159,7 @@ Item {
     }
 
     function cycleMode(forward) {
-        const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view).map(c => c.name))
+        const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view && LauncherCommands.isCommandAvailable(c)).map(c => c.name))
         let currentIdx = modes.indexOf(activeCommand ? activeCommand.name : (mode === "commands" ? "apps" : mode))
         if (currentIdx === -1)
             currentIdx = 0
@@ -217,7 +219,7 @@ Item {
 
         KeyHint {
             key: "Enter"
-            label: root.activeCommand ? (root.mode === "wallpaper" || root.mode === "scheme" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
+            label: root.activeCommand ? (root.mode === "wallpaper" || root.mode === "scheme" || root.mode === "colours" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
         }
 
         KeyHint {
@@ -446,6 +448,12 @@ Item {
             id: schemeLoader
 
             sourceComponent: LauncherCommands.schemeView
+        }
+
+        ViewLoader {
+            id: coloursLoader
+
+            sourceComponent: LauncherCommands.coloursView
         }
 
         SlideAnim {
