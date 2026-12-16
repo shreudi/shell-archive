@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -19,6 +20,7 @@ Rectangle {
     property string shapeName: ""
     property var catalog: null
     property bool previewsLive: false
+    property var tone: null
     // Entrance cascade scalar (drawer page transitions); 1 = settled
     property real cascadeT: 1.0
     // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
@@ -26,7 +28,10 @@ Rectangle {
     property real pressScale: 0.97
     property real _hoverFactor: 1.0
 
-    readonly property color _surface: Theming.surfaceContainerLow
+    readonly property var effTone: card.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property color _cardColor: card.effTone ? card.effTone.row : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+    readonly property color _textColor: card.effTone ? card.effTone.on : Theming.surfaceOn
+    readonly property color _textVariantColor: card.effTone ? card.effTone.onVariant : Theming.surfaceVariantOn
 
     signal activated
 
@@ -37,7 +42,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: Math.round(148 * Theming.paddingMultiplier)
     radius: Math.round(26 * Theming.radiusMultiplier)
-    color: Theming.withAlpha(card._surface, MatusConfig.appearance.layerTransparency)
+    color: card._cardColor
     opacity: card.cascadeT
     scale: card.cascadeT * card._hoverFactor
     z: cardArea.containsMouse ? 2 : 0
@@ -91,7 +96,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: card.radius
-        color: cardArea.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+        color: cardArea.containsMouse ? Theming.withAlpha(card._textColor, Theming.opacityHover) : "transparent"
     }
 
     ColumnLayout {
@@ -105,13 +110,13 @@ Rectangle {
             text: card.categoryName
             size: Theming.fontSizeLarger
             weight: MatusText.Weight.Medium
-            color: Theming.surfaceOn
+            color: card._textColor
         }
 
         MatusText {
             text: card.itemCount + (card.itemCount === 1 ? " widget" : " widgets")
             size: Theming.fontSizeSmaller
-            color: Theming.surfaceVariantOn
+            color: card._textVariantColor
         }
     }
 

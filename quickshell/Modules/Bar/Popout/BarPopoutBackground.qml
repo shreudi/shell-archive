@@ -20,8 +20,8 @@ Item {
     readonly property var _focusPopout: MatusOverlays.focusOverlay(root._overlays)
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     // Jelly across extents in px for the focused popout, shared by coupling.
-    readonly property real _acrossWidth: root._focusPopout ? BlobJelly.jellyExtent(_focusPopout.popupWidth, _focusPopout.roundedCornerRadius, _focusPopout.contentSpatialProgress) : 0
-    readonly property real _acrossHeight: root._focusPopout ? BlobJelly.jellyExtent(_focusPopout.contentHeight, _focusPopout.roundedCornerRadius, _focusPopout.contentSpatialProgress) : 0
+    readonly property real _acrossWidth: root._focusPopout ? _focusPopout.acrossExtentFor(_focusPopout.popupWidth) : 0
+    readonly property real _acrossHeight: root._focusPopout ? _focusPopout.acrossExtentFor(_focusPopout.contentHeight) : 0
     // Active-axis motion extent + anchor section id, consumed by BarFieldShapes
     // so the bar section this popout grew from bounces when the popout closes.
     readonly property var barMotion: coupling
@@ -65,11 +65,8 @@ Item {
                             }
                         }
                         const filletSize = p.roundedCornerRadius
-                        // Across extents front-load the union landing and ride the driver's
-                        // overshoot tail (jellyExtent): the blob pokes past its resting footprint
-                        // and settles back — the Caelestia drop — instead of landing silently.
-                        const acrossWidth = BlobJelly.jellyExtent(p.popupWidth, filletSize, p.contentSpatialProgress)
-                        const acrossHeight = BlobJelly.jellyExtent(p.contentHeight, filletSize, p.contentSpatialProgress)
+                        const acrossWidth = p.acrossExtentFor(p.popupWidth)
+                        const acrossHeight = p.acrossExtentFor(p.contentHeight)
                         const flareLeft = orientation === BlobFieldShapes.Horizontal && (p.isRight || p.doubleRoundedCorners)
                         const flareRight = orientation === BlobFieldShapes.Horizontal && (p.isLeft || p.doubleRoundedCorners)
                         const flareTop = orientation === BlobFieldShapes.Vertical && (p.isDockedBottom || p.doubleRoundedCorners)
@@ -79,10 +76,7 @@ Item {
                         const bodyWidth = orientation === BlobFieldShapes.Vertical ? acrossWidth : (p.bgWidth - bodyX - (flareRight ? filletSize : 0))
                         const bodyHeight = orientation === BlobFieldShapes.Vertical ? Math.max(0, p.bgHeight - bodyY - (flareBottom ? filletSize : 0)) : acrossHeight
                         const fuseScale = BlobJelly.fuseScale(Math.min(bodyWidth, bodyHeight), filletSize)
-                        // Edge-anchored top/bottom popouts keep their FULL width through the
-                        // whole close (user-approved): no perpendicular area-preserve squash on
-                        // blob or content — only the across axis collapses toward the edge.
-                        const body = BlobJelly.rectFor(Qt.rect(p.bgX + bodyX, p.bgY + bodyY, Math.max(0, bodyWidth), Math.max(0, bodyHeight)), orientation === BlobFieldShapes.Horizontal, p.stretch, edge === BarGeometry.Edge.Start, p.isSideOpen)
+                        const body = BlobJelly.rectFor(Qt.rect(p.bgX + bodyX, p.bgY + bodyY, Math.max(0, bodyWidth), Math.max(0, bodyHeight)), orientation === BlobFieldShapes.Horizontal, p.stretch, edge === BarGeometry.Edge.Start, p.compressJelly)
                         // Melt into the bar section it grew from; the frame is the always-valid
                         // fallback (hugging mode has no bar shapes — the bar IS the ring).
                         const joins = p.isLeft ? ["barLeft", "frame"] : p.isRight ? ["barRight", "frame"] : ["barMiddle", "frame"]
@@ -131,7 +125,7 @@ Item {
 
         property real across: root._focusPopout ? (root._focusPopout.isSideOpen ? root._acrossWidth : root._acrossHeight) : 0
         property string anchor: root._focusPopout ? root._motionAnchor(root._focusPopout) : ""
-        property bool compress: root._focusPopout ? root._focusPopout.isSideOpen : true
+        property bool compress: root._focusPopout ? root._focusPopout.compressJelly : false
     }
 
     // Floating-mode cards

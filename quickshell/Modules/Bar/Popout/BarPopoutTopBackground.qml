@@ -37,7 +37,7 @@ Item {
                         const p = list[i]
                         if (!p || !p.isConnected)
                             continue
-                        const across = BlobJelly.jellyExtent(p.contentHeight, p.roundedCornerRadius, p.contentSpatialProgress)
+                        const across = p.acrossExtentFor(p.contentHeight)
                         if (across <= 0)
                             continue
                         const fillet = p.roundedCornerRadius
@@ -48,9 +48,7 @@ Item {
                         const bodyWidth = p.popupWidth
                         const bodyAcross = across + (root.frameActive ? 0 : p.bgY)
                         const fuseScale = BlobJelly.fuseScale(Math.min(bodyWidth, bodyAcross), fillet)
-                        // Full width through the whole close (user-approved): no perpendicular
-                        // area-preserve squash — only the across axis collapses toward the edge.
-                        const body = BlobJelly.rectFor(Qt.rect(bodyX, bodyY, bodyWidth, bodyAcross), true, p.stretch, true, false)
+                        const body = BlobJelly.rectFor(Qt.rect(bodyX, bodyY, bodyWidth, bodyAcross), true, p.stretch, true, p.compressJelly)
                         shapes.push(BlobFieldShapes.bodyShape("popoutTop-" + i, body, BlobFieldShapes.edgeCorners(BlobFieldShapes.Horizontal, true, Theming.radiusLg), {
                             joins: root.frameActive ? "frame" : "popoutTopEdge",
                             fuse: fillet * fuseScale,

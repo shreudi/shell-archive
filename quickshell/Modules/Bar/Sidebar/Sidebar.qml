@@ -97,7 +97,6 @@ Item {
     property real revealProgress: 0
     // Keep connected geometry within bounds; the spatial curve can overshoot.
     readonly property real visualRevealProgress: isOpen ? revealProgress : Math.max(0, Math.min(1, revealProgress))
-    readonly property real _panelRevealProgress: isFloat ? revealProgress : visualRevealProgress
     property bool popupRegistered: false
     property var pendingActionCallback: null
 
@@ -131,8 +130,6 @@ Item {
     // the reveal — ShellBackgrounds swells the band on this edge to the same
     // width, so the sheet's interior edge stays glued to the band's edge.
     readonly property real contentRevealWidth: isHugging ? (root.frameInset + (root.sidebarWidth - root.frameInset) * root.visualRevealProgress) : root.sidebarWidth
-    readonly property real _deformExtent: isWaterdrop ? bgWidth : (isHugging ? contentRevealWidth : 0)
-    readonly property var _activeJelly: root.isWaterdrop ? sidebarJellyBlob : sidebarJellyCalm
     // Full stretch — same reveal recipe as the bar pill and the drawer notch
     // (slap-class spring on the own extent); content stays at quarter below.
     readonly property real deformStretch: root._activeJelly.stretch
@@ -141,6 +138,12 @@ Item {
             return null
         return BlobJelly.dent(root.isLeft ? 0 : root.screenWidth, root.panelY + root.panelHeight / 2, root.panelHeight / 2, MatusConfig.bar.connectedFrameThickness, sidebarJellySlap.stretch)
     }
+
+    property int _revealDuration: MatusMotion.durationDefaultSpatial
+    property var _revealCurve: MatusMotion.curveDefaultSpatial
+    readonly property real _panelRevealProgress: isFloat ? revealProgress : visualRevealProgress
+    readonly property real _deformExtent: isWaterdrop ? bgWidth : (isHugging ? contentRevealWidth : 0)
+    readonly property var _activeJelly: root.isWaterdrop ? sidebarJellyBlob : sidebarJellyCalm
     readonly property var _deformMatrix: (isWaterdrop || isHugging) ? root._activeJelly.matrixFor(sidebarWidth, panelHeight, false, isLeft, true, 0.25) : Qt.matrix4x4()
 
     signal closeRequested
@@ -173,6 +176,8 @@ Item {
         registerPopup()
 
         clickScrim.visible = true
+        root._revealDuration = root.isFloat ? MatusMotion.durationMedium4 : MatusMotion.durationDefaultSpatial
+        root._revealCurve = root.isFloat ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveDefaultSpatial
         isOpen = true
         revealProgress = 1
 
@@ -185,6 +190,8 @@ Item {
         if (!isOpen)
             return
         MatusSoundService.playPanel(false)
+        root._revealDuration = root.isFloat ? MatusMotion.durationMedium3 : MatusMotion.durationLong3
+        root._revealCurve = root.isFloat ? MatusMotion.curveEmphasizedAccel : MatusMotion.curveDefaultSpatial
         isOpen = false
         revealProgress = 0
     }
@@ -251,8 +258,11 @@ Item {
     onCloseRequested: root.close()
 
     Behavior on revealProgress {
-        MatusAnim {
-            type: MatusAnim.DefaultSpatial
+        // Uses MatusMotion directly because float and connected modes use different tokens.
+        NumberAnimation {
+            duration: root._revealDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._revealCurve
             onRunningChanged: {
                 if (!running && !root.isOpen)
                     root.finishClose()

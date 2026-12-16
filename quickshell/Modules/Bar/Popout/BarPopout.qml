@@ -99,19 +99,17 @@ Item {
         return resizeHeightJelly.matrixFor(root.popupWidth, root.popupHeight, true, atStart, root.isSideOpen).times(resizeWidthJelly.matrixFor(root.popupWidth, root.popupHeight, false, atStart))
     }
     property real contentSpatialProgress: 0
-    property var contentDuration: MatusMotion.durationDefaultSpatial
-    property var _contentCurve: MatusMotion.curveDefaultSpatial
-    // Close-jelly drive: ramps 0 → −1 over the final stretch of the close;
-    // the surface's springs read it, gated outputs keep opens clean.
-    // Jelly outputs, read by BarPopoutBackground (blob squash + band slap) and
-    // by the close teardown (the slap must settle before closeFinished fires).
-    readonly property real stretch: closeSurface.stretch
+    property int contentDuration: MatusMotion.durationDefaultSpatial
+    readonly property bool compressJelly: !root.isSideOpen && root.growthEdge === BarGeometry.Edge.Start
+    // Jelly outputs: blobJelly drives the waterdrop-style reveal/hide squash &
+    // stretch; closeSurface drives the frame/bar dent slap on close.
+    readonly property real stretch: blobJelly.stretch
     readonly property var dent: closeSurface.dent
     readonly property var deformMatrix: {
         if (!root.isConnected)
             return root.isOpen ? root._resizeMatrix : Qt.matrix4x4()
         if (root.stretch !== 1)
-            return closeSurface.matrixFor(root.popupWidth, root.contentHeight, !root.isSideOpen, root.growthEdge === BarGeometry.Edge.Start, root.isSideOpen)
+            return blobJelly.matrixFor(root.popupWidth, root.contentHeight, !root.isSideOpen, root.growthEdge === BarGeometry.Edge.Start, root.compressJelly)
         // Resize wobble rides while open; identity when closed or at rest.
         return root.isOpen ? root._resizeMatrix : Qt.matrix4x4()
     }
@@ -124,7 +122,7 @@ Item {
     readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin + (!root.isConnected && (!root.isOpen || root.floatScaleSync) ? (root.popupWidth - root.bgWidth) / 2 : 0))
     readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (bar ? (root.isConnected ? (bar.geometry.startPos - bgHeight) : (bar.geometry.startPos - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? 0 : root.shadowMargin)))
     readonly property real bgWidth: !root.isConnected ? (root.isOpen ? (root.floatScaleSync ? root.popupWidth * root._floatOpenScale : root.popupWidth) : root.popupWidth * root._floatCloseScale) : (isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding))
-    readonly property real bgHeight: !root.isConnected ? ((root.isOpen && root.floatScaleSync) ? root.contentHeight * root._floatOpenScale : (root.effectiveFloatHeroHeight + (root.contentHeight - root.effectiveFloatHeroHeight) * root.contentSpatialProgress)) : (isSideOpen ? (contentHeight + connectionPadding) : (contentHeight + bottomCornerSize) * contentSpatialProgress)
+    readonly property real bgHeight: !root.isConnected ? (root.isOpen ? (root.floatScaleSync ? root.contentHeight * root._floatOpenScale : (root.effectiveFloatHeroHeight + (root.contentHeight - root.effectiveFloatHeroHeight) * root.contentSpatialProgress)) : (root.contentHeight * root.contentSpatialProgress)) : (isSideOpen ? (contentHeight + connectionPadding) : (contentHeight + bottomCornerSize) * contentSpatialProgress)
 
     // Parallax pan contract
     property bool fixedMiddlePan: positionMode === BarPopout.PositionMode.Centered
@@ -135,6 +133,8 @@ Item {
     }
 
     property bool _teardownPending: false
+    property var _contentCurve: MatusMotion.curveDefaultSpatial
+    readonly property real _acrossExtent: root.isConnected ? root.acrossExtentFor(root.isSideOpen ? root.popupWidth : root.contentHeight) : 0
     readonly property real _floatSlideDist: 35 * Theming.paddingMultiplier * (1 - root.contentSpatialProgress)
     readonly property bool _isBottomBar: !root.isEdgeAnchored && !root.isSideOpen && root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
     readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.contentSpatialProgress - 0.35) / 0.65))
@@ -146,6 +146,10 @@ Item {
 
     signal closeRequested
     signal closeFinished
+
+    function acrossExtentFor(extent: real): real {
+        return root.isOpen ? BlobJelly.jellyExtent(extent, root.roundedCornerRadius, root.contentSpatialProgress) : extent * Math.max(0, root.contentSpatialProgress)
+    }
 
     function registerPopup() {
         if (!popupRegistered) {
@@ -374,7 +378,7 @@ Item {
         if (isOpen) {
             root._teardownPending = false
             MatusOverlays.addVisibleOverlay(root)
-            // Restores the default the close path overrode with durationFastSpatial
+            // Restores the default spatial/float-open tokens overridden on close
             root.contentDuration = root.isConnected ? MatusMotion.durationDefaultSpatial : MatusMotion.durationMedium4
             root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedDecel
             root.contentSpatialProgress = 1
@@ -384,8 +388,7 @@ Item {
                 MatusOverlays.activeOverlay.close()
             MatusOverlays.activeOverlay = root
         } else {
-            // Close is faster
-            root.contentDuration = root.isConnected ? MatusMotion.durationFastSpatial : MatusMotion.durationMedium1
+            root.contentDuration = root.isConnected ? MatusMotion.durationLong3 : MatusMotion.durationMedium3
             root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedAccel
             root.contentSpatialProgress = 0
         }
@@ -417,15 +420,22 @@ Item {
         target: root.bar && root.bar.state ? root.bar.state : null
     }
 
-    // Close jelly: gentle blob squash + hot band slap (close-biased — opens
-    // stay clean); the dent junction sits on the band edge the popout docks to.
+    // Blob reveal/hide spring: matches BarFieldShapes.pillJelly (waterdrop recipe).
+    MatusNotchJelly {
+        id: blobJelly
+
+        source: root._acrossExtent
+    }
+
+    // Close slap: driven over the final 15% of the close and gated until the
+    // popout finishes collapsing (_acrossExtent <= 0), matching DrawerBackground.
     MatusJellySurface {
         id: closeSurface
 
         source: BlobJelly.closeDrive(root.isOpen, root.contentSpatialProgress)
         driveGated: true
         // Top-edge popouts only slap a real frame band; there is no float pill to dent.
-        dentEnabled: root.isConnected && !root.isOpen && (MatusConfig.bar.mode === "connected" || (!root.isEdgeAnchored && root.bar && root.bar.geometry && root.bar.geometry.isFloatFree))
+        dentEnabled: root.isConnected && !root.isOpen && root._acrossExtent <= 0 && (MatusConfig.bar.mode === "connected" || (!root.isEdgeAnchored && root.bar && root.bar.geometry && root.bar.geometry.isFloatFree))
         dentX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? root.bgX : root.bgX + root.bgWidth) : root.bgX + root.bgWidth / 2
         dentY: root.isSideOpen ? root.bgY + root.bgHeight / 2 : (root.growthEdge === BarGeometry.Edge.Start ? root.bgY : root.bgY + root.bgHeight)
         dentReach: root.isSideOpen ? root.contentHeight / 2 : root.popupWidth / 2
