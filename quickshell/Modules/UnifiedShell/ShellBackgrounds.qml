@@ -122,22 +122,33 @@ Item {
         return merged
     }
 
+    function _insertStrongestDent(strongest: var, dent: var): void {
+        if (!dent)
+            return
+        let insertAt = strongest.length
+        for (let j = 0; j < strongest.length; j++) {
+            if (Math.abs(dent.depth) > Math.abs(strongest[j].depth)) {
+                insertAt = j
+                break
+            }
+        }
+        strongest.splice(insertAt, 0, dent)
+        if (strongest.length > 3)
+            strongest.pop()
+    }
+
     function _strongestDents() {
         const strongest = []
         for (let i = 0; i < root._feeders.length; i++) {
-            const dent = root._feeders[i].dent
-            if (!dent)
+            const feeder = root._feeders[i]
+            if (!feeder)
                 continue
-            let insertAt = strongest.length
-            for (let j = 0; j < strongest.length; j++) {
-                if (Math.abs(dent.depth) > Math.abs(strongest[j].depth)) {
-                    insertAt = j
-                    break
-                }
+            if (feeder.dent)
+                root._insertStrongestDent(strongest, feeder.dent)
+            if (feeder.dents) {
+                for (let k = 0; k < feeder.dents.length; k++)
+                    root._insertStrongestDent(strongest, feeder.dents[k])
             }
-            strongest.splice(insertAt, 0, dent)
-            if (strongest.length > 3)
-                strongest.pop()
         }
         return strongest
     }

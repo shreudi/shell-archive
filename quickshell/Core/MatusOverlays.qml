@@ -22,9 +22,8 @@ Singleton {
     property var systemTrayPopup: null
     property var activeOverlay: null
     property var _prevActiveOverlay: null
-    // Popout animating closed — its slap can outlive activeOverlay; read by
-    // BarPopoutBackground for the band slap.
-    property var closingPopout: null
+    // Overlays currently visible or animating closed (rendered by background feeders).
+    property var visibleOverlays: []
 
     // Composite readiness gate.
     readonly property bool shellReady: MatusConfig.configLoaded === true && barContent !== null && drawersContent !== null
@@ -91,6 +90,56 @@ Singleton {
         const stamps = lastUsed
         stamps[key] = Date.now()
         lastUsed = stamps
+    }
+
+    function addVisibleOverlay(overlay: var): void {
+        if (!overlay)
+            return
+        if (visibleOverlays.indexOf(overlay) !== -1)
+            return
+        const next = visibleOverlays.slice()
+        next.push(overlay)
+        visibleOverlays = next
+    }
+
+    function removeVisibleOverlay(overlay: var): void {
+        const idx = visibleOverlays.indexOf(overlay)
+        if (idx === -1)
+            return
+        const next = visibleOverlays.slice()
+        next.splice(idx, 1)
+        visibleOverlays = next
+    }
+
+    function visibleOverlaysWhere(predicate: var): var {
+        const all = visibleOverlays
+        const out = []
+        for (let i = 0; i < all.length; i++) {
+            const o = all[i]
+            if (o && predicate(o))
+                out.push(o)
+        }
+        return out
+    }
+
+    function focusOverlay(overlays: var): var {
+        if (!overlays || overlays.length === 0)
+            return null
+        if (activeOverlay && overlays.indexOf(activeOverlay) !== -1)
+            return activeOverlay
+        return overlays[overlays.length - 1]
+    }
+
+    function collectOverlayDents(overlays: var): var {
+        if (!overlays || overlays.length === 0)
+            return []
+        const out = []
+        for (let i = 0; i < overlays.length; i++) {
+            const d = overlays[i].dent
+            if (d)
+                out.push(d)
+        }
+        return out
     }
 
     function flushOverlay(key) {

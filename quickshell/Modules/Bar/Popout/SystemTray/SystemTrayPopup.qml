@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Bar.Popout
 
@@ -17,17 +18,29 @@ BarPopout {
         return Math.min(380 * Theming.paddingMultiplier, available)
         // capped to 380
     }
+    property bool _pendingOpen: false
+    property real _switchProgress: 1
 
     function toggle(widget, data) {
         if (isOpen && anchorWidget === widget) {
             close()
             return
         }
-        if (isOpen)
-            close()
+        if (isOpen) {
+            anchorWidget = widget
+            trayItemData = data
+            reanchor()
+            switchAnim.restart()
+            return
+        }
         anchorWidget = widget
         trayItemData = data
-        open()
+        if (menuContent.hasMenuItems) {
+            open()
+        } else {
+            _pendingOpen = true
+            pendingOpenFallback.restart()
+        }
     }
 
     // Constant width and rounded height prevent NaN calculations and Wayland window resize lag
@@ -38,6 +51,8 @@ BarPopout {
     onCloseRequested: close()
 
     onCloseFinished: {
+        _pendingOpen = false
+        pendingOpenFallback.stop()
         anchorWidget = null
         trayItemData = null
     }
@@ -51,13 +66,49 @@ BarPopout {
             MatusOverlays.systemTrayPopup = null
     }
 
+    Timer {
+        id: pendingOpenFallback
+
+        interval: 120
+        onTriggered: {
+            if (root._pendingOpen) {
+                root._pendingOpen = false
+                root.open()
+            }
+        }
+    }
+
+    MatusAnim {
+        id: switchAnim
+
+        type: MatusAnim.Type.FastEffects
+        target: root
+        property: "_switchProgress"
+        from: 0
+        to: 1
+    }
+
     SystemTrayItemMenu {
         id: menuContent
 
         anchors.fill: parent
+        animateHeight: root.isOpen && root.contentSpatialProgress >= 1
         menuHandle: root.trayItemData ? root.trayItemData.menu : null
         trayTitle: root.trayItemData ? root.trayItemData.title : ""
         trayIcon: root.trayItemData ? root.trayItemData.icon : ""
+        opacity: 0.45 + 0.55 * root._switchProgress
+
+        transform: Translate {
+            y: 6 * Theming.paddingMultiplier * (1 - root._switchProgress)
+        }
+
+        onHasMenuItemsChanged: {
+            if (hasMenuItems && root._pendingOpen) {
+                root._pendingOpen = false
+                pendingOpenFallback.stop()
+                Qt.callLater(() => root.open())
+            }
+        }
 
         onTriggered: root.closeRequested()
     }

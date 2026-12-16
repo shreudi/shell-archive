@@ -169,6 +169,7 @@ Item {
             MatusOverlays.activeOverlay.close()
 
         MatusOverlays.activeOverlay = root
+        MatusOverlays.addVisibleOverlay(root)
         registerPopup()
 
         clickScrim.visible = true
@@ -224,6 +225,7 @@ Item {
             return
         clickScrim.visible = false
         unregisterPopup()
+        MatusOverlays.removeVisibleOverlay(root)
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
 
@@ -239,6 +241,7 @@ Item {
 
     Component.onDestruction: {
         unregisterPopup()
+        MatusOverlays.removeVisibleOverlay(root)
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
     }

@@ -16,8 +16,15 @@ StackView {
     property var menuHandle: null
     property string trayTitle: ""
     property string trayIcon: ""
+    property bool animateHeight: true
+    readonly property bool hasMenuItems: currentItem ? currentItem.hasMenuItems : false
 
     signal triggered
+
+    onMenuHandleChanged: {
+        if (depth > 1)
+            pop(null, StackView.Immediate)
+    }
 
     implicitWidth: currentItem ? currentItem.implicitWidth : 260
     implicitHeight: currentItem ? currentItem.implicitHeight : 0
@@ -48,6 +55,8 @@ StackView {
     // animation source) so the morph bubbles up through SystemTrayPopup's
     // plain contentHeight binding into the popout curtain and background.
     Behavior on implicitHeight {
+        enabled: root.animateHeight
+
         MatusAnim {
             type: MatusAnim.DefaultSpatial
         }
@@ -75,6 +84,7 @@ StackView {
 
         required property var handle
         property bool isSubMenu: false
+        readonly property bool hasMenuItems: menuRepeater.count > 0
         readonly property real rowHeight: Math.round(28 * Theming.paddingMultiplier)
         readonly property bool showHeader: !isSubMenu && (root.trayTitle !== "" || root.trayIcon !== "")
 
@@ -195,6 +205,8 @@ StackView {
                     }
 
                     Repeater {
+                        id: menuRepeater
+
                         model: menuOpener.children
 
                         delegate: Rectangle {
