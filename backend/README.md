@@ -4,7 +4,7 @@ The `matus` daemon: a Unix-socket IPC server (`$XDG_RUNTIME_DIR/matus.sock`, new
 
 ```
 backend/
-├── cmd/matus/        # entry point (run, kill, logs, shell, ...)
+├── cmd/matus/        # entry point (run, restart, kill, doctor, logs, shell, ...)
 └── internal/         # one package per subsystem (server, supervisor, metrics, lyrics, ...)
 ```
 

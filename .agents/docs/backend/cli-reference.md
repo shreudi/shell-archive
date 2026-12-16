@@ -4,10 +4,11 @@
 Agent Navigation Card:
 - Domain: Go CLI & Daemon Control
 - Primary Binary: `backend/bin/matus` (or system installed `matus`)
+- Primary Code Locations: `backend/cmd/matus/main.go`, `backend/cmd/matus/doctor.go`
 - Socket: `$XDG_RUNTIME_DIR/matus.sock`
 - Shell IPC Interface: `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call <target> <method>`
 - Related Docs: .agents/docs/backend/architecture.md, .agents/docs/backend/ipc-protocol.md, .agents/docs/architecture/ipc-and-cli.md
-- Relevant Skills: backend-dev
+- Relevant Skills: backend-dev, deps-sync
 -->
 
 ## 1. Overview
@@ -43,9 +44,24 @@ Start the daemon socket server and supervise Quickshell. Everything after `--` i
 | `-s <path>` | `--socket <path>` (or `--socket=<path>`) | Custom Unix socket path (default: `$XDG_RUNTIME_DIR/matus.sock`). |
 | | `--no-qs` | Start the Go daemon server only without launching Quickshell. |
 
+### `matus restart [options] [-- qs-args...]`
+
+Stop the running matus unit (daemon, Quickshell, and subprocesses — identical to `matus kill`) and start a fresh detached session (`matus run -d`). If no run options or `-- qs-args` are passed, the previous daemon's flags and Quickshell target (`-p`/`-c`) are preserved. Accepts `-f`/`--force` (passed to the kill step) plus all `matus run` options (`-v`, `-q`, `--log-times`, `-s`/`--socket`, `--no-qs`, and `-- qs-args...`). Aborts without starting a new daemon if the previous unit fails to stop.
+
 ### `matus kill [-f|--force]`
 
 Stop the whole matus **unit** as one thing: every `matus run` daemon (found by scanning `/proc` for argv `run`, pidfile as hint only), its descendants (Quickshell, skwd-walld, cava, `wl-paste --watch`), and parentless leftovers from previous instances (`qs` with a matushell target, `skwd-walld`/`skwd-paper`, `wl-paste … clipnotify` — all with PPID 1). Sequence: enumerate the tree first, SIGTERM the daemon(s) (supervisor/service cleanup chain), wait up to 3s for the whole unit to exit, then SIGKILL any survivors (identity re-verified by comm before killing). `-f` skips the grace period and SIGKILLs immediately. Processes leading their own session (the detached `gpu-screen-recorder`) and transient CLI invocations (`matus screenshot`, `matus record`, `matus clipnotify`) are never touched. Pidfile/sockets are removed only once the unit is confirmed gone; exit 1 if anything survives, exit 0 if the unit is stopped or was never running.
+
+### `matus doctor [options]`
+
+Run Arch Linux health diagnostics: checks distro/pacman + AUR helper (`paru`/`yay`), Wayland/Hyprland session environment, `input` group membership, core and optional feature Arch packages (matching `-git`/`-bin` variants in a single `pacman -Q` query), fonts (`Google Sans Flex`, `Material Symbols Rounded`, `Titan One`, Nerd Font, emoji) and icon/cursor themes, `shell.qml` resolution, compiled shaders (`quickshell/Shaders/qsb/*.frag.qsb`), and daemon/socket status. Prints copy-pasteable `pacman` and AUR install commands for any missing packages. Exits `1` if any required check fails, `0` otherwise.
+
+| Flag | Description |
+| :--- | :--- |
+| `--json` | Output the full diagnostic report as JSON. |
+| `--no-color` | Disable ANSI color output (also auto-disabled when `NO_COLOR` is set or stdout is not a TTY). |
+
+> **Keeping checks in sync:** Package, font, shader, and permission checks in `backend/cmd/matus/doctor.go` must stay aligned with `install.sh` — use the `deps-sync` skill (`.agents/skills/deps-sync/SKILL.md`) whenever adding or changing dependencies or runtime checks.
 
 ### `matus logs [options]`
 

@@ -49,7 +49,7 @@ This directory contains the authoritative developer documentation, architecture 
 | **[architecture.md](backend/architecture.md)** | Go daemon lifecycle, supervisor, subsystems, Wayland client, skwd-walld delegation | `backend/cmd/matus/`, `backend/internal/`, `server`, `metrics`, `screenshot`, `cava`, `dux-go`, `skwd-walld`, `wlr-screencopy` |
 | **[skwd-integration.md](backend/skwd-integration.md)** | skwd suite deep reference: deck/paper package map, video wallpaper delegation, Wallpaper Engine roadmap | `internal/skwd`, `skwd-walld`, `wall.sock`, `wall-proto`, `skwd-wall-vk`, `MatusWallpaperService`, `delegated()` |
 | **[ipc-protocol.md](backend/ipc-protocol.md)** | Complete JSON wire protocol & message schema catalog | `$XDG_RUNTIME_DIR/matus.sock`, newline-delimited JSON (`ndjson`), inbound actions, outbound events, mutex write locks |
-| **[cli-reference.md](backend/cli-reference.md)** | CLI commands, flags, environment variables, and IPC proxies | `matus run`, `matus kill`, `matus logs`, `matus shell <target> <method>`, `matus screenshot`, `matus record`, `matus version` |
+| **[cli-reference.md](backend/cli-reference.md)** | CLI commands, flags, environment variables, and IPC proxies | `matus run`, `matus restart`, `matus kill`, `matus doctor`, `matus logs`, `matus shell <target> <method>`, `matus screenshot`, `matus record`, `matus version` |
 
 ---
 

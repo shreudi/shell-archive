@@ -80,6 +80,15 @@ matus run -d
 
 # to run with verbose logging
 matus run -v
+
+# to restart the running daemon and shell in the background
+matus restart
+
+# to stop the daemon and shell
+matus kill
+
+# to check Arch dependencies, fonts, shaders, and runtime health
+matus doctor
 ```
 
 ## For AI Agents

@@ -17,7 +17,7 @@ Agent Navigation Card:
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                                 matus (CLI)                                 │
-│                   matus run / shell / wallpaper / theme / etc.              │
+│                   matus run / restart / kill / doctor / shell / ...         │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │ (Supervises child process)
                                        ▼
@@ -75,7 +75,8 @@ Agent Navigation Card:
 backend/
 ├── cmd/
 │   └── matus/
-│       └── main.go           # Daemon bootstrap, CLI parser, signal handler, supervisor launch
+│       ├── main.go           # Daemon bootstrap, CLI parser (run/restart/kill/logs/shell/...), signal handler, supervisor launch
+│       └── doctor.go         # Arch Linux diagnostics (pacman/AUR deps, fonts, shaders, session, daemon health)
 ├── internal/
 │   ├── cava/                 # Cava child process supervisor with FIFO streaming
 │   ├── clipboard/            # Clipboard history manager & image thumbnail decoder

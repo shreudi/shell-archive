@@ -243,6 +243,36 @@ Options:
   -f, --force         Skip the grace period and SIGKILL immediately
 `
 
+const restartHelp = `Usage:
+  matus restart [options] [-- qs-args...]
+
+Stop the running matus unit (daemon, Quickshell, and subprocesses) and
+start a fresh detached session (equivalent to 'matus kill && matus run -d').
+
+If no run options or Quickshell args are passed, the previous daemon's
+flags and Quickshell target are preserved.
+
+Options:
+  -f, --force         Skip the kill grace period and SIGKILL immediately
+  -v, --verbose       Enable verbose diagnostic logging
+  -q, --quiet         Quiet mode (log errors only)
+      --log-times     Include microsecond timestamps in log output
+  -s, --socket <path> Custom Unix socket path (or --socket=<path>;
+                        default: $XDG_RUNTIME_DIR/matus.sock)
+      --no-qs         Run daemon server only without launching Quickshell
+`
+
+const doctorHelp = `Usage:
+  matus doctor [options]
+
+Check Arch Linux dependencies, fonts, compiled shaders, permissions,
+Wayland/Hyprland session environment, and daemon runtime health.
+
+Options:
+      --json          Output check results as JSON
+      --no-color      Disable ANSI color output
+`
+
 const logsHelp = `Usage:
   matus logs [options]
 
@@ -340,7 +370,9 @@ Not an interactive command.
 func commandList() []command {
 	return []command{
 		{name: "run", group: "Daemon", short: "Start daemon and supervise Quickshell", help: runHelp, run: handleRun},
+		{name: "restart", group: "Daemon", short: "Stop and restart daemon and Quickshell in background", help: restartHelp, run: handleRestart},
 		{name: "kill", group: "Daemon", short: "Stop daemon and Quickshell", help: killHelp, run: handleKill},
+		{name: "doctor", group: "Daemon", short: "Check Arch dependencies, fonts, shaders, and runtime health", help: doctorHelp, run: handleDoctor},
 		{name: "logs", group: "Daemon", short: "View or follow daemon logs", help: logsHelp, run: handleLogs},
 		{name: "screenshot", group: "Capture", short: "Capture fullscreen or region screenshot", help: screenshotHelp, run: handleScreenshot},
 		{name: "record", group: "Capture", short: "Start, stop, pause, or inspect screen recording", help: recordHelp, run: handleRecord},
@@ -579,18 +611,7 @@ func handleRun(args []string) {
 
 		// Keep child args clean: remove -d/--detach from daemon flags only,
 		// while preserving pass-through arguments after --
-		var childArgs []string
-		afterDoubleDash := false
-		for _, a := range os.Args[1:] {
-			if afterDoubleDash {
-				childArgs = append(childArgs, a)
-			} else if a == "--" {
-				afterDoubleDash = true
-				childArgs = append(childArgs, a)
-			} else if a != "-d" && a != "--detach" {
-				childArgs = append(childArgs, a)
-			}
-		}
+		childArgs := buildDetachedRunArgs(args)
 
 		// Rotate previous log file so current session starts clean while preserving history
 		if info, err := os.Stat(logPath); err == nil && info.Size() > 0 {
@@ -995,6 +1016,151 @@ func handleKill(args []string) {
 		}
 	}
 
+	if err := killUnit(force); err != nil {
+		fmt.Fprintf(os.Stderr, "matus kill: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+// buildDetachedRunArgs constructs the argv for the detached child `matus run`
+// process from handleRun's args, stripping -d/--detach before "--" while
+// keeping everything after "--" verbatim.
+func buildDetachedRunArgs(args []string) []string {
+	childArgs := []string{"run"}
+	afterDoubleDash := false
+	for _, a := range args {
+		if afterDoubleDash {
+			childArgs = append(childArgs, a)
+		} else if a == "--" {
+			afterDoubleDash = true
+			childArgs = append(childArgs, a)
+		} else if a != "-d" && a != "--detach" {
+			childArgs = append(childArgs, a)
+		}
+	}
+	return childArgs
+}
+
+// extractRunArgs splits a previously running `matus run ...` argv into its
+// daemon flags (minus -d/--detach) and pass-through Quickshell args after "--".
+func extractRunArgs(argv []string) (runFlags []string, qsArgs []string) {
+	if !isDaemonArgv(argv) {
+		return nil, nil
+	}
+	afterDoubleDash := false
+	for _, a := range argv[2:] {
+		if afterDoubleDash {
+			qsArgs = append(qsArgs, a)
+			continue
+		}
+		if a == "--" {
+			afterDoubleDash = true
+			continue
+		}
+		if a == "-d" || a == "--detach" {
+			continue
+		}
+		runFlags = append(runFlags, a)
+	}
+	return runFlags, qsArgs
+}
+
+// findRunningDaemonArgv returns the argv of the currently active `matus run`
+// daemon (preferring the pidfile PID when alive, otherwise the lowest PID
+// matching isDaemonArgv).
+func findRunningDaemonArgv(table map[int]*procInfo) []string {
+	if pid, running := isDaemonRunning(); running {
+		if info, ok := table[pid]; ok && isDaemonArgv(info.argv) {
+			return info.argv
+		}
+	}
+	var daemons []int
+	for pid, info := range table {
+		if pid != os.Getpid() && isDaemonArgv(info.argv) {
+			daemons = append(daemons, pid)
+		}
+	}
+	if len(daemons) == 0 {
+		return nil
+	}
+	sort.Ints(daemons)
+	return table[daemons[0]].argv
+}
+
+// buildRestartRunArgs merges explicit restart flags/qs-args with the previous
+// daemon's argv (if any) and always includes "-d" for detached startup.
+func buildRestartRunArgs(explicitFlags, explicitQsArgs []string, hasExplicitQs bool, prevArgv []string) []string {
+	prevFlags, prevQs := extractRunArgs(prevArgv)
+
+	flags := explicitFlags
+	if len(flags) == 0 {
+		flags = prevFlags
+	}
+	qs := explicitQsArgs
+	if !hasExplicitQs {
+		qs = prevQs
+	}
+
+	out := make([]string, 0, 1+len(flags)+1+len(qs))
+	out = append(out, "-d")
+	out = append(out, flags...)
+	if len(qs) > 0 {
+		out = append(out, "--")
+		out = append(out, qs...)
+	}
+	return out
+}
+
+func handleRestart(args []string) {
+	var force bool
+	var explicitFlags []string
+	var explicitQsArgs []string
+	var hasExplicitQs bool
+
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		switch {
+		case arg == "--":
+			hasExplicitQs = true
+			explicitQsArgs = append(explicitQsArgs, args[i+1:]...)
+			i = len(args)
+		case arg == "-f" || arg == "--force":
+			force = true
+		case arg == "-d" || arg == "--detach":
+			// restart always detaches; accept as a harmless no-op
+		case arg == "-v" || arg == "--verbose" || arg == "-q" || arg == "--quiet" || arg == "--log-times" || arg == "--no-qs":
+			explicitFlags = append(explicitFlags, arg)
+		case arg == "-s" || arg == "--socket":
+			if i+1 >= len(args) || args[i+1] == "" {
+				usageError("restart", "%s requires a path", arg)
+			}
+			explicitFlags = append(explicitFlags, arg, args[i+1])
+			i++
+		case strings.HasPrefix(arg, "--socket="):
+			if strings.TrimPrefix(arg, "--socket=") == "" {
+				usageError("restart", "--socket requires a path")
+			}
+			explicitFlags = append(explicitFlags, arg)
+		default:
+			usageError("restart", "unknown flag %q (Quickshell args go after --)", arg)
+		}
+	}
+
+	// Snapshot previous daemon argv before killing it so flags and -p/-c target
+	// are preserved when the user runs bare `matus restart`.
+	prevArgv := findRunningDaemonArgv(readProcTable())
+
+	if err := killUnit(force); err != nil {
+		fmt.Fprintf(os.Stderr, "matus restart: %v\n", err)
+		os.Exit(1)
+	}
+
+	runArgs := buildRestartRunArgs(explicitFlags, explicitQsArgs, hasExplicitQs, prevArgv)
+	handleRun(runArgs)
+}
+
+func killUnit(force bool) error {
+
 	table := readProcTable()
 	unit := map[int]*procInfo{}
 	add := func(pid int) {
@@ -1045,7 +1211,7 @@ func handleKill(args []string) {
 		} else {
 			fmt.Println("matus is not running")
 		}
-		return
+		return nil
 	}
 
 	// alive lists unit pids still running; zombies and pids whose comm no
@@ -1117,9 +1283,9 @@ func handleKill(args []string) {
 		for _, pid := range remaining {
 			names = append(names, fmt.Sprintf("%s (%d)", unit[pid].comm, pid))
 		}
-		fmt.Fprintf(os.Stderr, "matus kill: still running: %s\n", strings.Join(names, ", "))
-		os.Exit(1)
+		return fmt.Errorf("still running: %s", strings.Join(names, ", "))
 	}
+	return nil
 }
 
 func runQuickshellIpc(subcmd string, extraArgs ...string) ([]byte, error) {
