@@ -43,7 +43,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 floatTint;
     // x: float material's self-fade alpha. y: 1 when float material blending is active.
     vec4 blend;
-    // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels. z: the SDF smoothing in px.
+    // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels. z: the SDF smoothing in px. w: max per-shape fuse radius in px.
     vec4 extent;
     // x: shadow blur radius (px, <= 0 disables). y: shadow opacity.
     vec4 shadow;
@@ -177,10 +177,12 @@ void main() {
     bool blendMaterials = u.blend.y > 0.5;
     float shadowMargin = (u.shadow.x > 0.0 && u.shadow.y > 0.0) ? u.shadow.x : 0.0;
     float drawExtent = max(u.extent.y, shadowMargin);
+    float shapeReach = max(u.extent.y, u.extent.w + 2.0);
     float matSum = 0.0;
     float nearSum = 0.0;
-    // Nothing draws past drawExtent; when blending materials, nearness stops at 64.
-    float cull = blendMaterials ? max(drawExtent, u.extent.y + 64.0) : drawExtent;
+    // Nothing draws past drawExtent, and a shape's fillet can reach up to its fuse radius
+    // (u.extent.w) + shadowMargin; when blending materials, nearness stops at 64.
+    float cull = max(shapeReach + shadowMargin, blendMaterials ? (u.extent.y + 64.0) : drawExtent);
     int count = int(u.extent.x + 0.5);
     for (int i = 0; i < count; ++i) {
         vec4 s = shapeAt(i);
@@ -238,7 +240,7 @@ void main() {
         float sigma = shadowMargin * 0.35;
         float g = 0.5 * exp(-(sDist * sDist) / (2.0 * sigma * sigma));
         float fade = 1.0 - smoothstep(shadowMargin * 0.8, shadowMargin, sDist);
-        float shAlpha = g * fade * u.shadow.y;
+        float shAlpha = g * fade * u.shadow.y * u.shadowColor.a;
         vec3 shRgb = u.shadowColor.rgb * shAlpha;
         outRgb += shRgb * (1.0 - srcAlpha);
         outAlpha += shAlpha * (1.0 - srcAlpha);

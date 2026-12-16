@@ -48,7 +48,7 @@ Item {
     readonly property vector4d _floatTintVec: Qt.vector4d(root.floatTint.r, root.floatTint.g, root.floatTint.b, 1)
     readonly property vector4d _blendVec: Qt.vector4d(root.floatAlpha, root._blendMaterials ? 1 : 0, 0, 0)
     readonly property vector4d _shadowVec: (root.shadowEnabled && root.shadowRadius > 0 && root.shadowOpacity > 0) ? Qt.vector4d(root.shadowRadius, root.shadowOpacity, 0, 0) : Qt.vector4d(0, 0, 0, 0)
-    readonly property vector4d _shadowColorVec: Qt.vector4d(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, 1)
+    readonly property vector4d _shadowColorVec: Qt.vector4d(root.shadowColor.r, root.shadowColor.g, root.shadowColor.b, root.shadowColor.a)
 
     function _cornersEqual(a: var, b: var): bool {
         if (a === b)
@@ -203,14 +203,18 @@ Item {
             }
         }
 
+        const sd = root._shapeDentSnapshot
+        const sdExtra = (sd && sd.depth < -0.01) ? Math.abs(sd.depth) : 0
         for (let i = 0; i < count; i++) {
             const s = shapeList[i]
             if (!s || s.width <= 0 || s.height <= 0)
                 continue
-            const x1 = Math.max(0, Math.floor(s.x - pad))
-            const y1 = Math.max(0, Math.floor(s.y - pad))
-            const x2 = Math.min(w, Math.ceil(s.x + s.width + pad))
-            const y2 = Math.min(h, Math.ceil(s.y + s.height + pad))
+            const shapeFuse = Number(s.fuse ?? root.smoothing)
+            const shapePad = Math.max(root.reach, shapeFuse + 2) + root._shadowMargin + (sd && sd.target === s.id ? sdExtra : 0)
+            const x1 = Math.max(0, Math.floor(s.x - shapePad))
+            const y1 = Math.max(0, Math.floor(s.y - shapePad))
+            const x2 = Math.min(w, Math.ceil(s.x + s.width + shapePad))
+            const y2 = Math.min(h, Math.ceil(s.y + s.height + shapePad))
             if (x2 > x1 && y2 > y1)
                 rects.push({
                     x: x1,
@@ -367,13 +371,18 @@ Item {
             return
         const frameBounds = root._computeFrameBounds()
         const screenVec = Qt.vector4d(root.width, root.height, dentCount, 0)
-        const extentVec = Qt.vector4d(n, root.reach, root.smoothing, 0)
 
         const index = {}
+        let maxFuse = root.smoothing
         for (let i = 0; i < n; i++) {
-            if (list[i]?.id !== undefined)
-                index[list[i].id] = i
+            const s = list[i]
+            if (s?.id !== undefined)
+                index[s.id] = i
+            const f = Number(s?.fuse ?? root.smoothing)
+            if (f > maxFuse)
+                maxFuse = f
         }
+        const extentVec = Qt.vector4d(n, root.reach, root.smoothing, maxFuse)
 
         const zero = Qt.vector4d(0, 0, 0, 0)
         const geos = []
