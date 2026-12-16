@@ -205,54 +205,52 @@ func parseCustomThemeJSON(fallbackID string, data []byte, userDefined bool) (*cu
 	return theme, nil
 }
 
+func loadCustomThemesFromFS(fsys fs.FS, dir string, isUser bool, themes map[string]*customTheme) {
+	entries, err := fs.ReadDir(fsys, dir)
+	if err != nil {
+		if !isUser {
+			logger.Errorf("Matugen", "Failed to read embedded presets: %v", err)
+		}
+		return
+	}
+
+	kind := "embedded preset"
+	if isUser {
+		kind = "user theme"
+	}
+
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") {
+			continue
+		}
+		fallbackID := strings.TrimSuffix(entry.Name(), ".json")
+		filePath := entry.Name()
+		if dir != "." && dir != "" {
+			filePath = dir + "/" + entry.Name()
+		}
+		data, err := fs.ReadFile(fsys, filePath)
+		if err != nil {
+			logger.Warnf("Matugen", "Failed to read %s %s: %v", kind, entry.Name(), err)
+			continue
+		}
+		theme, err := parseCustomThemeJSON(fallbackID, data, isUser)
+		if err != nil {
+			logger.Warnf("Matugen", "Skipping invalid %s %s: %v", kind, entry.Name(), err)
+			continue
+		}
+		themes[theme.ID] = theme
+	}
+}
+
 func (s *Service) loadCustomThemes() (map[string]*customTheme, []string) {
 	themes := make(map[string]*customTheme)
 
 	// 1. Load embedded presets.
-	entries, err := fs.ReadDir(embeddedPresets, "presets")
-	if err != nil {
-		logger.Errorf("Matugen", "Failed to read embedded presets: %v", err)
-	} else {
-		for _, entry := range entries {
-			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") {
-				continue
-			}
-			fallbackID := strings.TrimSuffix(entry.Name(), ".json")
-			data, err := embeddedPresets.ReadFile("presets/" + entry.Name())
-			if err != nil {
-				logger.Warnf("Matugen", "Failed to read embedded preset %s: %v", entry.Name(), err)
-				continue
-			}
-			theme, err := parseCustomThemeJSON(fallbackID, data, false)
-			if err != nil {
-				logger.Warnf("Matugen", "Failed to parse embedded preset %s: %v", entry.Name(), err)
-				continue
-			}
-			themes[theme.ID] = theme
-		}
-	}
+	loadCustomThemesFromFS(embeddedPresets, "presets", false, themes)
 
 	// 2. Merge user drop-in themes from ~/.config/matushell/themes/*.json.
 	if s.themesDir != "" {
-		if dirEntries, err := os.ReadDir(s.themesDir); err == nil {
-			for _, entry := range dirEntries {
-				if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") {
-					continue
-				}
-				fallbackID := strings.TrimSuffix(entry.Name(), ".json")
-				data, err := os.ReadFile(filepath.Join(s.themesDir, entry.Name()))
-				if err != nil {
-					logger.Warnf("Matugen", "Failed to read user theme %s: %v", entry.Name(), err)
-					continue
-				}
-				theme, err := parseCustomThemeJSON(fallbackID, data, true)
-				if err != nil {
-					logger.Warnf("Matugen", "Skipping invalid user theme %s: %v", entry.Name(), err)
-					continue
-				}
-				themes[theme.ID] = theme
-			}
-		}
+		loadCustomThemesFromFS(os.DirFS(s.themesDir), ".", true, themes)
 	}
 
 	// 3. Build deterministic order: curated built-ins, any remaining built-ins, then user drop-ins.

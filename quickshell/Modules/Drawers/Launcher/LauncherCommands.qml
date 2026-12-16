@@ -131,7 +131,7 @@ QtObject {
     function isCommandAvailable(cmd) {
         if (!cmd)
             return false
-        if (cmd.name === "scheme" && Theming.isCustomSource)
+        if (cmd.name === "scheme" && MatusConfig.theme.source !== "wallpaper")
             return false
         return true
     }

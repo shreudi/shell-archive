@@ -116,14 +116,14 @@ Item {
         searchDebounceTimer.stop()
     }
 
+    implicitHeight: _filteredEntries.length === 0 ? noResultsText.height : colourList.height
+
     onFilterTextChanged: searchDebounceTimer.restart()
     on_AllEntriesChanged: root.updateFiltered()
     Component.onCompleted: {
         MatusMatugenService.refreshCustomSchemes()
         root.updateFiltered()
     }
-
-    implicitHeight: _filteredEntries.length === 0 ? noResultsText.height : colourList.height
 
     Timer {
         id: searchDebounceTimer
@@ -161,13 +161,13 @@ Item {
                 anchors.margins: Math.round(1 * Theming.paddingMultiplier)
                 radius: Theming.radiusSm
                 color: {
-                    if (colourMouse.pressed)
+                    if (!colourDelegate.disabled && colourMouse.pressed)
                         return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
 
                     if (colourDelegate.index === colourList.currentIndex)
                         return Theming.withAlpha(Theming.primary, Theming.opacityHover)
 
-                    if (colourMouse.containsMouse)
+                    if (!colourDelegate.disabled && colourMouse.containsMouse)
                         return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
 
                     return "transparent"

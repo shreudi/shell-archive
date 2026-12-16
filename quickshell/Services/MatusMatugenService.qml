@@ -110,7 +110,7 @@ Item {
         MatusDaemonService.send("get_custom_schemes")
     }
 
-    function customSchemeById(id: string) {
+    function customSchemeById(id: string): var {
         const clean = id.trim()
         if (clean.length === 0)
             return null
@@ -126,7 +126,7 @@ Item {
         return caseInsensitiveMatch
     }
 
-    function customSwatchFor(id: string) {
+    function customSwatchFor(id: string): var {
         const entry = root.customSchemeById(id)
         if (entry && entry.swatch) {
             const m = Theming.currentTheme
@@ -262,10 +262,13 @@ Item {
         return ok
     }
 
-    // Boot recolor waits for config, the daemon, and (in dynamic mode) persisted
-    // source indexes so the palette is generated with the user's override applied.
+    // Boot recolor waits for config, the daemon, and persisted catalog/indexes
+    // so custom palettes reconcile OLED/mode locks and dynamic palettes apply
+    // the user's source-color override before the first recolor runs.
     function maybeStartupRecolor() {
         if (root.startupRecolorDone || !MatusConfig.configLoaded || !MatusDaemonService.isConnected)
+            return
+        if (root.isCustomMode && !root.customSchemesSettled)
             return
         if (!root.isCustomMode && !root.indexesSettled)
             return
@@ -404,6 +407,7 @@ Item {
                 root.customSchemes = data.schemes || []
                 root.customSchemesSettled = true
                 root._syncCustomMetadata()
+                root.maybeStartupRecolor()
                 return
             }
 
@@ -463,7 +467,8 @@ Item {
 
     Connections {
         function onRecolorRequested() {
-            root.recolor()
+            if (root.recolor() && MatusConfig.configLoaded && MatusDaemonService.isConnected)
+                root.startupRecolorDone = true
         }
 
         function onAppliedPaletteChanged() {

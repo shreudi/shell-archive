@@ -92,7 +92,7 @@ HubPageBase {
     }
 
     readonly property bool _storedCustomSupportsDark: {
-        var _dep = MatusMatugenService.customSchemes.length
+        var _dep = MatusMatugenService.customSchemes
         var entry = MatusMatugenService.customSchemeById(MatusConfig.theme.customScheme)
         return entry ? entry.hasDark === true : true
     }

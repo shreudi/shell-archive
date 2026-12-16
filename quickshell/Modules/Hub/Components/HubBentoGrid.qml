@@ -292,7 +292,8 @@ Item {
                                     readonly property bool active: hasRealSource && ((MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index)
                                     readonly property var colors: {
                                         if (Theming.isCustomSource) {
-                                            var _dep = Theming.currentTheme + MatusConfig.theme.customScheme + MatusMatugenService.customSchemes.length
+                                            var _dep = Theming.currentTheme + MatusConfig.theme.customScheme
+                                            var _schemes = MatusMatugenService.customSchemes
                                             return MatusMatugenService.customSwatchFor(MatusConfig.theme.customScheme)
                                         }
                                         if (hasRealSource) {
