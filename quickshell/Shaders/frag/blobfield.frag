@@ -157,25 +157,49 @@ void main() {
     // the band (Caelestia reaches the same with a -50 margin on their band rect). The
     // band never scales as a whole, but closing panels slap it locally: see the dent
     // pass below.
+    float shadowMargin = (u.shadow.x > 0.0 && u.shadow.y > 0.0) ? u.shadow.x : 0.0;
     float frameDistance = FAR * 10.0;
+    float shadowFrameDist = FAR * 10.0;
+    float shadowUnited = FAR * 10.0;
     if (u.field.y > 0.5) {
-        frameDistance = -roundedBox(p, u.frameBounds.xy, u.frameBounds.zw, u.field.w);
         // Jelly slap: a closing panel flattening into the band pushes it inward
         // at the junction (depth from the panel's own spring), then the spring's
         // settle wobble lets it back out — the dented edge springs like jelly.
+        float dentOffset = 0.0;
         int dentCount = int(u.screen.z + 0.5);
         for (int i = 0; i < dentCount; ++i) {
             vec4 dent = dentAt(i);
             if (dent.z <= 0.0 || abs(dent.w) <= 0.01)
                 continue;
             float f = clamp(1.0 - length(p - dent.xy) / dent.z, 0.0, 1.0);
-            frameDistance += dent.w * f * f * (3.0 - 2.0 * f);
+            dentOffset += dent.w * f * f * (3.0 - 2.0 * f);
         }
+        frameDistance = -roundedBox(p, u.frameBounds.xy, u.frameBounds.zw, u.field.w) + dentOffset;
         united = frameDistance;
+        shadowFrameDist = frameDistance;
+
+        // Offscreen frame edges sit at -2 / screen+2 so connected drawers and islands can
+        // fuse into them with smooth-union fillets, but an offscreen edge has no visible
+        // pixels and must not bleed a shadow onto the screen.
+        if (shadowMargin > 0.0) {
+            float loX = u.frameBounds.x - u.frameBounds.z;
+            float loY = u.frameBounds.y - u.frameBounds.w;
+            float hiX = u.frameBounds.x + u.frameBounds.z;
+            float hiY = u.frameBounds.y + u.frameBounds.w;
+            if (loX < 0.0 || loY < 0.0 || hiX > u.screen.x || hiY > u.screen.y) {
+                float sLoX = loX < 0.0 ? (-shadowMargin - 2.0) : loX;
+                float sLoY = loY < 0.0 ? (-shadowMargin - 2.0) : loY;
+                float sHiX = hiX > u.screen.x ? (u.screen.x + shadowMargin + 2.0) : hiX;
+                float sHiY = hiY > u.screen.y ? (u.screen.y + shadowMargin + 2.0) : hiY;
+                vec2 sCentre = vec2(sLoX + sHiX, sLoY + sHiY) * 0.5;
+                vec2 sHalf = max(vec2(sHiX - sLoX, sHiY - sLoY) * 0.5, vec2(0.0));
+                shadowFrameDist = -roundedBox(p, sCentre, sHalf, u.field.w) + dentOffset;
+            }
+        }
+        shadowUnited = shadowFrameDist;
     }
 
     bool blendMaterials = u.blend.y > 0.5;
-    float shadowMargin = (u.shadow.x > 0.0 && u.shadow.y > 0.0) ? u.shadow.x : 0.0;
     float drawExtent = max(u.extent.y, shadowMargin);
     float shapeReach = max(u.extent.y, u.extent.w + 2.0);
     float matSum = 0.0;
@@ -193,6 +217,12 @@ void main() {
         vec4 link = linkAt(i);
         float d = shapeDistance(i, s, p);
         united = min(united, d);
+        // Synthetic offscreen edge shapes (e.g. drawerEdge, islandEdge) stay in `united`
+        // for smooth-union fillets, but have no visible pixels so they must not cast shadows.
+        bool offscreen = (s.x + s.z <= 0.0) || (s.x - s.z >= u.screen.x)
+                      || (s.y + s.w <= 0.0) || (s.y - s.w >= u.screen.y);
+        if (!offscreen)
+            shadowUnited = min(shadowUnited, d);
         if (blendMaterials) {
             float w = nearnessOf(d);
             matSum += w * link.w;
@@ -212,6 +242,17 @@ void main() {
                 if (other > FAR)
                     continue;
                 united = min(united, smoothUnion(other, d, k));
+                if (shadowMargin > 0.0 && !offscreen) {
+                    if (name < -0.5) {
+                        shadowUnited = min(shadowUnited, smoothUnion(shadowFrameDist, d, k));
+                    } else {
+                        vec4 os = shapeAt(int(name - 0.5));
+                        bool otherOffscreen = (os.x + os.z <= 0.0) || (os.x - os.z >= u.screen.x)
+                                           || (os.y + os.w <= 0.0) || (os.y - os.w >= u.screen.y);
+                        if (!otherOffscreen)
+                            shadowUnited = min(shadowUnited, smoothUnion(other, d, k));
+                    }
+                }
             }
         }
     }
@@ -219,6 +260,7 @@ void main() {
     if (u.field.z > 0.0) {
         float outerClip = roundedBox(p, u.screen.xy * 0.5, u.screen.xy * 0.5, u.field.z);
         united = max(united, outerClip);
+        shadowUnited = max(shadowUnited, outerClip);
     }
 
     // Derivatives at the top level, before the extent early-out: inside a branch that
@@ -236,16 +278,17 @@ void main() {
     vec3 outRgb = paint * srcAlpha;
     float outAlpha = srcAlpha;
 
-    if (shadowMargin > 0.0 && (united > -aa || srcAlpha < 0.999)) {
+    float sDist = shadowUnited;
+    if (shadowMargin > 0.0 && sDist < shadowMargin && (sDist > -aa || srcAlpha < 0.999)) {
         float sigma = shadowMargin * 0.35;
-        // Exact Gaussian half-plane CDF: 0.5 * erfc(united / (sqrt(2) * sigma))
+        // Exact Gaussian half-plane CDF: 0.5 * erfc(sDist / (sqrt(2) * sigma))
         // via Abramowitz & Stegun 7.1.27 (matches MultiEffect Gaussian blur falloff).
-        float sx = abs(united) / (1.41421356 * sigma);
+        float sx = abs(sDist) / (1.41421356 * sigma);
         float sp = 1.0 + sx * (0.278393 + sx * (0.230389 + sx * (0.000972 + sx * 0.078108)));
         float sp2 = sp * sp;
         float halfErfc = 0.5 / (sp2 * sp2);
-        float g = united < 0.0 ? (1.0 - halfErfc) : halfErfc;
-        float fade = 1.0 - smoothstep(shadowMargin * 0.8, shadowMargin, max(united, 0.0));
+        float g = sDist < 0.0 ? (1.0 - halfErfc) : halfErfc;
+        float fade = 1.0 - smoothstep(shadowMargin * 0.8, shadowMargin, max(sDist, 0.0));
         float shAlpha = g * fade * u.shadow.y * u.shadowColor.a;
         vec3 shRgb = u.shadowColor.rgb * shAlpha;
         outRgb += shRgb * (1.0 - srcAlpha);
