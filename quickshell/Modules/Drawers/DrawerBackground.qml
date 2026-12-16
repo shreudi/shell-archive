@@ -4,6 +4,7 @@ import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 import qs.Components.Animations
 
 Item {
@@ -180,6 +181,10 @@ Item {
                 height: root.panelHeight
                 radius: root.floatRadius
                 color: Theming.surface
+
+                MatusShellShadow {
+                    active: root.panelRevealProgress > 0.001
+                }
             }
         }
     }

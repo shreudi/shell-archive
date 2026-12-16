@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 
 // Floating-mode card backgrounds shared by BarPopoutBackground and BarPopoutTopBackground.
 Repeater {
@@ -22,5 +23,7 @@ Repeater {
             x: modelData.floatOffsetX
             y: modelData.floatOffsetY
         }
+
+        MatusShellShadow {}
     }
 }

@@ -33,18 +33,21 @@ layout(std140, binding = 0) uniform buf {
     vec4 viewport;
     // x: default fuse depth (px). y: 1 while the frame is part of the field. z: outer card clip radius (>0 enables clip). w: the frame's inner corner radius.
     vec4 field;
-    // Frame thicknesses: left, top, right, bottom.
-    vec4 frameT;
-    // x: window width, y: window height.
+    // Precomputed frame inner rect: xy = centre, zw = halfSize.
+    vec4 frameBounds;
+    // x: window width, y: window height, z: active dent count (0..3).
     vec4 screen;
     vec4 tint;
     // Float material's tint and self-fade alpha: connected-styled chrome on a float
     // bar paints surface at the float fade instead of the frame's connected surface.
     vec4 floatTint;
-    // x: float material's self-fade alpha. Padded to vec4.
+    // x: float material's self-fade alpha. y: 1 when float material blending is active.
     vec4 blend;
-    // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels. z: the SDF smoothing in px.
+    // x: how many shapes the tables hold. y: how far past the silhouette anything draws, in pixels. z: the SDF smoothing in px. w: max per-shape fuse radius in px.
     vec4 extent;
+    // x: shadow blur radius (px, <= 0 disables). y: shadow opacity.
+    vec4 shadow;
+    vec4 shadowColor;
     // Jelly slap dents on the band, up to three: xy centre (window px), z radius, w depth (px — positive dents the band inward, negative lets it bulge back out).
     vec4 dent0;
     vec4 dent1;
@@ -117,8 +120,7 @@ vec4 dentAt(int i) {
     return i == 0 ? u.dent0 : i == 1 ? u.dent1 : u.dent2;
 }
 
-float shapeDistance(int i, vec2 p) {
-    vec4 s = shapeAt(i);
+float shapeDistance(int i, vec4 s, vec2 p) {
     float d = bodyBox(p, s.xy, s.zw, cornersAt(i));
     if (float(i) == u.shapeDentTarget && u.shapeDent.z > 0.0 && u.shapeDent.w > 0.0 && abs(u.shapeDentDepth) > 0.01) {
         vec2 normalized = (p - u.shapeDent.xy) / u.shapeDent.zw;
@@ -134,7 +136,7 @@ float joinedAt(float name, vec2 p, float frame) {
         return frame;
     int j = int(name + 0.5) - 1;
     vec4 s = shapeAt(j);
-    return s.z > 0.0 && s.w > 0.0 ? shapeDistance(j, p) : FAR * 10.0;
+    return s.z > 0.0 && s.w > 0.0 ? shapeDistance(j, s, p) : FAR * 10.0;
 }
 
 // A shape's say in the material blend, by how near it is: falls by e every
@@ -157,20 +159,12 @@ void main() {
     // pass below.
     float frameDistance = FAR * 10.0;
     if (u.field.y > 0.5) {
-        vec2 lo = vec2(u.frameT.x, u.frameT.y);
-        vec2 hi = u.screen.xy - vec2(u.frameT.z, u.frameT.w);
-        // Keep zero-thickness edges outside the viewport so antialiasing cannot draw a fringe.
-        if (u.frameT.x <= 0.0) lo.x = -2.0;
-        if (u.frameT.y <= 0.0) lo.y = -2.0;
-        if (u.frameT.z <= 0.0) hi.x = u.screen.x + 2.0;
-        if (u.frameT.w <= 0.0) hi.y = u.screen.y + 2.0;
-        vec2 frameCentre = (lo + hi) * 0.5;
-        vec2 frameHalf = max((hi - lo) * 0.5, vec2(0.0));
-        frameDistance = -roundedBox(p, frameCentre, frameHalf, u.field.w);
+        frameDistance = -roundedBox(p, u.frameBounds.xy, u.frameBounds.zw, u.field.w);
         // Jelly slap: a closing panel flattening into the band pushes it inward
         // at the junction (depth from the panel's own spring), then the spring's
         // settle wobble lets it back out — the dented edge springs like jelly.
-        for (int i = 0; i < 3; ++i) {
+        int dentCount = int(u.screen.z + 0.5);
+        for (int i = 0; i < dentCount; ++i) {
             vec4 dent = dentAt(i);
             if (dent.z <= 0.0 || abs(dent.w) <= 0.01)
                 continue;
@@ -180,10 +174,16 @@ void main() {
         united = frameDistance;
     }
 
+    bool blendMaterials = u.blend.y > 0.5;
+    float shadowMargin = (u.shadow.x > 0.0 && u.shadow.y > 0.0) ? u.shadow.x : 0.0;
+    float drawExtent = max(u.extent.y, shadowMargin);
+    float shapeReach = max(u.extent.y, u.extent.w + 2.0);
     float matSum = 0.0;
     float nearSum = 0.0;
-    // Nothing draws past the reach and nearness stops at 64: a shape further off is two comparisons.
-    float cull = u.extent.y + 64.0;
+    // Nothing draws past drawExtent, and a shape's fillet can reach up to its fuse radius
+    // (u.extent.w) + shadowMargin + outward shapeDent; when blending materials, nearness stops at 64.
+    float outwardDent = max(0.0, -u.shapeDentDepth);
+    float cull = max(shapeReach + shadowMargin + outwardDent, blendMaterials ? (u.extent.y + 64.0) : drawExtent);
     int count = int(u.extent.x + 0.5);
     for (int i = 0; i < count; ++i) {
         vec4 s = shapeAt(i);
@@ -191,22 +191,28 @@ void main() {
         if (s.z <= 0.0 || s.w <= 0.0 || max(past.x, past.y) > cull)
             continue;
         vec4 link = linkAt(i);
-        float d = shapeDistance(i, p);
+        float d = shapeDistance(i, s, p);
         united = min(united, d);
-        float w = nearnessOf(d);
-        matSum += w * link.w;
-        nearSum += w;
+        if (blendMaterials) {
+            float w = nearnessOf(d);
+            matSum += w * link.w;
+            nearSum += w;
+        }
         // The joins, each only between a shape and the one it declares. A smooth union is
         // never above the plain one, so the minimum adds the fillet there and nowhere else.
         float k = max(0.0, link.x);
-        for (int n = 0; n < 2; ++n) {
-            float name = n == 0 ? link.y : link.z;
-            if (abs(name) < 0.5)
-                continue;
-            float other = joinedAt(name, p, frameDistance);
-            if (other > FAR)
-                continue;
-            united = min(united, smoothUnion(other, d, k));
+        if (k > 0.001) {
+            for (int n = 0; n < 2; ++n) {
+                float name = n == 0 ? link.y : link.z;
+                if (abs(name) < 0.5)
+                    continue;
+                if (name < -0.5 && abs(frameDistance - d) >= k)
+                    continue;
+                float other = joinedAt(name, p, frameDistance);
+                if (other > FAR)
+                    continue;
+                united = min(united, smoothUnion(other, d, k));
+            }
         }
     }
 
@@ -218,13 +224,33 @@ void main() {
     // Derivatives at the top level, before the extent early-out: inside a branch that
     // differs between neighbours they are undefined.
     float aa = max(fwidth(united), 0.001);
-    float coverage = 1.0 - smoothstep(-aa, aa, united);
-    float matFloat = nearSum > 0.0001 ? clamp(matSum / nearSum, 0.0, 1.0) : 0.0;
-    if (united > u.extent.y) {
+    if (united > drawExtent) {
         fragColor = vec4(0.0);
         return;
     }
-    float alpha = coverage * mix(1.0, u.blend.x, matFloat) * u.qt_Opacity;
+
+    float coverage = 1.0 - smoothstep(-aa, aa, united);
+    float matFloat = (blendMaterials && nearSum > 0.0001) ? clamp(matSum / nearSum, 0.0, 1.0) : 0.0;
+    float srcAlpha = coverage * mix(1.0, u.blend.x, matFloat);
     vec3 paint = mix(u.tint.rgb, u.floatTint.rgb, matFloat);
-    fragColor = vec4(paint * alpha, alpha);
+    vec3 outRgb = paint * srcAlpha;
+    float outAlpha = srcAlpha;
+
+    if (shadowMargin > 0.0 && (united > -aa || srcAlpha < 0.999)) {
+        float sigma = shadowMargin * 0.35;
+        // Exact Gaussian half-plane CDF: 0.5 * erfc(united / (sqrt(2) * sigma))
+        // via Abramowitz & Stegun 7.1.27 (matches MultiEffect Gaussian blur falloff).
+        float sx = abs(united) / (1.41421356 * sigma);
+        float sp = 1.0 + sx * (0.278393 + sx * (0.230389 + sx * (0.000972 + sx * 0.078108)));
+        float sp2 = sp * sp;
+        float halfErfc = 0.5 / (sp2 * sp2);
+        float g = united < 0.0 ? (1.0 - halfErfc) : halfErfc;
+        float fade = 1.0 - smoothstep(shadowMargin * 0.8, shadowMargin, max(united, 0.0));
+        float shAlpha = g * fade * u.shadow.y * u.shadowColor.a;
+        vec3 shRgb = u.shadowColor.rgb * shAlpha;
+        outRgb += shRgb * (1.0 - srcAlpha);
+        outAlpha += shAlpha * (1.0 - srcAlpha);
+    }
+
+    fragColor = vec4(outRgb, outAlpha) * u.qt_Opacity;
 }

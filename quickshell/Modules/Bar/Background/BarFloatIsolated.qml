@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 import qs.Modules.Bar
 
 // Isolated float background: independent floating islands for left, middle,
@@ -76,6 +77,8 @@ Item {
             height: modelData.rect.height
             radius: MatusConfig.bar.floatRadius
             color: Theming.surface
+
+            MatusShellShadow {}
         }
     }
 }

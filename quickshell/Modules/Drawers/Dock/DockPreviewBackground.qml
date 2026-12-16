@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
+import qs.Components.Visual
 import qs.Components.Animations
 
 // Background card of the dock hover preview: a detached rounded card hosted on
@@ -35,5 +36,7 @@ Item {
         height: root.contentHeight
         radius: MatusConfig.dock.floatRadius
         color: Theming.surface
+
+        MatusShellShadow {}
     }
 }
