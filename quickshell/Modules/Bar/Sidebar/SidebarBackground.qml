@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 
 // Background silhouette for the Sidebar (right-edge by default, left-edge when bar is on the right)
@@ -106,6 +107,14 @@ Item {
             height: modelData.bgHeight
             radius: Theming.radiusLg
             color: Theming.surface
+            layer.enabled: visible && MatusConfig.appearance.shadowsEnabled
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                shadowEnabled: MatusConfig.appearance.shadowsEnabled
+                blurMax: Theming.shellShadowBlurMax
+                shadowColor: Theming.shellShadowColor
+                shadowOpacity: Theming.shellShadowOpacity
+            }
         }
     }
 }

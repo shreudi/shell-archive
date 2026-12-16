@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Animations
 
@@ -35,5 +36,13 @@ Item {
         height: root.contentHeight
         radius: MatusConfig.dock.floatRadius
         color: Theming.surface
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+        }
     }
 }

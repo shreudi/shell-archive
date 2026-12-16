@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 import qs.Components.Animations
 
@@ -180,6 +181,14 @@ Item {
                 height: root.panelHeight
                 radius: root.floatRadius
                 color: Theming.surface
+                layer.enabled: visible && MatusConfig.appearance.shadowsEnabled
+                layer.smooth: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: MatusConfig.appearance.shadowsEnabled
+                    blurMax: Theming.shellShadowBlurMax
+                    shadowColor: Theming.shellShadowColor
+                    shadowOpacity: Theming.shellShadowOpacity
+                }
             }
         }
     }

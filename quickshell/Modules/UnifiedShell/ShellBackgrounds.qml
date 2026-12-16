@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell.Hyprland
 import qs.Core
 import qs.Components.Animations
@@ -166,16 +165,6 @@ Item {
         // otherwise) — never per container, see bar-panels.md §1.4.
         opacity: Theming.shellSurfaceOpacity
         anchors.fill: parent
-        layer.enabled: MatusConfig.appearance.shadowsEnabled || Theming.shellSurfaceOpacity < 0.999
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            autoPaddingEnabled: false
-            paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
-            shadowEnabled: MatusConfig.appearance.shadowsEnabled
-            blurMax: Theming.shellShadowBlurMax
-            shadowColor: Theming.shellShadowColor
-            shadowOpacity: Theming.shellShadowOpacity
-        }
 
         BarBackgrounds.BarBackground {
             id: barBg
@@ -246,6 +235,10 @@ Item {
             frameRight: root.rightThickness
             frameBottom: root.bottomThickness
             frameRadius: root.innerRadius
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            shadowRadius: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
             // Strongest three wobbles win — the field exposes three dent slots.
             dents: root._strongestDents()
             shapeDent: popoutBg.fieldFeed.shapeDent

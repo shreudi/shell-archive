@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import qs.Core
 
 // Hugging background: full-height strip fused into the frame ring.
@@ -30,5 +31,13 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theming.surface
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+        }
     }
 }
