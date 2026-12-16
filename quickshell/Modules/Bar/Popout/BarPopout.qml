@@ -31,6 +31,7 @@ Item {
     property int popupHeight: 500
     property int contentHeight: 400
     property real floatHeroHeight: 0
+    property bool floatScaleSync: false
     property bool connectedMode: MatusConfig.appearance.popoutMode === "connected"
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
@@ -120,10 +121,10 @@ Item {
 
     // Background geometry, consumed by the unified shell background.
     // Field geometry meets the bar and frame exactly; the SDF union handles their join.
-    readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin + (!root.isConnected && !root.isOpen ? (root.popupWidth - root.bgWidth) / 2 : 0))
+    readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin + (!root.isConnected && (!root.isOpen || root.floatScaleSync) ? (root.popupWidth - root.bgWidth) / 2 : 0))
     readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (bar ? (root.isConnected ? (bar.geometry.startPos - bgHeight) : (bar.geometry.startPos - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? 0 : root.shadowMargin)))
-    readonly property real bgWidth: !root.isConnected ? (root.isOpen ? root.popupWidth : root.popupWidth * root._floatCloseScale) : (isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding))
-    readonly property real bgHeight: !root.isConnected ? (root.effectiveFloatHeroHeight + (root.contentHeight - root.effectiveFloatHeroHeight) * root.contentSpatialProgress) : (isSideOpen ? (contentHeight + connectionPadding) : (contentHeight + bottomCornerSize) * contentSpatialProgress)
+    readonly property real bgWidth: !root.isConnected ? (root.isOpen ? (root.floatScaleSync ? root.popupWidth * root._floatOpenScale : root.popupWidth) : root.popupWidth * root._floatCloseScale) : (isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding))
+    readonly property real bgHeight: !root.isConnected ? ((root.isOpen && root.floatScaleSync) ? root.contentHeight * root._floatOpenScale : (root.effectiveFloatHeroHeight + (root.contentHeight - root.effectiveFloatHeroHeight) * root.contentSpatialProgress)) : (isSideOpen ? (contentHeight + connectionPadding) : (contentHeight + bottomCornerSize) * contentSpatialProgress)
 
     // Parallax pan contract
     property bool fixedMiddlePan: positionMode === BarPopout.PositionMode.Centered
@@ -137,10 +138,11 @@ Item {
     readonly property real _floatSlideDist: 35 * Theming.paddingMultiplier * (1 - root.contentSpatialProgress)
     readonly property bool _isBottomBar: !root.isEdgeAnchored && !root.isSideOpen && root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
     readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.contentSpatialProgress - 0.35) / 0.65))
+    readonly property real _floatOpenScale: 0.94 + 0.06 * root._floatOpenRamp
     readonly property real _floatOpenInwardSettle: 16 * Theming.paddingMultiplier * (1 - root._floatOpenRamp)
     readonly property real _floatCloseScale: Math.max(0, Math.min(1, root.bgHeight / Math.max(1, root.contentHeight)))
     readonly property real _floatOriginX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? 0 : contentSlot.width) : contentSlot.width / 2
-    readonly property real _floatOriginY: root.isSideOpen ? 0 : (root._isBottomBar ? contentSlot.height : 0)
+    readonly property real _floatOriginY: root.isSideOpen ? 0 : ((root._isBottomBar && !(root.isOpen && root.floatScaleSync)) ? contentSlot.height : 0)
 
     signal closeRequested
     signal closeFinished
@@ -490,7 +492,7 @@ Item {
             Item {
                 id: animatedWrapper
 
-                x: !root.isConnected ? root.shadowMargin : (root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin)
+                x: !root.isConnected ? (root.floatScaleSync && root.isOpen && !root.isSideOpen ? (root.shadowMargin + (root.popupWidth - root.bgWidth) / 2) : root.shadowMargin) : (root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin)
                 y: !root.isConnected ? (root._isBottomBar ? (root.shadowMargin + Math.max(0, root.contentHeight - root.bgHeight)) : root.shadowMargin) : (root.isSideOpen ? root.shadowMargin : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin)))
                 width: !root.isConnected ? root.popupWidth : (root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth + root.connectionPadding)
                 height: !root.isConnected ? Math.max(0, root.bgHeight) : (root.isSideOpen ? Math.max(0, root.contentHeight + root.connectionPadding) : Math.max(0, root.contentHeight * root.contentSpatialProgress))
@@ -545,14 +547,14 @@ Item {
                                 matrix: root.deformMatrix
                             },
                             Scale {
-                                origin.x: root._floatOriginX
+                                origin.x: (root.floatScaleSync && root.isOpen && !root.isSideOpen) ? 0 : root._floatOriginX
                                 origin.y: root._floatOriginY
-                                xScale: root.isConnected ? 1 : (root.isOpen ? (0.94 + 0.06 * root._floatOpenRamp) : root._floatCloseScale)
-                                yScale: root.isConnected ? 1 : (root.isOpen ? (0.94 + 0.06 * root._floatOpenRamp) : root._floatCloseScale)
+                                xScale: root.isConnected ? 1 : (root.isOpen ? root._floatOpenScale : root._floatCloseScale)
+                                yScale: root.isConnected ? 1 : (root.isOpen ? root._floatOpenScale : root._floatCloseScale)
                             },
                             Translate {
-                                x: (!root.isConnected && root.isOpen && root.isSideOpen) ? (root.barEdge === BarGeometry.Edge.Start ? -root._floatOpenInwardSettle : root._floatOpenInwardSettle) : 0
-                                y: (!root.isConnected && root.isOpen && !root.isSideOpen) ? (root._isBottomBar ? root._floatOpenInwardSettle : -root._floatOpenInwardSettle) : 0
+                                x: (!root.isConnected && root.isOpen && !root.floatScaleSync && root.isSideOpen) ? (root.barEdge === BarGeometry.Edge.Start ? -root._floatOpenInwardSettle : root._floatOpenInwardSettle) : 0
+                                y: (!root.isConnected && root.isOpen && !root.floatScaleSync && !root.isSideOpen) ? (root._isBottomBar ? root._floatOpenInwardSettle : -root._floatOpenInwardSettle) : 0
                             }
                         ]
 

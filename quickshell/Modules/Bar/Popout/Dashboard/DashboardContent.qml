@@ -118,6 +118,8 @@ RowLayout {
             onNotesClicked: root.selectView(root.viewIndex("notes"))
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
@@ -136,6 +138,8 @@ RowLayout {
             }
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
@@ -155,6 +159,8 @@ RowLayout {
             }
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
@@ -174,6 +180,8 @@ RowLayout {
             }
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
@@ -193,6 +201,8 @@ RowLayout {
             }
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
@@ -213,6 +223,8 @@ RowLayout {
             }
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
@@ -232,6 +244,8 @@ RowLayout {
             }
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
@@ -254,6 +268,8 @@ RowLayout {
             }
 
             Behavior on opacity {
+                enabled: root.isOpen
+
                 ViewFade {}
             }
         }
