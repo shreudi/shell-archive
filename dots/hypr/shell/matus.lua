@@ -27,7 +27,7 @@ hl.layer_rule({
 ---- Panels ----
 fn.create_bind(vars.kbOverview, hl.dsp.global("matushell:overview"))
 fn.create_bind(vars.kbHub, hl.dsp.global("matushell:hub"))
-fn.create_bind(vars.kbNotifications, hl.dsp.global("matushell:notificationPanel"))
+fn.create_bind(vars.kbNotifications, hl.dsp.global("matushell:notificationView"))
 fn.create_bind(vars.kbControlCenter, hl.dsp.global("matushell:controlCenter"))
 fn.create_bind(vars.kbLock, hl.dsp.global("matushell:lock"))
 fn.create_bind(vars.kbPowerMenu, hl.dsp.global("matushell:powerMenu"))
