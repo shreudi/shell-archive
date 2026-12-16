@@ -115,7 +115,7 @@ Item {
 
     // Same apply flow as ThemeSettings' scheme grid.
     function applyScheme(t) {
-        MatusConfig.wallpaper.matugenType = t.value
+        MatusConfig.theme.matugenType = t.value
         MatusLogger.log("Launcher", "Scheme type: " + t.value)
         Theming.recolorRequested()
         closeRequested()
@@ -169,7 +169,7 @@ Item {
             required property int index
             required property var modelData
 
-            readonly property bool active: MatusConfig.wallpaper.matugenType === modelData.value
+            readonly property bool active: MatusConfig.theme.matugenType === modelData.value
             // Reactive on schemePreviews so rows swap to live trios once the
             // daemon's dry-run batch lands.
             readonly property var swatch: {
