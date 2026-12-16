@@ -317,7 +317,6 @@ Item {
         if (!isOpen)
             return
         MatusSoundService.playPanel(false)
-        MatusOverlays.closingPopout = root
         isOpen = false
     }
 
@@ -346,7 +345,7 @@ Item {
     function completeCloseTeardown() {
         if (!root._teardownPending || closeSurface.active)
             return
-        root._clearClosingPopout()
+        MatusOverlays.removeVisibleOverlay(root)
         if (MatusOverlays.activeOverlay === root) {
             MatusOverlays.activeOverlay = null
         }
@@ -354,16 +353,11 @@ Item {
         root.closeFinished()
     }
 
-    function _clearClosingPopout() {
-        if (MatusOverlays.closingPopout === root)
-            MatusOverlays.closingPopout = null
-    }
-
     Component.onDestruction: {
         if (isPendingBarReveal)
             MatusOverlays.pendingBarReveals = Math.max(0, MatusOverlays.pendingBarReveals - 1)
         unregisterPopup()
-        root._clearClosingPopout()
+        MatusOverlays.removeVisibleOverlay(root)
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
     }
@@ -378,7 +372,7 @@ Item {
     onIsOpenChanged: {
         if (isOpen) {
             root._teardownPending = false
-            root._clearClosingPopout()
+            MatusOverlays.addVisibleOverlay(root)
             // Restores the default the close path overrode with durationFastSpatial
             root.contentDuration = root.isConnected ? MatusMotion.durationDefaultSpatial : MatusMotion.durationMedium4
             root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedDecel

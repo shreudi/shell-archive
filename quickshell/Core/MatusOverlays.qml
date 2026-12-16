@@ -22,9 +22,8 @@ Singleton {
     property var systemTrayPopup: null
     property var activeOverlay: null
     property var _prevActiveOverlay: null
-    // Popout animating closed — its slap can outlive activeOverlay; read by
-    // BarPopoutBackground for the band slap.
-    property var closingPopout: null
+    // Overlays currently visible or animating closed (rendered by background feeders).
+    property var visibleOverlays: []
 
     // Composite readiness gate.
     readonly property bool shellReady: MatusConfig.configLoaded === true && barContent !== null && drawersContent !== null
@@ -91,6 +90,25 @@ Singleton {
         const stamps = lastUsed
         stamps[key] = Date.now()
         lastUsed = stamps
+    }
+
+    function addVisibleOverlay(overlay) {
+        if (!overlay)
+            return
+        if (visibleOverlays.indexOf(overlay) !== -1)
+            return
+        const next = visibleOverlays.slice()
+        next.push(overlay)
+        visibleOverlays = next
+    }
+
+    function removeVisibleOverlay(overlay) {
+        const idx = visibleOverlays.indexOf(overlay)
+        if (idx === -1)
+            return
+        const next = visibleOverlays.slice()
+        next.splice(idx, 1)
+        visibleOverlays = next
     }
 
     function flushOverlay(key) {
