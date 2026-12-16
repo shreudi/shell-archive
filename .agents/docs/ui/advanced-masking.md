@@ -31,52 +31,44 @@ Every animated, frame-fused silhouette in the unified shell (frame ring, bar wat
 - **Growth melts:** reveals animate the shape's across extent with the existing `revealProgress` sources; bezel-side corners stay `0` while attached. Flares at junctions come from the smooth-union `fuse` depth, not fillet Repeaters.
 - **Edge strips:** shapes docked to a screen edge melt into the frame ring when it exists; without one (float bar) the feeder adds a synthetic strip just off the screen edge (`islandEdge`, `drawerEdge`, `sidebarEdge` — fully off-screen, so only the union flare shows) and the hide flattens toward the edge instead of the ring.
 - **Materials:** `material: 0` = connected chrome; `material: 1` = float chrome (blended per-pixel by nearness). Both stay at local opacity/alpha `1` — the single `shellBackground` group fade (`Theming.shellSurfaceOpacity`) applies once. Never bake alpha into shape uniforms.
-- **Perf contract:** one pass over the union bbox (fullscreen only while framed), bounded shape walk with 2-comparison cull, `fwidth` AA at top level (derivatives in a per-pixel branch are undefined), premultiplied output, uniforms packed once per frame via the `Window.afterAnimating` dirty-flush in `BlobField` (never per-property uniform writes).
+- **Perf contract:** disjoint non-overlapping `ShaderEffect` quad tiling (`_poolSize: 24`, 2D Y-band interval merging in `_computeQuads`) skips empty screen interior even while framed; analytical in-shader Gaussian CDF (`erfc`) drop shadow eliminates the fullscreen `MultiEffect` FBO; bounded shape walk with fuse-aware 2-comparison cull and gated `nearnessOf()` (`exp()` skipped when `blendMaterials` is false); `fwidth` AA at top level (derivatives in a per-pixel branch are undefined); premultiplied output; imperative active-slot uniform writes once per frame via `Window.afterAnimating`.
 
 ### Rules the field makes obsolete (and where they still apply)
 
 - **No connect bleeds, no melt-clip containers, no concave-fillet Repeaters, no mask FBO** for connected shell chrome — the union has no inter-shape seams to bleed and no clip to allocate. `MatusConcavedRect` remains for static Hub chrome only. It renders its body and fillets through one `ShapePath`; both `WallpaperFloatingBar.qml` and `HubDockIllustrator.qml` use it directly.
 - **Field under bodies:** never subtract a body's interior from the union; painting bodies stay opaque. A hole punched on close is not a morph (iRiS' documented bug).
-- **Quantize bbox growth** to the reach margin (`floor`/`ceil` in `_bounds`) so a morph doesn't resize the shader quad every pixel.
+- **Disjoint quad tiling** (`_computeQuads` in `BlobField.qml`) pads each shape by its own `fuse`, `shadowMargin`, and outward `shapeDent` bulge so smooth-union fillets and drop shadows are never clipped and adjacent quads never double-shade.
 - **Float material:** connected-*styled* chrome on a float bar (popout/sidebar/preview have their own mode settings) emits `material: 1` and paints `floatTint` (`Theming.surface`) at `floatAlpha` — replacing the old `chromeColor`/`chromeOpacity` switches on the deleted concaved trees.
 
 ---
 
-## Pattern 1: Shadow-Flatten (grouped opaque shapes)
+## Pattern 1: Group-Opacity Flatten & Zero-FBO Shadows
 
-Used by the unified shell background group (`shellBackground` in `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`) — the blob field itself renders inside this group so the flattened FBO is what Hyprland blurs and what the shadow is cast from. Also the pattern for any other group of opaque shapes that share one drop shadow and one user-transparency (float capsules, Hub cards).
+In `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `shellBackground` no longer wraps the screen in a fullscreen `MultiEffect` shadow FBO: `BlobField` renders its drop shadow analytically in-shader, and detached floating sibling cards (`BarFloatIsolated`, `BarHugging`, `BarPopoutFloatCards`, `SidebarBackground`, `DockPreviewBackground`, `DrawerBackground`) use `QtQuick.Effects.RectangularShadow` (`z: -1`, zero FBO, zero resize reallocation, zero bounds clipping).
 
 ### Steps
 
 1. **Draw all shapes fully opaque** (`Theming.surfaceContainer` / `Theming.surface`). Never `Theming.withAlpha` on the shapes themselves — semi-transparent edges destroy the anti-aliasing gradient when the FBO is later composited (see `gotchas.md`).
-2. **Group them under one `Item` with `layer.enabled: true`.** This flattens every child shape into a single FBO, eliminating double-blend seams at shared edges in one GPU pass.
-3. **Apply a shadow-only `MultiEffect` as `layer.effect`** — no `maskEnabled`, no `maskSource`. The flattened FBO's own alpha silhouette is what the shadow is cast from.
-4. **Apply the chrome user fade once at the group `Item`** (`shellBackground` binds `opacity: Theming.shellSurfaceOpacity` — `baseTransparency`, or `1` in OLED mode) — *not* per chrome container and *not* to the individual shapes. Surfaces painted outside the single silhouette use the color-alpha form of the same gate (`Theming.shellSurface`); inside the field this is `material`-level alpha `1`.
+2. **Gate `layer.enabled` on translucency** (`layer.enabled: Theming.shellSurfaceOpacity < 0.999`) on `shellBackground`. When translucent, this flattens overlapping siblings into one FBO so they do not double-blend at shared edges; at default opaque `1.0`, it allocates **0 FBOs**.
+3. **Apply the chrome user fade once at the group `Item`** (`shellBackground` binds `opacity: Theming.shellSurfaceOpacity` — `baseTransparency`, or `1` in OLED mode) — *not* per chrome container and *not* to the individual shapes. Surfaces painted outside the single silhouette use the color-alpha form of the same gate (`Theming.shellSurface`); inside the field this is `material`-level alpha `1`.
+4. **Use `RectangularShadow` for standalone rounded cards** instead of `layer.effect: MultiEffect` on resizing `Rectangle`s (attaching `layer.effect` directly to a `Rectangle` both clips the shadow to the card's `width × height` and reallocates the FBO every resize frame).
 
 ```qml
 Item {
     id: shellBackground
 
-    // One fade for the whole silhouette (step 4) — never per hosted background
+    // One fade for the whole silhouette (step 3) — never per hosted background.
+    // Group-opacity flattening is only needed when translucent; opaque 1.0 allocates 0 FBOs.
     opacity: Theming.shellSurfaceOpacity
+    layer.enabled: Theming.shellSurfaceOpacity < 0.999
     anchors.fill: parent
-    layer.enabled: true
-    layer.smooth: true
-    layer.effect: MultiEffect {
-        autoPaddingEnabled: false
-        paddingRect: Qt.rect(0, 0, shellBackground.width, shellBackground.height)
-        shadowEnabled: true
-        blurMax: Theming.shellShadowBlurMax
-        shadowColor: Theming.shellShadowColor
-        shadowOpacity: Theming.shellShadowOpacity
-    }
 
-    // The blob field + float capsule shapes
+    // The blob field (analytical SDF shadow) + floating sibling cards (RectangularShadow)
     BlobField { /* ... */ }
 }
 ```
 
-> **`layer.enabled` is mandatory and must stay `true` at all times** for the unified shell background — do not gate it behind an `_animating` flag. The flattened FBO *is* the unit Hyprland blurs; without the layer, separate shapes blur independently and seams reappear. This is the one documented, tested exception to [`.agents/docs/constraints/performance.md §1`](../constraints/performance.md), which normally forbids layers on resizing items. The per-frame FBO reallocation during morphs is the *cost of seamless blur*.
+> **Note:** For other groups of opaque shapes that genuinely need a shared `MultiEffect` drop shadow (e.g., `IslandBackground`'s fixed-size shadow host), wrap them in a fixed max-bounding-box host `Item` padded by `2 * Theming.shellShadowBlurMax` so the shadow is never clipped and the FBO never reallocates on resize.
 
 ---
 
