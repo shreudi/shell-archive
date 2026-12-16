@@ -79,10 +79,37 @@ Item {
     readonly property real panelOvershootOffset: 44 * overshootMultiplier
     readonly property int panelOvershootBuffer: Math.round(33 * overshootMultiplier)
 
+    readonly property var _spatialLut: _buildSpatialLut(curveDefaultSpatial)
+
     // --- Public API: Scaling Functions ---
 
     function scaledMs(base: int): int {
         return Math.max(1, Math.round(base * (MatusConfig.animation.speedScale / 100.0)))
+    }
+
+    function _buildSpatialLut(c: var): var {
+        const n = 128
+        const lut = new Float32Array(n + 1)
+        lut[0] = 0.0
+        lut[n] = 1.0
+        for (let s = 1; s < n; s++) {
+            const targetX = s / n
+            let lo = 0.0
+            let hi = 1.0
+            let u = targetX
+            for (let i = 0; i < 12; i++) {
+                const v = 1.0 - u
+                const x = 3 * v * v * u * c[0] + 3 * v * u * u * c[2] + u * u * u
+                if (x < targetX)
+                    lo = u
+                else
+                    hi = u
+                u = (lo + hi) * 0.5
+            }
+            const v = 1.0 - u
+            lut[s] = 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u
+        }
+        return lut
     }
 
     // Total duration (enter + capped stagger) for a cascading list/grid of `count` items
@@ -111,30 +138,24 @@ Item {
         const maxDelay = Math.min(cap, Math.max(0, count - 1) * step)
         const total = enterMs + maxDelay
         const delay = Math.min(maxDelay, Math.max(0, index) * step)
-        const t = Math.max(0.0, Math.min(1.0, (progress * total - delay) / enterMs))
-        return easeSpatial(t)
+        const raw = (progress * total - delay) / enterMs
+        if (raw <= 0.0)
+            return 0.0
+        if (raw >= 1.0)
+            return 1.0
+        return easeSpatial(raw)
     }
 
-    // Cubic-bezier Y for curveDefaultSpatial at X=t (bisection; X is monotonic)
+    // Cubic-bezier Y for curveDefaultSpatial at X=t (precomputed 128-entry LUT + lerp)
     function easeSpatial(t: real): real {
         if (t <= 0.0)
             return 0.0
         if (t >= 1.0)
             return 1.0
-        const c = curveDefaultSpatial
-        let lo = 0.0
-        let hi = 1.0
-        let u = t
-        for (let i = 0; i < 10; i++) {
-            const v = 1.0 - u
-            const x = 3 * v * v * u * c[0] + 3 * v * u * u * c[2] + u * u * u
-            if (x < t)
-                lo = u
-            else
-                hi = u
-            u = (lo + hi) / 2
-        }
-        const v = 1.0 - u
-        return 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u
+        const lut = _spatialLut
+        const pos = t * 128
+        const idx = pos | 0
+        const frac = pos - idx
+        return lut[idx] + frac * (lut[idx + 1] - lut[idx])
     }
 }

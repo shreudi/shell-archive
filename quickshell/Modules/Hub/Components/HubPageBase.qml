@@ -31,7 +31,7 @@ ColumnLayout {
     readonly property bool revealActive: _completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
     property bool _completed: false
     property var _edgeHooked: new Map()
-    property var _scrollHooked: new Map()
+    property var _scrollHooked: new WeakMap()
 
     // Connected-group edges are derived, not declared: every visible connected
     // row/illustrator in the content column gets first/last from its run; a

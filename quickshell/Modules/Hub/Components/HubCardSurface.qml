@@ -36,8 +36,6 @@ Rectangle {
     transform: Translate {
         y: (1.0 - root.cascadeT) * Math.round(20 * Theming.paddingMultiplier)
     }
-    layer.enabled: root.cascadeT > 0.001 && root.cascadeT < 0.999
-    layer.smooth: true
 
     onCascadeTChanged: root._syncHoverFactor()
 
