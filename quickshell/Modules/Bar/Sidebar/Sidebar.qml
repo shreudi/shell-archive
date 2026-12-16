@@ -95,6 +95,8 @@ Item {
     readonly property real panelY: isWaterdrop ? Math.round((screenHeight - panelHeight) / 2) : topClearance
 
     property real revealProgress: 0
+    property var _revealDuration: MatusMotion.durationDefaultSpatial
+    property var _revealCurve: MatusMotion.curveDefaultSpatial
     // Keep connected geometry within bounds; the spatial curve can overshoot.
     readonly property real visualRevealProgress: isOpen ? revealProgress : Math.max(0, Math.min(1, revealProgress))
     readonly property real _panelRevealProgress: isFloat ? revealProgress : visualRevealProgress
@@ -173,6 +175,8 @@ Item {
         registerPopup()
 
         clickScrim.visible = true
+        root._revealDuration = root.isFloat ? MatusMotion.durationMedium4 : MatusMotion.durationDefaultSpatial
+        root._revealCurve = root.isFloat ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveDefaultSpatial
         isOpen = true
         revealProgress = 1
 
@@ -185,6 +189,8 @@ Item {
         if (!isOpen)
             return
         MatusSoundService.playPanel(false)
+        root._revealDuration = root.isFloat ? MatusMotion.durationMedium1 : MatusMotion.durationDefaultSpatial
+        root._revealCurve = root.isFloat ? MatusMotion.curveEmphasizedAccel : MatusMotion.curveDefaultSpatial
         isOpen = false
         revealProgress = 0
     }
@@ -251,8 +257,11 @@ Item {
     onCloseRequested: root.close()
 
     Behavior on revealProgress {
-        MatusAnim {
-            type: MatusAnim.DefaultSpatial
+        // Uses MatusMotion directly because float and connected modes use different tokens.
+        NumberAnimation {
+            duration: root._revealDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root._revealCurve
             onRunningChanged: {
                 if (!running && !root.isOpen)
                     root.finishClose()
