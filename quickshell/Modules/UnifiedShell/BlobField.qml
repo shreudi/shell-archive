@@ -211,6 +211,14 @@ Item {
             win.update()
     }
 
+    onVisibleChanged: {
+        if (root.visible && root._shapesDirty) {
+            const win = root.Window.window
+            if (win?.visible)
+                win.update()
+        }
+    }
+
     Connections {
         function onAfterAnimating() {
             root._flushShapes()
