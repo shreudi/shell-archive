@@ -62,6 +62,7 @@ Item {
     readonly property real dynamicIslandFarEdge: geometry ? geometry.dynamicIslandFarEdge : 0
     readonly property bool isDynamicIslandPill: geometry ? geometry.isDynamicIslandPill : false
     readonly property bool isDynamicIslandActive: geometry ? geometry.isDynamicIslandActive : false
+    readonly property bool _isFloatMode: geometry ? geometry.isFloat : (MatusConfig.bar.mode === "float")
     // --- Reveal State ---
     // Vertical top-centered island/dashboard never pull the side bar in;
     // parked side popouts (pendingBarReveals) still force it (bar-popouts §4).
@@ -85,7 +86,10 @@ Item {
     }
 
     // --- Animation State ---
-    property real revealProgress: barReveal ? 1 : 0
+    property bool _ready: false
+    property int _revealDuration: MatusMotion.durationDefaultSpatial
+    property var _revealCurve: MatusMotion.curveDefaultSpatial
+    property real revealProgress: 0
     property real dynamicIslandRevealProgress: dynamicIslandReveal ? 1 : 0
     readonly property real dynamicIslandSilhouetteProgress: orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive ? dynamicIslandRevealProgress : revealProgress
     property real orientationOffsetX: 0
@@ -104,7 +108,20 @@ Item {
     readonly property real alongOffset: orientation === BarGeometry.Orientation.Vertical ? orientationOffsetY : orientationOffsetX
     readonly property var offsetDelta: geometry ? geometry.offsetDelta(alongOffset, acrossOffset) : Qt.rect(0, 0, 0, 0)
 
+    function _updateRevealMotion() {
+        _revealDuration = _isFloatMode ? (barReveal ? MatusMotion.durationMedium4 : MatusMotion.durationMedium3) : (barReveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3)
+        _revealCurve = _isFloatMode ? (barReveal ? MatusMotion.curveEmphasizedDecel : MatusMotion.curveEmphasizedAccel) : MatusMotion.curveDefaultSpatial
+    }
+
+    Component.onCompleted: {
+        _updateRevealMotion()
+        revealProgress = barReveal ? 1 : 0
+        _ready = true
+    }
+
     onBarRevealChanged: {
+        _updateRevealMotion()
+        revealProgress = barReveal ? 1 : 0
         if (MatusOverlays.shellReady)
             MatusSoundService.playPanel(barReveal)
     }
@@ -177,12 +194,13 @@ Item {
     }
 
     Behavior on revealProgress {
-        enabled: MatusOverlays.shellReady
+        enabled: root._ready && MatusOverlays.shellReady
 
+        // Float modes (pill and isolated) match Sidebar float's emphasized motion tokens.
         NumberAnimation {
-            duration: root.barReveal ? MatusMotion.durationDefaultSpatial : MatusMotion.durationLong3
+            duration: root._revealDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            easing.bezierCurve: root._revealCurve
         }
     }
 
