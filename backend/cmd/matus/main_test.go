@@ -356,6 +356,87 @@ func TestBuildRestartRunArgs(t *testing.T) {
 	}
 }
 
+func TestParseRunFlags(t *testing.T) {
+	tests := []struct {
+		name              string
+		args              []string
+		allowForce        bool
+		wantErr           bool
+		wantVerbose       bool
+		wantForce         bool
+		wantDetach        bool
+		wantSocket        string
+		wantExplicitFlags []string
+		wantQsArgs        []string
+		wantDoubleDash    bool
+	}{
+		{
+			name:              "run flags with pass-through qs args",
+			args:              []string{"-v", "-d", "-s", "/tmp/m.sock", "--", "-p", "/tmp/shell.qml"},
+			allowForce:        false,
+			wantVerbose:       true,
+			wantDetach:        true,
+			wantSocket:        "/tmp/m.sock",
+			wantExplicitFlags: []string{"-v", "-s", "/tmp/m.sock"},
+			wantQsArgs:        []string{"-p", "/tmp/shell.qml"},
+			wantDoubleDash:    true,
+		},
+		{
+			name:              "restart accepts -f and --socket=",
+			args:              []string{"-f", "--socket=/tmp/r.sock", "--no-qs"},
+			allowForce:        true,
+			wantForce:         true,
+			wantSocket:        "/tmp/r.sock",
+			wantExplicitFlags: []string{"--socket=/tmp/r.sock", "--no-qs"},
+		},
+		{
+			name:       "run rejects -f",
+			args:       []string{"-f"},
+			allowForce: false,
+			wantErr:    true,
+		},
+		{
+			name:       "missing socket value errors",
+			args:       []string{"-s"},
+			allowForce: false,
+			wantErr:    true,
+		},
+		{
+			name:       "empty --socket= errors",
+			args:       []string{"--socket="},
+			allowForce: true,
+			wantErr:    true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseRunFlags(tc.args, tc.allowForce)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("parseRunFlags(%v, %v) expected error, got nil", tc.args, tc.allowForce)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("parseRunFlags(%v, %v) unexpected error: %v", tc.args, tc.allowForce, err)
+			}
+			if got.verbose != tc.wantVerbose || got.force != tc.wantForce || got.detach != tc.wantDetach || got.hasDoubleDash != tc.wantDoubleDash {
+				t.Errorf("parseRunFlags flags mismatch: got %+v", got)
+			}
+			if tc.wantSocket != "" && got.socketPath != tc.wantSocket {
+				t.Errorf("socketPath = %q; want %q", got.socketPath, tc.wantSocket)
+			}
+			if !slices.Equal(got.explicitFlags, tc.wantExplicitFlags) {
+				t.Errorf("explicitFlags = %v; want %v", got.explicitFlags, tc.wantExplicitFlags)
+			}
+			if !slices.Equal(got.qsArgs, tc.wantQsArgs) {
+				t.Errorf("qsArgs = %v; want %v", got.qsArgs, tc.wantQsArgs)
+			}
+		})
+	}
+}
+
 func TestRestartAndDoctorRegistered(t *testing.T) {
 	for _, name := range []string{"restart", "doctor"} {
 		cmd := findCommand(name)

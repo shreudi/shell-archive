@@ -69,7 +69,7 @@ var coreArchDeps = []archDep{
 	{pkg: "libpulse", required: true, purpose: "PulseAudio/PipeWire client library"},
 	{pkg: "networkmanager", required: true, purpose: "Network management"},
 	{pkg: "xdg-desktop-portal-hyprland", aliases: []string{"xdg-desktop-portal-hyprland-git"}, required: true, purpose: "Desktop portal for Hyprland"},
-	{pkg: "xdg-utils", required: true, purpose: "XDG desktop helpers"},
+	{pkg: "xdg-utils", bin: "xdg-open", required: true, purpose: "XDG desktop helpers"},
 	{pkg: "wl-clipboard", bin: "wl-paste", required: true, purpose: "Wayland clipboard utilities"},
 	{pkg: "libnotify", bin: "notify-send", required: true, purpose: "Desktop notifications"},
 	{pkg: "jq", bin: "jq", required: true, purpose: "JSON CLI utility"},
@@ -89,8 +89,8 @@ var featureArchDeps = []archDep{
 	{pkg: "brightnessctl", bin: "brightnessctl", purpose: "backlight control"},
 	{pkg: "ddcutil", bin: "ddcutil", purpose: "external monitor DDC/CI brightness"},
 	{pkg: "bluez", purpose: "Bluetooth stack"},
-	{pkg: "bluez-utils", purpose: "Bluetooth utilities"},
-	{pkg: "cpupower", purpose: "CPU power management"},
+	{pkg: "bluez-utils", bin: "bluetoothctl", purpose: "Bluetooth utilities"},
+	{pkg: "cpupower", bin: "cpupower", purpose: "CPU power management"},
 	{pkg: "ffmpeg", bin: "ffmpeg", purpose: "animated wallpaper poster extraction"},
 	{pkg: "libqalculate", bin: "qalc", purpose: "launcher calculator"},
 	{pkg: "trash-cli", purpose: "trash management"},
@@ -300,10 +300,6 @@ func checkArchDep(section string, dep archDep, installed map[string]string, hasP
 		}
 	}
 
-	st := statusWarn
-	if dep.required {
-		st = statusFail
-	}
 	detail := "missing"
 	if dep.purpose != "" {
 		detail = "missing (" + dep.purpose + ")"
@@ -314,17 +310,89 @@ func checkArchDep(section string, dep archDep, installed map[string]string, hasP
 	return doctorCheck{
 		Section: section,
 		Name:    dep.pkg,
-		Status:  st,
+		Status:  missingStatus(dep.required),
 		Detail:  detail,
 		Pkg:     dep.pkg,
 		AUR:     dep.aur,
 	}, true
 }
 
+func missingStatus(required bool) checkStatus {
+	if required {
+		return statusFail
+	}
+	return statusWarn
+}
+
 func runDoctor() doctorReport {
 	report := doctorReport{}
 
 	// 1. System & Environment
+	hasPacman := checkEnvironment(&report)
+
+	// Single pacman -Q query for all Arch package checks
+	installedPkgs := map[string]string{}
+	if hasPacman {
+		if out, err := exec.Command("pacman", "-Q").Output(); err == nil {
+			installedPkgs = parsePacmanQ(string(out))
+		}
+	}
+
+	missingPacmanSet := map[string]bool{}
+	missingAURSet := map[string]bool{}
+	recordDep := func(section string, deps []archDep) {
+		for _, dep := range deps {
+			chk, missing := checkArchDep(section, dep, installedPkgs, hasPacman)
+			report.Checks = append(report.Checks, chk)
+			if missing && hasPacman {
+				if dep.aur {
+					missingAURSet[dep.pkg] = true
+				} else {
+					missingPacmanSet[dep.pkg] = true
+				}
+			}
+		}
+	}
+
+	// 2. Core Packages
+	recordDep("Core Packages", coreArchDeps)
+
+	// 3. Feature Packages
+	recordDep("Feature Packages", featureArchDeps)
+
+	// 4. Fonts & Themes
+	const secFonts = "Fonts & Themes"
+	report.Checks = append(report.Checks, checkFonts(secFonts)...)
+	recordDep(secFonts, themeArchDeps)
+
+	// 5. Shell & Runtime
+	report.Checks = append(report.Checks, checkRuntime("Shell & Runtime")...)
+
+	// Tally counts & collect install commands
+	for _, c := range report.Checks {
+		switch c.Status {
+		case statusOK:
+			report.Passed++
+		case statusWarn:
+			report.Warnings++
+		case statusFail:
+			report.Failed++
+		}
+	}
+	for pkg := range missingPacmanSet {
+		report.MissingPacman = append(report.MissingPacman, pkg)
+	}
+	for pkg := range missingAURSet {
+		report.MissingAUR = append(report.MissingAUR, pkg)
+	}
+	sort.Strings(report.MissingPacman)
+	sort.Strings(report.MissingAUR)
+	report.InstallCommands = formatInstallHints(report.MissingPacman, report.MissingAUR, report.AURHelper)
+
+	return report
+}
+
+func checkEnvironment(report *doctorReport) bool {
 	const secEnv = "System & Environment"
 	var osRel map[string]string
 	if data, err := os.ReadFile("/etc/os-release"); err == nil {
@@ -460,38 +528,10 @@ func runDoctor() doctorReport {
 		}
 	}
 
-	// Single pacman -Q query for all Arch package checks
-	installedPkgs := map[string]string{}
-	if hasPacman {
-		if out, err := exec.Command("pacman", "-Q").Output(); err == nil {
-			installedPkgs = parsePacmanQ(string(out))
-		}
-	}
+	return hasPacman
+}
 
-	missingPacmanSet := map[string]bool{}
-	missingAURSet := map[string]bool{}
-	recordDep := func(section string, deps []archDep) {
-		for _, dep := range deps {
-			chk, missing := checkArchDep(section, dep, installedPkgs, hasPacman)
-			report.Checks = append(report.Checks, chk)
-			if missing && hasPacman {
-				if dep.aur {
-					missingAURSet[dep.pkg] = true
-				} else {
-					missingPacmanSet[dep.pkg] = true
-				}
-			}
-		}
-	}
-
-	// 2. Core Packages
-	recordDep("Core Packages", coreArchDeps)
-
-	// 3. Feature Packages
-	recordDep("Feature Packages", featureArchDeps)
-
-	// 4. Fonts & Themes
-	const secFonts = "Fonts & Themes"
+func checkFonts(section string) []doctorCheck {
 	fontFamilies := map[string]bool{}
 	hasFcList := false
 	if _, err := exec.LookPath("fc-list"); err == nil {
@@ -501,72 +541,66 @@ func runDoctor() doctorReport {
 		}
 	}
 
+	var checks []doctorCheck
 	checkFont := func(family string, required bool, hint string) {
 		if !hasFcList {
-			st := statusWarn
-			if required {
-				st = statusFail
-			}
-			report.Checks = append(report.Checks, doctorCheck{
-				Section: secFonts,
+			checks = append(checks, doctorCheck{
+				Section: section,
 				Name:    family,
-				Status:  st,
+				Status:  missingStatus(required),
 				Detail:  "fc-list not found (install fontconfig to verify)",
 				Hint:    hint,
 			})
 			return
 		}
 		if fontFamilies[strings.ToLower(family)] {
-			report.Checks = append(report.Checks, doctorCheck{
-				Section: secFonts,
+			checks = append(checks, doctorCheck{
+				Section: section,
 				Name:    family,
 				Status:  statusOK,
 				Detail:  "font installed",
 			})
-		} else {
-			st := statusWarn
-			if required {
-				st = statusFail
-			}
-			report.Checks = append(report.Checks, doctorCheck{
-				Section: secFonts,
-				Name:    family,
-				Status:  st,
-				Detail:  "font not found in fontconfig",
-				Hint:    hint,
-			})
+			return
 		}
+		checks = append(checks, doctorCheck{
+			Section: section,
+			Name:    family,
+			Status:  missingStatus(required),
+			Detail:  "font not found in fontconfig",
+			Hint:    hint,
+		})
 	}
 
 	checkFont("Google Sans Flex", true, "Run ./install.sh or copy quickshell/assets/fonts/GoogleSansFlex.ttf to ~/.local/share/fonts/ and run fc-cache -f")
 	checkFont("Material Symbols Rounded", true, "Install AUR package ttf-material-symbols-variable and run fc-cache -f")
 	checkFont("Titan One", false, "Optional clock font — copy quickshell/assets/fonts/TitanOne-Regular.ttf to ~/.local/share/fonts/ and run fc-cache -f")
-	recordDep(secFonts, themeArchDeps)
+	return checks
+}
 
-	// 5. Shell & Runtime
-	const secRuntime = "Shell & Runtime"
+func checkRuntime(section string) []doctorCheck {
+	var checks []doctorCheck
 	target := qsTargetArgs()
 	var shellDir string
 	if len(target) == 2 && target[0] == "-p" {
 		if _, err := os.Stat(target[1]); err == nil {
 			shellDir = filepath.Dir(target[1])
-			report.Checks = append(report.Checks, doctorCheck{
-				Section: secRuntime,
+			checks = append(checks, doctorCheck{
+				Section: section,
 				Name:    "shell.qml",
 				Status:  statusOK,
 				Detail:  target[1],
 			})
 		} else {
-			report.Checks = append(report.Checks, doctorCheck{
-				Section: secRuntime,
+			checks = append(checks, doctorCheck{
+				Section: section,
 				Name:    "shell.qml",
 				Status:  statusFail,
 				Detail:  fmt.Sprintf("not found at %s", target[1]),
 			})
 		}
 	} else {
-		report.Checks = append(report.Checks, doctorCheck{
-			Section: secRuntime,
+		checks = append(checks, doctorCheck{
+			Section: section,
 			Name:    "shell.qml",
 			Status:  statusWarn,
 			Detail:  fmt.Sprintf("fallback target %s (no local shell.qml found)", strings.Join(target, " ")),
@@ -574,7 +608,7 @@ func runDoctor() doctorReport {
 	}
 
 	if shellDir != "" {
-		report.Checks = append(report.Checks, checkCompiledShaders(secRuntime, shellDir))
+		checks = append(checks, checkCompiledShaders(section, shellDir))
 	}
 
 	if pid, running := isDaemonRunning(); running {
@@ -582,15 +616,15 @@ func runDoctor() doctorReport {
 		conn, err := net.DialTimeout("unix", sockPath, 1*time.Second)
 		if err == nil {
 			_ = conn.Close()
-			report.Checks = append(report.Checks, doctorCheck{
-				Section: secRuntime,
+			checks = append(checks, doctorCheck{
+				Section: section,
 				Name:    "matus-daemon",
 				Status:  statusOK,
 				Detail:  fmt.Sprintf("running (PID %d, socket %s)", pid, sockPath),
 			})
 		} else {
-			report.Checks = append(report.Checks, doctorCheck{
-				Section: secRuntime,
+			checks = append(checks, doctorCheck{
+				Section: section,
 				Name:    "matus-daemon",
 				Status:  statusWarn,
 				Detail:  fmt.Sprintf("PID %d alive, but socket %s unreachable", pid, sockPath),
@@ -598,8 +632,8 @@ func runDoctor() doctorReport {
 			})
 		}
 	} else {
-		report.Checks = append(report.Checks, doctorCheck{
-			Section: secRuntime,
+		checks = append(checks, doctorCheck{
+			Section: section,
 			Name:    "matus-daemon",
 			Status:  statusWarn,
 			Detail:  "not running",
@@ -607,28 +641,7 @@ func runDoctor() doctorReport {
 		})
 	}
 
-	// Tally counts & collect install commands
-	for _, c := range report.Checks {
-		switch c.Status {
-		case statusOK:
-			report.Passed++
-		case statusWarn:
-			report.Warnings++
-		case statusFail:
-			report.Failed++
-		}
-	}
-	for pkg := range missingPacmanSet {
-		report.MissingPacman = append(report.MissingPacman, pkg)
-	}
-	for pkg := range missingAURSet {
-		report.MissingAUR = append(report.MissingAUR, pkg)
-	}
-	sort.Strings(report.MissingPacman)
-	sort.Strings(report.MissingAUR)
-	report.InstallCommands = formatInstallHints(report.MissingPacman, report.MissingAUR, report.AURHelper)
-
-	return report
+	return checks
 }
 
 func checkCompiledShaders(section, shellDir string) doctorCheck {

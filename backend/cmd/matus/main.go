@@ -552,6 +552,71 @@ func main() {
 	cmd.run(args)
 }
 
+type runOptions struct {
+	verbose       bool
+	quiet         bool
+	logTimes      bool
+	detach        bool
+	noQs          bool
+	force         bool
+	socketPath    string
+	explicitFlags []string
+	qsArgs        []string
+	hasDoubleDash bool
+}
+
+// parseRunFlags parses daemon flags for `matus run` (allowForce=false) and
+// `matus restart` (allowForce=true) up to "--"; everything after "--" is
+// preserved verbatim in qsArgs.
+func parseRunFlags(args []string, allowForce bool) (runOptions, error) {
+	opts := runOptions{
+		socketPath: defaultSocketPath(),
+	}
+
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		switch {
+		case arg == "--":
+			opts.hasDoubleDash = true
+			opts.qsArgs = append(opts.qsArgs, args[i+1:]...)
+			return opts, nil
+		case allowForce && (arg == "-f" || arg == "--force"):
+			opts.force = true
+		case arg == "-v" || arg == "--verbose":
+			opts.verbose = true
+			opts.explicitFlags = append(opts.explicitFlags, arg)
+		case arg == "-q" || arg == "--quiet":
+			opts.quiet = true
+			opts.explicitFlags = append(opts.explicitFlags, arg)
+		case arg == "--log-times":
+			opts.logTimes = true
+			opts.explicitFlags = append(opts.explicitFlags, arg)
+		case arg == "-d" || arg == "--detach":
+			opts.detach = true
+		case arg == "--no-qs":
+			opts.noQs = true
+			opts.explicitFlags = append(opts.explicitFlags, arg)
+		case arg == "-s" || arg == "--socket":
+			if i+1 >= len(args) || args[i+1] == "" {
+				return opts, fmt.Errorf("%s requires a path", arg)
+			}
+			opts.socketPath = args[i+1]
+			opts.explicitFlags = append(opts.explicitFlags, arg, args[i+1])
+			i++
+		case strings.HasPrefix(arg, "--socket="):
+			opts.socketPath = strings.TrimPrefix(arg, "--socket=")
+			if opts.socketPath == "" {
+				return opts, fmt.Errorf("--socket requires a path")
+			}
+			opts.explicitFlags = append(opts.explicitFlags, arg)
+		default:
+			return opts, fmt.Errorf("unknown flag %q (Quickshell args go after --)", arg)
+		}
+	}
+
+	return opts, nil
+}
+
 func handleRun(args []string) {
 
 	if pid, running := isDaemonRunning(); running && pid != os.Getpid() {
@@ -559,46 +624,18 @@ func handleRun(args []string) {
 		os.Exit(1)
 	}
 
-	var verbose bool
-	var quiet bool
-	var logTimes bool
-	var detach bool
-	var noQs bool
-	socketPath := defaultSocketPath()
-	var qsArgs []string
-
-	// Parse matus flags up to "--"; everything after it goes to Quickshell verbatim.
-	for i := 0; i < len(args); i++ {
-		arg := args[i]
-		switch {
-		case arg == "--":
-			qsArgs = append(qsArgs, args[i+1:]...)
-			i = len(args)
-		case arg == "-v" || arg == "--verbose":
-			verbose = true
-		case arg == "-q" || arg == "--quiet":
-			quiet = true
-		case arg == "--log-times":
-			logTimes = true
-		case arg == "-d" || arg == "--detach":
-			detach = true
-		case arg == "--no-qs":
-			noQs = true
-		case arg == "-s" || arg == "--socket":
-			if i+1 >= len(args) || args[i+1] == "" {
-				usageError("run", "%s requires a path", arg)
-			}
-			socketPath = args[i+1]
-			i++
-		case strings.HasPrefix(arg, "--socket="):
-			socketPath = strings.TrimPrefix(arg, "--socket=")
-			if socketPath == "" {
-				usageError("run", "--socket requires a path")
-			}
-		default:
-			usageError("run", "unknown flag %q (Quickshell args go after --)", arg)
-		}
+	opts, err := parseRunFlags(args, false)
+	if err != nil {
+		usageError("run", "%s", err)
 	}
+
+	verbose := opts.verbose
+	quiet := opts.quiet
+	logTimes := opts.logTimes
+	detach := opts.detach
+	noQs := opts.noQs
+	socketPath := opts.socketPath
+	qsArgs := opts.qsArgs
 
 	logPath := getLogPath()
 
@@ -1022,21 +1059,37 @@ func handleKill(args []string) {
 	}
 }
 
+// splitRunArgs splits daemon args around "--", stripping -d/--detach from the
+// daemon flags while preserving everything after "--" verbatim.
+func splitRunArgs(args []string) (runFlags []string, qsArgs []string, hasDoubleDash bool) {
+	for _, a := range args {
+		if hasDoubleDash {
+			qsArgs = append(qsArgs, a)
+			continue
+		}
+		if a == "--" {
+			hasDoubleDash = true
+			continue
+		}
+		if a == "-d" || a == "--detach" {
+			continue
+		}
+		runFlags = append(runFlags, a)
+	}
+	return runFlags, qsArgs, hasDoubleDash
+}
+
 // buildDetachedRunArgs constructs the argv for the detached child `matus run`
 // process from handleRun's args, stripping -d/--detach before "--" while
 // keeping everything after "--" verbatim.
 func buildDetachedRunArgs(args []string) []string {
-	childArgs := []string{"run"}
-	afterDoubleDash := false
-	for _, a := range args {
-		if afterDoubleDash {
-			childArgs = append(childArgs, a)
-		} else if a == "--" {
-			afterDoubleDash = true
-			childArgs = append(childArgs, a)
-		} else if a != "-d" && a != "--detach" {
-			childArgs = append(childArgs, a)
-		}
+	runFlags, qsArgs, hasDoubleDash := splitRunArgs(args)
+	childArgs := make([]string, 0, 1+len(runFlags)+1+len(qsArgs))
+	childArgs = append(childArgs, "run")
+	childArgs = append(childArgs, runFlags...)
+	if hasDoubleDash {
+		childArgs = append(childArgs, "--")
+		childArgs = append(childArgs, qsArgs...)
 	}
 	return childArgs
 }
@@ -1047,21 +1100,7 @@ func extractRunArgs(argv []string) (runFlags []string, qsArgs []string) {
 	if !isDaemonArgv(argv) {
 		return nil, nil
 	}
-	afterDoubleDash := false
-	for _, a := range argv[2:] {
-		if afterDoubleDash {
-			qsArgs = append(qsArgs, a)
-			continue
-		}
-		if a == "--" {
-			afterDoubleDash = true
-			continue
-		}
-		if a == "-d" || a == "--detach" {
-			continue
-		}
-		runFlags = append(runFlags, a)
-	}
+	runFlags, qsArgs, _ = splitRunArgs(argv[2:])
 	return runFlags, qsArgs
 }
 
@@ -1112,50 +1151,21 @@ func buildRestartRunArgs(explicitFlags, explicitQsArgs []string, hasExplicitQs b
 }
 
 func handleRestart(args []string) {
-	var force bool
-	var explicitFlags []string
-	var explicitQsArgs []string
-	var hasExplicitQs bool
-
-	for i := 0; i < len(args); i++ {
-		arg := args[i]
-		switch {
-		case arg == "--":
-			hasExplicitQs = true
-			explicitQsArgs = append(explicitQsArgs, args[i+1:]...)
-			i = len(args)
-		case arg == "-f" || arg == "--force":
-			force = true
-		case arg == "-d" || arg == "--detach":
-			// restart always detaches; accept as a harmless no-op
-		case arg == "-v" || arg == "--verbose" || arg == "-q" || arg == "--quiet" || arg == "--log-times" || arg == "--no-qs":
-			explicitFlags = append(explicitFlags, arg)
-		case arg == "-s" || arg == "--socket":
-			if i+1 >= len(args) || args[i+1] == "" {
-				usageError("restart", "%s requires a path", arg)
-			}
-			explicitFlags = append(explicitFlags, arg, args[i+1])
-			i++
-		case strings.HasPrefix(arg, "--socket="):
-			if strings.TrimPrefix(arg, "--socket=") == "" {
-				usageError("restart", "--socket requires a path")
-			}
-			explicitFlags = append(explicitFlags, arg)
-		default:
-			usageError("restart", "unknown flag %q (Quickshell args go after --)", arg)
-		}
+	opts, err := parseRunFlags(args, true)
+	if err != nil {
+		usageError("restart", "%s", err)
 	}
 
 	// Snapshot previous daemon argv before killing it so flags and -p/-c target
 	// are preserved when the user runs bare `matus restart`.
 	prevArgv := findRunningDaemonArgv(readProcTable())
 
-	if err := killUnit(force); err != nil {
+	if err := killUnit(opts.force); err != nil {
 		fmt.Fprintf(os.Stderr, "matus restart: %v\n", err)
 		os.Exit(1)
 	}
 
-	runArgs := buildRestartRunArgs(explicitFlags, explicitQsArgs, hasExplicitQs, prevArgv)
+	runArgs := buildRestartRunArgs(opts.explicitFlags, opts.qsArgs, opts.hasDoubleDash, prevArgv)
 	handleRun(runArgs)
 }
 
