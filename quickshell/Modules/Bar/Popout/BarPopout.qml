@@ -30,10 +30,23 @@ Item {
     property int popupWidth: 380
     property int popupHeight: 500
     property int contentHeight: 400
+    property real floatHeroHeight: 0
     property bool connectedMode: MatusConfig.appearance.popoutMode === "connected"
     property alias contentRect: contentRect
     default property alias contentData: contentSlot.data
     property bool _teardownPending: false
+    readonly property real effectiveFloatHeroHeight: root.floatHeroHeight > 0 ? Math.min(root.contentHeight, root.floatHeroHeight) : Math.min(root.contentHeight, Math.round(root.contentHeight * 0.45))
+    readonly property real floatProgress: root.contentSpatialProgress
+    readonly property real _floatSlideDist: 35 * Theming.paddingMultiplier * (1 - root.contentSpatialProgress)
+    readonly property bool _isBottomBar: !root.isEdgeAnchored && !root.isSideOpen && root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End
+    readonly property real floatOffsetX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? -root._floatSlideDist : root._floatSlideDist) : 0
+    readonly property real floatOffsetY: root.isSideOpen ? 0 : (root._isBottomBar ? root._floatSlideDist : -root._floatSlideDist)
+    readonly property real floatOpacity: root.contentSpatialProgress
+    readonly property real _floatOpenRamp: Math.max(0, Math.min(1, (root.floatProgress - 0.15) / 0.85))
+    readonly property real _floatOpenInwardSettle: 16 * Theming.paddingMultiplier * (1 - root._floatOpenRamp)
+    readonly property real _floatCloseScale: Math.max(0, Math.min(1, root.bgHeight / Math.max(1, root.contentHeight)))
+    readonly property real _floatOriginX: root.isSideOpen ? (root.barEdge === BarGeometry.Edge.Start ? 0 : contentSlot.width) : contentSlot.width / 2
+    readonly property real _floatOriginY: root.isSideOpen ? contentSlot.height / 2 : (root._isBottomBar ? contentSlot.height : 0)
 
     property string anchorSection: "right"
     readonly property Item effectiveAnchorWidget: {
@@ -96,6 +109,7 @@ Item {
     }
     property real contentSpatialProgress: 0
     property var contentDuration: MatusMotion.durationDefaultSpatial
+    property var _contentCurve: MatusMotion.curveDefaultSpatial
     // Close-jelly drive: ramps 0 → −1 over the final stretch of the close;
     // the surface's springs read it, gated outputs keep opens clean.
     // Jelly outputs, read by BarPopoutBackground (blob squash + band slap) and
@@ -103,6 +117,8 @@ Item {
     readonly property real stretch: closeSurface.stretch
     readonly property var dent: closeSurface.dent
     readonly property var deformMatrix: {
+        if (!root.isConnected)
+            return root.isOpen ? root._resizeMatrix : Qt.matrix4x4()
         if (root.stretch !== 1)
             return closeSurface.matrixFor(root.popupWidth, root.contentHeight, !root.isSideOpen, root.growthEdge === BarGeometry.Edge.Start, root.isSideOpen)
         // Resize wobble rides while open; identity when closed or at rest.
@@ -116,8 +132,8 @@ Item {
     // Field geometry meets the bar and frame exactly; the SDF union handles their join.
     readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin)
     readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (bar ? (root.isConnected ? (bar.geometry.startPos - bgHeight) : (bar.geometry.startPos - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? 0 : root.shadowMargin)))
-    readonly property real bgWidth: isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding)
-    readonly property real bgHeight: isSideOpen ? (contentHeight + connectionPadding) : (contentHeight + bottomCornerSize) * contentSpatialProgress
+    readonly property real bgWidth: !root.isConnected ? root.popupWidth : (isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding))
+    readonly property real bgHeight: !root.isConnected ? (root.effectiveFloatHeroHeight + (root.contentHeight - root.effectiveFloatHeroHeight) * root.contentSpatialProgress) : (isSideOpen ? (contentHeight + connectionPadding) : (contentHeight + bottomCornerSize) * contentSpatialProgress)
 
     // Parallax pan contract
     property bool fixedMiddlePan: positionMode === BarPopout.PositionMode.Centered
@@ -363,7 +379,8 @@ Item {
             root._teardownPending = false
             root._clearClosingPopout()
             // Restores the default the close path overrode with durationFastSpatial
-            root.contentDuration = MatusMotion.durationDefaultSpatial
+            root.contentDuration = root.isConnected ? MatusMotion.durationDefaultSpatial : MatusMotion.durationMedium4
+            root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedDecel
             root.contentSpatialProgress = 1
             // Mutual exclusion: only one overlay open at a time. The outgoing
             // overlay animates closed while this one opens.
@@ -372,7 +389,8 @@ Item {
             MatusOverlays.activeOverlay = root
         } else {
             // Close is faster
-            root.contentDuration = MatusMotion.durationFastSpatial
+            root.contentDuration = root.isConnected ? MatusMotion.durationFastSpatial : MatusMotion.durationMedium1
+            root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedAccel
             root.contentSpatialProgress = 0
         }
     }
@@ -478,10 +496,15 @@ Item {
             Item {
                 id: animatedWrapper
 
-                x: root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin
-                y: root.isSideOpen ? root.shadowMargin : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin))
-                width: root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth + root.connectionPadding
-                height: root.isSideOpen ? Math.max(0, root.contentHeight + root.connectionPadding) : Math.max(0, root.contentHeight * root.contentSpatialProgress)
+                x: !root.isConnected ? root.shadowMargin : (root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? root.shadowMargin : (root.shadowMargin + root.popupWidth * (1 - root.contentSpatialProgress))) : root.shadowMargin)
+                y: !root.isConnected ? (root._isBottomBar ? (root.shadowMargin + Math.max(0, root.contentHeight - root.bgHeight)) : root.shadowMargin) : (root.isSideOpen ? root.shadowMargin : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? ((root.isConnected ? 0 : root.shadowMargin) + root.contentHeight * (1 - root.contentSpatialProgress)) : (root.isConnected ? 0 : root.shadowMargin)))
+                width: !root.isConnected ? root.popupWidth : (root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth + root.connectionPadding)
+                height: !root.isConnected ? Math.max(0, root.bgHeight) : (root.isSideOpen ? Math.max(0, root.contentHeight + root.connectionPadding) : Math.max(0, root.contentHeight * root.contentSpatialProgress))
+
+                transform: Translate {
+                    x: root.isConnected ? 0 : root.floatOffsetX
+                    y: root.isConnected ? 0 : root.floatOffsetY
+                }
 
                 // Consume clicks inside the card and return focus to the wrapper.
                 // hoverEnabled turns this into a full-card hover sink: every hover
@@ -514,27 +537,39 @@ Item {
 
                     x: root.isSideOpen ? 0 : (root.isConnected && (root.isRight || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0)
                     y: root.isSideOpen ? (root.isConnected && (root.isDockedBottom || root.doubleRoundedCorners) ? root.roundedCornerRadius : 0) : 0
-                    width: root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth
-                    height: root.isSideOpen ? root.contentHeight : Math.max(0, root.contentHeight * root.contentSpatialProgress)
-                    clip: true
+                    width: !root.isConnected ? root.popupWidth : (root.isSideOpen ? Math.max(0, root.popupWidth * root.contentSpatialProgress) : root.popupWidth)
+                    height: !root.isConnected ? Math.max(0, root.bgHeight) : (root.isSideOpen ? root.contentHeight : Math.max(0, root.contentHeight * root.contentSpatialProgress))
+                    clip: root.isConnected || !root.isOpen
 
                     // Sliding content host, frosted mid-slide (arrives
                     // frosted and sharpens on open, frosts out on close)
                     FrostMorph {
                         id: contentSlot
 
-                        transform: Matrix4x4 {
-                            matrix: root.deformMatrix
-                        }
+                        transform: [
+                            Matrix4x4 {
+                                matrix: root.deformMatrix
+                            },
+                            Scale {
+                                origin.x: root._floatOriginX
+                                origin.y: root._floatOriginY
+                                xScale: root.isConnected ? 1 : (root.isOpen ? (0.94 + 0.06 * root._floatOpenRamp) : root._floatCloseScale)
+                                yScale: root.isConnected ? 1 : (root.isOpen ? (0.94 + 0.06 * root._floatOpenRamp) : root._floatCloseScale)
+                            },
+                            Translate {
+                                x: (!root.isConnected && root.isOpen && root.isSideOpen) ? (root.barEdge === BarGeometry.Edge.Start ? -root._floatOpenInwardSettle : root._floatOpenInwardSettle) : 0
+                                y: (!root.isConnected && root.isOpen && !root.isSideOpen) ? (root._isBottomBar ? root._floatOpenInwardSettle : -root._floatOpenInwardSettle) : 0
+                            }
+                        ]
 
-                        progress: root.contentSpatialProgress
+                        progress: root.isConnected ? root.contentSpatialProgress : 1
                         blurMax: 12
 
                         width: root.popupWidth
                         height: root.contentHeight
-                        x: root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (-root.popupWidth * (1 - root.contentSpatialProgress)) : 0) : 0
-                        y: (root.isSideOpen || (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)) ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))
-                        opacity: root.isOpen ? 1 : root.contentSpatialProgress
+                        x: root.isConnected ? (root.isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (-root.popupWidth * (1 - root.contentSpatialProgress)) : 0) : 0) : 0
+                        y: root.isConnected ? ((root.isSideOpen || (root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)) ? 0 : (-root.contentHeight * (1 - root.contentSpatialProgress))) : 0
+                        opacity: root.isConnected ? (root.isOpen ? 1 : root.contentSpatialProgress) : (root.isOpen ? root._floatOpenRamp : root._floatCloseScale * root.floatOpacity)
                         visible: opacity > 0
                     }
                 }
@@ -596,7 +631,7 @@ Item {
         NumberAnimation {
             duration: root.contentDuration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            easing.bezierCurve: root._contentCurve
             onRunningChanged: {
                 if (!running) {
                     root.finishSlide()
