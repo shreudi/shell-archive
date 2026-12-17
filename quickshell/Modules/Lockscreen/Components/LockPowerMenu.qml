@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
@@ -44,7 +45,7 @@ Item {
         }
     }
 
-    // Frosted glass background pill with zero-FBO shadow (decoupled from buttons)
+    // Frosted glass background pill with MultiEffect shadow (RectangularShadow fills behind translucent glass and darkens it)
     Rectangle {
         id: bgRect
 
@@ -54,7 +55,14 @@ Item {
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? Math.min(1.0, bgRect.baseAlpha + 0.04) : bgRect.baseAlpha)
 
-        MatusShellShadow {}
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+        }
 
         Behavior on color {
             MatusColorAnim {

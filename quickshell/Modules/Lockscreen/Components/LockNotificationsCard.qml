@@ -293,7 +293,14 @@ Item {
             border.width: 1
             border.color: Theming.withAlpha(Theming.outlineVariant, 0.4)
 
-            MatusShellShadow {}
+            layer.enabled: MatusConfig.appearance.shadowsEnabled
+            layer.smooth: true
+            layer.effect: MultiEffect {
+                shadowEnabled: MatusConfig.appearance.shadowsEnabled
+                blurMax: Theming.shellShadowBlurMax
+                shadowColor: Theming.shellShadowColor
+                shadowOpacity: Theming.shellShadowOpacity
+            }
 
             RowLayout {
                 id: pillLayout

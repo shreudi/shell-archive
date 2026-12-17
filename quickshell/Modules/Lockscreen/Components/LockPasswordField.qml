@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import M3Shapes
@@ -70,7 +71,7 @@ Item {
         }
     }
 
-    // Frosted glass pill background with zero-FBO shadow (decoupled from active text/dots)
+    // Frosted glass pill background with MultiEffect shadow (RectangularShadow fills behind translucent glass and darkens it)
     Rectangle {
         id: fieldBg
 
@@ -78,7 +79,14 @@ Item {
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHigh, (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100)
 
-        MatusShellShadow {}
+        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
+        }
 
         MouseArea {
             anchors.fill: parent

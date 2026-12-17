@@ -32,9 +32,9 @@ Pick the mechanism based on the **shape** of the surface casting the shadow:
 
 | Surface Shape | Mechanism | FBO Cost | Where / Examples |
 | :--- | :--- | :--- | :--- |
-| **Simple `Rectangle` or uniform rounded `Rectangle`** | `MatusShellShadow` (`qs.Components.Visual`) | **0 FBO** (analytical `RectangularShadow`) | Floating bar islands (`BarFloatIsolated`), float popouts (`BarPopoutFloatCards`), float sidebar/drawer (`SidebarBackground`, `DrawerBackground`, `DockPreviewBackground`), island pill mode (`IslandBackground`), overlays/modals (`MatusFloatingWindow`, `MatusCenteredModal`, `MatusSearchDropdown`, `WallpaperPopupCard`), lockscreen pills (`LockPasswordField`, `LockPowerMenu`, `LockQuickTools`, `LockToast`, `LockNotificationsCard` overflow pill), edit mode (`EditWidgetMenu`, `EditWidgetConfigPanel`, `CardPoster`) |
+| **Simple opaque `Rectangle` or uniform rounded `Rectangle`** | `MatusShellShadow` (`qs.Components.Visual`) | **0 FBO** (analytical `RectangularShadow`) | Floating bar islands (`BarFloatIsolated`), float popouts (`BarPopoutFloatCards`), float sidebar/drawer (`SidebarBackground`, `DrawerBackground`, `DockPreviewBackground`), island pill mode (`IslandBackground`), overlays/modals (`MatusFloatingWindow`, `MatusCenteredModal`, `MatusSearchDropdown`, `WallpaperPopupCard`), edit mode (`EditWidgetMenu`, `EditWidgetConfigPanel`, `CardPoster`) |
 | **Unified shell / waterdrop / connected silhouettes** | `BlobField` (`ShellBackgrounds.qml`) | **0 extra shadow FBO** (in-shader Gaussian CDF in `blobfield.frag`) | Connected frame ring, hugging bar/sidebar, waterdrop bar/popout/sidebar/drawer, `BarFloatPill` |
-| **Complex silhouettes (`MatusConcavedRect`), per-corner radii, or text/artwork** | `layer.enabled` + `MultiEffect` using `Theming.shellShadow*` | **1 FBO** (must be decoupled from interactive children) | `WallpaperFloatingBar`, `EditModeDrawer`, `EditModeToolbar`, `IslandBackground` notch mode (`BlobField`), `LockNotificationsCard` stacked `cardBg` (per-corner `topLeftRadius`/`bottomLeftRadius`), `HubClockVisual`, `LyricsLine` |
+| **Complex silhouettes (`MatusConcavedRect`), per-corner radii, translucent frosted glass, or text/artwork** | `layer.enabled` + `MultiEffect` using `Theming.shellShadow*` | **1 FBO** (must be decoupled from interactive children) | `WallpaperFloatingBar`, `EditModeDrawer`, `EditModeToolbar`, `IslandBackground` notch mode (`BlobField`), Lockscreen frosted glass pills/cards (`LockPasswordField`, `LockPowerMenu`, `LockQuickTools`, `LockToast`, `LockNotificationsCard`), `HubClockVisual`, `LyricsLine` |
 
 ---
 
@@ -69,9 +69,13 @@ MatusShellShadow {
 
 Surfaces that feed shapes into `ShellBackgrounds.qml`'s `BlobField` (`BarFieldShapes`, `BarPopoutBackground`, `BarPopoutTopBackground`, `SidebarBackground` connected/waterdrop, `DrawerBackground` connected/waterdrop) get their shadow analytically from [`blobfield.frag`](../../quickshell/Shaders/frag/blobfield.frag). Do **not** add `MatusShellShadow` or `MultiEffect` to them — only their detached `float` `Rectangle` branches (or non-ring fallback strips) use `MatusShellShadow`.
 
-### 3.3 `MultiEffect` for Complex Shapes
+### 3.3 `MultiEffect` for Complex Shapes & Translucent Frosted Glass
 
-`QtQuick.Effects.RectangularShadow` only supports a single uniform `radius` and cannot cast shadows for concave fillets (`MatusConcavedRect`) or per-corner connected card stacks (`topLeftRadius` ≠ `bottomLeftRadius`). For those cases, place the shape inside an inert, non-interactive host item (see [performance.md](../constraints/performance.md) §14 and [gotchas-qt-ui.md](../constraints/gotchas-qt-ui.md) §23) and bind `MultiEffect` to the unified tokens:
+`QtQuick.Effects.RectangularShadow` (`MatusShellShadow`) renders a solid filled rounded rectangle behind the host (`z: -1`) and only supports a single uniform `radius`:
+- **Translucent / frosted-glass surfaces** (Lockscreen pills & cards over the blurred `LockscreenSurface` wallpaper): `RectangularShadow` fills behind the translucent interior, darkening and muddying the frosted glass look. `MultiEffect` on a decoupled inert background `Rectangle` preserves the frosted glass translucency while casting the drop shadow.
+- **Complex silhouettes & per-corner radii**: `MatusConcavedRect` concave fillets and per-corner connected card stacks (`topLeftRadius` ≠ `bottomLeftRadius`) cannot be expressed with a uniform `radius`.
+
+For those cases, place the shape inside an inert, non-interactive host item (see [performance.md](../constraints/performance.md) §14 and [gotchas-qt-ui.md](../constraints/gotchas-qt-ui.md) §23) and bind `MultiEffect` to the unified tokens:
 
 ```qml
 Item {
