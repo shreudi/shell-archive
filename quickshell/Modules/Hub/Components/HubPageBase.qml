@@ -107,12 +107,22 @@ ColumnLayout {
         })
     }
 
-    function _detachScrollAnim(item: Item, state: var): void {
+    function _detachScrollAnim(state: var): void {
         if (state.anim) {
-            state.anim.stopAndDetach()
-            state.anim.destroy()
+            if (typeof state.anim.stopAndDetach === "function")
+                state.anim.stopAndDetach()
+            if (typeof state.anim.destroy === "function")
+                state.anim.destroy()
             state.anim = null
         }
+    }
+
+    function _clearScrollAnim(item: Item, animObj: QtObject): void {
+        if (!item)
+            return
+        const state = root._scrollStates.get(item)
+        if (state && state.anim === animObj)
+            state.anim = null
     }
 
     function _updateScrollReveal(): void {
@@ -141,7 +151,7 @@ ColumnLayout {
             if (!active || !c.visible || c.height <= 0) {
                 if (state.inView) {
                     state.inView = false
-                    root._detachScrollAnim(c, state)
+                    root._detachScrollAnim(state)
                 }
                 continue
             }
@@ -152,14 +162,14 @@ ColumnLayout {
                 continue
             state.inView = inView
             if (inView) {
-                root._detachScrollAnim(c, state)
+                root._detachScrollAnim(state)
                 state.anim = scrollRevealAnimComp.createObject(c, {
                     targetItem: c,
                     restOffset: root._restOffset,
-                    stateRef: state
+                    pageRoot: root
                 })
             } else {
-                root._detachScrollAnim(c, state)
+                root._detachScrollAnim(state)
             }
         }
     }
@@ -322,7 +332,7 @@ ColumnLayout {
 
             required property Item targetItem
             required property real restOffset
-            required property var stateRef
+            required property Item pageRoot
 
             property var _baseTransforms: []
             property bool _detached: false
@@ -341,8 +351,8 @@ ColumnLayout {
             readonly property ParallelAnimation _runner: ParallelAnimation {
                 onFinished: {
                     anim.stopAndDetach()
-                    if (anim.stateRef && anim.stateRef.anim === anim)
-                        anim.stateRef.anim = null
+                    if (anim.pageRoot)
+                        anim.pageRoot._clearScrollAnim(anim.targetItem, anim)
                     anim.destroy()
                 }
 
