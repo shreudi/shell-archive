@@ -20,7 +20,7 @@ Rectangle {
 
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
     readonly property var tone: HubChapters.toneFor(root.chapterIdx)
-    readonly property int _cascadeDelayMs: Math.min(MatusMotion.scaledMs(360), Math.max(0, root.chapterIdx) * MatusMotion.scaledMs(36))
+    readonly property int _cascadeDelayMs: Math.min(MatusMotion.scaledMs(240), Math.max(0, root.chapterIdx) * MatusMotion.scaledMs(24))
     readonly property real _restOffset: Math.round(20 * Theming.paddingMultiplier)
     property real _hoverFactor: 1.0
     property bool _cascadeDone: true
@@ -91,29 +91,25 @@ Rectangle {
                 target: root
                 from: 0.0
                 to: 1.0
-                duration: MatusMotion.durationSlowSpatial
+                duration: MatusMotion.durationDefaultSpatial
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: MatusMotion.curveDefaultSpatial
             }
 
-            NumberAnimation {
+            MatusAnim {
+                type: MatusAnim.DefaultSpatial
                 target: cascadeScale
                 properties: "xScale,yScale"
                 from: 0.85
                 to: 1.0
-                duration: MatusMotion.durationSlowSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
             }
 
-            NumberAnimation {
+            MatusAnim {
+                type: MatusAnim.DefaultSpatial
                 target: cascadeTranslate
                 property: "y"
                 from: root._restOffset
                 to: 0
-                duration: MatusMotion.durationSlowSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
             }
         }
     }
