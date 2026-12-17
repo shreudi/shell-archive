@@ -38,7 +38,6 @@ Item {
 
     // Page state: "" = home, otherwise the open category name
     property string _category: ""
-    property string _searchInput: ""
     property string _query: ""
     readonly property bool _onSubpage: root._category !== ""
     readonly property bool _searching: root._query.trim() !== ""
@@ -140,9 +139,7 @@ Item {
         if (visible) {
             root._replayHeaderPops()
         } else {
-            searchDebounce.stop()
             root._category = ""
-            root._searchInput = ""
             root._query = ""
             searchField.text = ""
         }
@@ -151,8 +148,6 @@ Item {
     // shortcut: linear scalar, per-item slices carry MatusMotion.easeSpatial; upgrade if cascade timing moves to MatusMotion
     Behavior on _pageT {
         NumberAnimation {
-            id: pageAnim
-
             duration: root._cascadeTotalMs
             alwaysRunToEnd: true
         }
@@ -162,18 +157,9 @@ Item {
         enabled: !root._openSnapping
 
         NumberAnimation {
-            id: openAnim
-
             duration: root._cascadeTotalMs
             alwaysRunToEnd: true
         }
-    }
-
-    Timer {
-        id: searchDebounce
-
-        interval: 60
-        onTriggered: root._query = root._searchInput
     }
 
     Connections {
@@ -195,9 +181,7 @@ Item {
 
         function onDrawerSectionChanged() {
             if (MatusEditMode.drawerSection !== "widgets") {
-                searchDebounce.stop()
                 root._category = ""
-                root._searchInput = ""
                 root._query = ""
                 searchField.text = ""
             }
@@ -366,15 +350,7 @@ Item {
                     showUnfocusedBorder: false
                     radius: height / 2
                     placeholderText: "Search widgets"
-                    onTextEdited: text => {
-                        root._searchInput = text
-                        if (text.trim() === "") {
-                            searchDebounce.stop()
-                            root._query = ""
-                        } else {
-                            searchDebounce.restart()
-                        }
-                    }
+                    onTextEdited: text => root._query = text
                 }
 
                 // Clear search
@@ -382,16 +358,14 @@ Item {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
-                    visible: root._searchInput.trim() !== ""
+                    visible: root._searching
                     iconName: "close"
                     buttonSize: Math.round(28 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
                     restShape: MaterialShape.Shape.Circle
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     onClicked: {
-                        searchDebounce.stop()
                         searchField.text = ""
-                        root._searchInput = ""
                         root._query = ""
                     }
                 }

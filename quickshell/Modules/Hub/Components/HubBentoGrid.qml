@@ -40,6 +40,7 @@ Item {
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
     readonly property var _cards: [cardStyle, cardWidgets, cardBar, cardDock, cardLock, cardServices, cardDevices, cardPlugins, cardAbout]
+    property bool _firstOpen: true
 
     function _restartCascade(): void {
         for (let i = 0; i < root._cards.length; i++)
@@ -51,13 +52,20 @@ Item {
             root._cards[i].resetCascade()
     }
 
+    function _scheduleCascade(): void {
+        root._resetCascade()
+        cascadeDelayTimer.interval = root._firstOpen ? 80 : 16
+        root._firstOpen = false
+        cascadeDelayTimer.restart()
+    }
+
     function resetScroll(): void {
         gridFlickable.contentY = 0
     }
 
     Component.onCompleted: {
         if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
-            Qt.callLater(root._restartCascade)
+            root._scheduleCascade()
         else
             root._resetCascade()
     }
@@ -65,9 +73,22 @@ Item {
     onVisibleChanged: {
         if (visible) {
             if (root.hubState.viewMode === HubState.ViewMode.Home)
-                root._restartCascade()
+                root._scheduleCascade()
         } else {
+            cascadeDelayTimer.stop()
             root._resetCascade()
+        }
+    }
+
+    // Defer cascade past initial Wayland surface map & first-frame texture/FBO uploads
+    Timer {
+        id: cascadeDelayTimer
+
+        interval: 80
+        repeat: false
+        onTriggered: {
+            if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+                root._restartCascade()
         }
     }
 
