@@ -24,6 +24,7 @@ Item {
     property var _appIndex: []
     property var _defaultAppModel: []
     property var _commandIndex: []
+    property var _iconPathCache: ({})
     property var foundEntries: []
     property var filteredCommands: []
     property var unifiedModel: []
@@ -101,6 +102,17 @@ Item {
     }
 
     // --- Search ---
+    function resolveIconPath(iconName) {
+        if (!iconName)
+            return ""
+        const cached = _iconPathCache[iconName]
+        if (cached !== undefined)
+            return cached
+        const resolved = Quickshell.iconPath(iconName, true)
+        _iconPathCache[iconName] = resolved
+        return resolved
+    }
+
     function buildAppIndex() {
         const source = DesktopEntries.applications.values
         const idx = []
@@ -114,7 +126,7 @@ Item {
                 "kind": "app",
                 "name": e.name,
                 "subtitle": e.genericName || "",
-                "iconSource": e.icon ? Quickshell.iconPath(e.icon, true) : "",
+                "iconName": e.icon || "",
                 "iconText": "",
                 "entry": e
             }
@@ -332,7 +344,7 @@ Item {
                 id: row
 
                 readonly property bool isCmd: !rowItem.isHeader && rowItem.modelData && rowItem.modelData.kind === "cmd"
-                readonly property string iconSource: !rowItem.isHeader && rowItem.modelData ? (rowItem.modelData.iconSource || "") : ""
+                readonly property string iconSource: !rowItem.isHeader && rowItem.modelData && rowItem.modelData.iconName ? root.resolveIconPath(rowItem.modelData.iconName) : ""
                 readonly property string iconText: isCmd ? (rowItem.modelData.iconText || "") : ""
                 readonly property string subtitleText: !rowItem.isHeader && rowItem.modelData ? (rowItem.modelData.subtitle || "") : ""
                 readonly property bool groupFirst: root._isCategorized && (rowItem.index === 0 || (root.unifiedModel[rowItem.index - 1]?.header === true))
