@@ -15,6 +15,13 @@ dispatch() {
 
 echo "=== Shell shortcuts ==="
 echo ""
+echo "--- Sidebar toggle ---"
+dispatch "sidebar"
+sleep 1.5
+dispatch "sidebar"
+sleep 0.5
+
+echo ""
 echo "--- Control center toggle ---"
 dispatch "controlCenter"
 sleep 1.5

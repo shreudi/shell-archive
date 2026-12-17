@@ -40,6 +40,7 @@ Singleton {
     signal toggleDashboard(var view, var anchorWidget)
     signal toggleActiveWindow(var anchorWidget)
     signal toggleControlCenter
+    signal toggleSidebar
     signal togglePowerMenu
     signal toggleNotifPanel
     signal togglePowerProfile(var anchorWidget)

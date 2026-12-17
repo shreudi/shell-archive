@@ -27,7 +27,7 @@ Item {
 
     // Lifecycle registry
     Component.onCompleted: {
-        MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true)
+        MatusOverlays.registerOverlay("sidebar", sidebarLoader, true)
         MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false)
         MatusOverlays.registerOverlay("dashboard", dashboardLoader, true)
         MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false)
@@ -62,12 +62,11 @@ Item {
     }
 
     Loader {
-        id: controlCenterLoader
+        id: sidebarLoader
 
         active: false
         anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("controlCenter")
+        onLoaded: MatusOverlays.notifyLoaded("sidebar")
 
         sourceComponent: BarSidebar.Sidebar {
             bar: root.bar
@@ -182,13 +181,17 @@ Item {
 
     // To toggle overlays
     Connections {
+        function onToggleSidebar() {
+            MatusOverlays.requestOverlay("sidebar", "toggleToPage", [0])
+        }
+
         function onToggleControlCenter() {
             if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard") {
                 MatusOverlays.toggleDashboard("controlcenter", null)
                 return
             }
             // Control Center lives as the sidebar's first view (page 0)
-            MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [0])
+            MatusOverlays.requestOverlay("sidebar", "toggleToPage", [0])
         }
 
         function onTogglePowerMenu() {
@@ -204,7 +207,7 @@ Item {
                 return
             }
             // The notification panel lives as the sidebar's second view
-            MatusOverlays.requestOverlay("controlCenter", "toggleToPage", [1])
+            MatusOverlays.requestOverlay("sidebar", "toggleToPage", [1])
         }
 
         function onToggleMediaPlayer(anchorWidget) {

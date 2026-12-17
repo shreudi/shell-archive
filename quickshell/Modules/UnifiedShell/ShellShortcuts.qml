@@ -59,6 +59,14 @@ Item {
 
     GlobalShortcut {
         appid: "matushell"
+        name: "sidebar"
+        description: "Toggle sidebar"
+        onPressed: if (!popoutsDisabled)
+            MatusOverlays.toggleSidebar()
+    }
+
+    GlobalShortcut {
+        appid: "matushell"
         name: "controlCenter"
         description: "Toggle control center"
         onPressed: if (!popoutsDisabled)
