@@ -356,10 +356,15 @@ ColumnLayout {
 
             readonly property ParallelAnimation _runner: ParallelAnimation {
                 onFinished: {
+                    if (!anim)
+                        return
                     anim.stopAndDetach()
                     if (anim.pageRoot)
                         anim.pageRoot._clearScrollAnim(anim.targetItem, anim)
-                    anim.destroy()
+                    Qt.callLater(() => {
+                        if (anim)
+                            anim.destroy()
+                    })
                 }
 
                 NumberAnimation {
@@ -387,7 +392,8 @@ ColumnLayout {
                 if (anim._detached)
                     return
                 anim._detached = true
-                anim._runner.stop()
+                if (anim._runner.running)
+                    anim._runner.stop()
                 if (anim.targetItem)
                     anim.targetItem.transform = anim._baseTransforms
             }
