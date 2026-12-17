@@ -39,6 +39,7 @@ Item {
     // Page state: "" = home, otherwise the open category name
     property string _category: ""
     property string _query: ""
+    property string _pendingQuery: ""
     readonly property bool _onSubpage: root._category !== ""
     readonly property bool _searching: root._query.trim() !== ""
     property real _pageT: 0.0
@@ -350,7 +351,23 @@ Item {
                     showUnfocusedBorder: false
                     radius: height / 2
                     placeholderText: "Search widgets"
-                    onTextEdited: text => root._query = text
+                    onTextEdited: text => {
+                        root._pendingQuery = text
+                        if (text.trim() === "") {
+                            searchDebounceTimer.stop()
+                            root._query = ""
+                        } else {
+                            searchDebounceTimer.restart()
+                        }
+                    }
+                }
+
+                Timer {
+                    id: searchDebounceTimer
+
+                    interval: 60
+                    repeat: false
+                    onTriggered: root._query = root._pendingQuery
                 }
 
                 // Clear search
@@ -358,14 +375,16 @@ Item {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
-                    visible: root._searching
+                    visible: root._searching || searchField.text.length > 0
                     iconName: "close"
                     buttonSize: Math.round(28 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
                     restShape: MaterialShape.Shape.Circle
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     onClicked: {
+                        searchDebounceTimer.stop()
                         searchField.text = ""
+                        root._pendingQuery = ""
                         root._query = ""
                     }
                 }
@@ -388,9 +407,6 @@ Item {
                         id: homeFlick
 
                         anchors.fill: parent
-                        fadeEnabled: !root._animatingCascade
-                        flickableDirection: Flickable.VerticalFlick
-                        clip: true
                         contentWidth: width
                         contentHeight: homeCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
                         boundsBehavior: Flickable.StopAtBounds
@@ -531,9 +547,6 @@ Item {
                         id: subFlick
 
                         anchors.fill: parent
-                        fadeEnabled: !root._animatingCascade
-                        flickableDirection: Flickable.VerticalFlick
-                        clip: true
                         contentWidth: width
                         contentHeight: subCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
                         boundsBehavior: Flickable.StopAtBounds

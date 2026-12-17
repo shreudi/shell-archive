@@ -367,24 +367,20 @@ ColumnLayout {
                     })
                 }
 
-                NumberAnimation {
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
                     target: anim._scaleTx
                     properties: "xScale,yScale"
                     from: 0.92
                     to: 1.0
-                    duration: MatusMotion.durationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveDefaultSpatial
                 }
 
-                NumberAnimation {
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
                     target: anim._translateTx
                     property: "y"
                     from: anim.restOffset
                     to: 0.0
-                    duration: MatusMotion.durationDefaultSpatial
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MatusMotion.curveDefaultSpatial
                 }
             }
 

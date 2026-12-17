@@ -67,7 +67,7 @@ Item {
             // starting the settle timer so the cascade never fights initial GPU uploads.
             root._awaitingFirstFrame = true
         } else {
-            cascadeDelayTimer.interval = 16
+            cascadeDelayTimer.interval = MatusMotion.scaledMs(16)
             cascadeDelayTimer.restart()
         }
     }
@@ -98,7 +98,7 @@ Item {
     Timer {
         id: cascadeDelayTimer
 
-        interval: 220
+        interval: MatusMotion.scaledMs(220)
         repeat: false
         onTriggered: {
             if (root.visible && root.Window.window && root.Window.window.visible && root.hubState.viewMode === HubState.ViewMode.Home)
@@ -124,7 +124,7 @@ Item {
                 return
             root._awaitingFirstFrame = false
             root._firstOpen = false
-            cascadeDelayTimer.interval = 220
+            cascadeDelayTimer.interval = MatusMotion.scaledMs(220)
             cascadeDelayTimer.restart()
         }
 
@@ -134,6 +134,7 @@ Item {
     Connections {
         function onViewModeChanged() {
             if (root.hubState.viewMode === HubState.ViewMode.Home) {
+                root._awaitingFirstFrame = false
                 cascadeDelayTimer.stop()
                 root.resetScroll()
                 if (root.visible)
@@ -152,9 +153,6 @@ Item {
         id: gridFlickable
 
         anchors.fill: parent
-        fadeEnabled: !root._cascading
-        flickableDirection: Flickable.VerticalFlick
-        clip: true
         contentWidth: width
         contentHeight: contentCol.implicitHeight + root.gridTopMargin + root.gridBottomMargin
         boundsBehavior: Flickable.StopAtBounds

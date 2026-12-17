@@ -2,8 +2,8 @@ import QtQuick
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
-import qs.Modules.Drawers.Dock as Dock
 import qs.Modules.Hub.Components
+import qs.Modules.Drawers.Dock as Dock
 
 HubPageBase {
     title: "Taskbar Settings"
