@@ -188,7 +188,7 @@ Item {
     // Wide views (e.g. the wallpaper carousel) widen the drawer past the
     // dock-panel default, views without implicitWidth keep the current width.
     implicitWidth: {
-        let w = Theming.dockPanelWidth - 2 * Theming.panelPaddingLg
+        let w = Theming.dockPanelWidth - 2 * Theming.spacing
         if (root.activeItem && root.activeItem.implicitWidth > w)
             w = root.activeItem.implicitWidth
         return w

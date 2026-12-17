@@ -11,13 +11,13 @@ Item {
     property bool spotlightMode: false
     readonly property bool hasContent: launcherContent.hasContent
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-    readonly property int contentPad: Theming.panelPaddingLg
+    readonly property int contentPad: Theming.spacing
     readonly property int topMargin: {
         if (spotlightMode)
-            return (MatusConfig.launcher.style === "simple" || !launcherContent.hasContent) ? Theming.spacingMd : root.contentPad
-        return (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : root.contentPad
+            return (MatusConfig.launcher.style === "simple" || !launcherContent.hasContent) ? Theming.spacing : root.contentPad
+        return (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingSm : root.contentPad
     }
-    readonly property int bottomMargin: (spotlightMode || root.dockAtTop) ? Theming.spacingMd : Theming.spacing
+    readonly property int bottomMargin: (spotlightMode || root.dockAtTop) ? Theming.spacing : Theming.spacingSm
 
     function open() {
         present("", "")
@@ -70,7 +70,7 @@ Item {
     }
 
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
-    implicitWidth: launcherContent.implicitWidth + 2 * Theming.panelPaddingLg
+    implicitWidth: launcherContent.implicitWidth + 2 * root.contentPad
     onIsOpenChanged: {
         if (spotlightMode)
             MatusSoundService.play(isOpen ? MatusSoundService.keys.uiToggleOn : MatusSoundService.keys.uiToggleOff)
@@ -89,8 +89,8 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: Theming.panelPaddingLg
-        anchors.rightMargin: Theming.panelPaddingLg
+        anchors.leftMargin: root.contentPad
+        anchors.rightMargin: root.contentPad
         anchors.topMargin: root.topMargin
         anchors.bottomMargin: root.bottomMargin
         focus: true
