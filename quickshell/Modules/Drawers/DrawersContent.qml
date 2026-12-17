@@ -49,7 +49,7 @@ Item {
     property bool needsKeyboardFocus: launcherActive
     // Float mode reserves frameInset (margin + frame-ring thickness), not just the margin, so
     // tiled windows never overlap the lifted dock's top strip in bar-connected x dock-float.
-    readonly property int dockReservationZone: morphLauncherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + root.frameInset : -1)
+    readonly property int dockReservationZone: _morphLauncherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + root.frameInset : -1)
 
     // --- Layout & Reveal State ---
     // Lifts the drawer off the screen edge: frame-ring clearance in connected
@@ -74,12 +74,12 @@ Item {
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
     readonly property int dotOverhangBuffer: Theming.dockConnectedYOffset
-    readonly property bool isSpotlight: MatusConfig.launcher.mode === "spotlight"
-    readonly property Loader _activeLauncherLoader: isSpotlight ? spotlightLoader : launcherLoader
+    readonly property bool _isSpotlight: MatusConfig.launcher.mode === "spotlight"
+    readonly property Loader _activeLauncherLoader: _isSpotlight ? spotlightLoader : launcherLoader
     readonly property bool launcherActive: Boolean(_activeLauncherLoader.item && _activeLauncherLoader.item.isOpen)
-    readonly property bool morphLauncherActive: !isSpotlight && launcherActive
-    readonly property bool spotlightActive: isSpotlight && launcherActive
-    readonly property bool showDock: !morphLauncherActive && dockInstance.isActive
+    readonly property bool _morphLauncherActive: !_isSpotlight && launcherActive
+    readonly property bool _spotlightActive: _isSpotlight && launcherActive
+    readonly property bool showDock: !_morphLauncherActive && dockInstance.isActive
     readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && !MatusEditMode.presented && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
     readonly property real roundedCornerRadius: MatusConfig.dock.roundCornerRadius
 
@@ -90,7 +90,7 @@ Item {
             return false
         if (MatusEditMode.active)
             return MatusEditMode.showDock && MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0
-        return morphLauncherActive || showDock
+        return _morphLauncherActive || showDock
     }
     property bool _ready: false
     property int _revealDuration: MatusMotion.durationDefaultSpatial
@@ -102,18 +102,14 @@ Item {
     // Panel size: dock width/height at rest, launcher view size while open
     // or sliding out (clamped to the screen for wide views).
     readonly property int panelWidth: {
-        if (!morphLauncherActive && !drawerMotion.isSlide)
+        if (!_morphLauncherActive && !drawerMotion.isSlide)
             return dockInstance.desiredWidth
-        if (!morphLauncherActive && drawerMotion.slideWidth > 0) {
-            const maxSlideW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
-            return maxSlideW > 0 ? Math.min(drawerMotion.slideWidth, maxSlideW) : drawerMotion.slideWidth
-        }
-        const desired = launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth
-        const maxW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
-        return maxW > 0 ? Math.min(desired, maxW) : desired
+        if (!_morphLauncherActive && drawerMotion.slideWidth > 0)
+            return _clampPanelWidth(drawerMotion.slideWidth)
+        return _clampPanelWidth(launcherLoader.item ? launcherLoader.item.implicitWidth : Theming.dockPanelWidth)
     }
     readonly property int panelHeight: {
-        if (morphLauncherActive)
+        if (_morphLauncherActive)
             return launcherLoader.item ? launcherLoader.item.implicitHeight : 400
         if (drawerMotion.isSlide)
             return drawerMotion.slideHeight > 0 ? drawerMotion.slideHeight : (launcherLoader.item ? launcherLoader.item.implicitHeight : 400)
@@ -129,7 +125,7 @@ Item {
         // focus grab would steal keystrokes from edit mode or auth input.
         if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
-        if (!isSpotlight)
+        if (!_isSpotlight)
             drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher")
     }
@@ -143,9 +139,14 @@ Item {
     function toggleCommand(name) {
         if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
-        if (!isSpotlight)
+        if (!_isSpotlight)
             drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
+    }
+
+    function _clampPanelWidth(desired) {
+        const maxW = root.screen ? root.screen.width - 2 * (root.frameInset + Theming.spacingXl) : 0
+        return maxW > 0 ? Math.min(desired, maxW) : desired
     }
 
     function _updateRevealMotion() {
@@ -169,17 +170,17 @@ Item {
         }
     }
 
-    onIsSpotlightChanged: {
+    on_IsSpotlightChanged: {
         if (launcherLoader.item && launcherLoader.item.isOpen)
             launcherLoader.item.close()
         if (spotlightLoader.item && spotlightLoader.item.isOpen)
             spotlightLoader.item.close()
         if (root._ready)
-            MatusOverlays.registerOverlay("launcher", root.isSpotlight ? spotlightLoader : launcherLoader, true)
+            MatusOverlays.registerOverlay("launcher", root._isSpotlight ? spotlightLoader : launcherLoader, true)
     }
 
-    onSpotlightActiveChanged: {
-        if (spotlightActive) {
+    on_SpotlightActiveChanged: {
+        if (_spotlightActive) {
             spotlightScaleAnim.stop()
             spotlightCard.scale = 0.82
             spotlightScaleAnim.start()
@@ -193,7 +194,7 @@ Item {
         revealProgress = reveal ? 1 : 0
         _ready = true
         MatusOverlays.drawersContent = root
-        MatusOverlays.registerOverlay("launcher", root.isSpotlight ? spotlightLoader : launcherLoader, true)
+        MatusOverlays.registerOverlay("launcher", root._isSpotlight ? spotlightLoader : launcherLoader, true)
     }
 
     anchors.fill: parent
@@ -258,7 +259,7 @@ Item {
         id: drawerMotion
 
         dockEnabled: MatusConfig.dock.enabled
-        launcherActive: root.morphLauncherActive
+        launcherActive: root._morphLauncherActive
         revealProgress: root.revealProgress
         launcherItem: launcherLoader.item
     }
@@ -316,7 +317,7 @@ Item {
                 panelScreen: root.screen
                 hovered: root.dockHovered
                 previewCardHovered: dockPreview.hovered
-                opacity: (root.morphLauncherActive || drawerMotion.isSlide || (!dockInstance.isActive && root.revealProgress <= 0)) ? 0 : 1
+                opacity: (root._morphLauncherActive || drawerMotion.isSlide || (!dockInstance.isActive && root.revealProgress <= 0)) ? 0 : 1
                 visible: opacity > 0.01
 
                 onLauncherRequested: root.toggleLauncher()
@@ -334,7 +335,7 @@ Item {
                 active: false
                 asynchronous: true
                 anchors.fill: parent
-                opacity: (root.morphLauncherActive || (drawerMotion.isSlide && root.revealProgress > 0)) ? 1 : 0
+                opacity: (root._morphLauncherActive || (drawerMotion.isSlide && root.revealProgress > 0)) ? 1 : 0
                 visible: opacity > 0.01
                 focus: true
                 sourceComponent: Launcher {}
@@ -374,11 +375,7 @@ Item {
 
         readonly property bool _expanded: spotlightLoader.item ? spotlightLoader.item.hasContent : false
 
-        width: {
-            const desired = spotlightLoader.item ? spotlightLoader.item.implicitWidth : Theming.dockPanelWidth
-            const maxW = root.screen ? root.screen.width - 2 * (root.frameInset + Theming.spacingXl) : desired
-            return maxW > 0 ? Math.min(desired, maxW) : desired
-        }
+        width: root._clampPanelWidth(spotlightLoader.item ? spotlightLoader.item.implicitWidth : Theming.dockPanelWidth)
         height: {
             const desired = spotlightLoader.item ? spotlightLoader.item.implicitHeight : 0
             const maxH = root.screen ? root.screen.height - 2 * (root.frameInset + Theming.spacingXl) : desired
@@ -387,9 +384,9 @@ Item {
         x: (parent.width - width) / 2
         y: (parent.height - height) / 2
         transformOrigin: Item.Center
-        opacity: root.spotlightActive ? 1 : 0
+        opacity: root._spotlightActive ? 1 : 0
         visible: opacity > 0.01
-        focus: root.spotlightActive
+        focus: root._spotlightActive
 
         // Floating card background + analytical shadow (unclipped so shadow isn't cut)
         Rectangle {
@@ -398,7 +395,7 @@ Item {
             color: Theming.shellSurface
 
             Behavior on radius {
-                enabled: root.spotlightActive && spotlightCard.opacity > 0.01
+                enabled: root._spotlightActive && spotlightCard.opacity > 0.01
 
                 MatusAnim {
                     type: MatusAnim.DefaultSpatial
@@ -440,15 +437,13 @@ Item {
             }
         }
 
-        NumberAnimation {
+        MatusAnim {
             id: spotlightScaleAnim
 
             target: spotlightCard
             property: "scale"
             to: 1.0
-            duration: MatusMotion.durationDefaultSpatial
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+            type: MatusAnim.DefaultSpatial
         }
 
         Behavior on opacity {
@@ -458,15 +453,15 @@ Item {
         }
 
         Behavior on width {
-            enabled: root.spotlightActive && !spotlightScaleAnim.running
+            enabled: root._spotlightActive && !spotlightScaleAnim.running
 
             MatusAnim {
-                type: MatusAnim.SlowEffects
+                type: MatusAnim.DefaultSpatial
             }
         }
 
         Behavior on height {
-            enabled: root.spotlightActive && spotlightCard.opacity > 0.01
+            enabled: root._spotlightActive && spotlightCard.opacity > 0.01
 
             MatusAnim {
                 type: MatusAnim.DefaultSpatial
