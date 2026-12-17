@@ -459,12 +459,13 @@ Item {
         delegate: Item {
             id: wpCard
 
-            required property url fileUrl
-            required property string fileName
-            required property bool isWE
-            required property var weItem
-            required property bool isAnimated
             required property int index
+            required property var modelData
+            readonly property url fileUrl: modelData ? modelData.fileUrl : ""
+            readonly property string fileName: modelData ? modelData.fileName : ""
+            readonly property bool isWE: modelData ? Boolean(modelData.isWE) : false
+            readonly property var weItem: modelData ? modelData.weItem : null
+            readonly property bool isAnimated: modelData ? Boolean(modelData.isAnimated) : false
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property bool isBlockedByParallax: wpCard.isAnimated && MatusConfig.wallpaper.parallaxEnabled
             readonly property bool isApplied: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
