@@ -22,6 +22,15 @@ Item {
 
     readonly property var _overlays: root.hasBar ? MatusOverlays.visibleOverlaysWhere(o => o.isPopout === true && o.isEdgeAnchored === true) : []
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
+    readonly property real revealProgress: {
+        let maxP = 0
+        for (let i = 0; i < _overlays.length; i++) {
+            const p = _overlays[i]
+            if (p && p.contentSpatialProgress > maxP)
+                maxP = p.contentSpatialProgress
+        }
+        return Math.max(0, Math.min(1, maxP))
+    }
 
     // Blob-field feeder: body hangs from the top edge (bezel-side corners 0,
     // free corners radiusLg) and fuses with the frame, or with the edge strip

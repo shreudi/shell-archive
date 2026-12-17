@@ -25,20 +25,24 @@ Item {
     readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)
 
     readonly property int baseThickness: MatusConfig.bar.connectedFrameThickness
-    readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && (!fullscreen || (root.hasBar && MatusEditMode.presented))
+    readonly property real _fullscreenRevealProgress: {
+        const barP = root.bar ? root.bar.state.revealProgress : 0
+        const islandP = (root.bar && root.bar.geometry && root.bar.geometry.isVertical && root.bar.geometry.isDynamicIslandActive) ? root.bar.state.dynamicIslandRevealProgress : 0
+        const drawerP = root.panelRevealProgress
+        const topPopoutP = popoutTopBg.revealProgress
+        return Math.max(0, Math.min(1, Math.max(barP, islandP, drawerP, topPopoutP)))
+    }
+    readonly property bool frameRingVisible: MatusConfig.bar.mode === "connected" && (!fullscreen || (root.hasBar && MatusEditMode.presented) || root._fullscreenRevealProgress > 0)
     property real _editFrameProgress: (!(root.hasBar && MatusEditMode.active) || MatusEditMode.showBar || MatusEditMode.showDock) ? 1.0 : 0.0
 
-    // In fullscreen: fade in only when bar or drawer is hovered; otherwise full opacity.
+    // In fullscreen: reveal only while a bar, drawer, island, or top popout is active; otherwise full opacity.
     readonly property real hoverProgress: {
         if (!frameRingVisible)
             return 0
 
-        if (fullscreen && !(root.hasBar && MatusEditMode.presented)) {
-            if (barHovered || drawerHovered)
-                return Math.max(barRevealProgress, panelRevealProgress)
+        if (fullscreen && !(root.hasBar && MatusEditMode.presented))
+            return root._fullscreenRevealProgress
 
-            return 0
-        }
         return 1
     }
     readonly property real _frameScale: root.hoverProgress * root._editFrameProgress
@@ -79,18 +83,14 @@ Item {
         return root.baseThickness * root._frameScale
     }
     readonly property real innerRadius: {
-        if (fullscreen && !(root.hasBar && MatusEditMode.presented)) {
-            if (!barHovered && !drawerHovered)
-                return 0
+        if (fullscreen && !(root.hasBar && MatusEditMode.presented))
+            return MatusConfig.appearance.screenCornerRadius * root._fullscreenRevealProgress
 
-            return MatusConfig.appearance.screenCornerRadius * Math.max(barRevealProgress, panelRevealProgress)
-        }
         return MatusConfig.appearance.screenCornerRadius * root._editFrameProgress
     }
 
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
-    readonly property bool barHovered: bar && bar.state.barReveal
     readonly property real barRevealProgress: bar ? bar.state.revealProgress : 1
     readonly property bool hasBar: {
         if (!bar)
@@ -103,7 +103,6 @@ Item {
     }
     readonly property real barContentHeight: bar ? bar.geometry.thickness : 0
     readonly property bool isHugging: bar && bar.geometry.isHugging
-    readonly property bool drawerHovered: drawers && drawers.reveal
     readonly property real panelRevealProgress: drawerBg.panelRevealProgress
 
     // Each field feed groups its shapes, optional dent, and deformation map.
