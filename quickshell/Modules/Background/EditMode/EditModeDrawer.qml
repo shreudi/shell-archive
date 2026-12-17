@@ -384,10 +384,11 @@ Item {
                     opacity: root._onSubpage ? 0.0 : Math.min(1.0, (1.0 - root._pageT) * 3.0)
                     visible: root._pageT < 0.98
 
-                    Flickable {
+                    MatusFadeFlickable {
                         id: homeFlick
 
                         anchors.fill: parent
+                        fadeEnabled: !root._animatingCascade
                         flickableDirection: Flickable.VerticalFlick
                         clip: true
                         contentWidth: width
@@ -517,10 +518,6 @@ Item {
                             flickable: homeFlick
                         }
                     }
-
-                    MatusEdgeFadeOverlay {
-                        flickable: homeFlick
-                    }
                 }
 
                 // Subpage: every widget in the open category with a live preview
@@ -530,10 +527,11 @@ Item {
                     opacity: root._onSubpage ? Math.min(1.0, root._pageT * 3.0) : 0.0
                     visible: root._pageT > 0.02
 
-                    Flickable {
+                    MatusFadeFlickable {
                         id: subFlick
 
                         anchors.fill: parent
+                        fadeEnabled: !root._animatingCascade
                         flickableDirection: Flickable.VerticalFlick
                         clip: true
                         contentWidth: width
@@ -603,10 +601,6 @@ Item {
                             thickness: Theming.spacingMd
                             flickable: subFlick
                         }
-                    }
-
-                    MatusEdgeFadeOverlay {
-                        flickable: subFlick
                     }
                 }
             }

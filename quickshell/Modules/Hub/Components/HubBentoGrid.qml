@@ -109,10 +109,11 @@ Item {
         target: root.hubState
     }
 
-    Flickable {
+    MatusFadeFlickable {
         id: gridFlickable
 
         anchors.fill: parent
+        fadeEnabled: !root._cascading
         flickableDirection: Flickable.VerticalFlick
         clip: true
         contentWidth: width
@@ -836,12 +837,6 @@ Item {
                 }
             }
         }
-    }
-
-    // Zero-FBO edge-fade overlays (avoids full-grid MultiEffect layer churn during cascade)
-    MatusEdgeFadeOverlay {
-        anchors.fill: gridFlickable
-        flickable: gridFlickable
     }
 
     component StripCard: HubCardSurface {
