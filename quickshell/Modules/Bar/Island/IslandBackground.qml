@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
-import QtQuick.Effects
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
@@ -70,16 +69,6 @@ Item {
         width: Math.max(root.width, root.maxWidth) + 2 * (root.shadowMargin + root.roundedCornerRadius)
         height: Math.max(root.height, root.maxHeight) + 2 * root.shadowMargin
         anchors.centerIn: parent
-        // Only allocate an FBO for notch mode's concaved BlobField; pill mode uses zero-FBO MatusShellShadow.
-        layer.enabled: visible && MatusConfig.appearance.shadowsEnabled && !root.isPill
-        layer.smooth: true
-
-        layer.effect: MultiEffect {
-            shadowEnabled: MatusConfig.appearance.shadowsEnabled
-            blurMax: Theming.shellShadowBlurMax
-            shadowColor: Theming.shellShadowColor
-            shadowOpacity: Theming.shellShadowOpacity
-        }
 
         // Pill mode: floating capsule morphing corner radius and zero-FBO drop shadow
         Rectangle {
@@ -103,7 +92,8 @@ Item {
             }
         }
 
-        // Independent notches keep the SDF silhouette but bypass shell-wide opacity.
+        // Independent notches keep the SDF silhouette with BlobField's analytical
+        // shadow and fade as one flattened group when transparent (matching ShellBackgrounds).
         BlobField {
             id: notchField
 
@@ -111,7 +101,12 @@ Item {
             visible: root.isNotch && MatusConfig.bar.mode !== "connected"
             tint: Theming.surface
             floatTint: Theming.surface
-            floatAlpha: MatusConfig.bar.island.transparent ? Theming.shellSurfaceOpacity : 1.0
+            opacity: MatusConfig.bar.island.transparent ? Theming.shellSurfaceOpacity : 1.0
+            layer.enabled: visible && MatusConfig.bar.island.transparent && Theming.shellSurfaceOpacity < 0.999
+            shadowEnabled: MatusConfig.appearance.shadowsEnabled
+            shadowRadius: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
             smoothing: 14
             shapes: {
                 const islandWidth = root.width > 0 ? root.width : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentWidth : 0)
