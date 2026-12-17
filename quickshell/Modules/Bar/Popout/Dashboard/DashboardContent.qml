@@ -81,7 +81,8 @@ RowLayout {
     function closeSession() {
         root.backStack = [0]
         activeIndex = 0
-        controlCenterLoader.active = false
+        if (controlCenterLoader.item)
+            controlCenterLoader.item.resetSession()
     }
 
     spacing: Theming.spacingMd

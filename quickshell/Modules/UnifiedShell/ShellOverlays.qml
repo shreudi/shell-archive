@@ -66,6 +66,7 @@ Item {
 
         active: false
         anchors.fill: parent
+        asynchronous: true
         onLoaded: MatusOverlays.notifyLoaded("sidebar")
 
         sourceComponent: BarSidebar.Sidebar {
@@ -109,6 +110,7 @@ Item {
 
         active: false
         anchors.fill: parent
+        asynchronous: true
         onLoaded: MatusOverlays.notifyLoaded("dashboard")
 
         sourceComponent: Dashboard {
