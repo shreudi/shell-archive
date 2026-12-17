@@ -268,7 +268,7 @@ Singleton {
             controlType: "option",
             iconName: "apps",
             configKey: "launcher.style",
-            options: ["material"]
+            options: ["material", "simple"]
         }
     ]
 }

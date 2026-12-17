@@ -240,6 +240,7 @@ Item {
             readonly property bool hasImage: root.decodedImages[modelData.id] !== undefined
             readonly property string imageExt: root.decodedImages[modelData.id] || "png"
             readonly property bool _selected: clipDelegate.index === clipList.currentIndex
+            readonly property bool _accentSelected: _selected && MatusConfig.launcher.style !== "simple"
 
             width: ListView.view.width
             height: modelData.isImage && clipDelegate.hasImage ? clipList.rowHeight * 3 : clipList.rowHeight
@@ -264,7 +265,7 @@ Item {
 
                 MatusIcon {
                     text: clipDelegate.modelData.isImage ? "image" : "content_paste"
-                    color: clipDelegate._selected ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: clipDelegate._accentSelected ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.pixelSize: Theming.iconSizeLg
                     visible: !(clipDelegate.modelData.isImage && clipDelegate.hasImage)
                     Layout.alignment: Qt.AlignVCenter
@@ -300,7 +301,7 @@ Item {
                         return clipDelegate.modelData.content
                     }
                     visible: text.length > 0
-                    color: clipDelegate._selected ? Theming.primaryOn : Theming.surfaceOn
+                    color: clipDelegate._accentSelected ? Theming.primaryOn : Theming.surfaceOn
                     size: Theming.fontSizeNormal
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
@@ -344,7 +345,7 @@ Item {
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "delete"
-                    color: deleteMouse.containsMouse ? Theming.error : (clipDelegate._selected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint))
+                    color: deleteMouse.containsMouse ? Theming.error : (clipDelegate._accentSelected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint))
                     font.pixelSize: Theming.iconSize
 
                     Behavior on color {

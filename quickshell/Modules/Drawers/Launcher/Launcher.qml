@@ -10,7 +10,7 @@ Item {
     property bool isOpen: false
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property int contentPad: Theming.panelPaddingLg
-    readonly property int topMargin: root.contentPad
+    readonly property int topMargin: (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : root.contentPad
     readonly property int bottomMargin: root.dockAtTop ? Theming.spacingMd : Theming.spacing
 
     function open() {

@@ -52,6 +52,7 @@ Item {
     }
     readonly property Item activeItem: activeLoader.item
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
+    readonly property bool _simple: MatusConfig.launcher.style === "simple"
 
     signal closeRequested
 
@@ -192,7 +193,7 @@ Item {
     implicitHeight: {
         let contentH = 0
         if (root.activeItem)
-            contentH = root.activeItem.implicitHeight + Theming.spacingMd
+            contentH = root.activeItem.implicitHeight + (root._simple ? Theming.spacingLg : Theming.spacingMd)
 
         return contentH + searchBar.height + controlHints.height + Theming.spacing
     }
@@ -238,9 +239,9 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         y: root.dockAtTop ? 0 : (root.height - height - Theming.spacing - controlHints.height)
-        height: Math.round(52 * Theming.paddingMultiplier)
-        radius: height / 2
-        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+        height: root._simple ? Theming.rowHeightSlim : Math.round(52 * Theming.paddingMultiplier)
+        radius: root._simple ? Math.round(10 * Theming.radiusMultiplier) : height / 2
+        color: root._simple ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
         Behavior on color {
             MatusColorAnim {
@@ -248,17 +249,19 @@ Item {
             }
         }
 
-        // Contextual search/mode icon — shape morphs per active mode
+        // Contextual search/mode icon — shape morphs per active mode in Material style, flat in Simple (Spotlight) style
         MatusIconButton {
             id: searchIcon
 
             anchors.left: parent.left
-            anchors.leftMargin: searchBar._iconPad
+            anchors.leftMargin: root._simple ? Theming.spacingSm : searchBar._iconPad
             anchors.verticalCenter: parent.verticalCenter
             clickable: false
-            active: true
-            bgColor: Theming.primaryContainer
-            iconColor: Theming.primaryContainerOn
+            active: !root._simple
+            flat: root._simple
+            bgColor: root._simple ? "transparent" : Theming.primaryContainer
+            iconColor: root._simple ? Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary) : Theming.primaryContainerOn
+            iconSize: root._simple ? Theming.iconSizeLg : Theming.iconSizeSm
             morphShape: root.activeCommand ? root.activeCommand.shape : LauncherCommands.defaultShape
             iconName: {
                 if (root.activeCommand)
@@ -271,20 +274,20 @@ Item {
             }
         }
 
-        // Recessed inner pill for the text input
+        // Recessed inner pill for the text input (transparent in Simple/Spotlight style)
         Rectangle {
             id: inputPill
 
             anchors.left: searchIcon.right
-            anchors.leftMargin: searchBar._iconPad
+            anchors.leftMargin: root._simple ? Theming.spacingXs : searchBar._iconPad
             anchors.right: clearBtn.visible ? clearBtn.left : parent.right
-            anchors.rightMargin: clearBtn.visible ? searchBar._iconPad : searchBar._outerPad
+            anchors.rightMargin: root._simple ? (clearBtn.visible ? Theming.spacingXs : 0) : (clearBtn.visible ? searchBar._iconPad : searchBar._outerPad)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.topMargin: searchBar._outerPad
-            anchors.bottomMargin: searchBar._outerPad
-            radius: height / 2
-            color: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+            anchors.topMargin: root._simple ? 0 : searchBar._outerPad
+            anchors.bottomMargin: root._simple ? 0 : searchBar._outerPad
+            radius: root._simple ? Math.round(10 * Theming.radiusMultiplier) : height / 2
+            color: root._simple ? "transparent" : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
 
             Behavior on color {
                 MatusColorAnim {
@@ -312,13 +315,13 @@ Item {
                 placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                 color: Theming.surfaceOn
                 font.family: Theming.fontFamily
-                font.pixelSize: Theming.fontSizeNormal
-                font.variableAxes: Theming.fontAxesDemiBold
+                font.pixelSize: root._simple ? Theming.fontSizeLarger : Theming.fontSizeNormal
+                font.variableAxes: root._simple ? Theming.fontAxesMedium : Theming.fontAxesDemiBold
                 verticalAlignment: Text.AlignVCenter
                 topPadding: 0
                 bottomPadding: 0
-                leftPadding: Theming.spacingLg
-                rightPadding: Theming.spacingLg
+                leftPadding: root._simple ? Theming.spacingSm : Theming.spacingLg
+                rightPadding: root._simple ? Theming.spacingSm : Theming.spacingLg
                 selectedTextColor: Theming.primaryOn
                 selectionColor: Theming.primary
                 background: null
@@ -411,13 +414,14 @@ Item {
             id: clearBtn
 
             anchors.right: parent.right
-            anchors.rightMargin: searchBar._iconPad
+            anchors.rightMargin: root._simple ? Theming.spacingSm : searchBar._iconPad
             anchors.verticalCenter: parent.verticalCenter
             visible: root.mode === "clipboard"
+            flat: root._simple
             restShape: MaterialShape.Shape.Square
             morphShape: MaterialShape.Shape.SoftBurst
-            iconColor: Theming.primaryContainerOn
-            bgColor: Theming.primaryContainer
+            iconColor: root._simple ? Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary) : Theming.primaryContainerOn
+            bgColor: root._simple ? "transparent" : Theming.primaryContainer
             iconName: "clear_all"
             onClicked: {
                 if (root.activeItem && root.activeItem.clearAll)
@@ -434,6 +438,16 @@ Item {
         }
     }
 
+    // Spotlight hairline divider between search bar and results list in Simple style
+    Rectangle {
+        visible: root._simple && root.activeItem !== null && root.activeItem.implicitHeight > 0
+        anchors.left: parent.left
+        anchors.right: parent.right
+        y: root.dockAtTop ? (searchBar.y + searchBar.height + Math.round(Theming.spacingLg / 2)) : (searchBar.y - Math.round(Theming.spacingLg / 2))
+        height: 1
+        color: Theming.withAlpha(Theming.surfaceOn, 0.08)
+    }
+
     // Active view, lives on the card's morphing edge, glued to the field's
     // far side (below on top-dock, above on bottom-dock).
     Item {
@@ -441,7 +455,10 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? (searchBar.y + searchBar.height + Theming.spacingMd) : (searchBar.y - Theming.spacingMd - height)
+        y: {
+            const gap = root._simple ? Theming.spacingLg : Theming.spacingMd
+            return root.dockAtTop ? (searchBar.y + searchBar.height + gap) : (searchBar.y - gap - height)
+        }
         height: root.activeItem ? root.activeItem.implicitHeight : 0
         transform: Translate {
             id: listTranslate

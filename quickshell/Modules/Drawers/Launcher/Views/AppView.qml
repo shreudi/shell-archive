@@ -310,6 +310,7 @@ Item {
         property string iconText: ""
         property string subtitleText: ""
         readonly property bool _selected: Boolean(row.list && row.index === row.list.currentIndex)
+        readonly property bool _accentSelected: _selected && MatusConfig.launcher.style !== "simple"
 
         width: row.list ? row.list.width : 0
         height: row.list ? row.list.rowHeight : Math.round(52 * Theming.paddingMultiplier)
@@ -345,7 +346,7 @@ Item {
 
             MatusIcon {
                 text: row.iconText
-                color: row._selected ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: row._accentSelected ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                 font.pixelSize: Theming.iconSizeLg
                 visible: text !== ""
                 Layout.alignment: Qt.AlignVCenter
@@ -359,7 +360,7 @@ Item {
                 // Name and subtitle
                 MatusText {
                     text: row.modelData ? (row.modelData.name || "") : ""
-                    color: row._selected ? Theming.primaryOn : Theming.surfaceOn
+                    color: row._accentSelected ? Theming.primaryOn : Theming.surfaceOn
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
@@ -368,7 +369,7 @@ Item {
 
                 MatusText {
                     text: row.subtitleText
-                    color: row._selected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: row._accentSelected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     size: Theming.fontSizeSmall
                     elide: Text.ElideRight
                     visible: text.length > 0

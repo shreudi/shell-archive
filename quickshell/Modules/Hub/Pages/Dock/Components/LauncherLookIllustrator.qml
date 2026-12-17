@@ -99,6 +99,11 @@ MatusConnectedRect {
                 currentValue: MatusConfig.launcher.style
                 model: [
                     {
+                        "label": "Simple",
+                        "value": "simple",
+                        "icon": "grid_view"
+                    },
+                    {
                         "label": "Material",
                         "value": "material",
                         "icon": "cookie"

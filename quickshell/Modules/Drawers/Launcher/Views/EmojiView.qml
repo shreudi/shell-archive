@@ -105,6 +105,7 @@ Item {
             required property var modelData
 
             readonly property bool _selected: emojiDelegate.index === emojiList.currentIndex
+            readonly property bool _accentSelected: _selected && MatusConfig.launcher.style !== "simple"
 
             width: ListView.view.width
             height: emojiList.rowHeight
@@ -131,7 +132,7 @@ Item {
                     MatusText {
                         anchors.centerIn: parent
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
-                        color: emojiDelegate._selected ? Theming.primaryOn : Theming.surfaceOn
+                        color: emojiDelegate._accentSelected ? Theming.primaryOn : Theming.surfaceOn
                         font.family: {
                             if (!emojiDelegate.modelData)
                                 return Theming.fontFamily
@@ -157,7 +158,7 @@ Item {
 
                     MatusText {
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.n : ""
-                        color: emojiDelegate._selected ? Theming.primaryOn : Theming.surfaceOn
+                        color: emojiDelegate._accentSelected ? Theming.primaryOn : Theming.surfaceOn
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
@@ -166,7 +167,7 @@ Item {
 
                     MatusText {
                         text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
-                        color: emojiDelegate._selected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: emojiDelegate._accentSelected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         size: Theming.fontSizeSmallie
                         elide: Text.ElideRight
                         visible: text.length > 0
