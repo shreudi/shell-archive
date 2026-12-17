@@ -179,9 +179,11 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        implicitHeight: Math.max(Math.round(52 * Theming.paddingMultiplier), resultRow.implicitHeight + Theming.spacingMd * 2)
+        implicitHeight: Math.max(Theming.launcherRowHeight, resultRow.implicitHeight + Theming.spacingMd * 2)
 
         LauncherRowBackground {
+            id: resultBg
+
             selected: true
             hovered: resultMouse.containsMouse
             pressed: resultMouse.pressed
@@ -193,15 +195,13 @@ Item {
         RowLayout {
             id: resultRow
 
-            readonly property bool _accentSelected: MatusConfig.launcher.style !== "simple"
-
             anchors.fill: parent
             anchors.margins: Theming.spacingMd
             spacing: Theming.spacingMd
 
             MatusIcon {
                 text: "function"
-                color: resultRow._accentSelected ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: resultBg.iconColor
                 font.pixelSize: Theming.iconSizeLg
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -223,7 +223,7 @@ Item {
                             return root.resultText
                         return "Calculating..."
                     }
-                    color: resultRow._accentSelected ? Theming.primaryOn : (root.hasError ? Theming.error : Theming.surfaceOn)
+                    color: resultBg.accentSelected ? Theming.primaryOn : (root.hasError ? Theming.error : Theming.surfaceOn)
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
@@ -233,7 +233,7 @@ Item {
                 MatusText {
                     text: "Press Enter to copy"
                     visible: !root.busy && !root.hasError && root.rawResult.length > 0
-                    color: resultRow._accentSelected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: resultBg.secondaryTextColor
                     size: Theming.fontSizeSmallie
                     Layout.fillWidth: true
                 }

@@ -150,8 +150,6 @@ Item {
 
             readonly property bool active: modelData.isDynamic === true ? !Theming.isCustomSource : (Theming.isCustomSource && MatusConfig.theme.customScheme === modelData.id)
             readonly property bool disabled: modelData.disabled === true
-            readonly property bool _selected: colourDelegate.index === colourList.currentIndex
-            readonly property bool _accentSelected: _selected && MatusConfig.launcher.style !== "simple"
 
             width: ListView.view.width
             height: colourList.rowHeight
@@ -159,6 +157,8 @@ Item {
 
             // Selection / hover / press background
             LauncherRowBackground {
+                id: colourBg
+
                 enabled: !colourDelegate.disabled
                 index: colourDelegate.index
                 currentIndex: colourList.currentIndex
@@ -188,7 +188,7 @@ Item {
 
                     MatusText {
                         text: colourDelegate.modelData.name
-                        color: colourDelegate._accentSelected ? Theming.primaryOn : Theming.surfaceOn
+                        color: colourBg.primaryTextColor
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
@@ -197,7 +197,7 @@ Item {
 
                     MatusText {
                         text: colourDelegate.modelData.desc
-                        color: colourDelegate._accentSelected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: colourBg.secondaryTextColor
                         size: Theming.fontSizeSmall
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -207,7 +207,7 @@ Item {
                 MatusIcon {
                     text: "check"
                     visible: colourDelegate.active
-                    color: colourDelegate._accentSelected ? Theming.primaryOn : Theming.primary
+                    color: colourBg.accentSelected ? Theming.primaryOn : Theming.primary
                     font.pixelSize: Theming.iconSizeLg
                     Layout.alignment: Qt.AlignVCenter
                 }

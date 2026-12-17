@@ -14,7 +14,7 @@ Rectangle {
     property var model
     property Component delegate
     property int maxVisibleItems: 8
-    property int rowHeight: Math.round(52 * Theming.paddingMultiplier)
+    property int rowHeight: Theming.launcherRowHeight
 
     readonly property bool _simple: MatusConfig.launcher.style === "simple"
 

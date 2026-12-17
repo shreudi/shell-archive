@@ -11,15 +11,16 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
+import qs.Modules.Drawers.Launcher.Components
 
 // Interactive launcher look preview: live app-view + search field card with mode/style pickers.
 MatusConnectedRect {
     id: root
 
     property var tone: null
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     readonly property bool _simple: MatusConfig.launcher.style === "simple"
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     property int _selectedIdx: 0
 
     readonly property var _apps: [
@@ -134,10 +135,10 @@ MatusConnectedRect {
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: root._simple ? Math.round(4 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier)
-                            anchors.rightMargin: root._simple ? Math.round(4 * Theming.paddingMultiplier) : Math.round(4 * Theming.paddingMultiplier)
+                            anchors.rightMargin: Math.round(4 * Theming.paddingMultiplier)
                             anchors.topMargin: root._simple ? 0 : Math.round(4 * Theming.paddingMultiplier)
                             anchors.bottomMargin: root._simple ? 0 : Math.round(4 * Theming.paddingMultiplier)
-                            spacing: root._simple ? Math.round(6 * Theming.spacingMultiplier) : Math.round(6 * Theming.spacingMultiplier)
+                            spacing: Math.round(6 * Theming.spacingMultiplier)
 
                             // Search icon — Cookie6Sided in Material, plain icon in Simple
                             Item {
@@ -181,11 +182,10 @@ MatusConnectedRect {
                     }
 
                     // Hairline divider in Simple (Spotlight) style
-                    Rectangle {
+                    MatusDivider {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 1
                         visible: root._simple
-                        color: Theming.withAlpha(Theming.surfaceOn, 0.08)
                     }
 
                     // Applications category header
@@ -222,40 +222,18 @@ MatusConnectedRect {
                                 required property int index
                                 required property var modelData
 
-                                readonly property bool _selected: appRow.index === root._selectedIdx
-                                readonly property bool _hovered: rowMa.containsMouse
-                                readonly property bool _accentSelected: _selected && !root._simple
-
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.round(34 * Theming.paddingMultiplier)
 
-                                MatusConnectedRect {
-                                    anchors.fill: parent
-                                    connected: !root._simple
-                                    radius: Math.round(16 * Theming.radiusMultiplier)
-                                    standaloneRadius: Math.min(height / 2, Math.round(16 * Theming.radiusMultiplier))
-                                    first: root._simple ? false : (appRow._selected || appRow._hovered || appRow.index === 0 || (appRow.index - 1) === root._selectedIdx)
-                                    last: root._simple ? false : (appRow._selected || appRow._hovered || appRow.index === root._apps.length - 1 || (appRow.index + 1) === root._selectedIdx)
-                                    color: {
-                                        if (root._simple) {
-                                            if (appRow._selected)
-                                                return Theming.withAlpha(Theming.surfaceOn, 0.12)
-                                            if (appRow._hovered)
-                                                return Theming.withAlpha(Theming.surfaceOn, 0.06)
-                                            return "transparent"
-                                        }
-                                        if (appRow._selected)
-                                            return Theming.primary
-                                        if (appRow._hovered)
-                                            return Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-                                        return Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
-                                    }
+                                LauncherRowBackground {
+                                    id: appRowBg
 
-                                    Behavior on color {
-                                        MatusColorAnim {
-                                            type: MatusAnim.FastEffects
-                                        }
-                                    }
+                                    index: appRow.index
+                                    currentIndex: root._selectedIdx
+                                    hovered: rowMa.containsMouse
+                                    groupFirst: appRow.index === 0
+                                    groupLast: appRow.index === root._apps.length - 1
+                                    maxRadius: Math.round(16 * Theming.radiusMultiplier)
                                 }
 
                                 RowLayout {
@@ -267,7 +245,7 @@ MatusConnectedRect {
                                     MatusIcon {
                                         text: appRow.modelData.icon
                                         font.pixelSize: Math.round(15 * Theming.fontMultiplier)
-                                        color: appRow._accentSelected ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                                        color: appRowBg.iconColor
                                         Layout.alignment: Qt.AlignVCenter
                                     }
 
@@ -280,7 +258,7 @@ MatusConnectedRect {
                                             text: appRow.modelData.name
                                             size: Math.round(11 * Theming.fontMultiplier)
                                             weight: MatusText.Weight.DemiBold
-                                            color: appRow._accentSelected ? Theming.primaryOn : Theming.surfaceOn
+                                            color: appRowBg.primaryTextColor
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }
@@ -288,7 +266,7 @@ MatusConnectedRect {
                                         MatusText {
                                             text: appRow.modelData.subtitle
                                             size: Math.round(9 * Theming.fontMultiplier)
-                                            color: appRow._accentSelected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                                            color: appRowBg.secondaryTextColor
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }

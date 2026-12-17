@@ -439,13 +439,11 @@ Item {
     }
 
     // Spotlight hairline divider between search bar and results list in Simple style
-    Rectangle {
+    MatusDivider {
         visible: root._simple && root.activeItem !== null && root.activeItem.implicitHeight > 0
         anchors.left: parent.left
         anchors.right: parent.right
         y: root.dockAtTop ? (searchBar.y + searchBar.height + Math.round(Theming.spacingLg / 2)) : (searchBar.y - Math.round(Theming.spacingLg / 2))
-        height: 1
-        color: Theming.withAlpha(Theming.surfaceOn, 0.08)
     }
 
     // Active view, lives on the card's morphing edge, glued to the field's

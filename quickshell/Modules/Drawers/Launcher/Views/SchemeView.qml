@@ -170,8 +170,6 @@ Item {
             required property var modelData
 
             readonly property bool active: MatusConfig.theme.matugenType === modelData.value
-            readonly property bool _selected: schemeDelegate.index === schemeList.currentIndex
-            readonly property bool _accentSelected: _selected && MatusConfig.launcher.style !== "simple"
             // Reactive on schemePreviews so rows swap to live trios once the
             // daemon's dry-run batch lands.
             readonly property var swatch: {
@@ -185,6 +183,8 @@ Item {
 
             // Selection / hover / press background.
             LauncherRowBackground {
+                id: schemeBg
+
                 index: schemeDelegate.index
                 currentIndex: schemeList.currentIndex
                 hovered: schemeMouse.containsMouse
@@ -213,7 +213,7 @@ Item {
 
                     MatusText {
                         text: schemeDelegate.modelData.text
-                        color: schemeDelegate._accentSelected ? Theming.primaryOn : Theming.surfaceOn
+                        color: schemeBg.primaryTextColor
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
@@ -222,7 +222,7 @@ Item {
 
                     MatusText {
                         text: schemeDelegate.modelData.desc
-                        color: schemeDelegate._accentSelected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: schemeBg.secondaryTextColor
                         size: Theming.fontSizeSmall
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -232,7 +232,7 @@ Item {
                 MatusIcon {
                     text: "check"
                     visible: schemeDelegate.active
-                    color: schemeDelegate._accentSelected ? Theming.primaryOn : Theming.primary
+                    color: schemeBg.accentSelected ? Theming.primaryOn : Theming.primary
                     font.pixelSize: Theming.iconSizeLg
                     Layout.alignment: Qt.AlignVCenter
                 }
