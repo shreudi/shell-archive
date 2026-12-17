@@ -173,7 +173,7 @@ ColumnLayout {
                 nextIsPressed: !root._grouped && subpagesCol.pressedSubIdx === 0
 
                 iconName: root.ch.iconName ?? "dashboard"
-                title: "Overview"
+                title: root.ch.overviewTitle ?? "Overview"
 
                 onClicked: root.hubState.openChapter(root.chapterIdx, -1)
             }
