@@ -55,7 +55,7 @@ Item {
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? Math.min(1.0, bgRect.baseAlpha + 0.04) : bgRect.baseAlpha)
 
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
         layer.effect: MultiEffect {
             shadowEnabled: MatusConfig.appearance.shadowsEnabled

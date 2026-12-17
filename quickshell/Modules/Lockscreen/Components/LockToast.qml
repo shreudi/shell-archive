@@ -78,7 +78,7 @@ Item {
             return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha)
         }
 
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
         layer.effect: MultiEffect {
             shadowEnabled: MatusConfig.appearance.shadowsEnabled

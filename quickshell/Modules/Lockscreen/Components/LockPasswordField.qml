@@ -79,7 +79,7 @@ Item {
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHigh, (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100)
 
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
         layer.effect: MultiEffect {
             shadowEnabled: MatusConfig.appearance.shadowsEnabled

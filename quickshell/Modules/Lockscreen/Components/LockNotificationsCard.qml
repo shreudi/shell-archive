@@ -281,25 +281,31 @@ Item {
         }
 
         // "+ N more notifications" bubble pill below the card deck
-        Rectangle {
+        Item {
             id: overflowPill
 
             visible: root.remainingCount > 0
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: pillLayout.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
             implicitHeight: Math.round(28 * Theming.paddingMultiplier)
-            radius: Theming.radiusPill
-            color: Theming.withAlpha(Theming.surfaceContainerHigh, (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100)
-            border.width: 1
-            border.color: Theming.withAlpha(Theming.outlineVariant, 0.4)
 
-            layer.enabled: MatusConfig.appearance.shadowsEnabled
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: MatusConfig.appearance.shadowsEnabled
-                blurMax: Theming.shellShadowBlurMax
-                shadowColor: Theming.shellShadowColor
-                shadowOpacity: Theming.shellShadowOpacity
+            Rectangle {
+                id: overflowPillBg
+
+                anchors.fill: parent
+                radius: Theming.radiusPill
+                color: Theming.withAlpha(Theming.surfaceContainerHigh, (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100)
+                border.width: 1
+                border.color: Theming.withAlpha(Theming.outlineVariant, 0.4)
+
+                layer.enabled: overflowPill.visible && MatusConfig.appearance.shadowsEnabled
+                layer.smooth: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: MatusConfig.appearance.shadowsEnabled
+                    blurMax: Theming.shellShadowBlurMax
+                    shadowColor: Theming.shellShadowColor
+                    shadowOpacity: Theming.shellShadowOpacity
+                }
             }
 
             RowLayout {
