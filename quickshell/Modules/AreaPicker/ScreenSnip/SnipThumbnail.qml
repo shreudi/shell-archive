@@ -39,20 +39,24 @@ PanelWindow {
     readonly property var barGeometry: (MatusOverlays.barContent && MatusOverlays.barContent.geometry) ? MatusOverlays.barContent.geometry : null
     readonly property var _barState: (MatusOverlays.barContent && MatusOverlays.barContent.state) ? MatusOverlays.barContent.state : null
     readonly property bool _barRevealed: root._barState ? root._barState.barReveal : (MatusConfig.bar.autoHide !== "always")
+    readonly property real _barRevealProgress: (root._barState && root._barState.revealProgress !== undefined) ? root._barState.revealProgress : (root._barRevealed ? 1 : 0)
     readonly property bool dynamicIslandPillActive: root.barGeometry ? root.barGeometry.isDynamicIslandPill : (MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle !== "notch" && (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")))
     readonly property real dynamicIslandFarEdge: root.barGeometry ? root.barGeometry.dynamicIslandFarEdge : (MatusConfig.bar.island.edgeMargin + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
     readonly property int barClearance: isBarBottom ? Math.round(Math.max(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0), root.dynamicIslandPillActive ? root.dynamicIslandFarEdge : 0)) : 0
+    // Keep PanelWindow.implicitHeight fixed to card.implicitHeight + barClearance so the
+    // surface never resizes while the bottom bar hides/shows; only card.y shifts.
+    // Multiplies by _barRevealProgress so motion tracks the bar's reveal curve 1:1.
+    readonly property int _effectiveBarClearance: Math.round(root.barClearance * root._barRevealProgress)
     // No frame term here: edgeMargin already adds it, so the gap beyond the
     // side bar matches the bottom-bar gap (barClearance omits frame too).
     readonly property int sideBarClearance: isVerticalBar ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0)) : 0
     // Keep sideBarClearancePadding fixed to the full clearance so PanelWindow.implicitWidth
     // never resizes while the bar hides/shows; only card.x shifts via _effectiveSideBarClearance.
-    readonly property int _effectiveSideBarClearance: root._barRevealed ? root.sideBarClearance : 0
+    readonly property int _effectiveSideBarClearance: Math.round(root.sideBarClearance * root._barRevealProgress)
     // Window width must include the side-bar gap when the preview is anchored
     // on the same side as the bar, otherwise the card overflows the window.
     readonly property int sideBarClearancePadding: (isVerticalBar && ((!root.flipRight && root.isLeftBar) || (root.flipRight && !root.isLeftBar))) ? root.sideBarClearance : 0
     readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
-    readonly property int bottomMargin: root.edgeMargin + root.barClearance
     readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
     readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
@@ -89,10 +93,10 @@ PanelWindow {
     anchors.right: root.flipRight
     margins.left: 0
     margins.right: 0
-    margins.bottom: root.bottomMargin
+    margins.bottom: root.edgeMargin
 
     implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer + root.sideBarClearancePadding
-    implicitHeight: card.implicitHeight
+    implicitHeight: card.implicitHeight + root.barClearance
 
     mask: Region {
         item: card
@@ -141,6 +145,7 @@ PanelWindow {
         implicitHeight: root.previewH + root.borderWidth * 2 + root.cardSpacing + root.toolbarH
 
         x: (root.previewOpen && root.entered) ? (root.flipRight ? parent.width - width - root.edgeMargin - (root.isVerticalBar && !root.isLeftBar ? root._effectiveSideBarClearance : 0) : root.edgeMargin + (root.isVerticalBar && root.isLeftBar ? root._effectiveSideBarClearance : 0)) : (root.flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
+        y: root.barClearance - root._effectiveBarClearance
 
         Behavior on x {
             MatusAnim {
