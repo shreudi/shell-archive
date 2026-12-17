@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -41,6 +42,7 @@ Item {
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
     readonly property var _cards: [cardStyle, cardWidgets, cardBar, cardDock, cardLock, cardServices, cardDevices, cardPlugins, cardAbout]
     property bool _firstOpen: true
+    property bool _awaitingFirstFrame: false
 
     function _restartCascade(): void {
         for (let i = 0; i < root._cards.length; i++)
@@ -54,9 +56,20 @@ Item {
 
     function _scheduleCascade(): void {
         root._resetCascade()
-        cascadeDelayTimer.interval = root._firstOpen ? 80 : 16
-        root._firstOpen = false
-        cascadeDelayTimer.restart()
+        cascadeDelayTimer.stop()
+        const win = root.Window.window
+        if (!win || !win.visible) {
+            root._awaitingFirstFrame = false
+            return
+        }
+        if (root._firstOpen) {
+            // Wait for the Wayland surface to map and swap its first frame before
+            // starting the settle timer so the cascade never fights initial GPU uploads.
+            root._awaitingFirstFrame = true
+        } else {
+            cascadeDelayTimer.interval = 16
+            cascadeDelayTimer.restart()
+        }
     }
 
     function resetScroll(): void {
@@ -64,7 +77,7 @@ Item {
     }
 
     Component.onCompleted: {
-        if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+        if (root.visible && root.Window.window && root.Window.window.visible && root.hubState.viewMode === HubState.ViewMode.Home)
             root._scheduleCascade()
         else
             root._resetCascade()
@@ -75,6 +88,7 @@ Item {
             if (root.hubState.viewMode === HubState.ViewMode.Home)
                 root._scheduleCascade()
         } else {
+            root._awaitingFirstFrame = false
             cascadeDelayTimer.stop()
             root._resetCascade()
         }
@@ -84,12 +98,37 @@ Item {
     Timer {
         id: cascadeDelayTimer
 
-        interval: 80
+        interval: 220
         repeat: false
         onTriggered: {
-            if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+            if (root.visible && root.Window.window && root.Window.window.visible && root.hubState.viewMode === HubState.ViewMode.Home)
                 root._restartCascade()
         }
+    }
+
+    Connections {
+        function onVisibleChanged() {
+            const win = root.Window.window
+            if (win && win.visible) {
+                if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+                    root._scheduleCascade()
+            } else {
+                root._awaitingFirstFrame = false
+                cascadeDelayTimer.stop()
+                root._resetCascade()
+            }
+        }
+
+        function onFrameSwapped() {
+            if (!root._awaitingFirstFrame)
+                return
+            root._awaitingFirstFrame = false
+            root._firstOpen = false
+            cascadeDelayTimer.interval = 220
+            cascadeDelayTimer.restart()
+        }
+
+        target: root.Window.window
     }
 
     Connections {
