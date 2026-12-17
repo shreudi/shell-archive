@@ -4,17 +4,17 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Overlays
 import qs.Modules.Bar
 import qs.Modules.Drawers.Dock as Dock
 
 Item {
     id: root
 
-    property int orientation: 0
+    property int orientation: BarGeometry.Orientation.Horizontal
 
     readonly property bool _isVertical: root.orientation === BarGeometry.Orientation.Vertical
     readonly property bool _materialStyle: MatusConfig.bar.widgets.taskbar.style === "material"
+    readonly property bool _monoIcons: MatusConfig.bar.widgets.taskbar.iconStyle === Dock.DockContent.IconStyle.Mono
     readonly property int _pad: Math.round(4 * Theming.paddingMultiplier)
     readonly property int _itemSpacing: Math.round(Theming.spacingXs * Theming.paddingMultiplier)
     readonly property int _containerSize: Theming.barPillHeight - Math.round(4 * Theming.paddingMultiplier)
@@ -22,7 +22,6 @@ Item {
     readonly property bool _edgeAtStart: MatusConfig.bar.position === "top" || MatusConfig.bar.position === "left"
     readonly property bool _previewCardHovered: MatusOverlays.taskbarPreviewPopup ? MatusOverlays.taskbarPreviewPopup.cardHovered : false
 
-    property string _pendingUnpinAppId: ""
     property var _previewCandidate: null
     property var _previewApp: null
 
@@ -125,10 +124,10 @@ Item {
                 materialStyle: root._materialStyle
                 containerSize: root._containerSize
                 iconStyle: MatusConfig.bar.widgets.taskbar.iconStyle
-                iconTint: 90
-                iconSaturation: MatusConfig.bar.widgets.taskbar.iconStyle === 2 ? -100 : 0
-                iconContrast: MatusConfig.bar.widgets.taskbar.iconStyle === 2 ? 25 : 0
-                iconBrightness: MatusConfig.bar.widgets.taskbar.iconStyle === 2 ? -25 : 15
+                iconTint: MatusConfig.bar.widgets.taskbar.iconTint
+                iconSaturation: root._monoIcons ? MatusConfig.bar.widgets.taskbar.monoSaturation : MatusConfig.bar.widgets.taskbar.iconSaturation
+                iconContrast: root._monoIcons ? MatusConfig.bar.widgets.taskbar.monoContrast : MatusConfig.bar.widgets.taskbar.iconContrast
+                iconBrightness: root._monoIcons ? MatusConfig.bar.widgets.taskbar.monoBrightness : MatusConfig.bar.widgets.taskbar.iconBrightness
                 dotSize: Math.max(2, Math.round(3 * Theming.paddingMultiplier))
                 activeDotOpacity: 0.75
                 inactiveDotOpacity: 0.25
@@ -144,29 +143,13 @@ Item {
                 }
 
                 onUnpinRequested: function (appId) {
-                    root._pendingUnpinAppId = appId
-                    unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the taskbar?", "Unpin")
+                    MatusOverlays.confirmUnpinTaskbarApp(appId)
                 }
 
                 onPreviewHoverChanged: function (hovered) {
                     root._reportPreviewHover(appEntry, hovered)
                 }
             }
-        }
-    }
-
-    // Confirm popup for unpinning
-    MatusConfirmPopup {
-        id: unpinPopup
-
-        bar: ({
-                "screen": MatusOverlays.barContent?.screen ?? null
-            })
-        confirmColor: Theming.error
-        confirmTextColor: Theming.errorOn
-        onConfirmed: {
-            if (root._pendingUnpinAppId !== "")
-                MatusTaskbarService.togglePin(root._pendingUnpinAppId)
         }
     }
 }

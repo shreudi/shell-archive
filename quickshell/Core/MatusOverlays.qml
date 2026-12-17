@@ -39,6 +39,7 @@ Singleton {
     signal toggleSystemTray(var anchorWidget, var trayItemData)
     signal showTaskbarPreview(var anchorWidget, var appData)
     signal hideTaskbarPreview
+    signal confirmUnpinTaskbarApp(string appId)
     signal toggleMediaPlayer(var anchorWidget)
     signal toggleDashboard(var view, var anchorWidget)
     signal toggleActiveWindow(var anchorWidget)

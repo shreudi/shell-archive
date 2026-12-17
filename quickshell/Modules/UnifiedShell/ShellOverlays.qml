@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
+import qs.Components.Overlays
 import qs.Modules.Bar
 import qs.Modules.Hub
 import qs.Modules.Notifications
@@ -197,6 +199,23 @@ Item {
         }
     }
 
+    // Unpin confirmation modal for taskbar widget
+    MatusConfirmPopup {
+        id: taskbarUnpinPopup
+
+        property string _pendingAppId: ""
+
+        bar: root.bar
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        onConfirmed: {
+            if (_pendingAppId !== "")
+                MatusTaskbarService.togglePin(_pendingAppId)
+            _pendingAppId = ""
+        }
+        onCancelled: _pendingAppId = ""
+    }
+
     // To toggle overlays
     Connections {
         function onToggleSidebar() {
@@ -291,6 +310,11 @@ Item {
         function onHideTaskbarPreview() {
             if (MatusOverlays.taskbarPreviewPopup)
                 MatusOverlays.taskbarPreviewPopup.hidePreview()
+        }
+
+        function onConfirmUnpinTaskbarApp(appId) {
+            taskbarUnpinPopup._pendingAppId = appId
+            taskbarUnpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the taskbar?", "Unpin")
         }
 
         target: MatusOverlays

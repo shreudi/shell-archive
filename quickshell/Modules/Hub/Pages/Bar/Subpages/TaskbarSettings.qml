@@ -3,6 +3,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
+import qs.Modules.Drawers.Dock as Dock
 
 HubPageBase {
     title: "Taskbar Settings"
@@ -14,10 +15,10 @@ HubPageBase {
         title: "Taskbar Icon Style"
         active: true
         subtitle: {
-            if (MatusConfig.bar.widgets.taskbar.iconStyle === 0)
+            if (MatusConfig.bar.widgets.taskbar.iconStyle === Dock.DockContent.IconStyle.Normal)
                 return "Show all taskbar icons with their original colors"
 
-            if (MatusConfig.bar.widgets.taskbar.iconStyle === 1)
+            if (MatusConfig.bar.widgets.taskbar.iconStyle === Dock.DockContent.IconStyle.Tint)
                 return "Tint taskbar icons with the primary theme color"
 
             return "Render taskbar icons in high-contrast monochrome tint"

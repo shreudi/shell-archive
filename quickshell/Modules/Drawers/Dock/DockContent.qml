@@ -8,15 +8,22 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Modules.Bar
 
 // Dock content entry
 Button {
     id: root
 
+    enum IconStyle {
+        Normal = 0,
+        Tint = 1,
+        Mono = 2
+    }
+
     // --- Public API ---
     required property var appToplevel
     property real iconSize: Theming.dockIconSize
-    property int orientation: 0
+    property int orientation: BarGeometry.Orientation.Horizontal
     property bool edgeAtStart: MatusConfig.bar.position === "bottom"
     property real edgeOffset: Theming.dockConnectedYOffset
     property bool materialStyle: Theming.dockMaterial
@@ -40,7 +47,9 @@ Button {
     property real _squash: 0
 
     // --- Derived Entry State ---
-    readonly property bool _isVertical: root.orientation === 1
+    readonly property bool _isVertical: root.orientation === BarGeometry.Orientation.Vertical
+    readonly property real _edgeCenterOffsetX: root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
+    readonly property real _edgeCenterOffsetY: !root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
     readonly property var desktopEntry: {
         // Read entriesRevision so binding re-evaluates when DesktopEntries finishes scanning or rescans
@@ -207,8 +216,8 @@ Button {
             visible: root.isSeparator
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            anchors.horizontalCenterOffset: root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
-            anchors.verticalCenterOffset: !root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
+            anchors.horizontalCenterOffset: root._edgeCenterOffsetX
+            anchors.verticalCenterOffset: root._edgeCenterOffsetY
             width: root._isVertical ? root.iconSize * 0.6 : 2
             height: root._isVertical ? 2 : root.iconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -249,8 +258,8 @@ Button {
                 visible: root.materialStyle && !root.isSeparator
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.horizontalCenterOffset: root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
-                anchors.verticalCenterOffset: !root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
+                anchors.horizontalCenterOffset: root._edgeCenterOffsetX
+                anchors.verticalCenterOffset: root._edgeCenterOffsetY
                 implicitSize: root.appIsActive ? root.containerSize : root.inactiveContainerSize
                 shape: root.containerShape
                 color: root.containerColor
@@ -268,8 +277,8 @@ Button {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.horizontalCenterOffset: root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
-                anchors.verticalCenterOffset: !root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
+                anchors.horizontalCenterOffset: root._edgeCenterOffsetX
+                anchors.verticalCenterOffset: root._edgeCenterOffsetY
                 width: root.iconDisplaySize
                 height: root.iconDisplaySize
                 source: root.iconSource
@@ -280,7 +289,7 @@ Button {
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 asynchronous: false
-                layer.enabled: (root.iconSource !== "") && (root.iconStyle !== 0 || root.materialStyle)
+                layer.enabled: (root.iconSource !== "") && (root.iconStyle !== DockContent.IconStyle.Normal || root.materialStyle)
                 layer.effect: MultiEffect {
                     // Material style: true monochrome tinted to the container's
                     // on-color. Simple style: Hub-adjustable effect parameters.
