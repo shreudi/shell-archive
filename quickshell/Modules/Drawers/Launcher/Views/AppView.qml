@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
@@ -311,6 +310,7 @@ Item {
             width: ListView.view.width
             height: isHeader ? Theming.iconSizeXl : list.rowHeight
 
+            ListView.onPooled: rowBg.animateTransitions = false
             ListView.onReused: rowBg.snap()
 
             // Section header — app/command group label, non-interactive.

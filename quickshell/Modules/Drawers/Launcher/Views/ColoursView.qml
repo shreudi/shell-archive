@@ -146,7 +146,36 @@ Item {
             }
         }
 
+        function onSchemePreviewsChanged() {
+            if (root.visible) {
+                root.rebuildAllEntries()
+                root.updateFiltered()
+            }
+        }
+
         target: MatusMatugenService
+    }
+
+    Connections {
+        function onOledModeChanged() {
+            if (root.visible) {
+                root.rebuildAllEntries()
+                root.updateFiltered()
+            }
+        }
+
+        target: Theming
+    }
+
+    Connections {
+        function onEnabledChanged() {
+            if (root.visible) {
+                root.rebuildAllEntries()
+                root.updateFiltered()
+            }
+        }
+
+        target: MatusConfig.wallpaper
     }
 
     // Colour palette list
@@ -172,6 +201,7 @@ Item {
             height: colourList.rowHeight
             opacity: disabled ? Theming.opacityDisabled : 1.0
 
+            ListView.onPooled: colourBg.animateTransitions = false
             ListView.onReused: colourBg.snap()
 
             // Selection / hover / press background

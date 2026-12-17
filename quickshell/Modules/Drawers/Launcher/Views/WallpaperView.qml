@@ -43,9 +43,12 @@ Item {
     readonly property bool sourceChooserActive: root.indexSeeded && !Theming.isCustomSource && MatusConfig.wallpaper.enabled && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(root.currentItemUrl())
     readonly property bool sourcePreviewActive: root.sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
 
+    property var _entryCache: ({})
+
     // Unified model merging local directory wallpapers and Wallpaper Engine workshop items
     readonly property var unifiedModel: {
         var items = []
+        var cache = root._entryCache
         var rawQ = root.searchQuery.toLowerCase().trim()
         var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0
         var weSubQuery = isWeQuery ? rawQ.replace(/^we:?\s*/, "").trim() : rawQ
@@ -55,13 +58,21 @@ Item {
         if (!isWeQuery && wallModel.status === FolderListModel.Ready) {
             for (var i = 0; i < wallModel.count; i++) {
                 var u = wallModel.get(i, "fileUrl")
-                items.push({
-                    "fileUrl": u,
-                    "fileName": wallModel.get(i, "fileName"),
-                    "isWE": false,
-                    "weItem": null,
-                    "isAnimated": MatusWallpaperService.isAnimated(u)
-                })
+                var fname = wallModel.get(i, "fileName")
+                var anim = MatusWallpaperService.isAnimated(u)
+                var key = String(u)
+                var cached = cache[key]
+                if (!cached || cached.fileName !== fname || cached.isWE || cached.isAnimated !== anim) {
+                    cached = {
+                        "fileUrl": u,
+                        "fileName": fname,
+                        "isWE": false,
+                        "weItem": null,
+                        "isAnimated": anim
+                    }
+                    cache[key] = cached
+                }
+                items.push(cached)
             }
         }
 
@@ -90,13 +101,20 @@ Item {
                     }
                 }
 
-                items.push({
-                    "fileUrl": "file://" + it.path,
-                    "fileName": it.title || it.id || "",
-                    "isWE": true,
-                    "weItem": it,
-                    "isAnimated": true
-                })
+                var weUrl = "file://" + it.path
+                var weName = it.title || it.id || ""
+                var weCached = cache[weUrl]
+                if (!weCached || weCached.fileName !== weName || !weCached.isWE || weCached.weItem !== it) {
+                    weCached = {
+                        "fileUrl": weUrl,
+                        "fileName": weName,
+                        "isWE": true,
+                        "weItem": it,
+                        "isAnimated": true
+                    }
+                    cache[weUrl] = weCached
+                }
+                items.push(weCached)
             }
         }
 
@@ -384,7 +402,35 @@ Item {
         id: wallScriptModel
 
         objectProp: "fileUrl"
+        comparisonMode: ObjectComparison.Identity
         values: root.unifiedModel
+        onValuesChanged: {
+            if (root.suspended || root.unifiedModel.length === 0)
+                return
+            var targetUrl = root.selectedWallpaperUrl
+            var targetIdx = -1
+            if (targetUrl.length > 0) {
+                for (var i = 0; i < root.unifiedModel.length; i++) {
+                    if (root.unifiedModel[i].fileUrl === targetUrl) {
+                        targetIdx = i
+                        break
+                    }
+                }
+            }
+            if (targetIdx < 0) {
+                for (var j = 0; j < root.unifiedModel.length; j++) {
+                    if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[j].fileUrl)) {
+                        targetIdx = j
+                        break
+                    }
+                }
+            }
+            if (targetIdx >= 0) {
+                carousel.currentIndex = targetIdx
+                carousel.positionViewAtIndex(targetIdx, ListView.Center)
+                root.lastPreviewIndex = targetIdx
+            }
+        }
     }
 
     // Center-snapping thumbnail carousel
@@ -425,33 +471,6 @@ Item {
                 MatusMatugenService.previewSourceIndex = -1
                 if (MatusConfig.wallpaper.livePreview)
                     previewDebounce.schedule()
-            }
-        }
-        onModelChanged: {
-            if (root.suspended || root.unifiedModel.length === 0)
-                return
-            var targetUrl = root.selectedWallpaperUrl
-            var targetIdx = -1
-            if (targetUrl.length > 0) {
-                for (var i = 0; i < root.unifiedModel.length; i++) {
-                    if (root.unifiedModel[i].fileUrl === targetUrl) {
-                        targetIdx = i
-                        break
-                    }
-                }
-            }
-            if (targetIdx < 0) {
-                for (var j = 0; j < root.unifiedModel.length; j++) {
-                    if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[j].fileUrl)) {
-                        targetIdx = j
-                        break
-                    }
-                }
-            }
-            if (targetIdx >= 0) {
-                carousel.currentIndex = targetIdx
-                carousel.positionViewAtIndex(targetIdx, ListView.Center)
-                root.lastPreviewIndex = targetIdx
             }
         }
         model: wallScriptModel

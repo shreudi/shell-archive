@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import "../../../../assets/emojis.js" as EmojiDB
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Components.Animations
@@ -122,6 +121,7 @@ Item {
             width: ListView.view.width
             height: emojiList.rowHeight
 
+            ListView.onPooled: emojiBg.animateTransitions = false
             ListView.onReused: emojiBg.snap()
 
             LauncherRowBackground {

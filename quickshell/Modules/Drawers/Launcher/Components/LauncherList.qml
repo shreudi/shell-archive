@@ -16,13 +16,13 @@ Item {
     property int maxVisibleItems: 8
     property int rowHeight: Theming.launcherRowHeight
 
-    readonly property bool _simple: MatusConfig.launcher.style === "simple"
-
     property alias currentIndex: listViewRef.currentIndex
     property alias count: listViewRef.count
     property alias contentY: listViewRef.contentY
     property alias contentHeight: listViewRef.contentHeight
     property alias listView: listViewRef
+
+    readonly property bool _simple: MatusConfig.launcher.style === "simple"
 
     function incrementCurrentIndex() {
         if (listViewRef.count > 0) {

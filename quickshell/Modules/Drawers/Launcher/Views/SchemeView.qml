@@ -193,6 +193,7 @@ Item {
             width: ListView.view.width
             height: schemeList.rowHeight
 
+            ListView.onPooled: schemeBg.animateTransitions = false
             ListView.onReused: schemeBg.snap()
 
             // Selection / hover / press background.

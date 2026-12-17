@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
@@ -67,6 +66,7 @@ Item {
         MatusDaemonService.send("wipe_clipboard")
         root.entries = []
         root.filteredEntries = []
+        clipScriptModel.values = []
         clipList.currentIndex = -1
         if (launcherContent)
             launcherContent.decodedImages = {}
@@ -264,6 +264,7 @@ Item {
             width: ListView.view.width
             height: clipDelegate.showImage ? clipList.rowHeight * 3 : clipList.rowHeight
 
+            ListView.onPooled: clipBg.animateTransitions = false
             ListView.onReused: clipBg.snap()
 
             // Selection / hover / press background.

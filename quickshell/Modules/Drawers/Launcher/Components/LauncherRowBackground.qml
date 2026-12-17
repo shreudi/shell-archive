@@ -4,10 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Row background for launcher lists: connected M3E cards in Material style,
-// flat transparent rows with a translucent pill highlight in Simple (Spotlight) style.
-// Uses a lightweight Rectangle directly instead of MatusConnectedRect to avoid
-// per-delegate ConnectedRowLayout sibling-walking and Qt.callLater churn.
+// Lightweight row background for launcher lists (Material connected cards or Simple pill highlight).
 Rectangle {
     id: root
 
