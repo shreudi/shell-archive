@@ -104,6 +104,7 @@ Rectangle {
             formattedUsername: root.formattedUsername
             uptimeString: MatusSystemService.uptimeString
             onEditModeToggled: root.editModeToggled()
+            onCloseRequested: root.closeRequested()
             onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
         }
     }
@@ -120,6 +121,7 @@ Rectangle {
             formattedUsername: root.formattedUsername
             uptimeString: MatusSystemService.uptimeString
             onEditModeToggled: root.editModeToggled()
+            onCloseRequested: root.closeRequested()
             onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
         }
     }
@@ -136,6 +138,7 @@ Rectangle {
             formattedUsername: root.formattedUsername
             uptimeString: MatusSystemService.uptimeString
             onEditModeToggled: root.editModeToggled()
+            onCloseRequested: root.closeRequested()
             onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
         }
     }
@@ -152,6 +155,7 @@ Rectangle {
             formattedUsername: root.formattedUsername
             uptimeString: MatusSystemService.uptimeString
             onEditModeToggled: root.editModeToggled()
+            onCloseRequested: root.closeRequested()
             onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
         }
     }
@@ -168,6 +172,7 @@ Rectangle {
             formattedUsername: root.formattedUsername
             uptimeString: MatusSystemService.uptimeString
             onEditModeToggled: root.editModeToggled()
+            onCloseRequested: root.closeRequested()
             onDispatchAfterCloseRequested: fn => root.dispatchAfterCloseRequested(fn)
         }
     }
@@ -352,17 +357,22 @@ Rectangle {
         readonly property var _actions: ["edit", "settings", "lock", "power"]
 
         signal editModeToggled
+        signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
         function _dispatch(action) {
-            if (action === "edit")
+            if (action === "edit") {
                 actionsRoot.editModeToggled()
-            else if (action === "settings")
-                actionsRoot.dispatchAfterCloseRequested(() => MatusOverlays.requestOverlay("hub"))
-            else if (action === "lock")
-                actionsRoot.dispatchAfterCloseRequested(() => Hyprland.dispatch("hl.dsp.global('matushell:lock')"))
-            else if (action === "power")
-                actionsRoot.dispatchAfterCloseRequested(() => MatusOverlays.togglePowerMenu())
+            } else if (action === "settings") {
+                actionsRoot.closeRequested()
+                MatusOverlays.requestOverlay("hub")
+            } else if (action === "lock") {
+                actionsRoot.closeRequested()
+                Hyprland.dispatch("hl.dsp.global('matushell:lock')")
+            } else if (action === "power") {
+                actionsRoot.closeRequested()
+                MatusOverlays.togglePowerMenu()
+            }
         }
 
         implicitWidth: mode === "pill" ? segPill.implicitWidth : buttonsRow.implicitWidth
@@ -444,6 +454,7 @@ Rectangle {
         readonly property real _bottomBarHeight: bannerFace.height * 0.32
 
         signal editModeToggled
+        signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
         // Wallpaper banner section; Loader so the clip texture is created fresh at correct geometry when this face is shown (faces start hidden)
@@ -576,6 +587,7 @@ Rectangle {
             editMode: bannerFace.editMode
             settingsOpen: bannerFace.settingsOpen
             onEditModeToggled: bannerFace.editModeToggled()
+            onCloseRequested: bannerFace.closeRequested()
             onDispatchAfterCloseRequested: fn => bannerFace.dispatchAfterCloseRequested(fn)
 
             transform: Translate {
@@ -605,6 +617,7 @@ Rectangle {
         required property string uptimeString
 
         signal editModeToggled
+        signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
         RowLayout {
@@ -678,6 +691,7 @@ Rectangle {
                 editMode: compactFace.editMode
                 settingsOpen: compactFace.settingsOpen
                 onEditModeToggled: compactFace.editModeToggled()
+                onCloseRequested: compactFace.closeRequested()
                 onDispatchAfterCloseRequested: fn => compactFace.dispatchAfterCloseRequested(fn)
 
                 transform: Translate {
@@ -707,6 +721,7 @@ Rectangle {
         required property string uptimeString
 
         signal editModeToggled
+        signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
         // Full-bleed wallpaper with bottom scrim (Loader so clip texture is created fresh when visible)
@@ -789,6 +804,7 @@ Rectangle {
                 editMode: heroFace.editMode
                 settingsOpen: heroFace.settingsOpen
                 onEditModeToggled: heroFace.editModeToggled()
+                onCloseRequested: heroFace.closeRequested()
                 onDispatchAfterCloseRequested: fn => heroFace.dispatchAfterCloseRequested(fn)
             }
         }
@@ -884,6 +900,7 @@ Rectangle {
         required property string uptimeString
 
         signal editModeToggled
+        signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
         // Subtle decorative corner shape; fixed-size ClippingRectangle avoids FBO reallocation when the header animates height
@@ -952,6 +969,7 @@ Rectangle {
                     editMode: headlineFace.editMode
                     settingsOpen: headlineFace.settingsOpen
                     onEditModeToggled: headlineFace.editModeToggled()
+                    onCloseRequested: headlineFace.closeRequested()
                     onDispatchAfterCloseRequested: fn => headlineFace.dispatchAfterCloseRequested(fn)
                 }
             }
@@ -1032,6 +1050,7 @@ Rectangle {
         readonly property real _innerRadius: Math.max(Theming.radiusSm, Theming.radius - Theming.spacingSm)
 
         signal editModeToggled
+        signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
         RowLayout {
@@ -1147,6 +1166,7 @@ Rectangle {
                         editMode: splitFace.editMode
                         settingsOpen: splitFace.settingsOpen
                         onEditModeToggled: splitFace.editModeToggled()
+                        onCloseRequested: splitFace.closeRequested()
                         onDispatchAfterCloseRequested: fn => splitFace.dispatchAfterCloseRequested(fn)
 
                         transform: Translate {
