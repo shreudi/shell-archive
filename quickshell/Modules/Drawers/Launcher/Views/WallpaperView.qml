@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Qt.labs.folderlistmodel
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -42,9 +43,12 @@ Item {
     readonly property bool sourceChooserActive: root.indexSeeded && !Theming.isCustomSource && MatusConfig.wallpaper.enabled && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(root.currentItemUrl())
     readonly property bool sourcePreviewActive: root.sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
 
+    property var _entryCache: ({})
+
     // Unified model merging local directory wallpapers and Wallpaper Engine workshop items
     readonly property var unifiedModel: {
         var items = []
+        var cache = root._entryCache
         var rawQ = root.searchQuery.toLowerCase().trim()
         var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0
         var weSubQuery = isWeQuery ? rawQ.replace(/^we:?\s*/, "").trim() : rawQ
@@ -53,11 +57,22 @@ Item {
         // Omit local files when the user explicitly searches for "we"
         if (!isWeQuery && wallModel.status === FolderListModel.Ready) {
             for (var i = 0; i < wallModel.count; i++) {
-                items.push({
-                    "fileUrl": wallModel.get(i, "fileUrl"),
-                    "fileName": wallModel.get(i, "fileName"),
-                    "isWE": false
-                })
+                var u = wallModel.get(i, "fileUrl")
+                var fname = wallModel.get(i, "fileName")
+                var anim = MatusWallpaperService.isAnimated(u)
+                var key = String(u)
+                var cached = cache[key]
+                if (!cached || cached.fileName !== fname || cached.isWE || cached.isAnimated !== anim) {
+                    cached = {
+                        "fileUrl": u,
+                        "fileName": fname,
+                        "isWE": false,
+                        "weItem": null,
+                        "isAnimated": anim
+                    }
+                    cache[key] = cached
+                }
+                items.push(cached)
             }
         }
 
@@ -86,12 +101,20 @@ Item {
                     }
                 }
 
-                items.push({
-                    "fileUrl": "file://" + it.path,
-                    "fileName": it.title || it.id || "",
-                    "isWE": true,
-                    "weItem": it
-                })
+                var weUrl = "file://" + it.path
+                var weName = it.title || it.id || ""
+                var weCached = cache[weUrl]
+                if (!weCached || weCached.fileName !== weName || !weCached.isWE || weCached.weItem !== it) {
+                    weCached = {
+                        "fileUrl": weUrl,
+                        "fileName": weName,
+                        "isWE": true,
+                        "weItem": it,
+                        "isAnimated": true
+                    }
+                    cache[weUrl] = weCached
+                }
+                items.push(weCached)
             }
         }
 
@@ -375,6 +398,41 @@ Item {
         }
     }
 
+    ScriptModel {
+        id: wallScriptModel
+
+        objectProp: "fileUrl"
+        comparisonMode: ObjectComparison.Identity
+        values: root.unifiedModel
+        onValuesChanged: {
+            if (root.suspended || root.unifiedModel.length === 0)
+                return
+            var targetUrl = root.selectedWallpaperUrl
+            var targetIdx = -1
+            if (targetUrl.length > 0) {
+                for (var i = 0; i < root.unifiedModel.length; i++) {
+                    if (root.unifiedModel[i].fileUrl === targetUrl) {
+                        targetIdx = i
+                        break
+                    }
+                }
+            }
+            if (targetIdx < 0) {
+                for (var j = 0; j < root.unifiedModel.length; j++) {
+                    if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[j].fileUrl)) {
+                        targetIdx = j
+                        break
+                    }
+                }
+            }
+            if (targetIdx >= 0) {
+                carousel.currentIndex = targetIdx
+                carousel.positionViewAtIndex(targetIdx, ListView.Center)
+                root.lastPreviewIndex = targetIdx
+            }
+        }
+    }
+
     // Center-snapping thumbnail carousel
     ListView {
         id: carousel
@@ -383,6 +441,7 @@ Item {
         clip: true
         orientation: ListView.Horizontal
         reuseItems: true
+        cacheBuffer: root.cardWidthMax * 2
         spacing: root.carouselSpacing
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
@@ -414,48 +473,23 @@ Item {
                     previewDebounce.schedule()
             }
         }
-        onModelChanged: {
-            if (root.suspended || root.unifiedModel.length === 0)
-                return
-            var targetUrl = root.selectedWallpaperUrl
-            var targetIdx = -1
-            if (targetUrl.length > 0) {
-                for (var i = 0; i < root.unifiedModel.length; i++) {
-                    if (root.unifiedModel[i].fileUrl === targetUrl) {
-                        targetIdx = i
-                        break
-                    }
-                }
-            }
-            if (targetIdx < 0) {
-                for (var j = 0; j < root.unifiedModel.length; j++) {
-                    if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[j].fileUrl)) {
-                        targetIdx = j
-                        break
-                    }
-                }
-            }
-            if (targetIdx >= 0) {
-                carousel.currentIndex = targetIdx
-                carousel.positionViewAtIndex(targetIdx, ListView.Center)
-                root.lastPreviewIndex = targetIdx
-            }
-        }
-        model: root.unifiedModel
+        model: wallScriptModel
 
         delegate: Item {
             id: wpCard
 
-            required property url fileUrl
-            required property string fileName
-            required property bool isWE
             required property int index
+            required property var modelData
+            readonly property url fileUrl: modelData ? modelData.fileUrl : ""
+            readonly property string fileName: modelData ? modelData.fileName : ""
+            readonly property bool isWE: modelData ? Boolean(modelData.isWE) : false
+            readonly property var weItem: modelData ? modelData.weItem : null
+            readonly property bool isAnimated: modelData ? Boolean(modelData.isAnimated) : false
             readonly property bool isCurrent: ListView.isCurrentItem
-            readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
-            readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
+            readonly property bool isBlockedByParallax: wpCard.isAnimated && MatusConfig.wallpaper.parallaxEnabled
+            readonly property bool isApplied: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
-            readonly property var weItem: wpCard.isWE ? MatusWallpaperService.weItemFor(fileUrl) : null
 
             width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
             height: root.cardHeight
@@ -551,11 +585,13 @@ Item {
                     }
                 }
 
-                MaterialLoadingIndicator {
+                Loader {
                     anchors.centerIn: parent
-                    implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                    loading: thumbImage.status !== Image.Ready
-                    visible: loading
+                    active: thumbImage.status !== Image.Ready
+                    sourceComponent: MaterialLoadingIndicator {
+                        implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
+                        loading: true
+                    }
                 }
 
                 Rectangle {
@@ -566,7 +602,7 @@ Item {
                     height: width
                     radius: width / 2
                     color: Theming.primaryContainer
-                    visible: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
+                    visible: wpCard.isApplied
 
                     MatusIcon {
                         anchors.centerIn: parent
@@ -580,9 +616,8 @@ Item {
                 Rectangle {
                     id: namePill
 
-                    readonly property bool isApplied: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
                     readonly property real leftOffset: (wpCard.isWE ? weBadge.width + Theming.spacingXs : 0) + Theming.spacingSm
-                    readonly property real rightReserved: (isApplied ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) + Theming.spacingSm
+                    readonly property real rightReserved: (wpCard.isApplied ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) + Theming.spacingSm
                     readonly property real maxPillWidth: Math.max(0, wpCard.width - leftOffset - rightReserved)
 
                     anchors.top: parent.top
@@ -629,73 +664,6 @@ Item {
                         }
                     }
                 }
-
-                // Source-colour dock
-                Rectangle {
-                    id: swatchDock
-
-                    readonly property bool shown: wpCard.isCurrent && root.sourceChooserActive
-
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.margins: Theming.spacingSm
-                    implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacing
-                    implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacing
-                    radius: height / 2
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-                    opacity: shown ? 1.0 : 0.0
-                    visible: opacity > 0.01
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-
-                    Row {
-                        id: swatchRow
-
-                        anchors.centerIn: parent
-                        spacing: Theming.spacing
-
-                        Repeater {
-                            model: MatusMatugenService.sourceColors.length
-
-                            delegate: Item {
-                                id: swatchSlot
-
-                                required property int index
-                                readonly property bool active: (MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index
-                                readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
-
-                                width: Math.round(30 * Theming.paddingMultiplier)
-                                height: width
-
-                                MatusColorSwatch {
-                                    anchors.fill: parent
-                                    colors: swatchSlot.colors
-                                    opacity: swatchSlot.active ? 1.0 : Theming.opacityHint
-                                    scale: swatchSlot.active ? 1.15 : 1.0
-
-                                    Behavior on scale {
-                                        MatusAnim {
-                                            type: MatusAnim.FastEffects
-                                        }
-                                    }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        MatusSoundService.playUi("ui-click")
-                                        MatusMatugenService.previewSourceIndex = swatchSlot.index
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -727,6 +695,73 @@ Item {
                     wheel.accum -= 120
                 }
                 event.accepted = true
+            }
+        }
+    }
+
+    // Source-colour dock — single shared overlay over the centered current card
+    // instead of instantiating per-delegate Repeaters and CurveRenderer Shapes.
+    Rectangle {
+        id: swatchDock
+
+        anchors.bottom: carousel.bottom
+        anchors.horizontalCenter: carousel.horizontalCenter
+        anchors.bottomMargin: Theming.spacingSm
+        z: 10
+        implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacing
+        implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacing
+        radius: height / 2
+        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+        opacity: root.sourceChooserActive ? 1.0 : 0.0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        Row {
+            id: swatchRow
+
+            anchors.centerIn: parent
+            spacing: Theming.spacing
+
+            Repeater {
+                model: MatusMatugenService.sourceColors.length
+
+                delegate: Item {
+                    id: swatchSlot
+
+                    required property int index
+                    readonly property bool active: (MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index
+                    readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
+
+                    width: Math.round(30 * Theming.paddingMultiplier)
+                    height: width
+
+                    MatusColorSwatch {
+                        anchors.fill: parent
+                        colors: swatchSlot.colors
+                        opacity: swatchSlot.active ? 1.0 : Theming.opacityHint
+                        scale: swatchSlot.active ? 1.15 : 1.0
+
+                        Behavior on scale {
+                            MatusAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            MatusSoundService.playUi("ui-click")
+                            MatusMatugenService.previewSourceIndex = swatchSlot.index
+                        }
+                    }
+                }
             }
         }
     }

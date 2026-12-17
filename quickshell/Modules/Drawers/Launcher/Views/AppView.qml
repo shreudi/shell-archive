@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import qs.Core
 import qs.Services
@@ -21,12 +20,29 @@ Item {
 
     // --- Local State ---
     property point lastCursorPos: Qt.point(-1, -1)
-    property var defaultAppModel: []
+    property var _appIndex: []
+    property var _defaultAppModel: []
+    property var _commandIndex: []
+    property var _iconPathCache: ({})
     property var foundEntries: []
     property var filteredCommands: []
     property var unifiedModel: []
+    property bool _isCategorized: false
 
     readonly property bool commandMode: filterText.length > 0 && filterText.charAt(0) === '>'
+    readonly property size _iconDecodeSize: Qt.size(Math.round(Theming.iconSizeXl * Screen.devicePixelRatio), Math.round(Theming.iconSizeXl * Screen.devicePixelRatio))
+    readonly property var _appsHeader: ({
+            "key": "hdr:apps",
+            "header": true,
+            "title": "Applications",
+            "icon": "apps"
+        })
+    readonly property var _cmdsHeader: ({
+            "key": "hdr:cmds",
+            "header": true,
+            "title": "Commands",
+            "icon": "terminal"
+        })
 
     signal closeRequested
     signal commandActivated(var cmd)
@@ -85,33 +101,79 @@ Item {
     }
 
     // --- Search ---
-    function buildDefaultAppModel() {
+    function resolveIconPath(iconName) {
+        if (!iconName)
+            return ""
+        const cached = _iconPathCache[iconName]
+        if (cached !== undefined)
+            return cached
+        const resolved = Quickshell.iconPath(iconName, true)
+        _iconPathCache[iconName] = resolved
+        return resolved
+    }
+
+    function buildAppIndex() {
         const source = DesktopEntries.applications.values
-        const m = []
+        const idx = []
+        const defModel = []
         for (let i = 0; i < source.length; i++) {
             const e = source[i]
-            m.push({
+            const keywordsStr = e.keywords ? e.keywords.join(" ") : ""
+            const row = {
+                "key": "app:" + (e.id || i),
                 "header": false,
                 "kind": "app",
                 "name": e.name,
                 "subtitle": e.genericName || "",
+                "iconName": e.icon || "",
+                "iconText": "",
                 "entry": e
+            }
+            idx.push({
+                "searchBlob": (e.name + "\0" + (e.genericName || "") + "\0" + keywordsStr).toLowerCase(),
+                "row": row
+            })
+            defModel.push(row)
+        }
+        _appIndex = idx
+        _defaultAppModel = defModel
+    }
+
+    function ensureCommandIndex() {
+        if (_commandIndex.length > 0)
+            return
+        const cmds = LauncherCommands.commands
+        const idx = []
+        for (let i = 0; i < cmds.length; i++) {
+            const c = cmds[i]
+            const shorthandsStr = c.shorthands ? c.shorthands.join("\0") : ""
+            idx.push({
+                "cmd": c,
+                "searchBlob": (c.name + "\0" + shorthandsStr).toLowerCase(),
+                "row": {
+                    "key": "cmd:" + c.name,
+                    "header": false,
+                    "kind": "cmd",
+                    "name": c.name,
+                    "subtitle": c.description || "",
+                    "iconSource": "",
+                    "iconText": c.icon || "",
+                    "cmd": c
+                }
             })
         }
-        defaultAppModel = m
+        _commandIndex = idx
     }
 
     function filterApps() {
+        if (_appIndex.length === 0)
+            buildAppIndex()
         const query = filterText.toLowerCase().trim()
         const results = []
-        const source = DesktopEntries.applications.values
+        const source = _appIndex
         for (let i = 0; i < source.length; i++) {
-            const e = source[i]
-            const name = e.name.toLowerCase()
-            const genericName = (e.genericName || "").toLowerCase()
-            const keywords = (e.keywords || []).join(" ").toLowerCase()
-            if (name.indexOf(query) !== -1 || genericName.indexOf(query) !== -1 || keywords.indexOf(query) !== -1) {
-                results.push(e)
+            if (source[i].searchBlob.indexOf(query) !== -1) {
+                results.push(source[i].row)
                 if (results.length >= 50)
                     break
             }
@@ -120,16 +182,18 @@ Item {
     }
 
     function filterCommands() {
+        ensureCommandIndex()
         const query = commandMode ? filterText.substring(1).toLowerCase().trim() : filterText.toLowerCase().trim()
-        filteredCommands = LauncherCommands.commands.filter(function (c) {
-            if (!LauncherCommands.isCommandAvailable(c))
-                return false
-            const nameMatch = c.name.toLowerCase().indexOf(query) !== -1
-            const shorthandMatch = (c.shorthands || []).some(function (s) {
-                return s.toLowerCase().indexOf(query) !== -1
-            })
-            return nameMatch || shorthandMatch
-        })
+        const results = []
+        const source = _commandIndex
+        for (let i = 0; i < source.length; i++) {
+            const item = source[i]
+            if (!LauncherCommands.isCommandAvailable(item.cmd))
+                continue
+            if (query.length === 0 || item.searchBlob.indexOf(query) !== -1)
+                results.push(item.row)
+        }
+        filteredCommands = results
     }
 
     // Flat model for the single categorized list: section headers interleaved
@@ -137,45 +201,18 @@ Item {
     function rebuildModel() {
         const m = []
         if (!commandMode && foundEntries.length > 0) {
-            m.push({
-                "header": true,
-                "title": "Applications",
-                "icon": "apps"
-            })
-            for (let i = 0; i < foundEntries.length; i++) {
-                const e = foundEntries[i]
-                m.push({
-                    "header": false,
-                    "kind": "app",
-                    "name": e.name,
-                    "subtitle": e.genericName || "",
-                    "entry": e,
-                    "groupFirst": i === 0,
-                    "groupLast": i === foundEntries.length - 1
-                })
-            }
+            m.push(_appsHeader)
+            for (let i = 0; i < foundEntries.length; i++)
+                m.push(foundEntries[i])
         }
         if (filteredCommands.length > 0) {
-            m.push({
-                "header": true,
-                "title": "Commands",
-                "icon": "terminal"
-            })
-            for (let i = 0; i < filteredCommands.length; i++) {
-                const c = filteredCommands[i]
-                m.push({
-                    "header": false,
-                    "kind": "cmd",
-                    "name": c.name,
-                    "iconText": c.icon,
-                    "subtitle": c.description || "",
-                    "cmd": c,
-                    "groupFirst": i === 0,
-                    "groupLast": i === filteredCommands.length - 1
-                })
-            }
+            m.push(_cmdsHeader)
+            for (let i = 0; i < filteredCommands.length; i++)
+                m.push(filteredCommands[i])
         }
+        _isCategorized = true
         unifiedModel = m
+        unifiedScriptModel.values = m
         list.currentIndex = firstSelectable()
         if (list.currentIndex >= 0)
             list.positionViewAtIndex(0, ListView.Beginning)
@@ -185,17 +222,21 @@ Item {
     // When no search query is active, bypass filtering/command logic and restore
     // the cached default application list immediately.
     function refresh() {
+        searchDebounceTimer.stop()
         if (filterText.trim().length === 0) {
             filteredCommands = []
             foundEntries = []
+            _isCategorized = false
             if (root.spotlightMode) {
                 unifiedModel = []
+                unifiedScriptModel.values = []
                 list.currentIndex = -1
                 return
             }
-            if (defaultAppModel.length === 0)
-                buildDefaultAppModel()
-            unifiedModel = defaultAppModel
+            if (_defaultAppModel.length === 0)
+                buildAppIndex()
+            unifiedModel = _defaultAppModel
+            unifiedScriptModel.values = _defaultAppModel
             list.currentIndex = firstSelectable()
             if (list.currentIndex >= 0)
                 list.positionViewAtIndex(0, ListView.Beginning)
@@ -222,6 +263,13 @@ Item {
     }
     implicitHeight: (unifiedModel.length === 0 && filterText.length > 0) ? noResultsText.height : list.height
 
+    ScriptModel {
+        id: unifiedScriptModel
+
+        objectProp: "key"
+        comparisonMode: ObjectComparison.Identity
+    }
+
     // Debounces keystrokes before re-filtering.
     Timer {
         id: searchDebounceTimer
@@ -232,7 +280,8 @@ Item {
 
     Connections {
         function onApplicationsChanged() {
-            root.defaultAppModel = []
+            root._appIndex = []
+            root._defaultAppModel = []
             if (root.filterText.trim().length === 0)
                 root.refresh()
         }
@@ -248,7 +297,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root.unifiedModel
+        model: unifiedScriptModel
 
         delegate: Item {
             id: rowItem
@@ -256,42 +305,138 @@ Item {
             required property int index
             required property var modelData
 
+            readonly property bool isHeader: Boolean(rowItem.modelData && rowItem.modelData.header)
+
             width: ListView.view.width
-            height: rowItem.modelData.header ? Theming.iconSizeXl : list.rowHeight
+            height: isHeader ? Theming.iconSizeXl : list.rowHeight
+
+            ListView.onPooled: rowBg.animateTransitions = false
+            ListView.onReused: rowBg.snap()
 
             // Section header — app/command group label, non-interactive.
             // Anchored (not layout) so it stays flush with the row content.
             MatusIcon {
                 id: headerIcon
 
-                visible: rowItem.modelData.header
+                visible: rowItem.isHeader
                 anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
-                text: rowItem.modelData.icon || ""
+                text: rowItem.isHeader ? (rowItem.modelData.icon || "") : ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityNearFull)
                 font.pixelSize: Theming.iconSizeLg
             }
 
             MatusText {
-                visible: rowItem.modelData.header
+                visible: rowItem.isHeader
                 anchors.left: headerIcon.right
                 anchors.leftMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
-                text: rowItem.modelData.title || ""
+                text: rowItem.isHeader ? (rowItem.modelData.title || "") : ""
                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityNearFull)
                 size: Theming.fontSizeSmallie
                 weight: MatusText.Weight.DemiBold
             }
 
-            ResultRow {
-                visible: !rowItem.modelData.header
-                index: rowItem.index
-                modelData: rowItem.modelData
-                list: list
-                iconSource: rowItem.modelData.kind === "app" ? (rowItem.modelData.entry && rowItem.modelData.entry.icon ? Quickshell.iconPath(rowItem.modelData.entry.icon, true) : "") : ""
-                iconText: rowItem.modelData.kind === "cmd" ? (rowItem.modelData.iconText || "") : ""
-                subtitleText: rowItem.modelData.subtitle || ""
+            // Shared result row: app icon or command symbol, name, subtitle, and
+            // selection/hover tint. Flat anchored layout (no RowLayout/ColumnLayout).
+            Item {
+                id: row
+
+                readonly property bool isCmd: !rowItem.isHeader && rowItem.modelData && rowItem.modelData.kind === "cmd"
+                readonly property string iconSource: !rowItem.isHeader && rowItem.modelData && rowItem.modelData.iconName ? root.resolveIconPath(rowItem.modelData.iconName) : ""
+                readonly property string iconText: isCmd ? (rowItem.modelData.iconText || "") : ""
+                readonly property string subtitleText: !rowItem.isHeader && rowItem.modelData ? (rowItem.modelData.subtitle || "") : ""
+                readonly property bool groupFirst: root._isCategorized && (rowItem.index === 0 || (root.unifiedModel[rowItem.index - 1]?.header === true))
+                readonly property bool groupLast: root._isCategorized && (rowItem.index === root.unifiedModel.length - 1 || (root.unifiedModel[rowItem.index + 1]?.header === true))
+
+                visible: !rowItem.isHeader
+                anchors.fill: parent
+
+                LauncherRowBackground {
+                    id: rowBg
+
+                    index: rowItem.index
+                    currentIndex: list.currentIndex
+                    hovered: rowMouse.containsMouse
+                    pressed: rowMouse.pressed
+                    groupFirst: row.groupFirst
+                    groupLast: row.groupLast
+                }
+
+                Image {
+                    id: appIcon
+
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theming.iconSizeXl
+                    height: Theming.iconSizeXl
+                    source: row.iconSource
+                    sourceSize: root._iconDecodeSize
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                    asynchronous: true
+                    visible: row.iconSource !== ""
+                }
+
+                MatusIcon {
+                    id: cmdIcon
+
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: row.iconText
+                    color: rowBg.iconColor
+                    font.pixelSize: Theming.iconSizeLg
+                    visible: row.iconText !== ""
+                }
+
+                Column {
+                    anchors.left: row.isCmd ? cmdIcon.right : (row.iconSource !== "" ? appIcon.right : parent.left)
+                    anchors.leftMargin: Theming.spacingMd
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theming.spacingMd
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 0
+
+                    MatusText {
+                        width: parent.width
+                        text: rowItem.modelData ? (rowItem.modelData.name || "") : ""
+                        color: rowBg.primaryTextColor
+                        size: Theming.fontSizeNormal
+                        weight: MatusText.Weight.DemiBold
+                        elide: Text.ElideRight
+                    }
+
+                    MatusText {
+                        width: parent.width
+                        text: row.subtitleText
+                        color: rowBg.secondaryTextColor
+                        size: Theming.fontSizeSmall
+                        elide: Text.ElideRight
+                        visible: text.length > 0
+                    }
+                }
+
+                MouseArea {
+                    id: rowMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        list.currentIndex = rowItem.index
+                        root.activateCurrent()
+                    }
+                    onPositionChanged: function (mouse) {
+                        var globalPos = mapToGlobal(mouse.x, mouse.y)
+                        if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                            return
+                        root.lastCursorPos = globalPos
+                        if (list.currentIndex !== rowItem.index)
+                            list.currentIndex = rowItem.index
+                    }
+                }
             }
         }
     }
@@ -310,106 +455,5 @@ Item {
         size: Theming.fontSizeNormal
         weight: MatusText.Weight.DemiBold
         horizontalAlignment: Text.AlignHCenter
-    }
-
-    // Shared result row: app icon or command symbol, name, subtitle, and the
-    // selection/hover tint. Activation routes through root.activateCurrent().
-    component ResultRow: Item {
-        id: row
-
-        required property int index
-        required property var modelData
-        property LauncherList list
-        property url iconSource: ""
-        property string iconText: ""
-        property string subtitleText: ""
-
-        width: row.list ? row.list.width : 0
-        height: row.list ? row.list.rowHeight : Theming.launcherRowHeight
-
-        // Selection / hover / press background.
-        LauncherRowBackground {
-            id: rowBg
-
-            index: row.index
-            currentIndex: row.list ? row.list.currentIndex : -1
-            hovered: rowMouse.containsMouse
-            pressed: rowMouse.pressed
-            groupFirst: Boolean(row.modelData && row.modelData.groupFirst)
-            groupLast: Boolean(row.modelData && row.modelData.groupLast)
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theming.spacingMd
-            anchors.rightMargin: Theming.spacingMd
-            spacing: Theming.spacingMd
-
-            // App icon or command symbol
-            Image {
-                source: row.iconSource
-                Layout.preferredWidth: Theming.iconSizeXl
-                Layout.preferredHeight: Theming.iconSizeXl
-                sourceSize: Qt.size(Math.round(Theming.iconSizeXl * Screen.devicePixelRatio), Math.round(Theming.iconSizeXl * Screen.devicePixelRatio))
-                fillMode: Image.PreserveAspectFit
-                mipmap: true
-                asynchronous: true
-                visible: source.toString() !== ""
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            MatusIcon {
-                text: row.iconText
-                color: rowBg.iconColor
-                font.pixelSize: Theming.iconSizeLg
-                visible: text !== ""
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 0
-
-                // Name and subtitle
-                MatusText {
-                    text: row.modelData ? (row.modelData.name || "") : ""
-                    color: rowBg.primaryTextColor
-                    size: Theming.fontSizeNormal
-                    weight: MatusText.Weight.DemiBold
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
-
-                MatusText {
-                    text: row.subtitleText
-                    color: rowBg.secondaryTextColor
-                    size: Theming.fontSizeSmall
-                    elide: Text.ElideRight
-                    visible: text.length > 0
-                    Layout.fillWidth: true
-                }
-            }
-        }
-
-        MouseArea {
-            id: rowMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: {
-                if (row.list)
-                    row.list.currentIndex = row.index
-                root.activateCurrent()
-            }
-            onPositionChanged: function (mouse) {
-                var globalPos = mapToGlobal(mouse.x, mouse.y)
-                if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
-                    return
-                root.lastCursorPos = globalPos
-                if (row.list && row.list.currentIndex !== row.index)
-                    row.list.currentIndex = row.index
-            }
-        }
     }
 }

@@ -1,11 +1,11 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 import qs.Components.Animations
-import qs.Components.Rows
 
-// Row background for launcher lists: connected M3E cards in Material style,
-// flat transparent rows with a translucent pill highlight in Simple (Spotlight) style.
-MatusConnectedRect {
+// Lightweight row background for launcher lists (Material connected cards or Simple pill highlight).
+Rectangle {
     id: root
 
     property int index: -1
@@ -16,6 +16,7 @@ MatusConnectedRect {
     property bool groupFirst: false
     property bool groupLast: false
     property real maxRadius: Theming.radiusLg
+    property bool animateTransitions: true
 
     readonly property bool accentSelected: root.selected && !root._simple
     readonly property color primaryTextColor: root.accentSelected ? Theming.primaryOn : Theming.surfaceOn
@@ -26,13 +27,27 @@ MatusConnectedRect {
     readonly property bool _isolated: root.selected || root.hovered
     readonly property bool _afterSelected: root.index >= 0 && root.currentIndex >= 0 && (root.index - 1) === root.currentIndex
     readonly property bool _beforeSelected: root.index >= 0 && root.currentIndex >= 0 && (root.index + 1) === root.currentIndex
+    readonly property bool _first: root._isolated || root.groupFirst || root._afterSelected
+    readonly property bool _last: root._isolated || root.groupLast || root._beforeSelected
+    readonly property real _standaloneRadius: Math.min(root.height / 2, root.maxRadius)
+    readonly property real _pressRadius: Theming.radiusMultiplier > 0 ? Math.min(root.height / 2, Math.round(28 * Theming.radiusMultiplier)) : 0
+    readonly property real _topRadius: root._simple ? root._standaloneRadius : (root.pressed ? root._pressRadius : (root._first ? root.maxRadius : Theming.radiusSm))
+    readonly property real _bottomRadius: root._simple ? root._standaloneRadius : (root.pressed ? root._pressRadius : (root._last ? root.maxRadius : Theming.radiusSm))
+
+    // Suppresses transition animations for one frame when a ListView delegate is recycled.
+    function snap(): void {
+        animateTransitions = false
+        Qt.callLater(function () {
+            root.animateTransitions = true
+        })
+    }
 
     anchors.fill: parent
-    connected: !root._simple
-    standaloneRadius: Math.min(root.height / 2, root.maxRadius)
-    first: root._simple ? false : (root._isolated || root.groupFirst || root._afterSelected)
-    last: root._simple ? false : (root._isolated || root.groupLast || root._beforeSelected)
-    isPressed: root._simple ? false : root.pressed
+    opacity: root.enabled ? 1.0 : Theming.opacityDisabled
+    topLeftRadius: root._topRadius
+    topRightRadius: root._topRadius
+    bottomLeftRadius: root._bottomRadius
+    bottomRightRadius: root._bottomRadius
     color: {
         if (root._simple) {
             if (root.selected && root.enabled)
@@ -53,8 +68,42 @@ MatusConnectedRect {
     }
 
     Behavior on color {
+        enabled: root.animateTransitions
+
         MatusColorAnim {
             type: MatusAnim.FastEffects
+        }
+    }
+
+    Behavior on topLeftRadius {
+        enabled: root.animateTransitions
+
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Behavior on topRightRadius {
+        enabled: root.animateTransitions
+
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Behavior on bottomLeftRadius {
+        enabled: root.animateTransitions
+
+        MatusAnim {
+            type: MatusAnim.FastSpatial
+        }
+    }
+
+    Behavior on bottomRightRadius {
+        enabled: root.animateTransitions
+
+        MatusAnim {
+            type: MatusAnim.FastSpatial
         }
     }
 }

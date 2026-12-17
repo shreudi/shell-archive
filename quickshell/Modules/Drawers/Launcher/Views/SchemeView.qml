@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -127,12 +127,14 @@ Item {
         filteredSchemes = query.length === 0 ? schemeTypes : schemeTypes.filter(function (t) {
             return t.text.toLowerCase().indexOf(query) !== -1 || t.value.indexOf(query) !== -1
         })
+        schemeScriptModel.values = filteredSchemes
         schemeList.currentIndex = filteredSchemes.length > 0 ? 0 : -1
         schemeList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     // View contract entry point — re-filter from the current filterText.
     function refresh() {
+        searchDebounceTimer.stop()
         root.updateFiltered()
     }
 
@@ -141,9 +143,19 @@ Item {
     }
 
     onFilterTextChanged: searchDebounceTimer.restart()
-    Component.onCompleted: MatusMatugenService.ensureSchemePreviews()
+    Component.onCompleted: {
+        MatusMatugenService.ensureSchemePreviews()
+        schemeScriptModel.values = filteredSchemes
+    }
 
     implicitHeight: filteredSchemes.length === 0 ? noResultsText.height : schemeList.height
+
+    ScriptModel {
+        id: schemeScriptModel
+
+        objectProp: "value"
+        comparisonMode: ObjectComparison.Identity
+    }
 
     // Debounces keystrokes before re-filtering.
     Timer {
@@ -161,7 +173,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root.filteredSchemes
+        model: schemeScriptModel
 
         delegate: Item {
             id: schemeDelegate
@@ -181,6 +193,9 @@ Item {
             width: ListView.view.width
             height: schemeList.rowHeight
 
+            ListView.onPooled: schemeBg.animateTransitions = false
+            ListView.onReused: schemeBg.snap()
+
             // Selection / hover / press background.
             LauncherRowBackground {
                 id: schemeBg
@@ -193,48 +208,52 @@ Item {
                 groupLast: schemeDelegate.index === schemeList.count - 1
             }
 
-            RowLayout {
-                anchors.fill: parent
+            MatusColorSwatch {
+                id: schemeSwatch
+
+                anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                colors: schemeDelegate.swatch
+                width: Theming.iconSizeXl
+                height: width
+            }
+
+            MatusIcon {
+                id: schemeCheck
+
+                anchors.right: parent.right
                 anchors.rightMargin: Theming.spacingMd
-                spacing: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                text: "check"
+                visible: schemeDelegate.active
+                color: schemeBg.accentSelected ? Theming.primaryOn : Theming.primary
+                font.pixelSize: Theming.iconSizeLg
+            }
 
-                MatusColorSwatch {
-                    colors: schemeDelegate.swatch
-                    width: Theming.iconSizeXl
-                    height: width
-                    Layout.alignment: Qt.AlignVCenter
+            Column {
+                anchors.left: schemeSwatch.right
+                anchors.leftMargin: Theming.spacingMd
+                anchors.right: schemeCheck.visible ? schemeCheck.left : parent.right
+                anchors.rightMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 0
+
+                MatusText {
+                    width: parent.width
+                    text: schemeDelegate.modelData.text
+                    color: schemeBg.primaryTextColor
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    elide: Text.ElideRight
                 }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
-
-                    MatusText {
-                        text: schemeDelegate.modelData.text
-                        color: schemeBg.primaryTextColor
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    MatusText {
-                        text: schemeDelegate.modelData.desc
-                        color: schemeBg.secondaryTextColor
-                        size: Theming.fontSizeSmall
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-                }
-
-                MatusIcon {
-                    text: "check"
-                    visible: schemeDelegate.active
-                    color: schemeBg.accentSelected ? Theming.primaryOn : Theming.primary
-                    font.pixelSize: Theming.iconSizeLg
-                    Layout.alignment: Qt.AlignVCenter
+                MatusText {
+                    width: parent.width
+                    text: schemeDelegate.modelData.desc
+                    color: schemeBg.secondaryTextColor
+                    size: Theming.fontSizeSmall
+                    elide: Text.ElideRight
                 }
             }
 
