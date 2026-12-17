@@ -1,8 +1,8 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs.Core
+import qs.Components.Visual
 
 Item {
     id: root
@@ -159,18 +159,8 @@ Item {
                     color: root.surfaceColor
                     opacity: Theming.shellSurfaceOpacity
                     radius: Theming.radiusLg
-                    // Layer exists only for the shadow — skip the FBO pass entirely when shadows are off.
-                    layer.enabled: MatusConfig.appearance.shadowsEnabled
-                    layer.smooth: true
 
-                    layer.effect: MultiEffect {
-                        shadowEnabled: true
-                        shadowColor: Theming.modalShadowColor
-                        shadowOpacity: Theming.modalShadowOpacity
-                        shadowBlur: Theming.modalShadowBlur
-                        shadowVerticalOffset: Theming.modalShadowOffsetY
-                        shadowHorizontalOffset: Theming.modalShadowOffsetX
-                    }
+                    MatusShellShadow {}
                 }
 
                 Item {

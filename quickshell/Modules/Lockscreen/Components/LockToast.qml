@@ -62,7 +62,7 @@ Item {
         }
     }
 
-    // Frosted glass background with MultiEffect blurred shadow (decoupled from spinning icon)
+    // Frosted glass background with MultiEffect shadow (RectangularShadow fills behind translucent glass and darkens it)
     Rectangle {
         id: bgRect
 
@@ -78,15 +78,13 @@ Item {
             return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha)
         }
 
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
+        layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
         layer.effect: MultiEffect {
             shadowEnabled: MatusConfig.appearance.shadowsEnabled
-            blurMax: 16
-            shadowBlur: 0.6
-            shadowColor: Theming.shadow
-            shadowOpacity: 0.3
-            shadowVerticalOffset: 2
+            blurMax: Theming.shellShadowBlurMax
+            shadowColor: Theming.shellShadowColor
+            shadowOpacity: Theming.shellShadowOpacity
         }
 
         Behavior on color {

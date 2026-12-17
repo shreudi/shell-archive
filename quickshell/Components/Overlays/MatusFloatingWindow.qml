@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import qs.Core
+import qs.Components.Visual
 
 FloatingWindow {
     id: root
@@ -65,24 +65,17 @@ FloatingWindow {
         }
     }
 
-    // Background separated from content so the MultiEffect shadow doesn't distort content.
+    // Background separated from content so the shadow doesn't distort content.
     Rectangle {
         id: bgRect
 
         anchors.fill: parent
         color: root.surfaceColor
         opacity: Theming.shellSurfaceOpacity
-        // Square surface (radius 0): Hyprland's decoration:rounding owns the window corners.
-        layer.enabled: root.enableShadow && MatusConfig.appearance.shadowsEnabled
-        layer.smooth: true
 
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: Theming.modalShadowColor
-            shadowOpacity: Theming.modalShadowOpacity
-            shadowBlur: Theming.modalShadowBlur
-            shadowVerticalOffset: Theming.modalShadowOffsetY
-            shadowHorizontalOffset: Theming.modalShadowOffsetX
+        // Square surface (radius 0): Hyprland's decoration:rounding owns the window corners.
+        MatusShellShadow {
+            active: root.enableShadow
         }
     }
 

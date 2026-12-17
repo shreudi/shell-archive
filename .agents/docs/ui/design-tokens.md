@@ -178,21 +178,13 @@ Theming color transparency is set by the user (stored in `MatusConfig`) and appl
 *   `lockscreen.elementTransparency` (Default: `0.88`): Lock screen glass elements — password field, toast, notification cards, quick tools, power menu pill.
 
 ### 4.3 Shadow Tokens
-Two shadow recipes, both using the matugen M3 `shadow` color:
+A single unified **Shell shadow** recipe using the matugen M3 `shadow` color (see [shadows.md](shadows.md) for the full selection guide and component list):
 
-**Shell shadow** (unified shell surface, `ShellBackgrounds.qml`) — Caelestia-style recipe:
 *   `shellShadowColor`: M3 `shadow` color (from matugen).
-*   `shellShadowOpacity` (0.7): Shadow alpha.
-*   `shellShadowBlurMax` (20): MultiEffect `blurMax` in px — `shadowBlur` and offsets are left at their MultiEffect defaults (1.0 / 0 / 0), so this is the effective blur.
-*   Applied with a single full-surface static `paddingRect` (`Qt.rect(0, 0, width, height)`) covering the whole shell background.
-*   Gated by `MatusConfig.shadowsEnabled` (Hub → Style → Appearance); `layer.enabled` stays on regardless — the flattened FBO is required for seamless blur (see `advanced-masking.md`).
-
-**Modal shadow** (Hub window `MatusFloatingWindow`, centered modals `MatusCenteredModal`):
-*   `modalShadowColor`: M3 `shadow` color (from matugen).
-*   `modalShadowOpacity` (0.3): Shadow alpha.
-*   `modalShadowBlur` (1.0): MultiEffect blur ratio (× default `blurMax: 32` → 32px effective blur).
-*   `modalShadowOffsetY` (0) / `modalShadowOffsetX` (0): Shadow offsets.
-*   Also gated by `MatusConfig.shadowsEnabled` — both hosts gate `layer.enabled` so the FBO pass is skipped entirely when off.
+*   `shellShadowOpacity` (0.4): Shadow alpha.
+*   `shellShadowBlurMax` (20): Effective blur in px (`RectangularShadow.blur` / `MultiEffect.blurMax` / `BlobField.shadowRadius`).
+*   **Simple rects & rounded rects**: Use `MatusShellShadow` (`qs.Components.Visual`) — a zero-FBO `RectangularShadow` (`z: -1`, `anchors.fill: parent`, auto-inherits `parent.radius`) gated by `MatusConfig.appearance.shadowsEnabled && active`.
+*   **Complex / concaved shapes**: `BlobField` computes shadows analytically in-shader (`ShellBackgrounds.qml`); `MatusConcavedRect` / per-corner-radius hosts (`WallpaperFloatingBar`, `EditModeDrawer`, `EditModeToolbar`, `IslandBackground` notch mode, `LockNotificationsCard` stacked cards) use `MultiEffect` with `shellShadow*` tokens.
 
 **Adaptive contrast scrim** (bar-edge shadow, `AdaptiveShadow.qml` + `BarFloatStyleIllustrator` preview): a shared 5-stop gradient recipe over `Theming.surfaceContainerLowest`, alpha stops scaled by the user's `shadowStrength` — `scrimAlphaNear` (0.70), `scrimAlphaMid` (0.35), `scrimAlphaSoft` (0.12), `scrimAlphaFade` (0.03); the edge stop is full `shadowStrength`.
 

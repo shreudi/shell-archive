@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.Core
@@ -290,17 +289,8 @@ Item {
                         anchors.fill: parent
                         radius: Theming.radiusLg
                         color: Theming.surfaceContainer
-                        layer.enabled: MatusConfig.appearance.shadowsEnabled
-                        layer.smooth: true
 
-                        layer.effect: MultiEffect {
-                            shadowEnabled: true
-                            shadowColor: Theming.modalShadowColor
-                            shadowOpacity: Theming.modalShadowOpacity
-                            shadowBlur: Theming.modalShadowBlur
-                            shadowVerticalOffset: Theming.modalShadowOffsetY
-                            shadowHorizontalOffset: Theming.modalShadowOffsetX
-                        }
+                        MatusShellShadow {}
                     }
 
                     MatusSearchList {

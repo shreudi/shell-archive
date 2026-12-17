@@ -58,6 +58,7 @@ This directory contains the authoritative developer documentation, architecture 
 | Document | Primary Focus | Key Concepts & Symbols |
 | :--- | :--- | :--- |
 | **[design-tokens.md](ui/design-tokens.md)** | Design tokens, multipliers, typography, radii, shadows | `Theming`, `fontMultiplier`, `paddingMultiplier`, `spacingMultiplier`, `radiusMultiplier`, variable axes |
+| **[shadows.md](ui/shadows.md)** | Unified shell shadow system & selection guide | `MatusShellShadow`, `Theming.shellShadow*`, `BlobField` shader shadows, `MultiEffect` complex-shape fallback |
 | **[colours-hierarchy.md](ui/colours-hierarchy.md)** | 6-tier Caelestia tonal surface hierarchy | `Theming.surface` (Tone 6), `surfaceContainer` (Tone 12), `surfaceContainerHighest` (Tone 22), `primary` |
 | **[components.md](ui/components.md)** | Complete shared component catalog & API reference | `MatusButton`, `MatusIconButton`, `MatusSlider`, `MatusWaveSlider`, `MatusToggleRow`, `MatusConcavedRect` (static Hub chrome/illustrations), `MaterialShape` |
 | **[motion-and-shapes.md](ui/motion-and-shapes.md)** | Material 3 motion taxonomy, duration tiers, curve signatures | `MatusMotion`, `MatusAnim`, `PopAnim`, `SlideAnim`, `FadeAnim`, `RevealAnim`, `ShapeSettleAnim`, spring physics |
@@ -100,7 +101,7 @@ When starting any task, consult this table to find the required reading:
 | **Modifying or adding a Go backend subsystem or CLI command** | `.agents/docs/backend/architecture.md`, `.agents/docs/backend/ipc-protocol.md`, `.agents/docs/backend/cli-reference.md` |
 | **Adding or modifying a QML service or hardware listener** | `.agents/docs/constraints/performance.md`, `.agents/docs/architecture/system-services.md`, `.agents/docs/backend/ipc-protocol.md` |
 | **Adding or modifying desktop sound effects or audio feedback** | `.agents/docs/architecture/sound-effects.md`, `.agents/docs/constraints/performance.md` |
-| **Creating or styling UI components or buttons** | `.agents/docs/ui/design-tokens.md`, `.agents/docs/ui/colours-hierarchy.md`, `.agents/docs/ui/components.md` |
+| **Creating or styling UI components or buttons** | `.agents/docs/ui/design-tokens.md`, `.agents/docs/ui/colours-hierarchy.md`, `.agents/docs/ui/components.md`, `.agents/docs/ui/shadows.md` |
 | **Implementing animations, transitions, or size morphs** | `.agents/docs/ui/motion-and-shapes.md`, `.agents/docs/constraints/performance.md` |
 | **Modifying status bar, dock, popouts, or unified layer window** | `.agents/docs/architecture/unified-shell.md`, `.agents/docs/architecture/bar-panels.md`, `.agents/docs/architecture/drawers.md` |
 | **Working on Settings Hub, subpages, or settings rows** | `.agents/docs/architecture/settings-hub.md`, `.agents/docs/architecture/hub-tones.md`, `.agents/docs/ui/components.md` |

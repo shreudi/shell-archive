@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Components.Visual
 
 // Hugging background: full-height strip fused into the frame ring.
 // Faded once by the shellBackground layer — no per-container fade.
@@ -31,7 +30,5 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theming.surface
-
-        MatusShellShadow {}
     }
 }
