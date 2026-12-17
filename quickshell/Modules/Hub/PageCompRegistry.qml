@@ -255,6 +255,11 @@ Singleton {
                 Component {
                     BarNotificationsSettings {}
                 }
+
+                // id: 19
+                Component {
+                    TaskbarSettings {}
+                }
             }
         },
         // 3 — Dock & Launcher

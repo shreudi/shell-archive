@@ -194,6 +194,22 @@ Singleton {
             styleOptions: []
         },
         {
+            id: "taskbar",
+            name: "Taskbar",
+            icon: "apps",
+            subPageIdx: 19,
+            styleOptions: [
+                {
+                    text: "Simple",
+                    value: "simple"
+                },
+                {
+                    text: "Material",
+                    value: "material"
+                }
+            ]
+        },
+        {
             id: "settingsToggle",
             name: "Settings",
             icon: "settings",
@@ -385,6 +401,8 @@ Singleton {
             return w.controlCenter?.style ?? "material"
         case "osIcon":
             return w.osIcon?.style ?? "material"
+        case "taskbar":
+            return w.taskbar?.style ?? "simple"
         case "settingsToggle":
         case "notificationToggle":
         case "themeToggle":
@@ -438,6 +456,10 @@ Singleton {
         case "osIcon":
             w.osIcon.style = value
             MatusLogger.log("Set", "OS icon style: " + value)
+            break
+        case "taskbar":
+            w.taskbar.style = value
+            MatusLogger.log("Set", "Taskbar style: " + value)
             break
         case "settingsToggle":
         case "notificationToggle":

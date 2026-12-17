@@ -617,6 +617,12 @@ Item {
                         property bool useGreeting: true
                         property string idleText: ""
                     }
+
+                    property JsonObject taskbar: JsonObject {
+                        property string style: "simple"
+                        property bool previewEnabled: true
+                        property int iconStyle: 0
+                    }
                 }
 
                 property JsonObject island: JsonObject {

@@ -20,6 +20,7 @@ Singleton {
     property var barContent: null
     property var drawersContent: null
     property var systemTrayPopup: null
+    property var taskbarPreviewPopup: null
     property var activeOverlay: null
     property var _prevActiveOverlay: null
     // Overlays currently visible or animating closed (rendered by background feeders).
@@ -36,6 +37,8 @@ Singleton {
 
     // --- Toggle Signals (emitted by widgets + shortcuts, consumed by hosts) ---
     signal toggleSystemTray(var anchorWidget, var trayItemData)
+    signal showTaskbarPreview(var anchorWidget, var appData)
+    signal hideTaskbarPreview
     signal toggleMediaPlayer(var anchorWidget)
     signal toggleDashboard(var view, var anchorWidget)
     signal toggleActiveWindow(var anchorWidget)
