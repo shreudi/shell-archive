@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
+import qs.Components.Visual
 import qs.Modules.Drawers.Dock
 import qs.Modules.Drawers.Launcher
 
@@ -48,7 +49,7 @@ Item {
     property bool needsKeyboardFocus: launcherActive
     // Float mode reserves frameInset (margin + frame-ring thickness), not just the margin, so
     // tiled windows never overlap the lifted dock's top strip in bar-connected x dock-float.
-    readonly property int dockReservationZone: launcherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + root.frameInset : -1)
+    readonly property int dockReservationZone: morphLauncherActive ? -1 : (dockInstance.exclusiveZoneHeight > 0 ? dockInstance.exclusiveZoneHeight + root.frameInset : -1)
 
     // --- Layout & Reveal State ---
     // Lifts the drawer off the screen edge: frame-ring clearance in connected
@@ -73,8 +74,12 @@ Item {
     // Bottom paint headroom so connected-mode running dots can overhang the
     // dock's bottom edge without being clipped by the viewport.
     readonly property int dotOverhangBuffer: Theming.dockConnectedYOffset
-    readonly property bool launcherActive: launcherLoader.item && launcherLoader.item.isOpen
-    readonly property bool showDock: !launcherActive && dockInstance.isActive
+    readonly property bool isSpotlight: MatusConfig.launcher.mode === "spotlight"
+    readonly property Loader _activeLauncherLoader: isSpotlight ? spotlightLoader : launcherLoader
+    readonly property bool launcherActive: Boolean(_activeLauncherLoader.item && _activeLauncherLoader.item.isOpen)
+    readonly property bool morphLauncherActive: !isSpotlight && launcherActive
+    readonly property bool spotlightActive: isSpotlight && launcherActive
+    readonly property bool showDock: !morphLauncherActive && dockInstance.isActive
     readonly property bool dockHoverZoneActive: MatusConfig.dock.enabled && !MatusEditMode.presented && (!MatusConfig.dock.pinned || dockInstance.visHideDock)
     readonly property real roundedCornerRadius: MatusConfig.dock.roundCornerRadius
 
@@ -85,7 +90,7 @@ Item {
             return false
         if (MatusEditMode.active)
             return MatusEditMode.showDock && MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0
-        return launcherActive || showDock
+        return morphLauncherActive || showDock
     }
     property bool _ready: false
     property int _revealDuration: MatusMotion.durationDefaultSpatial
@@ -97,9 +102,9 @@ Item {
     // Panel size: dock width/height at rest, launcher view size while open
     // or sliding out (clamped to the screen for wide views).
     readonly property int panelWidth: {
-        if (!launcherActive && !drawerMotion.isSlide)
+        if (!morphLauncherActive && !drawerMotion.isSlide)
             return dockInstance.desiredWidth
-        if (!launcherActive && drawerMotion.slideWidth > 0) {
+        if (!morphLauncherActive && drawerMotion.slideWidth > 0) {
             const maxSlideW = screen ? screen.width - 2 * (frameInset + Theming.spacingXl) : 0
             return maxSlideW > 0 ? Math.min(drawerMotion.slideWidth, maxSlideW) : drawerMotion.slideWidth
         }
@@ -108,7 +113,7 @@ Item {
         return maxW > 0 ? Math.min(desired, maxW) : desired
     }
     readonly property int panelHeight: {
-        if (launcherActive)
+        if (morphLauncherActive)
             return launcherLoader.item ? launcherLoader.item.implicitHeight : 400
         if (drawerMotion.isSlide)
             return drawerMotion.slideHeight > 0 ? drawerMotion.slideHeight : (launcherLoader.item ? launcherLoader.item.implicitHeight : 400)
@@ -124,20 +129,22 @@ Item {
         // focus grab would steal keystrokes from edit mode or auth input.
         if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
-        drawerMotion.latchMotion()
+        if (!isSpotlight)
+            drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher")
     }
 
     function closeLauncher() {
-        if (launcherLoader.item)
-            launcherLoader.item.close()
+        if (_activeLauncherLoader.item)
+            _activeLauncherLoader.item.close()
     }
 
     // To toggle a launcher command view
     function toggleCommand(name) {
         if (MatusEditMode.presented || MatusPolkitService.isActive)
             return
-        drawerMotion.latchMotion()
+        if (!isSpotlight)
+            drawerMotion.latchMotion()
         MatusOverlays.requestOverlay("launcher", "toggleCommand", [name])
     }
 
@@ -162,12 +169,31 @@ Item {
         }
     }
 
+    onIsSpotlightChanged: {
+        if (launcherLoader.item && launcherLoader.item.isOpen)
+            launcherLoader.item.close()
+        if (spotlightLoader.item && spotlightLoader.item.isOpen)
+            spotlightLoader.item.close()
+        if (root._ready)
+            MatusOverlays.registerOverlay("launcher", root.isSpotlight ? spotlightLoader : launcherLoader, true)
+    }
+
+    onSpotlightActiveChanged: {
+        if (spotlightActive) {
+            spotlightScaleAnim.stop()
+            spotlightCard.scale = 0.82
+            spotlightScaleAnim.start()
+        } else {
+            spotlightScaleAnim.stop()
+        }
+    }
+
     Component.onCompleted: {
         _updateRevealMotion()
         revealProgress = reveal ? 1 : 0
         _ready = true
         MatusOverlays.drawersContent = root
-        MatusOverlays.registerOverlay("launcher", launcherLoader, true)
+        MatusOverlays.registerOverlay("launcher", root.isSpotlight ? spotlightLoader : launcherLoader, true)
     }
 
     anchors.fill: parent
@@ -179,10 +205,7 @@ Item {
 
         anchors.fill: parent
         visible: root.launcherActive
-        onClicked: {
-            if (launcherLoader.item)
-                launcherLoader.item.close()
-        }
+        onClicked: root.closeLauncher()
     }
 
     Timer {
@@ -209,8 +232,8 @@ Item {
         active: root.launcherActive
         windows: root.shellPanel ? [root.shellPanel] : []
         onCleared: {
-            if (root.launcherActive && launcherLoader.item)
-                launcherLoader.item.close()
+            if (root.launcherActive)
+                root.closeLauncher()
         }
     }
 
@@ -235,7 +258,7 @@ Item {
         id: drawerMotion
 
         dockEnabled: MatusConfig.dock.enabled
-        launcherActive: root.launcherActive
+        launcherActive: root.morphLauncherActive
         revealProgress: root.revealProgress
         launcherItem: launcherLoader.item
     }
@@ -293,7 +316,7 @@ Item {
                 panelScreen: root.screen
                 hovered: root.dockHovered
                 previewCardHovered: dockPreview.hovered
-                opacity: (root.launcherActive || drawerMotion.isSlide || (!dockInstance.isActive && root.revealProgress <= 0)) ? 0 : 1
+                opacity: (root.morphLauncherActive || drawerMotion.isSlide || (!dockInstance.isActive && root.revealProgress <= 0)) ? 0 : 1
                 visible: opacity > 0.01
 
                 onLauncherRequested: root.toggleLauncher()
@@ -311,7 +334,7 @@ Item {
                 active: false
                 asynchronous: true
                 anchors.fill: parent
-                opacity: (root.launcherActive || (drawerMotion.isSlide && root.revealProgress > 0)) ? 1 : 0
+                opacity: (root.morphLauncherActive || (drawerMotion.isSlide && root.revealProgress > 0)) ? 1 : 0
                 visible: opacity > 0.01
                 focus: true
                 sourceComponent: Launcher {}
@@ -341,6 +364,112 @@ Item {
 
             MatusAnim {
                 type: MatusAnim.SlowEffects
+            }
+        }
+    }
+
+    // Centered Spotlight launcher card — scales from center on open, fades on close.
+    Item {
+        id: spotlightCard
+
+        readonly property bool _expanded: spotlightLoader.item ? spotlightLoader.item.hasContent : false
+
+        width: {
+            const desired = spotlightLoader.item ? spotlightLoader.item.implicitWidth : Theming.dockPanelWidth
+            const maxW = root.screen ? root.screen.width - 2 * (root.frameInset + Theming.spacingXl) : desired
+            return maxW > 0 ? Math.min(desired, maxW) : desired
+        }
+        height: {
+            const desired = spotlightLoader.item ? spotlightLoader.item.implicitHeight : 0
+            const maxH = root.screen ? root.screen.height - 2 * (root.frameInset + Theming.spacingXl) : desired
+            return maxH > 0 ? Math.min(desired, maxH) : desired
+        }
+        x: (parent.width - width) / 2
+        y: (parent.height - height) / 2
+        transformOrigin: Item.Center
+        opacity: root.spotlightActive ? 1 : 0
+        visible: opacity > 0.01
+        focus: root.spotlightActive
+
+        // Floating card background + analytical shadow (unclipped so shadow isn't cut)
+        Rectangle {
+            anchors.fill: parent
+            radius: spotlightCard._expanded ? Theming.radiusLg : (height / 2)
+            color: Theming.shellSurface
+
+            Behavior on radius {
+                enabled: root.spotlightActive && spotlightCard.opacity > 0.01
+
+                MatusAnim {
+                    type: MatusAnim.DefaultSpatial
+                }
+            }
+
+            MatusShellShadow {
+                active: spotlightCard.opacity > 0.01
+            }
+        }
+
+        // Absorb clicks inside the card so they don't fall through to outsideClickCatcher
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: function (event) {
+                if (spotlightLoader.item)
+                    spotlightLoader.item.forceSearchFocus()
+                event.accepted = true
+            }
+        }
+
+        // Clipped content host for the Spotlight Launcher
+        Item {
+            anchors.fill: parent
+            clip: true
+
+            Loader {
+                id: spotlightLoader
+
+                active: false
+                asynchronous: true
+                anchors.fill: parent
+                focus: true
+                sourceComponent: Launcher {
+                    spotlightMode: true
+                }
+                onLoaded: MatusOverlays.notifyLoaded("launcher")
+            }
+        }
+
+        NumberAnimation {
+            id: spotlightScaleAnim
+
+            target: spotlightCard
+            property: "scale"
+            to: 1.0
+            duration: MatusMotion.durationDefaultSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MatusMotion.curveDefaultSpatial
+        }
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        Behavior on width {
+            enabled: root.spotlightActive && !spotlightScaleAnim.running
+
+            MatusAnim {
+                type: MatusAnim.SlowEffects
+            }
+        }
+
+        Behavior on height {
+            enabled: root.spotlightActive && spotlightCard.opacity > 0.01
+
+            MatusAnim {
+                type: MatusAnim.DefaultSpatial
             }
         }
     }

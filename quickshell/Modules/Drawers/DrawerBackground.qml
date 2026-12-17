@@ -4,8 +4,8 @@ import "../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
-import qs.Components.Visual
 import qs.Components.Animations
+import qs.Components.Visual
 
 Item {
     id: root

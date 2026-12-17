@@ -832,7 +832,7 @@ Item {
                 property string style: "material"
 
                 onModeChanged: {
-                    if (mode !== "morph") {
+                    if (mode !== "morph" && mode !== "spotlight") {
                         MatusLogger.error("Cfg", "launcher.mode '" + mode + "' invalid, reset to morph")
                         mode = "morph"
                     }

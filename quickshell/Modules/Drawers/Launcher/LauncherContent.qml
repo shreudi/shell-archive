@@ -29,6 +29,7 @@ Item {
     property var decodedImages: ({}) // Shared decoded-image cache
     property string mode: "apps"
     property Component appView: AppView {} // default view for the launcher is AppView
+    property bool spotlightMode: false
 
     // --- Local State ---
     // Guards searchField.onTextChanged while a mode is switching
@@ -53,6 +54,9 @@ Item {
     readonly property Item activeItem: activeLoader.item
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property bool _simple: MatusConfig.launcher.style === "simple"
+    readonly property bool _searchAtTop: dockAtTop || spotlightMode
+    readonly property bool _showHints: !spotlightMode || activeCommand !== null || commandFilterText.trim().length > 0
+    readonly property bool hasContent: _showHints || (activeItem !== null && activeItem.implicitHeight > 0)
 
     signal closeRequested
 
@@ -192,16 +196,18 @@ Item {
 
     implicitHeight: {
         let contentH = 0
-        if (root.activeItem)
+        if (root.activeItem && (!root.spotlightMode || root.activeItem.implicitHeight > 0))
             contentH = root.activeItem.implicitHeight + (root._simple ? Theming.spacingLg : Theming.spacingMd)
 
-        return contentH + searchBar.height + controlHints.height + Theming.spacing
+        const hintsH = root._showHints ? (controlHints.height + Theming.spacing) : 0
+        return contentH + searchBar.height + hintsH
     }
 
     // Row of navigation/action hints — always anchored at the bottom of the launcher.
     Row {
         id: controlHints
 
+        visible: root._showHints
         y: root.height - height
         anchors.horizontalCenter: parent.horizontalCenter
         height: 22 * Theming.spacingMultiplier
@@ -238,7 +244,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? 0 : (root.height - height - Theming.spacing - controlHints.height)
+        y: root._searchAtTop ? 0 : (root.height - height - Theming.spacing - controlHints.height)
         height: root._simple ? Theming.rowHeightSlim : Math.round(52 * Theming.paddingMultiplier)
         radius: root._simple ? Math.round(10 * Theming.radiusMultiplier) : height / 2
         color: root._simple ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
@@ -443,7 +449,7 @@ Item {
         visible: root._simple && root.activeItem !== null && root.activeItem.implicitHeight > 0
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? (searchBar.y + searchBar.height + Math.round(Theming.spacingLg / 2)) : (searchBar.y - Math.round(Theming.spacingLg / 2))
+        y: root._searchAtTop ? (searchBar.y + searchBar.height + Math.round(Theming.spacingLg / 2)) : (searchBar.y - Math.round(Theming.spacingLg / 2))
     }
 
     // Active view, lives on the card's morphing edge, glued to the field's
@@ -455,7 +461,7 @@ Item {
         anchors.right: parent.right
         y: {
             const gap = root._simple ? Theming.spacingLg : Theming.spacingMd
-            return root.dockAtTop ? (searchBar.y + searchBar.height + gap) : (searchBar.y - gap - height)
+            return root._searchAtTop ? (searchBar.y + searchBar.height + gap) : (searchBar.y - gap - height)
         }
         height: root.activeItem ? root.activeItem.implicitHeight : 0
         transform: Translate {
@@ -535,6 +541,11 @@ Item {
             }
             if (typeof item.launcherContent !== "undefined")
                 item.launcherContent = root
+            if (typeof item.spotlightMode !== "undefined") {
+                item.spotlightMode = Qt.binding(function () {
+                    return root.spotlightMode
+                })
+            }
             item.closeRequested.connect(root.closeRequested)
             if (item.refresh)
                 item.refresh()

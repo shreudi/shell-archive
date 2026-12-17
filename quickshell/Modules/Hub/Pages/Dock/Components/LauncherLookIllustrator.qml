@@ -21,6 +21,7 @@ MatusConnectedRect {
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
 
     readonly property bool _simple: MatusConfig.launcher.style === "simple"
+    readonly property bool _spotlight: MatusConfig.launcher.mode === "spotlight"
     property int _selectedIdx: 0
 
     readonly property var _apps: [
@@ -56,7 +57,7 @@ MatusConnectedRect {
         HubIllustratorHeader {
             icon: "apps"
             title: "Launcher look"
-            subtitle: "Merged with dock · " + (root._simple ? "Simple Spotlight search with translucent highlight" : "Material search pill with connected result cards")
+            subtitle: (root._spotlight ? "Centered Spotlight" : "Merged with dock") + " · " + (root._simple ? "Simple Spotlight search with translucent highlight" : "Material search pill with connected result cards")
             tone: root.effTone
         }
 
@@ -70,7 +71,7 @@ MatusConnectedRect {
             radius: Math.round(12 * Theming.radiusMultiplier)
             color: root.effTone.bg
 
-            // Launcher panel fused into the bottom edge (Morph mode)
+            // Launcher panel — fused into the bottom edge (Morph) or centered floating card (Spotlight)
             Item {
                 id: launcherPanel
 
@@ -79,9 +80,21 @@ MatusConnectedRect {
                 width: Math.min(stage.width - Math.round(48 * Theming.paddingMultiplier), Math.round(320 * Theming.paddingMultiplier))
                 height: panelCol.implicitHeight + Math.round(18 * Theming.paddingMultiplier)
                 x: (stage.width - width) / 2
-                y: stage.height - height
+                y: root._spotlight ? (stage.height - height) / 2 : (stage.height - height)
+
+                Rectangle {
+                    anchors.fill: parent
+                    visible: root._spotlight
+                    radius: Theming.radiusLg
+                    color: Theming.surface
+
+                    MatusShellShadow {
+                        active: root._spotlight
+                    }
+                }
 
                 MatusConcavedRect {
+                    visible: !root._spotlight
                     x: -launcherPanel._fillet
                     width: parent.width + 2 * launcherPanel._fillet
                     height: parent.height
@@ -306,6 +319,11 @@ MatusConnectedRect {
                         "label": "Morph",
                         "value": "morph",
                         "icon": "line_curve"
+                    },
+                    {
+                        "label": "Spotlight",
+                        "value": "spotlight",
+                        "icon": "search"
                     }
                 ]
                 onSelected: function (value) {

@@ -8,10 +8,16 @@ Item {
     id: root
 
     property bool isOpen: false
+    property bool spotlightMode: false
+    readonly property bool hasContent: launcherContent.hasContent
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property int contentPad: Theming.panelPaddingLg
-    readonly property int topMargin: (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : root.contentPad
-    readonly property int bottomMargin: root.dockAtTop ? Theming.spacingMd : Theming.spacing
+    readonly property int topMargin: {
+        if (spotlightMode)
+            return (MatusConfig.launcher.style === "simple" || !launcherContent.hasContent) ? Theming.spacingMd : root.contentPad
+        return (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : root.contentPad
+    }
+    readonly property int bottomMargin: (spotlightMode || root.dockAtTop) ? Theming.spacingMd : Theming.spacing
 
     function open() {
         present("", "")
@@ -48,25 +54,36 @@ Item {
     }
 
     function present(commandName, initialText) {
-        isOpen = true
         if (commandName !== "")
             launcherContent.openCommand(commandName, initialText || "", true)
         else
             launcherContent.reset()
+        isOpen = true
         Qt.callLater(function () {
             launcherContent.forceSearchFocus()
         })
         MatusLogger.log("Launcher", commandName !== "" ? "Opened " + commandName : "Opened")
     }
 
+    function forceSearchFocus() {
+        launcherContent.forceSearchFocus()
+    }
+
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
     implicitWidth: launcherContent.implicitWidth + 2 * Theming.panelPaddingLg
-    onIsOpenChanged: MatusSoundService.playPanel(isOpen)
+    onIsOpenChanged: {
+        if (spotlightMode)
+            MatusSoundService.play(isOpen ? MatusSoundService.keys.uiToggleOn : MatusSoundService.keys.uiToggleOff)
+        else
+            MatusSoundService.playPanel(isOpen)
+    }
     focus: true
 
     // Launcher UI content — search field, results list, and command views.
     LauncherContent {
         id: launcherContent
+
+        spotlightMode: root.spotlightMode
 
         anchors.left: parent.left
         anchors.right: parent.right

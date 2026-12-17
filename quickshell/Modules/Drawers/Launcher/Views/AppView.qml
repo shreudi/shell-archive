@@ -17,6 +17,7 @@ Item {
     // --- Public API ---
     property string filterText: ""
     property int maxVisibleItems: 8
+    property bool spotlightMode: false
 
     // --- Local State ---
     property point lastCursorPos: Qt.point(-1, -1)
@@ -187,6 +188,11 @@ Item {
         if (filterText.trim().length === 0) {
             filteredCommands = []
             foundEntries = []
+            if (root.spotlightMode) {
+                unifiedModel = []
+                list.currentIndex = -1
+                return
+            }
             if (defaultAppModel.length === 0)
                 buildDefaultAppModel()
             unifiedModel = defaultAppModel
@@ -205,7 +211,15 @@ Item {
         searchDebounceTimer.stop()
     }
 
-    onFilterTextChanged: searchDebounceTimer.restart()
+    onSpotlightModeChanged: root.refresh()
+    onFilterTextChanged: {
+        if (root.spotlightMode && filterText.trim().length === 0) {
+            searchDebounceTimer.stop()
+            root.refresh()
+            return
+        }
+        searchDebounceTimer.restart()
+    }
     implicitHeight: (unifiedModel.length === 0 && filterText.length > 0) ? noResultsText.height : list.height
 
     // Debounces keystrokes before re-filtering.
