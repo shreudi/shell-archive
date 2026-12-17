@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
@@ -127,13 +126,12 @@ Item {
         scale: 0.9
 
         // Floating card shadow (matches EditModeDrawer & CardPoster)
-        RectangularShadow {
-            anchors.fill: parent
+        MatusShellShadow {
+            active: root.opacity > 0.05
             radius: MatusEditMode.cardRadius
-            color: Theming.withAlpha(Theming.shadow, Theming.modalShadowOpacity * root.opacity)
+            color: Theming.withAlpha(Theming.shellShadowColor, Theming.shellShadowOpacity * root.opacity)
             blur: Math.round(30 * Theming.paddingMultiplier * root.opacity)
             spread: Math.round(10 * Theming.paddingMultiplier * root.opacity)
-            visible: MatusConfig.appearance.shadowsEnabled && root.opacity > 0.05
         }
 
         // Floating panel surface

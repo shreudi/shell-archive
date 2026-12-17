@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
@@ -62,7 +61,7 @@ Item {
         }
     }
 
-    // Frosted glass background with MultiEffect blurred shadow (decoupled from spinning icon)
+    // Frosted glass background with zero-FBO shadow (decoupled from spinning icon)
     Rectangle {
         id: bgRect
 
@@ -78,16 +77,7 @@ Item {
             return Theming.withAlpha(Theming.surfaceContainerHigh, bgRect.baseAlpha)
         }
 
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            shadowEnabled: MatusConfig.appearance.shadowsEnabled
-            blurMax: 16
-            shadowBlur: 0.6
-            shadowColor: Theming.shadow
-            shadowOpacity: 0.3
-            shadowVerticalOffset: 2
-        }
+        MatusShellShadow {}
 
         Behavior on color {
             MatusColorAnim {

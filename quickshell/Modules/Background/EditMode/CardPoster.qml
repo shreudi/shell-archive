@@ -1,12 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
 // Edit-mode card underlay: sharp wallpaper, clipped blueprint grid, and sweep
@@ -64,13 +64,12 @@ Item {
     }
 
     // Floating desktop card shadow
-    RectangularShadow {
-        anchors.fill: parent
+    MatusShellShadow {
+        active: MatusEditMode.progress > 0.05
         radius: root._cardCornerRadius
-        color: Theming.withAlpha(Theming.shadow, Theming.modalShadowOpacity * MatusEditMode.progress)
+        color: Theming.withAlpha(Theming.shellShadowColor, Theming.shellShadowOpacity * MatusEditMode.progress)
         blur: Math.round(30 * Theming.paddingMultiplier * MatusEditMode.progress / root._safeScale)
         spread: Math.round(10 * Theming.paddingMultiplier * MatusEditMode.progress / root._safeScale)
-        visible: MatusConfig.appearance.shadowsEnabled && MatusEditMode.progress > 0.05
     }
 
     // Fixed-size rounded card clip (animates via scale, zero FBO reallocation)

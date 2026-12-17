@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
@@ -46,7 +45,7 @@ Item {
         service: MatusNightLightService
     }
 
-    // Frosted glass background pill with MultiEffect blurred shadow (decoupled from buttons)
+    // Frosted glass background pill with zero-FBO shadow (decoupled from buttons)
     Rectangle {
         id: bgRect
 
@@ -56,16 +55,7 @@ Item {
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? Math.min(1.0, bgRect.baseAlpha + 0.04) : bgRect.baseAlpha)
 
-        layer.enabled: MatusConfig.appearance.shadowsEnabled
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            shadowEnabled: MatusConfig.appearance.shadowsEnabled
-            blurMax: 20
-            shadowBlur: 0.75
-            shadowColor: Theming.shadow
-            shadowOpacity: 0.4
-            shadowVerticalOffset: 2
-        }
+        MatusShellShadow {}
 
         Behavior on color {
             MatusColorAnim {

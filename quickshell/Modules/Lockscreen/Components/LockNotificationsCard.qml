@@ -197,11 +197,9 @@ Item {
                         layer.smooth: true
                         layer.effect: MultiEffect {
                             shadowEnabled: MatusConfig.appearance.shadowsEnabled
-                            blurMax: 20
-                            shadowBlur: 0.75
-                            shadowColor: Theming.shadow
-                            shadowOpacity: 0.4
-                            shadowVerticalOffset: 2
+                            blurMax: Theming.shellShadowBlurMax
+                            shadowColor: Theming.shellShadowColor
+                            shadowOpacity: Theming.shellShadowOpacity
                         }
                     }
 
@@ -295,16 +293,7 @@ Item {
             border.width: 1
             border.color: Theming.withAlpha(Theming.outlineVariant, 0.4)
 
-            layer.enabled: MatusConfig.appearance.shadowsEnabled
-            layer.smooth: true
-            layer.effect: MultiEffect {
-                shadowEnabled: MatusConfig.appearance.shadowsEnabled
-                blurMax: 16
-                shadowBlur: 0.6
-                shadowColor: Theming.shadow
-                shadowOpacity: 0.35
-                shadowVerticalOffset: 1
-            }
+            MatusShellShadow {}
 
             RowLayout {
                 id: pillLayout

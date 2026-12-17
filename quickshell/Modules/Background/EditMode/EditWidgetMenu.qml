@@ -4,6 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Rows
+import qs.Components.Visual
 
 // Per-widget context menu inside edit mode (DesktopMenuCard layout: flat card,
 // connected rows directly inside, no inner well)
@@ -60,6 +61,8 @@ Item {
         color: Theming.shellSurface
         opacity: 0.0
         scale: 0.9
+
+        MatusShellShadow {}
 
         Column {
             id: menuColumn

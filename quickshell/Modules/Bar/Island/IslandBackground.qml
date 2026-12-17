@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 import qs.Components.Animations
+import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.UnifiedShell
 
@@ -69,7 +70,8 @@ Item {
         width: Math.max(root.width, root.maxWidth) + 2 * (root.shadowMargin + root.roundedCornerRadius)
         height: Math.max(root.height, root.maxHeight) + 2 * root.shadowMargin
         anchors.centerIn: parent
-        layer.enabled: visible && MatusConfig.appearance.shadowsEnabled
+        // Only allocate an FBO for notch mode's concaved BlobField; pill mode uses zero-FBO MatusShellShadow.
+        layer.enabled: visible && MatusConfig.appearance.shadowsEnabled && !root.isPill
         layer.smooth: true
 
         layer.effect: MultiEffect {
@@ -79,7 +81,7 @@ Item {
             shadowOpacity: Theming.shellShadowOpacity
         }
 
-        // Pill mode: floating capsule morphing corner radius and drop shadow
+        // Pill mode: floating capsule morphing corner radius and zero-FBO drop shadow
         Rectangle {
             id: pillShape
 
@@ -89,6 +91,10 @@ Item {
             height: root.height > 0 ? root.height : (root.bar && root.bar.dynamicIsland ? root.bar.dynamicIsland.currentHeight : 0)
             radius: root.effectiveRadius
             color: MatusConfig.bar.island.transparent ? Theming.shellSurface : Theming.surface
+
+            MatusShellShadow {
+                active: root.isPill
+            }
 
             Behavior on radius {
                 MatusAnim {

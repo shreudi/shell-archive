@@ -291,16 +291,10 @@ Item {
     readonly property real opacityScrimHeavy: 0.5
     readonly property real opacityScrimModal: 0.45
 
-    // --- Public API: Shadow Tokens (Hub window + centered modals + shell surface) ---
-
-    readonly property color modalShadowColor: shadow
-    readonly property real modalShadowOpacity: 0.3
-    readonly property real modalShadowBlur: 1.0
-    readonly property int modalShadowOffsetY: 0
-    readonly property int modalShadowOffsetX: 0
+    // --- Public API: Shadow Tokens (unified shell surface + modals) ---
 
     readonly property color shellShadowColor: shadow
-    readonly property real shellShadowOpacity: 0.7
+    readonly property real shellShadowOpacity: 0.4
     readonly property int shellShadowBlurMax: 20
 
     // Adaptive contrast scrim gradient stops (bar-edge shadow, shared by
