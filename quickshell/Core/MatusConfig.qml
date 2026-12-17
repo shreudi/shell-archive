@@ -828,13 +828,17 @@ Item {
             }
 
             property JsonObject launcher: JsonObject {
-                property string mode: "morph"
+                property string mode: "merge"
                 property string style: "material"
 
                 onModeChanged: {
-                    if (mode !== "morph") {
-                        MatusLogger.error("Cfg", "launcher.mode '" + mode + "' invalid, reset to morph")
-                        mode = "morph"
+                    if (mode === "morph") {
+                        mode = "merge"
+                        return
+                    }
+                    if (mode !== "merge" && mode !== "spotlight") {
+                        MatusLogger.error("Cfg", "launcher.mode '" + mode + "' invalid, reset to merge")
+                        mode = "merge"
                     }
                 }
 

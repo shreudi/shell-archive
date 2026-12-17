@@ -8,10 +8,16 @@ Item {
     id: root
 
     property bool isOpen: false
+    property bool spotlightMode: false
+    readonly property bool hasContent: launcherContent.hasContent
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-    readonly property int contentPad: Theming.panelPaddingLg
-    readonly property int topMargin: (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : root.contentPad
-    readonly property int bottomMargin: root.dockAtTop ? Theming.spacingMd : Theming.spacing
+    readonly property int contentPad: spotlightMode ? Theming.spacing : Theming.panelPaddingLg
+    readonly property int topMargin: {
+        if (spotlightMode)
+            return Theming.spacing
+        return (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : Theming.panelPaddingLg
+    }
+    readonly property int bottomMargin: spotlightMode ? Theming.spacing : (root.dockAtTop ? Theming.spacingMd : Theming.spacing)
 
     function open() {
         present("", "")
@@ -48,32 +54,43 @@ Item {
     }
 
     function present(commandName, initialText) {
-        isOpen = true
         if (commandName !== "")
             launcherContent.openCommand(commandName, initialText || "", true)
         else
             launcherContent.reset()
+        isOpen = true
         Qt.callLater(function () {
             launcherContent.forceSearchFocus()
         })
         MatusLogger.log("Launcher", commandName !== "" ? "Opened " + commandName : "Opened")
     }
 
+    function forceSearchFocus() {
+        launcherContent.forceSearchFocus()
+    }
+
     implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
-    implicitWidth: launcherContent.implicitWidth + 2 * Theming.panelPaddingLg
-    onIsOpenChanged: MatusSoundService.playPanel(isOpen)
+    implicitWidth: launcherContent.implicitWidth + 2 * root.contentPad
+    onIsOpenChanged: {
+        if (spotlightMode)
+            MatusSoundService.play(isOpen ? MatusSoundService.keys.uiToggleOn : MatusSoundService.keys.uiToggleOff)
+        else
+            MatusSoundService.playPanel(isOpen)
+    }
     focus: true
 
     // Launcher UI content — search field, results list, and command views.
     LauncherContent {
         id: launcherContent
 
+        spotlightMode: root.spotlightMode
+
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: Theming.panelPaddingLg
-        anchors.rightMargin: Theming.panelPaddingLg
+        anchors.leftMargin: root.contentPad
+        anchors.rightMargin: root.contentPad
         anchors.topMargin: root.topMargin
         anchors.bottomMargin: root.bottomMargin
         focus: true
