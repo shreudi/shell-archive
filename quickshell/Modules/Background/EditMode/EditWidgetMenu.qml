@@ -34,10 +34,14 @@ Item {
     x: root._anchor ? root._anchor.x : 0
     y: root._anchor ? root._anchor.y : 0
 
-    // Widget-add scale entrance, replayed on every show
-    onVisibleChanged: if (root.visible && root._shown) {
-        menuPop.reset()
-        Qt.callLater(menuPop.start)
+    on_ShownChanged: {
+        if (root._shown) {
+            menuScaleAnim.stop()
+            menuCard.scale = 0.82
+            menuScaleAnim.start()
+        } else {
+            menuScaleAnim.stop()
+        }
     }
 
     Behavior on opacity {
@@ -46,10 +50,13 @@ Item {
         }
     }
 
-    PopAnim {
-        id: menuPop
+    MatusAnim {
+        id: menuScaleAnim
 
         target: menuCard
+        property: "scale"
+        to: 1.0
+        type: MatusAnim.DefaultSpatial
     }
 
     Rectangle {
@@ -59,8 +66,8 @@ Item {
         height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
-        opacity: 0.0
-        scale: 0.9
+        scale: 0.82
+        transformOrigin: Item.Center
 
         MatusShellShadow {}
 

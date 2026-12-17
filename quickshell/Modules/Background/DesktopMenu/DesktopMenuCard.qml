@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
+import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
 
@@ -18,16 +19,8 @@ Item {
 
     readonly property int _rowWidth: Math.round(256 * Theming.paddingMultiplier)
     readonly property int _cardPad: Math.round(8 * Theming.paddingMultiplier)
-    readonly property real _scaleCollapsed: 0.94
-    readonly property real _animationOffset: 12
 
     property bool _isOpen: false
-    property bool _animating: false
-    property real _openProgress: _isOpen ? 1 : 0
-
-    readonly property real _animY: _animationOffset * (1 - _openProgress)
-    readonly property real _scaleValue: _scaleCollapsed + (1.0 - _scaleCollapsed) * _openProgress
-    readonly property real _opacityValue: _isOpen ? 1 : Math.min(1, _openProgress)
 
     signal exitFinished
 
@@ -46,7 +39,7 @@ Item {
 
     onClosingChanged: {
         if (root.closing) {
-            if (root._openProgress <= 0 && !root._animating)
+            if (cardBg.opacity <= 0.001 && !opacityAnim.running)
                 root.exitFinished()
             else
                 root._isOpen = false
@@ -54,22 +47,12 @@ Item {
     }
 
     on_IsOpenChanged: {
-        _animating = true
-        _openProgress = _isOpen ? 1 : 0
-    }
-
-    Behavior on _openProgress {
-        NumberAnimation {
-            duration: root._isOpen ? MatusMotion.durationDefaultEffects : MatusMotion.durationFastEffects
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: root._isOpen ? MatusMotion.curveDefaultEffects : MatusMotion.curveFastEffects
-            onRunningChanged: {
-                if (!running && root._animating) {
-                    root._animating = false
-                    if (!root._isOpen)
-                        root.exitFinished()
-                }
-            }
+        if (root._isOpen) {
+            scaleAnim.stop()
+            cardBg.scale = 0.82
+            scaleAnim.start()
+        } else {
+            scaleAnim.stop()
         }
     }
 
@@ -80,10 +63,30 @@ Item {
         height: menuColumn.height + 2 * root._cardPad
         radius: Theming.radiusLg
         color: Theming.shellSurface
-        opacity: root._opacityValue
-        scale: root._scaleValue
-        y: root._animY
+        opacity: root._isOpen ? 1 : 0
+        scale: 0.82
         transformOrigin: Item.Center
+
+        MatusAnim {
+            id: scaleAnim
+
+            target: cardBg
+            property: "scale"
+            to: 1.0
+            type: MatusAnim.DefaultSpatial
+        }
+
+        Behavior on opacity {
+            MatusAnim {
+                id: opacityAnim
+
+                type: MatusAnim.FastEffects
+                onRunningChanged: {
+                    if (!running && !root._isOpen && root.closing)
+                        root.exitFinished()
+                }
+            }
+        }
 
         Column {
             id: menuColumn

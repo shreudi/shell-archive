@@ -38,6 +38,7 @@ Item {
     readonly property real _contentHeight: pageLoader.item ? pageLoader.item.flickable.contentHeight : 0
     // Panel stays hidden until the async page lands, so the pre-load fallback height never renders
     readonly property bool _pageReady: pageLoader.status === Loader.Ready || pageLoader.status === Loader.Error
+    readonly property bool _active: root._shown && root._pageReady
 
     // User-drag offset from the anchor (header bar), reset when the panel reopens or switches widget
     property real _dragX: 0
@@ -63,7 +64,7 @@ Item {
     // Zero geometry while hidden so the chrome window mask contributes nothing
     width: root.visible ? implicitWidth : 0
     height: root.visible ? implicitHeight : 0
-    opacity: (root._shown && root._pageReady) ? 1.0 : 0.0
+    opacity: root._active ? 1.0 : 0.0
     visible: opacity > 0.001
 
     // Beside-widget anchor plus user drag, clamped inside the canvas;
@@ -81,14 +82,20 @@ Item {
         }
     }
 
+    on_ActiveChanged: {
+        if (root._active) {
+            panelScaleAnim.stop()
+            panelCard.scale = 0.82
+            panelScaleAnim.start()
+        } else {
+            panelScaleAnim.stop()
+        }
+    }
+
     onVisibleChanged: {
         if (visible) {
             root._dragX = 0
             root._dragY = 0
-            if (root._shown) {
-                panelPop.reset()
-                Qt.callLater(panelPop.start)
-            }
         }
     }
 
@@ -110,20 +117,21 @@ Item {
         target: MatusEditMode
     }
 
-    // Widget-add scale entrance host: shadow, surface, and content scale
-    // together (root keeps its own fast fade for enter/exit)
-    PopAnim {
-        id: panelPop
+    MatusAnim {
+        id: panelScaleAnim
 
         target: panelCard
+        property: "scale"
+        to: 1.0
+        type: MatusAnim.DefaultSpatial
     }
 
     Item {
         id: panelCard
 
         anchors.fill: parent
-        opacity: 0.0
-        scale: 0.9
+        scale: 0.82
+        transformOrigin: Item.Center
 
         // Floating card shadow (matches EditModeDrawer & CardPoster)
         MatusShellShadow {
