@@ -197,11 +197,11 @@ Item {
         return contentH + searchBar.height + controlHints.height + Theming.spacing
     }
 
-    // Row of navigation/action hints.
+    // Row of navigation/action hints — always anchored at the bottom of the launcher.
     Row {
         id: controlHints
 
-        y: root.dockAtTop ? 0 : (searchBar.y + searchBar.height + Theming.spacing)
+        y: root.height - height
         anchors.horizontalCenter: parent.horizontalCenter
         height: 22 * Theming.spacingMultiplier
         spacing: Theming.spacingLg
@@ -237,7 +237,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? (controlHints.y + controlHints.height + Theming.spacing) : (root.height - height - Theming.spacing - controlHints.height)
+        y: root.dockAtTop ? 0 : (root.height - height - Theming.spacing - controlHints.height)
         height: Math.round(52 * Theming.paddingMultiplier)
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)

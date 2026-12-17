@@ -255,7 +255,7 @@ Item {
                 anchors.leftMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
                 text: rowItem.modelData.icon || ""
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityNearFull)
                 font.pixelSize: Theming.iconSizeLg
             }
 
@@ -265,7 +265,7 @@ Item {
                 anchors.leftMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
                 text: rowItem.modelData.title || ""
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityNearFull)
                 size: Theming.fontSizeSmallie
                 weight: MatusText.Weight.DemiBold
             }
