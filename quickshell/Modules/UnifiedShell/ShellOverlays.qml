@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
+import qs.Services
+import qs.Components.Overlays
 import qs.Modules.Bar
 import qs.Modules.Hub
 import qs.Modules.Notifications
@@ -14,6 +16,7 @@ import qs.Modules.Bar.Popout.MediaPlayer
 import qs.Modules.Bar.Popout.PowerProfile
 import qs.Modules.Bar.Popout.SystemMonitor
 import qs.Modules.Bar.Popout.SystemTray as SystemTray
+import qs.Modules.Bar.Popout.Taskbar as TaskbarPopout
 
 // Host for every bar widget panels and overlays
 // Also provide toggle signal for them
@@ -34,6 +37,7 @@ Item {
         MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false)
         MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false)
         MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false)
+        MatusOverlays.registerOverlay("taskbarPreview", taskbarPreviewLoader, false)
         MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false)
         MatusOverlays.registerOverlay("hub", hubLoader, false)
     }
@@ -160,6 +164,20 @@ Item {
         }
     }
 
+    Loader {
+        id: taskbarPreviewLoader
+
+        active: false
+        anchors.fill: parent
+        asynchronous: true
+        onLoaded: MatusOverlays.notifyLoaded("taskbarPreview")
+
+        sourceComponent: TaskbarPopout.TaskbarPreviewPopup {
+            bar: root.bar
+            onCloseFinished: taskbarPreviewLoader.active = false
+        }
+    }
+
     LazyLoader {
         id: powerMenuLoader
 
@@ -179,6 +197,23 @@ Item {
         Hub {
             onCloseFinished: hubLoader.active = false
         }
+    }
+
+    // Unpin confirmation modal for taskbar widget
+    MatusConfirmPopup {
+        id: taskbarUnpinPopup
+
+        property string _pendingAppId: ""
+
+        bar: root.bar
+        confirmColor: Theming.error
+        confirmTextColor: Theming.errorOn
+        onConfirmed: {
+            if (_pendingAppId !== "")
+                MatusTaskbarService.togglePin(_pendingAppId)
+            _pendingAppId = ""
+        }
+        onCancelled: _pendingAppId = ""
     }
 
     // To toggle overlays
@@ -266,6 +301,20 @@ Item {
 
         function onToggleSystemTray(anchorWidget, trayItemData) {
             MatusOverlays.requestOverlay("systemTray", "toggle", [anchorWidget, trayItemData])
+        }
+
+        function onShowTaskbarPreview(anchorWidget, appData) {
+            MatusOverlays.requestOverlay("taskbarPreview", "showApp", [anchorWidget, appData])
+        }
+
+        function onHideTaskbarPreview() {
+            if (MatusOverlays.taskbarPreviewPopup)
+                MatusOverlays.taskbarPreviewPopup.hidePreview()
+        }
+
+        function onConfirmUnpinTaskbarApp(appId) {
+            taskbarUnpinPopup._pendingAppId = appId
+            taskbarUnpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the taskbar?", "Unpin")
         }
 
         target: MatusOverlays

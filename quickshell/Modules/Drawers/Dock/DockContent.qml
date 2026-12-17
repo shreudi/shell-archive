@@ -8,18 +8,38 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
+import qs.Modules.Bar
 
 // Dock content entry
 Button {
     id: root
 
+    enum IconStyle {
+        Normal = 0,
+        Tint = 1,
+        Mono = 2
+    }
+
     // --- Public API ---
     required property var appToplevel
     property real iconSize: Theming.dockIconSize
+    property int orientation: BarGeometry.Orientation.Horizontal
+    property bool edgeAtStart: MatusConfig.bar.position === "bottom"
+    property real edgeOffset: Theming.dockConnectedYOffset
+    property bool materialStyle: Theming.dockMaterial
+    property int containerSize: Theming.dockContainerSize
+    property int iconStyle: MatusConfig.dock.iconStyle
+    property real iconTint: MatusConfig.dock.iconTint
+    property real iconSaturation: MatusConfig.dock.iconSaturation
+    property real iconContrast: MatusConfig.dock.iconContrast
+    property real iconBrightness: MatusConfig.dock.iconBrightness
+    property int separatorThickness: Theming.spacing
 
     // --- Local State ---
     property int lastFocused: -1
     property real dotSize: Math.round(5 * Theming.paddingMultiplier)
+    property real activeDotOpacity: 1.0
+    property real inactiveDotOpacity: 0.4
     property int rolledActiveShape: MaterialShape.Shape.Cookie9Sided
     // Launch-bounce outputs: hop distance from the dock edge (signed) and
     // squash amount (positive = flattened toward the edge, landing only).
@@ -27,7 +47,9 @@ Button {
     property real _squash: 0
 
     // --- Derived Entry State ---
-    readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
+    readonly property bool _isVertical: root.orientation === BarGeometry.Orientation.Vertical
+    readonly property real _edgeCenterOffsetX: root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
+    readonly property real _edgeCenterOffsetY: !root._isVertical ? ((root.edgeAtStart ? -1 : 1) * root.edgeOffset) : 0
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
     readonly property var desktopEntry: {
         // Read entriesRevision so binding re-evaluates when DesktopEntries finishes scanning or rescans
@@ -39,8 +61,6 @@ Button {
     readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) || false)
     readonly property bool appIsRunning: !isSeparator && (appToplevel?.toplevelCount ?? 0) > 0
     readonly property bool showIndicators: !isSeparator && appIsRunning
-    readonly property bool materialStyle: Theming.dockMaterial
-    readonly property int containerSize: Theming.dockContainerSize
     // Actual painted icon size; material style renders icons smaller inside the shape plate.
     readonly property int iconDisplaySize: root.materialStyle ? root.materialIconSize : Math.round(root.iconSize)
     readonly property bool launching: !root.isSeparator && MatusTaskbarService.isLaunching(root.appToplevel ? root.appToplevel.appId : "")
@@ -160,11 +180,11 @@ Button {
         }
     }
 
-    implicitWidth: isSeparator ? Theming.spacing : (root.materialStyle ? root.containerSize : root.iconSize + Theming.spacingMd)
-    implicitHeight: isSeparator || !root.materialStyle ? root.iconSize + Theming.spacingMd : root.containerSize
+    implicitWidth: root._isVertical ? (isSeparator || !root.materialStyle ? root.iconSize + Theming.spacingMd : root.containerSize) : (isSeparator ? root.separatorThickness : (root.materialStyle ? root.containerSize : root.iconSize + Theming.spacingMd))
+    implicitHeight: root._isVertical ? (isSeparator ? root.separatorThickness : (root.materialStyle ? root.containerSize : root.iconSize + Theming.spacingMd)) : (isSeparator || !root.materialStyle ? root.iconSize + Theming.spacingMd : root.containerSize)
     padding: 0
-    topInset: root.dockAtTop ? -Theming.dockConnectedYOffset : Theming.dockConnectedYOffset
-    bottomInset: root.dockAtTop ? Theming.dockConnectedYOffset : -Theming.dockConnectedYOffset
+    topInset: !root._isVertical ? (root.edgeAtStart ? -root.edgeOffset : root.edgeOffset) : 0
+    bottomInset: !root._isVertical ? (root.edgeAtStart ? root.edgeOffset : -root.edgeOffset) : 0
 
     // Hover / press tint background. Material style draws its own shape
     // containers, so the plain hover rectangle stays off.
@@ -191,14 +211,15 @@ Button {
 
         anchors.fill: parent
 
-        // Vertical divider between pinned and running app sections.
+        // Divider between pinned and running app sections.
         Rectangle {
             visible: root.isSeparator
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
-            width: 2
-            height: root.iconSize * 0.6
+            anchors.horizontalCenterOffset: root._edgeCenterOffsetX
+            anchors.verticalCenterOffset: root._edgeCenterOffsetY
+            width: root._isVertical ? root.iconSize * 0.6 : 2
+            height: root._isVertical ? 2 : root.iconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
         }
 
@@ -208,19 +229,20 @@ Button {
             visible: !root.isSeparator
             anchors.fill: parent
             scale: btnHover.hovered ? 1.10 : 1.0
-            transformOrigin: root.dockAtTop ? Item.Top : Item.Bottom
+            transformOrigin: root._isVertical ? (root.edgeAtStart ? Item.Left : Item.Right) : (root.edgeAtStart ? Item.Top : Item.Bottom)
             // Launch bounce: squash on landing, hop away from the dock edge.
             // The transform list ignores transformOrigin, so the scale origin
-            // is pinned to the dock edge manually (centered x, edge y).
+            // is pinned to the edge manually.
             transform: [
                 Scale {
-                    origin.x: iconHost.width / 2
-                    origin.y: root.dockAtTop ? 0 : iconHost.height
-                    xScale: 1.0 + root._squash * 0.16
-                    yScale: 1.0 - root._squash * 0.16
+                    origin.x: root._isVertical ? (root.edgeAtStart ? 0 : iconHost.width) : (iconHost.width / 2)
+                    origin.y: root._isVertical ? (iconHost.height / 2) : (root.edgeAtStart ? 0 : iconHost.height)
+                    xScale: root._isVertical ? (1.0 - root._squash * 0.16) : (1.0 + root._squash * 0.16)
+                    yScale: root._isVertical ? (1.0 + root._squash * 0.16) : (1.0 - root._squash * 0.16)
                 },
                 Translate {
-                    y: root._hop
+                    x: root._isVertical ? root._hop : 0
+                    y: root._isVertical ? 0 : root._hop
                 }
             ]
 
@@ -236,7 +258,8 @@ Button {
                 visible: root.materialStyle && !root.isSeparator
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
+                anchors.horizontalCenterOffset: root._edgeCenterOffsetX
+                anchors.verticalCenterOffset: root._edgeCenterOffsetY
                 implicitSize: root.appIsActive ? root.containerSize : root.inactiveContainerSize
                 shape: root.containerShape
                 color: root.containerColor
@@ -254,7 +277,8 @@ Button {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
+                anchors.horizontalCenterOffset: root._edgeCenterOffsetX
+                anchors.verticalCenterOffset: root._edgeCenterOffsetY
                 width: root.iconDisplaySize
                 height: root.iconDisplaySize
                 source: root.iconSource
@@ -265,15 +289,15 @@ Button {
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 asynchronous: false
-                layer.enabled: (root.iconSource !== "") && (MatusConfig.dock.iconStyle !== 0 || root.materialStyle)
+                layer.enabled: (root.iconSource !== "") && (root.iconStyle !== DockContent.IconStyle.Normal || root.materialStyle)
                 layer.effect: MultiEffect {
                     // Material style: true monochrome tinted to the container's
                     // on-color. Simple style: Hub-adjustable effect parameters.
-                    colorization: root.materialStyle ? 1.0 : MatusConfig.dock.iconTint / 100
+                    colorization: root.materialStyle ? 1.0 : root.iconTint / 100
                     colorizationColor: root.materialStyle ? root.containerIconColor : Theming.primary
-                    saturation: root.materialStyle ? -0.5 : MatusConfig.dock.iconSaturation / 100
-                    contrast: root.materialStyle ? 0.0 : MatusConfig.dock.iconContrast / 100
-                    brightness: root.materialStyle ? 0.0 : MatusConfig.dock.iconBrightness / 100
+                    saturation: root.materialStyle ? -0.5 : root.iconSaturation / 100
+                    contrast: root.materialStyle ? 0.0 : root.iconContrast / 100
+                    brightness: root.materialStyle ? 0.0 : root.iconBrightness / 100
                 }
             }
 
@@ -282,12 +306,12 @@ Button {
             // already communicates state).
             Rectangle {
                 visible: root.showIndicators && !root.materialStyle
-                y: root.dockAtTop ? -Theming.dockConnectedYOffset : (parent.height - height + Theming.dockConnectedYOffset)
-                anchors.horizontalCenter: parent.horizontalCenter
+                x: root._isVertical ? (root.edgeAtStart ? -root.edgeOffset : (parent.width - width + root.edgeOffset)) : (parent.width - width) / 2
+                y: root._isVertical ? (parent.height - height) / 2 : (root.edgeAtStart ? -root.edgeOffset : (parent.height - height + root.edgeOffset))
                 width: root.dotSize
                 height: root.dotSize
                 radius: height / 2
-                color: root.appIsActive ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, 0.4)
+                color: root.appIsActive ? Theming.withAlpha(Theming.primary, root.activeDotOpacity) : Theming.withAlpha(Theming.surfaceOn, root.inactiveDotOpacity)
 
                 Behavior on color {
                     MatusColorAnim {
@@ -324,7 +348,7 @@ Button {
         NumberAnimation {
             target: root
             property: "_hop"
-            to: (root.dockAtTop ? 1 : -1) * Math.round(root.iconSize * 0.38)
+            to: (root.edgeAtStart ? 1 : -1) * Math.round(root.iconSize * 0.38)
             duration: MatusMotion.durationMedium2
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MatusMotion.curveEmphasizedAccel
