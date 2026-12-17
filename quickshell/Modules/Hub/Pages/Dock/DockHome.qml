@@ -11,7 +11,7 @@ import qs.Modules.Hub.Pages.Dock.Components
 HubPageBase {
     id: root
 
-    title: "Dock & Launcher"
+    title: "Dock"
 
     // Dock behavior
     HubSectionHeader {

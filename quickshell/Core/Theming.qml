@@ -278,6 +278,7 @@ Item {
     readonly property int dockPanelWidth: Math.round(520 * paddingMultiplier)
     readonly property int dockMinWidth: Math.round(160 * paddingMultiplier)
     readonly property int dockConnectedYOffset: Math.round(dockDotStripBase * paddingMultiplier)
+    readonly property int launcherRowHeight: Math.round(52 * paddingMultiplier)
 
     // --- Public API: Opacity Tokens (unscaled) ---
 

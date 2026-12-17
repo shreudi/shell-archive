@@ -148,7 +148,9 @@ Item {
                     "kind": "app",
                     "name": e.name,
                     "subtitle": e.genericName || "",
-                    "entry": e
+                    "entry": e,
+                    "groupFirst": i === 0,
+                    "groupLast": i === foundEntries.length - 1
                 })
             }
         }
@@ -166,7 +168,9 @@ Item {
                     "name": c.name,
                     "iconText": c.icon,
                     "subtitle": c.description || "",
-                    "cmd": c
+                    "cmd": c,
+                    "groupFirst": i === 0,
+                    "groupLast": i === filteredCommands.length - 1
                 })
             }
         }
@@ -239,7 +243,7 @@ Item {
             required property var modelData
 
             width: ListView.view.width
-            height: rowItem.modelData.header ? Theming.iconSizeXl : Theming.rowHeightTall
+            height: rowItem.modelData.header ? Theming.iconSizeXl : list.rowHeight
 
             // Section header — app/command group label, non-interactive.
             // Anchored (not layout) so it stays flush with the row content.
@@ -251,7 +255,7 @@ Item {
                 anchors.leftMargin: Theming.spacingMd
                 anchors.verticalCenter: parent.verticalCenter
                 text: rowItem.modelData.icon || ""
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityNearFull)
                 font.pixelSize: Theming.iconSizeLg
             }
 
@@ -261,7 +265,7 @@ Item {
                 anchors.leftMargin: Theming.spacingSm
                 anchors.verticalCenter: parent.verticalCenter
                 text: rowItem.modelData.title || ""
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityNearFull)
                 size: Theming.fontSizeSmallie
                 weight: MatusText.Weight.DemiBold
             }
@@ -285,7 +289,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: Theming.rowHeightTall
+        height: list.rowHeight
         visible: root.unifiedModel.length === 0 && root.filterText.length > 0
         text: root.commandMode ? "No commands found" : "No results found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
@@ -307,28 +311,18 @@ Item {
         property string subtitleText: ""
 
         width: row.list ? row.list.width : 0
-        height: Theming.rowHeightTall
+        height: row.list ? row.list.rowHeight : Theming.launcherRowHeight
 
-        // Selection / hover / press tint.
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 1
-            radius: Theming.radiusSm
-            color: {
-                if (rowMouse.pressed)
-                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
-                if (row.list && row.index === row.list.currentIndex)
-                    return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                if (rowMouse.containsMouse)
-                    return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-                return "transparent"
-            }
+        // Selection / hover / press background.
+        LauncherRowBackground {
+            id: rowBg
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
+            index: row.index
+            currentIndex: row.list ? row.list.currentIndex : -1
+            hovered: rowMouse.containsMouse
+            pressed: rowMouse.pressed
+            groupFirst: Boolean(row.modelData && row.modelData.groupFirst)
+            groupLast: Boolean(row.modelData && row.modelData.groupLast)
         }
 
         RowLayout {
@@ -352,7 +346,7 @@ Item {
 
             MatusIcon {
                 text: row.iconText
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: rowBg.iconColor
                 font.pixelSize: Theming.iconSizeLg
                 visible: text !== ""
                 Layout.alignment: Qt.AlignVCenter
@@ -366,7 +360,7 @@ Item {
                 // Name and subtitle
                 MatusText {
                     text: row.modelData ? (row.modelData.name || "") : ""
-                    color: row.list && row.index === row.list.currentIndex ? Theming.primary : Theming.surfaceOn
+                    color: rowBg.primaryTextColor
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
@@ -375,7 +369,7 @@ Item {
 
                 MatusText {
                     text: row.subtitleText
-                    color: row.list && row.index === row.list.currentIndex ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: rowBg.secondaryTextColor
                     size: Theming.fontSizeSmall
                     elide: Text.ElideRight
                     visible: text.length > 0

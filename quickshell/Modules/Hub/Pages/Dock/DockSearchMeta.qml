@@ -245,6 +245,30 @@ Singleton {
             subtitle: "Comma-separated list of application desktop IDs",
             keywords: "dock pinned apps applications ids list",
             controlType: "nav"
+        },
+        {
+            chapterIdx: 3,
+            subPageIdx: 0,
+            section: "LAUNCHER LOOK",
+            title: "Launcher mode",
+            subtitle: "Merged with dock",
+            keywords: "launcher mode morph dock merged",
+            controlType: "option",
+            iconName: "bottom_drawer",
+            configKey: "launcher.mode",
+            options: ["morph"]
+        },
+        {
+            chapterIdx: 3,
+            subPageIdx: 0,
+            section: "LAUNCHER LOOK",
+            title: "Launcher style",
+            subtitle: "Visual style of the app launcher",
+            keywords: "launcher style look material simple",
+            controlType: "option",
+            iconName: "apps",
+            configKey: "launcher.style",
+            options: ["material", "simple"]
         }
     ]
 }

@@ -152,32 +152,20 @@ Item {
             readonly property bool disabled: modelData.disabled === true
 
             width: ListView.view.width
-            height: Theming.rowHeightTall
+            height: colourList.rowHeight
             opacity: disabled ? Theming.opacityDisabled : 1.0
 
-            // Selection / hover / press tint
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: Math.round(1 * Theming.paddingMultiplier)
-                radius: Theming.radiusSm
-                color: {
-                    if (!colourDelegate.disabled && colourMouse.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
+            // Selection / hover / press background
+            LauncherRowBackground {
+                id: colourBg
 
-                    if (colourDelegate.index === colourList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-
-                    if (!colourDelegate.disabled && colourMouse.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-
-                    return "transparent"
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
+                enabled: !colourDelegate.disabled
+                index: colourDelegate.index
+                currentIndex: colourList.currentIndex
+                hovered: colourMouse.containsMouse
+                pressed: colourMouse.pressed
+                groupFirst: colourDelegate.index === 0
+                groupLast: colourDelegate.index === colourList.count - 1
             }
 
             RowLayout {
@@ -200,7 +188,7 @@ Item {
 
                     MatusText {
                         text: colourDelegate.modelData.name
-                        color: colourDelegate.index === colourList.currentIndex ? Theming.primary : Theming.surfaceOn
+                        color: colourBg.primaryTextColor
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
@@ -209,7 +197,7 @@ Item {
 
                     MatusText {
                         text: colourDelegate.modelData.desc
-                        color: colourDelegate.index === colourList.currentIndex ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: colourBg.secondaryTextColor
                         size: Theming.fontSizeSmall
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -219,7 +207,7 @@ Item {
                 MatusIcon {
                     text: "check"
                     visible: colourDelegate.active
-                    color: Theming.primary
+                    color: colourBg.accentSelected ? Theming.primaryOn : Theming.primary
                     font.pixelSize: Theming.iconSizeLg
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -253,7 +241,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: Theming.rowHeightTall
+        height: colourList.rowHeight
         visible: root._filteredEntries.length === 0
         text: "No colours found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)

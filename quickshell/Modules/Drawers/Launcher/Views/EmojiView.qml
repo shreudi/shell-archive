@@ -105,27 +105,17 @@ Item {
             required property var modelData
 
             width: ListView.view.width
-            height: Theming.rowHeightTall
+            height: emojiList.rowHeight
 
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 1
-                radius: Theming.radiusSm
-                color: {
-                    if (emojiMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
-                    if (emojiDelegate.index === emojiList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-                    if (emojiMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-                    return "transparent"
-                }
+            LauncherRowBackground {
+                id: emojiBg
 
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
+                index: emojiDelegate.index
+                currentIndex: emojiList.currentIndex
+                hovered: emojiMouseArea.containsMouse
+                pressed: emojiMouseArea.pressed
+                groupFirst: emojiDelegate.index === 0
+                groupLast: emojiDelegate.index === emojiList.count - 1
             }
 
             RowLayout {
@@ -141,7 +131,7 @@ Item {
                     MatusText {
                         anchors.centerIn: parent
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
-                        color: Theming.surfaceOn
+                        color: emojiBg.primaryTextColor
                         font.family: {
                             if (!emojiDelegate.modelData)
                                 return Theming.fontFamily
@@ -167,7 +157,7 @@ Item {
 
                     MatusText {
                         text: emojiDelegate.modelData ? emojiDelegate.modelData.n : ""
-                        color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.surfaceOn
+                        color: emojiBg.primaryTextColor
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
@@ -176,7 +166,7 @@ Item {
 
                     MatusText {
                         text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
-                        color: emojiDelegate.index === emojiList.currentIndex ? Theming.primary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: emojiBg.secondaryTextColor
                         size: Theming.fontSizeSmallie
                         elide: Text.ElideRight
                         visible: text.length > 0
@@ -213,7 +203,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: Theming.rowHeightTall
+        height: emojiList.rowHeight
         visible: root.filteredEmojis.length === 0
         text: EmojiDB.data.length === 0 ? "Loading emojis..." : "No emojis found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)

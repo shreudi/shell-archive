@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
+import qs.Modules.Drawers.Launcher.Components
 
 // Calculator command view: evaluates expressions via qalc and copies results
 // to the clipboard.
@@ -172,29 +173,22 @@ Item {
     // Result card — displays expression result or error, click to copy.
     // No title row — the search field icon and placeholder already identify
     // the view, matching App/Emoji.
-    Rectangle {
+    Item {
         id: resultCard
 
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-        radius: Theming.radius
-        implicitHeight: Math.max(Theming.rowHeightTall, resultRow.implicitHeight + Theming.spacingMd * 2)
-        clip: true
+        implicitHeight: Math.max(Theming.launcherRowHeight, resultRow.implicitHeight + Theming.spacingMd * 2)
 
-        // Hover / press overlay — shown when a result is available for copying.
-        Rectangle {
-            anchors.fill: parent
-            radius: resultCard.radius
-            visible: resultMouse.containsMouse || resultMouse.pressed
-            color: resultMouse.pressed ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
+        LauncherRowBackground {
+            id: resultBg
 
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
+            selected: true
+            hovered: resultMouse.containsMouse
+            pressed: resultMouse.pressed
+            groupFirst: true
+            groupLast: true
         }
 
         // Result content — function icon, expression text, copy hint.
@@ -207,7 +201,7 @@ Item {
 
             MatusIcon {
                 text: "function"
-                color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                color: resultBg.iconColor
                 font.pixelSize: Theming.iconSizeLg
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -229,7 +223,7 @@ Item {
                             return root.resultText
                         return "Calculating..."
                     }
-                    color: root.hasError ? Theming.error : Theming.surfaceOn
+                    color: resultBg.accentSelected ? Theming.primaryOn : (root.hasError ? Theming.error : Theming.surfaceOn)
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
@@ -239,7 +233,7 @@ Item {
                 MatusText {
                     text: "Press Enter to copy"
                     visible: !root.busy && !root.hasError && root.rawResult.length > 0
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: resultBg.secondaryTextColor
                     size: Theming.fontSizeSmallie
                     Layout.fillWidth: true
                 }

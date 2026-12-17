@@ -276,12 +276,19 @@ Singleton {
         {
             number: "04",
             name: "Dock & Launcher",
+            overviewTitle: "Dock",
             desc: "Application dock, app pins, auto-hide, launcher search, and view modes.",
             iconName: "bottom_drawer",
             shape: MaterialShape.Shape.Cookie9Sided,
             hueType: "primary",
             variant: 1,
-            subpages: []
+            subpages: [
+                {
+                    title: "Launcher",
+                    iconName: "apps",
+                    pageCompId: 1
+                }
+            ]
         },
         {
             number: "05",

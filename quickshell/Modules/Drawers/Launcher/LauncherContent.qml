@@ -52,6 +52,7 @@ Item {
     }
     readonly property Item activeItem: activeLoader.item
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
+    readonly property bool _simple: MatusConfig.launcher.style === "simple"
 
     signal closeRequested
 
@@ -192,16 +193,16 @@ Item {
     implicitHeight: {
         let contentH = 0
         if (root.activeItem)
-            contentH = root.activeItem.implicitHeight + Theming.spacingMd
+            contentH = root.activeItem.implicitHeight + (root._simple ? Theming.spacingLg : Theming.spacingMd)
 
-        return contentH + searchField.height + controlHints.height + Theming.spacing
+        return contentH + searchBar.height + controlHints.height + Theming.spacing
     }
 
-    // Row of navigation/action hints.
+    // Row of navigation/action hints — always anchored at the bottom of the launcher.
     Row {
         id: controlHints
 
-        y: root.dockAtTop ? 0 : (searchField.y + searchField.height + Theming.spacing)
+        y: root.height - height
         anchors.horizontalCenter: parent.horizontalCenter
         height: 22 * Theming.spacingMultiplier
         spacing: Theming.spacingLg
@@ -228,136 +229,39 @@ Item {
         }
     }
 
-    // Primary search input — drives app results, command suggestions (>) and shorthand switching.
-    TextField {
-        id: searchField
+    // Primary search bar: outer pill hosting the mode icon, recessed inner input pill, and optional clear button.
+    Rectangle {
+        id: searchBar
 
-        property int _prevLen: 0
+        readonly property int _outerPad: Math.round(6 * Theming.paddingMultiplier)
+        readonly property int _iconPad: Math.round(10 * Theming.paddingMultiplier)
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? (controlHints.y + controlHints.height + Theming.spacing) : (root.height - height - Theming.spacing - controlHints.height)
-        height: Theming.rowHeight // search sits slightly shorter than entries for visual hierarchy
-        placeholderText: {
-            if (root.mode === "commands")
-                return "Type a command..."
+        y: root.dockAtTop ? 0 : (root.height - height - Theming.spacing - controlHints.height)
+        height: root._simple ? Theming.rowHeightSlim : Math.round(52 * Theming.paddingMultiplier)
+        radius: root._simple ? Math.round(10 * Theming.radiusMultiplier) : height / 2
+        color: root._simple ? "transparent" : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
 
-            if (root.activeCommand && root.activeCommand.placeholder)
-                return root.activeCommand.placeholder
-
-            return "Search..."
-        }
-        placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
-        color: Theming.surfaceOn
-        font.family: Theming.fontFamily
-        font.pixelSize: Theming.fontSizeNormal
-        font.variableAxes: Theming.fontAxesDemiBold
-        verticalAlignment: Text.AlignVCenter
-        leftPadding: Math.round(52 * Theming.spacingMultiplier)
-        rightPadding: Math.round(12 * Theming.spacingMultiplier) + (root.mode === "clipboard" ? Math.round(48 * Theming.spacingMultiplier) : 0)
-        selectedTextColor: Theming.primaryOn
-        selectionColor: Theming.primary
-        background: Rectangle {
-            radius: Theming.radiusLg
-            color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-
-            Behavior on color {
-                MatusColorAnim {
-                    type: MatusAnim.FastEffects
-                }
-            }
-        }
-        onTextEdited: searchField._prevLen = MatusSoundService.playKeyEdit(searchField._prevLen, searchField.text.length)
-        onTextChanged: {
-            searchField._prevLen = searchField.text.length
-            if (root.modeSwitching)
-                return
-            const text = searchField.text
-            if (root.activeCommand) {
-                root.commandFilterText = text
-                return
-            }
-            const matched = LauncherCommands.matchShorthand(text)
-            if (matched) {
-                root.switchToCommandMode(matched.command, matched.arg)
-                return
-            }
-
-            root.commandFilterText = text
-            if (text.length > 0 && text.charAt(0) === '>') {
-                if (root.mode !== "commands")
-                    root.mode = "commands"
-            } else {
-                if (root.mode !== "apps")
-                    root.mode = "apps"
-            }
-        }
-        onAccepted: {
-            if (root.activeItem && root.activeItem.activateCurrent) {
-                root.activeItem.activateCurrent()
+        Behavior on color {
+            MatusColorAnim {
+                type: MatusAnim.FastEffects
             }
         }
 
-        // --- Unified Keyboard Routing ---
-
-        // For wallpaper carousel cycle
-        Keys.onUpPressed: function (event) {
-            if (root.activeItem && root.activeItem.selectUp)
-                root.activeItem.selectUp()
-            event.accepted = true
-        }
-
-        Keys.onDownPressed: function (event) {
-            if (root.activeItem && root.activeItem.selectDown)
-                root.activeItem.selectDown()
-            event.accepted = true
-        }
-
-        // For wallpaper carousel source cycling (←/→) — only when search is empty, otherwise let the cursor move.
-        Keys.onLeftPressed: function (event) {
-            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
-                event.accepted = root.activeItem.cycleSourceIndex(-1)
-        }
-
-        Keys.onRightPressed: function (event) {
-            if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
-                event.accepted = root.activeItem.cycleSourceIndex(1)
-        }
-
-        // Cycle through mode (views app, clipboard, wallpaper)
-        Keys.onTabPressed: function (event) {
-            root.cycleMode(true)
-            event.accepted = true
-        }
-
-        Keys.onBacktabPressed: function (event) {
-            root.cycleMode(false)
-            event.accepted = true
-        }
-
-        Keys.onEscapePressed: function (event) {
-            if (root.mode === "apps") {
-                root.closeRequested()
-            } else {
-                root.switchToAppsMode()
-            }
-            event.accepted = true
-        }
-
-        // Delete the currently selected entry (for clipboard).
-        Keys.onDeletePressed: function (event) {
-            event.accepted = root.deleteCurrentEntry()
-        }
-
-        // Contextual search/mode icon — shape morphs per active mode
+        // Contextual search/mode icon — shape morphs per active mode in Material style, flat in Simple (Spotlight) style
         MatusIconButton {
             id: searchIcon
 
             anchors.left: parent.left
-            anchors.leftMargin: Theming.spacingMd
+            anchors.leftMargin: root._simple ? Theming.spacingSm : searchBar._iconPad
             anchors.verticalCenter: parent.verticalCenter
             clickable: false
-            active: true
+            active: !root._simple
+            flat: root._simple
+            bgColor: root._simple ? "transparent" : Theming.primaryContainer
+            iconColor: root._simple ? Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary) : Theming.primaryContainerOn
+            iconSize: root._simple ? Theming.iconSizeLg : Theming.iconSizeSm
             morphShape: root.activeCommand ? root.activeCommand.shape : LauncherCommands.defaultShape
             iconName: {
                 if (root.activeCommand)
@@ -370,18 +274,154 @@ Item {
             }
         }
 
+        // Recessed inner pill for the text input (transparent in Simple/Spotlight style)
+        Rectangle {
+            id: inputPill
+
+            anchors.left: searchIcon.right
+            anchors.leftMargin: root._simple ? Theming.spacingXs : searchBar._iconPad
+            anchors.right: clearBtn.visible ? clearBtn.left : parent.right
+            anchors.rightMargin: root._simple ? (clearBtn.visible ? Theming.spacingXs : 0) : (clearBtn.visible ? searchBar._iconPad : searchBar._outerPad)
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.topMargin: root._simple ? 0 : searchBar._outerPad
+            anchors.bottomMargin: root._simple ? 0 : searchBar._outerPad
+            radius: root._simple ? Math.round(10 * Theming.radiusMultiplier) : height / 2
+            color: root._simple ? "transparent" : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
+
+            Behavior on color {
+                MatusColorAnim {
+                    type: MatusAnim.FastEffects
+                }
+            }
+
+            // Primary search input — drives app results, command suggestions (>) and shorthand switching.
+            TextField {
+                id: searchField
+
+                property int _prevLen: 0
+
+                anchors.fill: parent
+                clip: true
+                placeholderText: {
+                    if (root.mode === "commands")
+                        return "Type a command..."
+
+                    if (root.activeCommand && root.activeCommand.placeholder)
+                        return root.activeCommand.placeholder
+
+                    return "Search..."
+                }
+                placeholderTextColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                color: Theming.surfaceOn
+                font.family: Theming.fontFamily
+                font.pixelSize: root._simple ? Theming.fontSizeLarger : Theming.fontSizeNormal
+                font.variableAxes: root._simple ? Theming.fontAxesMedium : Theming.fontAxesDemiBold
+                verticalAlignment: Text.AlignVCenter
+                topPadding: 0
+                bottomPadding: 0
+                leftPadding: root._simple ? Theming.spacingSm : Theming.spacingLg
+                rightPadding: root._simple ? Theming.spacingSm : Theming.spacingLg
+                selectedTextColor: Theming.primaryOn
+                selectionColor: Theming.primary
+                background: null
+                onTextEdited: searchField._prevLen = MatusSoundService.playKeyEdit(searchField._prevLen, searchField.text.length)
+                onTextChanged: {
+                    searchField._prevLen = searchField.text.length
+                    if (root.modeSwitching)
+                        return
+                    const text = searchField.text
+                    if (root.activeCommand) {
+                        root.commandFilterText = text
+                        return
+                    }
+                    const matched = LauncherCommands.matchShorthand(text)
+                    if (matched) {
+                        root.switchToCommandMode(matched.command, matched.arg)
+                        return
+                    }
+
+                    root.commandFilterText = text
+                    if (text.length > 0 && text.charAt(0) === '>') {
+                        if (root.mode !== "commands")
+                            root.mode = "commands"
+                    } else {
+                        if (root.mode !== "apps")
+                            root.mode = "apps"
+                    }
+                }
+                onAccepted: {
+                    if (root.activeItem && root.activeItem.activateCurrent) {
+                        root.activeItem.activateCurrent()
+                    }
+                }
+
+                // --- Unified Keyboard Routing ---
+
+                // For wallpaper carousel cycle
+                Keys.onUpPressed: function (event) {
+                    if (root.activeItem && root.activeItem.selectUp)
+                        root.activeItem.selectUp()
+                    event.accepted = true
+                }
+
+                Keys.onDownPressed: function (event) {
+                    if (root.activeItem && root.activeItem.selectDown)
+                        root.activeItem.selectDown()
+                    event.accepted = true
+                }
+
+                // For wallpaper carousel source cycling (←/→) — only when search is empty, otherwise let the cursor move.
+                Keys.onLeftPressed: function (event) {
+                    if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
+                        event.accepted = root.activeItem.cycleSourceIndex(-1)
+                }
+
+                Keys.onRightPressed: function (event) {
+                    if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
+                        event.accepted = root.activeItem.cycleSourceIndex(1)
+                }
+
+                // Cycle through mode (views app, clipboard, wallpaper)
+                Keys.onTabPressed: function (event) {
+                    root.cycleMode(true)
+                    event.accepted = true
+                }
+
+                Keys.onBacktabPressed: function (event) {
+                    root.cycleMode(false)
+                    event.accepted = true
+                }
+
+                Keys.onEscapePressed: function (event) {
+                    if (root.mode === "apps") {
+                        root.closeRequested()
+                    } else {
+                        root.switchToAppsMode()
+                    }
+                    event.accepted = true
+                }
+
+                // Delete the currently selected entry (for clipboard).
+                Keys.onDeletePressed: function (event) {
+                    event.accepted = root.deleteCurrentEntry()
+                }
+            }
+        }
+
         // Clipboard Clear All
         MatusIconButton {
             id: clearBtn
 
             anchors.right: parent.right
-            anchors.rightMargin: Theming.spacingMd
+            anchors.rightMargin: root._simple ? Theming.spacingSm : searchBar._iconPad
             anchors.verticalCenter: parent.verticalCenter
             visible: root.mode === "clipboard"
+            flat: root._simple
             restShape: MaterialShape.Shape.Square
             morphShape: MaterialShape.Shape.SoftBurst
-            iconColor: Theming.primaryContainerOn
-            bgColor: Theming.primaryContainer
+            iconColor: root._simple ? Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary) : Theming.primaryContainerOn
+            bgColor: root._simple ? "transparent" : Theming.primaryContainer
             iconName: "clear_all"
             onClicked: {
                 if (root.activeItem && root.activeItem.clearAll)
@@ -393,9 +433,17 @@ Item {
         PopAnim {
             id: fieldAnim
 
-            target: searchField
+            target: searchBar
             delayBase: 0
         }
+    }
+
+    // Spotlight hairline divider between search bar and results list in Simple style
+    MatusDivider {
+        visible: root._simple && root.activeItem !== null && root.activeItem.implicitHeight > 0
+        anchors.left: parent.left
+        anchors.right: parent.right
+        y: root.dockAtTop ? (searchBar.y + searchBar.height + Math.round(Theming.spacingLg / 2)) : (searchBar.y - Math.round(Theming.spacingLg / 2))
     }
 
     // Active view, lives on the card's morphing edge, glued to the field's
@@ -405,7 +453,10 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        y: root.dockAtTop ? (searchField.y + searchField.height + Theming.spacingMd) : (searchField.y - Theming.spacingMd - height)
+        y: {
+            const gap = root._simple ? Theming.spacingLg : Theming.spacingMd
+            return root.dockAtTop ? (searchBar.y + searchBar.height + gap) : (searchBar.y - gap - height)
+        }
         height: root.activeItem ? root.activeItem.implicitHeight : 0
         transform: Translate {
             id: listTranslate

@@ -211,6 +211,7 @@ Item {
 
     property JsonObject bar: adapter.bar
     property JsonObject dock: adapter.dock
+    property JsonObject launcher: adapter.launcher
     property JsonObject sidebar: adapter.sidebar
     property JsonObject lockscreen: adapter.lockscreen
     property JsonObject appearance: adapter.appearance
@@ -822,6 +823,25 @@ Item {
                     if (clamped !== roundCornerRadius) {
                         MatusLogger.error("Cfg", "dock.roundCornerRadius " + roundCornerRadius + " out of range (0-40), clamped to " + clamped)
                         roundCornerRadius = clamped
+                    }
+                }
+            }
+
+            property JsonObject launcher: JsonObject {
+                property string mode: "morph"
+                property string style: "material"
+
+                onModeChanged: {
+                    if (mode !== "morph") {
+                        MatusLogger.error("Cfg", "launcher.mode '" + mode + "' invalid, reset to morph")
+                        mode = "morph"
+                    }
+                }
+
+                onStyleChanged: {
+                    if (style !== "material" && style !== "simple") {
+                        MatusLogger.error("Cfg", "launcher.style '" + style + "' invalid, reset to material")
+                        style = "material"
                     }
                 }
             }

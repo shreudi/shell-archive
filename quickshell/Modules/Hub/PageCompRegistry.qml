@@ -265,6 +265,11 @@ Singleton {
                 Component {
                     DockHome {}
                 }
+
+                // id: 1
+                Component {
+                    LauncherHome {}
+                }
             }
         },
         // 4 — Lockscreen
