@@ -10,7 +10,6 @@ Flickable {
 
     // --- Public API ---
     property int orientation: flickableDirection === Flickable.HorizontalFlick ? Qt.Horizontal : Qt.Vertical
-    property bool fadeEnabled: true
     property bool fadeTop: true
     property bool fadeBottom: true
     property bool fadeLeft: true
@@ -19,7 +18,7 @@ Flickable {
     // --- Bindings ---
     flickableDirection: Flickable.VerticalFlick
     clip: true
-    layer.enabled: root.fadeEnabled && visible && (root.orientation === Qt.Horizontal ? contentWidth > width : contentHeight > height)
+    layer.enabled: visible && (root.orientation === Qt.Horizontal ? contentWidth > width : contentHeight > height)
     layer.effect: MatusFadeEffect {
         view: root
         orientation: root.orientation

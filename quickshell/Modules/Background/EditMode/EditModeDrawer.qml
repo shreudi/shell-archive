@@ -45,7 +45,6 @@ Item {
     property real _pageT: 0.0
     property real _openT: 0.0
     property bool _openSnapping: false
-    readonly property bool _animatingCascade: pageAnim.running || openAnim.running
     // Global-controls slot in the home cascade (after the category cards)
     readonly property real _globalT: MatusMotion.cascadeT((1.0 - root._pageT) * root._openT, root._categories.length, root._categories.length + 1)
     // Incoming page's cascade length: enter + capped stagger (ii timing)
@@ -411,11 +410,12 @@ Item {
                     opacity: root._onSubpage ? 0.0 : Math.min(1.0, (1.0 - root._pageT) * 3.0)
                     visible: root._pageT < 0.98
 
-                    MatusFadeFlickable {
+                    Flickable {
                         id: homeFlick
 
                         anchors.fill: parent
-                        fadeEnabled: !root._animatingCascade
+                        flickableDirection: Flickable.VerticalFlick
+                        clip: true
                         contentWidth: width
                         contentHeight: homeCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
                         boundsBehavior: Flickable.StopAtBounds
@@ -543,6 +543,10 @@ Item {
                             flickable: homeFlick
                         }
                     }
+
+                    EdgeFadeOverlay {
+                        flickable: homeFlick
+                    }
                 }
 
                 // Subpage: every widget in the open category with a live preview
@@ -552,11 +556,12 @@ Item {
                     opacity: root._onSubpage ? Math.min(1.0, root._pageT * 3.0) : 0.0
                     visible: root._pageT > 0.02
 
-                    MatusFadeFlickable {
+                    Flickable {
                         id: subFlick
 
                         anchors.fill: parent
-                        fadeEnabled: !root._animatingCascade
+                        flickableDirection: Flickable.VerticalFlick
+                        clip: true
                         contentWidth: width
                         contentHeight: subCol.implicitHeight + Math.round(8 * Theming.paddingMultiplier)
                         boundsBehavior: Flickable.StopAtBounds
@@ -625,6 +630,10 @@ Item {
                             flickable: subFlick
                         }
                     }
+
+                    EdgeFadeOverlay {
+                        flickable: subFlick
+                    }
                 }
             }
         }
@@ -637,5 +646,67 @@ Item {
         visible: MatusEditMode.drawerSection !== "widgets"
         section: MatusEditMode.drawerSection
         onOpenFullSettings: root._openFullSettings(MatusEditMode.drawerSection)
+    }
+
+    // Zero-FBO top/bottom edge fade for scrollable drawer lists
+    component EdgeFadeOverlay: Item {
+        id: fadeRoot
+
+        required property Flickable flickable
+
+        anchors.fill: parent
+        z: 10
+
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: Math.round(fadeRoot.height * 0.12)
+            opacity: fadeRoot.flickable.visibleArea.yPosition > 0.0 ? 1.0 : 0.0
+            visible: opacity > 0.001
+            gradient: Gradient {
+                GradientStop {
+                    position: 0.0
+                    color: Theming.shellSurface
+                }
+
+                GradientStop {
+                    position: 1.0
+                    color: "transparent"
+                }
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.SlowEffects
+                }
+            }
+        }
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: Math.round(fadeRoot.height * 0.12)
+            opacity: (fadeRoot.flickable.visibleArea.yPosition + fadeRoot.flickable.visibleArea.heightRatio) < 0.999 ? 1.0 : 0.0
+            visible: opacity > 0.001
+            gradient: Gradient {
+                GradientStop {
+                    position: 0.0
+                    color: "transparent"
+                }
+
+                GradientStop {
+                    position: 1.0
+                    color: Theming.shellSurface
+                }
+            }
+
+            Behavior on opacity {
+                MatusAnim {
+                    type: MatusAnim.SlowEffects
+                }
+            }
+        }
     }
 }
