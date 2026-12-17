@@ -34,10 +34,9 @@ Item {
     function _rebuild() {
         root._gen++
         root._incubating = false
-        if (root._incubator) {
-            root._incubator.onStatusChanged = null
-            root._incubator = null
-        }
+        // Leave onStatusChanged attached so the gen !== root._gen guard destroys
+        // the finished object instead of leaking an orphaned child under scaler.
+        root._incubator = null
         if (root._item) {
             root._item.destroy()
             root._item = null
@@ -97,10 +96,7 @@ Item {
 
     Component.onDestruction: {
         root._gen++
-        if (root._incubator) {
-            root._incubator.onStatusChanged = null
-            root._incubator = null
-        }
+        root._incubator = null
     }
 
     onCatalogChanged: root._rebuild()

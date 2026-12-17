@@ -346,22 +346,12 @@ Item {
         return null
     }
 
-    function buildShapePreview(shape, parent) {
-        var spec = root._resolveShapeSpec(shape)
-        return spec.comp.createObject(parent, spec.props)
-    }
-
     function incubateShapePreview(shape, parent) {
         var spec = root._resolveShapeSpec(shape)
         return spec.comp.incubateObject(parent, spec.props)
     }
 
-    // Builds a bare preview widget for a registry entry; null = caller shows an icon fallback
-    function buildPreview(entry, parent) {
-        var spec = root._resolvePreviewSpec(entry)
-        return spec ? spec.comp.createObject(parent, spec.props) : null
-    }
-
+    // Incubates a bare preview widget for a registry entry; null = caller shows an icon fallback
     function incubatePreview(entry, parent) {
         var spec = root._resolvePreviewSpec(entry)
         return spec ? spec.comp.incubateObject(parent, spec.props) : null

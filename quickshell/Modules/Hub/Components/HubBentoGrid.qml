@@ -95,6 +95,7 @@ Item {
     Connections {
         function onViewModeChanged() {
             if (root.hubState.viewMode === HubState.ViewMode.Home) {
+                cascadeDelayTimer.stop()
                 root.resetScroll()
                 if (root.visible)
                     root._restartCascade()
@@ -838,58 +839,9 @@ Item {
     }
 
     // Zero-FBO edge-fade overlays (avoids full-grid MultiEffect layer churn during cascade)
-    Rectangle {
-        anchors.top: gridFlickable.top
-        anchors.left: gridFlickable.left
-        anchors.right: gridFlickable.right
-        height: Math.round(gridFlickable.height * 0.12)
-        z: 10
-        opacity: gridFlickable.visibleArea.yPosition > 0.0 ? 1.0 : 0.0
-        visible: opacity > 0.001
-        gradient: Gradient {
-            GradientStop {
-                position: 0.0
-                color: Theming.shellSurface
-            }
-
-            GradientStop {
-                position: 1.0
-                color: "transparent"
-            }
-        }
-
-        Behavior on opacity {
-            MatusAnim {
-                type: MatusAnim.SlowEffects
-            }
-        }
-    }
-
-    Rectangle {
-        anchors.bottom: gridFlickable.bottom
-        anchors.left: gridFlickable.left
-        anchors.right: gridFlickable.right
-        height: Math.round(gridFlickable.height * 0.12)
-        z: 10
-        opacity: (gridFlickable.visibleArea.yPosition + gridFlickable.visibleArea.heightRatio) < 0.999 ? 1.0 : 0.0
-        visible: opacity > 0.001
-        gradient: Gradient {
-            GradientStop {
-                position: 0.0
-                color: "transparent"
-            }
-
-            GradientStop {
-                position: 1.0
-                color: Theming.shellSurface
-            }
-        }
-
-        Behavior on opacity {
-            MatusAnim {
-                type: MatusAnim.SlowEffects
-            }
-        }
+    MatusEdgeFadeOverlay {
+        anchors.fill: gridFlickable
+        flickable: gridFlickable
     }
 
     component StripCard: HubCardSurface {

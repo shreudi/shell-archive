@@ -518,7 +518,7 @@ Item {
                         }
                     }
 
-                    EdgeFadeOverlay {
+                    MatusEdgeFadeOverlay {
                         flickable: homeFlick
                     }
                 }
@@ -605,7 +605,7 @@ Item {
                         }
                     }
 
-                    EdgeFadeOverlay {
+                    MatusEdgeFadeOverlay {
                         flickable: subFlick
                     }
                 }
@@ -620,67 +620,5 @@ Item {
         visible: MatusEditMode.drawerSection !== "widgets"
         section: MatusEditMode.drawerSection
         onOpenFullSettings: root._openFullSettings(MatusEditMode.drawerSection)
-    }
-
-    // Zero-FBO top/bottom edge fade for scrollable drawer lists
-    component EdgeFadeOverlay: Item {
-        id: fadeRoot
-
-        required property Flickable flickable
-
-        anchors.fill: parent
-        z: 10
-
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: Math.round(fadeRoot.height * 0.12)
-            opacity: fadeRoot.flickable.visibleArea.yPosition > 0.0 ? 1.0 : 0.0
-            visible: opacity > 0.001
-            gradient: Gradient {
-                GradientStop {
-                    position: 0.0
-                    color: Theming.shellSurface
-                }
-
-                GradientStop {
-                    position: 1.0
-                    color: "transparent"
-                }
-            }
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.SlowEffects
-                }
-            }
-        }
-
-        Rectangle {
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: Math.round(fadeRoot.height * 0.12)
-            opacity: (fadeRoot.flickable.visibleArea.yPosition + fadeRoot.flickable.visibleArea.heightRatio) < 0.999 ? 1.0 : 0.0
-            visible: opacity > 0.001
-            gradient: Gradient {
-                GradientStop {
-                    position: 0.0
-                    color: "transparent"
-                }
-
-                GradientStop {
-                    position: 1.0
-                    color: Theming.shellSurface
-                }
-            }
-
-            Behavior on opacity {
-                MatusAnim {
-                    type: MatusAnim.SlowEffects
-                }
-            }
-        }
     }
 }

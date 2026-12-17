@@ -77,6 +77,8 @@ ColumnLayout {
             return
         root._edgesPending = true
         Qt.callLater(() => {
+            if (!root)
+                return
             root._edgesPending = false
             root._updateEdges()
         })
@@ -102,6 +104,8 @@ ColumnLayout {
             return
         root._scrollPending = true
         Qt.callLater(() => {
+            if (!root)
+                return
             root._scrollPending = false
             root._updateScrollReveal()
         })
@@ -196,6 +200,8 @@ ColumnLayout {
             root.pinnedHeader.anchors.fill = pinnedSlot
         }
         Qt.callLater(() => {
+            if (!root)
+                return
             root._hookEdges()
             root._updateEdges()
             root._completed = true
