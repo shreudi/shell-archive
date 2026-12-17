@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Core
-import qs.Services
 import qs.Modules.Bar
 import qs.Modules.Hub
 import qs.Modules.Notifications
@@ -30,7 +29,7 @@ Item {
     Component.onCompleted: {
         MatusOverlays.registerOverlay("controlCenter", controlCenterLoader, true)
         MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false)
-        MatusOverlays.registerOverlay("dashboard", dashboardLoader, false)
+        MatusOverlays.registerOverlay("dashboard", dashboardLoader, true)
         MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false)
         MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false)
         MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false)
@@ -111,12 +110,10 @@ Item {
 
         active: false
         anchors.fill: parent
-        asynchronous: true
         onLoaded: MatusOverlays.notifyLoaded("dashboard")
 
         sourceComponent: Dashboard {
             bar: root.bar
-            onCloseFinished: dashboardLoader.active = false
         }
     }
 
