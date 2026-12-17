@@ -170,6 +170,7 @@ Item {
             required property var modelData
 
             readonly property bool active: MatusConfig.theme.matugenType === modelData.value
+            readonly property bool _selected: schemeDelegate.index === schemeList.currentIndex
             // Reactive on schemePreviews so rows swap to live trios once the
             // daemon's dry-run batch lands.
             readonly property var swatch: {
@@ -179,31 +180,16 @@ Item {
             }
 
             width: ListView.view.width
-            height: Theming.rowHeightTall
+            height: schemeList.rowHeight
 
-            // Selection / hover / press tint.
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 1
-                radius: Theming.radiusSm
-                color: {
-                    if (schemeMouse.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
-
-                    if (schemeDelegate.index === schemeList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-
-                    if (schemeMouse.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-
-                    return "transparent"
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
+            // Selection / hover / press background.
+            LauncherRowBackground {
+                index: schemeDelegate.index
+                currentIndex: schemeList.currentIndex
+                hovered: schemeMouse.containsMouse
+                pressed: schemeMouse.pressed
+                groupFirst: schemeDelegate.index === 0
+                groupLast: schemeDelegate.index === schemeList.count - 1
             }
 
             RowLayout {
@@ -226,7 +212,7 @@ Item {
 
                     MatusText {
                         text: schemeDelegate.modelData.text
-                        color: schemeDelegate.index === schemeList.currentIndex ? Theming.primary : Theming.surfaceOn
+                        color: schemeDelegate._selected ? Theming.primaryOn : Theming.surfaceOn
                         size: Theming.fontSizeNormal
                         weight: MatusText.Weight.DemiBold
                         elide: Text.ElideRight
@@ -235,7 +221,7 @@ Item {
 
                     MatusText {
                         text: schemeDelegate.modelData.desc
-                        color: schemeDelegate.index === schemeList.currentIndex ? Theming.secondary : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                        color: schemeDelegate._selected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                         size: Theming.fontSizeSmall
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -245,7 +231,7 @@ Item {
                 MatusIcon {
                     text: "check"
                     visible: schemeDelegate.active
-                    color: Theming.primary
+                    color: schemeDelegate._selected ? Theming.primaryOn : Theming.primary
                     font.pixelSize: Theming.iconSizeLg
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -279,7 +265,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: Theming.rowHeightTall
+        height: schemeList.rowHeight
         visible: root.filteredSchemes.length === 0
         text: "No schemes found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)

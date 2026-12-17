@@ -14,7 +14,7 @@ Rectangle {
     property var model
     property Component delegate
     property int maxVisibleItems: 8
-    property int rowHeight: Theming.rowHeightTall
+    property int rowHeight: Math.round(52 * Theming.paddingMultiplier)
 
     property alias currentIndex: listViewRef.currentIndex
     property alias count: listViewRef.count
@@ -40,9 +40,9 @@ Rectangle {
         listViewRef.positionViewAtIndex(index, mode)
     }
 
-    height: (model && model.length > 0) ? Math.min(maxVisibleItems * rowHeight, listViewRef.contentHeight) : 0
+    height: (model && model.length > 0) ? Math.min(maxVisibleItems * rowHeight + Math.max(0, maxVisibleItems - 1) * listViewRef.spacing, listViewRef.contentHeight) : 0
     visible: height > 0
-    radius: Theming.radius
+    radius: Theming.radiusLg
     color: "transparent"
     clip: true
 
@@ -55,7 +55,7 @@ Rectangle {
         currentIndex: -1
         clip: true
         reuseItems: true
-        spacing: 0
+        spacing: Theming.spacingXs
         highlightMoveDuration: MatusMotion.durationShort2
         highlightMoveVelocity: -1
         layer.enabled: listViewRef.visible && listViewRef.height > 0 && listViewRef.contentHeight > listViewRef.height

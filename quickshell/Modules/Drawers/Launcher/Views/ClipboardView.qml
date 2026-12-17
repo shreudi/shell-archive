@@ -239,35 +239,21 @@ Item {
 
             readonly property bool hasImage: root.decodedImages[modelData.id] !== undefined
             readonly property string imageExt: root.decodedImages[modelData.id] || "png"
+            readonly property bool _selected: clipDelegate.index === clipList.currentIndex
 
             width: ListView.view.width
-            height: modelData.isImage && clipDelegate.hasImage ? Theming.rowHeightTall * 3 : Theming.rowHeightTall
+            height: modelData.isImage && clipDelegate.hasImage ? clipList.rowHeight * 3 : clipList.rowHeight
 
-            // Selection / hover background tint.
-            Rectangle {
+            // Selection / hover / press background.
+            LauncherRowBackground {
                 id: clipBg
 
-                anchors.fill: parent
-                anchors.margins: 1
-                radius: Theming.radiusSm
-                color: {
-                    if (clipMouseArea.pressed)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityPress)
-
-                    if (clipDelegate.index === clipList.currentIndex)
-                        return Theming.withAlpha(Theming.primary, Theming.opacityHover)
-
-                    if (clipMouseArea.containsMouse)
-                        return Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover)
-
-                    return "transparent"
-                }
-
-                Behavior on color {
-                    MatusColorAnim {
-                        type: MatusAnim.FastEffects
-                    }
-                }
+                index: clipDelegate.index
+                currentIndex: clipList.currentIndex
+                hovered: clipMouseArea.containsMouse
+                pressed: clipMouseArea.pressed
+                groupFirst: clipDelegate.index === 0
+                groupLast: clipDelegate.index === clipList.count - 1
             }
 
             RowLayout {
@@ -278,7 +264,7 @@ Item {
 
                 MatusIcon {
                     text: clipDelegate.modelData.isImage ? "image" : "content_paste"
-                    color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
+                    color: clipDelegate._selected ? Theming.primaryOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                     font.pixelSize: Theming.iconSizeLg
                     visible: !(clipDelegate.modelData.isImage && clipDelegate.hasImage)
                     Layout.alignment: Qt.AlignVCenter
@@ -314,7 +300,7 @@ Item {
                         return clipDelegate.modelData.content
                     }
                     visible: text.length > 0
-                    color: clipDelegate.index === clipList.currentIndex ? Theming.primary : Theming.surfaceOn
+                    color: clipDelegate._selected ? Theming.primaryOn : Theming.surfaceOn
                     size: Theming.fontSizeNormal
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap
@@ -358,7 +344,7 @@ Item {
                 MatusIcon {
                     anchors.centerIn: parent
                     text: "delete"
-                    color: deleteMouse.containsMouse ? Theming.error : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+                    color: deleteMouse.containsMouse ? Theming.error : (clipDelegate._selected ? Theming.withAlpha(Theming.primaryOn, Theming.opacitySecondary) : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint))
                     font.pixelSize: Theming.iconSize
 
                     Behavior on color {
@@ -388,7 +374,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: Theming.rowHeightTall
+        height: clipList.rowHeight
         visible: filteredEntries.length === 0
         text: entries.length === 0 ? "No clipboard history" : "No matches found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
