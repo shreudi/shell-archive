@@ -118,13 +118,15 @@ Filtering large lists (like search queries) on every keystroke blocks the QML th
         filteredEmojis = results
     }
     ```
-2.  **Debounce Keystrokes:** Run the filtering logic inside a debounced `Timer` (e.g., 60ms) to prevent executing queries for intermediate keystrokes during rapid typing.
+2.  **Debounce Keystrokes:** Run the filtering logic inside a debounced `Timer` (e.g., 60ms) to prevent executing queries for intermediate keystrokes during rapid typing. Stop the debounce timer inside programmatic `refresh()` paths so mode switches or resets do not trigger a redundant second filter pass 60ms later.
+3.  **Pre-Indexed Search Blobs & Icon Resolution:** Precompute lowercased search blobs (`searchBlob`) and static icon URLs (`Quickshell.iconPath`) once when building the source index rather than calling `.toLowerCase()`, `.join()`, or `Quickshell.iconPath()` per entry on every keystroke or delegate bind.
 
 ---
 
 ## 7. Model Updates & Counters
 
-*   **Rule (Incremental Model Updates):** For `ListView` models, use a QML `ListModel` and modify it incrementally using `.append()`, `.remove()`, or `.set()`. Never rebuild and assign a new JavaScript array on changes, as it forces the view to destroy and recreate all delegates.
+*   **Rule (Incremental Model Updates):** For `ListView` models, use a QML `ListModel` or Quickshell `ScriptModel` (`objectProp` + `comparisonMode: ObjectComparison.Identity` when model items are stable JS object references, skipping recursive `qjsValueStructuralEq` property walks) and modify/diff incrementally. Never rebuild and assign a raw JavaScript array directly to `ListView.model` on changes, as it forces the view to destroy and recreate all delegates.
+*   **Rule (Batch Reactive Map/Object Updates):** Never update a reactive `property var` map via `Object.assign({}, map)` inside a loop (causes $O(N^2)$ shallow copies and $N$ binding-evaluation storms across all delegates). Accumulate all mutations into a single copy and assign once after the loop.
 *   **Rule (Incremental Counters):** Maintain an integer counter variable incrementally in signal handlers (e.g., `unreadCount++` on new notifications) instead of counting active items by filtering or iterating arrays in a binding loop.
 
 ---
@@ -201,6 +203,11 @@ Continuous rendering at 60 Hz (such as audio visualisers) will overwhelm the sin
 *   **Rule (Selective Warm Loaders & Centralized Inactivity Eviction):** Warm overlays (registered `warm: true` in `MatusOverlays`) are automatically evicted by a shared 5-minute idle eviction timer and flushed on system sleep, lock, or screen-off. Detail viewports (`MatusDetailHost`) maintain local warmth with a 5-minute inactivity timer.
 *   **Rule (Macro-Only `gc()`):** Never call `gc()` in hot rendering or user interaction paths. Only invoke `gc()` on macro lifecycle transitions (screen sleep, session lock, modal hub destruction) after flushing loaders.
 *   **Rule (List Virtualization over Repeater):** Scanned or dynamic dataset views (networks, Bluetooth, history) must use virtualized `ListView` rather than `Repeater` to avoid bulk item tree allocation. For capped scan lists, a service-side bounded slice (e.g. Bluetooth's `.slice(0, 20)` after sorting) is the accepted alternative.
+*   **Rule (Virtualized `ListView` Delegate Discipline):** Inside `reuseItems: true` `ListView` delegates:
+    *   Use flat anchored positioning (`Item` + `Column` + `anchors`) rather than `RowLayout`/`ColumnLayout` (`QGridLayoutEngine` constraint solving per delegate).
+    *   Never use `MatusConnectedRect` inside a `ListView` delegate `Item` (its `ConnectedRowLayout.schedule(..., Qt.callLater)` sibling-walking and `Connections { onChildrenChanged }` fire on every selection/hover/reuse for zero effect); use a plain `Rectangle` (e.g., `LauncherRowBackground`).
+    *   Snap `Behavior` animations on `ListView.onReused` (`animateTransitions = false`, re-enabled via `Qt.callLater`) so recycled delegates do not animate from their previous pooled row's state.
+    *   Hoist single-instance overlays (e.g. `WallpaperView`'s source-colour `swatchDock`) out of per-item delegates into the host view, and gate per-delegate loading indicators behind `Loader { active: ... }`.
 *   **Rule (Single-Timer Merging):** Merge high-frequency per-item timers (e.g. notification popup countdowns) into a single centralized service timer that only ticks while active items exist.
 
 ---

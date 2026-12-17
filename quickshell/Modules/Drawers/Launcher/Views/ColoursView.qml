@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
+import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -15,10 +15,12 @@ Item {
     property int maxVisibleItems: 8
 
     property point _lastCursorPos: Qt.point(-1, -1)
+    property var _allEntries: []
     property var _filteredEntries: []
 
-    readonly property var _allEntries: {
-        var _dep = Theming.currentTheme + (Theming.oledMode ? "1" : "0") + (MatusConfig.wallpaper.enabled ? "1" : "0") + MatusConfig.theme.matugenType + MatusMatugenService.customSchemes.length
+    signal closeRequested
+
+    function rebuildAllEntries() {
         var dynSwatch = MatusMatugenService.schemeSwatchFor(MatusConfig.theme.matugenType)
         var list = [
             {
@@ -50,10 +52,8 @@ Item {
                 "disabled": blockedOled
             })
         }
-        return list
+        _allEntries = list
     }
-
-    signal closeRequested
 
     function selectUp() {
         if (colourList.count > 0) {
@@ -103,12 +103,15 @@ Item {
             }
             _filteredEntries = out
         }
+        colourScriptModel.values = _filteredEntries
         colourList.currentIndex = _filteredEntries.length > 0 ? 0 : -1
         colourList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     function refresh() {
+        searchDebounceTimer.stop()
         MatusMatugenService.refreshCustomSchemes()
+        root.rebuildAllEntries()
         root.updateFiltered()
     }
 
@@ -119,10 +122,13 @@ Item {
     implicitHeight: _filteredEntries.length === 0 ? noResultsText.height : colourList.height
 
     onFilterTextChanged: searchDebounceTimer.restart()
-    on_AllEntriesChanged: root.updateFiltered()
-    Component.onCompleted: {
-        MatusMatugenService.refreshCustomSchemes()
-        root.updateFiltered()
+    Component.onCompleted: root.refresh()
+
+    ScriptModel {
+        id: colourScriptModel
+
+        objectProp: "id"
+        comparisonMode: ObjectComparison.Identity
     }
 
     Timer {
@@ -130,6 +136,17 @@ Item {
 
         interval: 60
         onTriggered: root.updateFiltered()
+    }
+
+    Connections {
+        function onCustomSchemesChanged() {
+            if (root.visible) {
+                root.rebuildAllEntries()
+                root.updateFiltered()
+            }
+        }
+
+        target: MatusMatugenService
     }
 
     // Colour palette list
@@ -140,7 +157,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root._filteredEntries
+        model: colourScriptModel
 
         delegate: Item {
             id: colourDelegate
@@ -155,6 +172,8 @@ Item {
             height: colourList.rowHeight
             opacity: disabled ? Theming.opacityDisabled : 1.0
 
+            ListView.onReused: colourBg.snap()
+
             // Selection / hover / press background
             LauncherRowBackground {
                 id: colourBg
@@ -168,48 +187,52 @@ Item {
                 groupLast: colourDelegate.index === colourList.count - 1
             }
 
-            RowLayout {
-                anchors.fill: parent
+            MatusColorSwatch {
+                id: colourSwatch
+
+                anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theming.iconSizeXl
+                height: Theming.iconSizeXl
+                colors: colourDelegate.modelData.colors
+            }
+
+            MatusIcon {
+                id: colourCheck
+
+                anchors.right: parent.right
                 anchors.rightMargin: Theming.spacingMd
-                spacing: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                text: "check"
+                visible: colourDelegate.active
+                color: colourBg.accentSelected ? Theming.primaryOn : Theming.primary
+                font.pixelSize: Theming.iconSizeLg
+            }
 
-                MatusColorSwatch {
-                    colors: colourDelegate.modelData.colors
-                    Layout.preferredWidth: Theming.iconSizeXl
-                    Layout.preferredHeight: Theming.iconSizeXl
-                    Layout.alignment: Qt.AlignVCenter
+            Column {
+                anchors.left: colourSwatch.right
+                anchors.leftMargin: Theming.spacingMd
+                anchors.right: colourCheck.visible ? colourCheck.left : parent.right
+                anchors.rightMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 0
+
+                MatusText {
+                    width: parent.width
+                    text: colourDelegate.modelData.name
+                    color: colourBg.primaryTextColor
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    elide: Text.ElideRight
                 }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
-
-                    MatusText {
-                        text: colourDelegate.modelData.name
-                        color: colourBg.primaryTextColor
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    MatusText {
-                        text: colourDelegate.modelData.desc
-                        color: colourBg.secondaryTextColor
-                        size: Theming.fontSizeSmall
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-                }
-
-                MatusIcon {
-                    text: "check"
-                    visible: colourDelegate.active
-                    color: colourBg.accentSelected ? Theming.primaryOn : Theming.primary
-                    font.pixelSize: Theming.iconSizeLg
-                    Layout.alignment: Qt.AlignVCenter
+                MatusText {
+                    width: parent.width
+                    text: colourDelegate.modelData.desc
+                    color: colourBg.secondaryTextColor
+                    size: Theming.fontSizeSmall
+                    elide: Text.ElideRight
                 }
             }
 

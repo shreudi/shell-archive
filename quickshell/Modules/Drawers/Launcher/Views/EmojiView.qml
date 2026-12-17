@@ -21,6 +21,7 @@ Item {
     property point lastCursorPos: Qt.point(-1, -1)
     readonly property int maxResults: 50
     property var filteredEmojis: []
+    property var _defaultEmojis: []
 
     signal closeRequested
 
@@ -48,7 +49,9 @@ Item {
         const query = filterText.toLowerCase().trim()
 
         if (query.length === 0) {
-            filteredEmojis = EmojiDB.data.slice(0, root.maxResults)
+            if (_defaultEmojis.length === 0)
+                _defaultEmojis = EmojiDB.data.slice(0, root.maxResults)
+            filteredEmojis = _defaultEmojis
         } else {
             // Early-bailout loop — cap results to keep filtering off the QML thread.
             const results = []
@@ -63,11 +66,13 @@ Item {
             filteredEmojis = results
         }
 
+        emojiScriptModel.values = filteredEmojis
         emojiList.currentIndex = filteredEmojis.length > 0 ? 0 : -1
         emojiList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     function refresh() {
+        searchDebounce.stop()
         updateFilteredEmojis()
     }
 
@@ -78,6 +83,13 @@ Item {
     onFilterTextChanged: searchDebounce.restart()
 
     implicitHeight: filteredEmojis.length === 0 ? emptyText.height : emojiList.height
+
+    ScriptModel {
+        id: emojiScriptModel
+
+        objectProp: "u"
+        comparisonMode: ObjectComparison.Identity
+    }
 
     // Debounces keystrokes before re-filtering.
     Timer {
@@ -96,7 +108,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root.filteredEmojis
+        model: emojiScriptModel
 
         delegate: Item {
             id: emojiDelegate
@@ -104,8 +116,13 @@ Item {
             required property int index
             required property var modelData
 
+            readonly property bool isEmoji: Boolean(emojiDelegate.modelData && emojiDelegate.modelData.type === 'emoji')
+            readonly property bool isLongSymbol: Boolean(emojiDelegate.modelData && emojiDelegate.modelData.type === 'symbol' && emojiDelegate.modelData.u.length > 2)
+
             width: ListView.view.width
             height: emojiList.rowHeight
+
+            ListView.onReused: emojiBg.snap()
 
             LauncherRowBackground {
                 id: emojiBg
@@ -118,60 +135,49 @@ Item {
                 groupLast: emojiDelegate.index === emojiList.count - 1
             }
 
-            RowLayout {
-                anchors.fill: parent
+            Item {
+                id: glyphSlot
+
+                anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingMd
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: Theming.iconSizeXXl * 1.5
+
+                MatusText {
+                    anchors.centerIn: parent
+                    text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
+                    color: emojiBg.primaryTextColor
+                    font.family: emojiDelegate.isEmoji ? "Noto Color Emoji" : Theming.fontFamily
+                    font.pixelSize: emojiDelegate.isLongSymbol ? Theming.fontSizeLarger : Theming.iconSizeXXl
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
+
+            Column {
+                anchors.left: glyphSlot.right
+                anchors.leftMargin: Theming.spacingMd
+                anchors.right: parent.right
                 anchors.rightMargin: Theming.spacingMd
-                spacing: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 0
 
-                Item {
-                    Layout.preferredWidth: Theming.iconSizeXXl * 1.5
-                    Layout.fillHeight: true
-
-                    MatusText {
-                        anchors.centerIn: parent
-                        text: emojiDelegate.modelData ? emojiDelegate.modelData.u : ""
-                        color: emojiBg.primaryTextColor
-                        font.family: {
-                            if (!emojiDelegate.modelData)
-                                return Theming.fontFamily
-                            if (emojiDelegate.modelData.type === 'emoji')
-                                return "Noto Color Emoji"
-                            return Theming.fontFamily
-                        }
-                        font.pixelSize: {
-                            if (!emojiDelegate.modelData)
-                                return Theming.iconSizeXXl
-                            if (emojiDelegate.modelData.type === 'symbol' && emojiDelegate.modelData.u.length > 2)
-                                return Theming.fontSizeLarger
-                            return Theming.iconSizeXXl
-                        }
-                        horizontalAlignment: Text.AlignHCenter
-                    }
+                MatusText {
+                    width: parent.width
+                    text: emojiDelegate.modelData ? emojiDelegate.modelData.n : ""
+                    color: emojiBg.primaryTextColor
+                    size: Theming.fontSizeNormal
+                    weight: MatusText.Weight.DemiBold
+                    elide: Text.ElideRight
                 }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                    spacing: 0
-
-                    MatusText {
-                        text: emojiDelegate.modelData ? emojiDelegate.modelData.n : ""
-                        color: emojiBg.primaryTextColor
-                        size: Theming.fontSizeNormal
-                        weight: MatusText.Weight.DemiBold
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    MatusText {
-                        text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
-                        color: emojiBg.secondaryTextColor
-                        size: Theming.fontSizeSmallie
-                        elide: Text.ElideRight
-                        visible: text.length > 0
-                        Layout.fillWidth: true
-                    }
+                MatusText {
+                    width: parent.width
+                    text: emojiDelegate.modelData && emojiDelegate.modelData.t ? emojiDelegate.modelData.t.join(", ") : ""
+                    color: emojiBg.secondaryTextColor
+                    size: Theming.fontSizeSmallie
+                    elide: Text.ElideRight
+                    visible: text.length > 0
                 }
             }
 

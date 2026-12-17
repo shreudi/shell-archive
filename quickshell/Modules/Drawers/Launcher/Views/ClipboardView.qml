@@ -119,15 +119,26 @@ Item {
             }
             filteredEntries = results
         }
+        clipScriptModel.values = filteredEntries
         clipList.currentIndex = filteredEntries.length > 0 ? 0 : -1
         clipList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     // --- Cache Helpers ---
-    function markQueued(id) {
-        const q = Object.assign({}, queuedImages)
-        q[id] = true
-        queuedImages = q
+    function markDecodedBatch(map) {
+        if (!map)
+            return
+        if (launcherContent) {
+            const d = Object.assign({}, launcherContent.decodedImages)
+            for (const idStr in map)
+                d[parseInt(idStr, 10)] = map[idStr]
+            launcherContent.decodedImages = d
+        } else {
+            const d2 = Object.assign({}, localDecodedImages)
+            for (const idStr in map)
+                d2[parseInt(idStr, 10)] = map[idStr]
+            localDecodedImages = d2
+        }
     }
 
     function markDecoded(id, ext) {
@@ -148,22 +159,28 @@ Item {
         const firstIdx = Math.max(0, Math.floor(clipList.contentY / Theming.rowHeightTall) - 1)
         const lastIdx = Math.min(filteredEntries.length - 1, Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2)
 
+        let nextQueued = null
         for (let i = firstIdx; i <= lastIdx; i++) {
             const item = filteredEntries[i]
             if (!item || !item.isImage)
                 continue
             const id = item.id
-            if (root.decodedImages[id] !== undefined || root.queuedImages[id])
+            if (root.decodedImages[id] !== undefined || root.queuedImages[id] || (nextQueued && nextQueued[id]))
                 continue
-            root.markQueued(id)
+            if (!nextQueued)
+                nextQueued = Object.assign({}, queuedImages)
+            nextQueued[id] = true
             MatusDaemonService.send("decode_clipboard_image", {
                 "id": id,
                 "imageType": item.imageType || "image/png"
             })
         }
+        if (nextQueued)
+            queuedImages = nextQueued
     }
 
     function refresh() {
+        searchDebounceTimer.stop()
         if (MatusDaemonService.isConnected)
             MatusDaemonService.send("get_clipboard_history")
     }
@@ -176,6 +193,13 @@ Item {
     Component.onCompleted: root.refresh()
 
     implicitHeight: filteredEntries.length === 0 ? emptyText.height : clipList.height
+
+    ScriptModel {
+        id: clipScriptModel
+
+        objectProp: "id"
+        comparisonMode: ObjectComparison.Identity
+    }
 
     // Debounces keystrokes before re-filtering.
     Timer {
@@ -191,12 +215,8 @@ Item {
             if (!data)
                 return
             root.entries = data.entries || []
-            if (data.decodedImages) {
-                for (const idStr in data.decodedImages) {
-                    const id = parseInt(idStr, 10)
-                    root.markDecoded(id, data.decodedImages[idStr])
-                }
-            }
+            if (data.decodedImages)
+                root.markDecodedBatch(data.decodedImages)
             root.updateFilteredEntries()
             root.queueVisibleImageDecodes()
             MatusLogger.log("Clip", "Loaded " + root.entries.length + " entries from daemon")
@@ -209,7 +229,7 @@ Item {
         }
 
         function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
+            if (root.visible && MatusDaemonService.isConnected)
                 root.refresh()
         }
 
@@ -225,7 +245,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         maxVisibleItems: root.maxVisibleItems
-        model: root.filteredEntries
+        model: clipScriptModel
 
         listView.onContentYChanged: root.queueVisibleImageDecodes()
         listView.onHeightChanged: root.queueVisibleImageDecodes()
@@ -239,9 +259,12 @@ Item {
 
             readonly property bool hasImage: root.decodedImages[modelData.id] !== undefined
             readonly property string imageExt: root.decodedImages[modelData.id] || "png"
+            readonly property bool showImage: Boolean(modelData.isImage && clipDelegate.hasImage)
 
             width: ListView.view.width
-            height: modelData.isImage && clipDelegate.hasImage ? clipList.rowHeight * 3 : clipList.rowHeight
+            height: clipDelegate.showImage ? clipList.rowHeight * 3 : clipList.rowHeight
+
+            ListView.onReused: clipBg.snap()
 
             // Selection / hover / press background.
             LauncherRowBackground {
@@ -255,58 +278,65 @@ Item {
                 groupLast: clipDelegate.index === clipList.count - 1
             }
 
-            RowLayout {
-                anchors.fill: parent
+            MatusIcon {
+                id: clipIcon
+
+                anchors.left: parent.left
                 anchors.leftMargin: Theming.spacingMd
-                anchors.rightMargin: Theming.spacingMd + deleteBtn.width + Theming.spacingMd
-                spacing: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                text: clipDelegate.modelData.isImage ? "image" : "content_paste"
+                color: clipBg.iconColor
+                font.pixelSize: Theming.iconSizeLg
+                visible: !clipDelegate.showImage
+            }
 
-                MatusIcon {
-                    text: clipDelegate.modelData.isImage ? "image" : "content_paste"
-                    color: clipBg.iconColor
-                    font.pixelSize: Theming.iconSizeLg
-                    visible: !(clipDelegate.modelData.isImage && clipDelegate.hasImage)
-                    Layout.alignment: Qt.AlignVCenter
+            Image {
+                id: clipImage
+
+                anchors.left: parent.left
+                anchors.leftMargin: Theming.spacingMd
+                anchors.right: deleteBtn.left
+                anchors.rightMargin: Theming.spacingMd
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.topMargin: Theming.spacingMd
+                anchors.bottomMargin: Theming.spacingMd
+                visible: clipDelegate.showImage
+                source: visible ? ("file://" + root.clipImageDir + "/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt) : ""
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                cache: false
+                sourceSize.height: Math.round((clipList.rowHeight * 3 - Theming.spacingMd * 2) * Screen.devicePixelRatio)
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
+                    radius: Theming.radiusSm
+                    visible: clipImage.status === Image.Loading
                 }
+            }
 
-                Image {
-                    visible: clipDelegate.modelData.isImage && clipDelegate.hasImage
-                    source: visible ? ("file://" + root.clipImageDir + "/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt) : ""
-                    fillMode: Image.PreserveAspectFit
-                    asynchronous: true
-                    cache: false
-                    sourceSize.height: height * 2
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: visible ? parent.height - Theming.spacingMd * 2 : 0
-                    Layout.alignment: Qt.AlignVCenter
+            MatusText {
+                anchors.left: clipIcon.right
+                anchors.leftMargin: Theming.spacingMd
+                anchors.right: deleteBtn.left
+                anchors.rightMargin: Theming.spacingMd
+                anchors.verticalCenter: parent.verticalCenter
+                text: {
+                    if (clipDelegate.modelData.isImage) {
+                        if (clipDelegate.hasImage)
+                            return ""
 
-                    Rectangle {
-                        anchors.fill: parent
-                        color: Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
-                        radius: Theming.radiusSm
-                        visible: parent.status === Image.Loading
+                        return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
                     }
+                    return clipDelegate.modelData.content
                 }
-
-                MatusText {
-                    text: {
-                        if (clipDelegate.modelData.isImage) {
-                            if (clipDelegate.hasImage)
-                                return ""
-
-                            return "Image" + (clipDelegate.modelData.dimensions ? " (" + clipDelegate.modelData.dimensions + ")" : "")
-                        }
-                        return clipDelegate.modelData.content
-                    }
-                    visible: text.length > 0
-                    color: clipBg.primaryTextColor
-                    size: Theming.fontSizeNormal
-                    elide: Text.ElideRight
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                }
+                visible: !clipDelegate.showImage && text.length > 0
+                color: clipBg.primaryTextColor
+                size: Theming.fontSizeNormal
+                elide: Text.ElideRight
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
             }
 
             MouseArea {

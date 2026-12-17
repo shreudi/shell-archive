@@ -7,7 +7,7 @@ import qs.Components.Visual
 
 // Scrollable results list capped to maxVisibleItems rows — shared by all
 // launcher views.
-Rectangle {
+Item {
     id: root
 
     // --- Public API ---
@@ -42,11 +42,8 @@ Rectangle {
         listViewRef.positionViewAtIndex(index, mode)
     }
 
-    height: (model && model.length > 0) ? Math.min(maxVisibleItems * rowHeight + Math.max(0, maxVisibleItems - 1) * listViewRef.spacing, listViewRef.contentHeight) : 0
+    height: listViewRef.count > 0 ? Math.min(maxVisibleItems * rowHeight + Math.max(0, maxVisibleItems - 1) * listViewRef.spacing, listViewRef.contentHeight) : 0
     visible: height > 0
-    radius: root._simple ? Math.round(10 * Theming.radiusMultiplier) : Theming.radiusLg
-    color: "transparent"
-    clip: true
 
     ListView {
         id: listViewRef
@@ -57,6 +54,7 @@ Rectangle {
         currentIndex: -1
         clip: true
         reuseItems: true
+        cacheBuffer: Math.max(320, root.rowHeight * 4)
         spacing: root._simple ? 0 : Theming.spacingXs
         highlightMoveDuration: MatusMotion.durationShort2
         highlightMoveVelocity: -1

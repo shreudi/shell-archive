@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Qt.labs.folderlistmodel
+import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -53,10 +54,13 @@ Item {
         // Omit local files when the user explicitly searches for "we"
         if (!isWeQuery && wallModel.status === FolderListModel.Ready) {
             for (var i = 0; i < wallModel.count; i++) {
+                var u = wallModel.get(i, "fileUrl")
                 items.push({
-                    "fileUrl": wallModel.get(i, "fileUrl"),
+                    "fileUrl": u,
                     "fileName": wallModel.get(i, "fileName"),
-                    "isWE": false
+                    "isWE": false,
+                    "weItem": null,
+                    "isAnimated": MatusWallpaperService.isAnimated(u)
                 })
             }
         }
@@ -90,7 +94,8 @@ Item {
                     "fileUrl": "file://" + it.path,
                     "fileName": it.title || it.id || "",
                     "isWE": true,
-                    "weItem": it
+                    "weItem": it,
+                    "isAnimated": true
                 })
             }
         }
@@ -375,6 +380,13 @@ Item {
         }
     }
 
+    ScriptModel {
+        id: wallScriptModel
+
+        objectProp: "fileUrl"
+        values: root.unifiedModel
+    }
+
     // Center-snapping thumbnail carousel
     ListView {
         id: carousel
@@ -383,6 +395,7 @@ Item {
         clip: true
         orientation: ListView.Horizontal
         reuseItems: true
+        cacheBuffer: root.cardWidthMax * 2
         spacing: root.carouselSpacing
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
@@ -441,7 +454,7 @@ Item {
                 root.lastPreviewIndex = targetIdx
             }
         }
-        model: root.unifiedModel
+        model: wallScriptModel
 
         delegate: Item {
             id: wpCard
@@ -449,13 +462,14 @@ Item {
             required property url fileUrl
             required property string fileName
             required property bool isWE
+            required property var weItem
+            required property bool isAnimated
             required property int index
             readonly property bool isCurrent: ListView.isCurrentItem
-            readonly property bool isAnimated: MatusWallpaperService.isAnimated(fileUrl)
-            readonly property bool isBlockedByParallax: isAnimated && MatusConfig.wallpaper.parallaxEnabled
+            readonly property bool isBlockedByParallax: wpCard.isAnimated && MatusConfig.wallpaper.parallaxEnabled
+            readonly property bool isApplied: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
             readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
-            readonly property var weItem: wpCard.isWE ? MatusWallpaperService.weItemFor(fileUrl) : null
 
             width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
             height: root.cardHeight
@@ -551,11 +565,13 @@ Item {
                     }
                 }
 
-                MaterialLoadingIndicator {
+                Loader {
                     anchors.centerIn: parent
-                    implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
-                    loading: thumbImage.status !== Image.Ready
-                    visible: loading
+                    active: thumbImage.status !== Image.Ready
+                    sourceComponent: MaterialLoadingIndicator {
+                        implicitSize: Math.min(thumb.width, thumb.height) - Theming.spacingMd
+                        loading: true
+                    }
                 }
 
                 Rectangle {
@@ -566,7 +582,7 @@ Item {
                     height: width
                     radius: width / 2
                     color: Theming.primaryContainer
-                    visible: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
+                    visible: wpCard.isApplied
 
                     MatusIcon {
                         anchors.centerIn: parent
@@ -580,9 +596,8 @@ Item {
                 Rectangle {
                     id: namePill
 
-                    readonly property bool isApplied: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
                     readonly property real leftOffset: (wpCard.isWE ? weBadge.width + Theming.spacingXs : 0) + Theming.spacingSm
-                    readonly property real rightReserved: (isApplied ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) + Theming.spacingSm
+                    readonly property real rightReserved: (wpCard.isApplied ? Math.round(Theming.iconCircleSize * 0.75) + Theming.spacingSm : 0) + Theming.spacingSm
                     readonly property real maxPillWidth: Math.max(0, wpCard.width - leftOffset - rightReserved)
 
                     anchors.top: parent.top
@@ -629,73 +644,6 @@ Item {
                         }
                     }
                 }
-
-                // Source-colour dock
-                Rectangle {
-                    id: swatchDock
-
-                    readonly property bool shown: wpCard.isCurrent && root.sourceChooserActive
-
-                    anchors.bottom: parent.bottom
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.margins: Theming.spacingSm
-                    implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacing
-                    implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacing
-                    radius: height / 2
-                    color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-                    opacity: shown ? 1.0 : 0.0
-                    visible: opacity > 0.01
-
-                    Behavior on opacity {
-                        MatusAnim {
-                            type: MatusAnim.FastEffects
-                        }
-                    }
-
-                    Row {
-                        id: swatchRow
-
-                        anchors.centerIn: parent
-                        spacing: Theming.spacing
-
-                        Repeater {
-                            model: MatusMatugenService.sourceColors.length
-
-                            delegate: Item {
-                                id: swatchSlot
-
-                                required property int index
-                                readonly property bool active: (MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index
-                                readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
-
-                                width: Math.round(30 * Theming.paddingMultiplier)
-                                height: width
-
-                                MatusColorSwatch {
-                                    anchors.fill: parent
-                                    colors: swatchSlot.colors
-                                    opacity: swatchSlot.active ? 1.0 : Theming.opacityHint
-                                    scale: swatchSlot.active ? 1.15 : 1.0
-
-                                    Behavior on scale {
-                                        MatusAnim {
-                                            type: MatusAnim.FastEffects
-                                        }
-                                    }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        MatusSoundService.playUi("ui-click")
-                                        MatusMatugenService.previewSourceIndex = swatchSlot.index
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -727,6 +675,73 @@ Item {
                     wheel.accum -= 120
                 }
                 event.accepted = true
+            }
+        }
+    }
+
+    // Source-colour dock — single shared overlay over the centered current card
+    // instead of instantiating per-delegate Repeaters and CurveRenderer Shapes.
+    Rectangle {
+        id: swatchDock
+
+        anchors.bottom: carousel.bottom
+        anchors.horizontalCenter: carousel.horizontalCenter
+        anchors.bottomMargin: Theming.spacingSm
+        z: 10
+        implicitWidth: swatchRow.implicitWidth + 2 * Theming.spacing
+        implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacing
+        radius: height / 2
+        color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
+        opacity: root.sourceChooserActive ? 1.0 : 0.0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            MatusAnim {
+                type: MatusAnim.FastEffects
+            }
+        }
+
+        Row {
+            id: swatchRow
+
+            anchors.centerIn: parent
+            spacing: Theming.spacing
+
+            Repeater {
+                model: MatusMatugenService.sourceColors.length
+
+                delegate: Item {
+                    id: swatchSlot
+
+                    required property int index
+                    readonly property bool active: (MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex) === swatchSlot.index
+                    readonly property var colors: MatusMatugenService.sourceSwatchFor(swatchSlot.index)
+
+                    width: Math.round(30 * Theming.paddingMultiplier)
+                    height: width
+
+                    MatusColorSwatch {
+                        anchors.fill: parent
+                        colors: swatchSlot.colors
+                        opacity: swatchSlot.active ? 1.0 : Theming.opacityHint
+                        scale: swatchSlot.active ? 1.15 : 1.0
+
+                        Behavior on scale {
+                            MatusAnim {
+                                type: MatusAnim.FastEffects
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            MatusSoundService.playUi("ui-click")
+                            MatusMatugenService.previewSourceIndex = swatchSlot.index
+                        }
+                    }
+                }
             }
         }
     }
