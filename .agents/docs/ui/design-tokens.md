@@ -178,7 +178,7 @@ Theming color transparency is set by the user (stored in `MatusConfig`) and appl
 *   `lockscreen.elementTransparency` (Default: `0.88`): Lock screen glass elements — password field, toast, notification cards, quick tools, power menu pill.
 
 ### 4.3 Shadow Tokens
-A single unified **Shell shadow** recipe using the matugen M3 `shadow` color:
+A single unified **Shell shadow** recipe using the matugen M3 `shadow` color (see [shadows.md](shadows.md) for the full selection guide and component list):
 
 *   `shellShadowColor`: M3 `shadow` color (from matugen).
 *   `shellShadowOpacity` (0.4): Shadow alpha.
