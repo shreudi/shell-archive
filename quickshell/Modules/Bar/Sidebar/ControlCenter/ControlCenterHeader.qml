@@ -364,8 +364,7 @@ Rectangle {
             if (action === "edit") {
                 actionsRoot.editModeToggled()
             } else if (action === "settings") {
-                actionsRoot.closeRequested()
-                MatusOverlays.requestOverlay("hub")
+                actionsRoot.dispatchAfterCloseRequested(() => MatusOverlays.requestOverlay("hub"))
             } else if (action === "lock") {
                 actionsRoot.closeRequested()
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')")
