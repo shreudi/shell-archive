@@ -71,7 +71,7 @@ MatusConnectedRect {
             radius: Math.round(12 * Theming.radiusMultiplier)
             color: root.effTone.bg
 
-            // Launcher panel — fused into the bottom edge (Morph) or centered floating card (Spotlight)
+            // Launcher panel — fused into the bottom edge (Merge) or centered floating card (Spotlight)
             Item {
                 id: launcherPanel
 
@@ -316,8 +316,8 @@ MatusConnectedRect {
                 currentValue: MatusConfig.launcher.mode
                 model: [
                     {
-                        "label": "Morph",
-                        "value": "morph",
+                        "label": "Merge",
+                        "value": "merge",
                         "icon": "line_curve"
                     },
                     {

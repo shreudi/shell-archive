@@ -252,11 +252,11 @@ Singleton {
             section: "LAUNCHER LOOK",
             title: "Launcher mode",
             subtitle: "Merged with dock or centered Spotlight",
-            keywords: "launcher mode morph dock merged spotlight centered",
+            keywords: "launcher mode merge dock merged spotlight centered",
             controlType: "option",
             iconName: "bottom_drawer",
             configKey: "launcher.mode",
-            options: ["morph", "spotlight"]
+            options: ["merge", "spotlight"]
         },
         {
             chapterIdx: 3,
