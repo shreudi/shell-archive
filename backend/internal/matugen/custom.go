@@ -41,6 +41,7 @@ var builtinPresetOrder = []string{
 	"angel",
 	"ayu",
 	"bauhaus",
+	"better-monochrome",
 	"blueprint",
 	"braun",
 	"cobalt2",
