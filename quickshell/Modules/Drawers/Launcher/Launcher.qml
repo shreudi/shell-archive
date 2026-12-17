@@ -11,13 +11,13 @@ Item {
     property bool spotlightMode: false
     readonly property bool hasContent: launcherContent.hasContent
     readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-    readonly property int contentPad: Theming.spacing
+    readonly property int contentPad: spotlightMode ? Theming.spacing : Theming.panelPaddingLg
     readonly property int topMargin: {
         if (spotlightMode)
-            return (MatusConfig.launcher.style === "simple" || !launcherContent.hasContent) ? Theming.spacing : root.contentPad
-        return (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingSm : root.contentPad
+            return Theming.spacing
+        return (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : Theming.panelPaddingLg
     }
-    readonly property int bottomMargin: (spotlightMode || root.dockAtTop) ? Theming.spacing : Theming.spacingSm
+    readonly property int bottomMargin: spotlightMode ? Theming.spacing : (root.dockAtTop ? Theming.spacingMd : Theming.spacing)
 
     function open() {
         present("", "")
