@@ -30,6 +30,7 @@ Rectangle {
     // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
     property real _hoverFactor: 1.0
 
+    readonly property bool _settled: card.cascadeT > 0.99
     readonly property bool _added: card.entry ? MatusWidgetRegistry.isEnabled(card.entry.id) : false
     readonly property string _sizeLabel: card.catalog && card.entry ? card.catalog.sizeLabel(card.entry) : ""
     readonly property string _footerSub: card.subtitle !== "" ? card.subtitle : card._sizeLabel
@@ -44,7 +45,7 @@ Rectangle {
     signal settingsRequested
 
     function _syncHoverFactor() {
-        _hoverFactor = cascadeT > 0.99 ? (cardArea.containsPress ? pressScale : cardArea.containsMouse ? hoverScale : 1.0) : 1.0
+        _hoverFactor = card._settled ? (cardArea.containsPress ? pressScale : cardArea.containsMouse ? hoverScale : 1.0) : 1.0
     }
 
     Layout.fillWidth: true
@@ -57,10 +58,8 @@ Rectangle {
     transform: Translate {
         y: (1.0 - card.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
     }
-    layer.enabled: card.cascadeT > 0.001 && card.cascadeT < 0.999
-    layer.smooth: true
 
-    onCascadeTChanged: card._syncHoverFactor()
+    on_SettledChanged: card._syncHoverFactor()
 
     Behavior on _hoverFactor {
         MatusAnim {

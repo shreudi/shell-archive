@@ -29,8 +29,8 @@ MultiEffect {
     readonly property bool isHoriz: orientation === Qt.Horizontal
 
     // Not readonly so Behavior can animate between binding updates.
-    property real startFadeOpacity: (isHoriz ? fadeLeft && view.visibleArea.xPosition > 0.0 : fadeTop && view.visibleArea.yPosition > 0.0) ? 0.0 : 1.0
-    property real endFadeOpacity: (isHoriz ? fadeRight && (view.visibleArea.xPosition + view.visibleArea.widthRatio) < 0.999 : fadeBottom && (view.visibleArea.yPosition + view.visibleArea.heightRatio) < 0.999) ? 0.0 : 1.0
+    property real startFadeOpacity: (root.view && root.view.fadeEnabled === false) ? 1.0 : ((isHoriz ? fadeLeft && view.visibleArea.xPosition > 0.0 : fadeTop && view.visibleArea.yPosition > 0.0) ? 0.0 : 1.0)
+    property real endFadeOpacity: (root.view && root.view.fadeEnabled === false) ? 1.0 : ((isHoriz ? fadeRight && (view.visibleArea.xPosition + view.visibleArea.widthRatio) < 0.999 : fadeBottom && (view.visibleArea.yPosition + view.visibleArea.heightRatio) < 0.999) ? 0.0 : 1.0)
 
     // --- Bindings ---
     maskEnabled: true
@@ -71,12 +71,16 @@ MultiEffect {
     }
 
     Behavior on startFadeOpacity {
+        enabled: Boolean(root.view && root.view.fadeEnabled !== false)
+
         MatusAnim {
             type: MatusAnim.SlowEffects
         }
     }
 
     Behavior on endFadeOpacity {
+        enabled: Boolean(root.view && root.view.fadeEnabled !== false)
+
         MatusAnim {
             type: MatusAnim.SlowEffects
         }

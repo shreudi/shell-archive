@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -39,9 +40,35 @@ Item {
     readonly property real widgetsWidth: Math.max(160, root.usableWidth - root.gridGap - root.styleWidth)
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
+    readonly property var _cards: [cardStyle, cardWidgets, cardBar, cardDock, cardLock, cardServices, cardDevices, cardPlugins, cardAbout]
+    property bool _firstOpen: true
+    property bool _awaitingFirstFrame: false
 
-    function _cardCascade(idx: int): real {
-        return cascade.tFor(idx)
+    function _restartCascade(): void {
+        for (let i = 0; i < root._cards.length; i++)
+            root._cards[i].restartCascade()
+    }
+
+    function _resetCascade(): void {
+        for (let i = 0; i < root._cards.length; i++)
+            root._cards[i].resetCascade()
+    }
+
+    function _scheduleCascade(): void {
+        root._resetCascade()
+        cascadeDelayTimer.stop()
+        const win = root.Window.window
+        if (!win || !win.visible) {
+            root._awaitingFirstFrame = false
+            return
+        }
+        if (root._firstOpen) {
+            // Wait for the Wayland surface to map and swap its first frame before
+            // starting the settle timer so the cascade never fights initial GPU uploads.
+            root._awaitingFirstFrame = true
+        } else {
+            cascadeDelayTimer.restart()
+        }
     }
 
     function resetScroll(): void {
@@ -49,34 +76,68 @@ Item {
     }
 
     Component.onCompleted: {
-        if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
-            Qt.callLater(cascade.restart)
+        if (root.visible && root.Window.window && root.Window.window.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+            root._scheduleCascade()
+        else
+            root._resetCascade()
     }
 
     onVisibleChanged: {
         if (visible) {
             if (root.hubState.viewMode === HubState.ViewMode.Home)
-                cascade.restart()
+                root._scheduleCascade()
         } else {
-            cascade.reset()
+            root._awaitingFirstFrame = false
+            cascadeDelayTimer.stop()
+            root._resetCascade()
         }
     }
 
-    MatusCascade {
-        id: cascade
+    // Defer cascade past initial Wayland surface map & first-frame texture/FBO uploads
+    Timer {
+        id: cascadeDelayTimer
 
-        count: 9
-        enterMs: MatusMotion.durationSlowSpatial
-        stepMs: 36
-        capMs: 360
+        interval: MatusMotion.scaledMs(120)
+        repeat: false
+        onTriggered: {
+            if (root.visible && root.Window.window && root.Window.window.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+                root._restartCascade()
+        }
+    }
+
+    Connections {
+        function onVisibleChanged() {
+            const win = root.Window.window
+            if (win && win.visible) {
+                if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
+                    root._scheduleCascade()
+            } else {
+                root._awaitingFirstFrame = false
+                cascadeDelayTimer.stop()
+                root._resetCascade()
+            }
+        }
+
+        function onFrameSwapped() {
+            if (!root._awaitingFirstFrame)
+                return
+            root._awaitingFirstFrame = false
+            root._firstOpen = false
+            cascadeDelayTimer.interval = MatusMotion.scaledMs(120)
+            cascadeDelayTimer.restart()
+        }
+
+        target: root.Window.window
     }
 
     Connections {
         function onViewModeChanged() {
             if (root.hubState.viewMode === HubState.ViewMode.Home) {
+                root._awaitingFirstFrame = false
+                cascadeDelayTimer.stop()
                 root.resetScroll()
                 if (root.visible)
-                    cascade.restart()
+                    root._restartCascade()
             }
         }
 
@@ -131,7 +192,6 @@ Item {
                     height: root.row1Height
                     chapterIdx: 0
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Background wallpaper masked to card silhouette
                     ClippingRectangle {
@@ -400,7 +460,6 @@ Item {
                     height: root.row1Height
                     chapterIdx: 1
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // 1. Clock Visualiser — clipped to card's rounded corner, positioned at bottom-right (7/10 visible)
                     ClippingRectangle {
@@ -479,7 +538,6 @@ Item {
                     height: root.row2Height
                     chapterIdx: 2
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Left-Side: Vertical Floating Status Bar Illustrator
                     HubBarIllustrator {
@@ -551,7 +609,6 @@ Item {
                     height: root.row2Height
                     chapterIdx: 3
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Top-Left: Large Chapter Shape Badge
                     MaterialShapeIcon {
@@ -623,7 +680,6 @@ Item {
                     height: root.row3Height
                     chapterIdx: 4
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -674,7 +730,6 @@ Item {
                     height: root.row3Height
                     chapterIdx: 5
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -739,7 +794,6 @@ Item {
                     height: root.row3Height
                     chapterIdx: 6
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -827,7 +881,6 @@ Item {
         width: root.halfWidth
         height: root.row4Height
         hubState: root.hubState
-        cascadeT: root._cardCascade(stripRoot.chapterIdx)
 
         RowLayout {
             anchors.fill: parent

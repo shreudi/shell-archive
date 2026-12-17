@@ -39,16 +39,17 @@ Item {
     // Page state: "" = home, otherwise the open category name
     property string _category: ""
     property string _query: ""
+    property string _pendingQuery: ""
     readonly property bool _onSubpage: root._category !== ""
     readonly property bool _searching: root._query.trim() !== ""
     property real _pageT: 0.0
     property real _openT: 0.0
     property bool _openSnapping: false
     // Global-controls slot in the home cascade (after the category cards)
-    readonly property real _globalT: root._cascadeT((1.0 - root._pageT) * root._openT, root._categories.length, root._categories.length + 1)
+    readonly property real _globalT: MatusMotion.cascadeT((1.0 - root._pageT) * root._openT, root._categories.length, root._categories.length + 1)
     // Incoming page's cascade length: enter + capped stagger (ii timing)
     readonly property int _incomingCount: root._onSubpage ? (root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(root._category).length) : (root._searching ? root._results.length : root._categories.length + 1)
-    readonly property int _cascadeTotalMs: MatusMotion.durationDefaultSpatial + Math.min(320, Math.max(0, root._incomingCount - 1) * 22)
+    readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMs(root._incomingCount)
 
     readonly property var _categories: MatusWidgetRegistry.categories()
 
@@ -74,43 +75,6 @@ Item {
             width: root._drawerWidth,
             height: root._drawerHeight
         })
-    }
-
-    // ii edit-drawer cascade (StyledListView.populate): each row waits
-    // min(320, index * 22)ms, then rises 17px while fade/scale run 0->1 over
-    // the enter duration, eased per item. `progress` is the page's linear
-    // reveal stretched over delay+enter (`_cascadeTotalMs`); slices carry the
-    // easing, the scalar does not.
-    function _cascadeT(progress, index, count) {
-        var enter = MatusMotion.durationDefaultSpatial
-        var total = enter + Math.min(320, Math.max(0, count - 1) * 22)
-        var delay = Math.min(320, index * 22)
-        var t = Math.max(0.0, Math.min(1.0, (progress * total - delay) / enter))
-        return root._easeSpatial(t)
-    }
-
-    // Cubic-bezier Y for MatusMotion.curveDefaultSpatial at X=t (bisection;
-    // the curve's X is monotonic for both token variants)
-    function _easeSpatial(t) {
-        if (t <= 0.0)
-            return 0.0
-        if (t >= 1.0)
-            return 1.0
-        var c = MatusMotion.curveDefaultSpatial
-        var lo = 0.0
-        var hi = 1.0
-        var u = t
-        for (var i = 0; i < 10; i++) {
-            var v = 1.0 - u
-            var x = 3 * v * v * u * c[0] + 3 * v * u * u * c[2] + u * u * u
-            if (x < t)
-                lo = u
-            else
-                hi = u
-            u = (lo + hi) / 2
-        }
-        v = 1.0 - u
-        return 3 * v * v * u * c[1] + 3 * v * u * u * c[3] + u * u * u
     }
 
     // Replay the home cascade from zero (edit-mode entry / late creation while
@@ -182,7 +146,7 @@ Item {
         }
     }
 
-    // shortcut: linear scalar, per-item slices carry easing (see _cascadeT); upgrade if cascade timing moves to MatusMotion
+    // shortcut: linear scalar, per-item slices carry MatusMotion.easeSpatial; upgrade if cascade timing moves to MatusMotion
     Behavior on _pageT {
         NumberAnimation {
             duration: root._cascadeTotalMs
@@ -387,7 +351,23 @@ Item {
                     showUnfocusedBorder: false
                     radius: height / 2
                     placeholderText: "Search widgets"
-                    onTextEdited: text => root._query = text
+                    onTextEdited: text => {
+                        root._pendingQuery = text
+                        if (text.trim() === "") {
+                            searchDebounceTimer.stop()
+                            root._query = ""
+                        } else {
+                            searchDebounceTimer.restart()
+                        }
+                    }
+                }
+
+                Timer {
+                    id: searchDebounceTimer
+
+                    interval: 60
+                    repeat: false
+                    onTriggered: root._query = root._pendingQuery
                 }
 
                 // Clear search
@@ -395,14 +375,16 @@ Item {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.rightMargin: Math.round(6 * Theming.paddingMultiplier)
-                    visible: root._searching
+                    visible: root._searching || searchField.text.length > 0
                     iconName: "close"
                     buttonSize: Math.round(28 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
                     restShape: MaterialShape.Shape.Circle
                     morphShape: MaterialShape.Shape.Cookie9Sided
                     onClicked: {
+                        searchDebounceTimer.stop()
                         searchField.text = ""
+                        root._pendingQuery = ""
                         root._query = ""
                     }
                 }
@@ -447,7 +429,7 @@ Item {
                                     required property var modelData
                                     required property int index
 
-                                    cascadeT: root._cascadeT((1.0 - root._pageT) * root._openT, index, catRepeater.count)
+                                    cascadeT: MatusMotion.cascadeT((1.0 - root._pageT) * root._openT, index, catRepeater.count)
 
                                     categoryName: modelData.name
                                     itemCount: modelData.name === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(modelData.name).length
@@ -468,7 +450,7 @@ Item {
                                     required property var modelData
                                     required property int index
 
-                                    cascadeT: root._cascadeT((1.0 - root._pageT) * root._openT, index, searchRepeater.count)
+                                    cascadeT: MatusMotion.cascadeT((1.0 - root._pageT) * root._openT, index, searchRepeater.count)
 
                                     entry: modelData
                                     catalog: widgetCatalog
@@ -522,8 +504,6 @@ Item {
                                 transform: Translate {
                                     y: (1.0 - root._globalT) * Math.round(17 * Theming.paddingMultiplier)
                                 }
-                                layer.enabled: root._globalT > 0.001 && root._globalT < 0.999
-                                layer.smooth: true
 
                                 MatusText {
                                     Layout.fillWidth: true
@@ -589,7 +569,7 @@ Item {
                                     required property var modelData
                                     required property int index
 
-                                    cascadeT: root._cascadeT(root._pageT * root._openT, index, subRepeater.count)
+                                    cascadeT: MatusMotion.cascadeT(root._pageT * root._openT, index, subRepeater.count)
 
                                     entry: modelData
                                     catalog: widgetCatalog
@@ -616,7 +596,7 @@ Item {
                                         required property var modelData
                                         required property int index
 
-                                        cascadeT: root._cascadeT(root._pageT * root._openT, index, shapeRepeater.count)
+                                        cascadeT: MatusMotion.cascadeT(root._pageT * root._openT, index, shapeRepeater.count)
 
                                         shapeValue: modelData.value
                                         shapeText: modelData.text
