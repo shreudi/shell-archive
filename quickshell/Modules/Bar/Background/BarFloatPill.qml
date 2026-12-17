@@ -18,7 +18,28 @@ Item {
         const rect = geometry.barRect
         const offset = root.bar.state.offsetDelta
         const radius = MatusConfig.bar.floatRadius
-        return BlobFieldShapes.bodyShape("barMiddle", Qt.rect(rect.x + offset.x, rect.y + offset.y, rect.width, rect.height), {
+        let x = rect.x + offset.x
+        let y = rect.y + offset.y
+        let w = rect.width
+        let h = rect.height
+        // Bleed square edges that touch the screen boundary 2px offscreen so
+        // BlobField's fwidth AA does not leave a 1px semi-transparent seam.
+        if (radius <= 0) {
+            const bleed = 2
+            if (x <= 0 && x + w > 0) {
+                x -= bleed
+                w += bleed
+            }
+            if (x + w >= geometry.windowWidth && x < geometry.windowWidth)
+                w += bleed
+            if (y <= 0 && y + h > 0) {
+                y -= bleed
+                h += bleed
+            }
+            if (y + h >= geometry.windowHeight && y < geometry.windowHeight)
+                h += bleed
+        }
+        return BlobFieldShapes.bodyShape("barMiddle", Qt.rect(x, y, w, h), {
             tl: radius,
             tr: radius,
             br: radius,
