@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import Quickshell
 import qs.Core
 import qs.Components.Shapes
@@ -28,6 +29,25 @@ Item {
     readonly property int clockHour: clock.date.getHours() % 12
     readonly property int clockMinute: clock.date.getMinutes()
     readonly property int clockSecond: clock.date.getSeconds()
+    readonly property string _hourTickPath: _buildTickPath(12, false, 91, 103)
+    readonly property string _minTickPath: _buildTickPath(60, true, 98, 103)
+
+    function _buildTickPath(count: int, skipFive: bool, rInner: real, rOuter: real): string {
+        const cx = root.baseSize / 2
+        const cy = root.baseSize / 2
+        const step = (2 * Math.PI) / count
+        let d = ""
+        for (let i = 0; i < count; i++) {
+            if (skipFive && i % 5 === 0)
+                continue
+            const a = step * i
+            const ca = Math.cos(a)
+            const sa = Math.sin(a)
+            d += "M " + (cx + rInner * ca).toFixed(2) + " " + (cy + rInner * sa).toFixed(2)
+            d += " L " + (cx + rOuter * ca).toFixed(2) + " " + (cy + rOuter * sa).toFixed(2) + " "
+        }
+        return d
+    }
 
     implicitWidth: Math.round(140 * Theming.spacingMultiplier)
     implicitHeight: Math.round(140 * Theming.spacingMultiplier)
@@ -65,47 +85,30 @@ Item {
             color: root.colBackground
         }
 
-        // 12-hour tick lines
-        Repeater {
-            model: 12
+        // Dial ticks (12 hour + 48 minute ticks in a single GPU Shape)
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
 
-            Item {
-                required property int index
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: Theming.withAlpha(root.colOnBackground, 0.6)
+                strokeWidth: 3
+                capStyle: ShapePath.RoundCap
 
-                anchors.fill: parent
-                rotation: (360 / 12) * index
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 12
-                    height: 3
-                    radius: 1.5
-                    color: Theming.withAlpha(root.colOnBackground, 0.6)
+                PathSvg {
+                    path: root._hourTickPath
                 }
             }
-        }
 
-        // 60-minute tick lines
-        Repeater {
-            model: 60
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: Theming.withAlpha(root.colOnBackground, 0.3)
+                strokeWidth: 1.5
+                capStyle: ShapePath.RoundCap
 
-            Item {
-                required property int index
-
-                visible: index % 5 !== 0
-                anchors.fill: parent
-                rotation: (360 / 60) * index
-
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 5
-                    height: 1.5
-                    radius: 0.75
-                    color: Theming.withAlpha(root.colOnBackground, 0.3)
+                PathSvg {
+                    path: root._minTickPath
                 }
             }
         }

@@ -39,9 +39,17 @@ Item {
     readonly property real widgetsWidth: Math.max(160, root.usableWidth - root.gridGap - root.styleWidth)
     readonly property real lockWidth: root.row3Height
     readonly property real row3RemainWidth: Math.max(140, Math.floor((root.usableWidth - root.lockWidth - 2 * root.gridGap) / 2))
+    readonly property var _cards: [cardStyle, cardWidgets, cardBar, cardDock, cardLock, cardServices, cardDevices, cardPlugins, cardAbout]
+    readonly property bool _cascading: cardStyle.cascadeRunning || cardWidgets.cascadeRunning || cardBar.cascadeRunning || cardDock.cascadeRunning || cardLock.cascadeRunning || cardServices.cascadeRunning || cardDevices.cascadeRunning || cardPlugins.cascadeRunning || cardAbout.cascadeRunning
 
-    function _cardCascade(idx: int): real {
-        return cascade.tFor(idx)
+    function _restartCascade(): void {
+        for (let i = 0; i < root._cards.length; i++)
+            root._cards[i].restartCascade()
+    }
+
+    function _resetCascade(): void {
+        for (let i = 0; i < root._cards.length; i++)
+            root._cards[i].resetCascade()
     }
 
     function resetScroll(): void {
@@ -50,25 +58,18 @@ Item {
 
     Component.onCompleted: {
         if (root.visible && root.hubState.viewMode === HubState.ViewMode.Home)
-            Qt.callLater(cascade.restart)
+            Qt.callLater(root._restartCascade)
+        else
+            root._resetCascade()
     }
 
     onVisibleChanged: {
         if (visible) {
             if (root.hubState.viewMode === HubState.ViewMode.Home)
-                cascade.restart()
+                root._restartCascade()
         } else {
-            cascade.reset()
+            root._resetCascade()
         }
-    }
-
-    MatusCascade {
-        id: cascade
-
-        count: 9
-        enterMs: MatusMotion.durationSlowSpatial
-        stepMs: 36
-        capMs: 360
     }
 
     Connections {
@@ -76,7 +77,7 @@ Item {
             if (root.hubState.viewMode === HubState.ViewMode.Home) {
                 root.resetScroll()
                 if (root.visible)
-                    cascade.restart()
+                    root._restartCascade()
             }
         }
 
@@ -91,6 +92,7 @@ Item {
         id: gridFlickable
 
         anchors.fill: parent
+        fadeEnabled: !root._cascading
         contentWidth: width
         contentHeight: contentCol.implicitHeight + root.gridTopMargin + root.gridBottomMargin
         boundsBehavior: Flickable.StopAtBounds
@@ -131,7 +133,6 @@ Item {
                     height: root.row1Height
                     chapterIdx: 0
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Background wallpaper masked to card silhouette
                     ClippingRectangle {
@@ -400,7 +401,6 @@ Item {
                     height: root.row1Height
                     chapterIdx: 1
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // 1. Clock Visualiser — clipped to card's rounded corner, positioned at bottom-right (7/10 visible)
                     ClippingRectangle {
@@ -479,7 +479,6 @@ Item {
                     height: root.row2Height
                     chapterIdx: 2
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Left-Side: Vertical Floating Status Bar Illustrator
                     HubBarIllustrator {
@@ -551,7 +550,6 @@ Item {
                     height: root.row2Height
                     chapterIdx: 3
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     // Top-Left: Large Chapter Shape Badge
                     MaterialShapeIcon {
@@ -623,7 +621,6 @@ Item {
                     height: root.row3Height
                     chapterIdx: 4
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -674,7 +671,6 @@ Item {
                     height: root.row3Height
                     chapterIdx: 5
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -739,7 +735,6 @@ Item {
                     height: root.row3Height
                     chapterIdx: 6
                     hubState: root.hubState
-                    cascadeT: root._cardCascade(chapterIdx)
 
                     RowLayout {
                         anchors.fill: parent
@@ -827,7 +822,6 @@ Item {
         width: root.halfWidth
         height: root.row4Height
         hubState: root.hubState
-        cascadeT: root._cardCascade(stripRoot.chapterIdx)
 
         RowLayout {
             anchors.fill: parent

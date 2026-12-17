@@ -29,6 +29,7 @@ Rectangle {
     property real pressScale: 0.97
     property real _hoverFactor: 1.0
 
+    readonly property bool _settled: card.cascadeT > 0.99
     readonly property var effTone: card.tone ?? QsWindow.window?.currentTone ?? null
     readonly property color _cardColor: card.effTone ? card.effTone.row : Theming.withAlpha(Theming.surfaceContainerLow, MatusConfig.appearance.layerTransparency)
     readonly property color _wellColor: card.effTone ? card.effTone.well : Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -40,7 +41,7 @@ Rectangle {
     signal settingsRequested
 
     function _syncHoverFactor() {
-        _hoverFactor = cascadeT > 0.99 ? (cardArea.containsPress ? pressScale : cardArea.containsMouse ? hoverScale : 1.0) : 1.0
+        _hoverFactor = card._settled ? (cardArea.containsPress ? pressScale : cardArea.containsMouse ? hoverScale : 1.0) : 1.0
     }
 
     Layout.fillWidth: true
@@ -53,10 +54,8 @@ Rectangle {
     transform: Translate {
         y: (1.0 - card.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
     }
-    layer.enabled: card.cascadeT > 0.001 && card.cascadeT < 0.999
-    layer.smooth: true
 
-    onCascadeTChanged: card._syncHoverFactor()
+    on_SettledChanged: card._syncHoverFactor()
 
     Behavior on _hoverFactor {
         MatusAnim {

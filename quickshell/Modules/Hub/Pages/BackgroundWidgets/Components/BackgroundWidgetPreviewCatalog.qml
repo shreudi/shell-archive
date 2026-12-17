@@ -218,69 +218,152 @@ Item {
         return /^\d+x\d+$/.test(last) ? last : "1x1"
     }
 
-    function buildShapePreview(shape, parent) {
+    function _resolveShapeSpec(shape) {
         if (shape === "Rounded")
-            return root.cRoundedShape.createObject(parent)
-        return root.cShape.createObject(parent, {
-            "shapeString": shape
-        })
+            return {
+                comp: root.cRoundedShape,
+                props: ({})
+            }
+        return {
+            comp: root.cShape,
+            props: {
+                "shapeString": shape
+            }
+        }
     }
 
-    // Builds a bare preview widget for a registry entry; null = caller shows an icon fallback
-    function buildPreview(entry, parent) {
+    function _resolvePreviewSpec(entry) {
         if (!entry)
             return null
         var id = entry.id
         if (id === "clock.cookie")
-            return root.cCookieClock.createObject(parent)
+            return {
+                comp: root.cCookieClock,
+                props: ({})
+            }
         if (id === "clock.pixel")
-            return root.cPixelClock.createObject(parent)
+            return {
+                comp: root.cPixelClock,
+                props: ({})
+            }
         if (id === "clock.stacked")
-            return root.cStackedClock.createObject(parent)
+            return {
+                comp: root.cStackedClock,
+                props: ({})
+            }
         if (id === "clock.smooth")
-            return root.cSmoothClock.createObject(parent)
+            return {
+                comp: root.cSmoothClock,
+                props: ({})
+            }
         if (id === "weather.pill")
-            return root.cWeatherPill.createObject(parent)
+            return {
+                comp: root.cWeatherPill,
+                props: ({})
+            }
         if (id.indexOf("weather.card.") === 0)
-            return root.cWeatherCard.createObject(parent, {
-                "sizeMode": root._sizeMode(entry)
-            })
+            return {
+                comp: root.cWeatherCard,
+                props: {
+                    "sizeMode": root._sizeMode(entry)
+                }
+            }
         if (id.indexOf("calendar.") === 0)
-            return root.cCalendar.createObject(parent, {
-                "sizeMode": root._sizeMode(entry)
-            })
+            return {
+                comp: root.cCalendar,
+                props: {
+                    "sizeMode": root._sizeMode(entry)
+                }
+            }
         if (id.indexOf("media.") === 0)
-            return root.cMedia.createObject(parent, {
-                "sizeMode": root._sizeMode(entry)
-            })
+            return {
+                comp: root.cMedia,
+                props: {
+                    "sizeMode": root._sizeMode(entry)
+                }
+            }
         if (id === "lyrics")
-            return root.cLyrics.createObject(parent)
+            return {
+                comp: root.cLyrics,
+                props: ({})
+            }
         if (id.indexOf("todo.") === 0)
-            return root.cTodo.createObject(parent, {
-                "sizeMode": root._sizeMode(entry)
-            })
+            return {
+                comp: root.cTodo,
+                props: {
+                    "sizeMode": root._sizeMode(entry)
+                }
+            }
         if (id.indexOf("notes.") === 0)
-            return root.cNotes.createObject(parent, {
-                "sizeMode": root._sizeMode(entry)
-            })
+            return {
+                comp: root.cNotes,
+                props: {
+                    "sizeMode": root._sizeMode(entry)
+                }
+            }
         if (id === "timers")
-            return root.cTimers.createObject(parent)
+            return {
+                comp: root.cTimers,
+                props: ({})
+            }
         if (id === "resources")
-            return root.cResources.createObject(parent)
+            return {
+                comp: root.cResources,
+                props: ({})
+            }
         if (id === "atAGlance")
-            return root.cAtAGlance.createObject(parent)
+            return {
+                comp: root.cAtAGlance,
+                props: ({})
+            }
         if (id === "customText")
-            return root.cCustomText.createObject(parent)
+            return {
+                comp: root.cCustomText,
+                props: ({})
+            }
         if (id.indexOf("usercard.") === 0)
-            return root.cUserCard.createObject(parent, {
-                "sizeMode": root._sizeMode(entry)
-            })
+            return {
+                comp: root.cUserCard,
+                props: {
+                    "sizeMode": root._sizeMode(entry)
+                }
+            }
         if (id === "sticker")
-            return root.cSticker.createObject(parent)
+            return {
+                comp: root.cSticker,
+                props: ({})
+            }
         if (id === "customImage")
-            return root.cAvatarShape.createObject(parent)
+            return {
+                comp: root.cAvatarShape,
+                props: ({})
+            }
         if (id === "visualiser")
-            return root.cVisualiser.createObject(parent)
+            return {
+                comp: root.cVisualiser,
+                props: ({})
+            }
         return null
+    }
+
+    function buildShapePreview(shape, parent) {
+        var spec = root._resolveShapeSpec(shape)
+        return spec.comp.createObject(parent, spec.props)
+    }
+
+    function incubateShapePreview(shape, parent) {
+        var spec = root._resolveShapeSpec(shape)
+        return spec.comp.incubateObject(parent, spec.props)
+    }
+
+    // Builds a bare preview widget for a registry entry; null = caller shows an icon fallback
+    function buildPreview(entry, parent) {
+        var spec = root._resolvePreviewSpec(entry)
+        return spec ? spec.comp.createObject(parent, spec.props) : null
+    }
+
+    function incubatePreview(entry, parent) {
+        var spec = root._resolvePreviewSpec(entry)
+        return spec ? spec.comp.incubateObject(parent, spec.props) : null
     }
 }

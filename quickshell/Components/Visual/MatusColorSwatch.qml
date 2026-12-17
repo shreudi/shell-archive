@@ -1,77 +1,122 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import qs.Core
 
 // 3-segment color swatch circle — top = first color, bottom-left = second,
 // bottom-right = third. Two colors render as top/bottom halves. Falls back to
-// a full circle of the first color while the trio is incomplete; paints
+// a full circle of the first color while the trio is incomplete; renders
 // nothing while empty.
-Canvas {
+Item {
     id: root
 
     // --- Public API ---
     property var colors: []
 
+    readonly property int _count: root.colors ? root.colors.length : 0
+    readonly property real _r: width / 2
+
     width: 56 * Theming.paddingMultiplier
     height: width
-    antialiasing: true
 
-    onColorsChanged: root.requestPaint()
-    onWidthChanged: root.requestPaint()
-    onHeightChanged: root.requestPaint()
+    // Single-color fallback circle
+    Rectangle {
+        anchors.fill: parent
+        radius: root._r
+        color: root._count === 1 ? root.colors[0] : "transparent"
+        visible: root._count === 1
+    }
 
-    onPaint: {
-        var ctx = getContext("2d")
-        var cx = width / 2, cy = height / 2, r = width / 2
-        ctx.clearRect(0, 0, width, height)
-        if (root.colors.length === 0)
-            return
-        if (root.colors.length === 2) {
-            // Two-tone palette — top half first color, bottom half second.
-            ctx.beginPath()
-            ctx.moveTo(cx, cy)
-            ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI)
-            ctx.closePath()
-            ctx.fillStyle = root.colors[0]
-            ctx.fill()
-            ctx.beginPath()
-            ctx.moveTo(cx, cy)
-            ctx.arc(cx, cy, r, 0, Math.PI)
-            ctx.closePath()
-            ctx.fillStyle = root.colors[1]
-            ctx.fill()
-            return
-        }
-        if (root.colors.length < 3) {
-            // Trio still generating — full circle of the first color.
-            ctx.beginPath()
-            ctx.arc(cx, cy, r, 0, 2 * Math.PI)
-            ctx.closePath()
-            ctx.fillStyle = root.colors[0]
-            ctx.fill()
-            return
-        }
+    // GPU-rasterized 2/3-segment swatch (zero Canvas 2D context overhead)
+    Shape {
+        anchors.fill: parent
+        visible: root._count >= 2 && root.width > 0 && root.height > 0
+        preferredRendererType: Shape.CurveRenderer
+
         // Top half: first color
-        ctx.beginPath()
-        ctx.moveTo(cx, cy)
-        ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI)
-        ctx.closePath()
-        ctx.fillStyle = root.colors[0]
-        ctx.fill()
+        ShapePath {
+            fillColor: root._count >= 2 ? root.colors[0] : "transparent"
+            strokeWidth: -1
+            pathHints: ShapePath.PathSolid
+
+            PathMove {
+                x: 0
+                y: root._r
+            }
+
+            PathArc {
+                x: root.width
+                y: root._r
+                radiusX: root._r
+                radiusY: root._r
+                direction: PathArc.Clockwise
+            }
+
+            PathLine {
+                x: 0
+                y: root._r
+            }
+        }
+
         // Bottom-left: second color
-        ctx.beginPath()
-        ctx.moveTo(cx, cy)
-        ctx.arc(cx, cy, r, Math.PI, Math.PI * 0.5, true)
-        ctx.closePath()
-        ctx.fillStyle = root.colors[1]
-        ctx.fill()
-        // Bottom-right: third color
-        ctx.beginPath()
-        ctx.moveTo(cx, cy)
-        ctx.arc(cx, cy, r, Math.PI * 0.5, 2 * Math.PI, true)
-        ctx.closePath()
-        ctx.fillStyle = root.colors[2]
-        ctx.fill()
+        ShapePath {
+            fillColor: root._count >= 2 ? root.colors[1] : "transparent"
+            strokeWidth: -1
+            pathHints: ShapePath.PathSolid
+
+            PathMove {
+                x: root._r
+                y: root._r
+            }
+
+            PathLine {
+                x: 0
+                y: root._r
+            }
+
+            PathArc {
+                x: root._r
+                y: root.height
+                radiusX: root._r
+                radiusY: root._r
+                direction: PathArc.Counterclockwise
+            }
+
+            PathLine {
+                x: root._r
+                y: root._r
+            }
+        }
+
+        // Bottom-right: third color (or second color in 2-tone mode)
+        ShapePath {
+            fillColor: root._count >= 3 ? root.colors[2] : (root._count === 2 ? root.colors[1] : "transparent")
+            strokeWidth: -1
+            pathHints: ShapePath.PathSolid
+
+            PathMove {
+                x: root._r
+                y: root._r
+            }
+
+            PathLine {
+                x: root._r
+                y: root.height
+            }
+
+            PathArc {
+                x: root.width
+                y: root._r
+                radiusX: root._r
+                radiusY: root._r
+                direction: PathArc.Counterclockwise
+            }
+
+            PathLine {
+                x: root._r
+                y: root._r
+            }
+        }
     }
 }

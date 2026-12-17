@@ -30,8 +30,13 @@ ColumnLayout {
     property var tone: HubChapters.cardTone(root.hubState?.currentChapterIdx ?? 0)
     readonly property bool revealActive: _completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
     property bool _completed: false
-    property var _edgeHooked: new Map()
-    property var _scrollHooked: new WeakMap()
+    property bool _edgesPending: false
+    property bool _scrollPending: false
+    property var _edgeHooked: new WeakMap()
+    property var _scrollStates: new WeakMap()
+    readonly property real _restOffset: Math.round(20 * Theming.paddingMultiplier)
+    readonly property real _topBuffer: Math.round(60 * Theming.paddingMultiplier)
+    readonly property real _bottomBuffer: Math.round(100 * Theming.paddingMultiplier)
 
     // Connected-group edges are derived, not declared: every visible connected
     // row/illustrator in the content column gets first/last from its run; a
@@ -67,6 +72,16 @@ ColumnLayout {
         flush()
     }
 
+    function _scheduleEdgesUpdate(): void {
+        if (root._edgesPending)
+            return
+        root._edgesPending = true
+        Qt.callLater(() => {
+            root._edgesPending = false
+            root._updateEdges()
+        })
+    }
+
     function _hookEdges() {
         const col = contentCol
         if (!col)
@@ -76,29 +91,76 @@ ColumnLayout {
             const c = kids[i]
             if (!root._edgeHooked.get(c)) {
                 root._edgeHooked.set(c, true)
-                c.visibleChanged.connect(root._updateEdges)
+                c.visibleChanged.connect(root._scheduleEdgesUpdate)
+                c.visibleChanged.connect(root._scheduleScrollReveal)
             }
         }
     }
 
-    function _hookScrollAnimate(): void {
-        const col = contentCol
-        if (!col)
+    function _scheduleScrollReveal(): void {
+        if (!root._completed || root._scrollPending)
             return
+        root._scrollPending = true
+        Qt.callLater(() => {
+            root._scrollPending = false
+            root._updateScrollReveal()
+        })
+    }
+
+    function _detachScrollAnim(item: Item, state: var): void {
+        if (state.anim) {
+            state.anim.stopAndDetach()
+            state.anim.destroy()
+            state.anim = null
+        }
+    }
+
+    function _updateScrollReveal(): void {
+        const col = contentCol
+        if (!col || !bodyFlickable)
+            return
+        const active = root.revealActive && bodyFlickable.height > 0
+        const minY = -root._topBuffer
+        const maxY = bodyFlickable.height + root._bottomBuffer
+        const offsetY = col.y - bodyFlickable.contentY
         const kids = col.children
+
         for (let i = 0; i < kids.length; i++) {
             const c = kids[i]
-            if (!c || root._scrollHooked.get(c))
+            if (!c || (c.model !== undefined && c.delegate !== undefined))
                 continue
-            if (c.model !== undefined && c.delegate !== undefined)
+            let state = root._scrollStates.get(c)
+            if (!state) {
+                state = {
+                    inView: false,
+                    anim: null
+                }
+                root._scrollStates.set(c, state)
+            }
+
+            if (!active || !c.visible || c.height <= 0) {
+                if (state.inView) {
+                    state.inView = false
+                    root._detachScrollAnim(c, state)
+                }
                 continue
-            root._scrollHooked.set(c, true)
-            scrollAnimatorComp.createObject(c, {
-                targetItem: c,
-                flickable: bodyFlickable,
-                contentContainer: col,
-                pageRoot: root
-            })
+            }
+
+            const relY = offsetY + c.y
+            const inView = (relY + c.height) >= minY && relY <= maxY
+            if (inView === state.inView)
+                continue
+            state.inView = inView
+            if (inView) {
+                root._detachScrollAnim(c, state)
+                state.anim = scrollRevealAnimComp.createObject(c, {
+                    targetItem: c,
+                    restOffset: root._restOffset,
+                    stateRef: state
+                })
+            } else {
+                root._detachScrollAnim(c, state)
+            }
         }
     }
 
@@ -108,7 +170,8 @@ ColumnLayout {
     Layout.fillHeight: true
     spacing: Math.round(8 * Theming.spacingMultiplier)
 
-    onHideFirstSectionHeaderChanged: Qt.callLater(root._updateEdges)
+    onHideFirstSectionHeaderChanged: root._scheduleEdgesUpdate()
+    onRevealActiveChanged: root._scheduleScrollReveal()
 
     onPinnedHeaderChanged: {
         if (root.pinnedHeader && pinnedSlot) {
@@ -125,8 +188,8 @@ ColumnLayout {
         Qt.callLater(() => {
             root._hookEdges()
             root._updateEdges()
-            root._hookScrollAnimate()
-            _completed = true
+            root._completed = true
+            root._updateScrollReveal()
         })
     }
 
@@ -210,6 +273,8 @@ ColumnLayout {
                 contentWidth: width
                 contentHeight: contentCol.implicitHeight + contentCol._topPad + contentCol._bottomPad
                 boundsBehavior: Flickable.StopAtBounds
+                onContentYChanged: root._updateScrollReveal()
+                onHeightChanged: root._scheduleScrollReveal()
 
                 // Focus-stealer: click on empty body area blurs active text inputs
                 MouseArea {
@@ -233,8 +298,8 @@ ColumnLayout {
                     spacing: Math.round(2 * Theming.spacingMultiplier)
                     onChildrenChanged: {
                         root._hookEdges()
-                        root._hookScrollAnimate()
-                        Qt.callLater(root._updateEdges)
+                        root._scheduleEdgesUpdate()
+                        root._scheduleScrollReveal()
                     }
                 }
 
@@ -246,69 +311,82 @@ ColumnLayout {
         }
     }
 
-    // Per-child scroll-reveal animator (ii-p3drovfx ScrollAnimate pattern):
-    // appends centered Scale (0.92 -> 1.0) + Translate (20px -> 0) without touching opacity.
+    // Ephemeral scroll-reveal animator: attaches Scale (0.92 -> 1.0) + Translate (20px -> 0)
+    // only while a child is actively animating into view, then detaches so settled/offscreen
+    // items hold zero transform nodes or animation objects.
     Component {
-        id: scrollAnimatorComp
+        id: scrollRevealAnimComp
 
         QtObject {
             id: anim
 
             required property Item targetItem
-            required property Flickable flickable
-            required property Item contentContainer
-            required property Item pageRoot
+            required property real restOffset
+            required property var stateRef
 
-            property bool _armed: false
-            readonly property real _restOffset: Math.round(20 * Theming.paddingMultiplier)
-            readonly property real _topBuffer: Math.round(60 * Theming.paddingMultiplier)
-            readonly property real _bottomBuffer: Math.round(100 * Theming.paddingMultiplier)
-            readonly property bool _inView: {
-                if (!anim._armed || !anim.pageRoot || !anim.pageRoot.revealActive)
-                    return false
-                if (!anim.targetItem || !anim.flickable || !anim.contentContainer)
-                    return false
-                if (!anim.targetItem.visible || anim.targetItem.height <= 0 || anim.flickable.height <= 0)
-                    return false
-                const relY = anim.contentContainer.y + anim.targetItem.y - anim.flickable.contentY
-                return (relY + anim.targetItem.height) >= -anim._topBuffer && relY <= (anim.flickable.height + anim._bottomBuffer)
-            }
-            property real _scaleVal: anim._inView ? 1.0 : 0.92
-            property real _translateYVal: anim._inView ? 0.0 : anim._restOffset
+            property var _baseTransforms: []
+            property bool _detached: false
 
             readonly property Scale _scaleTx: Scale {
                 origin.x: anim.targetItem ? anim.targetItem.width / 2 : 0
                 origin.y: anim.targetItem ? anim.targetItem.height / 2 : 0
-                xScale: anim._scaleVal
-                yScale: anim._scaleVal
+                xScale: 0.92
+                yScale: 0.92
             }
 
             readonly property Translate _translateTx: Translate {
-                y: anim._translateYVal
+                y: anim.restOffset
+            }
+
+            readonly property ParallelAnimation _runner: ParallelAnimation {
+                onFinished: {
+                    anim.stopAndDetach()
+                    if (anim.stateRef && anim.stateRef.anim === anim)
+                        anim.stateRef.anim = null
+                    anim.destroy()
+                }
+
+                NumberAnimation {
+                    target: anim._scaleTx
+                    properties: "xScale,yScale"
+                    from: 0.92
+                    to: 1.0
+                    duration: MatusMotion.durationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                }
+
+                NumberAnimation {
+                    target: anim._translateTx
+                    property: "y"
+                    from: anim.restOffset
+                    to: 0.0
+                    duration: MatusMotion.durationDefaultSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: MatusMotion.curveDefaultSpatial
+                }
+            }
+
+            function stopAndDetach(): void {
+                if (anim._detached)
+                    return
+                anim._detached = true
+                anim._runner.stop()
+                if (anim.targetItem)
+                    anim.targetItem.transform = anim._baseTransforms
             }
 
             Component.onCompleted: {
-                if (anim.targetItem) {
-                    const list = []
-                    for (let i = 0; i < anim.targetItem.transform.length; i++)
-                        list.push(anim.targetItem.transform[i])
-                    list.push(anim._scaleTx)
-                    list.push(anim._translateTx)
-                    anim.targetItem.transform = list
-                }
-                Qt.callLater(() => anim._armed = true)
-            }
-
-            Behavior on _scaleVal {
-                MatusAnim {
-                    type: MatusAnim.DefaultSpatial
-                }
-            }
-
-            Behavior on _translateYVal {
-                MatusAnim {
-                    type: MatusAnim.DefaultSpatial
-                }
+                if (!anim.targetItem)
+                    return
+                const list = []
+                for (let i = 0; i < anim.targetItem.transform.length; i++)
+                    list.push(anim.targetItem.transform[i])
+                anim._baseTransforms = list.slice()
+                list.push(anim._scaleTx)
+                list.push(anim._translateTx)
+                anim.targetItem.transform = list
+                anim._runner.start()
             }
         }
     }
