@@ -34,7 +34,10 @@ Item {
     function _rebuild() {
         root._gen++
         root._incubating = false
-        root._incubator = null
+        if (root._incubator) {
+            root._incubator.onStatusChanged = null
+            root._incubator = null
+        }
         if (root._item) {
             root._item.destroy()
             root._item = null
@@ -64,6 +67,11 @@ Item {
         root._incubating = true
         root._incubator = inc
         inc.onStatusChanged = status => {
+            if (!root) {
+                if (status === Component.Ready && inc.object)
+                    inc.object.destroy()
+                return
+            }
             if (status === Component.Ready) {
                 var obj = inc.object
                 if (gen !== root._gen) {
@@ -84,6 +92,14 @@ Item {
                     root._incubator = null
                 }
             }
+        }
+    }
+
+    Component.onDestruction: {
+        root._gen++
+        if (root._incubator) {
+            root._incubator.onStatusChanged = null
+            root._incubator = null
         }
     }
 

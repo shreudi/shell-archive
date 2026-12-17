@@ -131,7 +131,8 @@ BackgroundWidgetRoot {
 
     Component.onCompleted: {
         Qt.callLater(() => {
-            root.animationsReady = true
+            if (root)
+                root.animationsReady = true
         })
     }
 
