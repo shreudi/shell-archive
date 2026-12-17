@@ -306,8 +306,8 @@ Button {
             // already communicates state).
             Rectangle {
                 visible: root.showIndicators && !root.materialStyle
-                x: root._isVertical ? (root.edgeAtStart ? -root.edgeOffset : (parent.width - width + root.edgeOffset)) : (parent.width - width) / 2
-                y: root._isVertical ? (parent.height - height) / 2 : (root.edgeAtStart ? -root.edgeOffset : (parent.height - height + root.edgeOffset))
+                x: (parent.width - width) / 2 + root._edgeCenterOffsetX
+                y: parent.height - height + root._edgeCenterOffsetY
                 width: root.dotSize
                 height: root.dotSize
                 radius: height / 2
