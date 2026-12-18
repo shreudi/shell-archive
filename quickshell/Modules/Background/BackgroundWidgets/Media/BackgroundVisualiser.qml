@@ -5,20 +5,30 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 
-// Audio frequency visualiser rendered entirely on the GPU via ShaderEffect.
-// Embedded at the bottom of the background widgets surface.
+// Audio frequency visualiser rendered on the GPU via ShaderEffect along any screen edge.
 Item {
     id: root
 
     // Catalog tile preview: simulated bars at fixed tile size, never retains cava
     property bool preview: false
 
-    // --- Layout & Geometry ---
     readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiser.color)
+    readonly property real fullscreenWidth: Window.window ? Window.window.width : Screen.width
     readonly property real fullscreenHeight: Window.window ? Window.window.height : Screen.height
+    readonly property int _edge: {
+        if (root.preview)
+            return 0
+        const pos = MatusConfig.visualiser.position
+        if (pos === "top")
+            return 1
+        if (pos === "left")
+            return 2
+        if (pos === "right")
+            return 3
+        return 0
+    }
 
-    // --- Local State ---
     property bool sleeping: !MatusCavaService.active
 
     // Sound-driven cava hold
@@ -56,7 +66,7 @@ Item {
         fadeAnim.restart()
     }
 
-    implicitWidth: root.preview ? 300 : 0
+    implicitWidth: root.preview ? 300 : (root.sleeping ? 0 : root.fullscreenWidth)
     implicitHeight: root.preview ? 140 : (root.sleeping ? 0 : root.fullscreenHeight)
 
     onSoundActiveChanged: root.syncRetain()
@@ -126,7 +136,6 @@ Item {
         }
     }
 
-    // --- GPU Visualiser Pipeline ---
     Component {
         id: gpuVisualiserComp
 
@@ -134,6 +143,10 @@ Item {
             id: gpuContent
 
             readonly property bool _animated: MatusConfig.visualiser.style === "glow" || root.preview
+
+            // Cached bar count — only mutated when length actually changes to avoid
+            // 60Hz QML property notifications on Canvas width & ShaderEffect barCount.
+            property int _barCount: Math.max(1, MatusCavaService.effectiveBars)
 
             // Simulated spectrum for catalog previews (reused buffer, rebuilt only on bar-count change)
             property var _simData: []
@@ -145,6 +158,13 @@ Item {
             property var _smoothData: []
             property real _prevBass: 0
             property real _beatEnergy: 0
+            property bool _glowSettled: false
+
+            function _syncBarCount(n) {
+                const clamped = Math.max(1, n)
+                if (gpuContent._barCount !== clamped)
+                    gpuContent._barCount = clamped
+            }
 
             function _updateSmoothed(dtSec) {
                 const bars = root.preview ? gpuContent._simData : MatusCavaService.cavaData
@@ -155,8 +175,11 @@ Item {
                         _smoothData[k] = 0
                     _prevBass = 0
                 }
-                if (n === 0)
+                if (n === 0) {
+                    _glowSettled = !root.preview && MatusCavaService.isSilent && _beatEnergy === 0
                     return
+                }
+                _syncBarCount(n)
                 const dtMs = Math.min(100, Math.max(0.5, dtSec * 1000))
                 const attackAlpha = 1 - Math.exp(-dtMs / 15)
                 const decayAlpha = 1 - Math.exp(-dtMs / 73.3)
@@ -176,16 +199,21 @@ Item {
                     _beatEnergy = 0
                 shaderItem.beatEnergy = _beatEnergy
 
+                let anyActive = _beatEnergy > 0
                 for (let i = 0; i < n; i++) {
                     const raw = bars[i] * gain
-                    const target = raw > 0 ? Math.min(1, Math.pow(raw, 0.92)) : 0
+                    const clamped = raw <= 0 ? 0 : raw >= 1 ? 1 : raw
+                    const target = Math.pow(clamped, 0.92)
                     const diff = target - _smoothData[i]
                     const alpha = diff > 0 ? attackAlpha : decayAlpha
                     if (Math.abs(diff) > 0.0005)
                         _smoothData[i] += diff * alpha
                     else
                         _smoothData[i] = target
+                    if (_smoothData[i] > 0.0005)
+                        anyActive = true
                 }
+                _glowSettled = !root.preview && MatusCavaService.isSilent && !anyActive
             }
 
             function _genSimData() {
@@ -210,16 +238,16 @@ Item {
                 id: dataCanvas
 
                 readonly property var greys: {
-                    const g = new Array(256)
+                    const arr = new Array(256)
                     for (let i = 0; i < 256; i++) {
-                        const f = i / 255
-                        g[i] = Qt.rgba(f, f, f, 1)
+                        const c = i / 255
+                        arr[i] = Qt.rgba(c, c, c, 1)
                     }
-                    return g
+                    return arr
                 }
                 property bool paintedZero: false
 
-                width: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
+                width: gpuContent._barCount
                 height: 1
                 visible: false
 
@@ -232,19 +260,31 @@ Item {
                     const n = bars.length
                     const g = dataCanvas.greys
                     const gain = gpuContent._animated ? 1.0 : MatusConfig.visualiser.gain
-                    if (n === 0 || (!root.preview && MatusCavaService.isSilent)) {
+                    const w = Math.max(1, width)
+                    let peak = 0
+
+                    if (n === 0 || (!root.preview && MatusCavaService.isSilent && !gpuContent._animated)) {
                         ctx.fillStyle = g[0]
-                        ctx.fillRect(0, 0, width, 1)
+                        ctx.fillRect(0, 0, w, 1)
                         dataCanvas.paintedZero = true
                     } else {
                         dataCanvas.paintedZero = false
-                        for (let i = 0; i < n; i++) {
+                        let lastV = -1
+                        const count = n < w ? n : w
+                        for (let i = 0; i < count; i++) {
                             const b = bars[i] * gain
-                            const v = b <= 0 ? 0 : b >= 1 ? 255 : (b * 255) | 0
-                            ctx.fillStyle = g[v]
+                            const clamped = b <= 0 ? 0 : b >= 1 ? 1 : b
+                            if (clamped > peak)
+                                peak = clamped
+                            const v = (clamped * 255) | 0
+                            if (v !== lastV) {
+                                ctx.fillStyle = g[v]
+                                lastV = v
+                            }
                             ctx.fillRect(i, 0, 1, 1)
                         }
                     }
+                    shaderItem.maxLevel = peak
                     dataTexSource.scheduleUpdate()
                 }
 
@@ -252,11 +292,21 @@ Item {
 
                 Connections {
                     function onCavaDataChanged() {
-                        if (gpuContent._animated)
+                        const len = MatusCavaService.cavaData.length
+                        if (len > 0)
+                            gpuContent._syncBarCount(len)
+                        if (gpuContent._animated) {
+                            gpuContent._glowSettled = false
                             return
+                        }
                         if (MatusCavaService.isSilent && dataCanvas.paintedZero)
                             return
                         dataCanvas.requestPaint()
+                    }
+
+                    function onIsSilentChanged() {
+                        if (gpuContent._animated && !MatusCavaService.isSilent)
+                            gpuContent._glowSettled = false
                     }
 
                     target: MatusCavaService
@@ -273,14 +323,13 @@ Item {
             }
 
             // Time driver for the animated glow style (and catalog previews,
-            // which animate simulated bars); live bar styles are cava-frame
-            // driven and leave the shader idle between updates
+            // which animate simulated bars); pauses when settled to silence or hidden.
             FrameAnimation {
                 id: timeDriver
 
                 property real _accum: 0
 
-                running: root.preview || shaderItem._style === "glow"
+                running: root.visible && (root.preview || (shaderItem._style === "glow" && !gpuContent._glowSettled))
                 onTriggered: {
                     _accum += frameTime
                     if (root.preview)
@@ -291,7 +340,6 @@ Item {
                             gpuContent._genSimData()
                         gpuContent._updateSmoothed(_accum)
                         dataCanvas.requestPaint()
-                        shaderItem.time += _accum
                         _accum = 0
                     }
                 }
@@ -301,19 +349,26 @@ Item {
                 id: shaderItem
 
                 readonly property string _style: MatusConfig.visualiser.style
+                readonly property bool _vertical: root._edge >= 2
+                readonly property real _fullDepth: _vertical ? gpuContent.width : gpuContent.height
+                readonly property real _targetDrawDepth: Math.max(1, _fullDepth - root.frameInset) * 0.8
+                // Shrink non-glow quad to the maximum reachable edge band (+6px AA margin)
+                // while scaling amplitudeScale so drawDepth stays pixel-identical.
+                readonly property real _bandDepth: _style === "glow" ? _fullDepth : Math.min(_fullDepth, Math.ceil(root.frameInset + _targetDrawDepth + 6))
 
                 property variant dataTex: dataTexSource
                 property real itemWidth: width
                 property real itemHeight: height
-                property int barCount: Math.max(1, MatusCavaService.cavaData.length > 0 ? MatusCavaService.cavaData.length : MatusCavaService.effectiveBars)
-                property int styleMode: MatusConfig.visualiser.style === "wave_outlined" ? 1 : MatusConfig.visualiser.style === "wave" ? 2 : 0
+                property int barCount: gpuContent._barCount
+                property int styleMode: _style === "wave_outlined" ? 1 : _style === "wave" ? 2 : 0
+                property int edge: root._edge
                 property real inset: root.frameInset
-                property real amplitudeScale: 0.8
+                property real amplitudeScale: _style === "glow" ? 0.8 : _targetDrawDepth / Math.max(1, _bandDepth - root.frameInset)
                 property real rounding: MatusConfig.visualiser.rounding * Theming.radiusMultiplier
                 property real spacing: MatusConfig.visualiser.spacing * Theming.spacingMultiplier
+                property real maxLevel: 0
                 property color colorMain: Theming.withAlpha(root.palette.colors[0], 0.7)
                 property color colorAlt: Theming.withAlpha(root.palette.colors[1], 0.7)
-                property real time: 0
                 property real beatEnergy: 0
                 property real brightness: MatusConfig.visualiser.brightness
                 // Glow uniforms carry 0.75 alpha (vs cava.frag's 0.7) for stronger ambient bloom; names must match each shader's uniform block
@@ -321,7 +376,10 @@ Item {
                 property color colorSecondary: Theming.withAlpha(root.palette.colors[1], 0.75)
                 property color colorAccent: Theming.withAlpha(Theming.tertiary, 0.75)
 
-                anchors.fill: parent
+                x: root._edge === 3 ? gpuContent.width - width : 0
+                y: root._edge === 0 ? gpuContent.height - height : 0
+                width: _vertical ? _bandDepth : gpuContent.width
+                height: _vertical ? gpuContent.height : _bandDepth
                 blending: true
                 fragmentShader: Qt.resolvedUrl(_style === "glow" ? "../../../../Shaders/qsb/cava_glow.frag.qsb" : "../../../../Shaders/qsb/cava.frag.qsb")
 

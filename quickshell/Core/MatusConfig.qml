@@ -964,6 +964,7 @@ Item {
 
             property JsonObject visualiser: JsonObject {
                 property bool enabled: true
+                property string position: "bottom"
                 property string source: "auto"
                 property int bars: 60
                 property int fps: 60
@@ -975,6 +976,13 @@ Item {
                 property int spacing: 4
                 property real brightness: 1.0
                 property string clickAction: "none"
+
+                onPositionChanged: {
+                    if (position !== "top" && position !== "bottom" && position !== "left" && position !== "right") {
+                        MatusLogger.error("Cfg", "visualiser.position '" + position + "' invalid, reset to bottom")
+                        position = "bottom"
+                    }
+                }
             }
 
             property JsonObject backgroundWidgets: JsonObject {

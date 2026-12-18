@@ -138,24 +138,16 @@ Variants {
             scale: canvasWindow._editTransform.scale
             transformOrigin: Item.TopLeft
 
-            // Bottom audio frequency visualiser (single-FBO rounded clip during edit mode)
+            // Audio frequency visualiser (single-FBO rounded clip during edit mode)
             ClippingRectangle {
                 id: visClip
 
                 readonly property real _editCornerRadius: (canvasWindow._editPresented && MatusEditMode.progress > 0.001) ? MatusEditMode.cardCornerRadiusForScale(canvasWindow._editTransform.scale) : 0
 
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    bottom: parent.bottom
-                }
-                height: visLoader.implicitHeight
-                visible: visLoader.active && height > 0
+                anchors.fill: parent
+                visible: visLoader.active && visLoader.implicitHeight > 0 && visLoader.implicitWidth > 0
                 color: "transparent"
-                topLeftRadius: height >= desktopStack.height - 1 ? visClip._editCornerRadius : 0
-                topRightRadius: height >= desktopStack.height - 1 ? visClip._editCornerRadius : 0
-                bottomLeftRadius: visClip._editCornerRadius
-                bottomRightRadius: visClip._editCornerRadius
+                radius: visClip._editCornerRadius
 
                 Loader {
                     id: visLoader
