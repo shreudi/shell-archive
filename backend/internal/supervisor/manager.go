@@ -38,6 +38,7 @@ type RunOptions struct {
 	LogTimes   bool
 	Detach     bool
 	NoQS       bool
+	Dev        bool
 	SocketPath string
 	RawArgs    []string
 	QSArgs     []string
@@ -128,11 +129,18 @@ func (m *Manager) statusFrom(table map[int]*procInfo) UnitStatus {
 	return status
 }
 
-// QSTargetArgs returns the Quickshell flags identifying the matushell shell
-// instance: first matching the active daemon's -p/-c flags from /proc, then
-// the current working directory's quickshell/shell.qml, then the installed
-// config path, and finally -c matushell.
+// QSTargetArgs returns the Quickshell flags identifying the matus shell
+// instance: first MATUS_SHELL_DIR, then matching the active daemon's -p/-c
+// flags from /proc, then -c matus (resolving ~/.config/quickshell/matus or
+// /etc/xdg/quickshell/matus), then a local ./quickshell/shell.qml checkout.
 func (m *Manager) QSTargetArgs() []string {
+	if envDir := strings.TrimSpace(m.sys.getenv("MATUS_SHELL_DIR")); envDir != "" {
+		shellPath := envDir
+		if !strings.HasSuffix(shellPath, ".qml") {
+			shellPath = filepath.Join(shellPath, "shell.qml")
+		}
+		return []string{"-p", shellPath}
+	}
 	table := m.sys.readProcTable()
 	if st := m.statusFrom(table); st.Running {
 		if info, ok := table[st.PID]; ok {
@@ -141,27 +149,47 @@ func (m *Manager) QSTargetArgs() []string {
 			}
 		}
 	}
+	if m.hasInstalledMatusConfig() {
+		return []string{"-c", "matus"}
+	}
 	if cwd, err := m.sys.getwd(); err == nil {
 		shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
 		if _, err := m.sys.statFile(shellPath); err == nil {
 			return []string{"-p", shellPath}
 		}
 	}
+	return []string{"-c", "matus"}
+}
+
+func (m *Manager) hasInstalledMatusConfig() bool {
 	if configDir, err := m.sys.userConfigDir(); err == nil {
-		for _, name := range []string{"matushell", "Matushell"} {
-			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
-			if _, err := m.sys.statFile(shellPath); err == nil {
-				return []string{"-p", shellPath}
-			}
+		if _, err := m.sys.statFile(filepath.Join(configDir, "quickshell", "matus", "shell.qml")); err == nil {
+			return true
 		}
 	}
-	if home, err := m.sys.userHomeDir(); err == nil {
-		shellPath := filepath.Join(home, ".config", "quickshell", "matushell", "quickshell", "shell.qml")
-		if _, err := m.sys.statFile(shellPath); err == nil {
-			return []string{"-p", shellPath}
-		}
+	if _, err := m.sys.statFile("/etc/xdg/quickshell/matus/shell.qml"); err == nil {
+		return true
 	}
-	return []string{"-c", "matushell"}
+	return false
+}
+
+func (m *Manager) devShellTargetArgs() ([]string, error) {
+	if envDir := strings.TrimSpace(m.sys.getenv("MATUS_SHELL_DIR")); envDir != "" {
+		shellPath := envDir
+		if !strings.HasSuffix(shellPath, ".qml") {
+			shellPath = filepath.Join(shellPath, "shell.qml")
+		}
+		return []string{"-p", shellPath}, nil
+	}
+	cwd, err := m.sys.getwd()
+	if err != nil {
+		return nil, err
+	}
+	shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
+	if _, err := m.sys.statFile(shellPath); err != nil {
+		return nil, fmt.Errorf("--dev requires ./quickshell/shell.qml or MATUS_SHELL_DIR")
+	}
+	return []string{"-p", shellPath}, nil
 }
 
 // Kill stops the whole matus unit: every `matus run` daemon (found by /proc
@@ -364,7 +392,15 @@ func (m *Manager) Run(opts RunOptions, startServices ServicesStarter) (*RunResul
 		}
 	}
 	if !hasExplicitTarget {
-		qsArgs = append(m.QSTargetArgs(), qsArgs...)
+		if opts.Dev {
+			devTarget, err := m.devShellTargetArgs()
+			if err != nil {
+				return nil, err
+			}
+			qsArgs = append(devTarget, qsArgs...)
+		} else {
+			qsArgs = append(m.QSTargetArgs(), qsArgs...)
+		}
 	}
 
 	logger.Debugf("Main", "Initializing matus daemon %s (socket: %s, qs-args: %v)", opts.Version, opts.SocketPath, qsArgs)

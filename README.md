@@ -11,17 +11,47 @@ A custom desktop shell for [Hyprland](https://hyprland.org/), built with [Quicks
 - `google-sans-flex` font
 - `material-symbols-rounded` font icons
 
-## Setup
+## Installation
 
-Clone, then run the full installer:
+Install `matus-shell` from the AUR:
 
 ```bash
-git clone https://github.com/shreudi/matushell ~/.config/quickshell/matushell
-./install.sh
+paru -S matus-shell
+# or
+yay -S matus-shell
 ```
 
-The installer installs all the dependencies and necessary setup, it also install my custom dotfiles you can skip the dotfiles if you want.
-The shell should world out of the box without it, although you might need to set your hyprland bindings.
+The package installs:
+- `/usr/bin/matus` — Go backend daemon and CLI
+- `/etc/xdg/quickshell/matus/` — Quickshell QML shell and compiled shaders (`qs -c matus`)
+- `/usr/share/fonts/matus/` — bundled `GoogleSansFlex` and `TitanOne` fonts
+- `/usr/share/matus/dots/` — offline snapshot of [`matus-dots`](https://github.com/shreudi/matus-dots)
+
+### Optional Dotfiles Setup
+
+The shell works out of the box without extra dotfiles (you only need your Hyprland binds). To install the companion configs (Hyprland, Matugen, Fontconfig, Kitty, Foot, Fish/Zsh, Yazi, Thunar, Fastfetch) with automatic backups:
+
+```bash
+# Interactive Bubble Tea TUI
+matus setup
+
+# Non-interactive options
+matus setup --all
+matus setup --only hypr,matugen,kitty
+matus setup --with-tapes    # if tapes is installed on $PATH
+matus setup --dry-run       # preview without writing
+```
+
+### Updating
+
+```bash
+# Interactive TUI: upgrades matus-shell via paru/yay, optionally pulls & updates matus-dots, and restarts the daemon
+matus update
+
+# Non-interactive examples
+matus update --no-dots
+matus update --skip-pkg --dots
+```
 
 ### Hyprland Binds example
 
@@ -69,26 +99,36 @@ hl.bind("SUPER + ALT + R", hl.dsp.global("matushell:recordFullscreenNow"))
 
 ### Running the shell
 
-You can use the cli to run the shell along with the go daemon
+Use the `matus` CLI to run the shell alongside the Go daemon (defaults to `qs -c matus`, resolving `~/.config/quickshell/matus` then `/etc/xdg/quickshell/matus`):
 
 ```bash
-# to run as a terminal instance
+# Run in foreground
 matus run
 
-# to run as a daemon
+# Run detached in background
 matus run -d
 
-# to run with verbose logging
+# Run with verbose logging
 matus run -v
 
-# to restart the running daemon and shell in the background
+# Restart the running daemon and shell in the background
 matus restart
 
-# to stop the daemon and shell
+# Stop the daemon and shell
 matus kill
 
-# to check Arch dependencies, fonts, shaders, and runtime health
+# Check Arch dependencies, fonts, shaders, and runtime health
 matus doctor
+```
+
+### Development
+
+```bash
+git clone --recurse-submodules https://github.com/shreudi/matus-shell
+cd matus-shell
+make run                     # builds Go backend + shaders and launches ./quickshell/shell.qml
+# or run from a local checkout directly:
+matus run --dev
 ```
 
 ## For AI Agents
