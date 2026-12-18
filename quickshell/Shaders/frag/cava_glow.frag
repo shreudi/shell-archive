@@ -1,9 +1,9 @@
 #version 450
 
 // Ambient edge glow visualiser style (BackgroundVisualiser): audio-reactive
-// glow breathing up from the bottom screen edge. Ported from vacuited's
-// visualiser_glow.frag; options baked at vacuited defaults (heightScale 0.40,
-// spread 0.80, glow 0.35, bottom edge only).
+// glow breathing inward from any of the four screen edges (0: bottom, 1: top,
+// 2: left, 3: right). Ported from vacuited's visualiser_glow.frag; options
+// baked at vacuited defaults (heightScale 0.40, spread 0.80, glow 0.35).
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -14,7 +14,7 @@ layout(std140, binding = 0) uniform buf {
     float itemWidth;
     float itemHeight;
     int barCount;
-    float time;
+    int edge;
     float beatEnergy;
     float brightness;
     vec4 colorPrimary;
@@ -28,17 +28,17 @@ const float HEIGHT_SCALE = 0.40;
 const float SPREAD = 0.80;
 const float GLOW = 0.35;
 
-vec4 sampleData(int i) {
+float sampleData(int i) {
     int n = ubuf.barCount;
     int ci = (i < 0) ? 0 : ((i >= n) ? (n - 1) : i);
     float u = (float(ci) + 0.5) / float(n > 0 ? n : 1);
-    return vec4(texture(dataTex, vec2(u, 0.5)).r, 0.0, 0.0, 1.0);
+    return texture(dataTex, vec2(u, 0.5)).r;
 }
 
-vec4 sampleSmooth(float uFreq) {
-    float fIdx = clamp(uFreq, 0.0, 1.0) * float(ubuf.barCount > 1 ? ubuf.barCount - 1 : 0);
-    int i0 = int(floor(fIdx));
+float sampleSmooth(float uFreq) {
     int top = ubuf.barCount > 1 ? ubuf.barCount - 1 : 0;
+    float fIdx = clamp(uFreq, 0.0, 1.0) * float(top);
+    int i0 = int(floor(fIdx));
     int i1 = (i0 + 1 > top) ? top : (i0 + 1);
     float f = fract(fIdx);
     return mix(sampleData(i0), sampleData(i1), smoothstep(0.0, 1.0, f));
@@ -58,13 +58,29 @@ void main() {
         return;
     }
 
-    float py = qt_TexCoord0.y * h;
-    float uFreq = qt_TexCoord0.x;
-    float normDist = (h - py) / max(h * HEIGHT_SCALE * SPREAD, 1.0);
+    bool vertical = (ubuf.edge >= 2);
+    float uFreq = vertical ? qt_TexCoord0.y : qt_TexCoord0.x;
+    float distFromEdge;
+    if (ubuf.edge == 0) {
+        distFromEdge = h - qt_TexCoord0.y * h;
+    } else if (ubuf.edge == 1) {
+        distFromEdge = qt_TexCoord0.y * h;
+    } else if (ubuf.edge == 2) {
+        distFromEdge = qt_TexCoord0.x * w;
+    } else {
+        distFromEdge = w - qt_TexCoord0.x * w;
+    }
 
-    vec4 s = sampleSmooth(uFreq);
-    float breath = 0.22 + 0.14 * sin(ubuf.time * 1.1 + uFreq * 6.28318) + 0.08 * cos(ubuf.time * 0.7 - uFreq * 9.42);
-    float energy = s.r;
+    float edgeSpan = vertical ? w : h;
+    float normDist = distFromEdge / max(edgeSpan * HEIGHT_SCALE * SPREAD, 1.0);
+
+    // Beyond normDist 4.5, exp(-normDist * 1.7) * 1.35 < 0.0006 (< 0.15/255 in 8-bit)
+    if (normDist > 4.5) {
+        fragColor = vec4(0.0);
+        return;
+    }
+
+    float energy = sampleSmooth(uFreq);
 
     float intensity = exp(-normDist * (2.6 - 0.9 * energy)) * (0.28 + 0.72 * energy + 0.35 * ubuf.beatEnergy);
     intensity *= (0.75 + 0.5 * GLOW);

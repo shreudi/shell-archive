@@ -15,7 +15,7 @@ GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*
 | Shader | Consumer | Purpose |
 | :--- | :--- | :--- |
 | `cava.frag` | `quickshell/Modules/Background/BackgroundWidgets/Media/BackgroundVisualiser.qml` | Audio visualiser: bars / outlined wave / pure wave styles |
-| `cava_glow.frag` | `quickshell/Modules/Background/BackgroundWidgets/Media/BackgroundVisualiser.qml` | Audio visualiser: ambient edge glow style (bottom-edge reactive glow, ported from vacuited) |
+| `cava_glow.frag` | `quickshell/Modules/Background/BackgroundWidgets/Media/BackgroundVisualiser.qml` | Audio visualiser: ambient edge glow style (4-edge reactive glow, ported from vacuited) |
 | `grid.frag` | `quickshell/Modules/Background/BackgroundWidgets/Components/WidgetGridLines.qml` | Interactive desktop widget grid snapping overlay |
 | `loupe.frag` | `quickshell/Modules/AreaPicker/ColorPicker/ColorPickerOverlay.qml` | Magnifying loupe and pixel crosshairs for color picking |
 | `lockripple.frag` | `quickshell/Modules/Lockscreen/Components/LockRippleEffect.qml` | Expanding unlock ripple wavefront over the lock surface |

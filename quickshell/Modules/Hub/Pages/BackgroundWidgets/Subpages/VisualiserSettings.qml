@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.Core
 import qs.Services
@@ -127,6 +128,65 @@ HubPageBase {
         checked: MatusConfig.visualiser.autoHideDock
     }
 
+    // Screen edge selector (bottom, top, left, right)
+    MatusConnectedRect {
+        visible: MatusConfig.visualiser.enabled
+        Layout.fillWidth: true
+        implicitHeight: positionLayout.implicitHeight + Theming.spacingLg
+        color: root.tone.row
+
+        ColumnLayout {
+            id: positionLayout
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: Math.round(14 * Theming.paddingMultiplier)
+            spacing: Math.round(10 * Theming.spacingMultiplier)
+
+            HubIllustratorHeader {
+                icon: "vertical_align_center"
+                title: "Position"
+                subtitle: "Screen edge the visualiser grows from"
+                tone: root.tone
+            }
+
+            HubOptionGrid {
+                Layout.fillWidth: true
+                tone: root.tone
+                columns: 4
+                tileHeight: Math.round(76 * Theming.paddingMultiplier)
+                currentValue: MatusConfig.visualiser.position
+                model: [
+                    {
+                        "label": "Top",
+                        "value": "top",
+                        "icon": "north"
+                    },
+                    {
+                        "label": "Left",
+                        "value": "left",
+                        "icon": "west"
+                    },
+                    {
+                        "label": "Bottom",
+                        "value": "bottom",
+                        "icon": "south"
+                    },
+                    {
+                        "label": "Right",
+                        "value": "right",
+                        "icon": "east"
+                    }
+                ]
+                onSelected: function (value) {
+                    MatusConfig.visualiser.position = value
+                    MatusLogger.log("Set", "Visualiser position: " + value)
+                }
+            }
+        }
+    }
+
     MatusConnectedRow {
         visible: MatusConfig.visualiser.enabled
         interactive: false
@@ -151,7 +211,7 @@ HubPageBase {
     MatusStepperRow {
         visible: MatusConfig.visualiser.enabled && MatusConfig.visualiser.style === "bars"
         title: "Corner rounding"
-        subtitle: "Rounding of bar top corners"
+        subtitle: "Rounding of bar inner corners"
         iconName: "rounded_corner"
         configKey: "visualiser.rounding"
         defaultValue: 6
