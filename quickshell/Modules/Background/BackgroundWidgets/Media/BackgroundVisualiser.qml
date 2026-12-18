@@ -5,15 +5,13 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 
-// Audio frequency visualiser rendered entirely on the GPU via ShaderEffect.
-// Anchored to any of the four screen edges (bottom, top, left, right).
+// Audio frequency visualiser rendered on the GPU via ShaderEffect along any screen edge.
 Item {
     id: root
 
     // Catalog tile preview: simulated bars at fixed tile size, never retains cava
     property bool preview: false
 
-    // --- Layout & Geometry ---
     readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiser.color)
     readonly property real fullscreenWidth: Window.window ? Window.window.width : Screen.width
@@ -31,7 +29,6 @@ Item {
         return 0
     }
 
-    // --- Local State ---
     property bool sleeping: !MatusCavaService.active
 
     // Sound-driven cava hold
@@ -139,7 +136,6 @@ Item {
         }
     }
 
-    // --- GPU Visualiser Pipeline ---
     Component {
         id: gpuVisualiserComp
 
@@ -159,12 +155,6 @@ Item {
             // Smoothed per-bar values + beat energy for the animated style,
             // mirrored from vacuited's VisualiserView (attack 45ms, decay 220ms,
             // gamma 0.92, sub-bass transient beat detection at 0.5 reactivity)
-            readonly property var _pow92Lut: {
-                const lut = new Float32Array(256)
-                for (let i = 0; i < 256; i++)
-                    lut[i] = Math.pow(i / 255, 0.92)
-                return lut
-            }
             property var _smoothData: []
             property real _prevBass: 0
             property real _beatEnergy: 0
@@ -209,11 +199,11 @@ Item {
                     _beatEnergy = 0
                 shaderItem.beatEnergy = _beatEnergy
 
-                const lut = gpuContent._pow92Lut
                 let anyActive = _beatEnergy > 0
                 for (let i = 0; i < n; i++) {
                     const raw = bars[i] * gain
-                    const target = raw <= 0 ? 0 : raw >= 1 ? 1 : lut[(raw * 255 + 0.5) | 0]
+                    const clamped = raw <= 0 ? 0 : raw >= 1 ? 1 : raw
+                    const target = Math.pow(clamped, 0.92)
                     const diff = target - _smoothData[i]
                     const alpha = diff > 0 ? attackAlpha : decayAlpha
                     if (Math.abs(diff) > 0.0005)
@@ -255,7 +245,6 @@ Item {
                     }
                     return arr
                 }
-                property var _prevBytes: null
                 property bool paintedZero: false
 
                 width: gpuContent._barCount
@@ -272,20 +261,12 @@ Item {
                     const g = dataCanvas.greys
                     const gain = gpuContent._animated ? 1.0 : MatusConfig.visualiser.gain
                     const w = Math.max(1, width)
-                    let fullRepaint = false
-                    if (!_prevBytes || _prevBytes.length !== w) {
-                        _prevBytes = new Uint8Array(w)
-                        fullRepaint = true
-                    }
                     let peak = 0
-                    let dirty = fullRepaint
 
                     if (n === 0 || (!root.preview && MatusCavaService.isSilent && !gpuContent._animated)) {
                         ctx.fillStyle = g[0]
                         ctx.fillRect(0, 0, w, 1)
-                        _prevBytes.fill(0)
                         dataCanvas.paintedZero = true
-                        dirty = true
                     } else {
                         dataCanvas.paintedZero = false
                         let lastV = -1
@@ -296,20 +277,15 @@ Item {
                             if (clamped > peak)
                                 peak = clamped
                             const v = (clamped * 255) | 0
-                            if (fullRepaint || _prevBytes[i] !== v) {
-                                _prevBytes[i] = v
-                                if (v !== lastV) {
-                                    ctx.fillStyle = g[v]
-                                    lastV = v
-                                }
-                                ctx.fillRect(i, 0, 1, 1)
-                                dirty = true
+                            if (v !== lastV) {
+                                ctx.fillStyle = g[v]
+                                lastV = v
                             }
+                            ctx.fillRect(i, 0, 1, 1)
                         }
                     }
                     shaderItem.maxLevel = peak
-                    if (dirty)
-                        dataTexSource.scheduleUpdate()
+                    dataTexSource.scheduleUpdate()
                 }
 
                 Component.onCompleted: requestPaint()
@@ -384,7 +360,7 @@ Item {
                 property real itemWidth: width
                 property real itemHeight: height
                 property int barCount: gpuContent._barCount
-                property int styleMode: MatusConfig.visualiser.style === "wave_outlined" ? 1 : MatusConfig.visualiser.style === "wave" ? 2 : 0
+                property int styleMode: _style === "wave_outlined" ? 1 : _style === "wave" ? 2 : 0
                 property int edge: root._edge
                 property real inset: root.frameInset
                 property real amplitudeScale: _style === "glow" ? 0.8 : _targetDrawDepth / Math.max(1, _bandDepth - root.frameInset)
