@@ -30,6 +30,7 @@ ColumnLayout {
     property var tone: HubChapters.cardTone(root.hubState?.currentChapterIdx ?? 0)
     readonly property bool revealActive: _completed && root.visible && Boolean(hubWindow?.isOpen ?? hubWindow?.visible ?? false)
     property bool _completed: false
+    property bool _destroyed: false
     property bool _edgesPending: false
     property bool _scrollPending: false
     property var _edgeHooked: new WeakMap()
@@ -44,6 +45,8 @@ ColumnLayout {
     // run. Pages must not set first/last on direct content children anymore.
     function _updateEdges() {
         // Teardown-queued callLater runs after contentCol is destroyed
+        if (root._destroyed)
+            return
         const col = contentCol
         if (!col)
             return
@@ -73,11 +76,11 @@ ColumnLayout {
     }
 
     function _scheduleEdgesUpdate(): void {
-        if (root._edgesPending)
+        if (root._destroyed || root._edgesPending)
             return
         root._edgesPending = true
         Qt.callLater(() => {
-            if (!root)
+            if (!root || root._destroyed)
                 return
             root._edgesPending = false
             root._updateEdges()
@@ -85,6 +88,8 @@ ColumnLayout {
     }
 
     function _hookEdges() {
+        if (root._destroyed)
+            return
         const col = contentCol
         if (!col)
             return
@@ -100,11 +105,11 @@ ColumnLayout {
     }
 
     function _scheduleScrollReveal(): void {
-        if (!root._completed || root._scrollPending)
+        if (root._destroyed || !root._completed || root._scrollPending)
             return
         root._scrollPending = true
         Qt.callLater(() => {
-            if (!root)
+            if (!root || root._destroyed)
                 return
             root._scrollPending = false
             root._updateScrollReveal()
@@ -130,6 +135,8 @@ ColumnLayout {
     }
 
     function _updateScrollReveal(): void {
+        if (root._destroyed)
+            return
         const col = contentCol
         if (!col || !bodyFlickable)
             return
@@ -200,13 +207,17 @@ ColumnLayout {
             root.pinnedHeader.anchors.fill = pinnedSlot
         }
         Qt.callLater(() => {
-            if (!root)
+            if (!root || root._destroyed)
                 return
             root._hookEdges()
             root._updateEdges()
             root._completed = true
             root._updateScrollReveal()
         })
+    }
+
+    Component.onDestruction: {
+        root._destroyed = true
     }
 
     // Subpage title header. Gated on hubState too: embedded hosts (edit
