@@ -117,6 +117,7 @@ Item {
             Item {
                 id: contentSlot
 
+                y: root.dockAtTop ? 0 : (contentClip.height - height)
                 width: root.width
                 height: root.height
                 opacity: root.shown ? root._floatOpenRamp : root._floatCloseScale * root._spatialProgress
@@ -147,6 +148,8 @@ Item {
                         id: cardsView
 
                         anchors.fill: parent
+                        // Don't let card MouseAreas steal hover from the dock while sliding across the gap.
+                        enabled: root.shown && Math.abs(root.floatOffsetY) <= Theming.spacing
                         app: root._displayApp
                         active: root.visible
                         cardPadding: root.cardPadding
