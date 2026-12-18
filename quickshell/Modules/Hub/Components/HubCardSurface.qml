@@ -14,53 +14,31 @@ Rectangle {
     required property int chapterIdx
     required property HubState hubState
     property bool showChapterNumber: true
+    property real cascadeT: 1.0
     readonly property bool hovered: cardArea.containsMouse
-    readonly property bool cascadeRunning: cascadeAnim.running
     default property alias content: contentContainer.data
 
     readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
     readonly property var tone: HubChapters.toneFor(root.chapterIdx)
-    readonly property int _cascadeDelayMs: Math.min(MatusMotion.scaledMs(240), Math.max(0, root.chapterIdx) * MatusMotion.scaledMs(24))
-    readonly property real _restOffset: Math.round(20 * Theming.paddingMultiplier)
+    readonly property bool _settled: root.cascadeT > 0.99
     property real _hoverFactor: 1.0
-    property bool _cascadeDone: true
 
     function _syncHoverFactor(): void {
-        root._hoverFactor = root._cascadeDone ? (cardArea.pressed ? 0.98 : (cardArea.containsMouse ? 1.008 : 1.0)) : 1.0
-    }
-
-    function resetCascade(): void {
-        cascadeAnim.stop()
-        root._cascadeDone = false
-        root.opacity = 0.0
-        cascadeScale.xScale = 0.85
-        cascadeScale.yScale = 0.85
-        cascadeTranslate.y = root._restOffset
-        root._syncHoverFactor()
-    }
-
-    function restartCascade(): void {
-        root.resetCascade()
-        cascadeAnim.start()
+        root._hoverFactor = root._settled ? (cardArea.pressed ? 0.98 : (cardArea.containsMouse ? 1.008 : 1.0)) : 1.0
     }
 
     color: root.tone.bg
     radius: cardArea.containsMouse ? Math.round(44 * Theming.radiusMultiplier) : Math.round(28 * Theming.radiusMultiplier)
-    scale: root._hoverFactor
+    opacity: root.cascadeT
+    scale: root.cascadeT * root._hoverFactor
     transformOrigin: Item.Center
     z: cardArea.containsMouse ? 2 : 1
     clip: true
-    transform: [
-        Scale {
-            id: cascadeScale
+    transform: Translate {
+        y: (1.0 - root.cascadeT) * Math.round(17 * Theming.paddingMultiplier)
+    }
 
-            origin.x: root.width / 2
-            origin.y: root.height / 2
-        },
-        Translate {
-            id: cascadeTranslate
-        }
-    ]
+    on_SettledChanged: root._syncHoverFactor()
 
     Behavior on radius {
         MatusAnim {
@@ -71,46 +49,6 @@ Rectangle {
     Behavior on _hoverFactor {
         MatusAnim {
             type: MatusAnim.FastSpatial
-        }
-    }
-
-    SequentialAnimation {
-        id: cascadeAnim
-
-        onFinished: {
-            root._cascadeDone = true
-            root._syncHoverFactor()
-        }
-
-        PauseAnimation {
-            duration: root._cascadeDelayMs
-        }
-
-        ParallelAnimation {
-            OpacityAnimator {
-                target: root
-                from: 0.0
-                to: 1.0
-                duration: MatusMotion.durationDefaultSpatial
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: MatusMotion.curveDefaultSpatial
-            }
-
-            MatusAnim {
-                type: MatusAnim.DefaultSpatial
-                target: cascadeScale
-                properties: "xScale,yScale"
-                from: 0.85
-                to: 1.0
-            }
-
-            MatusAnim {
-                type: MatusAnim.DefaultSpatial
-                target: cascadeTranslate
-                property: "y"
-                from: root._restOffset
-                to: 0
-            }
         }
     }
 
