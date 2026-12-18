@@ -22,6 +22,8 @@ Item {
     property var _incubator: null
     property int _gen: 0
     property bool _incubating: false
+    property bool _rebuildPending: false
+    property bool _destroyed: false
 
     readonly property real _pw: root._item ? (root._item.implicitWidth > 0 ? root._item.implicitWidth : root._item.width) : 0
     readonly property real _ph: root._item ? (root._item.implicitHeight > 0 ? root._item.implicitHeight : root._item.height) : 0
@@ -31,7 +33,21 @@ Item {
         return Math.min(1.0, root.width / root._pw, root.height / root._ph)
     }
 
+    function _scheduleRebuild() {
+        if (root._destroyed || root._rebuildPending)
+            return
+        root._rebuildPending = true
+        Qt.callLater(() => {
+            if (!root || root._destroyed)
+                return
+            root._rebuildPending = false
+            root._rebuild()
+        })
+    }
+
     function _rebuild() {
+        if (root._destroyed)
+            return
         root._gen++
         root._incubating = false
         // Leave onStatusChanged attached so the gen !== root._gen guard destroys
@@ -95,20 +111,21 @@ Item {
     }
 
     Component.onDestruction: {
+        root._destroyed = true
         root._gen++
         root._incubator = null
     }
 
-    onCatalogChanged: root._rebuild()
-    onEntryChanged: root._rebuild()
-    onShapeNameChanged: root._rebuild()
-    onPreviewActiveChanged: root._rebuild()
+    onCatalogChanged: root._scheduleRebuild()
+    onEntryChanged: root._scheduleRebuild()
+    onShapeNameChanged: root._scheduleRebuild()
+    onPreviewActiveChanged: root._scheduleRebuild()
 
     enabled: false
 
     Connections {
         function onVisibleChanged() {
-            root._rebuild()
+            root._scheduleRebuild()
         }
 
         target: root.Window.window
