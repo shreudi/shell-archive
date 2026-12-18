@@ -240,7 +240,14 @@ Item {
             Canvas {
                 id: dataCanvas
 
-                property var _imgData: null
+                readonly property var greys: {
+                    const arr = new Array(256)
+                    for (let i = 0; i < 256; i++) {
+                        const c = i / 255
+                        arr[i] = Qt.rgba(c, c, c, 1)
+                    }
+                    return arr
+                }
                 property bool paintedZero: false
 
                 width: gpuContent._barCount
@@ -254,24 +261,13 @@ Item {
                     const ctx = getContext("2d")
                     const bars = gpuContent._animated ? gpuContent._smoothData : MatusCavaService.cavaData
                     const n = bars.length
-                    const texW = Math.max(1, n > 0 ? n : width)
-                    if (!_imgData || _imgData.width !== texW) {
-                        _imgData = ctx.createImageData(texW, 1)
-                        const initD = _imgData.data
-                        for (let i = 0; i < texW; i++)
-                            initD[i * 4 + 3] = 255
-                    }
-                    const d = _imgData.data
+                    const g = dataCanvas.greys
                     const gain = gpuContent._animated ? 1.0 : MatusConfig.visualiser.gain
                     let peak = 0
 
                     if (n === 0 || (!root.preview && MatusCavaService.isSilent && !gpuContent._animated)) {
-                        for (let i = 0; i < texW; i++) {
-                            const off = i * 4
-                            d[off] = 0
-                            d[off + 1] = 0
-                            d[off + 2] = 0
-                        }
+                        ctx.fillStyle = g[0]
+                        ctx.fillRect(0, 0, width, 1)
                         dataCanvas.paintedZero = true
                     } else {
                         dataCanvas.paintedZero = false
@@ -281,14 +277,11 @@ Item {
                             if (clamped > peak)
                                 peak = clamped
                             const v = (clamped * 255) | 0
-                            const off = i * 4
-                            d[off] = v
-                            d[off + 1] = v
-                            d[off + 2] = v
+                            ctx.fillStyle = g[v]
+                            ctx.fillRect(i, 0, 1, 1)
                         }
                     }
                     shaderItem.maxLevel = peak
-                    ctx.putImageData(_imgData, 0, 0)
                     dataTexSource.scheduleUpdate()
                 }
 
