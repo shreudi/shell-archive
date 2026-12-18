@@ -159,6 +159,12 @@ Item {
             // Smoothed per-bar values + beat energy for the animated style,
             // mirrored from vacuited's VisualiserView (attack 45ms, decay 220ms,
             // gamma 0.92, sub-bass transient beat detection at 0.5 reactivity)
+            readonly property var _pow92Lut: {
+                const lut = new Float32Array(256)
+                for (let i = 0; i < 256; i++)
+                    lut[i] = Math.pow(i / 255, 0.92)
+                return lut
+            }
             property var _smoothData: []
             property real _prevBass: 0
             property real _beatEnergy: 0
@@ -203,10 +209,11 @@ Item {
                     _beatEnergy = 0
                 shaderItem.beatEnergy = _beatEnergy
 
+                const lut = gpuContent._pow92Lut
                 let anyActive = _beatEnergy > 0
                 for (let i = 0; i < n; i++) {
                     const raw = bars[i] * gain
-                    const target = raw > 0 ? Math.min(1, Math.pow(raw, 0.92)) : 0
+                    const target = raw <= 0 ? 0 : raw >= 1 ? 1 : lut[(raw * 255 + 0.5) | 0]
                     const diff = target - _smoothData[i]
                     const alpha = diff > 0 ? attackAlpha : decayAlpha
                     if (Math.abs(diff) > 0.0005)
@@ -248,6 +255,7 @@ Item {
                     }
                     return arr
                 }
+                property var _prevBytes: null
                 property bool paintedZero: false
 
                 width: gpuContent._barCount
@@ -263,26 +271,45 @@ Item {
                     const n = bars.length
                     const g = dataCanvas.greys
                     const gain = gpuContent._animated ? 1.0 : MatusConfig.visualiser.gain
+                    const w = Math.max(1, width)
+                    let fullRepaint = false
+                    if (!_prevBytes || _prevBytes.length !== w) {
+                        _prevBytes = new Uint8Array(w)
+                        fullRepaint = true
+                    }
                     let peak = 0
+                    let dirty = fullRepaint
 
                     if (n === 0 || (!root.preview && MatusCavaService.isSilent && !gpuContent._animated)) {
                         ctx.fillStyle = g[0]
-                        ctx.fillRect(0, 0, width, 1)
+                        ctx.fillRect(0, 0, w, 1)
+                        _prevBytes.fill(0)
                         dataCanvas.paintedZero = true
+                        dirty = true
                     } else {
                         dataCanvas.paintedZero = false
-                        for (let i = 0; i < n; i++) {
+                        let lastV = -1
+                        const count = n < w ? n : w
+                        for (let i = 0; i < count; i++) {
                             const b = bars[i] * gain
                             const clamped = b <= 0 ? 0 : b >= 1 ? 1 : b
                             if (clamped > peak)
                                 peak = clamped
                             const v = (clamped * 255) | 0
-                            ctx.fillStyle = g[v]
-                            ctx.fillRect(i, 0, 1, 1)
+                            if (fullRepaint || _prevBytes[i] !== v) {
+                                _prevBytes[i] = v
+                                if (v !== lastV) {
+                                    ctx.fillStyle = g[v]
+                                    lastV = v
+                                }
+                                ctx.fillRect(i, 0, 1, 1)
+                                dirty = true
+                            }
                         }
                     }
                     shaderItem.maxLevel = peak
-                    dataTexSource.scheduleUpdate()
+                    if (dirty)
+                        dataTexSource.scheduleUpdate()
                 }
 
                 Component.onCompleted: requestPaint()
@@ -346,6 +373,12 @@ Item {
                 id: shaderItem
 
                 readonly property string _style: MatusConfig.visualiser.style
+                readonly property bool _vertical: root._edge >= 2
+                readonly property real _fullDepth: _vertical ? gpuContent.width : gpuContent.height
+                readonly property real _targetDrawDepth: Math.max(1, _fullDepth - root.frameInset) * 0.8
+                // Shrink non-glow quad to the maximum reachable edge band (+6px AA margin)
+                // while scaling amplitudeScale so drawDepth stays pixel-identical.
+                readonly property real _bandDepth: _style === "glow" ? _fullDepth : Math.min(_fullDepth, Math.ceil(root.frameInset + _targetDrawDepth + 6))
 
                 property variant dataTex: dataTexSource
                 property real itemWidth: width
@@ -354,7 +387,7 @@ Item {
                 property int styleMode: MatusConfig.visualiser.style === "wave_outlined" ? 1 : MatusConfig.visualiser.style === "wave" ? 2 : 0
                 property int edge: root._edge
                 property real inset: root.frameInset
-                property real amplitudeScale: 0.8
+                property real amplitudeScale: _style === "glow" ? 0.8 : _targetDrawDepth / Math.max(1, _bandDepth - root.frameInset)
                 property real rounding: MatusConfig.visualiser.rounding * Theming.radiusMultiplier
                 property real spacing: MatusConfig.visualiser.spacing * Theming.spacingMultiplier
                 property real maxLevel: 0
@@ -367,7 +400,10 @@ Item {
                 property color colorSecondary: Theming.withAlpha(root.palette.colors[1], 0.75)
                 property color colorAccent: Theming.withAlpha(Theming.tertiary, 0.75)
 
-                anchors.fill: parent
+                x: root._edge === 3 ? gpuContent.width - width : 0
+                y: root._edge === 0 ? gpuContent.height - height : 0
+                width: _vertical ? _bandDepth : gpuContent.width
+                height: _vertical ? gpuContent.height : _bandDepth
                 blending: true
                 fragmentShader: Qt.resolvedUrl(_style === "glow" ? "../../../../Shaders/qsb/cava_glow.frag.qsb" : "../../../../Shaders/qsb/cava.frag.qsb")
 
