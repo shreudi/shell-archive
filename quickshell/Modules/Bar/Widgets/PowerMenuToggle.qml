@@ -19,6 +19,7 @@ Item {
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
+    property color groupOnColor: Theming.surfaceOn
     property int orientation: 0
     // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
@@ -64,7 +65,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: "power_settings_new"
-            color: Theming.primary
+            color: root.groupOnColor
             font.pixelSize: root.iconSize
         }
     }

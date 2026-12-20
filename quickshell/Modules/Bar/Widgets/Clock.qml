@@ -20,6 +20,7 @@ MouseArea {
     property string pillSide: MatusConfig.bar.widgets.clock.pillSide
     property bool interactive: true
     property int orientation: 0
+    property color groupOnColor: Theming.surfaceOn
 
     // Fixed display formats — intentionally not user-configurable; only the
     // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
@@ -149,7 +150,7 @@ MouseArea {
                                 Layout.alignment: Qt.AlignHCenter
                                 horizontalAlignment: Text.AlignHCenter
                                 text: root.hourDigits
-                                color: Theming.surfaceOn
+                                color: root.groupOnColor
                                 size: Theming.fontSizeSmall
                                 weight: MatusText.Weight.Medium
                                 font.features: {
@@ -161,7 +162,7 @@ MouseArea {
                                 Layout.alignment: Qt.AlignHCenter
                                 horizontalAlignment: Text.AlignHCenter
                                 text: root.minuteDigits
-                                color: Theming.surfaceOn
+                                color: root.groupOnColor
                                 size: Theming.fontSizeSmall
                                 weight: MatusText.Weight.Medium
                                 font.features: {
@@ -181,7 +182,7 @@ MouseArea {
                         Layout.alignment: Qt.AlignHCenter
                         horizontalAlignment: Text.AlignHCenter
                         text: root.meridian
-                        color: Theming.surfaceOn
+                        color: root.groupOnColor
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
                     }
@@ -200,7 +201,7 @@ MouseArea {
                     Layout.alignment: Qt.AlignHCenter
                     horizontalAlignment: Text.AlignHCenter
                     text: Qt.formatDate(systemClock.date, "dd/MM")
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmallest
                     weight: MatusText.Weight.Medium
                 }
@@ -359,7 +360,7 @@ MouseArea {
                     visible: root.showDate
 
                     text: root.dateString
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -371,7 +372,7 @@ MouseArea {
                     visible: root.showDate
 
                     text: "•"
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -381,7 +382,7 @@ MouseArea {
                     id: timeText
 
                     text: root.timeString
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -449,7 +450,7 @@ MouseArea {
 
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                     text: root.dateString
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                     renderType: Text.QtRendering
@@ -629,7 +630,7 @@ MouseArea {
             id: firstText
 
             text: pair.digit1
-            color: Theming.surfaceOn
+            color: root.groupOnColor
             font.family: Theming.fontFamilyDisplay
             font.pixelSize: pair.fontSize
             style: Text.Raised

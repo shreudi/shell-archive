@@ -115,7 +115,7 @@ MatusBarPillWidget {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSize
                 text: root.simpleGlyph
-                color: root.simpleBatteryColor
+                color: !MatusBatteryService.isPresent ? root.groupOnColor : (MatusBatteryService.percentage < 20 && !MatusBatteryService.isCharging ? Theming.error : (MatusBatteryService.isCharging ? Theming.primary : root.groupOnColor))
 
                 Behavior on color {
                     MatusBarColorAnimation {}
@@ -128,7 +128,7 @@ MatusBarPillWidget {
                 verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"
-                color: Theming.surfaceOn
+                color: root.groupOnColor
                 size: Theming.fontSizeSmall
                 weight: MatusText.Weight.Medium
                 features: ({
@@ -320,7 +320,7 @@ MatusBarPillWidget {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSize
                 text: root.profileIcon
-                color: root.profileIconColor
+                color: MatusPowerProfileService.available ? root.groupOnColor : Theming.withAlpha(root.groupOnColor, Theming.opacityHint)
 
                 Behavior on color {
                     MatusBarColorAnimation {}
@@ -375,7 +375,7 @@ MatusBarPillWidget {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: chip.solo ? Theming.iconSize : Theming.iconSizeSm
                 text: root.profileIcon
-                color: root.profileIconColor
+                color: MatusPowerProfileService.available ? root.groupOnColor : Theming.withAlpha(root.groupOnColor, Theming.opacityHint)
 
                 Behavior on color {
                     MatusBarColorAnimation {}

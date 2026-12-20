@@ -20,6 +20,7 @@ Item {
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupColor: Theming.barGroupColor
+    property color groupOnColor: Theming.surfaceOn
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
@@ -91,7 +92,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: MatusNetworkService.signalIcon
-                color: Theming.surfaceOn
+                color: root.groupOnColor
             }
 
             // Bluetooth status
@@ -101,7 +102,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: MatusBluetoothService.statusIcon
-                color: Theming.surfaceOn
+                color: root.groupOnColor
             }
 
             // Audio status
@@ -111,7 +112,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
-                color: Theming.surfaceOn
+                color: root.groupOnColor
             }
         }
 
@@ -122,7 +123,7 @@ Item {
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            color: Theming.surfaceOn
+            color: root.groupOnColor
         }
 
         RecordingChip {
@@ -187,7 +188,7 @@ Item {
         readonly property color plateTint: Theming.primary
         readonly property color glyphTint: Theming.primaryOn
         readonly property color openPlateTint: Theming.resolveBarGroupColor("surfaceContainerHighest")
-        readonly property color openGlyphTint: Theming.surfaceOn
+        readonly property color openGlyphTint: root.groupOnColor
 
         visible: root.materialLook
         enabled: visible

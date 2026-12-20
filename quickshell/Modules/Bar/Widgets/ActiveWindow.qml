@@ -71,7 +71,7 @@ MatusBarPillWidget {
                 anchors.centerIn: parent
                 visible: root.iconSource === ""
                 text: "web_asset"
-                color: MatusConfig.bar.widgets.activeWindow.iconStyle === 1 ? Theming.primary : Theming.surfaceOn
+                color: MatusConfig.bar.widgets.activeWindow.iconStyle === 1 ? Theming.primary : root.groupOnColor
                 font.pixelSize: Theming.iconSizeLg
             }
 
@@ -115,7 +115,7 @@ MatusBarPillWidget {
             verticalAlignment: Text.AlignVCenter
             size: appOnly ? Theming.fontSizeSmall : Theming.fontSizeSmallie
             weight: appOnly ? MatusText.Weight.Medium : MatusText.Weight.Regular
-            color: appOnly ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+            color: appOnly ? root.groupOnColor : Theming.withAlpha(root.groupOnColor, Theming.opacityHint)
             elide: Text.ElideRight
             text: root.appId || "Desktop"
         }
@@ -129,7 +129,7 @@ MatusBarPillWidget {
             verticalAlignment: Text.AlignVCenter
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            color: Theming.surfaceOn
+            color: root.groupOnColor
             elide: Text.ElideRight
             text: root.title || "Workspace " + (Hyprland.focusedWorkspace?.id ?? 1)
         }

@@ -19,6 +19,7 @@ MouseArea {
     property bool interactive: true
     property bool showIcon: true
     property int orientation: 0
+    property color groupOnColor: Theming.surfaceOn
     // Vertical temp: number + degree only (no unit letter — narrow bar).
     // Horizontal keeps the full temperature with the unit letter.
     readonly property string tempNumber: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
@@ -96,7 +97,7 @@ MouseArea {
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
                     text: root.tempNumber
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
@@ -178,7 +179,7 @@ MouseArea {
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
                     text: root.tempNumber
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
@@ -273,7 +274,7 @@ MouseArea {
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
@@ -335,7 +336,7 @@ MouseArea {
                     // the digits optically center.
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }

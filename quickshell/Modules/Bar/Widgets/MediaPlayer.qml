@@ -38,7 +38,7 @@ MatusBarPillWidget {
 
     readonly property string iconName: root.isPlaying ? "music_note" : (root.hasTrack ? "play_arrow" : "music_off")
     readonly property color accent: root.hasTrack || root.isPlaying ? Theming.primary : Theming.withAlpha(Theming.primary, 0.4)
-    readonly property color iconColor: root.hasTrack || root.isPlaying ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+    readonly property color iconColor: root.hasTrack || root.isPlaying ? root.groupOnColor : Theming.withAlpha(root.groupOnColor, Theming.opacityHint)
 
     // --- Material mode geometry ---
     // Proportional to the pill height so the popped-out cookie never clips —
@@ -111,7 +111,7 @@ MatusBarPillWidget {
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
-        color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
+        color: Theming.withAlpha(root.groupOnColor, Theming.opacityHint)
         text: "No media playing"
         visible: root.orientation !== BarGeometry.Orientation.Vertical && !root.hasTrack && root.ringStyle !== "material"
     }
@@ -123,7 +123,7 @@ MatusBarPillWidget {
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
         weight: MatusText.Weight.Medium
-        color: Theming.surfaceOn
+        color: root.groupOnColor
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackTitle || "") : ""
@@ -134,7 +134,7 @@ MatusBarPillWidget {
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
         size: Theming.fontSizeSmall
-        color: Theming.surfaceOn
+        color: root.groupOnColor
         text: "•"
         visible: root.orientation !== BarGeometry.Orientation.Vertical && root.hasTrack && root.player.trackTitle && root.player.trackArtist && root.ringStyle !== "material"
     }
@@ -143,7 +143,7 @@ MatusBarPillWidget {
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
-        color: Theming.surfaceOn
+        color: root.groupOnColor
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.hasTrack ? (root.player.trackArtist || "") : ""
@@ -201,7 +201,7 @@ MatusBarPillWidget {
             sourceSize: Qt.size(root.materialArtSize * 2, root.materialArtSize * 2)
             cache: false
             fallbackIcon: root.hasPlayer ? "music_note" : "music_off"
-            fallbackIconColor: Theming.surfaceOn
+            fallbackIconColor: root.groupOnColor
             fallbackIconSize: Theming.iconSize
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         }
@@ -211,7 +211,7 @@ MatusBarPillWidget {
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             size: Theming.fontSizeSmall
             weight: root.hasTrack ? MatusText.Weight.Medium : MatusText.Weight.Regular
-            color: Theming.surfaceOn
+            color: root.groupOnColor
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             text: root.hasTrack ? (root.player.trackTitle || root.player.trackArtist || "") : "No Music Playing"
@@ -295,7 +295,7 @@ MatusBarPillWidget {
         property bool hovered: false
         property string iconName: ""
         property color accent: Theming.primary
-        property color iconColor: Theming.surfaceOn
+        property color iconColor: root.groupOnColor
         property int orientation: 0
 
         // --- Geometry ---
@@ -379,7 +379,7 @@ MatusBarPillWidget {
         property bool hovered: false
         property string iconName: ""
         property color accent: Theming.primary
-        property color iconColor: Theming.surfaceOn
+        property color iconColor: root.groupOnColor
         property int orientation: 0
 
         // --- Geometry ---
