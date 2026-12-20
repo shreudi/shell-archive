@@ -122,6 +122,7 @@ MatusBarPillWidget {
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
         size: Theming.fontSizeSmall
+        weight: MatusText.Weight.Medium
         color: Theming.surfaceOn
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -211,6 +212,7 @@ MatusBarPillWidget {
             Layout.maximumWidth: Math.round(110 * Theming.paddingMultiplier)
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             size: Theming.fontSizeSmall
+            weight: root.hasTrack ? MatusText.Weight.Medium : MatusText.Weight.Regular
             color: Theming.surfaceOn
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -355,7 +357,7 @@ MatusBarPillWidget {
             text: ring.iconName
             fill: ring.hovered || (root.isPlaying && ring.iconName === "music_note") ? 1 : 0
             color: ring.iconColor
-            font.pixelSize: Theming.fontSizeLarge
+            font.pixelSize: Theming.iconSize
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -440,7 +442,7 @@ MatusBarPillWidget {
             text: outline.iconName
             fill: outline.hovered || (root.isPlaying && outline.iconName === "music_note") ? 1 : 0
             color: outline.iconColor
-            font.pixelSize: Theming.fontSizeLarge
+            font.pixelSize: Theming.iconSize
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

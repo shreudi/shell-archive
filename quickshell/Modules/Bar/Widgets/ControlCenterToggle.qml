@@ -516,7 +516,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: glyphSlot.glyph
-                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                font.pixelSize: Theming.iconSize
                 color: root.ccOpen ? materialView.openGlyphTint : materialView.glyphTint
 
                 Behavior on color {

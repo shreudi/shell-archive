@@ -160,7 +160,7 @@ MouseArea {
                         fill: 1
                         text: MatusWeatherService.iconName
                         color: Theming.primaryOn
-                        font.pixelSize: Theming.fontSizeSmall
+                        font.pixelSize: Theming.iconSizeSm
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -258,7 +258,7 @@ MouseArea {
                         fill: 1
                         text: MatusWeatherService.iconName
                         color: Theming.primaryOn
-                        font.pixelSize: Theming.fontSizeSmall
+                        font.pixelSize: Theming.iconSizeSm
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }

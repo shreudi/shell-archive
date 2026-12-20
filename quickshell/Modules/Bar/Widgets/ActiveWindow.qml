@@ -114,6 +114,7 @@ MatusBarPillWidget {
             horizontalAlignment: root.textAlign
             verticalAlignment: Text.AlignVCenter
             size: appOnly ? Theming.fontSizeSmall : Theming.fontSizeSmallie
+            weight: appOnly ? MatusText.Weight.Medium : MatusText.Weight.Regular
             color: appOnly ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             elide: Text.ElideRight
             text: root.appId || "Desktop"
@@ -127,6 +128,7 @@ MatusBarPillWidget {
             horizontalAlignment: root.textAlign
             verticalAlignment: Text.AlignVCenter
             size: Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
             color: Theming.surfaceOn
             elide: Text.ElideRight
             text: root.title || "Workspace " + (Hyprland.focusedWorkspace?.id ?? 1)
