@@ -23,11 +23,11 @@ Item {
         const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0)
         return list.length > 0 ? list : ["clock"]
     }
-    readonly property int midIndex: centeredWidget !== "" ? glances.indexOf(centeredWidget) : -1
-    readonly property bool centerPinned: midIndex >= 0
-    readonly property var leftHalf: centerPinned ? glances.slice(0, midIndex) : []
-    readonly property var rightHalf: centerPinned ? glances.slice(midIndex + 1) : []
-    readonly property real slotSpacing: {
+    readonly property int _midIndex: centeredWidget !== "" ? glances.indexOf(centeredWidget) : -1
+    readonly property bool _centerPinned: _midIndex >= 0
+    readonly property var _leftHalf: _centerPinned ? glances.slice(0, _midIndex) : []
+    readonly property var _rightHalf: _centerPinned ? glances.slice(_midIndex + 1) : []
+    readonly property real _slotSpacing: {
         if (root.groupStyle === "segmented")
             return Math.round(2 * Theming.spacingMultiplier)
         if (root.groupStyle === "pills")
@@ -65,15 +65,14 @@ Item {
         }
     }
 
-    // --- Geometry ---
     implicitWidth: {
-        if (!centerPinned)
+        if (!_centerPinned)
             return normalRow.implicitWidth
-        const leftW = leftHalf.length > 0 ? (leftRow.implicitWidth + slotSpacing) : 0
-        const rightW = rightHalf.length > 0 ? (rightRow.implicitWidth + slotSpacing) : 0
+        const leftW = _leftHalf.length > 0 ? (leftRow.implicitWidth + _slotSpacing) : 0
+        const rightW = _rightHalf.length > 0 ? (rightRow.implicitWidth + _slotSpacing) : 0
         return 2 * Math.max(leftW, rightW) + middleSlot.implicitWidth
     }
-    implicitHeight: centerPinned ? Math.max(middleSlot.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight) : normalRow.implicitHeight
+    implicitHeight: _centerPinned ? Math.max(middleSlot.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight) : normalRow.implicitHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -81,13 +80,17 @@ Item {
     RowLayout {
         id: normalRow
 
-        visible: !root.centerPinned
+        visible: !root._centerPinned
         anchors.centerIn: parent
-        spacing: root.slotSpacing
+        spacing: root._slotSpacing
 
         Repeater {
-            model: root.centerPinned ? [] : root.glances
-            delegate: GlanceSlot {}
+            model: root._centerPinned ? [] : root.glances
+            delegate: GlanceSlot {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: _padCompensation
+                Layout.rightMargin: _padCompensation
+            }
         }
     }
 
@@ -95,15 +98,19 @@ Item {
     RowLayout {
         id: leftRow
 
-        visible: root.centerPinned
-        spacing: root.slotSpacing
+        visible: root._centerPinned
+        spacing: root._slotSpacing
         anchors.verticalCenter: parent.verticalCenter
         anchors.right: middleSlot.left
-        anchors.rightMargin: root.slotSpacing
+        anchors.rightMargin: root._slotSpacing
 
         Repeater {
-            model: root.centerPinned ? root.leftHalf : []
-            delegate: GlanceSlot {}
+            model: root._centerPinned ? root._leftHalf : []
+            delegate: GlanceSlot {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: _padCompensation
+                Layout.rightMargin: _padCompensation
+            }
         }
     }
 
@@ -111,26 +118,29 @@ Item {
     GlanceSlot {
         id: middleSlot
 
-        visible: root.centerPinned
+        visible: root._centerPinned
         anchors.centerIn: parent
-        modelData: root.centerPinned ? root.glances[root.midIndex] : ""
-        index: root.centerPinned ? root.midIndex : 0
+        modelData: root._centerPinned ? root.glances[root._midIndex] : ""
+        index: root._centerPinned ? root._midIndex : 0
     }
 
     // Right half — anchored to the pinned glance's right edge
     RowLayout {
         id: rightRow
 
-        visible: root.centerPinned
-        spacing: root.slotSpacing
+        visible: root._centerPinned
+        spacing: root._slotSpacing
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: middleSlot.right
-        anchors.leftMargin: root.slotSpacing
+        anchors.leftMargin: root._slotSpacing
 
         Repeater {
-            model: root.centerPinned ? root.rightHalf : []
+            model: root._centerPinned ? root._rightHalf : []
             delegate: GlanceSlot {
-                indexOffset: root.midIndex + 1
+                indexOffset: root._midIndex + 1
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: _padCompensation
+                Layout.rightMargin: _padCompensation
             }
         }
     }
@@ -193,14 +203,11 @@ Item {
         required property int index
         property int indexOffset: 0
 
-        readonly property int padCompensation: root.slotPadCompensation(slot.modelData)
+        readonly property int _padCompensation: root.slotPadCompensation(slot.modelData)
 
         groupStyle: root.groupStyle
         positionIndex: slot.indexOffset + slot.index
         positionCount: root.glances.length
-        Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: slot.padCompensation
-        Layout.rightMargin: slot.padCompensation
 
         Loader {
             active: slot.modelData !== ""

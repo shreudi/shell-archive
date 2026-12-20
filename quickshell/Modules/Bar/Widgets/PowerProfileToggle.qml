@@ -52,12 +52,12 @@ MatusBarPillWidget {
         return Theming.primary
     }
 
-    readonly property real batteryBodyWidth: Math.round(32 * Theming.paddingMultiplier)
-    readonly property real batteryBodyHeight: Math.round(18 * Theming.paddingMultiplier)
-    readonly property real soloPad: Math.max(0, Math.round((Theming.barPillHeight - root.contentWidth) / 2))
+    readonly property real _batteryBodyWidth: Math.round(32 * Theming.paddingMultiplier)
+    readonly property real _batteryBodyHeight: Math.round(18 * Theming.paddingMultiplier)
+    readonly property real _soloPad: Math.max(0, Math.round((Theming.barPillHeight - root.contentWidth) / 2))
 
-    padLeft: root.soloIcon ? root.soloPad : Math.round((root.showProfile && root.isMaterial ? 4 : 10) * Theming.paddingMultiplier)
-    padRight: root.soloIcon ? root.soloPad : Math.round((root.isMaterial && root.hasBattery ? (root.showProfile ? 4 : 6) : 10) * Theming.paddingMultiplier)
+    padLeft: root.soloIcon ? root._soloPad : Math.round((root.showProfile && root.isMaterial ? 4 : 10) * Theming.paddingMultiplier)
+    padRight: root.soloIcon ? root._soloPad : Math.round((root.isMaterial && root.hasBattery ? (root.showProfile ? 4 : 6) : 10) * Theming.paddingMultiplier)
     padTop: root.orientation === BarGeometry.Orientation.Vertical ? root.padLeft : 0
     padBottom: root.orientation === BarGeometry.Orientation.Vertical ? root.padRight : 0
     spacing: Theming.spacingSm
@@ -89,7 +89,7 @@ MatusBarPillWidget {
 
         GridLayout {
             readonly property bool _isVertical: root.orientation === BarGeometry.Orientation.Vertical
-            readonly property string verticalGlyph: {
+            readonly property string _verticalGlyph: {
                 if (!MatusBatteryService.isPresent)
                     return "cable"
                 if (MatusBatteryService.isCharging)
@@ -98,21 +98,21 @@ MatusBarPillWidget {
                     return "battery_full"
                 return "battery_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100))) + "_bar"
             }
-            readonly property string glyph: _isVertical ? verticalGlyph : MatusBatteryService.levelGlyph
-            readonly property bool isAndroidGlyph: !_isVertical && MatusBatteryService.levelGlyph.startsWith("battery_android")
+            readonly property string _glyph: _isVertical ? _verticalGlyph : MatusBatteryService.levelGlyph
+            readonly property bool _isAndroidGlyph: !_isVertical && MatusBatteryService.levelGlyph.startsWith("battery_android")
 
             columns: _isVertical ? 1 : -1
             rows: _isVertical ? -1 : 1
-            columnSpacing: isAndroidGlyph ? Theming.spacingXs : Theming.spacingSm
+            columnSpacing: _isAndroidGlyph ? Theming.spacingXs : Theming.spacingSm
             rowSpacing: Theming.spacingSm
 
             MatusIcon {
                 Layout.alignment: parent._isVertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.pixelSize: parent.isAndroidGlyph ? Theming.iconSizeXl : Theming.iconSize
-                text: parent.glyph
-                color: !MatusBatteryService.isPresent ? root.groupOnColor : (MatusBatteryService.percentage < 20 && !MatusBatteryService.isCharging ? Theming.error : (MatusBatteryService.isCharging ? Theming.primary : root.groupOnColor))
+                font.pixelSize: parent._isAndroidGlyph ? Theming.iconSizeXl : Theming.iconSize
+                text: parent._glyph
+                color: MatusBatteryService.isPresent && (MatusBatteryService.isCharging || MatusBatteryService.percentage < 20) ? root.batteryIconColor : root.groupOnColor
 
                 Behavior on color {
                     MatusBarColorAnimation {}
@@ -123,7 +123,7 @@ MatusBarPillWidget {
                 visible: root.orientation !== BarGeometry.Orientation.Vertical && MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 // Optical centering: nudge digits slightly down to align with the horizontal battery glyph
-                Layout.topMargin: parent.isAndroidGlyph && root.orientation !== BarGeometry.Orientation.Vertical ? Math.round(1 * Theming.paddingMultiplier) : 0
+                Layout.topMargin: parent._isAndroidGlyph && root.orientation !== BarGeometry.Orientation.Vertical ? Math.round(1 * Theming.paddingMultiplier) : 0
                 verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"
@@ -144,14 +144,14 @@ MatusBarPillWidget {
 
         Rectangle {
             readonly property bool _isVertical: root.orientation === BarGeometry.Orientation.Vertical
-            readonly property bool wrapped: root.showProfile
-            readonly property real chipSize: Math.round(26 * Theming.paddingMultiplier)
-            readonly property real innerPad: wrapped ? Math.round(6 * Theming.paddingMultiplier) : 0
+            readonly property bool _wrapped: root.showProfile
+            readonly property real _chipSize: Math.round(26 * Theming.paddingMultiplier)
+            readonly property real _innerPad: _wrapped ? Math.round(6 * Theming.paddingMultiplier) : 0
 
-            implicitWidth: _isVertical ? (wrapped ? chipSize : batteryCapsule.implicitWidth) : (batteryCapsule.implicitWidth + innerPad * 2)
-            implicitHeight: _isVertical ? (batteryCapsule.implicitHeight + innerPad * 2) : (wrapped ? chipSize : batteryCapsule.implicitHeight)
+            implicitWidth: _isVertical ? (_wrapped ? _chipSize : batteryCapsule.implicitWidth) : (batteryCapsule.implicitWidth + _innerPad * 2)
+            implicitHeight: _isVertical ? (batteryCapsule.implicitHeight + _innerPad * 2) : (_wrapped ? _chipSize : batteryCapsule.implicitHeight)
             radius: Math.min(width, height) / 2
-            color: wrapped ? root.profileChipBg : "transparent"
+            color: _wrapped ? root.profileChipBg : "transparent"
 
             MatusBatteryCapsule {
                 id: batteryCapsule
@@ -161,8 +161,8 @@ MatusBarPillWidget {
                 isCharging: MatusBatteryService.isCharging
                 showPercentage: MatusConfig.bar.widgets.powerProfile.showPercentage
                 orientation: root.orientation
-                bodyWidth: root.batteryBodyWidth
-                bodyHeight: parent.wrapped ? Math.round(16 * Theming.paddingMultiplier) : root.batteryBodyHeight
+                bodyWidth: root._batteryBodyWidth
+                bodyHeight: parent._wrapped ? Math.round(16 * Theming.paddingMultiplier) : root._batteryBodyHeight
                 fillColor: root.batteryIconColor
             }
         }

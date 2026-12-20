@@ -26,7 +26,7 @@ Item {
     property int orientation: 0
 
     // --- Layout State ---
-    readonly property string sectionGroupRole: {
+    readonly property string _sectionGroupRole: {
         if (MatusConfig.bar.unifyGroupColors)
             return MatusConfig.bar.groupColor
         if (section.sectionName === "left")
@@ -37,8 +37,8 @@ Item {
             return MatusConfig.bar.rightGroupColor
         return MatusConfig.bar.groupColor
     }
-    readonly property color sectionGroupColor: Theming.resolveBarGroupColor(sectionGroupRole)
-    readonly property color sectionGroupOnColor: groupStyle === "none" ? Theming.surfaceOn : Theming.resolveBarGroupOnColor(sectionGroupRole)
+    readonly property color sectionGroupColor: Theming.resolveBarGroupColor(_sectionGroupRole)
+    readonly property color _sectionGroupOnColor: groupStyle === "none" ? Theming.surfaceOn : Theming.resolveBarGroupOnColor(_sectionGroupRole)
     readonly property string groupStyle: {
         if (MatusConfig.bar.unifyGroupStyle)
             return MatusConfig.bar.groupStyle
@@ -238,7 +238,7 @@ Item {
         id: middleGroup
 
         groupColor: section.sectionGroupColor
-        groupOnColor: section.sectionGroupOnColor
+        groupOnColor: section._sectionGroupOnColor
         groupStyle: section.groupStyle
         orientation: section.orientation
         positionIndex: section.midIndex
@@ -312,7 +312,7 @@ Item {
         readonly property Item widgetItem: slotLoader.item
 
         groupColor: section.sectionGroupColor
-        groupOnColor: section.sectionGroupOnColor
+        groupOnColor: section._sectionGroupOnColor
         groupStyle: section.groupStyle
         orientation: section.orientation
         positionIndex: slot.indexOffset + slot.index
