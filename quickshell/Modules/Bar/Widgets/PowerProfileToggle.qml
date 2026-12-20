@@ -176,7 +176,7 @@ MatusBarPillWidget {
             // Profile-only mode keeps a full pill-height footprint so the
             // slot stays an even circle among the other widgets
             implicitWidth: root.profileOnly ? Theming.barPillHeight : Theming.iconSizeMd
-            implicitHeight: Theming.barPillHeight
+            implicitHeight: root.profileOnly ? Theming.barPillHeight : Theming.iconSizeMd
 
             MatusIcon {
                 anchors.centerIn: parent
