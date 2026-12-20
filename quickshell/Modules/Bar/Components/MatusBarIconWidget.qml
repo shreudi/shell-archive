@@ -16,6 +16,7 @@ MatusIconButton {
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
+    property color groupColor: Theming.resolveBarGroupColor(MatusConfig.bar.groupColor)
     readonly property bool grouped: groupStyle === "segmented"
     readonly property bool ungrouped: groupStyle === "none"
     property string widgetId: ""
@@ -39,9 +40,11 @@ MatusIconButton {
     bottomLeftRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotEndRadius : root.slotStartRadius
     topRightRadius: root.orientation === BarGeometry.Orientation.Vertical ? root.slotStartRadius : root.slotEndRadius
     bottomRightRadius: root.slotEndRadius
-    bgColor: root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15)
-    hoverColor: Theming.primary
-    rippleColor: root.flat ? Theming.primary : (root.active ? Theming.primaryOn : Theming.primary)
+    bgColor: root.isSimple ? root.groupColor : (root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15))
+    iconColor: root.isSimple ? Theming.surfaceOn : (root.active && !root.flat ? Theming.primaryOn : Theming.primary)
+    hoverColor: root.isSimple ? Theming.mix(Theming.surfaceOn, root.groupColor, Theming.opacityHover) : Theming.primary
+    hoverIconColor: root.isSimple ? Theming.surfaceOn : Theming.primaryOn
+    rippleColor: root.isSimple ? Theming.surfaceOn : (root.flat ? Theming.primary : (root.active ? Theming.primaryOn : Theming.primary))
     width: root.orientation === BarGeometry.Orientation.Vertical ? (root.grouped ? Theming.barPillHeight : buttonSize) : buttonSize
     implicitWidth: width
     height: root.orientation === BarGeometry.Orientation.Vertical ? buttonSize : (root.grouped ? Theming.barPillHeight : buttonSize)
