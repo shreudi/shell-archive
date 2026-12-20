@@ -83,24 +83,36 @@ MatusBarPillWidget {
         sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
     }
 
-    // Simple battery — uses shared battery_android glyph ladder
+    // Simple battery — uses horizontal battery_android glyphs on horizontal bars
+    // and vertical battery_*_bar glyphs on vertical bars
     Component {
         id: simpleBattery
 
         GridLayout {
-            readonly property bool isAndroidGlyph: MatusBatteryService.levelGlyph.startsWith("battery_android")
+            readonly property bool v: root.orientation === BarGeometry.Orientation.Vertical
+            readonly property string verticalGlyph: {
+                if (!MatusBatteryService.isPresent)
+                    return "cable"
+                if (MatusBatteryService.isCharging)
+                    return "bolt"
+                if (MatusBatteryService.isFull || MatusBatteryService.percentage >= 98)
+                    return "battery_full"
+                return "battery_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100))) + "_bar"
+            }
+            readonly property string glyph: v ? verticalGlyph : MatusBatteryService.levelGlyph
+            readonly property bool isAndroidGlyph: !v && MatusBatteryService.levelGlyph.startsWith("battery_android")
 
-            columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
-            rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
+            columns: v ? 1 : -1
+            rows: v ? -1 : 1
             columnSpacing: isAndroidGlyph ? Theming.spacingXs : Theming.spacingSm
             rowSpacing: Theming.spacingSm
 
             MatusIcon {
-                Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: parent.v ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: parent.isAndroidGlyph ? Theming.iconSizeXl : Theming.iconSize
-                text: MatusBatteryService.levelGlyph
+                text: parent.glyph
                 color: !MatusBatteryService.isPresent ? root.groupOnColor : (MatusBatteryService.percentage < 20 && !MatusBatteryService.isCharging ? Theming.error : (MatusBatteryService.isCharging ? Theming.primary : root.groupOnColor))
 
                 Behavior on color {
