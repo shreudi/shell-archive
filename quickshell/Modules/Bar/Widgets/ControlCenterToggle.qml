@@ -81,8 +81,8 @@ Item {
             columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
             rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            columnSpacing: Math.round(8 * Theming.spacingMultiplier)
-            rowSpacing: Math.round(8 * Theming.spacingMultiplier)
+            columnSpacing: Math.round(4 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(4 * Theming.spacingMultiplier)
 
             // Network status
             MatusIcon {
@@ -137,8 +137,8 @@ Item {
             columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
             rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            columnSpacing: Math.round(6 * Theming.spacingMultiplier)
-            rowSpacing: Math.round(6 * Theming.spacingMultiplier)
+            columnSpacing: Math.round(4 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(4 * Theming.spacingMultiplier)
 
             // Night Light indicator
             MatusIcon {

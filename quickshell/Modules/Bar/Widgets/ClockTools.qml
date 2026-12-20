@@ -242,6 +242,7 @@ MatusBarPillWidget {
         verticalAlignment: Text.AlignVCenter
         visible: root.orientation !== BarGeometry.Orientation.Vertical && !root.isRunning
         size: Theming.fontSizeSmall
+        weight: MatusText.Weight.Medium
         color: Theming.surfaceOn
         text: root.idleDisplay
         renderType: Text.QtRendering
