@@ -97,8 +97,6 @@ MatusBarPillWidget {
 
             MatusIcon {
                 Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-                // Optical centering: horizontal battery_android glyphs sit slightly high in their em-box
-                Layout.topMargin: parent.isAndroidGlyph ? Math.round(1 * Theming.paddingMultiplier) : 0
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: parent.isAndroidGlyph ? Theming.iconSizeXl : Theming.iconSize
@@ -113,6 +111,8 @@ MatusBarPillWidget {
             MatusText {
                 visible: root.orientation !== BarGeometry.Orientation.Vertical && MatusConfig.bar.widgets.powerProfile.showPercentage && MatusBatteryService.isPresent
                 Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                // Optical centering: nudge digits slightly down to align with the horizontal battery glyph
+                Layout.topMargin: parent.isAndroidGlyph && root.orientation !== BarGeometry.Orientation.Vertical ? Math.round(1 * Theming.paddingMultiplier) : 0
                 verticalAlignment: Text.AlignVCenter
 
                 text: MatusBatteryService.percentage + "%"
