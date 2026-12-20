@@ -20,7 +20,6 @@ MatusIconButton {
     readonly property bool ungrouped: groupStyle === "none"
     property string widgetId: ""
     readonly property bool isSimple: root.widgetId === "" ? MatusConfig.bar.iconStyle === "simple" : MatusConfig.iconWidgetStyle(root.widgetId) === "simple"
-    readonly property int padH: (groupStyle === "none" && !isSimple) ? Math.round(4 * Theming.paddingMultiplier) : 0
     readonly property bool selfChrome: true
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
@@ -43,8 +42,8 @@ MatusIconButton {
     bgColor: root.active ? Theming.primary : Theming.withAlpha(Theming.primary, 0.15)
     hoverColor: Theming.primary
     rippleColor: root.flat ? Theming.primary : (root.active ? Theming.primaryOn : Theming.primary)
-    width: root.orientation === BarGeometry.Orientation.Vertical ? (root.grouped ? Theming.barPillHeight : buttonSize) : (buttonSize + root.padH * 2)
+    width: root.orientation === BarGeometry.Orientation.Vertical ? (root.grouped ? Theming.barPillHeight : buttonSize) : buttonSize
     implicitWidth: width
-    height: root.orientation === BarGeometry.Orientation.Vertical ? (buttonSize + root.padH * 2) : (root.grouped ? Theming.barPillHeight : buttonSize)
+    height: root.orientation === BarGeometry.Orientation.Vertical ? buttonSize : (root.grouped ? Theming.barPillHeight : buttonSize)
     implicitHeight: height
 }

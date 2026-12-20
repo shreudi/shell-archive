@@ -42,9 +42,9 @@ Item {
         if (root.groupStyle !== "none")
             return 0
         if (id === "clock")
-            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0
+            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(10 * Theming.paddingMultiplier) : 0
         if (id === "weather")
-            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0
+            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(10 * Theming.paddingMultiplier) : 0
         return 0
     }
 

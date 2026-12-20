@@ -120,8 +120,8 @@ MouseArea {
                     return MaterialShape.Shape.Cookie6Sided
                 return MaterialShape.Shape.Circle
             }
-            readonly property int padTop: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
-            readonly property int padBottom: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
+            readonly property int padTop: Math.round((iconRight ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padBottom: Math.round((iconRight ? 4 : 10) * Theming.paddingMultiplier)
 
             implicitWidth: Theming.barPillHeight
             implicitHeight: colMatLayout.implicitHeight + padTop + padBottom
@@ -214,8 +214,8 @@ MouseArea {
                     return MaterialShape.Shape.Cookie6Sided
                 return MaterialShape.Shape.Circle
             }
-            readonly property int padLeft: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
+            readonly property int padLeft: Math.round((iconRight ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((iconRight ? 4 : 10) * Theming.paddingMultiplier)
 
             implicitWidth: weatherRow.implicitWidth + padLeft + padRight
             implicitHeight: Theming.barPillHeight
@@ -297,7 +297,7 @@ MouseArea {
 
         Item {
             readonly property bool iconRight: root.iconSide === "right"
-            readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
+            readonly property int hPad: Math.round(10 * Theming.paddingMultiplier)
 
             implicitWidth: textRow.implicitWidth + hPad * 2
             implicitHeight: Theming.barPillHeight

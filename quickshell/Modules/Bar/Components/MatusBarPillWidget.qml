@@ -23,8 +23,8 @@ Item {
     property int orientation: 0
 
     // --- Layout ---
-    // Breathing room; customizable per widget, defaults to 12 * paddingMultiplier.
-    property int padH: Math.round(12 * Theming.paddingMultiplier)
+    // Breathing room; customizable per widget, defaults to 10 * paddingMultiplier.
+    property int padH: Math.round(10 * Theming.paddingMultiplier)
     property int padLeft: padH
     property int padRight: padH
     property int padTop: padH

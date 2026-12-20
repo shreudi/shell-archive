@@ -141,7 +141,6 @@ Item {
         id: materialView
 
         readonly property bool grouped: root.groupStyle === "segmented"
-        readonly property int padH: root.groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
         readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
         readonly property color chipColor: root.launcherActive ? Theming.primaryContainer : Theming.primary
         readonly property color cookieColor: root.launcherActive ? Theming.primaryContainerOn : Theming.primaryOn
@@ -151,8 +150,8 @@ Item {
 
         visible: root.materialLook
         enabled: visible
-        width: root.orientation === BarGeometry.Orientation.Vertical ? (grouped ? Theming.barPillHeight : chipSize) : (chipSize + padH * 2)
-        height: root.orientation === BarGeometry.Orientation.Vertical ? (chipSize + padH * 2) : (grouped ? Theming.barPillHeight : chipSize)
+        width: root.orientation === BarGeometry.Orientation.Vertical ? (grouped ? Theming.barPillHeight : chipSize) : chipSize
+        height: root.orientation === BarGeometry.Orientation.Vertical ? chipSize : (grouped ? Theming.barPillHeight : chipSize)
 
         // Circle chip
         Rectangle {

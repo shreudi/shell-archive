@@ -335,7 +335,7 @@ MouseArea {
 
         Item {
             // Horizontal breathing room inside the group pill
-            readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
+            readonly property int hPad: Math.round(10 * Theming.paddingMultiplier)
 
             implicitWidth: textRow.implicitWidth + hPad * 2
             implicitHeight: Theming.barPillHeight
@@ -534,7 +534,7 @@ MouseArea {
 
         Item {
             // Wide horizontal breathing room — the large Titan digits need it
-            readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
+            readonly property int hPad: Math.round(10 * Theming.paddingMultiplier)
 
             implicitWidth: pixelRow.implicitWidth + hPad * 2
             implicitHeight: Theming.barPillHeight
