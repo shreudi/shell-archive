@@ -78,6 +78,11 @@ HubPageBase {
         availableWidgets: root.availableFor()
         expandedSection: root.expandedSection
         hubState: root.hubState
+        allowCenterPin: true
+        centeredWidget: MatusConfig.bar.middleCenteredWidget
+        onCenterPinChanged: function (id) {
+            MatusConfig.bar.middleCenteredWidget = id
+        }
         onToggleRequest: root.expandedSection = root.expandedSection === (root.isDynamicIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section") ? "" : (root.isDynamicIslandActive && !root.isVerticalBar ? "Middle Section (Replaced by Island)" : "Middle Section")
         onUpdate: function (list) {
             MatusConfig.bar.middleLayout = list

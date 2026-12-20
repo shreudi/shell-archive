@@ -662,6 +662,9 @@ Item {
 
     // On-color counterpart for bar group chrome roles (marks drawn on the group color)
     function resolveBarGroupOnColor(role) {
+        if (role === "surfaceVariant")
+            return surfaceVariantOn
+
         if (role === "primaryContainer")
             return primaryContainerOn
 

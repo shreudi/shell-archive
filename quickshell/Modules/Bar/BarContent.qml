@@ -1,6 +1,5 @@
 pragma ComponentBehavior: Bound
 
-import "../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
 import qs.Services
@@ -111,8 +110,6 @@ Item {
 
     function isWidgetVisible(widgetId) {
         switch (widgetId) {
-        case "powerProfileToggle":
-            return true
         case "audioVisualiser":
             return MatusAudioService.hasOutput && MatusCavaService.enabled
         default:
@@ -247,9 +244,6 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
-                transform: Matrix4x4 {
-                    matrix: BlobJelly.deform(root.deforms, "barLeft")
-                }
             }
 
             MatusBarSection {
@@ -269,13 +263,10 @@ Item {
                 visible: !geometry.isDynamicIslandActive || geometry.isVertical
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
-                pinCenterWidget: true
+                centeredWidget: MatusConfig.bar.middleCenteredWidget
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
-                transform: Matrix4x4 {
-                    matrix: BlobJelly.deform(root.deforms, "barMiddle")
-                }
             }
 
             MatusBarSection {
@@ -297,9 +288,6 @@ Item {
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
-                transform: Matrix4x4 {
-                    matrix: BlobJelly.deform(root.deforms, "barRight")
-                }
             }
         }
     }

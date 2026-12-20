@@ -17,29 +17,28 @@ Item {
     property var bar: null
     property var layout: []
     property string sectionName: ""
-    // Pin the middle widget to the section's horizontal center when the layout
-    // has an odd count; the remaining widgets flank it as symmetric halves.
-    // Only meaningful for a section anchored by horizontalCenter (the bar middle).
-    property bool pinCenterWidget: false
+    // Widget ID manually pinned to the section's center; remaining widgets
+    // flank it as left/right (or top/bottom) halves. Empty string disables
+    // pinning so the entire section centers as a single run.
+    property string centeredWidget: ""
     // Orientation drives the axis swap for chrome and widgets.
     // Mirrors BarGeometry.Orientation.
     property int orientation: 0
 
     // --- Layout State ---
-    readonly property color sectionGroupColor: {
+    readonly property string _sectionGroupRole: {
         if (MatusConfig.bar.unifyGroupColors)
-            return Theming.resolveBarGroupColor(MatusConfig.bar.groupColor)
-
-        let role = MatusConfig.bar.groupColor
+            return MatusConfig.bar.groupColor
         if (section.sectionName === "left")
-            role = MatusConfig.bar.leftGroupColor
-        else if (section.sectionName === "middle")
-            role = MatusConfig.bar.middleGroupColor
-        else if (section.sectionName === "right")
-            role = MatusConfig.bar.rightGroupColor
-
-        return Theming.resolveBarGroupColor(role)
+            return MatusConfig.bar.leftGroupColor
+        if (section.sectionName === "middle")
+            return MatusConfig.bar.middleGroupColor
+        if (section.sectionName === "right")
+            return MatusConfig.bar.rightGroupColor
+        return MatusConfig.bar.groupColor
     }
+    readonly property color sectionGroupColor: Theming.resolveBarGroupColor(_sectionGroupRole)
+    readonly property color _sectionGroupOnColor: groupStyle === "none" ? Theming.surfaceOn : Theming.resolveBarGroupOnColor(_sectionGroupRole)
     readonly property string groupStyle: {
         if (MatusConfig.bar.unifyGroupStyle)
             return MatusConfig.bar.groupStyle
@@ -63,8 +62,8 @@ Item {
             return list
         return list.filter(id => section.bar.isWidgetVisible(id))
     }
-    readonly property int midIndex: Math.floor(visibleLayout.length / 2)
-    readonly property bool centerPinned: pinCenterWidget && visibleLayout.length % 2 === 1 && visibleLayout.length > 0
+    readonly property int midIndex: centeredWidget !== "" ? visibleLayout.indexOf(centeredWidget) : -1
+    readonly property bool centerPinned: midIndex >= 0
     readonly property var leftHalf: centerPinned ? visibleLayout.slice(0, midIndex) : []
     readonly property var rightHalf: centerPinned ? visibleLayout.slice(midIndex + 1) : []
 
@@ -209,7 +208,7 @@ Item {
 
             model: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical ? section.leftHalf : []
             delegate: GroupSlot {
-                runCount: leftRepeater.count
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -229,7 +228,7 @@ Item {
 
             model: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical ? section.leftHalf : []
             delegate: GroupSlot {
-                runCount: leftColRepeater.count
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -239,8 +238,11 @@ Item {
         id: middleGroup
 
         groupColor: section.sectionGroupColor
+        groupOnColor: section._sectionGroupOnColor
         groupStyle: section.groupStyle
         orientation: section.orientation
+        positionIndex: section.midIndex
+        positionCount: section.visibleLayout.length
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -250,29 +252,7 @@ Item {
 
             active: section.centerPinned
             source: section.centerPinned && section.bar && section.visibleLayout.length > section.midIndex ? section.bar.getWidgetUrl(section.visibleLayout[section.midIndex]) : ""
-            onLoaded: {
-                if (item && ("selfChrome" in item))
-                    middleGroup.selfChrome = Qt.binding(() => item.selfChrome)
-                else
-                    middleGroup.selfChrome = false
-                if (item && ("noChrome" in item))
-                    middleGroup.noChrome = Qt.binding(() => item.noChrome)
-                else
-                    middleGroup.noChrome = false
-                if (item && ("groupColor" in item))
-                    item.groupColor = Qt.binding(() => section.sectionGroupColor)
-                if (item && ("groupStyle" in item))
-                    item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("orientation" in item))
-                    item.orientation = Qt.binding(() => section.orientation)
-                if (item && ("slotStartRadius" in item)) {
-                    item.slotStartRadius = Qt.binding(() => middleGroup.startRadius)
-                    item.slotEndRadius = Qt.binding(() => middleGroup.endRadius)
-                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
-                    // Half-declared seam contract would silently clip one side wrong
-                    MatusLogger.warn("Bar", "Center widget declares only one of slotStartRadius/slotEndRadius")
-                }
-            }
+            onLoaded: middleGroup.bindWidget(item, "Bar", "Center widget")
         }
     }
 
@@ -291,7 +271,8 @@ Item {
 
             model: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical ? section.rightHalf : []
             delegate: GroupSlot {
-                runCount: rightRepeater.count
+                indexOffset: section.midIndex + 1
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -311,7 +292,8 @@ Item {
 
             model: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical ? section.rightHalf : []
             delegate: GroupSlot {
-                runCount: rightColRepeater.count
+                indexOffset: section.midIndex + 1
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -324,14 +306,16 @@ Item {
 
         required property string modelData
         required property int index
-        // Slot count of the containing run — drives the seam radii
+        // Slot count and offset in the containing run — drives the seam radii
+        property int indexOffset: 0
         property int runCount: 1
         readonly property Item widgetItem: slotLoader.item
 
         groupColor: section.sectionGroupColor
+        groupOnColor: section._sectionGroupOnColor
         groupStyle: section.groupStyle
         orientation: section.orientation
-        positionIndex: slot.index
+        positionIndex: slot.indexOffset + slot.index
         positionCount: slot.runCount
         Layout.alignment: section.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
@@ -340,31 +324,7 @@ Item {
 
             active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
-            onLoaded: {
-                if (item && ("selfChrome" in item))
-                    slot.selfChrome = Qt.binding(() => item.selfChrome)
-                else
-                    slot.selfChrome = false
-                if (item && ("noChrome" in item))
-                    slot.noChrome = Qt.binding(() => item.noChrome)
-                else
-                    slot.noChrome = false
-                if (item && ("groupColor" in item))
-                    item.groupColor = Qt.binding(() => section.sectionGroupColor)
-                if (item && ("groupStyle" in item))
-                    item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("orientation" in item))
-                    item.orientation = Qt.binding(() => section.orientation)
-                // Seam-aware slot corners so the widget's press ripple clips to
-                // the chrome shape instead of a full pill (segmented seams).
-                if (item && ("slotStartRadius" in item)) {
-                    item.slotStartRadius = Qt.binding(() => slot.startRadius)
-                    item.slotEndRadius = Qt.binding(() => slot.endRadius)
-                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
-                    // Half-declared seam contract would silently clip one side wrong
-                    MatusLogger.warn("Bar", slot.modelData + " declares only one of slotStartRadius/slotEndRadius")
-                }
-            }
+            onLoaded: slot.bindWidget(item, "Bar", slot.modelData)
         }
     }
 }

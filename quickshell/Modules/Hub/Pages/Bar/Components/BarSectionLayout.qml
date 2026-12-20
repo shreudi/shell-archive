@@ -21,6 +21,9 @@ MatusConnectedRect {
     property var availableWidgets: []
     property var registry: BarWidgetRegistry
     property var onUpdate: function (list) {}
+    property bool allowCenterPin: false
+    property string centeredWidget: ""
+    property var onCenterPinChanged: function (id) {}
     property string expandedSection: ""
     property HubState hubState: null
     property var tone: null
@@ -59,8 +62,10 @@ MatusConnectedRect {
             return
         }
         let list = root.layout.slice()
-        list.splice(idx, 1)
+        const removed = list.splice(idx, 1)[0]
         root.onUpdate(list)
+        if (root.allowCenterPin && removed === root.centeredWidget && list.indexOf(removed) === -1)
+            root.onCenterPinChanged("")
         root.isRemoving = false
     }
 
@@ -386,6 +391,22 @@ MatusConnectedRect {
                                     root.registry.setStyleByIndex(rowCard.glanceId, idx)
                                 }
                             }
+                        }
+
+                        // Pin-to-center toggle (middle section & island idle row)
+                        MatusIconButton {
+                            readonly property bool _isPinned: root.allowCenterPin && root.centeredWidget === rowCard.glanceId && rowCard.uid === rowCard.glanceId + "#0"
+
+                            visible: root.allowCenterPin && rowCard.uid === rowCard.glanceId + "#0"
+                            iconName: "align_horizontal_center"
+                            buttonSize: Math.round(28 * Theming.paddingMultiplier)
+                            iconSize: Theming.iconSize
+                            bgColor: _isPinned ? root.effTone.acc : root.effTone.bg
+                            iconColor: _isPinned ? root.effTone.accOn : root.effTone.on
+                            hoverColor: _isPinned ? root.effTone.acc : Theming.mix(root.effTone.on, root.effTone.bg, Theming.opacityHover)
+                            hoverIconColor: _isPinned ? root.effTone.accOn : root.effTone.on
+                            Layout.alignment: Qt.AlignVCenter
+                            onClicked: root.onCenterPinChanged(_isPinned ? "" : rowCard.glanceId)
                         }
 
                         // Widget detailed settings button

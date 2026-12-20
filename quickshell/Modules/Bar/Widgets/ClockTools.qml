@@ -96,7 +96,7 @@ MatusBarPillWidget {
         case 5:
             return Theming.primary
         default:
-            return nextAlarm !== null ? Theming.primary : Theming.surfaceOn
+            return nextAlarm !== null ? Theming.primary : root.groupOnColor
         }
     }
 
@@ -200,7 +200,7 @@ MatusBarPillWidget {
                 font.features: ({
                         "tnum": 1
                     })
-                color: Theming.surfaceOn
+                color: root.groupOnColor
                 text: modelData
                 renderType: Text.QtRendering
             }
@@ -218,7 +218,7 @@ MatusBarPillWidget {
         font.features: ({
                 "tnum": 1
             })
-        color: Theming.surfaceOn
+        color: root.groupOnColor
         text: root.timeDisplay
         renderType: Text.QtRendering
     }
@@ -230,7 +230,7 @@ MatusBarPillWidget {
         verticalAlignment: Text.AlignVCenter
         visible: root.orientation !== BarGeometry.Orientation.Vertical && root.isRunning && root.modeLabel !== ""
         size: Theming.fontSizeSmall
-        color: Theming.surfaceOn
+        color: root.groupOnColor
         text: "• " + root.modeLabel
         renderType: Text.QtRendering
     }
@@ -242,7 +242,8 @@ MatusBarPillWidget {
         verticalAlignment: Text.AlignVCenter
         visible: root.orientation !== BarGeometry.Orientation.Vertical && !root.isRunning
         size: Theming.fontSizeSmall
-        color: Theming.surfaceOn
+        weight: MatusText.Weight.Medium
+        color: root.groupOnColor
         text: root.idleDisplay
         renderType: Text.QtRendering
     }

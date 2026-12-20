@@ -524,6 +524,7 @@ Item {
                 property int roundCornerSize: 22
                 property var leftLayout: ["osIcon", "activeWindow", "mediaPlayer", "wallpaperToggle", "colorPicker", "notes"]
                 property var middleLayout: ["powerMenuToggle", "clock", "weather", "workspaces"]
+                property string middleCenteredWidget: ""
                 property var rightLayout: ["systemTray", "settingsToggle", "systemMonitor", "controlCenterToggle", "powerProfileToggle", "notificationToggle"]
 
                 property JsonObject widgets: JsonObject {
@@ -638,6 +639,7 @@ Item {
                     property int height: 40
                     property int edgeMargin: 12
                     property var layout: ["weather", "clock", "network", "battery", "notifications"]
+                    property string centeredWidget: ""
                     property bool transparent: false
                     property string groupStyle: "none"
                     property bool media: true

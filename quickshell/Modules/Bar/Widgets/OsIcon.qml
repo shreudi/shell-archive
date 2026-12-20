@@ -46,6 +46,7 @@ Item {
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
+    property color groupOnColor: Theming.surfaceOn
     property int orientation: 0
     // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
@@ -103,7 +104,9 @@ Item {
                     anchors.fill: parent
                     source: MatusSystemService.osLogo
                     layer.enabled: true
-                    layer.effect: OsIconTint {}
+                    layer.effect: OsIconTint {
+                        tint: root.groupOnColor
+                    }
                 }
             }
 
@@ -118,7 +121,9 @@ Item {
                 asynchronous: true
                 sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
                 layer.enabled: MatusConfig.bar.widgets.osIcon.tint
-                layer.effect: OsIconTint {}
+                layer.effect: OsIconTint {
+                    tint: root.groupOnColor
+                }
             }
 
             // Fallback: Material Symbol glyph when auto has no icon or custom has no path.
@@ -126,7 +131,7 @@ Item {
                 anchors.fill: parent
                 visible: !tintedIcon.visible && !customImage.visible
                 text: "dvr"
-                color: Theming.primary
+                color: root.groupOnColor
                 font.pixelSize: root.iconSize
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -141,7 +146,6 @@ Item {
         id: materialView
 
         readonly property bool grouped: root.groupStyle === "segmented"
-        readonly property int padH: root.groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
         readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
         readonly property color chipColor: root.launcherActive ? Theming.primaryContainer : Theming.primary
         readonly property color cookieColor: root.launcherActive ? Theming.primaryContainerOn : Theming.primaryOn
@@ -151,8 +155,8 @@ Item {
 
         visible: root.materialLook
         enabled: visible
-        width: root.orientation === BarGeometry.Orientation.Vertical ? (grouped ? Theming.barPillHeight : chipSize) : (chipSize + padH * 2)
-        height: root.orientation === BarGeometry.Orientation.Vertical ? (chipSize + padH * 2) : (grouped ? Theming.barPillHeight : chipSize)
+        width: root.orientation === BarGeometry.Orientation.Vertical ? (grouped ? Theming.barPillHeight : chipSize) : chipSize
+        height: root.orientation === BarGeometry.Orientation.Vertical ? chipSize : (grouped ? Theming.barPillHeight : chipSize)
 
         // Circle chip
         Rectangle {

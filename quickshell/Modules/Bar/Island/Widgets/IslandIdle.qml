@@ -8,11 +8,12 @@ import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 
 // Dynamic Island idle glances
-RowLayout {
+Item {
     id: root
 
     // --- Public API ---
     readonly property string groupStyle: MatusConfig.bar.island.groupStyle
+    readonly property string centeredWidget: MatusConfig.bar.island.centeredWidget
 
     // --- Local State ---
     // Layout filtered to known glances; falls back to the clock so the idle
@@ -22,18 +23,28 @@ RowLayout {
         const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0)
         return list.length > 0 ? list : ["clock"]
     }
+    readonly property int _midIndex: centeredWidget !== "" ? glances.indexOf(centeredWidget) : -1
+    readonly property bool _centerPinned: _midIndex >= 0
+    readonly property var _leftHalf: _centerPinned ? glances.slice(0, _midIndex) : []
+    readonly property var _rightHalf: _centerPinned ? glances.slice(_midIndex + 1) : []
+    readonly property real _slotSpacing: {
+        if (root.groupStyle === "segmented")
+            return Math.round(2 * Theming.spacingMultiplier)
+        if (root.groupStyle === "pills")
+            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier)
+        return Theming.spacing
+    }
 
-    // Text-form clock/weather carry 8px side padding apiece (breathing room
+    // Text-form clock/weather carry side padding apiece (breathing room
     // for the grouped top bar). With no island chrome that padding stacks
-    // onto the row gaps — clock→weather reads ~24px vs 8px between the icon
-    // glances — so cancel it and let `spacing` alone own every gap.
+    // onto the row gaps, so cancel it and let `slotSpacing` alone own every gap.
     function slotPadCompensation(id) {
         if (root.groupStyle !== "none")
             return 0
         if (id === "clock")
-            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0
+            return MatusConfig.bar.island.clock.style === "simple" ? -Math.round(10 * Theming.paddingMultiplier) : 0
         if (id === "weather")
-            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(8 * Theming.paddingMultiplier) : 0
+            return MatusConfig.bar.island.weather.style === "simple" ? -Math.round(10 * Theming.paddingMultiplier) : 0
         return 0
     }
 
@@ -54,57 +65,82 @@ RowLayout {
         }
     }
 
-    spacing: {
-        if (root.groupStyle === "segmented")
-            return Math.round(2 * Theming.spacingMultiplier)
-        if (root.groupStyle === "pills")
-            return Math.round(MatusConfig.bar.groupPillSpacing * Theming.spacingMultiplier)
-        return Theming.spacing
+    implicitWidth: {
+        if (!_centerPinned)
+            return normalRow.implicitWidth
+        const leftW = _leftHalf.length > 0 ? (leftRow.implicitWidth + _slotSpacing) : 0
+        const rightW = _rightHalf.length > 0 ? (rightRow.implicitWidth + _slotSpacing) : 0
+        return 2 * Math.max(leftW, rightW) + middleSlot.implicitWidth
+    }
+    implicitHeight: _centerPinned ? Math.max(middleSlot.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight) : normalRow.implicitHeight
+    width: implicitWidth
+    height: implicitHeight
+
+    // Sequential layout when no glance is pinned
+    RowLayout {
+        id: normalRow
+
+        visible: !root._centerPinned
+        anchors.centerIn: parent
+        spacing: root._slotSpacing
+
+        Repeater {
+            model: root._centerPinned ? [] : root.glances
+            delegate: GlanceSlot {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: _padCompensation
+                Layout.rightMargin: _padCompensation
+            }
+        }
     }
 
-    // One group-wrapped glance slot per layout entry
-    Repeater {
-        model: root.glances
+    // Left half — anchored to the pinned glance's left edge
+    RowLayout {
+        id: leftRow
 
-        delegate: MatusBarGroup {
-            id: slot
+        visible: root._centerPinned
+        spacing: root._slotSpacing
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: middleSlot.left
+        anchors.rightMargin: root._slotSpacing
 
-            required property string modelData
-            required property int index
+        Repeater {
+            model: root._centerPinned ? root._leftHalf : []
+            delegate: GlanceSlot {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: _padCompensation
+                Layout.rightMargin: _padCompensation
+            }
+        }
+    }
 
-            readonly property int padCompensation: root.slotPadCompensation(slot.modelData)
+    // Pinned center glance
+    GlanceSlot {
+        id: middleSlot
 
-            groupStyle: root.groupStyle
-            positionIndex: slot.index
-            positionCount: root.glances.length
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: slot.padCompensation
-            Layout.rightMargin: slot.padCompensation
+        visible: root._centerPinned
+        anchors.centerIn: parent
+        modelData: root._centerPinned ? root.glances[root._midIndex] : ""
+        index: root._centerPinned ? root._midIndex : 0
+    }
 
-            Loader {
-                sourceComponent: root.glanceComponent(slot.modelData)
-                onLoaded: {
-                    // Duck-typed chrome contract, same as MatusBarSection.GroupSlot
-                    if (item && ("selfChrome" in item))
-                        slot.selfChrome = Qt.binding(() => item.selfChrome)
-                    else
-                        slot.selfChrome = false
-                    if (item && ("noChrome" in item))
-                        slot.noChrome = Qt.binding(() => item.noChrome)
-                    else
-                        slot.noChrome = false
-                    if (item && ("groupColor" in item))
-                        item.groupColor = Qt.binding(() => slot.groupColor)
-                    if (item && ("groupStyle" in item))
-                        item.groupStyle = Qt.binding(() => slot.groupStyle)
-                    if (item && ("slotStartRadius" in item)) {
-                        item.slotStartRadius = Qt.binding(() => slot.startRadius)
-                        item.slotEndRadius = Qt.binding(() => slot.endRadius)
-                    } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
-                        // Half-declared seam contract would silently clip one side wrong
-                        MatusLogger.warn("Island", slot.modelData + " declares only one of slotStartRadius/slotEndRadius")
-                    }
-                }
+    // Right half — anchored to the pinned glance's right edge
+    RowLayout {
+        id: rightRow
+
+        visible: root._centerPinned
+        spacing: root._slotSpacing
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.left: middleSlot.right
+        anchors.leftMargin: root._slotSpacing
+
+        Repeater {
+            model: root._centerPinned ? root._rightHalf : []
+            delegate: GlanceSlot {
+                indexOffset: root._midIndex + 1
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: _padCompensation
+                Layout.rightMargin: _padCompensation
             }
         }
     }
@@ -157,6 +193,26 @@ RowLayout {
 
         BarWidgets.DotSpacer {
             groupStyle: root.groupStyle
+        }
+    }
+
+    component GlanceSlot: MatusBarGroup {
+        id: slot
+
+        required property string modelData
+        required property int index
+        property int indexOffset: 0
+
+        readonly property int _padCompensation: root.slotPadCompensation(slot.modelData)
+
+        groupStyle: root.groupStyle
+        positionIndex: slot.indexOffset + slot.index
+        positionCount: root.glances.length
+
+        Loader {
+            active: slot.modelData !== ""
+            sourceComponent: slot.modelData !== "" ? root.glanceComponent(slot.modelData) : null
+            onLoaded: slot.bindWidget(item, "Island", slot.modelData)
         }
     }
 }

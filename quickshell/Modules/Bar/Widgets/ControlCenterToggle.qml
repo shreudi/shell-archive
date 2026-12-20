@@ -20,6 +20,7 @@ Item {
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupColor: Theming.barGroupColor
+    property color groupOnColor: Theming.surfaceOn
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
@@ -65,7 +66,7 @@ Item {
     MatusBarPillWidget {
         id: simplePill
 
-        readonly property int actionGap: Math.round(6 * Theming.spacingMultiplier)
+        readonly property int actionGap: Math.round(4 * Theming.spacingMultiplier)
 
         visible: !root.materialLook
         enabled: visible
@@ -81,8 +82,8 @@ Item {
             columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
             rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            columnSpacing: Math.round(8 * Theming.spacingMultiplier)
-            rowSpacing: Math.round(8 * Theming.spacingMultiplier)
+            columnSpacing: Math.round(4 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Network status
             MatusIcon {
@@ -91,7 +92,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: MatusNetworkService.signalIcon
-                color: Theming.surfaceOn
+                color: root.groupOnColor
             }
 
             // Bluetooth status
@@ -101,7 +102,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: MatusBluetoothService.statusIcon
-                color: Theming.surfaceOn
+                color: root.groupOnColor
             }
 
             // Audio status
@@ -111,7 +112,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theming.iconSizeMd
                 text: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
-                color: Theming.surfaceOn
+                color: root.groupOnColor
             }
         }
 
@@ -122,7 +123,8 @@ Item {
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            color: Theming.surfaceOn
+            Layout.preferredHeight: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(6 * Theming.paddingMultiplier) : -1
+            color: root.groupOnColor
         }
 
         RecordingChip {
@@ -137,8 +139,8 @@ Item {
             columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
             rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            columnSpacing: Math.round(6 * Theming.spacingMultiplier)
-            rowSpacing: Math.round(6 * Theming.spacingMultiplier)
+            columnSpacing: Math.round(4 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Night Light indicator
             MatusIcon {
@@ -516,7 +518,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: glyphSlot.glyph
-                font.pixelSize: Math.round(18 * Theming.fontMultiplier)
+                font.pixelSize: Theming.iconSize
                 color: root.ccOpen ? materialView.openGlyphTint : materialView.glyphTint
 
                 Behavior on color {

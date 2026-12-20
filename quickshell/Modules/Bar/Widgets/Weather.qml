@@ -19,6 +19,7 @@ MouseArea {
     property bool interactive: true
     property bool showIcon: true
     property int orientation: 0
+    property color groupOnColor: Theming.surfaceOn
     // Vertical temp: number + degree only (no unit letter — narrow bar).
     // Horizontal keeps the full temperature with the unit letter.
     readonly property string tempNumber: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
@@ -40,8 +41,10 @@ MouseArea {
             ripple.triggerRipple(mouse.x, mouse.y)
     }
     onClicked: {
-        if (root.interactive)
+        if (root.interactive) {
+            MatusSoundService.playUi("ui-click")
             MatusOverlays.toggleDashboard("weather", root)
+        }
     }
 
     MatusSlotRipple {
@@ -65,7 +68,7 @@ MouseArea {
         Item {
             id: colRoot
 
-            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property int vPad: Math.round(10 * Theming.paddingMultiplier)
 
             implicitWidth: Theming.barPillHeight
             implicitHeight: colLayout.implicitHeight + vPad * 2
@@ -94,7 +97,7 @@ MouseArea {
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
                     text: root.tempNumber
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
@@ -120,8 +123,8 @@ MouseArea {
                     return MaterialShape.Shape.Cookie6Sided
                 return MaterialShape.Shape.Circle
             }
-            readonly property int padTop: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
-            readonly property int padBottom: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
+            readonly property int padTop: Math.round((iconRight ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padBottom: Math.round((iconRight ? 4 : 10) * Theming.paddingMultiplier)
 
             implicitWidth: Theming.barPillHeight
             implicitHeight: colMatLayout.implicitHeight + padTop + padBottom
@@ -160,7 +163,7 @@ MouseArea {
                         fill: 1
                         text: MatusWeatherService.iconName
                         color: Theming.primaryOn
-                        font.pixelSize: Theming.fontSizeSmall
+                        font.pixelSize: Theming.iconSizeSm
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -176,7 +179,7 @@ MouseArea {
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
                     text: root.tempNumber
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
@@ -214,8 +217,8 @@ MouseArea {
                     return MaterialShape.Shape.Cookie6Sided
                 return MaterialShape.Shape.Circle
             }
-            readonly property int padLeft: Math.round((iconRight ? 8 : 4) * Theming.paddingMultiplier)
-            readonly property int padRight: Math.round((iconRight ? 4 : 8) * Theming.paddingMultiplier)
+            readonly property int padLeft: Math.round((iconRight ? 10 : 4) * Theming.paddingMultiplier)
+            readonly property int padRight: Math.round((iconRight ? 4 : 10) * Theming.paddingMultiplier)
 
             implicitWidth: weatherRow.implicitWidth + padLeft + padRight
             implicitHeight: Theming.barPillHeight
@@ -258,7 +261,7 @@ MouseArea {
                         fill: 1
                         text: MatusWeatherService.iconName
                         color: Theming.primaryOn
-                        font.pixelSize: Theming.fontSizeSmall
+                        font.pixelSize: Theming.iconSizeSm
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -271,7 +274,7 @@ MouseArea {
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }
@@ -297,7 +300,7 @@ MouseArea {
 
         Item {
             readonly property bool iconRight: root.iconSide === "right"
-            readonly property int hPad: Math.round(8 * Theming.paddingMultiplier)
+            readonly property int hPad: Math.round(10 * Theming.paddingMultiplier)
 
             implicitWidth: textRow.implicitWidth + hPad * 2
             implicitHeight: Theming.barPillHeight
@@ -333,7 +336,7 @@ MouseArea {
                     // the digits optically center.
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
-                    color: Theming.surfaceOn
+                    color: root.groupOnColor
                     size: Theming.fontSizeSmall
                     weight: MatusText.Weight.Medium
                 }

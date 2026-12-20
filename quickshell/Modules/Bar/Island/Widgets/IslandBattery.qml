@@ -2,8 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
-import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -46,8 +44,7 @@ Item {
 
     // --- Layout & Geometry ---
     readonly property real batteryBodyWidth: Math.round(28 * Theming.paddingMultiplier)
-    readonly property real batteryBodyHeight: Math.round(14 * Theming.paddingMultiplier)
-    readonly property color boltColor: root.percentage > 90 ? Theming.inversePrimary : root.batteryIconColor
+    readonly property real batteryBodyHeight: Math.round(16 * Theming.paddingMultiplier)
     readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
     // Seam clearance while riding the fused pill in segmented mode
     readonly property int padH: Math.round(8 * Theming.paddingMultiplier)
@@ -110,165 +107,17 @@ Item {
         }
     }
 
-    // Material style: custom Android-style capsule gauge with fill & nipple
+    // Material style: shared rounded capsule gauge with external charging bolt
     Component {
         id: materialBattery
 
-        Item {
-            id: batteryGauge
-
-            // Constant width
-            readonly property real gaugeWidth: root.batteryBodyWidth + Math.round(3 * Theming.paddingMultiplier)
-
-            implicitWidth: gaugeWidth
-            implicitHeight: root.batteryBodyHeight
-
-            ClippingRectangle {
-                id: roundedBattery
-
-                width: root.batteryBodyWidth
-                height: root.batteryBodyHeight
-                radius: Theming.radiusSm
-                color: Theming.withAlpha(Theming.surfaceVariant, 0.75)
-
-                // Battery fill
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: Math.round(root.batteryBodyWidth * (Math.max(0, Math.min(100, root.percentage)) / 100))
-                    color: root.batteryIconColor
-
-                    Behavior on width {
-                        MatusAnim {
-                            type: MatusAnim.FastSpatial
-                        }
-                    }
-
-                    Behavior on color {
-                        MatusBarColorAnimation {}
-                    }
-                }
-            }
-
-            // Standalone nipple cap on the right edge
-            Rectangle {
-                id: batteryNipple
-
-                anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(1 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(2 * Theming.paddingMultiplier)
-                height: Math.round(6 * Theming.paddingMultiplier)
-                color: Theming.withAlpha(Theming.outline, 0.4)
-                radius: 1
-                visible: !root.isCharging
-            }
-
-            // Lightning bolt shape when charging
-            Shape {
-                id: boltShape
-
-                visible: root.isCharging
-                anchors.left: roundedBattery.right
-                anchors.leftMargin: Math.round(-7 * Theming.paddingMultiplier)
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(9 * Theming.paddingMultiplier)
-                height: Math.round(9 * Theming.paddingMultiplier)
-                antialiasing: true
-                preferredRendererType: Shape.CurveRenderer
-
-                ShapePath {
-                    joinStyle: ShapePath.RoundJoin
-                    capStyle: ShapePath.RoundCap
-                    strokeColor: root.boltColor
-                    strokeWidth: Math.round(1.5 * Theming.paddingMultiplier)
-                    fillColor: root.boltColor
-
-                    startX: boltShape.width * 0.65
-                    startY: 0
-
-                    PathLine {
-                        x: boltShape.width * 0.2
-                        y: boltShape.height * 0.55
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.55
-                        y: boltShape.height * 0.55
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.35
-                        y: boltShape.height
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.8
-                        y: boltShape.height * 0.45
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.45
-                        y: boltShape.height * 0.45
-                    }
-                    PathLine {
-                        x: boltShape.width * 0.65
-                        y: 0
-                    }
-                }
-            }
-
-            // Percentage — dual-color progress text inside capsule
-            Item {
-                id: percentageText
-
-                visible: root.showPercentage
-                anchors.centerIn: roundedBattery
-                width: percentageLabel.implicitWidth
-                height: percentageLabel.implicitHeight
-
-                MatusText {
-                    id: percentageLabel
-
-                    anchors.fill: parent
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: root.percentage
-                    color: Theming.surfaceVariantOn
-                    size: Theming.fontSizeSmaller
-                    weight: MatusText.Weight.Medium
-                    font.features: ({
-                            "tnum": 1
-                        })
-
-                    Behavior on color {
-                        MatusBarColorAnimation {}
-                    }
-                }
-
-                Item {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    clip: true
-                    width: Math.max(0, Math.min(parent.width, root.batteryBodyWidth * (root.percentage / 100) - (root.batteryBodyWidth - percentageText.width) / 2))
-
-                    MatusText {
-                        width: percentageText.width
-                        height: percentageText.height
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: percentageLabel.text
-                        color: Qt.colorEqual(root.batteryIconColor, Theming.error) ? Theming.errorOn : Theming.primaryOn
-                        size: Theming.fontSizeSmaller
-                        weight: MatusText.Weight.Medium
-                        font.features: ({
-                                "tnum": 1
-                            })
-
-                        Behavior on color {
-                            MatusBarColorAnimation {}
-                        }
-                    }
-                }
-            }
+        MatusBatteryCapsule {
+            percentage: root.percentage
+            isCharging: root.isCharging
+            showPercentage: root.showPercentage
+            bodyWidth: root.batteryBodyWidth
+            bodyHeight: root.batteryBodyHeight
+            fillColor: root.batteryIconColor
         }
     }
 }

@@ -156,8 +156,9 @@ MatusBarPillWidget {
             visible: MatusConfig.bar.widgets.monitors.showValue
             animated: MatusConfig.bar.widgets.monitors.animateValue
             text: slot.valueText !== "" ? slot.valueText : Math.round(slot.value * 100) + slot.labelSuffix
-            color: Theming.surfaceOn
+            color: root.groupOnColor
             size: root.orientation === BarGeometry.Orientation.Vertical ? Theming.fontSizeSmallie : Theming.fontSizeSmall
+            weight: MatusText.Weight.Medium
             // Tabular figures keep the digit width fixed so the slot never
             // jitters as the value changes.
             features: ({
@@ -283,8 +284,8 @@ MatusBarPillWidget {
         MatusIcon {
             text: ring.iconName
             fill: ring.hovered ? 1 : 0
-            color: Theming.surfaceOn
-            font.pixelSize: Theming.fontSizeLarge
+            color: root.groupOnColor
+            font.pixelSize: Theming.iconSize
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -362,8 +363,8 @@ MatusBarPillWidget {
         MatusIcon {
             text: outline.iconName
             fill: outline.hovered ? 1 : 0
-            color: Theming.surfaceOn
-            font.pixelSize: Theming.fontSizeLarge
+            color: root.groupOnColor
+            font.pixelSize: Theming.iconSize
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

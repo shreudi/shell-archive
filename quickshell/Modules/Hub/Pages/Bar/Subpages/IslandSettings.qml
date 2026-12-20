@@ -191,6 +191,12 @@ HubPageBase {
         registry: IslandGlanceRegistry
         expandedSection: root.expandedSection
         hubState: root.hubState
+        allowCenterPin: true
+        centeredWidget: MatusConfig.bar.island.centeredWidget
+        onCenterPinChanged: function (id) {
+            MatusConfig.bar.island.centeredWidget = id
+            MatusLogger.log("Set", "Island centered widget: " + (id || "none"))
+        }
         onToggleRequest: root.expandedSection = root.expandedSection === "Idle Row" ? "" : "Idle Row"
         onUpdate: function (list) {
             MatusConfig.bar.island.layout = list

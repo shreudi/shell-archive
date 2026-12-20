@@ -21,10 +21,11 @@ Item {
     property bool clickable: true
     property bool soundEnabled: true
     property int orientation: 0
+    property color groupOnColor: Theming.surfaceOn
 
     // --- Layout ---
-    // Breathing room; customizable per widget, defaults to 12 * paddingMultiplier.
-    property int padH: Math.round(12 * Theming.paddingMultiplier)
+    // Breathing room; customizable per widget, defaults to 10 * paddingMultiplier.
+    property int padH: Math.round(10 * Theming.paddingMultiplier)
     property int padLeft: padH
     property int padRight: padH
     property int padTop: padH

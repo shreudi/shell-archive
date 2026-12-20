@@ -19,6 +19,7 @@ Item {
     // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
     // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
+    property color groupOnColor: Theming.surfaceOn
     property int orientation: 0
     // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
@@ -64,7 +65,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: "power_settings_new"
-            color: Theming.primary
+            color: root.groupOnColor
             font.pixelSize: root.iconSize
         }
     }
@@ -75,7 +76,6 @@ Item {
         id: materialView
 
         readonly property bool grouped: root.groupStyle === "segmented"
-        readonly property int padH: root.groupStyle === "none" ? Math.round(4 * Theming.paddingMultiplier) : 0
         readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
         // Knockout glyph color: the chip color on the cookie; plain primary when
         // flat on a segmented group pill.
@@ -83,8 +83,8 @@ Item {
 
         visible: root.materialLook
         enabled: visible
-        width: root.orientation === BarGeometry.Orientation.Vertical ? (grouped ? Theming.barPillHeight : chipSize) : (chipSize + padH * 2)
-        height: root.orientation === BarGeometry.Orientation.Vertical ? (chipSize + padH * 2) : (grouped ? Theming.barPillHeight : chipSize)
+        width: root.orientation === BarGeometry.Orientation.Vertical ? (grouped ? Theming.barPillHeight : chipSize) : chipSize
+        height: root.orientation === BarGeometry.Orientation.Vertical ? chipSize : (grouped ? Theming.barPillHeight : chipSize)
 
         // Circle chip
         Rectangle {
