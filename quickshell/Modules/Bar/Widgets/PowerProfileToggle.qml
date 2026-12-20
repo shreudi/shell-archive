@@ -52,7 +52,6 @@ MatusBarPillWidget {
         return Theming.primary
     }
 
-    // --- Layout & Geometry (rounded capsule with external charging bolt) ---
     readonly property real batteryBodyWidth: Math.round(32 * Theming.paddingMultiplier)
     readonly property real batteryBodyHeight: Math.round(18 * Theming.paddingMultiplier)
     readonly property real soloPad: Math.max(0, Math.round((Theming.barPillHeight - root.contentWidth) / 2))
@@ -89,7 +88,7 @@ MatusBarPillWidget {
         id: simpleBattery
 
         GridLayout {
-            readonly property bool v: root.orientation === BarGeometry.Orientation.Vertical
+            readonly property bool _isVertical: root.orientation === BarGeometry.Orientation.Vertical
             readonly property string verticalGlyph: {
                 if (!MatusBatteryService.isPresent)
                     return "cable"
@@ -99,16 +98,16 @@ MatusBarPillWidget {
                     return "battery_full"
                 return "battery_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100))) + "_bar"
             }
-            readonly property string glyph: v ? verticalGlyph : MatusBatteryService.levelGlyph
-            readonly property bool isAndroidGlyph: !v && MatusBatteryService.levelGlyph.startsWith("battery_android")
+            readonly property string glyph: _isVertical ? verticalGlyph : MatusBatteryService.levelGlyph
+            readonly property bool isAndroidGlyph: !_isVertical && MatusBatteryService.levelGlyph.startsWith("battery_android")
 
-            columns: v ? 1 : -1
-            rows: v ? -1 : 1
+            columns: _isVertical ? 1 : -1
+            rows: _isVertical ? -1 : 1
             columnSpacing: isAndroidGlyph ? Theming.spacingXs : Theming.spacingSm
             rowSpacing: Theming.spacingSm
 
             MatusIcon {
-                Layout.alignment: parent.v ? Qt.AlignHCenter : Qt.AlignVCenter
+                Layout.alignment: parent._isVertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: parent.isAndroidGlyph ? Theming.iconSizeXl : Theming.iconSize
@@ -144,13 +143,13 @@ MatusBarPillWidget {
         id: materialBattery
 
         Rectangle {
-            readonly property bool v: root.orientation === BarGeometry.Orientation.Vertical
+            readonly property bool _isVertical: root.orientation === BarGeometry.Orientation.Vertical
             readonly property bool wrapped: root.showProfile
             readonly property real chipSize: Math.round(26 * Theming.paddingMultiplier)
             readonly property real innerPad: wrapped ? Math.round(6 * Theming.paddingMultiplier) : 0
 
-            implicitWidth: v ? (wrapped ? chipSize : batteryCapsule.implicitWidth) : (batteryCapsule.implicitWidth + innerPad * 2)
-            implicitHeight: v ? (batteryCapsule.implicitHeight + innerPad * 2) : (wrapped ? chipSize : batteryCapsule.implicitHeight)
+            implicitWidth: _isVertical ? (wrapped ? chipSize : batteryCapsule.implicitWidth) : (batteryCapsule.implicitWidth + innerPad * 2)
+            implicitHeight: _isVertical ? (batteryCapsule.implicitHeight + innerPad * 2) : (wrapped ? chipSize : batteryCapsule.implicitHeight)
             radius: Math.min(width, height) / 2
             color: wrapped ? root.profileChipBg : "transparent"
 
