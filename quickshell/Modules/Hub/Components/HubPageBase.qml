@@ -35,7 +35,6 @@ ColumnLayout {
     property bool _scrollPending: false
     property var _edgeHooked: new WeakMap()
     property var _scrollStates: new WeakMap()
-    property var _activeScrollAnims: []
     readonly property real _restOffset: Math.round(20 * Theming.paddingMultiplier)
     readonly property real _topBuffer: Math.round(60 * Theming.paddingMultiplier)
     readonly property real _bottomBuffer: Math.round(100 * Theming.paddingMultiplier)
@@ -129,16 +128,17 @@ ColumnLayout {
     }
 
     function _stopAllScrollAnims(): void {
-        const anims = root._activeScrollAnims
-        root._activeScrollAnims = []
-        for (let i = 0; i < anims.length; i++) {
-            const animObj = anims[i]
-            if (!animObj)
+        const col = contentCol
+        if (!col)
+            return
+        const kids = col.children
+        for (let i = 0; i < kids.length; i++) {
+            const c = kids[i]
+            if (!c)
                 continue
-            if (typeof animObj.stopAndDetach === "function")
-                animObj.stopAndDetach()
-            if (typeof animObj.destroy === "function")
-                animObj.destroy()
+            const state = root._scrollStates.get(c)
+            if (state && state.anim)
+                root._detachScrollAnim(state)
         }
     }
 
@@ -182,17 +182,11 @@ ColumnLayout {
             state.inView = inView
             if (inView) {
                 root._detachScrollAnim(state)
-                const animObj = scrollRevealAnimComp.createObject(c, {
+                state.anim = scrollRevealAnimComp.createObject(c, {
                     targetItem: c,
                     restOffset: root._restOffset,
                     revealState: state
                 })
-                state.anim = animObj
-                if (animObj) {
-                    if (root._activeScrollAnims.length > 32)
-                        root._activeScrollAnims = root._activeScrollAnims.filter(a => a && !a._detached)
-                    root._activeScrollAnims.push(animObj)
-                }
             } else {
                 root._detachScrollAnim(state)
             }

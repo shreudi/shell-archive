@@ -84,7 +84,7 @@ MatusFloatingWindow {
 
     onIsOpenChanged: MatusSoundService.playPanel(isOpen)
     onCloseFinished: {
-        const page = chapterViewLoader.item?.currentItem?.currentItem
+        const page = chapterView.currentItem?.currentItem
         if (page && typeof page.resetDropdowns === "function")
             page.resetDropdowns()
         root.hubState.openHome()
@@ -233,21 +233,11 @@ MatusFloatingWindow {
             navDirection: root._navDirection
             animateTransitions: root.visible
 
-            Loader {
-                id: chapterViewLoader
-
-                readonly property bool _wantActive: root.hubState.viewMode === HubState.ViewMode.Chapter || chapterViewContainer.active || chapterViewContainer.visible
+            HubChapterView {
+                id: chapterView
 
                 anchors.fill: parent
-                active: false
-                on_WantActiveChanged: if (_wantActive && !active)
-                    active = true
-                Component.onCompleted: if (_wantActive)
-                    active = true
-
-                sourceComponent: HubChapterView {
-                    hubState: root.hubState
-                }
+                hubState: root.hubState
             }
         }
 
