@@ -35,6 +35,7 @@ ColumnLayout {
     property bool _scrollPending: false
     property var _edgeHooked: new WeakMap()
     property var _scrollStates: new WeakMap()
+    property var _activeScrollAnims: []
     readonly property real _restOffset: Math.round(20 * Theming.paddingMultiplier)
     readonly property real _topBuffer: Math.round(60 * Theming.paddingMultiplier)
     readonly property real _bottomBuffer: Math.round(100 * Theming.paddingMultiplier)
@@ -118,20 +119,27 @@ ColumnLayout {
 
     function _detachScrollAnim(state: var): void {
         if (state.anim) {
-            if (typeof state.anim.stopAndDetach === "function")
-                state.anim.stopAndDetach()
-            if (typeof state.anim.destroy === "function")
-                state.anim.destroy()
+            const animObj = state.anim
             state.anim = null
+            if (typeof animObj.stopAndDetach === "function")
+                animObj.stopAndDetach()
+            if (typeof animObj.destroy === "function")
+                animObj.destroy()
         }
     }
 
-    function _clearScrollAnim(item: Item, animObj: QtObject): void {
-        if (!item)
-            return
-        const state = root._scrollStates.get(item)
-        if (state && state.anim === animObj)
-            state.anim = null
+    function _stopAllScrollAnims(): void {
+        const anims = root._activeScrollAnims
+        root._activeScrollAnims = []
+        for (let i = 0; i < anims.length; i++) {
+            const animObj = anims[i]
+            if (!animObj)
+                continue
+            if (typeof animObj.stopAndDetach === "function")
+                animObj.stopAndDetach()
+            if (typeof animObj.destroy === "function")
+                animObj.destroy()
+        }
     }
 
     function _updateScrollReveal(): void {
@@ -174,11 +182,17 @@ ColumnLayout {
             state.inView = inView
             if (inView) {
                 root._detachScrollAnim(state)
-                state.anim = scrollRevealAnimComp.createObject(c, {
+                const animObj = scrollRevealAnimComp.createObject(c, {
                     targetItem: c,
                     restOffset: root._restOffset,
-                    pageRoot: root
+                    revealState: state
                 })
+                state.anim = animObj
+                if (animObj) {
+                    if (root._activeScrollAnims.length > 32)
+                        root._activeScrollAnims = root._activeScrollAnims.filter(a => a && !a._detached)
+                    root._activeScrollAnims.push(animObj)
+                }
             } else {
                 root._detachScrollAnim(state)
             }
@@ -218,6 +232,7 @@ ColumnLayout {
 
     Component.onDestruction: {
         root._destroyed = true
+        root._stopAllScrollAnims()
     }
 
     // Subpage title header. Gated on hubState too: embedded hosts (edit
@@ -349,7 +364,7 @@ ColumnLayout {
 
             required property Item targetItem
             required property real restOffset
-            required property Item pageRoot
+            property var revealState: null
 
             property var _baseTransforms: []
             property bool _detached: false
@@ -367,11 +382,9 @@ ColumnLayout {
 
             readonly property ParallelAnimation _runner: ParallelAnimation {
                 onFinished: {
-                    if (!anim)
+                    if (!anim || anim._detached)
                         return
                     anim.stopAndDetach()
-                    if (anim.pageRoot)
-                        anim.pageRoot._clearScrollAnim(anim.targetItem, anim)
                     Qt.callLater(() => {
                         if (anim)
                             anim.destroy()
@@ -403,6 +416,9 @@ ColumnLayout {
                     anim._runner.stop()
                 if (anim.targetItem)
                     anim.targetItem.transform = anim._baseTransforms
+                if (anim.revealState && anim.revealState.anim === anim)
+                    anim.revealState.anim = null
+                anim.revealState = null
             }
 
             Component.onCompleted: {
