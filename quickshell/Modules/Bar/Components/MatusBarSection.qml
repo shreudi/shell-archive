@@ -17,10 +17,10 @@ Item {
     property var bar: null
     property var layout: []
     property string sectionName: ""
-    // Pin the middle widget to the section's horizontal center when the layout
-    // has an odd count; the remaining widgets flank it as symmetric halves.
-    // Only meaningful for a section anchored by horizontalCenter (the bar middle).
-    property bool pinCenterWidget: false
+    // Widget ID manually pinned to the section's center; remaining widgets
+    // flank it as left/right (or top/bottom) halves. Empty string disables
+    // pinning so the entire section centers as a single run.
+    property string centeredWidget: ""
     // Orientation drives the axis swap for chrome and widgets.
     // Mirrors BarGeometry.Orientation.
     property int orientation: 0
@@ -63,8 +63,8 @@ Item {
             return list
         return list.filter(id => section.bar.isWidgetVisible(id))
     }
-    readonly property int midIndex: Math.floor(visibleLayout.length / 2)
-    readonly property bool centerPinned: pinCenterWidget && visibleLayout.length % 2 === 1 && visibleLayout.length > 0
+    readonly property int midIndex: centeredWidget !== "" ? visibleLayout.indexOf(centeredWidget) : -1
+    readonly property bool centerPinned: midIndex >= 0
     readonly property var leftHalf: centerPinned ? visibleLayout.slice(0, midIndex) : []
     readonly property var rightHalf: centerPinned ? visibleLayout.slice(midIndex + 1) : []
 
@@ -209,7 +209,7 @@ Item {
 
             model: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical ? section.leftHalf : []
             delegate: GroupSlot {
-                runCount: leftRepeater.count
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -229,7 +229,7 @@ Item {
 
             model: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical ? section.leftHalf : []
             delegate: GroupSlot {
-                runCount: leftColRepeater.count
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -241,6 +241,8 @@ Item {
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
         orientation: section.orientation
+        positionIndex: section.midIndex
+        positionCount: section.visibleLayout.length
         visible: section.centerPinned
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -291,7 +293,8 @@ Item {
 
             model: section.centerPinned && section.orientation !== BarGeometry.Orientation.Vertical ? section.rightHalf : []
             delegate: GroupSlot {
-                runCount: rightRepeater.count
+                indexOffset: section.midIndex + 1
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -311,7 +314,8 @@ Item {
 
             model: section.centerPinned && section.orientation === BarGeometry.Orientation.Vertical ? section.rightHalf : []
             delegate: GroupSlot {
-                runCount: rightColRepeater.count
+                indexOffset: section.midIndex + 1
+                runCount: section.visibleLayout.length
             }
         }
     }
@@ -324,14 +328,15 @@ Item {
 
         required property string modelData
         required property int index
-        // Slot count of the containing run — drives the seam radii
+        // Slot count and offset in the containing run — drives the seam radii
+        property int indexOffset: 0
         property int runCount: 1
         readonly property Item widgetItem: slotLoader.item
 
         groupColor: section.sectionGroupColor
         groupStyle: section.groupStyle
         orientation: section.orientation
-        positionIndex: slot.index
+        positionIndex: slot.indexOffset + slot.index
         positionCount: slot.runCount
         Layout.alignment: section.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
 

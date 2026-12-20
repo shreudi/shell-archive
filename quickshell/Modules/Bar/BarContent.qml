@@ -269,7 +269,7 @@ Item {
                 visible: !geometry.isDynamicIslandActive || geometry.isVertical
                 sectionName: "middle"
                 layout: MatusConfig.bar.middleLayout
-                pinCenterWidget: true
+                centeredWidget: MatusConfig.bar.middleCenteredWidget
                 orientation: geometry.orientation
                 x: sectionRect.x
                 y: sectionRect.y
