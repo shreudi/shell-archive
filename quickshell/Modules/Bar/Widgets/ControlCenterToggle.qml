@@ -66,7 +66,7 @@ Item {
     MatusBarPillWidget {
         id: simplePill
 
-        readonly property int actionGap: Math.round(6 * Theming.spacingMultiplier)
+        readonly property int actionGap: Math.round(4 * Theming.spacingMultiplier)
 
         visible: !root.materialLook
         enabled: visible
@@ -83,7 +83,7 @@ Item {
             rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             columnSpacing: Math.round(4 * Theming.spacingMultiplier)
-            rowSpacing: Math.round(4 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Network status
             MatusIcon {
@@ -123,6 +123,7 @@ Item {
             size: Theming.fontSizeSmall
             verticalAlignment: Text.AlignVCenter
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.preferredHeight: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(6 * Theming.paddingMultiplier) : -1
             color: root.groupOnColor
         }
 
@@ -139,7 +140,7 @@ Item {
             rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             columnSpacing: Math.round(4 * Theming.spacingMultiplier)
-            rowSpacing: Math.round(4 * Theming.spacingMultiplier)
+            rowSpacing: Math.round(2 * Theming.spacingMultiplier)
 
             // Night Light indicator
             MatusIcon {
