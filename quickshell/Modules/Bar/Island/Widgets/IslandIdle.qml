@@ -217,6 +217,8 @@ Item {
                     slot.noChrome = false
                 if (item && ("groupColor" in item))
                     item.groupColor = Qt.binding(() => slot.groupColor)
+                if (item && ("groupOnColor" in item))
+                    item.groupOnColor = Qt.binding(() => root.groupStyle === "none" ? Theming.surfaceOn : Theming.resolveBarGroupOnColor(MatusConfig.bar.groupColor))
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => slot.groupStyle)
                 if (item && ("slotStartRadius" in item)) {

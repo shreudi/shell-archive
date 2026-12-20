@@ -21,6 +21,7 @@ Item {
     property bool clickable: true
     property bool soundEnabled: true
     property int orientation: 0
+    property color groupOnColor: Theming.surfaceOn
 
     // --- Layout ---
     // Breathing room; customizable per widget, defaults to 10 * paddingMultiplier.

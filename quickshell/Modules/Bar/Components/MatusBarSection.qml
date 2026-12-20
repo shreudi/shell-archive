@@ -26,20 +26,19 @@ Item {
     property int orientation: 0
 
     // --- Layout State ---
-    readonly property color sectionGroupColor: {
+    readonly property string sectionGroupRole: {
         if (MatusConfig.bar.unifyGroupColors)
-            return Theming.resolveBarGroupColor(MatusConfig.bar.groupColor)
-
-        let role = MatusConfig.bar.groupColor
+            return MatusConfig.bar.groupColor
         if (section.sectionName === "left")
-            role = MatusConfig.bar.leftGroupColor
-        else if (section.sectionName === "middle")
-            role = MatusConfig.bar.middleGroupColor
-        else if (section.sectionName === "right")
-            role = MatusConfig.bar.rightGroupColor
-
-        return Theming.resolveBarGroupColor(role)
+            return MatusConfig.bar.leftGroupColor
+        if (section.sectionName === "middle")
+            return MatusConfig.bar.middleGroupColor
+        if (section.sectionName === "right")
+            return MatusConfig.bar.rightGroupColor
+        return MatusConfig.bar.groupColor
     }
+    readonly property color sectionGroupColor: Theming.resolveBarGroupColor(sectionGroupRole)
+    readonly property color sectionGroupOnColor: groupStyle === "none" ? Theming.surfaceOn : Theming.resolveBarGroupOnColor(sectionGroupRole)
     readonly property string groupStyle: {
         if (MatusConfig.bar.unifyGroupStyle)
             return MatusConfig.bar.groupStyle
@@ -263,6 +262,8 @@ Item {
                     middleGroup.noChrome = false
                 if (item && ("groupColor" in item))
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
+                if (item && ("groupOnColor" in item))
+                    item.groupOnColor = Qt.binding(() => section.sectionGroupOnColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
                 if (item && ("orientation" in item))
@@ -356,6 +357,8 @@ Item {
                     slot.noChrome = false
                 if (item && ("groupColor" in item))
                     item.groupColor = Qt.binding(() => section.sectionGroupColor)
+                if (item && ("groupOnColor" in item))
+                    item.groupOnColor = Qt.binding(() => section.sectionGroupOnColor)
                 if (item && ("groupStyle" in item))
                     item.groupStyle = Qt.binding(() => section.groupStyle)
                 if (item && ("orientation" in item))
