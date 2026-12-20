@@ -43,10 +43,10 @@ MatusBarPillWidget {
     // --- Material mode geometry ---
     // Proportional to the pill height so the popped-out cookie never clips —
     // MatusBarPillWidget clips its content.
-    readonly property real materialArtSize: Theming.barPillHeight - Math.round(4 * Theming.paddingMultiplier)
-    readonly property real materialCapsuleHeight: Math.round(Theming.barPillHeight * 0.75)
-    readonly property real materialCookieSize: Math.round(Theming.barPillHeight * 0.85)
-    readonly property real materialEndCap: Math.round(24 * Theming.paddingMultiplier)
+    readonly property real materialArtSize: Theming.barPillHeight - Math.round(8 * Theming.paddingMultiplier)
+    readonly property real materialCapsuleHeight: Math.round(Theming.barPillHeight * 0.68)
+    readonly property real materialCookieSize: Theming.barPillHeight - Math.round(6 * Theming.paddingMultiplier)
+    readonly property real materialEndCap: Math.round(22 * Theming.paddingMultiplier)
 
     // --- Functions ---
     // Reset to zero with Behavior disabled, then animate to target degree.
@@ -58,8 +58,8 @@ MatusBarPillWidget {
     }
 
     // Breathing room & interaction
-    padLeft: Math.round((root.ringStyle === "material" ? 6 : 4) * Theming.paddingMultiplier)
-    padRight: Math.round((root.ringStyle === "material" ? 6 : 10) * Theming.paddingMultiplier)
+    padLeft: Math.round(4 * Theming.paddingMultiplier)
+    padRight: Math.round((root.ringStyle === "material" && root.hasPlayer ? 4 : 10) * Theming.paddingMultiplier)
     padTop: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
     padBottom: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
     spacing: Theming.spacingSm
@@ -200,11 +200,9 @@ MatusBarPillWidget {
             source: root.hasPlayer ? root.player.trackArtUrl : ""
             sourceSize: Qt.size(root.materialArtSize * 2, root.materialArtSize * 2)
             cache: false
-            fallbackIcon: "music_note"
+            fallbackIcon: root.hasPlayer ? "music_note" : "music_off"
             fallbackIconColor: Theming.surfaceOn
-            fallbackIconSize: Theming.iconSizeMd
-            // move it closer to edge
-            Layout.leftMargin: -Math.round(4 * Theming.paddingMultiplier)
+            fallbackIconSize: Theming.iconSize
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         }
 
@@ -220,12 +218,12 @@ MatusBarPillWidget {
             visible: root.orientation !== BarGeometry.Orientation.Vertical && (root.hasTrack ? (root.player.trackTitle !== "" || root.player.trackArtist !== "") : true)
         }
 
-        // Control cluster (artwork-only in vertical)
+        // Control cluster (1x3 transport pill style — hidden when no player is active)
         Item {
-            visible: root.orientation !== BarGeometry.Orientation.Vertical
+            visible: root.orientation !== BarGeometry.Orientation.Vertical && root.hasPlayer
             implicitWidth: capsule.width
             implicitHeight: root.materialCookieSize
-            Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.alignment: Qt.AlignVCenter
 
             Rectangle {
                 id: capsule
@@ -234,18 +232,18 @@ MatusBarPillWidget {
                 width: root.materialCookieSize + 2 * root.materialEndCap
                 height: root.materialCapsuleHeight
                 radius: height / 2
-                color: Theming.secondaryContainer
+                color: Theming.tertiaryContainer
 
                 MatusIconButton {
                     iconName: "skip_previous"
-                    buttonSize: Math.round(20 * Theming.paddingMultiplier)
+                    buttonSize: Math.round(18 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    restShape: MaterialShape.Shape.Circle
-                    morphShape: MaterialShape.Shape.Cookie9Sided
-                    bgColor: Theming.secondaryContainer
-                    hoverColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
-                    rippleColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
-                    iconColor: Theming.secondaryContainerOn
+                    flat: true
+                    bgColor: "transparent"
+                    hoverColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityHover)
+                    rippleColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityPress)
+                    iconColor: Theming.tertiaryContainerOn
+                    hoverIconColor: Theming.tertiaryContainerOn
                     clickable: root.hasPlayer
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
@@ -255,14 +253,14 @@ MatusBarPillWidget {
 
                 MatusIconButton {
                     iconName: "skip_next"
-                    buttonSize: Math.round(20 * Theming.paddingMultiplier)
+                    buttonSize: Math.round(18 * Theming.paddingMultiplier)
                     iconSize: Theming.iconSizeSm
-                    restShape: MaterialShape.Shape.Circle
-                    morphShape: MaterialShape.Shape.Cookie9Sided
-                    bgColor: Theming.secondaryContainer
-                    hoverColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
-                    rippleColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
-                    iconColor: Theming.secondaryContainerOn
+                    flat: true
+                    bgColor: "transparent"
+                    hoverColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityHover)
+                    rippleColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityPress)
+                    iconColor: Theming.tertiaryContainerOn
+                    hoverIconColor: Theming.tertiaryContainerOn
                     clickable: root.hasPlayer
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
@@ -275,7 +273,7 @@ MatusBarPillWidget {
                 anchors.centerIn: parent
                 iconName: root.isPlaying ? "pause" : "play_arrow"
                 buttonSize: root.materialCookieSize
-                iconSize: Theming.iconSizeMd
+                iconSize: Theming.iconSize
                 restShape: MaterialShape.Shape.Cookie9Sided
                 morphShape: MaterialShape.Shape.Clover4Leaf
                 bgColor: Theming.primary
