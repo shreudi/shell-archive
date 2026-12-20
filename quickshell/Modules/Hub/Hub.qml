@@ -84,7 +84,7 @@ MatusFloatingWindow {
 
     onIsOpenChanged: MatusSoundService.playPanel(isOpen)
     onCloseFinished: {
-        const page = chapterView.currentItem?.currentItem
+        const page = chapterViewLoader.item?.currentItem?.currentItem
         if (page && typeof page.resetDropdowns === "function")
             page.resetDropdowns()
         root.hubState.openHome()
@@ -199,9 +199,21 @@ MatusFloatingWindow {
                             }
                         }
 
-                        HubSearchResultsView {
+                        Loader {
+                            id: searchResultsLoader
+
+                            readonly property bool _wantActive: root.hubState.viewMode === HubState.ViewMode.Search || searchResultsContainer.visible
+
                             anchors.fill: parent
-                            hubState: root.hubState
+                            active: false
+                            on_WantActiveChanged: if (_wantActive && !active)
+                                active = true
+                            Component.onCompleted: if (_wantActive)
+                                active = true
+
+                            sourceComponent: HubSearchResultsView {
+                                hubState: root.hubState
+                            }
                         }
                     }
                 }
@@ -221,11 +233,21 @@ MatusFloatingWindow {
             navDirection: root._navDirection
             animateTransitions: root.visible
 
-            HubChapterView {
-                id: chapterView
+            Loader {
+                id: chapterViewLoader
+
+                readonly property bool _wantActive: root.hubState.viewMode === HubState.ViewMode.Chapter || chapterViewContainer.active || chapterViewContainer.visible
 
                 anchors.fill: parent
-                hubState: root.hubState
+                active: false
+                on_WantActiveChanged: if (_wantActive && !active)
+                    active = true
+                Component.onCompleted: if (_wantActive)
+                    active = true
+
+                sourceComponent: HubChapterView {
+                    hubState: root.hubState
+                }
             }
         }
 

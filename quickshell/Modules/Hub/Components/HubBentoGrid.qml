@@ -163,7 +163,7 @@ Item {
 
                             anchors.fill: parent
                             poster: true
-                            decodeSize: Qt.size(1040, 584)
+                            decodeSize: Qt.size(720, 405)
                             path: MatusConfig.wallpaper.enabled ? (MatusWallpaperService.currentPath || MatusWallpaperService.defaultPath()) : ""
                             scale: cardStyle.hovered ? 1.03 : 1.0
 
