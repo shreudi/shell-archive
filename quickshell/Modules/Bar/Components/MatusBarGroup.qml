@@ -16,6 +16,7 @@ Item {
 
     // --- Public API ---
     property color groupColor: Theming.barGroupColor
+    property color groupOnColor: root.groupStyle === "none" ? Theming.surfaceOn : Theming.resolveBarGroupOnColor(MatusConfig.bar.groupColor)
     // Grouping mode "pills" | "segmented" | "none". Defaults to the master
     // bar.groupStyle; MatusBarSection overrides with the per-section resolved
     // style when bar.unifyGroupStyle is off.
@@ -44,6 +45,38 @@ Item {
     readonly property real midRadius: Theming.radiusSm
     readonly property real startRadius: !merged || positionCount <= 1 || positionIndex === 0 ? fullRadius : midRadius
     readonly property real endRadius: !merged || positionCount <= 1 || positionIndex === positionCount - 1 ? fullRadius : midRadius
+
+    // Duck-typed chrome contract shared by MatusBarSection and IslandIdle.
+    function bindWidget(item, logTag, widgetName) {
+        if (!item) {
+            root.selfChrome = false
+            root.noChrome = false
+            return
+        }
+        if ("selfChrome" in item)
+            root.selfChrome = Qt.binding(() => item.selfChrome)
+        else
+            root.selfChrome = false
+        if ("noChrome" in item)
+            root.noChrome = Qt.binding(() => item.noChrome)
+        else
+            root.noChrome = false
+        if ("groupColor" in item)
+            item.groupColor = Qt.binding(() => root.groupColor)
+        if ("groupOnColor" in item)
+            item.groupOnColor = Qt.binding(() => root.groupOnColor)
+        if ("groupStyle" in item)
+            item.groupStyle = Qt.binding(() => root.groupStyle)
+        if ("orientation" in item)
+            item.orientation = Qt.binding(() => root.orientation)
+        // Seam-aware slot corners so the widget's press ripple clips to the chrome shape.
+        if (("slotStartRadius" in item) && ("slotEndRadius" in item)) {
+            item.slotStartRadius = Qt.binding(() => root.startRadius)
+            item.slotEndRadius = Qt.binding(() => root.endRadius)
+        } else if (("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
+            MatusLogger.warn(logTag || "Bar", (widgetName || "Widget") + " declares only one of slotStartRadius/slotEndRadius")
+        }
+    }
 
     implicitWidth: contentHost.childrenRect.width
     implicitHeight: contentHost.childrenRect.height

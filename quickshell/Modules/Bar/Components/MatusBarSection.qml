@@ -238,6 +238,7 @@ Item {
         id: middleGroup
 
         groupColor: section.sectionGroupColor
+        groupOnColor: section.sectionGroupOnColor
         groupStyle: section.groupStyle
         orientation: section.orientation
         positionIndex: section.midIndex
@@ -251,31 +252,7 @@ Item {
 
             active: section.centerPinned
             source: section.centerPinned && section.bar && section.visibleLayout.length > section.midIndex ? section.bar.getWidgetUrl(section.visibleLayout[section.midIndex]) : ""
-            onLoaded: {
-                if (item && ("selfChrome" in item))
-                    middleGroup.selfChrome = Qt.binding(() => item.selfChrome)
-                else
-                    middleGroup.selfChrome = false
-                if (item && ("noChrome" in item))
-                    middleGroup.noChrome = Qt.binding(() => item.noChrome)
-                else
-                    middleGroup.noChrome = false
-                if (item && ("groupColor" in item))
-                    item.groupColor = Qt.binding(() => section.sectionGroupColor)
-                if (item && ("groupOnColor" in item))
-                    item.groupOnColor = Qt.binding(() => section.sectionGroupOnColor)
-                if (item && ("groupStyle" in item))
-                    item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("orientation" in item))
-                    item.orientation = Qt.binding(() => section.orientation)
-                if (item && ("slotStartRadius" in item)) {
-                    item.slotStartRadius = Qt.binding(() => middleGroup.startRadius)
-                    item.slotEndRadius = Qt.binding(() => middleGroup.endRadius)
-                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
-                    // Half-declared seam contract would silently clip one side wrong
-                    MatusLogger.warn("Bar", "Center widget declares only one of slotStartRadius/slotEndRadius")
-                }
-            }
+            onLoaded: middleGroup.bindWidget(item, "Bar", "Center widget")
         }
     }
 
@@ -335,6 +312,7 @@ Item {
         readonly property Item widgetItem: slotLoader.item
 
         groupColor: section.sectionGroupColor
+        groupOnColor: section.sectionGroupOnColor
         groupStyle: section.groupStyle
         orientation: section.orientation
         positionIndex: slot.indexOffset + slot.index
@@ -346,33 +324,7 @@ Item {
 
             active: section.bar ? section.bar.isWidgetVisible(slot.modelData) : true
             source: section.bar ? section.bar.getWidgetUrl(slot.modelData) : ""
-            onLoaded: {
-                if (item && ("selfChrome" in item))
-                    slot.selfChrome = Qt.binding(() => item.selfChrome)
-                else
-                    slot.selfChrome = false
-                if (item && ("noChrome" in item))
-                    slot.noChrome = Qt.binding(() => item.noChrome)
-                else
-                    slot.noChrome = false
-                if (item && ("groupColor" in item))
-                    item.groupColor = Qt.binding(() => section.sectionGroupColor)
-                if (item && ("groupOnColor" in item))
-                    item.groupOnColor = Qt.binding(() => section.sectionGroupOnColor)
-                if (item && ("groupStyle" in item))
-                    item.groupStyle = Qt.binding(() => section.groupStyle)
-                if (item && ("orientation" in item))
-                    item.orientation = Qt.binding(() => section.orientation)
-                // Seam-aware slot corners so the widget's press ripple clips to
-                // the chrome shape instead of a full pill (segmented seams).
-                if (item && ("slotStartRadius" in item)) {
-                    item.slotStartRadius = Qt.binding(() => slot.startRadius)
-                    item.slotEndRadius = Qt.binding(() => slot.endRadius)
-                } else if (item && ("slotStartRadius" in item) !== ("slotEndRadius" in item)) {
-                    // Half-declared seam contract would silently clip one side wrong
-                    MatusLogger.warn("Bar", slot.modelData + " declares only one of slotStartRadius/slotEndRadius")
-                }
-            }
+            onLoaded: slot.bindWidget(item, "Bar", slot.modelData)
         }
     }
 }
