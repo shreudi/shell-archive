@@ -15,7 +15,6 @@ Rectangle {
 
     // --- Local State ---
     readonly property color recordRed: Theming.error
-    readonly property color recordWhite: Theming.errorOn
 
     visible: MatusRecorderService.isRecording
     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -66,7 +65,7 @@ Rectangle {
             family: Theming.fontFamilyMono
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            color: root.recordWhite
+            color: Theming.surfaceOn
         }
     }
 }
