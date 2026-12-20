@@ -58,7 +58,7 @@ MatusBarPillWidget {
     readonly property real soloPad: Math.max(0, Math.round((Theming.barPillHeight - root.contentWidth) / 2))
 
     padLeft: root.soloIcon ? root.soloPad : Math.round((root.showProfile && root.isMaterial ? 4 : 10) * Theming.paddingMultiplier)
-    padRight: root.soloIcon ? root.soloPad : Math.round((root.isMaterial && root.hasBattery ? 6 : 10) * Theming.paddingMultiplier)
+    padRight: root.soloIcon ? root.soloPad : Math.round((root.isMaterial && root.hasBattery ? (root.showProfile ? 4 : 6) : 10) * Theming.paddingMultiplier)
     padTop: root.orientation === BarGeometry.Orientation.Vertical ? root.padLeft : 0
     padBottom: root.orientation === BarGeometry.Orientation.Vertical ? root.padRight : 0
     spacing: Theming.spacingSm
@@ -126,18 +126,34 @@ MatusBarPillWidget {
         }
     }
 
-    // Material battery — shared rounded capsule gauge with external charging bolt
+    // Material battery — shared rounded capsule gauge; wrapped in a matching
+    // inner tonal pill when paired with the profile chip so both halves align
     Component {
         id: materialBattery
 
-        MatusBatteryCapsule {
-            percentage: MatusBatteryService.percentage
-            isCharging: MatusBatteryService.isCharging
-            showPercentage: MatusConfig.bar.widgets.powerProfile.showPercentage
-            orientation: root.orientation
-            bodyWidth: root.batteryBodyWidth
-            bodyHeight: root.batteryBodyHeight
-            fillColor: root.batteryIconColor
+        Rectangle {
+            readonly property bool v: root.orientation === BarGeometry.Orientation.Vertical
+            readonly property bool wrapped: root.showProfile
+            readonly property real chipSize: Math.round(26 * Theming.paddingMultiplier)
+            readonly property real innerPad: wrapped ? Math.round(6 * Theming.paddingMultiplier) : 0
+
+            implicitWidth: v ? (wrapped ? chipSize : batteryCapsule.implicitWidth) : (batteryCapsule.implicitWidth + innerPad * 2)
+            implicitHeight: v ? (batteryCapsule.implicitHeight + innerPad * 2) : (wrapped ? chipSize : batteryCapsule.implicitHeight)
+            radius: Math.min(width, height) / 2
+            color: wrapped ? root.profileChipBg : "transparent"
+
+            MatusBatteryCapsule {
+                id: batteryCapsule
+
+                anchors.centerIn: parent
+                percentage: MatusBatteryService.percentage
+                isCharging: MatusBatteryService.isCharging
+                showPercentage: MatusConfig.bar.widgets.powerProfile.showPercentage
+                orientation: root.orientation
+                bodyWidth: root.batteryBodyWidth
+                bodyHeight: parent.wrapped ? Math.round(16 * Theming.paddingMultiplier) : root.batteryBodyHeight
+                fillColor: root.batteryIconColor
+            }
         }
     }
 
