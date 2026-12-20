@@ -189,7 +189,7 @@ Item {
         readonly property color plateTint: Theming.primary
         readonly property color glyphTint: Theming.primaryOn
         readonly property color openPlateTint: Theming.resolveBarGroupColor("surfaceContainerHighest")
-        readonly property color openGlyphTint: root.groupOnColor
+        readonly property color openGlyphTint: Theming.surfaceOn
 
         visible: root.materialLook
         enabled: visible
