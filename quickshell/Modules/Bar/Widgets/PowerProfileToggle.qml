@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -53,39 +52,20 @@ MatusBarPillWidget {
         return Theming.primary
     }
 
-    // Simple-style battery glyph — regular battery family, bolt while charging.
-    // Widget-local (the shared service glyph stays Android-style for the island/dashboard).
-    readonly property string simpleGlyph: {
-        if (!MatusBatteryService.isPresent)
-            return "cable"
-        if (MatusBatteryService.isCharging)
-            return "bolt"
-        if (MatusBatteryService.isFull || MatusBatteryService.percentage >= 98)
-            return "battery_full"
-        return "battery_" + Math.max(0, Math.min(6, Math.floor(MatusBatteryService.percentage * 7 / 100))) + "_bar"
-    }
-    readonly property color simpleBatteryColor: MatusBatteryService.isCharging ? Theming.primary : root.batteryIconColor
-
     // --- Layout & Geometry (rounded capsule with external charging bolt) ---
     readonly property real batteryBodyWidth: Math.round(32 * Theming.paddingMultiplier)
     readonly property real batteryBodyHeight: Math.round(18 * Theming.paddingMultiplier)
+    readonly property real soloPad: Math.max(0, Math.round((Theming.barPillHeight - root.contentWidth) / 2))
 
-    padH: root.soloIcon ? Math.max(0, Math.round((Theming.barPillHeight - root.contentWidth) / 2)) : Math.round(4 * Theming.paddingMultiplier)
-    spacing: Math.round(6 * Theming.spacingMultiplier)
+    padLeft: root.soloIcon ? root.soloPad : Math.round((root.showProfile && root.isMaterial ? 4 : 10) * Theming.paddingMultiplier)
+    padRight: root.soloIcon ? root.soloPad : Math.round((root.isMaterial && root.hasBattery ? 6 : 10) * Theming.paddingMultiplier)
+    padTop: root.orientation === BarGeometry.Orientation.Vertical ? root.padLeft : 0
+    padBottom: root.orientation === BarGeometry.Orientation.Vertical ? root.padRight : 0
+    spacing: Theming.spacingSm
     visible: root.showBattery || root.showProfile
     onClicked: MatusOverlays.togglePowerProfile(root)
 
-    // Battery indicator — style-switchable capsule gauge or bare glyph.
-    // The material gauge transposes in vertical (fill bottom-up, nipple on top).
-    Loader {
-        active: root.showBattery
-        visible: active
-        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-
-        sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
-    }
-
-    // Profile indicator — style-switchable morphing chip or bare glyph
+    // Profile indicator — left side (top in vertical), style-switchable chip or bare glyph
     Loader {
         active: root.showProfile
         visible: active
@@ -94,22 +74,35 @@ MatusBarPillWidget {
         sourceComponent: root.isMaterial ? materialProfile : simpleProfile
     }
 
-    // Simple battery
+    // Battery indicator — right side (bottom in vertical), capsule gauge or Android glyph
+    Loader {
+        active: root.showBattery
+        visible: active
+        Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+
+        sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
+    }
+
+    // Simple battery — uses shared battery_android glyph ladder
     Component {
         id: simpleBattery
 
         GridLayout {
+            readonly property bool isAndroidGlyph: MatusBatteryService.levelGlyph.startsWith("battery_android")
+
             columns: root.orientation === BarGeometry.Orientation.Vertical ? 1 : -1
             rows: root.orientation === BarGeometry.Orientation.Vertical ? -1 : 1
-            columnSpacing: Theming.spacingSm
+            columnSpacing: isAndroidGlyph ? Theming.spacingXs : Theming.spacingSm
             rowSpacing: Theming.spacingSm
 
             MatusIcon {
                 Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+                // Optical centering: horizontal battery_android glyphs sit slightly high in their em-box
+                Layout.topMargin: parent.isAndroidGlyph ? Math.round(1 * Theming.paddingMultiplier) : 0
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                font.pixelSize: Theming.iconSize
-                text: root.simpleGlyph
+                font.pixelSize: parent.isAndroidGlyph ? Theming.iconSizeXl : Theming.iconSize
+                text: MatusBatteryService.levelGlyph
                 color: !MatusBatteryService.isPresent ? root.groupOnColor : (MatusBatteryService.percentage < 20 && !MatusBatteryService.isCharging ? Theming.error : (MatusBatteryService.isCharging ? Theming.primary : root.groupOnColor))
 
                 Behavior on color {
