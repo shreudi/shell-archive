@@ -111,8 +111,6 @@ Item {
 
     function isWidgetVisible(widgetId) {
         switch (widgetId) {
-        case "powerProfileToggle":
-            return true
         case "audioVisualiser":
             return MatusAudioService.hasOutput && MatusCavaService.enabled
         default:

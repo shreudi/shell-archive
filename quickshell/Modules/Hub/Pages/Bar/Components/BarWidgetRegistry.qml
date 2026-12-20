@@ -384,13 +384,13 @@ Singleton {
 
         switch (id) {
         case "clock":
-            return w.clock?.style ?? "simple"
+            return w.clock?.style ?? "material"
         case "weather":
             return w.weather?.style ?? "material"
         case "workspaces":
             return w.workspaces?.style ?? "material"
         case "mediaPlayer":
-            return w.mediaPlayer?.style ?? "outline"
+            return w.mediaPlayer?.style ?? "material"
         case "systemMonitor":
             return w.monitors?.style ?? "outline"
         case "powerProfileToggle":

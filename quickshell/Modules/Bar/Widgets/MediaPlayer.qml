@@ -525,7 +525,7 @@ MatusBarPillWidget {
                 width: vinyl.axleSize
                 height: width
                 radius: width / 2
-                color: "white"
+                color: Theming.primaryOn
             }
         }
 
@@ -534,7 +534,7 @@ MatusBarPillWidget {
             anchors.centerIn: parent
             visible: !vinyl.hasArt
             text: "music_off"
-            color: "white"
+            color: Theming.primaryOn
             font.pixelSize: Theming.iconSize
             opacity: Theming.opacityNearFull
         }

@@ -40,8 +40,10 @@ MouseArea {
             ripple.triggerRipple(mouse.x, mouse.y)
     }
     onClicked: {
-        if (root.interactive)
+        if (root.interactive) {
+            MatusSoundService.playUi("ui-click")
             MatusOverlays.toggleDashboard("weather", root)
+        }
     }
 
     MatusSlotRipple {

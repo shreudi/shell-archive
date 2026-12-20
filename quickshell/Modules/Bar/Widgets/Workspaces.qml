@@ -17,8 +17,6 @@ Item {
     // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property real fs: Theming.fontMultiplier
-    // Content breathing room — the slot pill is painted by the group chrome
-    readonly property int padH: Math.round(16 * s)
 
     // --- Workspace Data ---
     // Workspaces are keyed by name; updated together on workspace list changes
