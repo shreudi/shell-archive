@@ -232,7 +232,7 @@ MatusBarPillWidget {
                 width: root.materialCookieSize + 2 * root.materialEndCap
                 height: root.materialCapsuleHeight
                 radius: height / 2
-                color: Theming.tertiaryContainer
+                color: Theming.secondaryContainer
 
                 MatusIconButton {
                     iconName: "skip_previous"
@@ -240,10 +240,10 @@ MatusBarPillWidget {
                     iconSize: Theming.iconSizeSm
                     flat: true
                     bgColor: "transparent"
-                    hoverColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityHover)
-                    rippleColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityPress)
-                    iconColor: Theming.tertiaryContainerOn
-                    hoverIconColor: Theming.tertiaryContainerOn
+                    hoverColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
+                    rippleColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
+                    iconColor: Theming.secondaryContainerOn
+                    hoverIconColor: Theming.secondaryContainerOn
                     clickable: root.hasPlayer
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
@@ -257,10 +257,10 @@ MatusBarPillWidget {
                     iconSize: Theming.iconSizeSm
                     flat: true
                     bgColor: "transparent"
-                    hoverColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityHover)
-                    rippleColor: Theming.withAlpha(Theming.tertiaryContainerOn, Theming.opacityPress)
-                    iconColor: Theming.tertiaryContainerOn
-                    hoverIconColor: Theming.tertiaryContainerOn
+                    hoverColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityHover)
+                    rippleColor: Theming.withAlpha(Theming.secondaryContainerOn, Theming.opacityPress)
+                    iconColor: Theming.secondaryContainerOn
+                    hoverIconColor: Theming.secondaryContainerOn
                     clickable: root.hasPlayer
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
