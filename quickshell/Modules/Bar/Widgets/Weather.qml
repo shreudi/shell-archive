@@ -68,7 +68,7 @@ MouseArea {
         Item {
             id: colRoot
 
-            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property int vPad: Math.round(10 * Theming.paddingMultiplier)
 
             implicitWidth: Theming.barPillHeight
             implicitHeight: colLayout.implicitHeight + vPad * 2

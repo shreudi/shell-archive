@@ -104,7 +104,7 @@ MouseArea {
         Item {
             id: colRoot
 
-            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property int vPad: Math.round(10 * Theming.paddingMultiplier)
             readonly property bool isMaterial: root.clockStyle === "material"
             // Material: "left" stacks the pill above the date, "right" below it.
             readonly property bool pillAbove: root.pillSide === "left"
@@ -121,7 +121,7 @@ MouseArea {
                 y: parent.vPad
                 columns: 1
                 rows: -1
-                rowSpacing: Theming.spacingXs
+                rowSpacing: Theming.spacingSm
 
                 // Between HH/MM and meridian has abit of spacing
                 ColumnLayout {
@@ -288,7 +288,7 @@ MouseArea {
         id: pixelColForm
 
         Item {
-            readonly property int vPad: Math.round(6 * Theming.paddingMultiplier)
+            readonly property int vPad: Math.round(10 * Theming.paddingMultiplier)
 
             implicitWidth: Theming.barPillHeight
             implicitHeight: pixelColLayout.implicitHeight + vPad * 2
