@@ -69,6 +69,7 @@ Item {
     function _switchToAppsMode() {
         const outgoing = root._activeItem
         const appsLoader = _loaderFor("apps")
+        const wasActive = appsLoader ? appsLoader.active : false
         _playViewAnims()
         _modeSwitching = true
         mode = "apps"
@@ -80,7 +81,7 @@ Item {
         if (appsLoader)
             appsLoader.active = true
         _modeSwitching = false
-        if (appsLoader && appsLoader.item && appsLoader.item.refresh)
+        if (wasActive && appsLoader.item && appsLoader.item.refresh)
             appsLoader.item.refresh()
         _cancelAllPending()
     }
@@ -88,6 +89,7 @@ Item {
     function _switchToCommandMode(cmd, initialText) {
         const outgoing = root._activeItem
         const targetLoader = _loaderFor(cmd.name)
+        const wasActive = targetLoader ? targetLoader.active : false
         _playViewAnims()
         _modeSwitching = true
         mode = cmd.name
@@ -99,7 +101,7 @@ Item {
         if (targetLoader)
             targetLoader.active = true
         _modeSwitching = false
-        if (targetLoader && targetLoader.item && targetLoader.item.refresh)
+        if (wasActive && targetLoader.item && targetLoader.item.refresh)
             targetLoader.item.refresh()
         _cancelAllPending()
         MatusLogger.log("Launcher", "Activated command: " + cmd.name)
@@ -168,7 +170,7 @@ Item {
     }
 
     function cycleMode(forward) {
-        const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view && LauncherCommands.isCommandAvailable(c)).map(c => c.name))
+        const modes = LauncherCommands.views.filter(v => v.name === "apps" || LauncherCommands.byName(v.name) !== null).map(v => v.name)
         let currentIdx = modes.indexOf(_activeCommand ? _activeCommand.name : (mode === "commands" ? "apps" : mode))
         if (currentIdx === -1)
             currentIdx = 0
@@ -208,14 +210,14 @@ Item {
         return contentH + searchBar.height + hintsH + root._topMargin + root._bottomMargin
     }
 
+    focus: true
+
     onIsOpenChanged: {
         if (spotlightMode)
             MatusSoundService.play(isOpen ? MatusSoundService.keys.uiToggleOn : MatusSoundService.keys.uiToggleOff)
         else
             MatusSoundService.playPanel(isOpen)
     }
-
-    focus: true
 
     // Padded launcher body
     Item {
@@ -576,11 +578,9 @@ Item {
 
         Rectangle {
             width: keyLabel.implicitWidth + Theming.spacing
-            height: keyLabel.implicitHeight + 2
+            height: keyLabel.implicitHeight + Math.round(2 * Theming.paddingMultiplier)
             radius: Theming.radiusTrack
             color: Theming.withAlpha(Theming.surfaceOn, 0.06)
-            border.color: Theming.withAlpha(Theming.surfaceOn, 0.1)
-            border.width: 1
             anchors.verticalCenter: parent.verticalCenter
 
             MatusText {

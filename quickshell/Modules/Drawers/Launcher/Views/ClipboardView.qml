@@ -127,15 +127,9 @@ Item {
     }
 
     function _markDecoded(id, ext) {
-        if (launcher) {
-            const d = Object.assign({}, launcher.decodedImages)
-            d[id] = ext
-            launcher.decodedImages = d
-        } else {
-            const d2 = Object.assign({}, _localDecodedImages)
-            d2[id] = ext
-            _localDecodedImages = d2
-        }
+        const patch = {}
+        patch[id] = ext
+        _markDecodedBatch(patch)
     }
 
     function _queueVisibleImageDecodes() {
@@ -174,10 +168,10 @@ Item {
         searchDebounceTimer.stop()
     }
 
+    implicitHeight: _filteredEntries.length === 0 ? emptyText.height : clipList.height
+
     onFilterTextChanged: searchDebounceTimer.restart()
     Component.onCompleted: root.refresh()
-
-    implicitHeight: _filteredEntries.length === 0 ? emptyText.height : clipList.height
 
     ScriptModel {
         id: clipScriptModel
@@ -358,6 +352,8 @@ Item {
                     font.pixelSize: Theming.iconSize
 
                     Behavior on color {
+                        enabled: clipBg.animateTransitions
+
                         MatusColorAnim {
                             type: MatusAnim.FastEffects
                         }
