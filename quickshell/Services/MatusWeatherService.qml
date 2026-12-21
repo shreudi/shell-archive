@@ -245,8 +245,8 @@ Item {
     }
 
     Connections {
-        function onWeatherReceived(data) {
-            if (!data)
+        function onMessageReceived(type, data) {
+            if (type !== "weather" || !data)
                 return
 
             // Fetch failed or no data yet: daemon will retry on poller

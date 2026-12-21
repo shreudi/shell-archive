@@ -174,8 +174,8 @@ Item {
     }
 
     Connections {
-        function onNightlightReceived(data) {
-            if (!data)
+        function onMessageReceived(type, data) {
+            if (type !== "nightlight" || !data)
                 return
             root.available = data.available ?? false
             // enabled stays local: MatusState is the source of truth, the daemon defaults it false on restart

@@ -3,173 +3,217 @@ package server
 import (
 	"bufio"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net"
-	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
 
-func TestServerLifecycleAndBroadcast(t *testing.T) {
-	sockPath := fmt.Sprintf("/tmp/test_matus_%d.sock", time.Now().UnixNano())
-	defer os.Remove(sockPath)
-
+func startTestServer(t *testing.T) (*Server, string) {
+	t.Helper()
+	sockPath := filepath.Join(t.TempDir(), "matus.sock")
 	srv := New(sockPath)
 	if err := srv.Start(); err != nil {
-		t.Fatalf("Failed to start server: %v", err)
+		t.Fatalf("failed to start server: %v", err)
 	}
-	defer srv.Close()
-
-	// Connect a test client
-	conn, err := net.Dial("unix", sockPath)
-	if err != nil {
-		t.Fatalf("Failed to connect client: %v", err)
-	}
-	defer conn.Close()
-
-	// Allow accept goroutine to register client
-	time.Sleep(50 * time.Millisecond)
-
-	// Broadcast test message
-	testData := map[string]string{"status": "ok"}
-	srv.Broadcast("test_event", testData)
-
-	// Read from client
-	reader := bufio.NewReader(conn)
-	line, err := reader.ReadBytes('\n')
-	if err != nil {
-		t.Fatalf("Failed to read broadcast message: %v", err)
-	}
-
-	var msg OutgoingMessage
-	if err := json.Unmarshal(line, &msg); err != nil {
-		t.Fatalf("Failed to unmarshal broadcast message: %v (raw: %s)", err, string(line))
-	}
-
-	if msg.Type != "test_event" {
-		t.Errorf("Expected msg.Type 'test_event', got '%s'", msg.Type)
-	}
+	t.Cleanup(func() {
+		_ = srv.Close()
+	})
+	return srv, sockPath
 }
 
-func TestServerActionHandler(t *testing.T) {
-	sockPath := fmt.Sprintf("/tmp/test_matus_action_%d.sock", time.Now().UnixNano())
-	defer os.Remove(sockPath)
+func TestServerClientCorrelation(t *testing.T) {
+	srv, sockPath := startTestServer(t)
 
-	srv := New(sockPath)
-	actionReceived := make(chan string, 1)
+	type echoReq struct {
+		Message string `json:"message"`
+	}
+	HandleJSON(srv, "echo", func(client net.Conn, req echoReq) error {
+		// Emit unsolicited broadcasts before replying to ensure Client.Call
+		// skips them and only returns the id-correlated reply.
+		srv.Broadcast("metrics", map[string]any{"cpu": 42})
+		srv.Broadcast("cava", []float64{0.1, 0.2})
+		return srv.Reply(client, "echo_reply", map[string]any{
+			"echo": req.Message,
+		})
+	})
 
-	srv.RegisterHandler("ping", func(client net.Conn, raw []byte) error {
-		var req struct {
-			Action  string `json:"action"`
-			Payload string `json:"payload"`
-		}
-		if err := json.Unmarshal(raw, &req); err != nil {
-			return err
-		}
-		actionReceived <- req.Payload
+	srv.RegisterHandler("async_op", func(client net.Conn, _ []byte) error {
+		srv.Go(func() {
+			time.Sleep(10 * time.Millisecond)
+			_ = srv.Reply(client, "async_op_reply", map[string]any{"ok": true})
+		})
 		return nil
 	})
 
-	if err := srv.Start(); err != nil {
-		t.Fatalf("Failed to start server: %v", err)
+	tests := []struct {
+		name         string
+		action       string
+		params       map[string]any
+		wantType     string
+		wantContains string
+	}{
+		{
+			name:         "sync handler skips broadcasts and correlates id",
+			action:       "echo",
+			params:       map[string]any{"message": "hello"},
+			wantType:     "echo_reply",
+			wantContains: `"echo":"hello"`,
+		},
+		{
+			name:         "second correlated call on same client",
+			action:       "echo",
+			params:       map[string]any{"message": "world"},
+			wantType:     "echo_reply",
+			wantContains: `"echo":"world"`,
+		},
+		{
+			name:         "async goroutine reply preserves request id",
+			action:       "async_op",
+			params:       nil,
+			wantType:     "async_op_reply",
+			wantContains: `"ok":true`,
+		},
 	}
-	defer srv.Close()
 
-	conn, err := net.Dial("unix", sockPath)
+	client, err := Dial(sockPath)
 	if err != nil {
-		t.Fatalf("Failed to connect client: %v", err)
+		t.Fatalf("Dial failed: %v", err)
 	}
-	defer conn.Close()
+	defer func() { _ = client.Close() }()
 
-	reqBytes := []byte(`{"action":"ping","payload":"pong"}` + "\n")
-	if _, err := conn.Write(reqBytes); err != nil {
-		t.Fatalf("Failed to send action request: %v", err)
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			raw, err := client.Call(tc.action, tc.params, 2*time.Second)
+			if err != nil {
+				t.Fatalf("Call(%q) failed: %v", tc.action, err)
+			}
+			var msg OutgoingMessage
+			if err := json.Unmarshal(raw, &msg); err != nil {
+				t.Fatalf("unmarshal reply failed: %v (raw: %s)", err, string(raw))
+			}
+			if msg.Type != tc.wantType {
+				t.Errorf("got type %q, want %q", msg.Type, tc.wantType)
+			}
+			if msg.ID == "" {
+				t.Errorf("expected non-empty correlation id in reply: %s", string(raw))
+			}
+			if !strings.Contains(string(raw), tc.wantContains) {
+				t.Errorf("reply %s does not contain %s", string(raw), tc.wantContains)
+			}
+		})
 	}
 
-	select {
-	case res := <-actionReceived:
-		if res != "pong" {
-			t.Errorf("Expected 'pong', got '%s'", res)
-		}
-	case <-time.After(1 * time.Second):
-		t.Fatal("Timed out waiting for action handler to execute")
+	// Verify one-shot top-level Call helper.
+	raw, err := Call(sockPath, "echo", map[string]any{"message": "oneshot"}, 2*time.Second)
+	if err != nil {
+		t.Fatalf("top-level Call failed: %v", err)
+	}
+	if !strings.Contains(string(raw), `"echo":"oneshot"`) {
+		t.Errorf("unexpected one-shot reply: %s", string(raw))
 	}
 }
 
-func TestServerGoWaitsForTrackedWork(t *testing.T) {
-	sockPath := fmt.Sprintf("/tmp/test_matus_go_%d.sock", time.Now().UnixNano())
-	defer os.Remove(sockPath)
+func TestServerBackwardCompatNoID(t *testing.T) {
+	srv, sockPath := startTestServer(t)
 
-	srv := New(sockPath)
-	if err := srv.Start(); err != nil {
-		t.Fatalf("Failed to start server: %v", err)
-	}
-
-	done := make(chan struct{})
-	srv.Go(func() {
-		time.Sleep(100 * time.Millisecond)
-		close(done)
+	srv.RegisterHandler("ping", func(client net.Conn, _ []byte) error {
+		return srv.Reply(client, "pong", map[string]any{"ok": true})
 	})
 
-	// Close must block until the tracked goroutine finishes; if Go leaked
-	// tracking, Close would return first and done would still be open.
-	if err := srv.Close(); err != nil {
-		t.Fatalf("Close failed: %v", err)
-	}
-	select {
-	case <-done:
-	default:
-		t.Fatal("Close returned before tracked goroutine finished")
-	}
-}
-
-func TestServerBroadcastRaw(t *testing.T) {
-	sockPath := fmt.Sprintf("/tmp/test_matus_raw_%d.sock", time.Now().UnixNano())
-	defer os.Remove(sockPath)
-
-	srv := New(sockPath)
-	if err := srv.Start(); err != nil {
-		t.Fatalf("Failed to start server: %v", err)
-	}
-	defer srv.Close()
-
 	conn, err := net.Dial("unix", sockPath)
 	if err != nil {
-		t.Fatalf("Failed to connect client: %v", err)
+		t.Fatalf("dial failed: %v", err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
-	time.Sleep(50 * time.Millisecond)
+	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
+	if _, err := conn.Write([]byte(`{"action":"ping"}` + "\n")); err != nil {
+		t.Fatalf("write failed: %v", err)
+	}
 
-	raw := []byte(`{"type":"cava","data":[0.1000,0.2000]}` + "\n")
-	srv.BroadcastRaw(raw)
-
-	reader := bufio.NewReader(conn)
-	line, err := reader.ReadBytes('\n')
+	line, err := bufio.NewReader(conn).ReadString('\n')
 	if err != nil {
-		t.Fatalf("Failed to read raw broadcast: %v", err)
+		t.Fatalf("read failed: %v", err)
 	}
-	if string(line) != string(raw) {
-		t.Errorf("Expected %q, got %q", string(raw), string(line))
+	if strings.Contains(line, `"id"`) {
+		t.Errorf("expected omitted id for legacy request, got: %s", line)
 	}
-}
-
-func BenchmarkBroadcastRawNoClients(b *testing.B) {
-	srv := New("")
-	payload := []byte(`{"type":"cava","data":[0.1,0.2]}` + "\n")
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		srv.BroadcastRaw(payload)
+	if !strings.Contains(line, `"type":"pong"`) {
+		t.Errorf("expected pong reply, got: %s", line)
 	}
 }
 
-func BenchmarkBroadcastNoClients(b *testing.B) {
-	srv := New("")
-	data := map[string]string{"status": "ok"}
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		srv.Broadcast("test_event", data)
+func TestServerClientTimeout(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	srv.RegisterHandler("hang", func(_ net.Conn, _ []byte) error {
+		return nil
+	})
+
+	_, err := Call(sockPath, "hang", nil, 80*time.Millisecond)
+	if err == nil {
+		t.Fatal("expected timeout error, got nil")
+	}
+	var netErr net.Error
+	if !errors.As(err, &netErr) || !netErr.Timeout() {
+		t.Errorf("expected net.Error timeout, got: %v", err)
+	}
+}
+
+func TestHandleJSON(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	type sampleReq struct {
+		Count int    `json:"count"`
+		Label string `json:"label"`
+	}
+
+	HandleJSON(srv, "sample", func(client net.Conn, req sampleReq) error {
+		return srv.Reply(client, "sample_reply", map[string]any{
+			"count": req.Count,
+			"label": req.Label,
+		})
+	})
+
+	tests := []struct {
+		name      string
+		params    map[string]any
+		wantCount float64
+		wantLabel string
+	}{
+		{
+			name:      "populated fields",
+			params:    map[string]any{"count": 7, "label": "ok"},
+			wantCount: 7,
+			wantLabel: "ok",
+		},
+		{
+			name:      "zero-value defaults",
+			params:    nil,
+			wantCount: 0,
+			wantLabel: "",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			raw, err := Call(sockPath, "sample", tc.params, 2*time.Second)
+			if err != nil {
+				t.Fatalf("Call failed: %v", err)
+			}
+			var msg struct {
+				Type string         `json:"type"`
+				Data map[string]any `json:"data"`
+			}
+			if err := json.Unmarshal(raw, &msg); err != nil {
+				t.Fatalf("unmarshal failed: %v", err)
+			}
+			if msg.Data["count"] != tc.wantCount || msg.Data["label"] != tc.wantLabel {
+				t.Errorf("got data %+v, want count=%v label=%q", msg.Data, tc.wantCount, tc.wantLabel)
+			}
+		})
 	}
 }

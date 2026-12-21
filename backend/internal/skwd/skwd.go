@@ -167,45 +167,18 @@ func (s *Service) handleWalldStateChange(connected bool) {
 
 func (s *Service) registerHandlers() {
 	s.srv.RegisterHandler("skwd_apply", s.handleApply)
-	s.srv.RegisterHandler("skwd.apply", s.handleApply)
-
 	s.srv.RegisterHandler("skwd_set_paused", s.handleSetPaused)
-	s.srv.RegisterHandler("skwd.set_paused", s.handleSetPaused)
-	s.srv.RegisterHandler("skwd.setPaused", s.handleSetPaused)
-
 	s.srv.RegisterHandler("skwd_battery", s.handleBattery)
-	s.srv.RegisterHandler("skwd.battery", s.handleBattery)
-
 	s.srv.RegisterHandler("skwd_stop", s.handleStop)
-	s.srv.RegisterHandler("skwd.stop", s.handleStop)
-
 	s.srv.RegisterHandler("skwd_shutdown", s.handleShutdown)
-	s.srv.RegisterHandler("skwd.shutdown", s.handleShutdown)
-
 	s.srv.RegisterHandler("skwd_resume", s.handleResume)
-	s.srv.RegisterHandler("skwd.resume", s.handleResume)
-
 	s.srv.RegisterHandler("skwd_status", s.handleStatus)
-	s.srv.RegisterHandler("skwd.status", s.handleStatus)
-
 	s.srv.RegisterHandler("skwd_transitions", s.handleTransitions)
-	s.srv.RegisterHandler("skwd.transitions", s.handleTransitions)
-
 	s.srv.RegisterHandler("skwd_we_list", s.handleWEList)
-	s.srv.RegisterHandler("skwd.we_list", s.handleWEList)
-
 	s.srv.RegisterHandler("skwd_we_search", s.handleWESearch)
-	s.srv.RegisterHandler("skwd.we_search", s.handleWESearch)
-
 	s.srv.RegisterHandler("skwd_we_inventory", s.handleWEInventory)
-	s.srv.RegisterHandler("skwd.we_inventory", s.handleWEInventory)
-
 	s.srv.RegisterHandler("skwd_we_subscribe", s.handleWESubscribe)
-	s.srv.RegisterHandler("skwd.we_subscribe", s.handleWESubscribe)
-
 	s.srv.RegisterHandler("skwd_we_unsubscribe", s.handleWEUnsubscribe)
-	s.srv.RegisterHandler("skwd.we_unsubscribe", s.handleWEUnsubscribe)
-
 	s.srv.RegisterHandler("ensure_thumb", s.handleEnsureThumb)
 	s.srv.RegisterHandler("ensure_poster", s.handleEnsurePoster)
 }

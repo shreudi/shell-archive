@@ -35,12 +35,7 @@ Item {
     }
 
     Component.onCompleted: {
-        if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_power_profile")
-    }
-
-    Connections {
-        function onPowerReceived(data) {
+        MatusDaemonService.subscribe("power", function (data) {
             if (!data)
                 return
             root.available = data.available ?? false
@@ -48,13 +43,9 @@ Item {
             root.activeProfile = data.activeProfile || "balanced"
             root.availableProfiles = data.availableProfiles || [root.activeProfile]
             MatusLogger.log("Pow", "Power state: " + root.activeProfile + " (" + root.backend + ")")
-        }
-
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_power_profile")
-        }
-
-        target: MatusDaemonService
+        })
+        MatusDaemonService.onConnected(function () {
+            MatusDaemonService.send("get_power_profile")
+        })
     }
 }

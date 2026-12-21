@@ -59,10 +59,24 @@ Item {
     }
 
     Component.onCompleted: {
-        if (MatusDaemonService.isConnected) {
+        MatusDaemonService.subscribe("cava", function (data) {
+            if (data)
+                root.cavaData = data
+        })
+        MatusDaemonService.subscribe("cava_state", function (data) {
+            if (!data)
+                return
+            root.isSilent = data.isSilent ?? true
+            root.active = data.active ?? false
+            if (data.bars && data.bars.length > 0)
+                root.cavaData = data.bars
+        })
+        MatusDaemonService.onConnected(function () {
             root.configure()
+            for (let i = 0; i < root._retainedCount; i++)
+                MatusDaemonService.send("cava_retain")
             MatusDaemonService.send("get_cava")
-        }
+        })
     }
 
     Timer {
@@ -84,36 +98,5 @@ Item {
         }
 
         target: MatusConfig.visualiser
-    }
-
-    Connections {
-        function onCavaReceived(data) {
-            if (data)
-                root.cavaData = data
-        }
-
-        function onCavaStateReceived(data) {
-            if (!data)
-                return
-            root.isSilent = data.isSilent ?? true
-            root.active = data.active ?? false
-            if (data.bars && data.bars.length > 0)
-                root.cavaData = data.bars
-        }
-
-        target: MatusDaemonService
-    }
-
-    Connections {
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected) {
-                root.configure()
-                for (let i = 0; i < root._retainedCount; i++)
-                    MatusDaemonService.send("cava_retain")
-                MatusDaemonService.send("get_cava")
-            }
-        }
-
-        target: MatusDaemonService
     }
 }

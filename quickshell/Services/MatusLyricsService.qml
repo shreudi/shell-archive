@@ -445,12 +445,11 @@ Item {
     }
 
     Connections {
-        function onLyricsReceived(data) {
-            root.receiveLyrics(data)
-        }
-
-        function onMprisPositionReceived(data) {
-            root.receiveProbe(data)
+        function onMessageReceived(type, data) {
+            if (type === "lyrics")
+                root.receiveLyrics(data)
+            else if (type === "mpris_position")
+                root.receiveProbe(data)
         }
 
         target: MatusDaemonService

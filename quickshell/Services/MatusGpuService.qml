@@ -29,23 +29,8 @@ Item {
             root.gpuTemp = temp
     }
 
-    Connections {
-        function onGpuSelectionChanged() {
-            if (root.gpuCount < 2)
-                return
-            root.gpuUsage = 0
-            root.gpuTemp = 0
-            MatusDaemonService.send("set_gpu_selection", {
-                "index": root.selectedIndex
-            })
-            MatusLogger.log("Gpu", "Monitored GPU switched to index " + root.selectedIndex + ": " + root.gpuName)
-        }
-
-        target: MatusConfig.bar.widgets.monitors
-    }
-
-    Connections {
-        function onMetricsReceived(data) {
+    Component.onCompleted: {
+        MatusDaemonService.subscribe("metrics", function (data) {
             if (!data || !data.gpu)
                 return
             var gpu = data.gpu
@@ -53,7 +38,7 @@ Item {
             if (gpu.state && gpu.state !== root.gpuState)
                 MatusLogger.log("Gpu", "Sampling state: " + root.gpuState + " -> " + gpu.state)
             root.gpuState = gpu.state || "active"
-            // Arrays from metricsReceived arrive as V4Sequence where Array.isArray() is false.
+            // Arrays from metrics arrive as V4Sequence where Array.isArray() is false.
             if (gpu.list && !MatusEqual.objectArrayEqual(root.gpuList, gpu.list))
                 root.gpuList = gpu.list
 
@@ -67,8 +52,21 @@ Item {
                     "index": root.selectedIndex
                 })
             }
+        })
+    }
+
+    Connections {
+        function onGpuSelectionChanged() {
+            if (root.gpuCount < 2)
+                return
+            root.gpuUsage = 0
+            root.gpuTemp = 0
+            MatusDaemonService.send("set_gpu_selection", {
+                "index": root.selectedIndex
+            })
+            MatusLogger.log("Gpu", "Monitored GPU switched to index " + root.selectedIndex + ": " + root.gpuName)
         }
 
-        target: MatusDaemonService
+        target: MatusConfig.bar.widgets.monitors
     }
 }

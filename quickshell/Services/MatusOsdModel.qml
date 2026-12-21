@@ -263,8 +263,8 @@ Item {
     Connections {
         property bool initialized: false
 
-        function onKeyboardLocksReceived(data) {
-            if (!data)
+        function onMessageReceived(type, data) {
+            if (type !== "keyboard_locks" || !data)
                 return
             const newCaps = data.capsLock ?? false
             const newNum = data.numLock ?? false

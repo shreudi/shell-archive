@@ -109,25 +109,16 @@ Item {
     }
 
     Component.onCompleted: {
-        if (MatusDaemonService.isConnected)
-            MatusDaemonService.send("get_recorder")
-    }
-
-    Connections {
-        function onRecorderReceived(data) {
+        MatusDaemonService.subscribe("recorder", function (data) {
             if (!data)
                 return
             root.isRecording = data.recording ?? false
             root.isPaused = data.paused ?? false
             root.elapsedSeconds = data.elapsedSeconds ?? 0
             root.formattedElapsed = data.formattedElapsed || "00:00"
-        }
-
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_recorder")
-        }
-
-        target: MatusDaemonService
+        })
+        MatusDaemonService.onConnected(function () {
+            MatusDaemonService.send("get_recorder")
+        })
     }
 }

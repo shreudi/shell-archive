@@ -123,7 +123,9 @@ Item {
     }
 
     function _requestHyprRounding(): void {
-        MatusDaemonService.hyprGetOption("decoration:rounding")
+        MatusDaemonService.send("hypr_getoption", {
+            "option": "decoration:rounding"
+        })
     }
 
     Component.onCompleted: {
@@ -214,9 +216,9 @@ Item {
                 root._requestHyprRounding()
         }
 
-        function onHyprOptionReceived(option, data) {
-            if (option === "decoration:rounding" && data && typeof data.int === "number")
-                root.hyprRounding = data.int
+        function onMessageReceived(type, data) {
+            if (type === "hypr_option" && data && data.option === "decoration:rounding" && data.value && typeof data.value.int === "number")
+                root.hyprRounding = data.value.int
         }
 
         target: MatusDaemonService
