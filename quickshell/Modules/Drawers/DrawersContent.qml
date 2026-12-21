@@ -457,14 +457,6 @@ Item {
     }
 
     Connections {
-        function onToggleLauncher() {
-            root.toggleLauncher()
-        }
-
-        target: MatusOverlays
-    }
-
-    Connections {
         function onSleepRequested() {
             root.closeLauncher()
         }

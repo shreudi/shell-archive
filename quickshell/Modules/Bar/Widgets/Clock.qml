@@ -65,7 +65,7 @@ MouseArea {
     onClicked: {
         if (root.interactive) {
             MatusSoundService.playUi("ui-click")
-            MatusOverlays.toggleDashboard("home", root)
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["home", root])
         }
     }
 

@@ -21,7 +21,7 @@ MatusBarPillWidget {
         if (action === "mediaPlayer")
             MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [root])
         else if (action === "dashboard")
-            MatusOverlays.toggleDashboard("music", root)
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["music", root])
     }
 
     // Bars spread across the pill's inner axis as the pill widens.

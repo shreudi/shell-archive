@@ -65,7 +65,7 @@ Item {
         slotStartRadius: root.slotStartRadius
         slotEndRadius: root.slotEndRadius
         spacing: root.hasActiveActions ? actionGap : 0
-        onClicked: MatusOverlays.toggleControlCenter()
+        onClicked: MatusOverlays.requestOverlay("controlCenter")
 
         GridLayout {
             id: statusRow
@@ -281,7 +281,7 @@ Item {
             onPressed: function (mouse) {
                 chrome.triggerRipple(mouse.x, mouse.y)
             }
-            onClicked: MatusOverlays.toggleControlCenter()
+            onClicked: MatusOverlays.requestOverlay("controlCenter")
         }
 
         // Indicator row (horizontal) / column (vertical) — materialView sizes from the visible one

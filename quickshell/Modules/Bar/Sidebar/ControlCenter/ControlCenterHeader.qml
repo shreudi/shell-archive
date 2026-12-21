@@ -364,7 +364,7 @@ Rectangle {
                 Hyprland.dispatch("hl.dsp.global('matushell:lock')")
             } else if (action === "power") {
                 actionsRoot.closeRequested()
-                MatusOverlays.togglePowerMenu()
+                MatusOverlays.requestOverlay("powerMenu")
             }
         }
 

@@ -139,7 +139,7 @@ MatusBarPillWidget {
         }
     }
 
-    onClicked: MatusOverlays.toggleDashboard("clock", root)
+    onClicked: MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["clock", root])
 
     Component.onCompleted: Qt.callLater(() => ready = true)
 

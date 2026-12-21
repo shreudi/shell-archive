@@ -12,6 +12,7 @@ Singleton {
     property int pendingBarReveals: 0
     property var barContent: null
     property var drawersContent: null
+    property var dynamicIsland: null
     property var systemTrayPopup: null
     property var taskbarPreviewPopup: null
     property var activeOverlay: null
@@ -26,24 +27,7 @@ Singleton {
     property var _lastUsed: ({})
     property int _warmCount: 0
 
-    signal toggleSystemTray(var anchorWidget, var trayItemData)
-    signal showTaskbarPreview(var anchorWidget, var appData)
-    signal hideTaskbarPreview
     signal confirmUnpinTaskbarApp(string appId)
-    signal toggleMediaPlayer(var anchorWidget)
-    signal toggleDashboard(var view, var anchorWidget)
-    signal toggleActiveWindow(var anchorWidget)
-    signal toggleControlCenter
-    signal toggleSidebar
-    signal togglePowerMenu
-    signal toggleNotifPanel
-    signal togglePowerProfile(var anchorWidget)
-    signal toggleSystemMonitor
-    signal toggleLauncher
-    signal toggleWallpaperPicker
-    signal toggleHub
-    signal toggleHubChapter(int chapterIdx, int subPageIdx)
-    signal toggleWidgetSettings(int subPageIdx)
     signal pickColor
     signal snipRequested(int mode)
     signal recordRequested(int mode)
@@ -155,6 +139,35 @@ Singleton {
     }
 
     function requestOverlay(key, methodName, args) {
+        if (key === "controlCenter") {
+            if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard")
+                requestOverlay("dashboard", "toggleWithView", ["controlcenter", null])
+            else
+                requestOverlay("sidebar", "toggleToPage", [0])
+            return
+        }
+        if (key === "notifications") {
+            if (MatusConfig.bar.widgets.notifications.clickAction === "dashboard")
+                requestOverlay("dashboard", "toggleWithView", ["notifications", null])
+            else
+                requestOverlay("sidebar", "toggleToPage", [1])
+            return
+        }
+        if (key === "dashboard" && barContent && barContent.geometry.isDynamicIslandActive) {
+            if (dynamicIsland)
+                dynamicIsland.toggleWithView((args && args[0]) || "home")
+            return
+        }
+        if (key === "powerMenu" && barContent && barContent.geometry.isDynamicIslandActive && MatusConfig.bar.island.power) {
+            if (dynamicIsland) {
+                if (dynamicIsland.powerActive)
+                    dynamicIsland.closePower()
+                else
+                    dynamicIsland.openPower()
+            }
+            return
+        }
+
         const entry = _registry[key]
         if (!entry || !entry.loader)
             return

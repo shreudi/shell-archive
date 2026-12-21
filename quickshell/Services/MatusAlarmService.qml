@@ -111,7 +111,7 @@ Item {
         // Use "default" action id so IslandNotificationPopup card clicks trigger it.
         MatusNotificationService.sendNotificationActions("", label, timeStr, true, "Alarm", [["default", "View"]], key => {
             if (key === "default")
-                MatusOverlays.toggleDashboard("clock", null)
+                MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["clock", null])
         })
         autoStopTimer.restart()
         MatusLogger.log("Alarm", "Ringing alarm: " + label + " (" + timeStr + ")")

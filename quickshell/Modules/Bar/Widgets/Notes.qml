@@ -7,5 +7,5 @@ MatusBarIconWidget {
 
     widgetId: "notes"
     iconName: "edit_note"
-    onClicked: MatusOverlays.toggleDashboard("notes", root)
+    onClicked: MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["notes", root])
 }

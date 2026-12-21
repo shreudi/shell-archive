@@ -70,7 +70,7 @@ Bar widget that displays the OS/distro logo and fires the Launcher toggle. Lives
     *   `"custom"` — renders an image from `MatusConfig.osIconPath` (`~` expanded to `$HOME`). Full-color by default; enable `MatusConfig.osIconTint` to apply the same colorization pipeline as auto mode.
     *   Fallback — Material Symbol `dvr` glyph (color `Theming.primary`) if no icon resolves in auto mode, or when custom mode has an empty path.
 *   **Config:** `MatusConfig.osIconMode` (`"auto"` default | `"custom"`), `MatusConfig.osIconPath` (path for custom mode; `""` default), `MatusConfig.osIconTint` (`false` default; applies theme colorization to custom icons).
-*   **Action:** Fires `MatusOverlays.toggleLauncher()` on click (see [§9 MatusOverlays](#9-related-matusoverlays-core-singleton)).
+*   **Action:** Calls `MatusOverlays.drawersContent.toggleLauncher()` on click (see [§9 MatusOverlays](#9-related-matusoverlays-core-singleton)).
 
 ---
 
@@ -749,7 +749,7 @@ Transition-window `MultiEffect` blur wrapper (`progress`: `0 → 1`): blurs cont
 
 ## 9. Related: `MatusOverlays` (Core Singleton)
 
-Inter-module signal hub (`qs.Core`, file `quickshell/Core/MatusOverlays.qml`) that decouples bar toggle widgets from their target panels. Instead of injecting panel references into widgets, widgets emit signals via `MatusOverlays` and the shell root wires them to the appropriate panel's `toggle()`.
-*   **Properties:** `barContent` (`var`), `drawersContent` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
-*   **Signals:** `toggleControlCenter()`, `togglePowerMenu()`, `toggleNotifPanel()`, `toggleMediaPlayer()`, `togglePowerProfile(var anchorWidget)`, `toggleSystemMonitor()`, `toggleLauncher()`, `toggleWallpaperPicker()` (back-compat — routes through `Hub.toggleWallpaperPicker()`), `toggleHub()`, `pickColor()`, `showTextOsd(string icon, string text)`. Anchor-carrying signals (`togglePowerProfile`, `toggleDashboard`) are routed by the shell root via `loader.toggleAs("toggleWithAnchor", [widget])` so warm loaders receive the triggering widget for `SizeMode.Small` anchoring.
-*   **Pattern:** Bar widgets call `MatusOverlays.toggleControlCenter()` in `onClicked`. The shell root has a `Connections { target: MatusOverlays }` that routes each signal to the corresponding panel instance. This avoids tight coupling between widget Loaders and panel singletons.
+Inter-module registry and overlay router (`qs.Core`, file `quickshell/Core/MatusOverlays.qml`) that decouples bar toggle widgets, shortcuts, and services from their target panels.
+*   **Properties:** `barContent` (`var`), `drawersContent` (`var`), `dynamicIsland` (`var`), `systemTrayPopup` (`var`), `taskbarPreviewPopup` (`var`) — registry slots filled by each module's `Component.onCompleted`; `activePopups` (`int`) — open-panel counter driving bar auto-reveal. `shellReady` (`readonly bool`) — composite readiness gate (`configLoaded && barContent && drawersContent`) that visible shell surfaces gate their reveal on. See [startup-and-boot.md](../architecture/startup-and-boot.md).
+*   **Routing:** `MatusOverlays.requestOverlay(key, methodName, args)` loads lazy overlays if needed, replays the queued method on `notifyLoaded(key)`, resolves `controlCenter`/`notifications` `clickAction` routing, and delegates `dashboard`/`powerMenu` to `dynamicIsland` when active. Remaining signals cover non-overlay actions (`confirmUnpinTaskbarApp`, `pickColor`, `snipRequested`, `recordRequested`, `recordFullscreenNow`, `showTextOsd`, `flushOverlays`, overview signals).
+*   **Pattern:** Bar widgets call `MatusOverlays.requestOverlay("controlCenter")` (or e.g. `MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [root])`) in `onClicked`. Non-loader actions call the host directly (e.g. `drawersContent.toggleLauncher()`, `taskbarPreviewPopup.hidePreview()`).

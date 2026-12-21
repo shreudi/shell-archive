@@ -681,7 +681,7 @@ BackgroundWidgetRoot {
                     iconColor: root.iconBtnOn
                     hoverIconColor: Theming.primaryOn
                     rippleColor: Theming.primary
-                    onClicked: MatusOverlays.toggleHub()
+                    onClicked: MatusOverlays.requestOverlay("hub")
                 }
 
                 MatusIconButton {
@@ -695,7 +695,7 @@ BackgroundWidgetRoot {
                     iconColor: root.iconBtnOn
                     hoverIconColor: Theming.errorOn
                     rippleColor: Theming.error
-                    onClicked: MatusOverlays.togglePowerMenu()
+                    onClicked: MatusOverlays.requestOverlay("powerMenu")
                 }
             }
         }
@@ -761,7 +761,7 @@ BackgroundWidgetRoot {
                     iconColor: Theming.surfaceOn
                     hoverIconColor: Theming.primaryOn
                     rippleColor: Theming.primary
-                    onClicked: MatusOverlays.toggleHub()
+                    onClicked: MatusOverlays.requestOverlay("hub")
                 }
 
                 // Floating circular avatar overlapping hero banner
@@ -953,7 +953,7 @@ BackgroundWidgetRoot {
                         iconColor: root.iconBtnOn
                         hoverIconColor: Theming.errorOn
                         rippleColor: Theming.error
-                        onClicked: MatusOverlays.togglePowerMenu()
+                        onClicked: MatusOverlays.requestOverlay("powerMenu")
                     }
                 }
             }

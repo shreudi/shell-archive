@@ -9,7 +9,7 @@ MatusBarIconWidget {
 
     widgetId: "notificationToggle"
     iconName: MatusNotificationService.dndEnabled ? "notifications_paused" : "notifications"
-    onClicked: MatusOverlays.toggleNotifPanel()
+    onClicked: MatusOverlays.requestOverlay("notifications")
 
     Rectangle {
         id: badge

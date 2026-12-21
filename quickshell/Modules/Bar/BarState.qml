@@ -157,7 +157,7 @@ Item {
                 return
             const hovered = root.dashboardTopHovered
             if (hovered && !MatusOverlays.activeOverlay)
-                MatusOverlays.toggleDashboard("home", null)
+                MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["home", null])
         }
 
         target: root

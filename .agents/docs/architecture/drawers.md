@@ -107,7 +107,7 @@ The launcher provides an extensible plugin registry in `LauncherCommands.qml`:
    - `>wall` (`WallpaperView.qml`): Live wallpaper carousel with instant dry-run recoloring.
    - `>scheme` (`SchemeView.qml`): Matugen scheme type picker — swatch rows with live dry-run trios, same list and apply flow as the Hub's ThemeSettings.
 2. **Action Commands:** Execute immediate functions without switching views:
-   - `>settings` → Invokes `MatusOverlays.toggleHub()`.
+   - `>settings` → Invokes `MatusOverlays.requestOverlay("hub")`.
    - `>dark` / `>light` / `>smart` → Invokes `Theming.setThemeMode(...)` (persist + recolor; smart defers the flip to matugen output).
    - `>random` → Invokes `MatusWallpaperService.applyRandomWallpaper()` behind the gamemode IPC lock (same guard as `WallpaperIpc.random`).
    - `>lock` → Invokes `Hyprland.dispatch("lockscreen")`.

@@ -7,5 +7,5 @@ MatusBarIconWidget {
 
     widgetId: "settingsToggle"
     iconName: "settings"
-    onClicked: MatusOverlays.toggleHub()
+    onClicked: MatusOverlays.requestOverlay("hub")
 }

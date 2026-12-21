@@ -27,12 +27,12 @@ MouseArea {
             return
         if (mouse.button === Qt.LeftButton) {
             if (trayItemData.onlyMenu && trayItemData.hasMenu)
-                MatusOverlays.toggleSystemTray(root, trayItemData)
+                MatusOverlays.requestOverlay("systemTray", "toggle", [root, trayItemData])
             else
                 trayItemData.activate()
         } else if (mouse.button === Qt.RightButton) {
             if (trayItemData.hasMenu)
-                MatusOverlays.toggleSystemTray(root, trayItemData)
+                MatusOverlays.requestOverlay("systemTray", "toggle", [root, trayItemData])
         } else if (mouse.button === Qt.MiddleButton) {
             trayItemData.secondaryActivate()
         }

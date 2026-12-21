@@ -67,7 +67,10 @@ Item {
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y)
         }
-        onClicked: MatusOverlays.toggleLauncher()
+        onClicked: {
+            if (MatusOverlays.drawersContent)
+                MatusOverlays.drawersContent.toggleLauncher()
+        }
 
         MatusSlotRipple {
             id: ripple
@@ -183,7 +186,10 @@ Item {
             bottomRightRadius: root.slotEndRadius
             width: root.orientation === BarGeometry.Orientation.Vertical ? (materialView.grouped ? Theming.barPillHeight : buttonSize) : (buttonSize + materialView.padH * 2)
             height: root.orientation === BarGeometry.Orientation.Vertical ? (buttonSize + materialView.padH * 2) : (materialView.grouped ? Theming.barPillHeight : buttonSize)
-            onClicked: MatusOverlays.toggleLauncher()
+            onClicked: {
+                if (MatusOverlays.drawersContent)
+                    MatusOverlays.drawersContent.toggleLauncher()
+            }
         }
 
         // Use IconImage — image://icon must not run through async Image

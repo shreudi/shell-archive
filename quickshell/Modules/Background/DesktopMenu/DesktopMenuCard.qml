@@ -171,7 +171,7 @@ Item {
                 title: "Change Wallpaper"
                 onClicked: {
                     MatusEditMode.finishDesktopMenuClose()
-                    MatusOverlays.toggleWallpaperPicker()
+                    MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
                 }
             }
 
@@ -185,7 +185,7 @@ Item {
                 title: "Settings"
                 onClicked: {
                     MatusEditMode.finishDesktopMenuClose()
-                    MatusOverlays.toggleHub()
+                    MatusOverlays.requestOverlay("hub")
                 }
             }
         }

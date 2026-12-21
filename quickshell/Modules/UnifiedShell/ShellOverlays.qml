@@ -23,22 +23,51 @@ Item {
 
     required property var bar
     readonly property bool _isDynamicIslandNotifs: root.bar && root.bar.geometry.isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup
+    readonly property var _overlayDescriptors: [
+        {
+            "key": "sidebar",
+            "component": sidebarComp,
+            "warm": true
+        },
+        {
+            "key": "powerProfile",
+            "component": powerProfileComp,
+            "warm": false
+        },
+        {
+            "key": "mediaPlayer",
+            "component": mediaPlayerComp,
+            "warm": false
+        },
+        {
+            "key": "dashboard",
+            "component": dashboardComp,
+            "warm": true
+        },
+        {
+            "key": "systemMonitor",
+            "component": systemMonitorComp,
+            "warm": false
+        },
+        {
+            "key": "activeWindow",
+            "component": activeWindowComp,
+            "warm": false
+        },
+        {
+            "key": "systemTray",
+            "component": systemTrayComp,
+            "warm": false
+        },
+        {
+            "key": "taskbarPreview",
+            "component": taskbarPreviewComp,
+            "warm": false
+        }
+    ]
 
     // Fill parent so BarPopout click-outside scrim stays screen-sized.
     anchors.fill: parent
-
-    Component.onCompleted: {
-        MatusOverlays.registerOverlay("sidebar", sidebarLoader, true)
-        MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false)
-        MatusOverlays.registerOverlay("dashboard", dashboardLoader, true)
-        MatusOverlays.registerOverlay("powerProfile", powerProfileLoader, false)
-        MatusOverlays.registerOverlay("systemMonitor", systemMonitorLoader, false)
-        MatusOverlays.registerOverlay("activeWindow", activeWindowLoader, false)
-        MatusOverlays.registerOverlay("systemTray", systemTrayLoader, false)
-        MatusOverlays.registerOverlay("taskbarPreview", taskbarPreviewLoader, false)
-        MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false)
-        MatusOverlays.registerOverlay("hub", hubLoader, false)
-    }
 
     // Adaptive contrast scrim
     LazyLoader {
@@ -57,123 +86,20 @@ Item {
         suppressed: root._isDynamicIslandNotifs || MatusEditMode.presented
     }
 
-    Loader {
-        id: sidebarLoader
+    // Item-hosted overlays instantiated from the descriptor table
+    Repeater {
+        model: root._overlayDescriptors
 
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("sidebar")
-
-        sourceComponent: BarSidebar.Sidebar {
-            bar: root.bar
-            hubToggleFn: () => MatusOverlays.requestOverlay("hub")
-            // Destroy-on-close loader, so active tracks the Hub's open state.
-            settingsOpen: hubLoader.active
-        }
+        delegate: OverlaySlot {}
     }
 
-    Loader {
-        id: powerProfileLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("powerProfile")
-
-        sourceComponent: PowerProfile {
-            bar: root.bar
-            onCloseFinished: powerProfileLoader.active = false
-        }
-    }
-
-    Loader {
-        id: mediaPlayerLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("mediaPlayer")
-
-        sourceComponent: MediaPlayer {
-            bar: root.bar
-            onCloseFinished: mediaPlayerLoader.active = false
-        }
-    }
-
-    Loader {
-        id: dashboardLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("dashboard")
-
-        sourceComponent: Dashboard {
-            bar: root.bar
-        }
-    }
-
-    Loader {
-        id: systemMonitorLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("systemMonitor")
-
-        sourceComponent: SystemMonitor {
-            bar: root.bar
-            onCloseFinished: systemMonitorLoader.active = false
-        }
-    }
-
-    Loader {
-        id: activeWindowLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("activeWindow")
-
-        sourceComponent: ActiveWindow {
-            bar: root.bar
-            onCloseFinished: activeWindowLoader.active = false
-        }
-    }
-
-    Loader {
-        id: systemTrayLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("systemTray")
-
-        sourceComponent: SystemTray.SystemTrayPopup {
-            bar: root.bar
-            onCloseFinished: systemTrayLoader.active = false
-        }
-    }
-
-    Loader {
-        id: taskbarPreviewLoader
-
-        active: false
-        anchors.fill: parent
-        asynchronous: true
-        onLoaded: MatusOverlays.notifyLoaded("taskbarPreview")
-
-        sourceComponent: TaskbarPopout.TaskbarPreviewPopup {
-            bar: root.bar
-            onCloseFinished: taskbarPreviewLoader.active = false
-        }
-    }
-
+    // Window-hosted overlays require LazyLoader rather than item-parented Loader
     LazyLoader {
         id: powerMenuLoader
 
         active: false
+        Component.onCompleted: MatusOverlays.registerOverlay("powerMenu", powerMenuLoader, false)
+        Component.onDestruction: MatusOverlays.unregisterOverlay("powerMenu")
 
         PowerMenu {
             bar: root.bar
@@ -185,6 +111,8 @@ Item {
         id: hubLoader
 
         active: false
+        Component.onCompleted: MatusOverlays.registerOverlay("hub", hubLoader, false)
+        Component.onDestruction: MatusOverlays.unregisterOverlay("hub")
 
         Hub {
             onCloseFinished: hubLoader.active = false
@@ -208,107 +136,99 @@ Item {
         onCancelled: _pendingAppId = ""
     }
 
-    // Overlay toggle routing
     Connections {
-        function onToggleSidebar() {
-            MatusOverlays.requestOverlay("sidebar", "toggleToPage", [0])
-        }
-
-        function onToggleControlCenter() {
-            if (MatusConfig.bar.widgets.controlCenter.clickAction === "dashboard") {
-                MatusOverlays.toggleDashboard("controlcenter", null)
-                return
-            }
-            // Control Center lives as the sidebar's first view (page 0)
-            MatusOverlays.requestOverlay("sidebar", "toggleToPage", [0])
-        }
-
-        function onTogglePowerMenu() {
-            // island renders a different one not this modal
-            if (root.bar && root.bar.geometry.isDynamicIslandActive && MatusConfig.bar.island.power)
-                return
-            MatusOverlays.requestOverlay("powerMenu")
-        }
-
-        function onToggleNotifPanel() {
-            if (MatusConfig.bar.widgets.notifications.clickAction === "dashboard") {
-                MatusOverlays.toggleDashboard("notifications", null)
-                return
-            }
-            // The notification panel lives as the sidebar's second view
-            MatusOverlays.requestOverlay("sidebar", "toggleToPage", [1])
-        }
-
-        function onToggleMediaPlayer(anchorWidget) {
-            if (MatusConfig.bar.widgets.mediaPlayer.clickAction === "dashboard") {
-                MatusOverlays.toggleDashboard("music", anchorWidget || null)
-                return
-            }
-            if (anchorWidget)
-                MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [anchorWidget])
-            else
-                MatusOverlays.requestOverlay("mediaPlayer")
-        }
-
-        function onToggleDashboard(view, anchorWidget) {
-            if (root.bar && root.bar.geometry.isDynamicIslandActive)
-                return
-            MatusOverlays.requestOverlay("dashboard", "toggleWithView", [view || "home", anchorWidget || null])
-        }
-
-        function onTogglePowerProfile(anchorWidget) {
-            if (MatusConfig.bar.widgets.powerProfile.clickAction === "dashboard") {
-                MatusOverlays.toggleDashboard("battery", anchorWidget || null)
-                return
-            }
-            if (anchorWidget)
-                MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [anchorWidget])
-            else
-                MatusOverlays.requestOverlay("powerProfile")
-        }
-
-        function onToggleSystemMonitor() {
-            MatusOverlays.requestOverlay("systemMonitor")
-        }
-
-        function onToggleActiveWindow(anchorWidget) {
-            MatusOverlays.requestOverlay("activeWindow", "toggleWithAnchor", [anchorWidget || null])
-        }
-
-        function onToggleHub() {
-            MatusOverlays.requestOverlay("hub")
-        }
-
-        function onToggleHubChapter(chapterIdx, subPageIdx) {
-            MatusOverlays.requestOverlay("hub", "openChapter", [chapterIdx, subPageIdx])
-        }
-
-        function onToggleWallpaperPicker() {
-            MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
-        }
-
-        function onToggleWidgetSettings(subPageIdx) {
-            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [subPageIdx])
-        }
-
-        function onToggleSystemTray(anchorWidget, trayItemData) {
-            MatusOverlays.requestOverlay("systemTray", "toggle", [anchorWidget, trayItemData])
-        }
-
-        function onShowTaskbarPreview(anchorWidget, appData) {
-            MatusOverlays.requestOverlay("taskbarPreview", "showApp", [anchorWidget, appData])
-        }
-
-        function onHideTaskbarPreview() {
-            if (MatusOverlays.taskbarPreviewPopup)
-                MatusOverlays.taskbarPreviewPopup.hidePreview()
-        }
-
         function onConfirmUnpinTaskbarApp(appId) {
             taskbarUnpinPopup._pendingAppId = appId
             taskbarUnpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the taskbar?", "Unpin")
         }
 
         target: MatusOverlays
+    }
+
+    Component {
+        id: sidebarComp
+
+        BarSidebar.Sidebar {
+            bar: root.bar
+            hubToggleFn: () => MatusOverlays.requestOverlay("hub")
+            // Destroy-on-close loader, so active tracks the Hub's open state.
+            settingsOpen: hubLoader.active
+        }
+    }
+
+    Component {
+        id: powerProfileComp
+
+        PowerProfile {
+            bar: root.bar
+        }
+    }
+
+    Component {
+        id: mediaPlayerComp
+
+        MediaPlayer {
+            bar: root.bar
+        }
+    }
+
+    Component {
+        id: dashboardComp
+
+        Dashboard {
+            bar: root.bar
+        }
+    }
+
+    Component {
+        id: systemMonitorComp
+
+        SystemMonitor {
+            bar: root.bar
+        }
+    }
+
+    Component {
+        id: activeWindowComp
+
+        ActiveWindow {
+            bar: root.bar
+        }
+    }
+
+    Component {
+        id: systemTrayComp
+
+        SystemTray.SystemTrayPopup {
+            bar: root.bar
+        }
+    }
+
+    Component {
+        id: taskbarPreviewComp
+
+        TaskbarPopout.TaskbarPreviewPopup {
+            bar: root.bar
+        }
+    }
+
+    component OverlaySlot: Loader {
+        id: slot
+
+        required property var modelData
+
+        active: false
+        anchors.fill: parent
+        asynchronous: true
+        sourceComponent: slot.modelData.component
+        Component.onCompleted: MatusOverlays.registerOverlay(slot.modelData.key, slot, slot.modelData.warm)
+        Component.onDestruction: MatusOverlays.unregisterOverlay(slot.modelData.key)
+        onLoaded: {
+            if (!slot.modelData.warm && slot.item && slot.item.closeFinished)
+                slot.item.closeFinished.connect(() => {
+                    slot.active = false
+                })
+            MatusOverlays.notifyLoaded(slot.modelData.key)
+        }
     }
 }
