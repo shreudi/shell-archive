@@ -6,8 +6,7 @@ import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
 
-// Per-widget context menu inside edit mode (DesktopMenuCard layout: flat card,
-// connected rows directly inside, no inner well)
+// Per-widget edit-mode context menu
 Item {
     id: root
 

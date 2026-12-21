@@ -116,10 +116,7 @@ Item {
     // Zero geometry while hidden so the chrome window mask contributes nothing
     width: root.visible ? implicitWidth : 0
     height: root.visible ? implicitHeight : 0
-    // Slide in from fully offscreen left on the same drawerProgress scalar as
-    // the card shift; clamped so the overshoot tail settles at the target
-    // instead of overlapping the card (the card overshoots right, away from it).
-    // Opacity tracks the same scalar so fade, slide, and card stay one motion.
+    // Slide in from left on drawerProgress, clamped so overshoot settles at target
     x: Math.round(root._targetX - (1.0 - root._clampedProgress) * (root._targetX + root._drawerWidth))
     y: root._targetY
     opacity: root._clampedProgress
@@ -220,9 +217,7 @@ Item {
         delayBase: 70
     }
 
-    // Edge-connected sidebar silhouette: flush left/top/bottom bezels,
-    // concave fillets flare the right edge into the top/bottom bezels
-    // (EditModeToolbar pattern, rotated; shadow decoupled, gotchas §23)
+    // Edge-connected sidebar silhouette with decoupled shadow (gotchas §23)
     Item {
         anchors.fill: parent
         layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled

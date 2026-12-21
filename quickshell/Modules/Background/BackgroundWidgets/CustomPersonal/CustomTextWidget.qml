@@ -2,25 +2,17 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Services
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Free text on the desktop, end4 CustomTextWidget port. Content is edited
-// from the Hub (the bottom-layer canvas never takes keyboard focus, so
-// in-canvas TextEdit editing can't work here); the gear handle deep-links to
-// its settings — one input row per line there, "\n" separates lines here
-// (Text renders newlines natively, aligned across the widest line).
-// Raw sizes preserved — bgwidgets don't use design tokens.
+// Free desktop text widget; edited from Hub (canvas never takes keyboard focus)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.customText
     readonly property color textColor: root.cfg.color === "" ? Theming.surfaceOn : Theming.roleColor(root.cfg.color)
     readonly property string fontStyle: root.cfg.fontStyle || "regular"
 
-    // --- Layout & Geometry ---
     widgetScale: MatusConfig.backgroundWidgets.customText.scale ?? 1.0
 
     implicitWidth: displayText.implicitWidth

@@ -15,16 +15,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// To-Do & Task Studio Desktop Widget.
-// One shared content tree driven by a style state machine
-// - Glass: ambient blurred wallpaper backdrop, hairline-bordered cards
-// - Material: flat M3 primaryContainer surface
-// - Blur: real-time bokeh dither blur backdrop
-// Sizes: 1x1 glance / 1x2 strip / 2x2 task deck / 2x3 split studio deck
+// To-do and task widget (1x1, 1x2, 2x2, 2x3; Material/Glass/Blur)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string sizeMode: "2x2"
     property string style: "material"
 
@@ -32,13 +26,11 @@ BackgroundWidgetRoot {
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
-    // --- Task State & Filters ---
     property string filter: "all" // "all" | "pending" | "done"
 
     property string quickInputText: ""
@@ -83,7 +75,6 @@ BackgroundWidgetRoot {
         return allTasks.length > 0 ? allTasks[0] : null
     }
 
-    // --- Style State Machine ---
     // Single resolution point for every per-style visual difference.
     // Content views and parts below read only these tokens — never branch on style themselves.
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
@@ -135,7 +126,6 @@ BackgroundWidgetRoot {
 
     readonly property color deleteHoverIcon: root.isMaterial ? Theming.errorContainerOn : Theming.error
 
-    // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: root.cellSpacing
 
     readonly property real singleWidth: root.cellWidth
@@ -152,7 +142,6 @@ BackgroundWidgetRoot {
 
     readonly property real snapWidth3: root.cellWidth3
 
-    // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
@@ -182,10 +171,7 @@ BackgroundWidgetRoot {
 
     property real widgetHeight: targetHeight
 
-    // --- Signals ---
     signal taskAdded
-
-    // --- Functions ---
 
     function getTaskShape(task) {
         if (!task)
@@ -243,8 +229,6 @@ BackgroundWidgetRoot {
         return true
     }
 
-    // --- Layout & Dimensions ---
-
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth
@@ -289,10 +273,6 @@ BackgroundWidgetRoot {
             return twoByTwoContent
         }
     }
-
-    // =========================================================================
-    // STYLE BACKDROPS
-    // =========================================================================
 
     // Glass: ambient blurred wallpaper + tint + glare specular
     Component {
@@ -389,11 +369,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // SHARED SIZE-MODE CONTENT VIEWS
-    // =========================================================================
-
-    // --- 1x1 Desk Tile: header glance + central progress summary ---
+    // 1x1 Desk Tile: header glance + central progress summary
     Component {
         id: oneByOneContent
 
@@ -461,7 +437,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 1x2 Horizontal Glance: single hero card — % + caption, actions, bottom progress anchor ---
+    // 1x2 Horizontal Glance: single hero card — % + caption, actions, bottom progress anchor
     Component {
         id: oneByTwoContent
 
@@ -531,7 +507,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x2 Full Interactive Task Deck: header, filter chips, task list, quick add ---
+    // 2x2 Full Interactive Task Deck: header, filter chips, task list, quick add
     Component {
         id: twoByTwoContent
 
@@ -610,7 +586,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x3 Split Studio Deck: left hero stats/categories | right task list + quick add ---
+    // 2x3 Split Studio Deck: left hero stats/categories | right task list + quick add
     Component {
         id: twoByThreeContent
 
@@ -777,10 +753,6 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // SHARED PARTS
-    // =========================================================================
-
     // Shape icon badge in header (identical to NotesWidget)
     component TodoHeaderBadge: Item {
         implicitWidth: 32
@@ -875,7 +847,6 @@ BackgroundWidgetRoot {
     component TodoFilterChip: Rectangle {
         id: chip
 
-        // --- Public API ---
         property string label: ""
         property bool active: false
 
@@ -918,7 +889,6 @@ BackgroundWidgetRoot {
     component TodoCategoryItem: Rectangle {
         id: catRow
 
-        // --- Public API ---
         property string label: ""
         property int count: 0
         property bool active: false

@@ -14,16 +14,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Material 3 Expressive Sticky Notes & Ideas Desktop Studio.
-// One shared content tree driven by a style state machine (root tokens):
-// - Glass: ambient blurred wallpaper backdrop, hairline-bordered cards
-// - Material: flat M3 primaryContainer surface
-// - Blur: real-time bokeh dither blur backdrop
-// Sizes: 1x1 glance / 1x2 strip / 2x2 list+editor deck
+// Sticky notes and ideas widget (1x1, 1x2, 2x2; Material/Glass/Blur)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string sizeMode: "2x2"
     property string style: "material"
 
@@ -31,13 +25,11 @@ BackgroundWidgetRoot {
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
-    // --- Note State ---
     property string mode: "list" // "list" | "edit"
 
     property string editingId: ""
@@ -74,7 +66,6 @@ BackgroundWidgetRoot {
         return pinned || root.newestNote
     }
 
-    // --- Style State Machine ---
     // Single resolution point for every per-style visual difference.
     // Content views and parts below read only these tokens — never branch on style themselves.
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
@@ -122,7 +113,6 @@ BackgroundWidgetRoot {
 
     readonly property color emptySwatchFill: root.isBlur ? Theming.withAlpha("#ffffff", 0.20) : Theming.surfaceContainerHighest
 
-    // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: root.cellSpacing
 
     readonly property real singleWidth: root.cellWidth
@@ -137,7 +127,6 @@ BackgroundWidgetRoot {
 
     readonly property real snapWidth2: root.cellWidth2
 
-    // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
         switch (root._effectiveSizeMode) {
         case "1x1":
@@ -162,8 +151,6 @@ BackgroundWidgetRoot {
     property real widgetHeight: targetHeight
 
     readonly property string _effectiveSizeMode: (root.mode === "edit" && root.sizeMode !== "2x2") ? "2x2" : root.sizeMode
-
-    // --- Functions ---
 
     function openNewNote() {
         root.editingId = ""
@@ -229,8 +216,6 @@ BackgroundWidgetRoot {
         return "Untitled note"
     }
 
-    // --- Layout & Dimensions ---
-
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
     width: implicitWidth
@@ -279,10 +264,6 @@ BackgroundWidgetRoot {
             return twoByTwoContent
         }
     }
-
-    // =========================================================================
-    // STYLE BACKDROPS
-    // =========================================================================
 
     // Glass: ambient blurred wallpaper + tint + glare specular
     Component {
@@ -379,11 +360,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // SHARED SIZE-MODE CONTENT VIEWS
-    // =========================================================================
-
-    // --- 1x1 Mini Sticky Note Glance: pinned hero header + body preview ---
+    // 1x1 Mini Sticky Note Glance: pinned hero header + body preview
     Component {
         id: oneByOneContent
 
@@ -496,7 +473,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 1x2 Horizontal Glance: left badge/count/capture | right featured note card ---
+    // 1x2 Horizontal Glance: left badge/count/capture | right featured note card
     Component {
         id: oneByTwoContent
 
@@ -636,7 +613,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x2 Full Interactive Notes Deck: list stage <-> edit stage ---
+    // 2x2 Full Interactive Notes Deck: list stage <-> edit stage
     Component {
         id: twoByTwoContent
 
@@ -1100,10 +1077,6 @@ BackgroundWidgetRoot {
             }
         }
     }
-
-    // =========================================================================
-    // SHARED PARTS
-    // =========================================================================
 
     // Shape icon badge in notes header
     component NoteHeaderBadge: Item {

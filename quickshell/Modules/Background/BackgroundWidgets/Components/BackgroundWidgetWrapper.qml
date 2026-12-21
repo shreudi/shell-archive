@@ -10,7 +10,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     default property alias content: contentSlot.data
 
     property bool locked: root.canvas ? root.canvas.locked : true
@@ -29,7 +28,6 @@ Item {
     property string currentMode: ""
     property var canvas: null
 
-    // --- Layout & Geometry ---
     readonly property bool dragging: dragArea.drag.active
     // Edit mode ignores the canvas lock: widgets are always editable there
     readonly property bool _dragLocked: root.locked && !MatusEditMode.active
@@ -41,7 +39,6 @@ Item {
     // Edit mode: always selectable. Unlocked canvas: selectable only while unlocked
     readonly property bool _isSelected: root.registryId !== "" && MatusEditMode.selectedWidget === root.registryId && (MatusEditMode.active || !root._dragLocked)
 
-    // --- Local State ---
     property bool pulsing: false
     property bool lockPulseArmed: false
     property real pulseScale: root.pulsing ? 1.04 : 1.0
@@ -57,8 +54,6 @@ Item {
     signal resizeCommitted(real newScale, real newX, real newY, bool posChanged)
     signal modeChanged(string newMode)
     signal modeCycleRequested
-
-    // --- Functions ---
 
     // Widget box in scene coords (transform-aware) for menu/panel anchoring
     function _sceneRect() {

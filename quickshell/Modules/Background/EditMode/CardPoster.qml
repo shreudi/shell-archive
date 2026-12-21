@@ -9,8 +9,7 @@ import qs.Services
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Edit-mode card underlay: sharp wallpaper, clipped blueprint grid, and sweep
-// band scaled in lockstep with the desktop stack and shell stage.
+// Edit-mode card underlay with wallpaper, clipped grid, and sweep band
 Item {
     id: root
 

@@ -9,14 +9,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Material 3 Expressive System Resources widget: CPU, RAM, GPU, Disk, and Battery
-// stat cards with full-card fluid wave fills, smooth linear levels, and integrated
-// bottom-left morphing M3 shape fills with adaptive contrast and per-card Hub visibility toggles.
-// One shared content tree driven by a style state machine (Material / Glass / Blur).
+// System resources stat cards (CPU, RAM, GPU, Disk, Battery) with wave/linear/shape fills
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property bool vertical: false
     property string cardType: ""
     property string style: MatusConfig.backgroundWidgets.resources.style || "material"
@@ -25,11 +21,9 @@ BackgroundWidgetRoot {
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
-    // --- Layout & Dimensions ---
     readonly property real cardSpacing: root.cellSpacing
 
     readonly property real cardHeight: root.cellHeight
@@ -38,20 +32,17 @@ BackgroundWidgetRoot {
 
     readonly property real cornerRadius: 26
 
-    // --- Style State Machine ---
     // Hairline card chrome — glass only (material and blur have zero borders)
     readonly property real cardBorderWidth: root.isGlass ? 1 : 0
 
     readonly property color warningCardBg: root.isMaterial ? Theming.errorContainer : (root.isBlur ? Theming.withAlpha(Theming.errorContainer, 0.35) : Theming.withAlpha(Theming.errorContainer, 0.45))
 
-    // --- Warning Thresholds ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold || (MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold && MatusResourceService.cpuTemp > 0)
 
     readonly property bool memWarning: MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold
 
     readonly property bool gpuWarning: MatusGpuService.gpuAvailable && (MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold || (MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold && MatusGpuService.gpuTemp > 0))
 
-    // --- Animation State ---
     readonly property bool isWaveMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "wave"
 
     readonly property bool isShapeMode: (MatusConfig.backgroundWidgets.resources.fillMode ?? "wave") === "shape"
@@ -60,7 +51,6 @@ BackgroundWidgetRoot {
 
     property bool animationsReady: false
 
-    // --- Helper Functions ---
     function getDiskSubtitle() {
         var total = MatusResourceService.diskTotalGb
         if (total <= 0)
@@ -121,7 +111,6 @@ BackgroundWidgetRoot {
         return root.isMaterial ? onColor : waveColor
     }
 
-    // --- Geometry & Bindings ---
     widgetScale: MatusConfig.backgroundWidgets.resources.scale ?? 1.0
 
     implicitWidth: root.cardType !== "" ? root.cardWidth : (contentLoader.item ? contentLoader.item.implicitWidth : root.cardWidth)
@@ -163,10 +152,6 @@ BackgroundWidgetRoot {
         anchors.fill: parent
         sourceComponent: gridContent
     }
-
-    // =========================================================================
-    // CONTENT CONTAINER
-    // =========================================================================
 
     Component {
         id: gridContent
@@ -342,15 +327,10 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // INLINE REUSABLE COMPONENTS
-    // =========================================================================
-
-    // Material 3 Expressive Resource Card with dual-tone contrast and wave/linear/shape modes
+    // Resource metric card with wave/linear/shape modes
     component ResourceCard: Item {
         id: card
 
-        // --- Public API ---
         property string title: ""
         property string headerMetric: ""
         property string subtitle: ""
@@ -363,7 +343,6 @@ BackgroundWidgetRoot {
         property color accentOn: Theming.primaryOn
         property color containerColor: Theming.primaryContainer
 
-        // --- Local State ---
         readonly property real targetFill: Math.max(0.04, Math.min(0.98, card.valuePercent / 100))
         property real fillLevel: targetFill
         readonly property real cornerRadius: root.cornerRadius
@@ -405,7 +384,6 @@ BackgroundWidgetRoot {
         property real shapeRotationAngle: 0
         readonly property int currentShapePresetInt: getShapeFromPool(card.currentPoolIndex)
 
-        // --- Helper Functions ---
         function getShapeFromPool(idx) {
             if (card.shapePool && card.shapePool.length > 0) {
                 var safeIdx = Math.max(0, Math.min(card.shapePool.length - 1, idx))

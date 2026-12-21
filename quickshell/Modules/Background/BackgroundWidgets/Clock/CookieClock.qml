@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -11,28 +10,23 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Cookie clock widget — M3 Expressive morphing cookie clock with configurable dial, hands, and date.
-// ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
+// Morphing cookie clock widget (unscaled bases; scales via wrapper renderScale)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string style: MatusConfig.backgroundWidgets.clock.cookie.style || "material"
     readonly property real implicitSize: 230
     readonly property bool isMaterial: root.style === "material"
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: !root.isMaterial && !root.isBlur
 
-    // --- Surface Visibility ---
     readonly property bool surfaceHidden: QsWindow.window ? !QsWindow.window.visible : false
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
-    // --- Colors & Styling ---
     readonly property color colBackground: Theming.withAlpha(Theming.primaryContainer, 0.95)
 
     readonly property color colOnBackground: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
@@ -47,7 +41,6 @@ BackgroundWidgetRoot {
 
     readonly property color colOnDateContainer: root.isMaterial ? Theming.secondaryContainerOn : Theming.surfaceOn
 
-    // --- Clock Time & Angles ---
     readonly property int clockHour: clock.date.getHours() % 12
 
     readonly property int clockMinute: clock.date.getMinutes()
@@ -269,11 +262,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // Preset Background Containers
-    // =========================================================================
-
-    // Solid Material Preset: 100% original morphing cookie shape and drop shadow
+    // Solid Material preset container
     Component {
         id: materialContainer
 
@@ -464,9 +453,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- Inline Component Definitions ---
-
-    // 300ms emphasized morph — end4 "elementResize" timing for style/geometry transitions
+    // 300ms emphasized morph for style/geometry transitions
     component MorphAnim: NumberAnimation {
         duration: MatusMotion.durationMedium2
         easing.type: Easing.BezierSpline

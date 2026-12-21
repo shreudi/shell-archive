@@ -4,12 +4,10 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Alignment grid for manual widget positioning: aspect-fitted edge-to-edge
-// GPU grid with major division ticks and precision center crosshair reticle.
+// GPU alignment grid with major ticks and center crosshair reticle
 Item {
     id: root
 
-    // --- Public API ---
     property bool centerXActive: false
     property bool centerYActive: false
     property bool shown: true

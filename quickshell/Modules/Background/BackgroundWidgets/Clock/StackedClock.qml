@@ -7,20 +7,16 @@ import qs.Core
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Stacked clock widget — day name + ordinal date stacked above a large time
-// line, meridian tag below in 12h mode.
-// ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
+// Stacked clock widget (unscaled bases; scales via wrapper renderScale)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.clock.stacked
 
     readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
 
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
-    // --- Clock Time & Date ---
     readonly property date now: clock.date
 
     readonly property string displayHours: {
@@ -38,7 +34,6 @@ BackgroundWidgetRoot {
 
     readonly property string dayNumber: root.ordinal(now.getDate())
 
-    // --- Colors (matugen roles picked by config key) ---
     readonly property color timeColor: Theming.roleColor(root.cfg.timeColor)
 
     readonly property color labelColor: Theming.roleColor(root.cfg.labelColor)
@@ -104,9 +99,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // Shared Clock Text Layout Component
-    // =========================================================================
+    // Shared clock text layout component
     component ClockContent: ColumnLayout {
         id: content
 

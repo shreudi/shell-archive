@@ -6,7 +6,6 @@ import QtQuick
 Item {
     id: lifecycle
 
-    // --- Public API ---
     required property var target
     required property var host
 

@@ -8,13 +8,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Material 3 Expressive Weather Pill desktop widget:
-// Compact circular/pill tile supporting Material, Ambient Glass, and Liquid Frosted Bokeh Blur,
-// all masked to the organic MaterialShape.Shape.Pill.
+// M3 Expressive weather pill widget (Material, Glass, Blur)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.weather.pill
     readonly property string style: root.cfg.style || "material"
     readonly property bool isMaterial: root.style === "material"
@@ -26,13 +23,10 @@ BackgroundWidgetRoot {
     readonly property color accentColor: Theming.roleColor(root.cfg.accentColor)
     readonly property color accentColorOn: Theming.roleOnColor(root.cfg.accentColor)
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
-
-    // --- Layout & Geometry ---
 
     widgetScale: MatusConfig.backgroundWidgets.weather.pill.scale ?? 1.0
 
@@ -41,10 +35,7 @@ BackgroundWidgetRoot {
     width: implicitWidth
     height: implicitHeight
 
-    // =========================================================================
-    // Style Backdrops (lazy-loaded so Material mode allocates 0 mask/blur FBOs)
-    // =========================================================================
-
+    // Lazy-loaded style backdrops so Material allocates zero mask/blur FBOs
     Loader {
         anchors.fill: parent
         sourceComponent: root.isMaterial ? materialBackdrop : (root.isBlur ? blurBackdrop : glassBackdrop)
@@ -152,11 +143,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // Foreground Weather Pill Content
-    // =========================================================================
-
-    // Temperature Text (top-right)
+    // Temperature text (top-right)
     MatusText {
         anchors.right: parent.right
         anchors.top: parent.top

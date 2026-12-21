@@ -4,8 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Empty-state hint plus image drop target shared by custom images and stickers:
-// empty placeholders always accept a drop, replacing a pinned image stays edit-mode only
+// Empty-state hint and image drop target shared by custom images and stickers
 Item {
     id: root
 

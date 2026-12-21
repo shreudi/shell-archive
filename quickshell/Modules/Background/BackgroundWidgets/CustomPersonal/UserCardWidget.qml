@@ -14,9 +14,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Material 3 Expressive User Profile desktop widget: avatar tile, time-of-day greeting,
-// wallpaper hero profile card, and segmented uptime stats deck across 1x2, 2x2, and 2x3 size modes.
-// One shared content tree driven by a style state machine.
+// User profile card widget across 1x2, 2x2, and 2x3 layouts
 BackgroundWidgetRoot {
     id: root
 
@@ -265,10 +263,6 @@ BackgroundWidgetRoot {
         sourceComponent: twoByTwoContent
     }
 
-    // =========================================================================
-    // STYLE BACKDROPS
-    // =========================================================================
-
     // Glass: ambient blurred wallpaper + tint + glare specular
     Component {
         id: glassBackdrop
@@ -372,10 +366,6 @@ BackgroundWidgetRoot {
             }
         }
     }
-
-    // =========================================================================
-    // SHARED SIZE-MODE CONTENT VIEWS
-    // =========================================================================
 
     Component {
         id: oneByTwoContent
@@ -970,11 +960,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // INLINE REUSABLE COMPONENTS
-    // =========================================================================
-
-    // Primary M3 Lock Pill Button
+    // Primary M3 lock pill button
     component UserLockPillButton: Rectangle {
         id: lockBtn
 

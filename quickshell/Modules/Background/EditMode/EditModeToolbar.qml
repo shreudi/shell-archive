@@ -7,8 +7,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Top-attached concaved edit-mode toolbar: drawer toggle, section tabs, grid
-// visibility toggle, undo/redo, and Done.
+// Top-attached concaved edit-mode toolbar
 Item {
     id: root
 

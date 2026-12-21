@@ -12,18 +12,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Material 3 Expressive Month & Week Calendar desktop widget:
-// - Ambient blurred wallpaper backdrop (Glass), solid Material surface (Material),
-//   or real-time bokeh dither blur (Blur)
-// - 1x1: Tear-off desk calendar tile with primary header pill and display day number
-// - 1x2: Compact horizontal week glance with today highlight capsule and week number
-// - 2x2: Full interactive month grid with month navigation, "Today" reset chip, and recessed matrix
-// - 2x3: Split hero deck with left hero date showcase and right interactive month grid with controls
-// One shared content tree driven by a style state machine.
+// Month and week calendar widget (1x1, 1x2, 2x2, 2x3; Material/Glass/Blur)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string sizeMode: "2x2"
     property string style: "material"
 
@@ -31,11 +23,9 @@ BackgroundWidgetRoot {
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
-    // --- Date & Calendar State ---
     property int monthShift: 0
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
@@ -64,7 +54,6 @@ BackgroundWidgetRoot {
         return Math.ceil((((d - yearStart) / 86400000) + 1) / 7)
     }
 
-    // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: root.cellSpacing
 
     readonly property real singleWidth: root.cellWidth
@@ -81,7 +70,6 @@ BackgroundWidgetRoot {
 
     readonly property real snapWidth3: root.cellWidth3
 
-    // --- Style State Machine ---
     // Content ink & secondary strength
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
 
@@ -115,7 +103,6 @@ BackgroundWidgetRoot {
 
     readonly property color dividerColor: root.isMaterial ? Theming.withAlpha(root.onSurface, 0.15) : Theming.withAlpha(root.onSurface, 0.12)
 
-    // --- Geometry & Dimensions ---
     readonly property real targetWidth: {
         switch (root.sizeMode) {
         case "1x1":
@@ -145,10 +132,8 @@ BackgroundWidgetRoot {
 
     property real widgetHeight: targetHeight
 
-    // --- Signals ---
     signal monthChanged(real offset)
 
-    // --- Functions ---
     function shiftMonth(delta) {
         if (delta === 0)
             return
@@ -220,8 +205,6 @@ BackgroundWidgetRoot {
         }
         return matrix[0] || []
     }
-
-    // --- Layout & Dimensions ---
 
     implicitWidth: widgetWidth
     implicitHeight: widgetHeight
@@ -324,10 +307,6 @@ BackgroundWidgetRoot {
         sourceComponent: twoByTwoContent
     }
 
-    // =========================================================================
-    // STYLE BACKDROPS
-    // =========================================================================
-
     // Glass: ambient blurred wallpaper + tint + glare specular
     Component {
         id: glassBackdrop
@@ -429,11 +408,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // SHARED SIZE-MODE CONTENT VIEWS
-    // =========================================================================
-
-    // --- 1x1 Desk Calendar Tear-Off Tile Mode ---
+    // 1x1 Desk Calendar Tear-Off Tile Mode
     Component {
         id: oneByOneContent
 
@@ -502,7 +477,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 1x2 Horizontal Week Glance Mode ---
+    // 1x2 Horizontal Week Glance Mode
     Component {
         id: oneByTwoContent
 
@@ -644,7 +619,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x2 Interactive Month Grid Mode ---
+    // 2x2 Interactive Month Grid Mode
     Component {
         id: twoByTwoContent
 
@@ -850,7 +825,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x3 Hero Split Calendar Deck Mode ---
+    // 2x3 Hero Split Calendar Deck Mode
     Component {
         id: twoByThreeContent
 
@@ -1135,15 +1110,10 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // INLINE REUSABLE COMPONENTS
-    // =========================================================================
-
     // Circular navigation chevron button
     component CalendarNavButton: Rectangle {
         id: navBtn
 
-        // --- Public API ---
         property string iconName: ""
 
         signal clicked
@@ -1180,7 +1150,6 @@ BackgroundWidgetRoot {
     component CalendarTodayChip: Rectangle {
         id: todayChip
 
-        // --- Public API ---
         signal clicked
 
         implicitHeight: 24
@@ -1222,7 +1191,6 @@ BackgroundWidgetRoot {
     component CalendarDayCell: MaterialShape {
         id: dayCell
 
-        // --- Public API ---
         property int day: 0
         property bool currentMonth: true
         property bool isToday: false

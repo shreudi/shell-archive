@@ -12,7 +12,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Local State ---
     readonly property date now: clock.date
     readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property string timeString: Qt.formatTime(now, MatusConfig.services.clock.format)
@@ -20,7 +19,6 @@ Item {
     readonly property bool hasWeather: MatusWeatherService.temperature !== ""
     readonly property bool showDateAndWeather: MatusConfig.backgroundWidgets.clock.smooth.showDateAndWeather
 
-    // --- Layout & Geometry ---
     implicitWidth: contentLayout.implicitWidth
     implicitHeight: contentLayout.implicitHeight
     width: implicitWidth

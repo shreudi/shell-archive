@@ -8,8 +8,7 @@ import qs.Core
 import qs.Services
 import qs.Modules.Background
 
-// Per-screen wallpaper fallback renderer on the bottommost Wayland layer.
-// skwd-walld renders the applied wallpaper beneath this surface
+// Per-screen wallpaper fallback renderer beneath skwd-walld
 Variants {
     id: root
 
@@ -22,8 +21,6 @@ Variants {
         id: bgRoot
 
         required property var modelData
-
-        // --- Local State ---
 
         // Empty until config loads
         property string currentPath: {
@@ -45,14 +42,6 @@ Variants {
         // True while the current layer's entrance transition runs (parallax pans
         // are covered by WindowBlur's sourceRect refresh, so no flag needed there)
         readonly property bool _layerTransitioning: currentLayer !== null && currentLayer.entranceDone === false
-
-        function clamp01(value) {
-            return Math.max(0, Math.min(1, value))
-        }
-
-        function clampSigned1(value) {
-            return Math.max(-1, Math.min(1, value))
-        }
 
         // The URL for still preview or skwd renderer
         function layerSourceFor(path) {
@@ -113,13 +102,10 @@ Variants {
         function showCurrent() {
             if (currentPath === "" || currentPath === undefined)
                 return
-            // Carousel previews use configured preview transition
             const previewing = bgRoot.previewActive
             const targetSource = layerSourceFor(currentPath)
 
-            // 1. Previewing from carousel/picker:
             if (previewing) {
-                // Latch the active applied layer underneath before stacking preview
                 if (appliedLayer === null && currentLayer !== null)
                     appliedLayer = currentLayer
 
@@ -129,8 +115,6 @@ Variants {
                 return
             }
 
-            // 2. Not previewing, returning from a cancelled preview back to the
-            // unchanged appliedLayer
             if (appliedLayer !== null && currentLayer !== appliedLayer && MatusWallpaperService.cleanPath(appliedLayer.source) === MatusWallpaperService.cleanPath(targetSource)) {
                 const prev = currentLayer
                 if (appliedLayer !== currentLayer) {
@@ -394,7 +378,6 @@ Variants {
     component WallpaperLayer: Image {
         id: wpLayer
 
-        // --- Public API ---
         required property var host
         required property url fallbackSource
         required property url baseFallback

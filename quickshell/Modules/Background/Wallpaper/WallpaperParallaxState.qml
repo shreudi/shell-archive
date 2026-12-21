@@ -5,15 +5,12 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Modules.Bar
 
-// Per-screen parallax state for the wallpaper fallback plane.
-// Computes workspace/panel/launcher nudges and latches pan fractions.
+// Per-screen parallax state for the wallpaper fallback plane
 Item {
     id: root
 
-    // --- Public API ---
     required property var screen
 
-    // --- Local State ---
     readonly property bool active: MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
     readonly property real zoom: active ? MatusConfig.wallpaper.parallaxZoom : 1.0
     readonly property int chunkSize: 10

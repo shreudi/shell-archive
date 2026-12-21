@@ -2,10 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs.Core
-import qs.Modules.Background.EditMode as EditMode
 
-// Chrome visuals host: per-widget menu, options panel, catalog drawer, and top
-// toolbar. Window input is gated by EditModeChromeWindow's mask.
+// Chrome visuals host; input is gated by EditModeChromeWindow's mask
 Item {
     id: root
 

@@ -14,9 +14,7 @@ Item {
     property rect sourceRect: sourceItem ? Qt.rect(0, 0, sourceItem.width, sourceItem.height) : Qt.rect(0, 0, 0, 0)
     // Host-computed gate: config enabled + windows on workspace + readiness
     property bool blurActive: false
-    // Capture policy: true only while the source animates continuously. When
-    // false the texture stays frozen (zero capture/blur cost per frame) and
-    // hosts refresh it on discrete changes via refreshCapture().
+    // Live only while animating; otherwise frozen and refreshed via refreshCapture()
     property bool liveCapture: false
     property ShaderEffectSource _capture: null
     // Coalesces bursts (layout, sourceRect animation frames) into one update
@@ -98,9 +96,7 @@ Item {
                 }
             }
 
-            // autoPaddingEnabled grows the blur quad past the item so the kernel
-            // spread (edge fringe) lands outside the window instead of banding
-            // the screen edges — position-neutral per Qt's padding mechanics
+            // autoPaddingEnabled pushes blur fringe outside window bounds instead of banding edges
             MultiEffect {
                 anchors.fill: parent
                 source: capture

@@ -6,9 +6,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Modules.Background.EditMode as EditMode
 
-// Fullscreen edit-mode chrome on Overlay. Click-through everywhere except the
-// toolbar, drawer, widget menu, and config panel (input mask), so the
-// transformed widget canvas beneath (raised to Top) stays draggable.
+// Fullscreen edit-mode chrome on Overlay; click-through outside masked controls
 PanelWindow {
     id: chromeWindow
 

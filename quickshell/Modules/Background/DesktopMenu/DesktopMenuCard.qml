@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -9,8 +8,7 @@ import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
 
-// Right-click desktop menu card. Corner anchors at the cursor; the host window
-// clamps it against the screen edges.
+// Right-click desktop menu card anchored at cursor
 Item {
     id: root
 

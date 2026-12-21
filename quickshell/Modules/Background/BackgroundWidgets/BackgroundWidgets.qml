@@ -19,7 +19,7 @@ import qs.Modules.Background.BackgroundWidgets.Productivity as ProductivityWidge
 import qs.Modules.Background.BackgroundWidgets.System as SystemWidgets
 import qs.Modules.Background.BackgroundWidgets.Weather as WeatherWidgets
 
-// BackgroundWidgets — unified canvas for interactive desktop widgets and visualiser on WlrLayer.Bottom.
+// Unified bottom-layer canvas for desktop widgets and visualiser
 Variants {
     id: root
 
@@ -32,7 +32,6 @@ Variants {
 
         required property var modelData
 
-        // --- Monitor & Screen State ---
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
         readonly property bool isPrimary: modelData === Quickshell.screens[0]
         readonly property bool fullscreen: MatusHyprlandState.isMonitorFullscreen(monitor)

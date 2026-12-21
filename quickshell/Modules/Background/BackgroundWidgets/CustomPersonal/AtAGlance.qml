@@ -9,13 +9,10 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// "At a glance" desktop widget — greeting, date line and a rotating content
-// line (Bluetooth battery when a device reports it, else a time-of-day quote),
-// ALOT OF THE THINGS HERE ARE UNSCALED ON PURPOSE
+// At-a-glance greeting, date, and rotating status line widget (unscaled bases)
 Item {
     id: root
 
-    // --- Local State ---
     readonly property var cfg: MatusConfig.backgroundWidgets.atAGlance
 
     // Minute-aligned clock; the 10-minute block re-rolls greeting + quote
@@ -74,8 +71,6 @@ Item {
     // Fixed width keeps the widget's anchor and alignment rock-solid across
     // greeting, date, weather, quote and Now Playing track-title changes
     readonly property real _fixedWidth: Math.max(200, root.cfg.maxWidth || 440)
-
-    // --- Functions ---
 
     function pickGreeting() {
         const greetings = root.quotesData && root.quotesData.greetings ? root.quotesData.greetings[root.timePeriod] : null

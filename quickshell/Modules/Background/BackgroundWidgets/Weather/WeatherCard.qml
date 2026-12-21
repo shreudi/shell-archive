@@ -10,16 +10,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Weather card desktop widget.
-// One shared content tree driven by a style state machine
-// - Glass: ambient blurred wallpaper backdrop, hairline-bordered cards
-// - Material: flat M3 surface with customizable background and accent roles
-// - Blur: real-time bokeh dither blur backdrop
-// Sizes: 1x1 glance / 1x2 strip / 1x3 wide panoramic / 2x3 expanded metric deck
+// Weather card widget with 1x1/1x2/1x3/2x3 layouts and Material/Glass/Blur styles
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string sizeMode: "1x3"
     property string style: "material"
     property string backgroundColorRole: "primaryContainer"
@@ -29,13 +23,10 @@ BackgroundWidgetRoot {
     readonly property bool isBlur: root.style === "blur"
     readonly property bool isGlass: root.style === "glass"
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
-
-    // --- Weather & Theme State ---
 
     readonly property var wx: MatusWeatherService
 
@@ -44,9 +35,7 @@ BackgroundWidgetRoot {
 
     readonly property color bgColorOn: Theming.roleOnColor(root.backgroundColorRole)
 
-    // --- Style State Machine ---
-    // Single resolution point for every per-style visual difference.
-    // Content views and parts below read only these tokens — never branch on style themselves.
+    // Single resolution point for per-style visual differences
     readonly property color onSurface: root.isMaterial ? root.bgColorOn : Theming.surfaceOn
 
     readonly property real dimOpacity: 0.65
@@ -79,7 +68,6 @@ BackgroundWidgetRoot {
 
     readonly property real tileHighlightBorderWidth: root.isGlass ? 1 : 0
 
-    // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: root.cellSpacing
 
     readonly property real singleWidth: root.cellWidth
@@ -97,8 +85,6 @@ BackgroundWidgetRoot {
     readonly property real snapWidth3: root.cellWidth3
 
     readonly property bool isExpanded: root.sizeMode === "2x3"
-
-    // --- Layout & Dimensions ---
 
     implicitWidth: root.snapWidth3
     implicitHeight: root.cardHeight
@@ -194,10 +180,6 @@ BackgroundWidgetRoot {
         anchors.fill: parent
         sourceComponent: oneByThreeContent
     }
-
-    // =========================================================================
-    // STYLE BACKDROPS
-    // =========================================================================
 
     // Glass: ambient blurred wallpaper + tint + glare specular
     Component {
@@ -296,11 +278,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // SHARED SIZE-MODE CONTENT VIEWS
-    // =========================================================================
-
-    // --- 1x1 Compact Tile: Condition Cookie + Feels Like badge + Temperature + Subtitle ---
+    // 1x1 compact tile
     Component {
         id: oneByOneContent
 
@@ -378,7 +356,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 1x2 Horizontal Glance: Left Hero Slab + Right Metadata & Metrics ---
+    // 1x2 horizontal glance
     Component {
         id: oneByTwoContent
 
@@ -493,7 +471,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 1x3 Wide Panoramic Glance: Header + Ambient Metrics + Sunrise/Sunset ---
+    // 1x3 wide panoramic glance
     Component {
         id: oneByThreeContent
 
@@ -561,7 +539,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2x3 Expanded Metric Grid: Header + Fading Divider + 3x2 Metric Tiles ---
+    // 2x3 expanded metric grid
     Component {
         id: twoByThreeContent
 
@@ -659,15 +637,10 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // INLINE REUSABLE COMPONENTS
-    // =========================================================================
-
     // Condition cookie icon with M3 12-sided organic shape
     component WeatherCookieIcon: MaterialShape {
         id: cookie
 
-        // --- Public API ---
         property real glyphSize: 24
 
         implicitWidth: 48
@@ -690,7 +663,6 @@ BackgroundWidgetRoot {
     component WeatherMetricChip: Row {
         id: chip
 
-        // --- Public API ---
         property string icon
         property string value
         property bool large: false
@@ -723,7 +695,6 @@ BackgroundWidgetRoot {
     component WeatherMetricTile: Rectangle {
         id: tile
 
-        // --- Public API ---
         property string icon
         property string value
         property string label

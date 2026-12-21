@@ -13,17 +13,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Material 3 Expressive Productivity Timers Desktop Widget:
-// - Ambient blurred wallpaper backdrop (Glass), solid Material surface (Material),
-//   or real-time bokeh dither blur (Blur)
-// - Pomodoro Focus/Break tracker with mode transitions
-// - High-precision Stopwatch with clean prominent centisecond readout
-// - Countdown Timer with quick +1m / +5m chips and active progress indicator
-// One shared content tree driven by a style state machine.
+// Productivity timers widget: pomodoro, stopwatch, and countdown (Material/Glass/Blur)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Public API ---
     property string style: MatusConfig.backgroundWidgets.timers.style || "material"
     property bool vertical: MatusConfig.backgroundWidgets.timers.vertical || false
 
@@ -34,13 +27,11 @@ BackgroundWidgetRoot {
     // High-precision stopwatch/timer tick only while visible, unlocked, and screen-on
     readonly property bool _refsActive: root.visible && !MatusLockService.locked && !MatusIdleService.screenIsOff
 
-    // --- Screen & Canvas Coordinate Tracking (for real-time blur wallpaper alignment) ---
     readonly property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     readonly property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
 
     readonly property string wallpaperSource: MatusWallpaperService.stillImageUrl
 
-    // --- Layout & Dimension Tokens ---
     readonly property real cardSpacing: root.cellSpacing
 
     readonly property real cardWidth: root.cellWidth
@@ -49,7 +40,6 @@ BackgroundWidgetRoot {
 
     readonly property real cornerRadius: 26
 
-    // --- Style State Machine ---
     // Content ink & secondary strength
     readonly property color onSurface: root.isMaterial ? Theming.primaryContainerOn : Theming.surfaceOn
 
@@ -86,7 +76,6 @@ BackgroundWidgetRoot {
 
     property real widgetHeight: targetHeight
 
-    // --- Layout & Dimensions ---
     widgetScale: MatusConfig.backgroundWidgets.timers.scale ?? 1.0
 
     implicitWidth: widgetWidth
@@ -151,10 +140,6 @@ BackgroundWidgetRoot {
         sourceComponent: gridContent
     }
 
-    // =========================================================================
-    // CONTENT CONTAINER
-    // =========================================================================
-
     Component {
         id: gridContent
 
@@ -214,15 +199,10 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // INLINE REUSABLE COMPONENTS
-    // =========================================================================
-
     // Multi-style Timer Card Frame: handles Glass, Material, and Blur backgrounds
     component TimerCardFrame: Item {
         id: frame
 
-        // --- Public API ---
         default property alias content: frameContent.data
         property color cardColor: Theming.surfaceContainer
         property int cardIndex: 0
@@ -346,7 +326,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 1. Pomodoro Card Content ---
+    // 1. Pomodoro Card Content
     component PomodoroCardContent: Item {
         id: pomoCard
 
@@ -523,7 +503,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 2. Stopwatch Card Content ---
+    // 2. Stopwatch Card Content
     component StopwatchCardContent: Item {
         id: stopwCard
 
@@ -678,7 +658,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // --- 3. Countdown Timer Card Content ---
+    // 3. Countdown Timer Card Content
     component CountdownCardContent: Item {
         id: timerCard
 
@@ -875,7 +855,6 @@ BackgroundWidgetRoot {
     component QuickAddChip: Rectangle {
         id: chip
 
-        // --- Public API ---
         property int minutes: 1
 
         implicitHeight: 18

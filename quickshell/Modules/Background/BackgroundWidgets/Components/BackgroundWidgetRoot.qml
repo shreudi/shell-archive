@@ -3,8 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Components.Animations
 
-// Shared root for grid canvas background widgets: per-widget scale, clamped
-// supersampled render scale, and canvas-coordinate tracking shared by every widget.
+// Shared root for grid canvas background widgets with clamped supersampled renderScale
 Item {
     id: root
 

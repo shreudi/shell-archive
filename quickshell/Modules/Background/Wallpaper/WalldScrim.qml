@@ -7,10 +7,7 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Services
 
-// Compositor-blur scrim for delegated (skwd-walld) wallpapers. The delegated
-// renderer's surface cannot be captured from QML, so blur comes from Hyprland's
-// layerrule instead: the translucent scrim sits above it and everything beneath
-// (walld wallpaper + desktop widgets) is frosted behind its pixels.
+// Compositor-blur scrim for delegated (skwd-walld) wallpapers
 Variants {
     id: root
 
@@ -26,9 +23,7 @@ Variants {
 
         visible: scrimActive
 
-        // Map/unmap animation is owned by Hyprland: the frost layer rule pins
-        // animation = "fade" (fadeLayers leaf), which also ramps the blur mix
-        // since the fade animates the surface's rendered alpha
+        // Hyprland frost layerrule owns the map/unmap fade animation
 
         screen: modelData
         exclusionMode: ExclusionMode.Ignore
@@ -44,14 +39,7 @@ Variants {
             right: true
         }
 
-        // Dim tint; blur behind it comes from the frost layer rule owned by
-        // MatusWindowFrost. Vertical alpha ramp: the top crosses the frost
-        // ignore_alpha threshold before the bottom, so the frost sweeps down
-        // over the fade instead of popping. Values live in
-        // MatusWindowFrost.frostTopAlpha/frostBottomAlpha
-        // (ignore = 0.95 × bottom alpha); the carrier floor keeps real pixels
-        // when dim is 0% — a fully transparent surface gives the compositor no
-        // pixels to blur behind and the frost dies.
+        // Vertical alpha ramp (ignore_alpha = 0.95 × bottom); carrier floor keeps blur alive at 0% dim
         Rectangle {
             id: scrimDim
 

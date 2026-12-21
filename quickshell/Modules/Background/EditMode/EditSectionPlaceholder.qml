@@ -6,8 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Visual
 
-// Work-in-progress placeholder view inside the edit-mode drawer for sections
-// whose inline editor is not implemented yet (bar, dock, wallpaper, style).
+// Placeholder view for edit-mode sections not implemented yet
 Item {
     id: root
 

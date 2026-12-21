@@ -7,19 +7,16 @@ import qs.Core
 import qs.Components.Visual
 import qs.Modules.Background.BackgroundWidgets.Components
 
-// Pixel clock widget
-// ALOT OF THE STUFF HERE ARE UNSCALED TO PRESERVE LOOK
+// Pixel clock widget (unscaled bases; scales via wrapper renderScale)
 BackgroundWidgetRoot {
     id: root
 
-    // --- Layout State ---
     readonly property bool isVertical: MatusConfig.backgroundWidgets.clock.pixel.orientation === "vertical"
 
     readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
 
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
 
-    // --- Card Dimensions ---
     readonly property real baseWidth: root.isVertical ? 276 : 420
 
     readonly property real baseHeight: root.isVertical ? 252 : 150
@@ -30,7 +27,6 @@ BackgroundWidgetRoot {
 
     readonly property real layoutHeight: root.baseHeight * root.renderScale
 
-    // --- Clock Digits ---
     readonly property int hour24: clock.date.getHours()
 
     readonly property string hourStr: ((root.is12Hour ? (root.hour24 % 12 === 0 ? 12 : root.hour24 % 12) : root.hour24)).toString().padStart(2, "0")
@@ -47,7 +43,6 @@ BackgroundWidgetRoot {
 
     readonly property string glyphBottomRight: root.minuteStr.charAt(1)
 
-    // --- Colors & Geometry ---
     readonly property color tintSoft: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.softColor)
 
     readonly property color tintBold: Theming.roleColor(MatusConfig.backgroundWidgets.clock.pixel.boldColor)
@@ -130,9 +125,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // =========================================================================
-    // Shared Pixel Clock Glyph Stage Component
-    // =========================================================================
+    // Shared glyph stage component
     component GlyphStage: Item {
         id: stage
 
@@ -370,8 +363,6 @@ BackgroundWidgetRoot {
             z: 4
         }
     }
-
-    // --- Inline Component Definitions ---
 
     // Single digit cell: ultra-black Google Sans Flex or Titan One, centered in its tile
     // matus-text-keep: conditional Titan One/Flex family with whole-group font block and wght 1000 —

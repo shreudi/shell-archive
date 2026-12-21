@@ -4,8 +4,7 @@ import QtQuick
 import Quickshell
 import qs.Core
 
-// Instantiates the edit-mode chrome surface only while the mode is active or
-// animating out; unmapped otherwise.
+// Edit-mode chrome surface, active only while presented
 LazyLoader {
     active: MatusEditMode.presented
 
