@@ -253,7 +253,7 @@ func (s *Server) handleClient(conn net.Conn) {
 }
 
 // Reply sends a typed message to a single client, serialized with broadcasts.
-// If the client's most recent request carried an id, it is echoed automatically.
+// If the client's most recent request carried a req_id, it is echoed automatically.
 func (s *Server) Reply(conn net.Conn, msgType string, data any) error {
 	c := s.lookupClient(conn)
 	if c == nil {
@@ -262,7 +262,7 @@ func (s *Server) Reply(conn net.Conn, msgType string, data any) error {
 	return s.replyTo(c, c.getLastReqID(), msgType, data)
 }
 
-// ReplyWithID sends a typed message with an explicit correlation id to a single client.
+// ReplyWithID sends a typed message with an explicit correlation req_id to a single client.
 func (s *Server) ReplyWithID(conn net.Conn, id, msgType string, data any) error {
 	c := s.lookupClient(conn)
 	if c == nil {

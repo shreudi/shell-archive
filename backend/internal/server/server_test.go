@@ -40,10 +40,11 @@ func TestServerClientCorrelation(t *testing.T) {
 		})
 	})
 
-	srv.RegisterHandler("async_op", func(client net.Conn, _ []byte) error {
+	srv.RegisterHandler("async_op", func(client net.Conn, raw []byte) error {
+		reqID := RequestID(raw)
 		srv.Go(func() {
 			time.Sleep(10 * time.Millisecond)
-			_ = srv.Reply(client, "async_op_reply", map[string]any{"ok": true})
+			_ = srv.ReplyWithID(client, reqID, "async_op_reply", map[string]any{"ok": true})
 		})
 		return nil
 	})
@@ -113,6 +114,75 @@ func TestServerClientCorrelation(t *testing.T) {
 	}
 	if !strings.Contains(string(raw), `"echo":"oneshot"`) {
 		t.Errorf("unexpected one-shot reply: %s", string(raw))
+	}
+}
+
+func TestServerConcurrentAsyncCorrelation(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	firstStarted := make(chan struct{})
+	releaseFirst := make(chan struct{})
+
+	srv.RegisterHandler("async_slow", func(client net.Conn, raw []byte) error {
+		reqID := RequestID(raw)
+		srv.Go(func() {
+			close(firstStarted)
+			<-releaseFirst
+			_ = srv.ReplyWithID(client, reqID, "async_slow_reply", map[string]any{"order": "first"})
+		})
+		return nil
+	})
+
+	srv.RegisterHandler("async_fast", func(client net.Conn, raw []byte) error {
+		reqID := RequestID(raw)
+		srv.Go(func() {
+			_ = srv.ReplyWithID(client, reqID, "async_fast_reply", map[string]any{"order": "second"})
+		})
+		return nil
+	})
+
+	conn, err := net.Dial("unix", sockPath)
+	if err != nil {
+		t.Fatalf("dial failed: %v", err)
+	}
+	defer func() { _ = conn.Close() }()
+	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
+
+	if _, err := conn.Write([]byte(`{"action":"async_slow","req_id":"r1"}` + "\n")); err != nil {
+		t.Fatalf("write r1 failed: %v", err)
+	}
+	<-firstStarted
+
+	// Second request arrives and updates lastReqID before r1 replies.
+	if _, err := conn.Write([]byte(`{"action":"async_fast","req_id":"r2"}` + "\n")); err != nil {
+		t.Fatalf("write r2 failed: %v", err)
+	}
+
+	reader := bufio.NewReader(conn)
+	replies := make(map[string]string, 2)
+
+	readReply := func() {
+		t.Helper()
+		line, err := reader.ReadBytes('\n')
+		if err != nil {
+			t.Fatalf("read reply failed: %v", err)
+		}
+		var msg OutgoingMessage
+		if err := json.Unmarshal(line, &msg); err != nil {
+			t.Fatalf("unmarshal reply failed: %v (raw: %s)", err, string(line))
+		}
+		replies[msg.ID] = msg.Type
+	}
+
+	readReply()
+	close(releaseFirst)
+	readReply()
+
+	if replies["r1"] != "async_slow_reply" {
+		t.Errorf("r1 got %q, want %q (all: %+v)", replies["r1"], "async_slow_reply", replies)
+	}
+	if replies["r2"] != "async_fast_reply" {
+		t.Errorf("r2 got %q, want %q (all: %+v)", replies["r2"], "async_fast_reply", replies)
 	}
 }
 

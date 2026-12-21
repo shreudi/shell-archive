@@ -32,7 +32,7 @@ Item {
         return true
     }
 
-    function subscribe(type, callback) {
+    function subscribe(type: string, callback: var) {
         if (!type || typeof callback !== "function")
             return function () {}
         var list = root._subscribers[type]
@@ -51,17 +51,12 @@ Item {
         }
     }
 
-    function subscribeConnected(callback) {
+    function subscribeConnected(callback: var) {
         if (typeof callback !== "function")
             return function () {}
         root._connectCallbacks.push(callback)
-        if (root.isConnected) {
-            try {
-                callback()
-            } catch (e) {
-                MatusLogger.error("Daemon", "Connect callback failed: " + e)
-            }
-        }
+        if (root.isConnected)
+            root._invokeConnected(callback)
         return function () {
             var idx = root._connectCallbacks.indexOf(callback)
             if (idx !== -1)
@@ -69,15 +64,18 @@ Item {
         }
     }
 
+    function _invokeConnected(callback: var) {
+        try {
+            callback()
+        } catch (e) {
+            MatusLogger.error("Daemon", "Connect callback failed: " + e)
+        }
+    }
+
     function _notifyConnected() {
         var list = root._connectCallbacks.slice()
-        for (var i = 0; i < list.length; i++) {
-            try {
-                list[i]()
-            } catch (e) {
-                MatusLogger.error("Daemon", "Connect callback failed: " + e)
-            }
-        }
+        for (var i = 0; i < list.length; i++)
+            root._invokeConnected(list[i])
     }
 
     function _dispatch(type, data) {
