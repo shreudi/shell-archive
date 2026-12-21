@@ -63,11 +63,14 @@ MatusConnectedRect {
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: Math.round(10 * Theming.paddingMultiplier)
+                showIcon: false
                 text: MatusConfig.services.clock.format
                 textAlignment: Text.AlignHCenter
                 size: MatusChip.Size.XXS
                 tone: root.effTone
+                active: true
                 clickable: false
+                nudgeOnHover: false
             }
 
             // Centered live time

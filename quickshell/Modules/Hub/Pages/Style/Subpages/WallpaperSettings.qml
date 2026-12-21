@@ -167,9 +167,12 @@ HubPageBase {
                 // Parallax Toggle Chip
                 MatusChip {
                     tone: root.tone
-                    iconName: "transition_slide"
+                    showIcon: false
+                    textAlignment: Text.AlignHCenter
                     text: active ? "Parallax On" : "Parallax Off"
                     active: MatusConfig.wallpaper.parallaxEnabled
+                    customColor: active ? null : (root.tone ? root.tone.cont : Theming.primaryContainer)
+                    customTextColor: active ? null : (root.tone ? root.tone.on : Theming.primaryContainerOn)
                     onClicked: {
                         MatusConfig.wallpaper.parallaxEnabled = !MatusConfig.wallpaper.parallaxEnabled
                         MatusLogger.log("Set", "Wallpaper parallax toggle: " + MatusConfig.wallpaper.parallaxEnabled)
@@ -179,17 +182,23 @@ HubPageBase {
                 // Wallpaper Manager Engine Chip
                 MatusChip {
                     tone: root.tone
-                    iconName: "wallpaper"
+                    showIcon: false
+                    textAlignment: Text.AlignHCenter
                     text: "Wallpaper manager: " + (MatusConfig.wallpaper.parallaxEnabled ? "Quickshell" : "skwd")
                     clickable: false
+                    customColor: root.tone ? root.tone.cont : Theming.primaryContainer
+                    customTextColor: root.tone ? root.tone.on : Theming.primaryContainerOn
                 }
 
                 // Live Preview Toggle Chip
                 MatusChip {
                     tone: root.tone
-                    iconName: active ? "visibility" : "visibility_off"
+                    showIcon: false
+                    textAlignment: Text.AlignHCenter
                     text: active ? "Live Preview" : "Live Preview Off"
                     active: MatusConfig.wallpaper.livePreview
+                    customColor: active ? null : (root.tone ? root.tone.cont : Theming.primaryContainer)
+                    customTextColor: active ? null : (root.tone ? root.tone.on : Theming.primaryContainerOn)
                     onClicked: {
                         MatusConfig.wallpaper.livePreview = !MatusConfig.wallpaper.livePreview
                         MatusLogger.log("Set", "Wallpaper live preview toggle: " + MatusConfig.wallpaper.livePreview)
@@ -199,9 +208,12 @@ HubPageBase {
                 // Transition Mode Chip
                 MatusChip {
                     tone: root.tone
-                    iconName: "animation"
+                    showIcon: false
+                    textAlignment: Text.AlignHCenter
                     text: "Transition: " + (MatusConfig.wallpaper.parallaxEnabled ? (MatusConfig.wallpaper.transition || "fade") : (MatusConfig.wallpaper.skwdTransition || "random"))
                     clickable: false
+                    customColor: root.tone ? root.tone.cont : Theming.primaryContainer
+                    customTextColor: root.tone ? root.tone.on : Theming.primaryContainerOn
                 }
             }
 
@@ -224,19 +236,13 @@ HubPageBase {
                     height: Math.round(26 * Theming.paddingMultiplier)
                     width: nameRow.implicitWidth + Math.round(16 * Theming.paddingMultiplier)
                     radius: height / 2
-                    color: Theming.withAlpha(root.tone ? root.tone.pill : Theming.surfaceContainerHighest, 0.88)
+                    color: root.tone ? root.tone.cont : Theming.primaryContainer
 
                     RowLayout {
                         id: nameRow
 
                         anchors.centerIn: parent
                         spacing: Math.round(6 * Theming.spacingMultiplier)
-
-                        MatusIcon {
-                            text: "wallpaper"
-                            font.pixelSize: Math.round(14 * Theming.paddingMultiplier)
-                            color: root.tone ? root.tone.acc : Theming.primary
-                        }
 
                         MatusText {
                             text: {
@@ -246,7 +252,7 @@ HubPageBase {
                             }
                             size: Theming.fontSizeSmallest
                             weight: MatusText.Weight.DemiBold
-                            color: root.tone ? root.tone.on : Theming.surfaceOn
+                            color: root.tone ? root.tone.on : Theming.primaryContainerOn
                         }
 
                         // Format Badge
