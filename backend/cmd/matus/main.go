@@ -136,7 +136,6 @@ Options:
   -s, --socket <path> Custom Unix socket path (or --socket=<path>;
                         default: $XDG_RUNTIME_DIR/matus.sock)
       --no-qs         Run daemon server only without launching Quickshell
-      --dev           Launch Quickshell from ./quickshell/shell.qml (or MATUS_SHELL_DIR)
 `
 
 const killHelp = `Usage:
@@ -168,7 +167,6 @@ Options:
   -s, --socket <path> Custom Unix socket path (or --socket=<path>;
                         default: $XDG_RUNTIME_DIR/matus.sock)
       --no-qs         Run daemon server only without launching Quickshell
-      --dev           Launch Quickshell from ./quickshell/shell.qml (or MATUS_SHELL_DIR)
 `
 
 const doctorHelp = `Usage:

@@ -20,9 +20,6 @@ Options:
       --all               Install all default dotfile components non-interactively
       --only <ids>        Install specific comma-separated component IDs (e.g. hypr,matugen)
       --with-tapes        Install all dots using 'tapes' (must already be on $PATH)
-      --dry-run           Preview what would be copied/backed up without writing
-      --dots-dir <path>   Override dots directory (for local development/testing)
-      --offline           Skip git clone/pull and use cached or bundled dots
 `
 
 const updateHelp = `Usage:
@@ -36,8 +33,6 @@ Options:
       --skip-pkg          Skip AUR package upgrade
       --dots              Update dots without prompting
       --no-dots           Skip dots update
-      --dry-run           Preview dotfile updates without writing
-      --dots-dir <path>   Override dots directory (for local development/testing)
 `
 
 func handleSetup(args []string) {
