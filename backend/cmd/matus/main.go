@@ -280,6 +280,8 @@ func commandList() []command {
 		{name: "restart", group: "Daemon", short: "Stop and restart daemon and Quickshell in background", help: restartHelp, run: handleRestart},
 		{name: "kill", group: "Daemon", short: "Stop daemon and Quickshell", help: killHelp, run: handleKill},
 		{name: "doctor", group: "Daemon", short: "Check Arch dependencies, fonts, shaders, and runtime health", help: doctorHelp, run: handleDoctor},
+		{name: "setup", group: "Setup", short: "Interactively install optional Matushell dotfiles (TUI)", help: setupHelp, run: handleSetup},
+		{name: "update", group: "Setup", short: "Upgrade matus-shell and optionally update dotfiles (TUI)", help: updateHelp, run: handleUpdate},
 		{name: "logs", group: "Daemon", short: "View or follow daemon logs", help: logsHelp, run: handleLogs},
 		{name: "screenshot", group: "Capture", short: "Capture fullscreen or region screenshot", help: screenshotHelp, run: handleScreenshot},
 		{name: "record", group: "Capture", short: "Start, stop, pause, or inspect screen recording", help: recordHelp, run: handleRecord},
@@ -303,7 +305,7 @@ func findCommand(name string) *command {
 
 func printUsage() {
 	fmt.Printf("matus %s — Matushell Go Daemon & CLI\n\nUsage:\n  matus <command> [args...]\n", version)
-	for _, group := range []string{"Daemon", "Capture", "Shell", ""} {
+	for _, group := range []string{"Daemon", "Setup", "Capture", "Shell", ""} {
 		var entries []command
 		for _, cmd := range commandList() {
 			if cmd.group == group && cmd.short != "" {
@@ -465,6 +467,7 @@ type runOptions struct {
 	logTimes      bool
 	detach        bool
 	noQs          bool
+	dev           bool
 	force         bool
 	socketPath    string
 	explicitFlags []string
@@ -502,6 +505,9 @@ func parseRunFlags(args []string, allowForce bool) (runOptions, error) {
 			opts.detach = true
 		case arg == "--no-qs":
 			opts.noQs = true
+			opts.explicitFlags = append(opts.explicitFlags, arg)
+		case arg == "--dev":
+			opts.dev = true
 			opts.explicitFlags = append(opts.explicitFlags, arg)
 		case arg == "-s" || arg == "--socket":
 			if i+1 >= len(args) || args[i+1] == "" {
@@ -584,6 +590,7 @@ func handleRun(args []string) {
 		LogTimes:   opts.logTimes,
 		Detach:     opts.detach,
 		NoQS:       opts.noQs,
+		Dev:        opts.dev,
 		SocketPath: opts.socketPath,
 		RawArgs:    args,
 		QSArgs:     opts.qsArgs,

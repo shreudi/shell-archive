@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Go CLI & Daemon Control
 - Primary Binary: `backend/bin/matus` (or system installed `matus`)
-- Primary Code Locations: `backend/cmd/matus/main.go`, `backend/cmd/matus/doctor.go`
+- Primary Code Locations: `backend/cmd/matus/main.go`, `backend/cmd/matus/doctor.go`, `backend/cmd/matus/setup.go`
 - Socket: `$XDG_RUNTIME_DIR/matus.sock`
 - Shell IPC Interface: `qs -p ~/.config/quickshell/matushell/quickshell/shell.qml ipc call <target> <method>`
 - Related Docs: .agents/docs/backend/architecture.md, .agents/docs/backend/ipc-protocol.md, .agents/docs/architecture/ipc-and-cli.md
@@ -43,6 +43,7 @@ Start the daemon socket server and supervise Quickshell. Everything after `--` i
 | | `--log-times` | Include microsecond timestamps in log lines. |
 | `-s <path>` | `--socket <path>` (or `--socket=<path>`) | Custom Unix socket path (default: `$XDG_RUNTIME_DIR/matus.sock`). |
 | | `--no-qs` | Start the Go daemon server only without launching Quickshell. |
+| | `--dev` | Launch Quickshell from the local `./quickshell/shell.qml` checkout (or `MATUS_SHELL_DIR`) instead of the installed `-c matus` config. |
 
 ### `matus restart [options] [-- qs-args...]`
 
@@ -61,7 +62,33 @@ Run Arch Linux health diagnostics: checks distro/pacman + AUR helper (`paru`/`ya
 | `--json` | Output the full diagnostic report as JSON. |
 | `--no-color` | Disable ANSI color output (also auto-disabled when `NO_COLOR` is set or stdout is not a TTY). |
 
-> **Keeping checks in sync:** Package, font, shader, and permission checks in `backend/cmd/matus/doctor.go` must stay aligned with `install.sh` — use the `deps-sync` skill (`.agents/skills/deps-sync/SKILL.md`) whenever adding or changing dependencies or runtime checks.
+> **Keeping checks in sync:** Package, font, shader, and permission checks in `backend/cmd/matus/doctor.go` must stay aligned with `packaging/PKGBUILD` — use the `deps-sync` skill (`.agents/skills/deps-sync/SKILL.md`) whenever adding or changing dependencies or runtime checks.
+
+### `matus setup [options]`
+
+Interactively pick and install optional Matushell dotfiles from `matus-dots` into `$HOME` with automatic timestamped backups. Strictly user-space (no `sudo`).
+
+| Flag | Description |
+| :--- | :--- |
+| `--all` | Install all default dotfile components non-interactively. |
+| `--only <ids>` | Install specific comma-separated component IDs (e.g. `hypr,matugen`). |
+| `--with-tapes` | Install all dots using `tapes` (must already be on `$PATH`). |
+| `--dry-run` | Preview planned copies and backups without modifying files. |
+| `--dots-dir <path>` | Use a specific local `matus-dots` directory. |
+| `--offline` | Skip online git sync and use cached/bundled dots only. |
+
+### `matus update [options]`
+
+Upgrade `matus-shell` via `paru`/`yay`, optionally pull and selectively update `matus-dots`, and offer to restart the running `matus` daemon.
+
+| Flag | Description |
+| :--- | :--- |
+| `--helper <bin>` | AUR helper to use (default: auto-detect `paru` or `yay`). |
+| `--skip-pkg` | Skip AUR package upgrade. |
+| `--dots` | Update dots without prompting. |
+| `--no-dots` | Skip dots update. |
+| `--dry-run` | Preview planned package upgrade, dotfile updates, and daemon restart without applying changes. |
+| `--dots-dir <path>` | Use a specific local `matus-dots` directory. |
 
 ### `matus logs [options]`
 
