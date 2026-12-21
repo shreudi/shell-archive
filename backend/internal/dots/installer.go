@@ -123,7 +123,7 @@ func applyEntry(src, dst string, onlyIfMissing bool, preserveFiles []string, opt
 
 	if opts.DryRun {
 		if dstExists {
-			res.BackedUp = append(res.BackedUp, filepath.Join(opts.BackupRoot, filepath.Base(dst)))
+			res.BackedUp = append(res.BackedUp, backupPathFor(opts.BackupRoot, dst))
 		}
 		res.Copied = append(res.Copied, dst)
 		return nil
@@ -141,8 +141,8 @@ func applyEntry(src, dst string, onlyIfMissing bool, preserveFiles []string, opt
 
 	// Back up existing target.
 	if dstExists {
-		backupDst := filepath.Join(opts.BackupRoot, filepath.Base(dst))
-		if err := os.MkdirAll(opts.BackupRoot, 0755); err != nil {
+		backupDst := backupPathFor(opts.BackupRoot, dst)
+		if err := os.MkdirAll(filepath.Dir(backupDst), 0755); err != nil {
 			return err
 		}
 		if err := copyPath(dst, backupDst); err != nil {
@@ -168,10 +168,27 @@ func applyEntry(src, dst string, onlyIfMissing bool, preserveFiles []string, opt
 	return nil
 }
 
+func backupPathFor(backupRoot, dst string) string {
+	cleanDst := filepath.Clean(dst)
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		if rel, err := filepath.Rel(home, cleanDst); err == nil && rel != "." && !strings.HasPrefix(rel, "..") {
+			return filepath.Join(backupRoot, rel)
+		}
+	}
+	trimmed := strings.TrimPrefix(cleanDst, string(filepath.Separator))
+	if trimmed == "" || trimmed == "." {
+		return filepath.Join(backupRoot, filepath.Base(cleanDst))
+	}
+	return filepath.Join(backupRoot, trimmed)
+}
+
 func copyPath(src, dst string) error {
-	info, err := os.Stat(src)
+	info, err := os.Lstat(src)
 	if err != nil {
 		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return copySymlink(src, dst)
 	}
 	if !info.IsDir() {
 		return copyFile(src, dst, info.Mode())
@@ -185,6 +202,9 @@ func copyPath(src, dst string) error {
 			return err
 		}
 		target := filepath.Join(dst, rel)
+		if d.Type()&os.ModeSymlink != 0 {
+			return copySymlink(path, target)
+		}
 		if d.IsDir() {
 			return os.MkdirAll(target, 0755)
 		}
@@ -194,6 +214,18 @@ func copyPath(src, dst string) error {
 		}
 		return copyFile(path, target, fi.Mode())
 	})
+}
+
+func copySymlink(src, dst string) error {
+	linkTarget, err := os.Readlink(src)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
+		return err
+	}
+	_ = os.Remove(dst)
+	return os.Symlink(linkTarget, dst)
 }
 
 func copyFile(src, dst string, mode fs.FileMode) error {

@@ -129,17 +129,24 @@ func (m *Manager) statusFrom(table map[int]*procInfo) UnitStatus {
 	return status
 }
 
-// QSTargetArgs returns the Quickshell flags identifying the matus shell
-// instance: first MATUS_SHELL_DIR, then matching the active daemon's -p/-c
-// flags from /proc, then -c matus (resolving ~/.config/quickshell/matus or
-// /etc/xdg/quickshell/matus), then a local ./quickshell/shell.qml checkout.
-func (m *Manager) QSTargetArgs() []string {
+func (m *Manager) envShellTargetArgs() ([]string, bool) {
 	if envDir := strings.TrimSpace(m.sys.getenv("MATUS_SHELL_DIR")); envDir != "" {
 		shellPath := envDir
 		if !strings.HasSuffix(shellPath, ".qml") {
 			shellPath = filepath.Join(shellPath, "shell.qml")
 		}
-		return []string{"-p", shellPath}
+		return []string{"-p", shellPath}, true
+	}
+	return nil, false
+}
+
+// QSTargetArgs returns the Quickshell flags identifying the matus shell
+// instance: first MATUS_SHELL_DIR, then matching the active daemon's -p/-c
+// flags from /proc, then -c matus (resolving ~/.config/quickshell/matus or
+// /etc/xdg/quickshell/matus), then a local ./quickshell/shell.qml checkout.
+func (m *Manager) QSTargetArgs() []string {
+	if target, ok := m.envShellTargetArgs(); ok {
+		return target
 	}
 	table := m.sys.readProcTable()
 	if st := m.statusFrom(table); st.Running {
@@ -174,12 +181,8 @@ func (m *Manager) hasInstalledMatusConfig() bool {
 }
 
 func (m *Manager) devShellTargetArgs() ([]string, error) {
-	if envDir := strings.TrimSpace(m.sys.getenv("MATUS_SHELL_DIR")); envDir != "" {
-		shellPath := envDir
-		if !strings.HasSuffix(shellPath, ".qml") {
-			shellPath = filepath.Join(shellPath, "shell.qml")
-		}
-		return []string{"-p", shellPath}, nil
+	if target, ok := m.envShellTargetArgs(); ok {
+		return target, nil
 	}
 	cwd, err := m.sys.getwd()
 	if err != nil {

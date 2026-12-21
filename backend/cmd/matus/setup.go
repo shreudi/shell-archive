@@ -222,6 +222,8 @@ func handleUpdate(args []string) {
 	if plan.UpgradePackage {
 		if helper == "" {
 			fmt.Fprintln(os.Stderr, "No AUR helper (paru/yay) found on $PATH; skipping package upgrade.")
+		} else if dryRun {
+			fmt.Printf("[dry-run] Would run: %s -Syu matus-shell\n", helper)
 		} else {
 			fmt.Printf("Upgrading matus-shell via %s...\n", helper)
 			cmd := exec.Command(helper, "-Syu", "matus-shell")
