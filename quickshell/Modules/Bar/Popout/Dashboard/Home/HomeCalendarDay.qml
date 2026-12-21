@@ -6,20 +6,15 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Single calendar day cell: circular highlight on today, hover/press tint on
-// in-month days, faded when out-of-month (not clickable). Today's cell pops
-// in when the dashboard opens; other cells stay dormant.
+// Single calendar day cell with today highlight and faded out-of-month state
 MaterialShape {
     id: root
 
-    // --- Public API ---
     property string day
     // 1 = today, 0 = in-month, -1 = out-of-month filler
     property int todayState: 0
     property real cellSize: 0
     property bool isOpen: false
-
-    // --- Layout & Geometry ---
     readonly property bool isFaded: todayState === -1
     readonly property bool isToday: todayState === 1
     readonly property real stateOpacity: ma.containsPress ? Theming.opacityPress : ma.containsMouse ? Theming.opacityHover : 0

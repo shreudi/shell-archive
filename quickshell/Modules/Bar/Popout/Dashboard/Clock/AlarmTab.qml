@@ -12,16 +12,11 @@ import qs.Components.Inputs
 import qs.Components.Overlays
 import qs.Components.Visual
 
-// Alarm view: list of configurable alarms with repeat days and toggle switches,
-// plus an inline creation sheet.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var bar: null
-
-    // --- Local State ---
     property bool isAddingAlarm: false
     property string editingAlarmId: ""
     property string pendingDeleteId: ""
@@ -115,7 +110,7 @@ Item {
         delayBase: 40
     }
 
-    // ── 1. Alarms List View ──
+    // Alarms list view
     ColumnLayout {
         id: listCol
 
@@ -279,7 +274,7 @@ Item {
                             anchors.margins: Theming.panelPadding
                             spacing: Theming.spacing
 
-                            // 1. Top row: time + label (left) + toggle (right)
+                            // Top row: time, label, toggle
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: Theming.spacing
@@ -318,7 +313,7 @@ Item {
                                 }
                             }
 
-                            // 2. Bottom row: days summary (left) + actions (right)
+                            // Bottom row: days summary, actions
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: Theming.spacingSm
@@ -361,7 +356,7 @@ Item {
         }
     }
 
-    // ── 2. Add / Configure Alarm Sheet ──
+    // Add / edit alarm sheet
     ColumnLayout {
         id: sheetCol
 

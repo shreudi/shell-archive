@@ -6,7 +6,6 @@ import qs.Components.Animations
 import qs.Modules.Bar.Popout
 import qs.Modules.Drawers.Dock as Dock
 
-// Hover window-preview popout for the bar Taskbar widget.
 BarPopout {
     id: root
 

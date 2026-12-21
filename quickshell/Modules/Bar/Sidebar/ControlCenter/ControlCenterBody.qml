@@ -10,8 +10,7 @@ import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.ControlCenter.Components as Components
 import qs.Modules.Bar.Sidebar.ControlCenter.QuickToggles
 
-// Shared Control Center body: header, scrollable quick toggle grid, edit tray,
-// and pinned bottom recording banner. Parameterized for Sidebar vs Dashboard hosts.
+// Shared Control Center body parameterized for Sidebar and Dashboard hosts.
 Item {
     id: root
 
@@ -52,8 +51,7 @@ Item {
         target: quickGrid
     }
 
-    // Main vertical stack: pinned header, scrollable grid, and optional pinned edit tray.
-    // When clampedHeight >= 0, height is pinned explicitly so MultiEffect blur never resizes mid-fade.
+    // Pin height when clampedHeight >= 0 so MultiEffect blur never resizes mid-fade.
     ColumnLayout {
         id: mainLayout
 

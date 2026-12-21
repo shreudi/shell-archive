@@ -6,46 +6,33 @@ import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
-// Alternative workspace indicators ported from end4-pC:
-// - "gnome": expanding pill (10px circle -> 38px capsule)
-// - "ticks": vertical tick marks (8px empty -> 14px occupied -> 22px active, +4px on hover)
-// Geometry rides MatusAnim.FastSpatial — the scheme-aware overshoot curve replaces end4's OutBack.
+// Alternative workspace indicators ("gnome" pill and "ticks" marks).
 Item {
     id: root
 
-    // --- Public API ---
     property string style: "gnome"
     property var wsMap: ({})
     property int count: 6
     property int activeWsIndex: -1
     property bool animationsEnabled: true
-
-    // Sticky pager base
-    // workspaces past the 9th wrap into the next page
+    // Sticky pager base (workspaces past count wrap into next page)
     readonly property int groupOffset: root.activeWsIndex >= 0 && root.count > 0 ? Math.floor(root.activeWsIndex / root.count) * root.count : 0
 
-    // --- Layout & Scaling ---
     readonly property real s: Theming.paddingMultiplier
     property int orientation: 0
     readonly property real slot: Math.round(16 * root.s)
-    // Slot growth when the active pill (38) overflows its 16 slot — keeps clearance to neighbor dots
+    // Extra clearance when the active gnome pill overflows its slot
     readonly property real gnomeExtra: (root.style === "gnome" && root.activeWsIndex >= 0) ? Math.round(24 * root.s) : 0
     readonly property int padH: Math.round(16 * root.s)
 
-    // Colors aligned with Material 3 Expressive and end4-pC tonal hierarchy
     readonly property color activeColor: Theming.primary
     readonly property color occupiedColor: Theming.withAlpha(Theming.surfaceVariantOn, 0.85)
     readonly property color emptyColor: Theming.withAlpha(Theming.surfaceVariantOn, 0.35)
-
-    // Geometry
     readonly property real contentWidth: root.count * root.slot + root.gnomeExtra
 
-    // --- Signals ---
     signal focusRequested(string wsName)
     signal wheelScrolled(var wheel)
 
-    // --- Functions ---
-    // Physical coordinate hit-testing mapping mouse position to workspace index
     function indexAt(position) {
         const local = position - root.padH
         if (local < 0 || local >= root.contentWidth || root.count <= 0)

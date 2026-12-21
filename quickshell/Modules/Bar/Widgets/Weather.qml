@@ -6,25 +6,18 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar
-import qs.Modules.Bar.Components
 
-// Weather widget with two forms: "material" (primary icon pill + temperature,
-// hover burst) and "simple" (plain glyph • temperature, clock text styling)
 MouseArea {
     id: root
 
-    // --- Public API ---
     property string weatherStyle: MatusConfig.bar.widgets.weather.style
     property string iconSide: MatusConfig.bar.widgets.weather.iconSide
     property bool interactive: true
     property bool showIcon: true
     property int orientation: 0
     property color groupOnColor: Theming.surfaceOn
-    // Vertical temp: number + degree only (no unit letter — narrow bar).
-    // Horizontal keeps the full temperature with the unit letter.
+    // Vertical strips unit letter to fit narrow bar
     readonly property string tempNumber: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature.replace(/[CF]$/, "")
-
-    // Segmented seam corners — MatusBarSection injects group radii into these
     property alias slotStartRadius: ripple.slotStartRadius
     property alias slotEndRadius: ripple.slotEndRadius
 
@@ -92,8 +85,7 @@ MouseArea {
 
                 MatusText {
                     Layout.alignment: Qt.AlignHCenter
-                    // The degree glyph sits high and narrow — shift right so
-                    // the digits optically center.
+                    // Shift right so digits optically center against narrow degree glyph
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
                     text: root.tempNumber
@@ -105,9 +97,7 @@ MouseArea {
         }
     }
 
-    // Vertical material form: icon pill + temperature stacked. iconSide
-    // maps left→top / right→bottom, pads mirror the horizontal asymmetric
-    // ones (icon side less).
+    // Vertical material form
     Component {
         id: colMaterialForm
 
@@ -174,8 +164,7 @@ MouseArea {
 
                     Layout.row: root.showIcon && colMaterialRoot.iconRight ? 0 : (root.showIcon ? 1 : 0)
                     Layout.alignment: Qt.AlignHCenter
-                    // The degree glyph sits high and narrow — shift right so
-                    // the digits optically center.
+                    // Shift right so digits optically center against narrow degree glyph
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     horizontalAlignment: Text.AlignHCenter
                     text: root.tempNumber
@@ -198,10 +187,7 @@ MouseArea {
         }
     }
 
-    // Material form: primary icon pill + temperature text. Asymmetric padding:
-    // the icon side has less padding than the text side. Hover burst follows
-    // the conditions — sun for clear, 6-sided cookie for cloud/fog, neutral
-    // circle for precipitation
+    // Horizontal material form
     Component {
         id: materialForm
 
@@ -233,9 +219,7 @@ MouseArea {
                 columns: root.showIcon ? 2 : 1
                 columnSpacing: Theming.spacingSm
 
-                // Icon pill, primary background that blooms on hover into a
-                // condition-themed burst (built-in M3 shape morph, duration
-                // follows the speed scale)
+                // Condition-themed icon pill morphing on hover
                 MaterialShape {
                     Layout.column: materialRoot.iconRight ? 1 : 0
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
@@ -332,8 +316,7 @@ MouseArea {
 
                     Layout.column: root.showIcon ? (root.iconSide === "right" ? 0 : 1) : 0
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-                    // The degree glyph sits high and narrow — shift right so
-                    // the digits optically center.
+                    // Shift right so digits optically center against narrow degree glyph
                     Layout.leftMargin: Math.round(2 * Theming.paddingMultiplier)
                     text: MatusWeatherService.loading ? "..." : MatusWeatherService.temperature
                     color: root.groupOnColor

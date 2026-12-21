@@ -6,13 +6,10 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar
 
-// Pill-shaped bar widget shell: MouseArea + inner RowLayout + press ripple.
-// Slot background and hover tint are the wrapping group's job (end4 model).
+// Pill-shaped bar widget shell with GridLayout and press ripple.
 Item {
     id: root
 
-    // --- Public API ---
-    // Child items are placed directly into the inner RowLayout.
     default property alias contentData: rowLayout.data
     readonly property alias contentWidth: rowLayout.implicitWidth
     // Plain property so GridLayout column/row spacing can both follow it.
@@ -23,8 +20,6 @@ Item {
     property int orientation: 0
     property color groupOnColor: Theming.surfaceOn
 
-    // --- Layout ---
-    // Breathing room; customizable per widget, defaults to 10 * paddingMultiplier.
     property int padH: Math.round(10 * Theming.paddingMultiplier)
     property int padLeft: padH
     property int padRight: padH
@@ -58,8 +53,7 @@ Item {
         }
     }
 
-    // Inner layout — children land here via contentData alias. Grid transposes
-    // Row into Column when vertical so stacked children share one layout.
+    // Grid transposes Row into Column when vertical so children share one layout.
     GridLayout {
         id: rowLayout
 

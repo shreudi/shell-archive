@@ -1,28 +1,15 @@
 import QtQuick
 import qs.Core
 
-// Keyed adapter between immutable JS records and QML delegates. ScriptModel
-// updates equal-key JS clones with dataChanged and removes only the trailing
-// row, which is unsafe for delegate reuse. This model emits exact insert,
-// remove and move operations and never changes the type attached to an id.
-// Ported from ii-p3drovfx's StableQuickToggleModel.
+// Keyed ListModel adapter emitting exact insert/remove/move ops for delegate reuse.
 ListModel {
     id: root
 
-    // A ListModel fixes each role's type on first use, and a nested JS object is inferred
-    // as a nested list — so the `modelData` role became a List, and every later
-    // setProperty() of the payload was refused with "Can't assign to existing role
-    // 'modelData' of different type [List -> VariantMap]" and silently dropped. That is
-    // not just log noise: it meant a payload change (a tile moved to new layoutX/layoutY)
-    // never reached the delegate. Dynamic roles hold arbitrary JS values without inferring
-    // a type, which is exactly what a keyed adapter over immutable records needs.
-
-    // --- Public API ---
+    // Dynamic roles prevent ListModel from locking nested JS values into incompatible inferred types.
     property var sourceValues: []
 
     property bool syncing: false
 
-    // --- Functions ---
     function toArray(values) {
         if (!values)
             return []
@@ -42,10 +29,7 @@ ListModel {
         var sizeW = isFinite(rawW) ? Math.max(0, Math.floor(rawW)) : 1
         var rawH = Number(value.sizeH)
         var sizeH = isFinite(rawH) ? Math.max(1, Math.floor(rawH)) : 1
-        // Payload roles live flat on the row. A role named `modelData` collides
-        // with the delegate model's reserved implicit `modelData` property, which
-        // aborts required-property initialization and kills delegate creation.
-        // Delegates read the row through the `model` accessor instead.
+        // Flat roles avoid colliding with ListModel's reserved `modelData`; delegates read via `model`.
         var record = {
             "itemId": value.id,
             "toggleType": value.type,
@@ -77,8 +61,7 @@ ListModel {
         return Number(left) === Number(right)
     }
 
-    // Records are flat (see normalizedRecord), so updates land one setProperty
-    // per changed role — there is no nested payload role to reassign.
+    // Flat roles are updated per changed role via setProperty.
     function syncRow(index, wanted) {
         var current = root.get(index)
         var roles = ["id", "type", "sizeW", "sizeH", "pixelWidth", "layoutX", "layoutY"]
@@ -148,7 +131,6 @@ ListModel {
         root.syncing = false
     }
 
-    // --- Bindings ---
     dynamicRoles: true
 
     onSourceValuesChanged: root.sync()

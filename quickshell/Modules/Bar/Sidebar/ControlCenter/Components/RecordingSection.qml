@@ -7,15 +7,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Recording status section for Control Center sidebar.
-// Displays live recording state, duration timer, and quick pause/stop controls.
 Rectangle {
     id: root
 
-    // --- Public API ---
     property real buttonHeight: Math.round(44 * Theming.paddingMultiplier)
 
-    // --- Local State ---
     readonly property bool paused: MatusRecorderService.isPaused
     readonly property color recordRed: "#e53935"
     readonly property color recordWhite: "#ffffff"
@@ -27,7 +23,6 @@ Rectangle {
     radius: height / 2
     color: Theming.surfaceContainer
 
-    // Main layout container with padding within outer rectangle
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: Theming.spacing

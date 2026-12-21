@@ -4,18 +4,11 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 
-// Full Clock dashboard page: clock face + Today hero progress column on the
-// left, Pomodoro / Stopwatch / Timer / Alarm productivity suite on the right.
-// Publishes its own footprint — DashboardContent sizes the popout around the
-// active view.
 RowLayout {
     id: root
 
-    // --- Local State ---
     property bool isOpen: false
     property var bar: null
-
-    // --- Layout & Geometry ---
     readonly property int progressWidth: progressCol.implicitWidth
     readonly property int toolsWidth: Math.round(480 * Theming.paddingMultiplier)
     readonly property int totalHeight: Math.max(toolsCol.implicitHeight, progressCol.implicitHeight)

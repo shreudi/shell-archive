@@ -4,18 +4,13 @@ import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
 import qs.Core
-import qs.Components.Animations
 import qs.Modules.Bar
 
-// Background shell shape of the bar popout. Top-edge popouts (EdgeAnchoredTop,
-// the vertical-bar Dashboard) are not bar-attached and render through
-// BarPopoutTopBackground instead.
 Item {
     id: root
 
     property bool hasBar: false
 
-    // Popouts only load on the primary screen (overlaysLoader gate);
     readonly property var _overlays: root.hasBar ? MatusOverlays.visibleOverlaysWhere(o => o.isPopout === true && o.isEdgeAnchored !== true) : []
     readonly property var _focusPopout: MatusOverlays.focusOverlay(root._overlays)
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
@@ -25,17 +20,7 @@ Item {
     // Active-axis motion extent + anchor section id, consumed by BarFieldShapes
     // so the bar section this popout grew from bounces when the popout closes.
     readonly property var barMotion: coupling
-    // The close slap: the popout slams back into the bar — the frame segment
-    // under it pushes in and springs back (band-wide reach, band-scaled depth,
-    // hot spring from the popout; the blob uses its separate, gentler spring).
-    // Open stays clean — the spring is close-biased. Waterdrop doubles the
-    // depth base: the short pill absorbs less of the bend, so the same
-    // amplitude reads weaker there than along a full-width hugging band.
-    // Blob-field feeder (connected popouts): the body rect with docked-edge
-    // corners at 0 and open corners at radiusLg — the union with the bar shape /
-    // frame ring replaces the concave flare fillets and the hugging extra
-    // RoundCorners. Float popouts stay on the plain Rectangle; connected-styled
-    // popouts on a float bar ride the field's float material (surface + fade).
+    // Connected popouts feed the unified blob field; float popouts use cards
     readonly property var fieldFeed: ({
             shapes: (() => {
                     const list = root._overlays
@@ -77,8 +62,7 @@ Item {
                         const bodyHeight = orientation === BlobFieldShapes.Vertical ? Math.max(0, p.bgHeight - bodyY - (flareBottom ? filletSize : 0)) : acrossHeight
                         const fuseScale = BlobJelly.fuseScale(Math.min(bodyWidth, bodyHeight), filletSize)
                         const body = BlobJelly.rectFor(Qt.rect(p.bgX + bodyX, p.bgY + bodyY, Math.max(0, bodyWidth), Math.max(0, bodyHeight)), orientation === BlobFieldShapes.Horizontal, p.stretch, edge === BarGeometry.Edge.Start, p.compressJelly)
-                        // Melt into the bar section it grew from; the frame is the always-valid
-                        // fallback (hugging mode has no bar shapes — the bar IS the ring).
+                        // Melt into the bar section it grew from; frame is the fallback
                         const joins = p.isLeft ? ["barLeft", "frame"] : p.isRight ? ["barRight", "frame"] : ["barMiddle", "frame"]
                         shapes.push(BlobFieldShapes.bodyShape("popout-" + i, body, corners, {
                             joins: joins,

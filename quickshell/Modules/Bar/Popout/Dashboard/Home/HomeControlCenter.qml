@@ -8,23 +8,15 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Dashboard home control center vertical widget
-// Primary container pill with animated dashed canvas border and primary cookie
-// plates for Tune, Wifi, Bluetooth, and Volume (styled after ControlCenterToggle material mode).
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     readonly property bool isHovered: ma.containsMouse
     readonly property string volumeIcon: MatusAudioService.outputMuted || MatusAudioService.outputVolume === 0 ? "volume_off" : "volume_up"
 
-    // --- Signals ---
     signal clicked
 
-    // --- Functions ---
     function resetEntrance() {
         popAnim.reset()
     }
@@ -213,12 +205,9 @@ Rectangle {
         delayBase: 220
     }
 
-    // --- Subcomponents ---
-    // Material-shaped status glyph tile: plate morphs on hover, icon on top
     component GlyphTile: Item {
         id: tile
 
-        // --- Public API ---
         property string icon: ""
         property color plateColor: Theming.primary
         property color iconColor: Theming.primaryOn

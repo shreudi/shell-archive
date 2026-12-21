@@ -7,12 +7,10 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Shared editing surface attached to quick-toggle delegates.
-// Handles mouse reorder dragging and resize handle gestures.
+// Edit-mode drag/reorder and resize gesture overlay for quick-toggle delegates.
 Item {
     id: root
 
-    // --- Public API ---
     required property var target
 
     property int cornerRadius: Theming.radiusLg
@@ -42,7 +40,6 @@ Item {
     property real pressItemPanelY: 0
     property bool hasDragged: false
 
-    // --- Functions ---
     function resizePointerInStableReference(sourceItem, localX, localY) {
         if (!sourceItem)
             return {

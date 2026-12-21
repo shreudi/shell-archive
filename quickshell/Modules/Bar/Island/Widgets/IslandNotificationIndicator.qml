@@ -7,12 +7,9 @@ import qs.Services
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Dynamic Island Notification indicator glance:
-// Glyphy bell icon with unread count text reflecting active notifications.
 Item {
     id: root
 
-    // --- Public API ---
     readonly property int count: MatusNotificationService.notificationCount
     readonly property bool dnd: MatusNotificationService.dndEnabled
     readonly property string notifIcon: dnd ? "notifications_paused" : "notifications"
@@ -24,7 +21,6 @@ Item {
     readonly property bool ungrouped: root.groupStyle === "none"
     readonly property bool selfChrome: true
 
-    // --- Layout & Geometry ---
     readonly property int chipHeight: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
     readonly property int padH: Math.round(8 * Theming.paddingMultiplier)
     readonly property bool chipVisible: !root.grouped && !root.ungrouped

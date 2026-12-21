@@ -8,14 +8,11 @@ import qs.Core
 Item {
     id: root
 
-    // --- Public API ---
     property real cornerRadius: Theming.radius
     property real thickness: 4
     property real hitSize: Math.max(38, arcRadius + thickness + 12)
     property bool pressed: false
     property bool hovered: false
-
-    // --- Local Geometry ---
     readonly property real arcRadius: Math.max(thickness, cornerRadius > 0 ? cornerRadius : 12)
 
     width: hitSize

@@ -11,14 +11,10 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Header for the Control Center view in the right-edge Sidebar.
-// Five faces (banner / compact / hero / headline / split) selected by
-// MatusConfig.sidebar.headerStyle via the edit-mode HeaderStylePicker;
-// shared avatar, greeting/uptime, and actions (edit, settings, lock, power).
+// Control Center header with five selectable faces (banner/compact/hero/headline/split).
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property bool editMode: false
     property bool settingsOpen: false
@@ -27,8 +23,7 @@ Rectangle {
 
     readonly property string effectiveStyle: root.enableBanner ? HeaderStyles.normalize(root.headerStyle) : "compact"
 
-    // --- Internal State ---
-    // Unscaled ms bases: RevealAnim and ActionButton's leapRevealTimer pass these through MatusMotion.scaledMs()
+    // Unscaled ms bases passed through MatusMotion.scaledMs() by RevealAnim/ActionButton.
     readonly property int _actionRevealDelayMs: 220
     readonly property int _actionStaggerStepMs: 35
     readonly property int _revealStep1Ms: 120
@@ -55,7 +50,6 @@ Rectangle {
         return u.charAt(0).toUpperCase() + u.slice(1)
     }
 
-    // --- Signals ---
     signal editModeToggled
     signal dispatchAfterCloseRequested(var actionFn)
     signal closeRequested
@@ -456,7 +450,7 @@ Rectangle {
         signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
-        // Wallpaper banner section; Loader so the clip texture is created fresh at correct geometry when this face is shown (faces start hidden)
+        // Loader ensures the clip texture is created fresh when this face becomes visible.
         Loader {
             id: wallpaperArea
 
@@ -902,7 +896,7 @@ Rectangle {
         signal closeRequested
         signal dispatchAfterCloseRequested(var actionFn)
 
-        // Subtle decorative corner shape; fixed-size ClippingRectangle avoids FBO reallocation when the header animates height
+        // Fixed-size ClippingRectangle avoids FBO reallocation while header animates height.
         Item {
             anchors.fill: parent
             clip: true

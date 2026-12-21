@@ -7,21 +7,13 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar.Popout.Dashboard.Music
 
-// Full-height tab showcase card for Dashboard Music view: hosts the
-// cross-fading active tab (Visualiser / Lyrics / Settings) below the
-// shared MatusTabStrip that lives outside this card.
 ClippingRectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var player: null
     property int activeTab: 0
-
-    // --- Local State ---
-    // Lyrics/Settings tabs lazy-load on first tab visit, then stay warm so
-    // repeated tab switches never re-incubate (same warm-loader philosophy as
-    // the popout shell)
+    // Lazy-load on first visit, then keep warm
     property bool lyricsVisited: false
     property bool settingsVisited: false
 

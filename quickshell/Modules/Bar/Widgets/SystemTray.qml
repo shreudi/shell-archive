@@ -8,18 +8,12 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar
-import qs.Modules.Bar.Components
-import qs.Modules.Bar.Popout.SystemTray
 
 Item {
     id: root
 
     property int orientation: 0
-
-    // --- Section Awareness ---
-    // Determines expand direction from which bar section hosts the tray.
-    // Horizontal: left→right, right→left, middle→split at center.
-    // Vertical: top→bottom, bottom→top, middle→split at center.
+    // Expand direction from host bar section (middle splits at center)
     readonly property string expandSide: {
         if (root.orientation === BarGeometry.Orientation.Vertical) {
             if (MatusConfig.bar.leftLayout.indexOf("systemTray") >= 0)
@@ -52,16 +46,13 @@ Item {
         return i < m.length / 2 ? "left" : "right"
     }
 
-    // --- Layout & Geometry ---
     readonly property real s: Theming.paddingMultiplier
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
-    // Tighter pill padding in compact mode (both arrow and items sides).
     readonly property int compactPad: Math.round(padH * 0.5)
     readonly property int itemSpacing: Math.round(Theming.spacingXs)
-    // Width of the tray items row alone (without pill padding or arrow). Same count defines the column height.
     readonly property real itemsWidth: SystemTray.items.values.length === 0 ? 0 : SystemTray.items.values.length * (Theming.barPillHeight + itemSpacing) - itemSpacing
     readonly property real itemsHeight: root.itemsWidth
-    // Single animated collapse proxy: itemsRow Layout sizes and root implicit sizes both derive from it (one Behavior, no layout-fighting width/height Behaviors).
+    // Single collapse proxy prevents layout-fighting width/height Behaviors
     property real collapseSize: !MatusConfig.bar.widgets.tray.compact || root.expanded ? root.itemsWidth : 0
     readonly property real targetWidth: {
         if (SystemTray.items.values.length === 0)
@@ -105,10 +96,9 @@ Item {
         return Theming.barPillHeight
     }
     property real arrowContainerHeight: root.arrowContainerWidth
-    // Arrow base rotation per expand side; +180° when expanded flips to point back.
+    // Base arrow angle per expand side (+180° when expanded)
     readonly property real arrowBaseAngle: root.orientation === BarGeometry.Orientation.Vertical ? (root.expandSide === "bottom" ? 180 : 0) : (root.expandSide === "right" ? 90 : 270)
 
-    // --- Public State ---
     property bool expanded: false
     readonly property bool containsMouse: hoverHandler.hovered
 
@@ -300,8 +290,7 @@ Item {
         }
     }
 
-    // Standard utilitarian family — never overshoots, so the collapse
-    // to zero can't hit the QML negative-clamp freeze (gotchas §3.2).
+    // Non-overshooting curve avoids negative-clamp freeze when collapsing to zero (gotchas §3.2)
     Behavior on collapseSize {
         MatusAnim {
             type: MatusAnim.StandardSmall

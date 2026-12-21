@@ -1,19 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
 
-// Status bar background renderer: handles float (free & isolated), waterdrop,
-// connected-isolated (M3-hug), and hugging modes.
-// Positioned via the bar content property mappings.
 Item {
     id: root
 
     property var bar: null
     property var targetScreen: null
     property bool frameRingVisible: false
-    // Popout motion descriptor ({ across, anchor, compress }), shared with the
-    // field feeders so the bar silhouette and content deform together.
+    // Popout motion descriptor ({ across, anchor, compress }) shared with field feeders.
     property var popoutMotion: null
 
     readonly property bool hasBar: {

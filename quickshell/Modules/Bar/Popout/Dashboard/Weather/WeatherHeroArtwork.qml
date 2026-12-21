@@ -6,18 +6,11 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Services
 
-// Atmospheric particle artwork for the weather hero: night stars, drifting
-// clouds, rain, snow and lightning flash, selected by weather effect and
-// masked to the host card's rounded corners. Looping layers run only while
-// the dashboard is open.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property real primaryWidth: 0
-
-    // --- Local State ---
     readonly property bool isNight: !MatusWeatherService.isDay
 
     layer.enabled: root.visible

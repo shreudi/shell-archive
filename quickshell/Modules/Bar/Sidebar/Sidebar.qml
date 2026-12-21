@@ -2,16 +2,11 @@ pragma ComponentBehavior: Bound
 
 import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
-import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
 import qs.Components.Animations
-import qs.Modules.Bar
 
-// Edge-docked Sidebar host: renders the Control Center as a panel docked to the
-// right screen edge by default (or left edge when status bar is on the right),
-// supporting float, waterdrop, and hugging/connected modes.
 Item {
     id: root
 
@@ -25,7 +20,6 @@ Item {
     readonly property bool isPopout: false
     readonly property string toggleWidgetId: "controlCenterToggle"
 
-    // Width scales with paddingMultiplier (fixed 450 width for 5-column layout)
     readonly property int configuredWidth: 450
     readonly property int sidebarWidth: Math.min(Math.round(configuredWidth * Theming.paddingMultiplier), screenWidth - Math.round(60 * Theming.paddingMultiplier))
     readonly property int filletSize: Theming.bulgeSize
@@ -34,7 +28,6 @@ Item {
     readonly property int screenWidth: screen ? screen.width : 1920
     readonly property int screenHeight: screen ? screen.height : 1080
 
-    // Mode determination: waterdrop -> waterdrop, connected -> hugging, otherwise float
     readonly property string effectiveMode: {
         if (bar && bar.geometry) {
             if (bar.geometry.isWaterdrop)
@@ -49,7 +42,6 @@ Item {
     readonly property bool isHugging: effectiveMode === "hugging"
     readonly property bool isConnected: !isFloat
 
-    // Clearances derived from status bar
     readonly property int frameInset: bar && bar.geometry ? bar.geometry.frameInset : 0
     readonly property int barThickness: bar && bar.geometry ? bar.geometry.thickness : 0
     readonly property bool isBarTop: bar && bar.geometry ? bar.geometry.isTop : (MatusConfig.bar.position === "top")
@@ -126,12 +118,9 @@ Item {
     readonly property bool fixedMiddlePan: false
     readonly property real parallaxPanX: isLeft ? ((sidebarWidth + leftMargin) / 2) : (screenWidth - (sidebarWidth + rightMargin) / 2)
 
-    // Connected hugging: the content viewport grows out of the frame band with
-    // the reveal — ShellBackgrounds swells the band on this edge to the same
-    // width, so the sheet's interior edge stays glued to the band's edge.
+    // Connected hugging grows out of the frame band so its inner edge stays glued to the band.
     readonly property real contentRevealWidth: isHugging ? (root.frameInset + (root.sidebarWidth - root.frameInset) * root.visualRevealProgress) : root.sidebarWidth
-    // Full stretch — same reveal recipe as the bar pill and the drawer notch
-    // (slap-class spring on the own extent); content stays at quarter below.
+    // Full stretch matches bar/drawer notch reveal; content scales at quarter strength below.
     readonly property real deformStretch: root._activeJelly.stretch
     readonly property var dent: {
         if ((!root.isWaterdrop && !root.isHugging) || root.isOpen || root.revealProgress > BlobJelly.closeSlapGate)
@@ -166,8 +155,6 @@ Item {
     function open() {
         if (MatusEditMode.presented || MatusPolkitService.isActive || isOpen)
             return
-
-        // Mutual exclusion: close other active overlays
         if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
             MatusOverlays.activeOverlay.close()
 
@@ -270,8 +257,7 @@ Item {
         }
     }
 
-    // Waterdrop blob spring — the notch-reveal class (same recipe as the bar
-    // pill and the drawer notch).
+    // Waterdrop blob spring matching bar pill / drawer notch.
     MatusNotchJelly {
         id: sidebarJellyBlob
 
@@ -305,11 +291,7 @@ Item {
         }
     }
 
-    // Interactive content container — connected hugging is a popout-style
-    // curtain: the viewport grows out of the frame band (ShellBackgrounds
-    // swells the band to the same width) and the full-size content sheet rides
-    // its leading edge, gliding out from under the band. Float/waterdrop slide
-    // the whole container in from off-screen with their margins.
+    // Interactive content container (hugging clips to the growing frame band edge)
     Item {
         id: contentHost
 
@@ -344,8 +326,7 @@ Item {
             bottomLeftRadius: root.cornerRadiusBL
             bottomRightRadius: root.cornerRadiusBR
 
-            // Hugging glides the full-size sheet with the viewport's leading
-            // edge (left-edge sidebars pin it to the growing inner edge)
+            // Hugging pins left-edge sheets to the growing inner edge.
             SidebarContent {
                 id: mainContent
 

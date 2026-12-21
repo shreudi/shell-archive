@@ -5,20 +5,15 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Trailing device-row action icon (disconnect/forget) with its own hover
-// MouseArea — safe inside DeviceListRow, whose row-level MouseArea sits at
-// z: -1 behind the content.
+// Trailing device-row action icon; safe inside DeviceListRow (row MouseArea sits at z: -1).
 MatusIcon {
     id: root
 
-    // --- Public API ---
-    // Icon tint when not hovered; rows on primaryContainer pass
-    // primaryContainerOn, everything else keeps the muted default.
+    // Rows on primaryContainer pass primaryContainerOn; others keep muted default.
     property color restColor: Theming.surfaceVariantOn
 
     signal clicked
 
-    // --- Bindings ---
     color: actionArea.containsMouse ? Theming.error : root.restColor
     font.pixelSize: Theming.iconSizeSm
     Layout.alignment: Qt.AlignVCenter

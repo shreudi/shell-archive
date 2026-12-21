@@ -4,14 +4,10 @@ import QtQuick
 import qs.Services
 import qs.Modules.Bar.Popout.Dashboard.Components
 
-// Audio visualiser card content: full-art disc in an audio-reactive spoke halo.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     property bool cavaRetained: false
 
     function syncCavaRetain() {

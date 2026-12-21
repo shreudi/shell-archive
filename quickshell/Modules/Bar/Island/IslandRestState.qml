@@ -1,22 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Modules.Osd.Components
 import qs.Modules.Bar.Island.Widgets
 
-// Dedicated Rest State for the Dynamic Island:
-// Dynamically cycles across compact resting modes:
-// 1. Workspace: show workspace switch
-// 2. Progress OSD: Volume / Brightness / Battery reusing OsdProgress
-// 3. Text OSD: Network / Bluetooth / Caps Lock / Layout reusing OsdText
-// 4. Media: rounded album art, track title, and mini cava visualiser
-// 5. Idle: clock and weather glances with customizable group chrome
-// Transitions between all rest modes use fast-effects crossfades without full-viewport frost.
 Item {
     id: root
 
@@ -28,7 +18,6 @@ Item {
         Workspace
     }
 
-    // --- Public API ---
     property var bar: null
     property bool isHovered: false
     property bool expanded: false
@@ -50,17 +39,13 @@ Item {
         return IslandRestState.Mode.Idle
     }
 
-    // --- Local State ---
-    // Media state
     readonly property var activePlayer: MatusMprisService.activePlayer
     readonly property bool hasMedia: activePlayer !== null && activePlayer.isPlaying
 
-    // OSD state (shared model)
     readonly property string osdLabel: MatusOsdModel.progressMuted ? "Mute" : Math.round(MatusOsdModel.progressValue) + "%"
 
     signal clicked
 
-    // --- Layout & Geometry ---
     implicitWidth: {
         const baseWidth = Math.round(180 * Theming.paddingMultiplier)
         if (activeMode === IslandRestState.Mode.Workspace)

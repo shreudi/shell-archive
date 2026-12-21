@@ -8,7 +8,6 @@ import qs.Components.Visual
 Rectangle {
     id: card
 
-    // --- Public API ---
     property bool isOpen: false
 
     function resetEntrance() {
@@ -63,8 +62,7 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm
 
-                // Metric ring — sweeps in from zero via its own reveal, delayed past
-                // the popout's open so the panel is visibly on screen first
+                // Metric ring
                 Item {
                     Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
                     Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)
@@ -121,8 +119,7 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: Theming.spacingSm
 
-                // Metric ring — sweeps in from zero via its own reveal, delayed past
-                // the popout's open so the panel is visibly on screen first
+                // Metric ring
                 Item {
                     Layout.preferredWidth: Math.round(52 * Theming.paddingMultiplier)
                     Layout.preferredHeight: Math.round(52 * Theming.paddingMultiplier)

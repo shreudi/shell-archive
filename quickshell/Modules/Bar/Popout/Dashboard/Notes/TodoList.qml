@@ -12,23 +12,10 @@ import qs.Components.Inputs
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Redesigned To-do checklist card:
-// - Simple StyledTextInput for adding tasks
-// - Header with To-do / Trash toggle, count pill, and 2-step empty trash confirmation
-// - Morphing M3 shape checkboxes with check animations
-// - Completed tasks stay in place, dimmed with an animated strikethrough draw (like bg TodoWidget)
-// - Scratch-off deletion animation in red
-// - Drag-to-reorder via grip handle (same interaction as bg TodoWidget task cards)
-// - Trash view: Deleted tasks with instant Restore and Permanent Delete
-// - Edge-fading Flickable with MatusScrollBar
-// - TintedIconButton used for all action buttons
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     property bool showTrash: false
     property bool isAdding: false
     property bool confirmEmptyTrash: false
@@ -211,9 +198,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            // ==========================================
-            // ACTIVE TO-DO VIEW
-            // ==========================================
+            // Active to-do view
             ViewStage {
                 anchors.fill: parent
                 active: !root.showTrash && root.filteredTasks.length > 0
@@ -298,9 +283,7 @@ Rectangle {
                 }
             }
 
-            // ==========================================
-            // TRASH VIEW (DELETED TASKS)
-            // ==========================================
+            // Trash view (deleted tasks)
             ViewStage {
                 anchors.fill: parent
                 active: root.showTrash && root.deletedTasks.length > 0
@@ -418,9 +401,7 @@ Rectangle {
         }
     }
 
-    // ==========================================
-    // TASK ROW (ACTIVE VIEW)
-    // ==========================================
+    // Active task row
     component TaskRow: Rectangle {
         id: rowRoot
 
@@ -898,9 +879,7 @@ Rectangle {
         }
     }
 
-    // ==========================================
-    // TRASH TASK ROW (CATEGORIZED VIEW)
-    // ==========================================
+    // Trash task row
     component TrashTaskRow: Rectangle {
         id: trashRowRoot
 

@@ -14,7 +14,6 @@ import qs.Modules.Bar.Popout.MediaPlayer.Components
 Item {
     id: root
 
-    // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
     readonly property string artUrl: player ? player.trackArtUrl : ""
     property bool revealActive: true
@@ -23,9 +22,7 @@ Item {
 
     signal focusRequested
 
-    // --- Functions ---
-    // Reset the metadata texts to their pre-entrance state — the warm loader
-    // keeps this content alive between opens, so each open must restart cleanly
+    // Reset animations so the warm loader replays entrance on every open
     function resetEntrance() {
         titleAnim.reset()
         artistAnim.reset()
@@ -53,8 +50,7 @@ Item {
 
     implicitHeight: contentColumn.implicitHeight
 
-    // Content column fills the full parent; outer padding is handled by contentInner
-    // in MediaPlayer.qml (anchors+margins here previously overflowed the Column bounds)
+    // Outer padding is handled by contentInner in MediaPlayer.qml
     Column {
         id: contentColumn
 
@@ -264,8 +260,7 @@ Item {
                 }
             }
 
-            // Media control bar: shared M3 Expressive pill — shape-morph buttons
-            // bound to the active player (morph details in MediaControlsPill)
+            // Media control pill
             MediaControlsPill {
                 id: mediaControlsPill
 

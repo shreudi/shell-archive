@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
@@ -13,24 +11,20 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
 
-    // --- Layout & Geometry ---
     readonly property int cellSize: Math.round(110 * Theming.paddingMultiplier)
     readonly property int gridColumns: 3
     readonly property int gridSpacing: Theming.spacing
     readonly property int menuWidth: gridColumns * cellSize + (gridColumns - 1) * gridSpacing + Theming.spacingXl * 2
     readonly property int menuHeight: hintRow.implicitHeight + Theming.spacingLg + 2 * cellSize + gridSpacing + Theming.spacingXl * 2
 
-    // --- Hold-to-Confirm State ---
     property string holdAction: ""
     property real holdProgress: 0
     property string keyboardActiveAction: ""
     readonly property int holdDurationMs: 1000
 
-    // --- Local State ---
     property string pendingAction: ""
 
     signal closeFinished
@@ -53,6 +47,7 @@ Item {
         overlay.toggle()
     }
 
+    // Defers MatusSessionService.run until close finishes so lockscreen doesn't capture the menu.
     function executeAction(action) {
         holdAction = ""
         holdProgress = 0
@@ -60,10 +55,6 @@ Item {
         root.pendingAction = action
         overlay.close()
     }
-
-    // Runs after the overlay close animation finishes, so the lock screen
-    // background doesn't capture the power menu still being on-screen.
-    // Execution lives in MatusSessionService (shared with the island grid).
 
     function startHold(action) {
         if (!MatusSessionService.needsConfirm(action)) {

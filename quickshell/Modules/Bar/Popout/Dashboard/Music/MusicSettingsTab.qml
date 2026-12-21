@@ -11,17 +11,11 @@ import qs.Components.Animations
 import qs.Components.Sliders
 import qs.Components.Visual
 
-// Audio Source & Output Device settings tab for Dashboard Music view:
-// allows switching between media players, routing output devices,
-// and adjusting the active app's volume with a vertical MatusSlider.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var player: null
-
-    // --- Local State ---
     readonly property var availablePlayers: MatusMprisService.availablePlayers
     readonly property bool hasArt: root.player ? (root.player.trackArtUrl || "") !== "" : false
     readonly property color cardColor: Theming.withAlpha(root.hasArt ? Theming.surfaceContainerLow : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
@@ -46,7 +40,6 @@ Item {
         return 1.0
     }
 
-    // --- Functions ---
     function setAppVolume(val) {
         const clamped = Math.max(0, Math.min(1, val))
         if (root.player && root.player.volumeSupported)

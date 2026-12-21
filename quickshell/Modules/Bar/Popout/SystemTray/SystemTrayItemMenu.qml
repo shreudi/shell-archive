@@ -12,7 +12,6 @@ import qs.Components.Visual
 StackView {
     id: root
 
-    // --- Public API ---
     property var menuHandle: null
     property string trayTitle: ""
     property string trayIcon: ""
@@ -51,9 +50,7 @@ StackView {
         toX: root.width
     }
 
-    // Submenu views differ in height: animate here (motion doc §3.1 — single
-    // animation source) so the morph bubbles up through SystemTrayPopup's
-    // plain contentHeight binding into the popout curtain and background.
+    // Single animation source so morph bubbles up cleanly through contentHeight
     Behavior on implicitHeight {
         enabled: root.animateHeight
 
@@ -307,12 +304,7 @@ StackView {
                                 }
                             }
 
-                            // Preheat submenu children (DBus fetch is async): without
-                            // this the pushed view starts at ~0 height and crawls up,
-                            // restarting the stack's height Behavior every frame — the
-                            // morph reads as a snap. With children cached on the handle,
-                            // currentItem.implicitHeight is settled at push time and the
-                            // Behavior sees one clean write (same as pop).
+                            // Preheat async DBus submenu children so push starts at settled height
                             QsMenuOpener {
                                 menu: itemBg.modelData.hasChildren ? itemBg.modelData : null
                             }

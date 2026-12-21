@@ -14,7 +14,6 @@ MatusBarIconWidget {
     Rectangle {
         id: badge
 
-        // --- Badge Geometry ---
         readonly property real pad: Math.round(6 * Theming.paddingMultiplier)
         readonly property real badgeSize: Math.round(16 * Theming.paddingMultiplier)
 

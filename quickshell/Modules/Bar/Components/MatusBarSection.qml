@@ -4,28 +4,17 @@ import qs.Core
 import qs.Services
 import qs.Modules.Bar
 
-// Repeater-based bar section that loads widgets from a layout model.
-// The caller sets anchors (left/right/horizontalCenter) and verticalCenter.
-// bar must provide isWidgetVisible(widgetId) and getWidgetUrl(widgetId).
-// Each slot is wrapped in a MatusBarGroup; inter-group spacing follows the
-// section's resolved group style (master bar.groupStyle, or per-section when
-// bar.unifyGroupStyle is off).
+// Repeater-based bar section loading widgets into MatusBarGroup slots.
 Item {
     id: section
 
-    // --- Public API ---
     property var bar: null
     property var layout: []
     property string sectionName: ""
-    // Widget ID manually pinned to the section's center; remaining widgets
-    // flank it as left/right (or top/bottom) halves. Empty string disables
-    // pinning so the entire section centers as a single run.
+    // Optional widget ID pinned to the section center; empty disables pinning.
     property string centeredWidget: ""
-    // Orientation drives the axis swap for chrome and widgets.
-    // Mirrors BarGeometry.Orientation.
     property int orientation: 0
 
-    // --- Layout State ---
     readonly property string _sectionGroupRole: {
         if (MatusConfig.bar.unifyGroupColors)
             return MatusConfig.bar.groupColor
@@ -96,12 +85,9 @@ Item {
         return Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)
     }
 
-    // --- Local State ---
-    // Cava retain lives here, not on the widget: an orientation flip destroys
-    // and recreates the widget via the Repeaters, churning retain/release.
+    // Retain cava here so orientation flips don't churn retain/release on widget recreation.
     property bool cavaRetained: false
 
-    // --- Functions ---
     function syncCavaRetain() {
         const shouldHold = section.visibleLayout.indexOf("audioVisualiser") !== -1
         if (shouldHold && !section.cavaRetained) {
@@ -142,10 +128,7 @@ Item {
         return null
     }
 
-    // --- Geometry ---
-    // In pinned mode the section collapses to zero width so its horizontal
-    // center (where the caller anchors) coincides with the middle widget; the
-    // halves extend past the section edges and need no width declared here.
+    // In pinned mode, collapse along-axis size to 0 so parent center aligns with middleGroup.
     implicitWidth: centerPinned ? (section.orientation === BarGeometry.Orientation.Vertical ? section.contentWidth : 0) : (section.orientation === BarGeometry.Orientation.Vertical ? normalCol.implicitWidth : normalRow.implicitWidth)
     implicitHeight: centerPinned ? (section.orientation === BarGeometry.Orientation.Vertical ? 0 : Math.max(middleGroup.implicitHeight, leftRow.implicitHeight, rightRow.implicitHeight)) : (section.orientation === BarGeometry.Orientation.Vertical ? normalCol.implicitHeight : normalRow.implicitHeight)
     width: implicitWidth
@@ -298,9 +281,7 @@ Item {
         }
     }
 
-    // One group-wrapped widget slot. runCount comes from the containing
-    // Repeater (parent.children would count the Repeater itself and break the
-    // last slot's seam test) so the same delegate serves every Repeater.
+    // Group-wrapped widget slot; runCount comes from the Repeater, not parent.children.
     component GroupSlot: MatusBarGroup {
         id: slot
 

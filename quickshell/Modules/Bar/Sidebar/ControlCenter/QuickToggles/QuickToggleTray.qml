@@ -7,14 +7,10 @@ import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.ControlCenter
 
-// Unused-toggle catalog for the quick panel, hosted OUTSIDE the sidebar's
-// scrollable area: the host pins it to the bottom of the sidebar while
-// editing. All grid state (sections, controller, page index) lives on the
-// panel; this component only renders it.
+// Edit-mode tray of unused toggles pinned outside the scrollable grid; state lives on `panel`.
 Item {
     id: root
 
-    // --- Public API ---
     required property var panel
     property bool editMode: false
     property string headerStyle: "banner"
@@ -150,9 +146,7 @@ Item {
                         }
                     }
 
-                    // The growing section reveals its tiles. The clip lives
-                    // here rather than on the section: a rectangular clip over
-                    // the section would cut its own rounded corners.
+                    // Clip lives here rather than on section so rounded corners stay intact.
                     Item {
                         id: sectionBody
 
@@ -165,9 +159,7 @@ Item {
                         Item {
                             id: unusedCanvas
 
-                            // Only the open section's tiles exist, and they outlive
-                            // the close: destroyed at the first frame, the tiles
-                            // would vanish and leave an empty box collapsing.
+                            // Keep open section's tiles alive until close animation finishes.
                             readonly property bool live: section.expanded || section.height > section.headerHeight + 1
 
                             y: root.panel.trayBadgeOverhang
@@ -207,8 +199,7 @@ Item {
                     }
                 }
             }
-            // Control hints banner, styled like the section cards but
-            // primary container colored.
+            // Control hints banner
             Rectangle {
                 width: parent.width
                 height: root.panel.traySectionHeaderHeight

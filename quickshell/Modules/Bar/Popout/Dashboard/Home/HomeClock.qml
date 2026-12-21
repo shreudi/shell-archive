@@ -9,18 +9,10 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Dashboard clock card content:
-// Oversized 9-sided M3 cookie analog clock with continuous ambient rotation,
-// full dial markings, classic hour & minute hands, and a line second hand on the
-// left, paired with an M3 Expressive digital time, weekday badge, and date column.
-// Elements enter with staggered animations each time the dashboard opens.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Colors & Styling ---
     readonly property color colCookie: Theming.primary
     readonly property color colOnCookie: Theming.primaryOn
     readonly property color colHourHand: Theming.primaryContainer
@@ -28,15 +20,10 @@ Item {
     readonly property color colMinuteHand: Theming.primaryOn
     readonly property color colSecondHand: Theming.tertiaryContainer
     readonly property color colPivot: Theming.primaryOn
-
-    // --- Layout & Geometry ---
     readonly property real timeSize: Math.min(Math.round(44 * Theming.fontMultiplier), Math.round(width * 0.12))
-
-    // --- Local State ---
     readonly property int clockHour: systemClock.date.getHours() % 12
     readonly property int clockMinute: systemClock.date.getMinutes()
     readonly property int clockSecond: systemClock.date.getSeconds()
-
     readonly property string timeString: Qt.formatTime(systemClock.date, MatusConfig.services.clock.format)
     // Meridian split out of the formatted time, bar-clock style
     readonly property string meridian: {
@@ -45,13 +32,10 @@ Item {
                 return part
         return ""
     }
-    // Strip only the meridian token — formats without ":" separators must
-    // reach the label verbatim
+    // Strip only the meridian token so formats without ":" stay verbatim
     readonly property string displayTime: root.meridian !== "" ? timeString.split(root.meridian).join("").trim() : timeString
 
-    // --- Functions ---
-    // Reset every element to its pre-entrance state — the warm loader keeps
-    // this content alive between opens, so each open must restart cleanly
+    // Warm loader stays alive between opens, so restart entrance each time
     function resetEntrance() {
         clockAnim.reset()
         handsAnim.reset()

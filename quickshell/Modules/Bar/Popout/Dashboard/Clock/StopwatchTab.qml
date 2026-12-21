@@ -8,32 +8,13 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
-// Stopwatch view: chronograph hero dial (primary face, rotating tick ring,
-// sweeping tertiary needle, digital time centered on the face) pushed down so
-// its lower part hides behind the controls card, plus start/stop/reset
-// controls on a full-bleed elevated footer card.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     property bool retained: false
 
-    // --- Functions ---
-    function syncRetain() {
-        if (isOpen && !retained) {
-            retained = true
-            MatusStopwatchService.retain()
-        } else if (!isOpen && retained) {
-            retained = false
-            MatusStopwatchService.release()
-        }
-    }
-
-    // Warm-loader restart pattern (see HomeClock): reset to pre-entrance
-    // state, then start on every open
+    // Warm-loader restart: reset to pre-entrance state before starting
     function resetEntrance() {
         circleAnim.reset()
         handAnim.reset()
@@ -69,7 +50,7 @@ Item {
         }
     }
 
-    // ── Chronograph dial hero ──
+    // Chronograph dial hero
     Item {
         id: dialZone
 
@@ -222,7 +203,7 @@ Item {
         }
     }
 
-    // ── Controls card: full-bleed elevated footer of the tools card ──
+    // Controls card footer
     Rectangle {
         id: controlsCard
 

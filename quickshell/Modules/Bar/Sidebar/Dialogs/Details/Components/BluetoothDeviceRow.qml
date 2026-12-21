@@ -8,15 +8,11 @@ import qs.Components.Visual
 DeviceListRow {
     id: root
 
-    // --- Model Data ---
     required property var modelData
     required property int index
 
-    // --- Resolved Display Data ---
     property string deviceName: ""
     property string deviceIcon: "bluetooth"
-
-    // --- State Properties ---
     property bool isConnected: false
     property bool isBusy: false
     property bool isPaired: true
@@ -35,13 +31,11 @@ DeviceListRow {
         return root.isPaired ? "Saved" : "Available"
     }
 
-    // --- Signals ---
     signal connectRequested
     signal disconnectRequested
     signal forgetRequested
     signal pairRequested
 
-    // --- Bindings ---
     active: root.isConnected
     busy: root.isBusy
     // Connected/busy rows lock; their disconnect affordance stays active

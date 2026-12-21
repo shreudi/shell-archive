@@ -8,7 +8,6 @@ import qs.Components.Visual
 DeviceListRow {
     id: root
 
-    // --- Model Data ---
     required property int index
     required property string ssid
     required property int signal
@@ -18,16 +17,13 @@ DeviceListRow {
     required property bool connected
     required property bool savedSection
 
-    // --- State Properties ---
     property bool isConnected: false
     property bool isConnectingNetwork: false
 
-    // --- Signals ---
     signal connectRequested
     signal disconnectRequested
     signal forgetRequested
 
-    // --- Bindings ---
     active: root.isConnected
     busy: root.isConnectingNetwork
     // Connected/busy rows lock; their disconnect affordance stays active

@@ -5,17 +5,11 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Delegate root for one quick-toggle grid slot.
-// The stable model keeps this item alive across edits; packed geometry drives
-// x/y through bindings, while the visual wrapper inside follows drag/resize
-// previews so the layout owner never chases the pointer.
+// Delegate root for a quick-toggle grid slot; keeps items alive across edits.
 Item {
     id: root
 
-    // --- Public API ---
-    // The row is read through the `model` accessor (NetworkDetail pattern): a
-    // required `modelData` collides with the delegate model's reserved implicit
-    // property and aborts delegate creation.
+    // Read row via `model` because required `modelData` collides with ListModel's implicit role.
     required property int index
     required property var model
 
@@ -107,27 +101,18 @@ Item {
     readonly property bool hasExplicitGeometry: root.buttonData && root.buttonData.layoutX !== undefined && root.buttonData.layoutY !== undefined
     readonly property var connectedBluetoothDev: (root.toggleType === "bluetooth" && MatusBluetoothService.devices) ? (MatusBluetoothService.devices.values.find(d => d && d.connected) ?? null) : null
 
-    // --- Size: the packer owns it (pixelWidth flexes for justified square rows) ---
     readonly property bool isSquare: root.effectiveSizeW === 0
     readonly property real baseWidth: root.isSquare ? root.baseCellHeight : (root.baseCellWidth * root.effectiveSizeW + root.cellSpacing * Math.max(0, root.effectiveSizeW - 1))
-    // Compact slider rows: the packer reserves compactRowHeight for rows made
-    // only of span-1 sliders (rowPixelHeights), so those tiles take that height
-    // too — a full-cell tile would bleed into the gap below and wreck the pitch.
+    // Compact slider rows reserve compactRowHeight in the packer; match it to avoid bleeding into the gap below.
     readonly property real baseHeight: root.isSliderType && root.effectiveSizeH === 1 ? root.compactRowHeight : root.baseCellHeight * root.effectiveSizeH + root.cellSpacing * Math.max(0, root.effectiveSizeH - 1)
     readonly property real allocatedWidth: (root.buttonData && root.buttonData.pixelWidth !== undefined && !root.isSquare) ? Number(root.buttonData.pixelWidth) : root.baseWidth
-
-    // --- Interaction State ---
     readonly property bool isSliderInteracting: sliderLoader.item ? (sliderLoader.item.isPressed || sliderLoader.item.isIndicatorVisible) : false
-
-    // --- Entrance (staggered per tile, replayed when the panel opens) ---
     property real entranceProgress: 1
     readonly property bool entranceRunning: entranceAnim.running || entranceDelay.running
 
-    // --- Signals ---
     signal openDialogRequested(string dialogId)
     signal dispatchAfterCloseRequested(var actionFn)
 
-    // --- Functions ---
     function replayEntrance() {
         if (root.entranceTrigger < 0)
             return

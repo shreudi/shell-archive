@@ -8,40 +8,26 @@ import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
-// "workspace index": no shapes anywhere — the workspaces are
-// numerals, and the one you are on is simply much bigger than the rest.
 Item {
     id: root
 
-    // --- Public API ---
     required property var wsMap
     required property int shownCount
     property int orientation: 0
 
-    // --- Layout Scale State ---
-    // Numerals scale off the pill height: active dominates, the rest whisper
     readonly property real activeSize: Math.round(Theming.barPillHeight * 0.52)
     readonly property real restSize: Math.max(Math.round(9 * Theming.fontMultiplier), Math.round(Theming.barPillHeight * 0.3))
     readonly property real hoverLift: Math.round(Theming.barPillHeight * 0.08)
-    // Content breathing room — the slot pill is painted by the group chrome
     readonly property real pad: Math.round(8 * Theming.paddingMultiplier)
-    // Fixed slot width so switching the big numeral never reflows the row,
-    // sized from the widest possible label measured at active size
+    // Fixed width from widest active label so switching numerals never reflows
     readonly property real slotWidth: Math.max(Math.round(Theming.barPillHeight * 0.46), Math.ceil(widestMetrics.implicitWidth) + Math.round(6 * Theming.paddingMultiplier))
 
-    // --- Workspace State ---
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
-    // 0 when the focused workspace is named
     readonly property int activeWsNumber: {
         const n = parseInt(root.activeWsName, 10)
         return isNaN(n) ? 0 : n
     }
-
-    // Sticky pager base — the page of shownCount slots containing the active workspace
     property int groupOffset: 0
-
-    // Widest label across the visible page, for slot measurement — numeral
-    // systems like Roman/counting rods write 10+ as multiple glyphs
     readonly property string widestLabel: {
         let widest = "1"
         for (let i = 0; i < root.shownCount; i++) {
@@ -52,9 +38,6 @@ Item {
         return widest
     }
 
-    // --- Functions ---
-    // Numeral for a workspace: preset map entry (wsNumberMap[n-1]), falling
-    // back to the plain number
     function labelFor(wsName) {
         const map = MatusConfig.bar.widgets.workspaces.numberMap
         const n = parseInt(wsName, 10)
@@ -141,11 +124,7 @@ Item {
         width: root.orientation === BarGeometry.Orientation.Vertical ? (root.activeSize + root.hoverLift) : root.slotWidth
         height: root.orientation === BarGeometry.Orientation.Vertical ? root.slotWidth : (root.activeSize + root.hoverLift)
 
-        // State typography: big bold accent when active, demi when occupied,
-        // faint when empty — opacity carries the occupied/empty crossfade.
-        // Like ii, growth animates font.pixelSize itself (never a scale
-        // transform); QtRendering keeps that continuous resizing smooth —
-        // hinted NativeRendering glyphs snap at integer sizes (bouncy).
+        // Animate font.pixelSize (never scale); QtRendering avoids hinted integer snapping
         MatusText {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: root.orientation === BarGeometry.Orientation.Vertical ? 0 : (slot.hovered && !slot.isActive ? -root.hoverLift : 0)

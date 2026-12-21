@@ -4,7 +4,6 @@ import "../../UnifiedShell/BlobFieldShapes.js" as BlobFieldShapes
 import QtQuick
 import qs.Core
 
-// Float-free pill descriptor for the shared shell blob field.
 Item {
     id: root
 
@@ -22,8 +21,7 @@ Item {
         let y = rect.y + offset.y
         let w = rect.width
         let h = rect.height
-        // Bleed square edges that touch the screen boundary 2px offscreen so
-        // BlobField's fwidth AA does not leave a 1px semi-transparent seam.
+        // Bleed square boundary edges 2px offscreen to prevent fwidth AA seam.
         if (radius <= 0) {
             const bleed = 2
             if (x <= 0 && x + w > 0) {

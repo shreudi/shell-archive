@@ -10,14 +10,11 @@ import qs.Components.Visual
 import qs.Modules.Bar.Components
 import qs.Modules.Notifications.Components as NotifComponents
 
-// Dynamic Island Notification Popup
 Item {
     id: root
 
-    // --- Public API ---
     property bool active: false
 
-    // --- Local State ---
     readonly property var notifData: (MatusNotificationService.popups && MatusNotificationService.popups.length > 0) ? MatusNotificationService.popups[0] : null
     readonly property int popupCount: MatusNotificationService.popups ? MatusNotificationService.popups.length : 0
     readonly property bool isCritical: !!(root.notifData && root.notifData.isCritical)
@@ -36,7 +33,6 @@ Item {
         return MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
     }
 
-    // --- Functions ---
     function dismiss() {
         if (!root.notifData)
             return
@@ -52,7 +48,6 @@ Item {
         root.expanding = root.isHovered
     }
 
-    // --- Layout & Geometry ---
     implicitWidth: cardWidth
     implicitHeight: Math.min(maxCardHeight, layout.implicitHeight)
     width: implicitWidth

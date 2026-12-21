@@ -9,23 +9,18 @@ import qs.Components.Buttons
 import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.PowerProfile.Components
 
-// Power profile popout: duotone battery hero + health fill pill + profile
-// picker behind a BarPopout, in the SystemMonitor card language.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
 
-    // --- Popup Geometry ---
     readonly property int popupWidth: Math.round(330 * Theming.paddingMultiplier)
     readonly property int popupMaxMargin: 80
     readonly property int verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     readonly property real sessionMaxHeight: Math.min(maxHeight, estimateContentHeight() + verticalBuffer)
 
-    // --- Layout Constants ---
     readonly property int cardHeight: Math.round(176 * Theming.paddingMultiplier)
     readonly property int healthCardHeight: Math.round(66 * Theming.paddingMultiplier)
 
@@ -85,8 +80,7 @@ Item {
             spacing: Theming.spacing
             focus: true
 
-            // Battery hero card — always shown; on AC power it reads "AC" with a
-            // near-full liquid fill
+            // Battery hero card
             BatteryHeroCard {
                 id: heroCard
 
@@ -95,7 +89,7 @@ Item {
                 Layout.preferredHeight: root.cardHeight
             }
 
-            // Health pill — reports AC power instead of health on AC machines
+            // Health pill
             HealthFillCard {
                 id: healthCard
 
@@ -104,7 +98,7 @@ Item {
                 Layout.preferredHeight: root.healthCardHeight
             }
 
-            // Profile picker, fades in last — same labeled look on AC and battery
+            // Profile picker
             MatusConnectedButton {
                 id: profilePicker
 

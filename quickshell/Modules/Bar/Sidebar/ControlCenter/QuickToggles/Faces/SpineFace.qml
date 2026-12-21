@@ -6,12 +6,10 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Spine face (1x3+): vertical column where the name runs up the tile
-// in slanted condensed typography along the spine.
+// Spine face (1x3+) with vertical slanted condensed title along the column.
 Item {
     id: root
 
-    // --- Public API ---
     required property var tileState
 
     property real baseCellHeight: 56
@@ -34,7 +32,6 @@ Item {
     readonly property real run: root.height - badge.y - badge.height - pad - bottomPad
     readonly property real across: root.width - pad * 2
 
-    // --- Static Axes ---
     readonly property var axesSpine: ({
             "wght": 680,
             "wdth": 62,
@@ -42,11 +39,9 @@ Item {
             "slnt": -10
         })
 
-    // --- Signals ---
     signal mainToggled
     signal altActivated
 
-    // --- Functions ---
     function scaled(value) {
         return Resize.scaleForCell(value, root.baseCellHeight)
     }

@@ -10,7 +10,6 @@ import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string logTag: "Aud"
     property string title: "Devices"
     property string deviceIcon: "volume_up"
@@ -28,7 +27,6 @@ Rectangle {
         MatusLogger.log(root.logTag, "Audio device list initialized (" + root.title + ")")
     }
 
-    // Main layout container
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: Theming.spacingMd

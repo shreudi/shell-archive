@@ -6,34 +6,23 @@ import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar
 
-// Shared cava frequency-bars renderer: fixed-height slots with center-pinned
-// bars, downsampled once per frame from MatusCavaService. Purely visual —
-// consumers own the cava retain/release lifetime (pill AudioVisualiser,
-// island mini visualiser). Bar count is fixed here, independent of
-// MatusConfig.visualiser.bars (which is tuned for the wide background visualiser).
+// Shared cava frequency-bars renderer downsampled from MatusCavaService.
 Item {
     id: root
 
-    // --- Public API ---
     property int barCount: 12
     property int orientation: 0
     property real dotSize: Math.round(3 * Theming.paddingMultiplier)
     property real maxBarHeight: Theming.barPillHeight * 0.7
     property real gain: MatusConfig.bar.widgets.audioVisualiser.pillGain
 
-    // --- Layout & Geometry ---
     readonly property real barSpacing: Theming.spacingSm
-    // Width of each slot; defaults to dotSize (compact row). Consumers that want
-    // bars to spread across a wider area override this from their own width
-    // (pill AudioVisualiser) — deriving it from `width` here would loop with
-    // implicitWidth under layout-driven sizing.
+    // Explicit slot width avoids binding loops with implicitWidth under layout sizing.
     property real slotWidth: dotSize
     property real slotHeight: dotSize
-    // Silent when no data or service reports silence — bars rest at dotSize floor, opacity dims.
     readonly property bool isSilent: MatusCavaService.isSilent
 
-    // Pre-downsample raw Cava frequencies into a barCount height array once per
-    // frame so Repeater delegates perform direct index lookups without looping.
+    // Downsample once per frame so Repeater delegates do direct index lookups.
     readonly property var barHeights: {
         const count = root.barCount
         const dot = root.dotSize
@@ -67,8 +56,7 @@ Item {
     implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? maxBarHeight : barCount * slotWidth + (barCount - 1) * barSpacing
     implicitHeight: root.orientation === BarGeometry.Orientation.Vertical ? (barCount * slotHeight + (barCount - 1) * barSpacing) : maxBarHeight
 
-    // Each slot is a fixed cell so the row stays stable; the inner bar is
-    // center-pinned and grows symmetrically (no recentering bounce).
+    // Fixed cell slots with center-pinned bars to prevent recentering bounce.
     Row {
         visible: root.orientation !== BarGeometry.Orientation.Vertical
         anchors.centerIn: parent

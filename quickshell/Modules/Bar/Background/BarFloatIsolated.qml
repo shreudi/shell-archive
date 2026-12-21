@@ -5,17 +5,11 @@ import qs.Core
 import qs.Components.Visual
 import qs.Modules.Bar
 
-// Isolated float background: independent floating islands for left, middle,
-// right sections. Opacity owned by caller.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
 
-    // --- Along-Across Geometry ---
-    // Start/middle/end islands share one across edge; along the bar they sit
-    // at the side margin, centered, or flush to the far side margin.
     readonly property int orientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
     readonly property real windowAlong: bar && bar.geometry ? (root.orientation === BarGeometry.Orientation.Vertical ? bar.geometry.windowHeight : bar.geometry.windowWidth) : 0
     readonly property real sideMargin: bar && bar.geometry ? (bar.geometry.frameInset + bar.geometry.sectionIslandSideMargin) : 0

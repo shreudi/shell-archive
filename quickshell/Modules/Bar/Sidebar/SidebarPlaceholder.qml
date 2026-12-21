@@ -5,11 +5,9 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Placeholder view in the sidebar flickable, designed like Dashboard.
 Item {
     id: root
 
-    // --- Public API ---
     property string icon: "widgets"
     property string title: "Placeholder"
     property string subtitle: "Work in progress"

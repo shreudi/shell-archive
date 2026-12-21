@@ -10,20 +10,11 @@ import qs.Components.Animations
 import qs.Components.Inputs
 import qs.Components.Visual
 
-// Inline note editor and markdown viewer:
-// - Header with Back, Title, View/Edit toggle, Quick Copy, Pin, and 2-step Delete confirmation
-// - Transparent body container with border on focus/editing
-// - Ctrl+I shortcut to toggle between Edit and View modes (plus double-click to edit)
-// - Bottom footer showing last-edited date on the left, and Mode indicator next to shortcut hint on the right
-// - TintedIconButton used for all action buttons
 Item {
     id: root
 
-    // --- Public API ---
     property var note: null
     property bool isEditing: false
-
-    // --- Local State ---
     property bool seeding: false
     property bool dirty: false
     property string currentNoteId: ""
@@ -33,11 +24,8 @@ Item {
     property bool localPinned: false
     property bool confirmDelete: false
     property bool copied: false
-
     readonly property bool tinted: selectedColor !== ""
     readonly property color accentColor: tinted ? Qt.color(selectedColor) : Theming.primary
-
-    // --- Swatch Sizing ---
     readonly property int swatchSize: Theming.iconCircleSize
 
     signal saved(string title, string body, string color)
@@ -45,7 +33,6 @@ Item {
     signal removeRequested
     signal pinRequested(string id)
 
-    // --- Functions ---
     function markDirty() {
         if (!seeding) {
             root.dirty = true

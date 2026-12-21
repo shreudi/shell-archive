@@ -7,14 +7,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Weekly forecast: vertical list of day rows with label, precipitation, and high/low temps.
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
-    // --- Functions ---
     function resetEntrance() {
         dailyAnim.reset()
     }

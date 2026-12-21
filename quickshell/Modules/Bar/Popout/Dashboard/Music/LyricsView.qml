@@ -8,8 +8,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Lyrics transcript: uses dux-go song-paced follow engine, spring
-// motion, and GLSL karaoke sweep
+// Synced lyrics transcript with spring follow scroll and GLSL karaoke sweep
 Item {
     id: root
 
@@ -531,9 +530,7 @@ Item {
         onClicked: root.resume()
     }
 
-    // Critically damped spring driving long scroll jumps, ported verbatim
-    // from dux's dank-qml-common SpringMotion (semi-implicit Euler with
-    // adaptive substeps). The underscore-free internal flag replaces dux's.
+    // Spring driving long scroll jumps (semi-implicit Euler with adaptive substeps)
     component SpringMotion: QtObject {
         id: spring
 

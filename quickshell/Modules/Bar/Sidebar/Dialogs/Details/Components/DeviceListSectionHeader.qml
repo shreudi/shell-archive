@@ -14,9 +14,7 @@ Item {
 
     signal clicked
 
-    // Width binding covers positioner parents; Layout parents override it
-    // via fillWidth below — attached Layout.* properties are ignored by
-    // positioners.
+    // Covers positioner parents; Layout parents override via fillWidth below.
     width: parent ? parent.width : 0
     implicitHeight: 30 * Theming.paddingMultiplier
     Layout.fillWidth: true

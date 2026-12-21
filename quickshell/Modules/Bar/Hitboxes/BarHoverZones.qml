@@ -5,14 +5,9 @@ import qs.Core
 import qs.Services
 import qs.Modules.Bar
 
-// Edge hover zones: top/bottom triggers, the floating-island bridge, and
-// the vertical island/dashboard top strips. All zones are adjacent (never
-// overlapping the widgets below); sizes are projected through BarGeometry.
-// BarState reads the hovered flags; ShellMask reads the hitboxes.
 Item {
     id: root
 
-    // --- Public API ---
     property var geometry: null
     property var state: null
     property var contentArea: null
@@ -24,8 +19,7 @@ Item {
     property alias dynamicIslandEdgeHitbox: dynamicIslandEdgeHoverArea
     property alias dashboardTopHitbox: dashboardTopHoverArea
 
-    // Mask items consumed by ShellMask: null while the zone is inactive, so
-    // the active-time predicates live here beside the state they read.
+    // Null while inactive so ShellMask omits each region.
     readonly property Item topMaskItem: root.state.hoverZoneActive && MatusOverlays.activePopups === 0 ? topHoverArea : null
     readonly property Item bottomMaskItem: root.state.hoverZoneActive && root.state.barReveal && MatusOverlays.activePopups === 0 ? bottomHoverArea : null
     readonly property Item dynamicIslandBridgeMaskItem: root.state.hoverZoneActive && root.state.barReveal && MatusOverlays.activePopups === 0 && !root.geometry.isVertical ? dynamicIslandHoverBridge : null
@@ -49,16 +43,11 @@ Item {
         value: root.dashboardTopHovered
     }
 
-    // Edge hover zone — triggers bar reveal when auto-hide is active.
-    // Projected in along/across space and sized to stop exactly where
-    // contentArea starts, so hover never overlaps widgets below (§10).
+    // Edge hover zone triggering auto-hide reveal without overlapping contentArea.
     Item {
         id: topHoverArea
 
-        // Vertical: the top strip belongs to the top-centered island/dashboard;
-        // start below it (adjacent, never overlapping) so top-edge hover never
-        // reveals the side bar. The across gap bridges pad only when revealed,
-        // so a hidden bar's thin edge strip is not an accidental trigger.
+        // On vertical bars start below the top-centered island/dashboard strip.
         readonly property real topStripHeight: root.geometry.isDynamicIslandActive ? dynamicIslandEdgeHoverArea.height : dashboardTopHoverArea.height
         readonly property real edgeGap: (root.geometry.mergedWithFrame ? 0 : root.geometry.frameInset) + (root.state.barReveal ? (root.geometry.edge === BarGeometry.Edge.Start ? root.geometry.padStart : root.geometry.padEnd) : 0) + Math.floor(Theming.barPadding / 2)
         readonly property real alongPos: root.geometry.isVertical ? topStripHeight : 0
@@ -83,8 +72,7 @@ Item {
         }
     }
 
-    // Buffer zone — prevents bar from collapsing if cursor drifts off bar buttons.
-    // Projected in along/across space, adjacent to contentArea on the far side.
+    // Buffer zone adjacent to contentArea so auto-hide doesn't collapse off buttons.
     Item {
         id: bottomHoverArea
 
@@ -110,11 +98,7 @@ Item {
         }
     }
 
-    // Hover bridge between the bar row and a floating island pushed away by
-    // its edge margin: starts where bottomHoverArea ends (barHeight past the
-    // bar row) and ends flush at the island edge — adjacent, zero overlap —
-    // so auto-hide reveal survives the cursor travelling the gap.
-    // Horizontal only; projected with across from the island and content edges.
+    // Bridge between bar row and floating island so reveal survives crossing the gap.
     Item {
         id: dynamicIslandHoverBridge
 
@@ -141,12 +125,7 @@ Item {
         }
     }
 
-    // Top-edge trigger for the vertical island (dock bottomEdgeArea twin).
-    // Grows on reveal down to the island bottom (expands, never shrinks, so
-    // a stationary cursor stays hovered) — wider forgiveness to stay revealed.
-    // Centered DashHome-width strip so the island reveals from the same top
-    // area as the dashboard, not from any top hover. Vertical-only: its
-    // along axis is down from the top bezel and across is centered.
+    // Top-edge trigger for vertical island; grows on reveal for hover forgiveness.
     Item {
         id: dynamicIslandEdgeHoverArea
 
@@ -171,10 +150,7 @@ Item {
         }
     }
 
-    // Non-island vertical twin: hovering the top edge opens the dashboard
-    // popout (EdgeAnchoredTop). Open-only on enter; it closes via outside
-    // click like any popout, so there is no height flap on leave. Same
-    // centered strip as the island trigger, with a static height.
+    // Vertical top-edge strip opening the dashboard popout (no dynamic island).
     Item {
         id: dashboardTopHoverArea
 

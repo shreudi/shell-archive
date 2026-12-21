@@ -9,34 +9,24 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Hero album art & track metadata card for the Dashboard music view:
-// uses primaryContainer background, featuring an inner vinyl sleeve card
-// and dynamic typography with "Listening from <AppName>" link.
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var player: null
-
-    // --- Local State ---
     readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
     readonly property bool isPlaying: root.player ? root.player.isPlaying : false
     readonly property string title: root.player ? (root.player.trackTitle || "No Media Playing") : "No Player"
     readonly property string artist: root.player ? (root.player.trackArtist || "Unknown Artist") : ""
     readonly property string album: root.player ? (root.player.trackAlbum || "") : ""
     readonly property string identity: root.player ? (root.player.identity || "Media Player") : "None"
-
-    // --- Layout & Geometry ---
     readonly property int sleeveWidth: Math.round(150 * Theming.paddingMultiplier)
     readonly property int artSize: Math.round(104 * Theming.paddingMultiplier)
     readonly property int vinylSize: Math.round(100 * Theming.paddingMultiplier)
 
-    // --- Signals ---
-    // Fired with player.raise() so the host can close the popout (MediaPlayer pattern)
+    // Fired with player.raise() so the host can close the popout
     signal focusRequested
 
-    // --- Functions ---
     function resetEntrance() {
         titleAnim.reset()
         artistAnim.reset()

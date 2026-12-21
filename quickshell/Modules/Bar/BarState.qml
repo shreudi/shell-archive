@@ -5,15 +5,9 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
-// Reveal state owner for the status bar. Publishes visibility for the bar
-// and the island plus their progress drivers, orientation offsets, and
-// hide-distance translates. The bar/island hide decision lives here; the
-// layout tree feeds it scalar hover and monitor inputs only.
 Item {
     id: root
 
-    // --- Public API ---
-    // --- Screen & Monitor State ---
     property var screen: null
     property var geometry: null
     readonly property HyprlandMonitor monitor: screen ? Hyprland.monitorFor(screen) : null
@@ -43,8 +37,7 @@ Item {
     readonly property bool hoverZoneActive: effectiveAutoHide && !fullscreen && !MatusEditMode.presented
     readonly property bool dynamicIslandHoverZoneActive: dynamicIslandEffectiveAutoHide && !fullscreen && !MatusEditMode.presented
 
-    // --- Reveal Inputs ---
-    // Derived from BarGeometry (injected via geometry): Orientation.Horizontal/Vertical, Edge.Start/End.
+    // Derived from BarGeometry (injected via geometry).
     readonly property int orientation: geometry ? geometry.orientation : BarGeometry.Orientation.Horizontal
     readonly property int edge: geometry ? geometry.edge : BarGeometry.Edge.Start
     property bool topHovered: false
@@ -63,9 +56,7 @@ Item {
     readonly property bool isDynamicIslandPill: geometry ? geometry.isDynamicIslandPill : false
     readonly property bool isDynamicIslandActive: geometry ? geometry.isDynamicIslandActive : false
     readonly property bool _isFloatMode: geometry ? geometry.isFloat : (MatusConfig.bar.mode === "float")
-    // --- Reveal State ---
-    // Vertical top-centered island/dashboard never pull the side bar in;
-    // parked side popouts (pendingBarReveals) still force it (bar-popouts §4).
+    // Vertical top-centered island/dashboard do not pull the side bar in; pendingBarReveals still does.
     readonly property bool barReveal: {
         if (MatusLockService.locked || MatusLockService.lockPending)
             return false
@@ -73,8 +64,7 @@ Item {
             return MatusEditMode.showBar
         return !effectiveAutoHide || (hoverZoneActive && (topHovered || contentHovered || bottomHovered || dynamicIslandBridgeHovered || (orientation !== BarGeometry.Orientation.Vertical && dynamicIslandHovered))) || (MatusOverlays.activePopups > 0 && !(orientation === BarGeometry.Orientation.Vertical && MatusOverlays.activeOverlay && (MatusOverlays.activeOverlay === dynamicIsland || MatusOverlays.activeOverlay.isEdgeAnchored === true) && MatusOverlays.pendingBarReveals === 0)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (orientation !== BarGeometry.Orientation.Vertical && isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)
     }
-    // Vertical pill island hides like the dock: its own top-edge trigger,
-    // independent of the side bar hover zones.
+    // Vertical pill island uses its own top-edge trigger independent of the side bar.
     readonly property bool dynamicIslandReveal: {
         if (orientation !== BarGeometry.Orientation.Vertical || !isDynamicIslandActive)
             return barReveal
@@ -85,7 +75,6 @@ Item {
         return !dynamicIslandEffectiveAutoHide || dynamicIslandTopHovered || (dynamicIsland && dynamicIsland.isHovered) || dynamicIslandExpanded || (isDynamicIslandActive && MatusConfig.bar.island.osd && (MatusOsdModel.progressActive || MatusOsdModel.textActive)) || (isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup && MatusNotificationService.popups.length > 0)
     }
 
-    // --- Animation State ---
     property bool _ready: false
     property int _revealDuration: MatusMotion.durationDefaultSpatial
     property var _revealCurve: MatusMotion.curveDefaultSpatial
@@ -97,13 +86,9 @@ Item {
     property real orientationOffsetX: 0
     property real orientationOffsetY: 0
 
-    // --- Derived translates ---
-    // Single across-axis hide distance; along flip slide stays in orientationOffsetX/Y via alongOffset.
+    // Across-axis hide distance; along-axis flip slide lives in alongOffset.
     readonly property real acrossOffset: (1 - Math.min(1, revealProgress)) * ((edge === BarGeometry.Edge.End) ? 1 : -1) * (thickness + ((edge === BarGeometry.Edge.End) ? edgePadEnd : edgePadStart) + Math.round(10 * Theming.paddingMultiplier))
-    // Island hide distance is its far edge plus overshoot: a lowered island
-    // must travel far enough to fully leave the screen even when shorter
-    // than the bar row. The vertical island is top-centered, so it always
-    // exits upward (-1) regardless of side edge.
+    // Island hide distance uses far edge + overshoot; vertical island always exits upward (-1).
     readonly property real dynamicIslandRevealTranslateY: (orientation === BarGeometry.Orientation.Vertical && isDynamicIslandActive) ? ((1 - Math.min(1, dynamicIslandRevealProgress)) * -1 * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : (isDynamicIslandPill ? ((1 - Math.min(1, revealProgress)) * ((orientation === BarGeometry.Orientation.Horizontal && edge === BarGeometry.Edge.End) ? 1 : -1) * (dynamicIslandFarEdge + Math.round(10 * Theming.paddingMultiplier))) : acrossOffset)
 
     // Centralized axis-swap offsets: along is the flip slide, across is the reveal hide distance.
@@ -142,9 +127,7 @@ Item {
             MatusSoundService.playPanel(dynamicIslandReveal)
     }
 
-    // --- Child Objects ---
-    // Position flip restarts the slide-in from the new edge;
-    // geometry owns orientation/edge so the bar bools are gone.
+    // Restart slide-in when orientation or edge flips.
     Connections {
         function onOrientationChanged() {
             if (!MatusOverlays.shellReady)

@@ -5,13 +5,10 @@ import QtQuick.Shapes
 import qs.Core
 import qs.Components.Animations
 
-// Expressive Material 3 thick circular progress ring: thick rounded track
-// paired with a thick rounded progress arc and an inner circular disc hosting
-// countdown readouts and state icons.
+// Thick circular progress ring with rounded caps and inner disc
 Item {
     id: root
 
-    // --- Public API ---
     property real value: 0.0
     property bool countdown: true
     property bool overrun: false
@@ -19,8 +16,6 @@ Item {
     property real thickness: Math.round(26 * Theming.paddingMultiplier)
     property color trackColor: Theming.withAlpha(Theming.primaryContainer, 0.45)
     property color indicatorColor: Theming.primary
-
-    // --- Geometry & Calculations ---
     readonly property real targetSweep: root.overrun ? 360 : Math.max(0, Math.min(360, (root.countdown ? (1.0 - root.value) : root.value) * 360))
     property real sweepAngle: targetSweep
 

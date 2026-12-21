@@ -8,12 +8,9 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar
 
-// Unified clock widget — time (12/24h per clockFormat) with optional date, in
-// plain text form, material pill form, or Google pixel form
 MouseArea {
     id: root
 
-    // --- Public API ---
     property string clockFormat: MatusConfig.services.clock.format
     property string clockStyle: MatusConfig.bar.widgets.clock.style
     property bool showDate: MatusConfig.bar.widgets.clock.showDate
@@ -22,13 +19,11 @@ MouseArea {
     property int orientation: 0
     property color groupOnColor: Theming.surfaceOn
 
-    // Fixed display formats — intentionally not user-configurable; only the
-    // clockFormat preset (hh:mm / h:mm ap / h:mm AP) is selectable.
+    // Fixed display formats; only clockFormat preset is user-selectable
     readonly property string timeString: Qt.formatTime(systemClock.date, root.clockFormat)
     readonly property string dateString: Qt.formatDate(systemClock.date, "ddd, MMM d")
 
-    // Material form splits the meridian out of the formatted string so the
-    // time and am/pm can live in separate pills.
+    // Split meridian out so time and am/pm live in separate material pills
     readonly property var timeParts: timeString.split(/[: ]/)
     readonly property string meridian: {
         for (const part of timeParts)
@@ -38,8 +33,7 @@ MouseArea {
     }
     readonly property string pillTime: timeParts.filter(part => !/^(am|pm)$/i.test(part)).join(":")
 
-    // Pixel form: leading-zero digit pairs from the hour/minute, honoring the
-    // clockFormat preset (12h converts the hour)
+    // Leading-zero digit pairs for pixel form
     readonly property bool is12Hour: root.clockFormat.toLowerCase().indexOf("ap") !== -1
     readonly property string hourDigits: {
         let h = systemClock.date.getHours()
@@ -96,8 +90,7 @@ MouseArea {
         sourceComponent: root.orientation === BarGeometry.Orientation.Vertical ? (root.clockStyle === "pixel" ? pixelColForm : colForm) : (root.clockStyle === "material" ? materialForm : root.clockStyle === "pixel" ? pixelForm : textForm)
     }
 
-    // Vertical form: HH/MM on top, dd/MM date below, meridian hugging the
-    // minutes. Material pill side reads left->top / right->bottom.
+    // Vertical clock form
     Component {
         id: colForm
 
@@ -206,8 +199,7 @@ MouseArea {
                     weight: MatusText.Weight.Medium
                 }
 
-                // Material vertical: primary time pill + tertiary meridian pill below
-                // it, slightly tucked over the bottom edge like the horizontal form
+                // Material vertical time + meridian pills
                 ColumnLayout {
                     id: colTimeStack
 
@@ -282,8 +274,7 @@ MouseArea {
         }
     }
 
-    // Pixel vertical form: stacked Titan digit pairs with a colon between
-    // them; no date.
+    // Vertical pixel clock form
     Component {
         id: pixelColForm
 
@@ -388,8 +379,7 @@ MouseArea {
                     Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
                 }
 
-                // Hover pop — staggered cascade across date → dot → time on the
-                // shared preset
+                // Hover pop cascade: date -> dot -> time
                 PopAnim {
                     id: datePop
 
@@ -417,9 +407,7 @@ MouseArea {
         }
     }
 
-    // Material form: date + primary time pill + overlapping tertiary meridian
-    // pill, optionally wrapped in a whole-widget background pill. Hover
-    // replays a staggered pop across the date and time text
+    // Horizontal material clock form
     Component {
         id: materialForm
 
@@ -529,10 +517,7 @@ MouseArea {
         }
     }
 
-    // Pixel form: two-tone overlapping Titan One digits — the
-    // first digit is knocked out by an oversized mask of the second, which
-    // then tucks into the notch. Hours follow clockFormat; 12h adds a small
-    // bottom-aligned meridian. Date is hidden.
+    // Horizontal pixel clock form (two-tone overlapping Titan digits)
     Component {
         id: pixelForm
 
@@ -605,20 +590,13 @@ MouseArea {
         }
     }
 
-    // One overlapping digit pair: the invisible source
-    // digit1 renders through a MultiEffect whose inverted mask is carved by an
-    // oversized white glyph of digit2; the visible digit2 then tucks into the
-    // carved notch.
+    // Overlapping digit pair: digit1 masked by oversized digit2, visible digit2 tucked into notch
     component DigitPair: Item {
         id: pair
 
-        // --- Public API ---
         property string digit1
         property string digit2
-
-        // --- Layout ---
         property int fontSize: Math.round(30 * Theming.fontMultiplier)
-        // How far digit2 tucks into digit1's box
         readonly property int tuck: Math.round(3 * Theming.fontMultiplier)
 
         implicitWidth: firstText.implicitWidth - tuck + secondText.implicitWidth
@@ -640,8 +618,7 @@ MouseArea {
             visible: false
         }
 
-        // Mask — oversized digit2 glyph in white (alpha only), overlapping
-        // digit1's right edge; carves the notch the visible digit2 sits in
+        // Alpha-only oversized digit2 mask carving the notch in digit1
         // matus-text-keep: Titan One display mask glyph (alpha-only) — specialized clock face.
         Item {
             id: maskItem

@@ -7,15 +7,11 @@ import qs.Services
 import qs.Modules.Bar.Popout.Dashboard.Battery
 import qs.Modules.Bar.Popout.PowerProfile.Components
 
-// Full Battery & Power dashboard view
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var bar: null
-
-    // --- Layout & Geometry ---
     readonly property int cardWidth: Math.round(320 * Theming.paddingMultiplier)
     readonly property int topCardHeight: Math.round(210 * Theming.paddingMultiplier)
     readonly property int bottomCardHeight: Math.round(80 * Theming.paddingMultiplier)
@@ -62,8 +58,7 @@ Item {
             Layout.preferredHeight: root.bottomCardHeight
             spacing: Theming.spacingMd
 
-            // Battery health fill progress pill — on AC power it reports the
-            // power source instead of health, but the layout stays full
+            // On AC power this reports power source instead of health
             HealthFillCard {
                 id: healthCard
 

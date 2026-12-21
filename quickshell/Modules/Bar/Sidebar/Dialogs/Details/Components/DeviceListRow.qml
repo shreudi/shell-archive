@@ -8,17 +8,10 @@ import qs.Components.Rows
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared base for CC detail device-list rows (network, bluetooth, audio).
-// Built on MatusConnectedRect so rows compose into Hub-style connected
-// groups (radiusLg group ends, radiusSm inner segments, press-corner morph)
-// with MatusConnectedRow's hover/press feel, while owning the CC row
-// content: icon, title, inline subtitle spans, busy indicator, check state,
-// and the row-level MouseArea which sits BEHIND the content (z: -1) so
-// nested action icons receive their own hover/click events.
+// Shared base for CC device-list rows; row MouseArea sits at z: -1 so trailing icons get clicks.
 MatusConnectedRect {
     id: root
 
-    // --- Public API ---
     property bool active: false
     property bool busy: false
     property bool interactive: true
@@ -31,7 +24,6 @@ MatusConnectedRect {
 
     signal clicked
 
-    // --- Bindings ---
     width: parent ? parent.width : 0
     height: 50 * Theming.paddingMultiplier
     isPressed: root.interactive && rowArea.containsPress

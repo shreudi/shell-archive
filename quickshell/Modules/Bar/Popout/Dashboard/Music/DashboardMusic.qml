@@ -8,31 +8,19 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Modules.Bar.Popout.Dashboard.Music
 
-// Full Music dashboard view:
-// combines Hero album art + vinyl presentation and M3 Wave controls deck on the left,
-// paired with a multi-mode tab card (synced lyrics, audio visualiser, track specs) on the right.
-// A blurred album backdrop flows through the controls deck and tab card fills,
-// masked to those two shapes only (same layering as the weather hero).
-// Publishes its own footprint so DashboardContent morphs around it.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     property int activeTab: 0
     readonly property var player: MatusMprisService.activePlayer
     property bool cavaRetained: false
-
-    // --- Layout & Geometry ---
     readonly property int leftColWidth: Math.round(420 * Theming.paddingMultiplier)
     readonly property int rightColWidth: Math.round(410 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(170 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(200 * Theming.paddingMultiplier)
     readonly property int totalHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
 
-    // --- Signals ---
     // Bubble-up from the hero "Listening from" link so the popout can close
     signal focusRequested
 

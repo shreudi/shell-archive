@@ -9,24 +9,14 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Components
 
-// Dashboard home weather card content (Material 3 Expressive / Pixel Weather
-// design): hero temperature, condition badge, location + feels-like chips, and
-// ambient metric capsules. The atmospheric particle artwork lives in the
-// Weather view's WeatherHero — this card is content-only, relying on its
-// parent Rectangle's primaryContainer bg.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Layout & Geometry ---
     readonly property int cardMargin: Math.round(14 * Theming.paddingMultiplier)
     readonly property int heroIconSize: Math.round(76 * Theming.paddingMultiplier)
 
-    // --- Functions ---
-    // Reset every element to its pre-entrance state — the warm loader keeps
-    // this content alive between opens, so each open must restart cleanly
+    // Warm loader stays alive between opens, so restart entrance each time
     function resetEntrance() {
         shapeAnim.reset()
         locTextAnim.reset()

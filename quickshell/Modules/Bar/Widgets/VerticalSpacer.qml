@@ -3,17 +3,13 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Modules.Bar
 
-// Thin vertical line separator for visual grouping in the bar.
 Item {
     id: root
 
-    // Pure separator — never draws background group chrome in any bar mode.
+    // Pure separator — never draws background group chrome in any bar mode
     readonly property bool noChrome: true
     property string groupStyle: MatusConfig.bar.groupStyle
-
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
-
-    // --- Public API ---
     property int orientation: 0
 
     implicitWidth: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : 1 + padH * 2

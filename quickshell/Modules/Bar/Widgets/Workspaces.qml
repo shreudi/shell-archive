@@ -11,24 +11,17 @@ import qs.Modules.Bar.Widgets as BarWidgets
 Item {
     id: root
 
-    // --- Public API ---
     property int orientation: 0
 
-    // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property real fs: Theming.fontMultiplier
 
-    // --- Workspace Data ---
-    // Workspaces are keyed by name; updated together on workspace list changes
     property var wsMap: ({})
     property int maxWorkspaceNumber: 0
-
-    // Material/index modes cap at 6
-    // gnome/ticks modes cap at 9
+    // Material/index cap at 6; gnome/ticks cap at 9
     readonly property int wsShownCount: Math.min(6, Math.max(MatusConfig.bar.widgets.workspaces.minCount, root.maxWorkspaceNumber))
     readonly property int altWsShownCount: Math.min(9, Math.max(MatusConfig.bar.widgets.workspaces.minCount, root.maxWorkspaceNumber))
 
-    // Active workspace tracking
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
     readonly property int activeWsNumber: {
         const n = parseInt(root.activeWsName, 10)
@@ -36,7 +29,6 @@ Item {
     }
     readonly property int activeWsIndex: root.activeWsNumber > 0 ? root.activeWsNumber - 1 : -1
 
-    // The view matching the configured workspace style
     readonly property Item activeView: {
         switch (MatusConfig.bar.widgets.workspaces.style) {
         case "material":
@@ -50,7 +42,6 @@ Item {
         }
     }
 
-    // --- Functions ---
     function updateWorkspaceData() {
         const all = Hyprland.workspaces.values
         const map = {}

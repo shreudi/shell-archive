@@ -9,20 +9,15 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Expressive Material 3 Pomodoro timer view: circular hero dial with digital
-// countdown, session status, progress ring, diagonal morphing squircle action
-// buttons, and quick preset controls.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
     // Presets for quick switching
     readonly property var focusPresets: [5 * 60, 15 * 60, 20 * 60, 25 * 60, 30 * 60, 45 * 60, 50 * 60, 60 * 60, 90 * 60]
     readonly property var breakPresets: [3 * 60, 5 * 60, 10 * 60, 15 * 60, 20 * 60, 30 * 60]
 
-    // --- Functions ---
     function onFocusClicked() {
         if (MatusPomodoroService.finished || MatusPomodoroService.mode !== 0) {
             MatusPomodoroService.setMode(0)

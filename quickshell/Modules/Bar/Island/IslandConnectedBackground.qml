@@ -7,7 +7,6 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar
 
-// Feeds the connected dynamic-island notch to the blob field.
 Item {
     id: root
 
@@ -22,8 +21,6 @@ Item {
     readonly property bool active: bar && dynamicIsland && bar.geometry.isDynamicIslandNotch
     readonly property real effectiveRadius: dynamicIsland ? dynamicIsland.effectiveRadius : _cornerSize
     readonly property real revealProgress: bar ? bar.state.dynamicIslandSilhouetteProgress : 1
-    // Jelly slap dent on the band at the notch's bezel junction (connected mode):
-    // the collapsing notch pushes the band inward, the spring wobble lets it out.
     readonly property var islandOffset: bar && bar.dynamicIslandHitbox ? bar.dynamicIslandHitbox.offsetDelta : Qt.rect(0, 0, 0, 0)
     // Jelly across extent in px (notch always grows vertically from its screen edge).
     readonly property real _across: {
@@ -32,9 +29,7 @@ Item {
     }
     readonly property real _cornerFlatten: BlobJelly.cornerFlatten(root.revealProgress)
     readonly property real _cornerSize: MatusConfig.bar.island.roundCornerSize
-    // Pair connected-island content with the same spring driving its blob —
-    // consumed by DynamicIsland through the shell wiring (ShellBackgrounds →
-    // ShellWindow → BarContent).
+    // Connected-island deform matrix wired to DynamicIsland via shell backgrounds.
     readonly property var deformMatrix: {
         if (!root.active || MatusConfig.bar.mode !== "connected" || !root.dynamicIsland)
             return Qt.matrix4x4()
@@ -44,8 +39,7 @@ Item {
         return notchJelly.matrixFor(width, height, true, root.islandAtTop)
     }
 
-    // The island stays top-centered on vertical bars; its own hitbox is the
-    // screen-space source of truth, independent of the bar's orientation.
+    // Use the island hitbox as screen-space source (vertical bars stay top-centered).
     readonly property var fieldFeed: ({
             shapes: (() => {
                     if (!root.active || !root.bar || MatusConfig.bar.mode !== "connected" || root._across <= 0)

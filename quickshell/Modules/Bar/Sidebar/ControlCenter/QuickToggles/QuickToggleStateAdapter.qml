@@ -5,17 +5,13 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// QuickToggle State Adapter: deep module mapping raw system service signals
-// and properties into a unified, normalized TileState contract.
-// Hides all service-specific quirks (e.g. rfkill soft-block echoes, muting renames).
+// Maps raw system service state into a normalized TileState contract.
 Item {
     id: root
 
-    // --- Inputs across the Seam ---
     property string toggleType: ""
     property var connectedBluetoothDev: null
 
-    // --- Unified Normalized Tile State ---
     readonly property var currentTile: {
         const type = root.toggleType
         switch (type) {

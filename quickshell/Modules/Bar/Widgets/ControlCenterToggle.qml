@@ -8,14 +8,11 @@ import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
-// Control Center toggle with two looks simple and material
 Item {
     id: root
 
     property int orientation: 0
-
-    // --- Look  ---
-    // Material transposes to a vertical stack on side bars (Row -> Column).
+    // Material transposes to a vertical stack on side bars
     readonly property bool materialLook: MatusConfig.bar.widgets.controlCenter.style === "material"
     readonly property bool selfChrome: root.materialLook
     property string groupStyle: MatusConfig.bar.groupStyle
@@ -24,9 +21,7 @@ Item {
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
-    // --- Local State ---
-    // Whichever surface clickAction routes to publishes itself as activeOverlay:
-    // the Dashboard ("controlcenter" view) or the sidebar/popout via toggleWidgetId.
+    // Match whichever surface clickAction routes to via activeOverlay
     readonly property bool ccOpen: {
         const overlay = MatusOverlays.activeOverlay
         if (!overlay)
@@ -39,8 +34,7 @@ Item {
     readonly property bool isRecording: MatusRecorderService.isRecording
     readonly property bool hasActiveActions: isRecording || hasQuickActions
 
-    // Dash lines forward on open, reversed on close. Animated relative to
-    // the current offset so a mid-flight interrupt stays continuous.
+    // Offset relative to current value so mid-flight interrupts stay continuous
     onCcOpenChanged: {
         if (!root.materialLook)
             return
@@ -50,11 +44,8 @@ Item {
     }
 
     implicitWidth: materialView.visible ? materialView.width : simplePill.implicitWidth
-
     implicitHeight: materialView.visible ? materialView.height : simplePill.implicitHeight
-
     width: implicitWidth
-
     height: implicitHeight
 
     // Standing ref: night-light schedule timer keeps running while this widget exists.
@@ -196,8 +187,7 @@ Item {
         width: root.orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : materialRow.implicitWidth + padH * 2 - glyphGap
         height: root.orientation === BarGeometry.Orientation.Vertical ? materialCol.implicitHeight + padH * 2 - glyphGap : Theming.barPillHeight
 
-        // Slot chrome tonal fill closed, invisible fill open (the dashed
-        // outline takes over)
+        // Tonal fill closed; transparent open so dashed outline takes over
         MatusBarChrome {
             id: chrome
 
@@ -451,15 +441,12 @@ Item {
         }
     }
 
-    // Status icon riding a random M3 cookie plate with the two-stage reveal:
-    // the slot morphs first, the plate+glyph pop in with overshoot.
+    // Status icon on M3 cookie plate with two-stage slot/pop reveal
     component ExpressiveGlyph: Item {
         id: glyphSlot
 
-        // --- Public API ---
         property bool revealed: true
         property string glyph
-
         readonly property bool isVertical: root.orientation === BarGeometry.Orientation.Vertical
 
         width: glyphSlot.isVertical ? Theming.barPillHeight : (revealed ? materialView.plateSize + materialView.glyphGap : 0)

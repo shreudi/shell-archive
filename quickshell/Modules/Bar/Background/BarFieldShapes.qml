@@ -7,16 +7,13 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar
 
-// Feeds bar waterdrop and isolated-section silhouettes to the blob field.
 Item {
     id: root
 
     property var bar: null
     property bool hasBar: false
     property bool frameActive: false
-    // Connected popout motion descriptor ({ across, anchor, compress }): the
-    // anchored section's spring watches it, so closing a popout bounces that
-    // part of the bar only.
+    // Connected popout motion descriptor ({ across, anchor, compress }).
     property var popoutMotion: null
 
     readonly property var shapes: {
@@ -29,15 +26,10 @@ Item {
         return []
     }
 
-    // The close slap — connected hugging + waterdrop only (isolated stays
-    // still): the whole frame fill segment under the closing bar pushes inward
-    // across its own length and springs back. Depth is band-scaled so a hot
-    // wobble stays physically bounded (~band thickness at typical wobble).
+    // Close slap dent on the frame band under the bar (waterdrop/hugging only).
     readonly property var dent: jellyMiddle.dent
 
-    // Deform matrices for BarContent's section transforms — exposed readonly and
-    // wired by ShellWindow (props down, no background-side writes). The mode
-    // guards live once here, not per binding.
+    // Deform matrices for BarContent sections, wired by ShellWindow.
     readonly property var leftDeformMatrix: root._sectionBindingMatrix("barLeft")
     readonly property var middleDeformMatrix: root._sectionBindingMatrix("barMiddle")
     readonly property var rightDeformMatrix: root._sectionBindingMatrix("barRight")
@@ -48,9 +40,7 @@ Item {
     readonly property real _windowAcross: bar && bar.geometry ? (bar.geometry.isVertical ? bar.geometry.windowWidth : bar.geometry.windowHeight) : 0
     readonly property var _offsetDelta: bar && bar.geometry ? bar.geometry.offsetDelta(bar.state.alongOffset, 0) : Qt.rect(0, 0, 0, 0)
 
-    // Along layout shared by the shapes and the dent junctions; all orientations
-    // share it (waterdrop is one centered pill, barMiddle). Bound once per
-    // geometry change — the per-frame dent/shape bindings must not rebuild it.
+    // Shared along-axis layout for shapes and dent junctions.
     readonly property var _specs: {
         if (!root.bar || !root.bar.geometry)
             return []
@@ -88,10 +78,7 @@ Item {
         ]
     }
 
-    // Across extent for the waterdrop pill and the section springs. Open keeps
-    // the front-loaded landing (jellyExtent); close recedes immediately — the
-    // band is exposed while the hot spring is still at peak wobble, so the slap
-    // lands on the naked band instead of decaying behind the pill.
+    // Open uses front-loaded jellyExtent; close recedes immediately so the slap hits the bare band.
     function _acrossExtent(g) {
         const progress = bar.state.revealProgress
         return bar.state.barReveal ? BlobJelly.jellyExtent(g.thickness, root._cornerSize, progress) : g.thickness * Math.max(0, progress)
@@ -106,8 +93,7 @@ Item {
     function _sectionSource(id) {
         if (!root.hasBar || !root.bar || !root.bar.geometry)
             return 0
-        // Small coupling: the bar springs run hot (the slap needs ~7x the
-        // launcher-class gain), so the popout close only nudges the section.
+        // Bar springs run hot, so popout close only nudges the anchored section.
         return root._extentSource() + (root.popoutMotion?.anchor === id ? root.popoutMotion.across * 0.01 : 0)
     }
 
@@ -145,8 +131,7 @@ Item {
         return BlobFieldShapes.edgeCorners(geometry.orientation, geometry.edge === BarGeometry.Edge.Start, root._cornerSize)
     }
 
-    // Isolated sections weld into the frame band on their bezel side (which
-    // corner is bezel-side depends on orientation and edge).
+    // Bezel-side corners stay 0 when welded into the frame band.
     function _isolatedCorners(geometry, id) {
         const corners = root._corners(geometry)
         if (!root.frameActive)
@@ -189,11 +174,7 @@ Item {
         return Qt.rect(rect.x + root._offsetDelta.x, rect.y + root._offsetDelta.y, rect.width, rect.height)
     }
 
-    // Centered pill grown across from the bezel; deep fuse for the generous waterdrop flare.
-    // Footprint is the old visible body (length + 2): the card's cornerSize strips only
-    // gave the concave fillets room to paint, which the union does not need.
-    // Blob squash/stretch on its own extent spring — full stretch, the same
-    // recipe as the drawer reveal (slap class, close-biased, no popout coupling).
+    // Centered pill grown from the bezel with deep fuse for waterdrop flare.
     function _waterdropShape() {
         const bar = root.bar
         const g = bar.geometry
@@ -210,8 +191,6 @@ Item {
     function _isolatedShapes() {
         const bar = root.bar
         const g = bar.geometry
-        // Across extent is the old visible body (t) in every orientation — the legacy
-        // vertical card's extra cornerSize strip only gave the fillets room to paint.
         const across = BlobJelly.jellyExtent(g.thickness, root._cornerSize + 2, bar.state.revealProgress)
         const fuseScale = BlobJelly.fuseScale(across, root._cornerSize)
         const shapes = []
@@ -229,8 +208,7 @@ Item {
         return shapes
     }
 
-    // Slap springs: hot class (MatusSlapJelly); the extent-clamped source keeps
-    // them at rest until a close slap wobbles the owning section only.
+    // Hot slap springs; stay at rest until a close slap wobbles the owning section.
     MatusJellySurface {
         id: jellyLeft
 
@@ -270,9 +248,7 @@ Item {
         blobSlap: true
     }
 
-    // Waterdrop pill blob spring — own extent only (no popout coupling),
-    // matching the sidebar's blob spring; jellyMiddle stays on the dent and
-    // the popout content coupling.
+    // Waterdrop pill blob spring (extent only, no popout coupling).
     MatusNotchJelly {
         id: pillJelly
 

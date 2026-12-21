@@ -14,10 +14,7 @@ import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 Rectangle {
     id: root
 
-    // --- Public API ---
     property var bar: null
-
-    // --- Local State ---
     property string pendingPasswordSsid: ""
     property string pendingPasswordBssid: ""
     property string pendingEnterpriseSsid: ""
@@ -27,7 +24,6 @@ Rectangle {
     property int _savedNetworkCount: 0
     property int _availableNetworkCount: 0
 
-    // Ethernet link status check
     readonly property bool showEthernet: MatusNetworkService.ethernetConnected
 
     readonly property var statusMessages: ({
@@ -45,11 +41,7 @@ Rectangle {
         root.openLifecycle()
     }
 
-    // Open-time lifecycle — run on cold load (Component.onCompleted) AND on
-    // every expand. A quick popout reopen cancels MatusDetailHost's flush, so
-    // warm content survives holder closes and Component.onCompleted never
-    // re-runs; without this hook the detail would keep the previous session's
-    // stale scan results and terminal status feedback ("Connected", errors).
+    // Called on cold load and every warm re-expand (Component.onCompleted won't re-run).
     function openLifecycle() {
         root._rebuildSections()
         if (MatusNetworkService.hasTerminalStatus)
@@ -106,8 +98,6 @@ Rectangle {
     anchors.fill: parent
     color: "transparent"
 
-    // Scan lifecycle: start scan on first open; it keeps running while the
-    // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
         MatusLogger.log("NetDetail", "Network detail opened, triggering scan")
         root.openLifecycle()

@@ -7,21 +7,15 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Session power row hosted inside the Dynamic Island:
-// single horizontal row of session actions with destructive actions,
-// bind badges, hold-to-confirm progress fills, and hint row below.
 Item {
     id: root
 
-    // --- Public API ---
     property bool active: false
 
-    // --- Layout & Geometry ---
     readonly property int cellSize: Math.round(72 * Theming.paddingMultiplier)
     readonly property int cellCount: 6
     readonly property int cellSpacing: Theming.spacing
 
-    // --- Hold-to-Confirm State ---
     property string holdAction: ""
     property real holdProgress: 0
     property real holdStartMs: 0
@@ -30,7 +24,6 @@ Item {
 
     signal closeRequested
 
-    // --- Functions ---
     function executeAction(action) {
         cancelHold()
         keyboardActiveAction = ""

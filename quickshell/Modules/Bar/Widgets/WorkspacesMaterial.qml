@@ -12,38 +12,27 @@ import qs.Modules.Bar.Components
 Item {
     id: root
 
-    // --- Public API ---
     required property var wsMap
     required property int shownCount
     property int orientation: 0
 
-    // --- Layout Scale State ---
     readonly property real s: Theming.paddingMultiplier
     readonly property real cellSize: 24 * root.s
     readonly property real cellSpacing: Math.round(8 * root.s)
-    // Content breathing room — the slot pill is painted by the group chrome
     readonly property real pad: Math.round(4 * root.s)
     readonly property real activeShapeScale: 2 / 3
     readonly property real occupiedShapeScale: 2 / 5
     readonly property real emptyShapeScale: 1 / 4
 
-    // --- Constants ---
     readonly property var funShapes: [MaterialShape.Shape.Slanted, MaterialShape.Shape.Arch, MaterialShape.Shape.Oval, MaterialShape.Shape.Pill, MaterialShape.Shape.Triangle, MaterialShape.Shape.Arrow, MaterialShape.Shape.Diamond, MaterialShape.Shape.Pentagon, MaterialShape.Shape.Gem, MaterialShape.Shape.VerySunny, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Cookie6Sided, MaterialShape.Shape.Cookie7Sided, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Cookie12Sided, MaterialShape.Shape.Clover4Leaf, MaterialShape.Shape.Clover8Leaf, MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Ghostish]
 
-    // --- Workspace State ---
-    // Workspaces are keyed by name
     readonly property string activeWsName: Hyprland.focusedWorkspace?.name ?? ""
-    // 0 when the focused workspace is named
     readonly property int activeWsNumber: {
         const n = parseInt(root.activeWsName, 10)
         return isNaN(n) ? 0 : n
     }
     readonly property int activeWsIndex: root.activeWsNumber - root.groupOffset - 1
-
-    // Sticky pager base
     property int groupOffset: 0
-
-    // Displayed names the pager window groupOffset+1 .. groupOffset+shownCount.
     readonly property var wsNames: {
         const names = []
         for (let i = 0; i < root.shownCount; i++)
@@ -51,14 +40,9 @@ Item {
         return names
     }
 
-    // --- Hover & Trailing State ---
-    // Hovered cell index, -1 once the pointer leaves the row so the hover
-    // pill collapses back onto the active cell.
     property int hoveredIndex: -1
     readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : root.activeWsIndex
-
-    // Dual-speed animated trailing indices:
-    // the lead races ahead while the follow lags behind
+    // Dual-speed trailing indices: lead races ahead while follow lags behind
     property real activeLead: root.activeWsIndex
     property real activeFollow: root.activeWsIndex
     property real hoverLead: root.hoverTargetIndex

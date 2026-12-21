@@ -7,20 +7,12 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared vinyl disc + spoke-halo visualiser (Home tab & Music visualiser tab):
-// a 1-pixel cava level texture feeds the GPU spokehalo shader ringed around a
-// rotating full-art disc (discart shader), with entrance fade/pop.
-// Pure visual consumer of cava data — cava retention is owned by the hosting
-// view (DashboardMusic / HomeVisualiser). Consumers pass isOpen + player
-// and size the assembly via the geometry properties below.
+// Shared vinyl disc and spoke-halo visualiser (cava retention owned by host)
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var player: null
-
-    // --- Layout & Geometry ---
     property int discSize: Math.round(126 * Theming.paddingMultiplier)
     property int ringGap: Math.round(2 * Theming.paddingMultiplier)
     property int hubSize: Math.round(48 * Theming.paddingMultiplier)
@@ -30,8 +22,6 @@ Item {
     property int haloDelayBase: 300
     property int reelDelayBase: 200
     property int fallbackIconSize: Theming.iconSizeLg
-
-    // --- Local State ---
     readonly property bool hasArt: root.player ? root.player.trackArtUrl.length > 0 : false
     readonly property bool isPlaying: root.player ? root.player.isPlaying : false
     readonly property int centerSurfaceSize: Math.round(root.discSize * 0.35)
@@ -42,7 +32,6 @@ Item {
     readonly property int barWidth: Math.max(2, Math.round(3 * Theming.paddingMultiplier))
     readonly property int stubLength: Math.max(2, Math.round(3 * Theming.paddingMultiplier))
 
-    // --- Functions ---
     function resetEntrance() {
         reelAnim.reset()
         haloAnim.reset()

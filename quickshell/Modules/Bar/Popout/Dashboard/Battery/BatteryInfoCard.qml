@@ -7,16 +7,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Battery specifications card matching the Samsung One UI / Android battery
-// info panel design: title header, Level, Capacity, Voltage, Health rating, and
-// device identity. Items stagger-reveal on open.
+// Battery specifications card with staggered reveal on open
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool active: false
-
-    // --- Local State ---
     readonly property string levelText: MatusBatteryService.isPresent ? (MatusBatteryService.percentage + "%" + (MatusBatteryService.isCharging ? " (Charging)" : "")) : "AC Connected"
     readonly property string capacityText: MatusBatteryService.isPresent ? MatusBatteryService.capacity : "--"
     readonly property string voltageText: MatusBatteryService.isPresent ? MatusBatteryService.voltage : "--"
@@ -99,11 +94,9 @@ Rectangle {
         }
     }
 
-    // Reusable info key-value row with entry animation
     component InfoRow: RowLayout {
         id: rowRoot
 
-        // --- Public API ---
         property string label: ""
         property string value: ""
         property color valueColor: Theming.surfaceOn

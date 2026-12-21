@@ -14,17 +14,12 @@ import qs.Modules.Bar.Sidebar.Dialogs.Details.Components
 Rectangle {
     id: root
 
-    // --- Public API ---
     property var bar: null
-
-    // --- Local State ---
     property string pendingForgetAddress: ""
     property bool progressVisible: false
     property bool manualScan: false
 
-    // Saved split of the paired devices (connected first, per sortDevices).
-    // Reading `connected` here tracks per-device flips even when the
-    // ScriptModel's identity diff reports no row change.
+    // Reads `connected` directly so per-device flips re-evaluate even when ScriptModel keeps identity.
     readonly property var _savedDevices: {
         const devices = MatusBluetoothService.pairedDevicesModel.values ?? []
         const out = []
@@ -48,12 +43,7 @@ Rectangle {
         root.openLifecycle()
     }
 
-    // Open-time lifecycle — run on cold load (Component.onCompleted) AND on
-    // every expand. A quick popout reopen cancels MatusDetailHost's flush, so
-    // warm content survives holder closes and Component.onCompleted never
-    // re-runs; without this hook the detail would keep the previous session's
-    // terminal status feedback ("Connected", errors) and discovery would stay
-    // dead after BlueZ stops it, silently emptying the available-devices list.
+    // Called on cold load and every warm re-expand (Component.onCompleted won't re-run).
     function openLifecycle() {
         if (MatusBluetoothService.hasTerminalStatus)
             MatusBluetoothService.connectionStatus = ""
@@ -72,8 +62,6 @@ Rectangle {
     color: "transparent"
     clip: true
 
-    // Discovery lifecycle: start on first open; it keeps running while the
-    // detail stays warm and is stopped when the holder flushes the content.
     Component.onCompleted: {
         MatusLogger.log("BtDetail", "Bluetooth detail opened, starting discovery")
         root.openLifecycle()
@@ -245,9 +233,7 @@ Rectangle {
                             deviceIcon: MatusBluetoothService.getDeviceIcon(modelData)
                             first: index === 0
                             last: index === availableRepeater.count - 1
-                            // Unbonded devices can transiently report connected
-                            // (implicit-pair attempts) — reflect it so the row
-                            // can't be tapped mid-connection
+                            // Unbonded devices can transiently report connected during implicit-pair attempts.
                             isConnected: modelData.connected
                             isBusy: MatusBluetoothService.connectingDeviceAddress === modelData.address
                             busyStatus: isBusy ? MatusBluetoothService.connectionStatus : ""
@@ -257,9 +243,6 @@ Rectangle {
                                 MatusLogger.log("BtDetail", "Pair: " + modelData.address)
                                 MatusBluetoothService.pairDevice(modelData)
                             }
-                            // Unbonded rows can transiently report connected
-                            // (implicit-pair attempts) — keep their disconnect
-                            // affordance functional too
                             onDisconnectRequested: MatusBluetoothService.disconnectDevice(modelData)
                         }
                     }

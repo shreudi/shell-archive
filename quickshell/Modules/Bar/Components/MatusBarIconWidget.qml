@@ -4,17 +4,10 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Modules.Bar
 
-// Icon-only bar widget with bar sizing preset.
-// Extends MatusIconButton with the standard bar icon dimensions.
-// Chrome split: pills/none modes show the standalone cookie (or circle in simple mode);
-// segmented mode goes flat so the group pill paints the slot and the icon rides it.
-// In simple mode with groupStyle "none", the circle background is rendered invisible.
+// Icon-only bar widget extending MatusIconButton with bar chrome presets.
 MatusIconButton {
     id: root
 
-    // --- Mode State ---
-    // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
-    // rebinds it to the per-section resolved style on load.
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupColor: Theming.resolveBarGroupColor(MatusConfig.bar.groupColor)
     property color groupOnColor: Theming.surfaceOn

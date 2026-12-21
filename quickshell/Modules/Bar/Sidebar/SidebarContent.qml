@@ -8,13 +8,9 @@ import qs.Modules.Bar.Sidebar.ControlCenter as ControlCenterModule
 import qs.Modules.Bar.Sidebar.Dialogs as Dialogs
 import qs.Modules.Bar.Sidebar.Notifications
 
-// Main content container for the right-edge Sidebar.
-// Hosts a horizontal multi-view Flickable (Control Center + Placeholder views)
-// with generous page gutter spacing and an interactive page dot indicator at the bottom.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property string effectiveMode: "float"
     property bool isLeft: false
@@ -28,11 +24,9 @@ Item {
     readonly property real pageSpacing: Math.round(32 * Theming.spacingMultiplier)
     readonly property real pageStep: viewsFlickable.width + root.pageSpacing
 
-    // --- Signals ---
     signal closeRequested
     signal dispatchAfterCloseRequested(var actionFn)
 
-    // --- Functions ---
     function openDialog(dialogId) {
         root.activeDialog = dialogId
     }
@@ -196,7 +190,7 @@ Item {
             }
         }
 
-        // Page indicator dots at the bottom
+        // Page indicator dots
         Row {
             Layout.alignment: Qt.AlignHCenter
             spacing: Theming.spacingSm
@@ -244,7 +238,7 @@ Item {
         }
     }
 
-    // Modal In-Sidebar Detail Dialog Overlay (blurs & scrims the entire sidebar content)
+    // Modal detail dialog overlay
     Dialogs.SidebarDialogHost {
         id: dialogHost
 

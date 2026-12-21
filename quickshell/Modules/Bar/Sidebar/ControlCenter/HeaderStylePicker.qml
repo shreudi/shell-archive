@@ -6,8 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Visual
 
-// Edit-mode header style picker, styled like the tray's "Layout" header row:
-// plain label, then an equal-width chip row. Hosted at the top of the tray stack.
+// Edit-mode header style picker chip row.
 Item {
     id: root
 

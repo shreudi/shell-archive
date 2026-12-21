@@ -9,24 +9,16 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Material 3 Expressive quick action icon buttons for Battery, Notifications, and Notes:
-// each action is a distinct icon-only MaterialShape container with primary container tones,
-// hover morphs, spring leap rotations with counter-rotating upright glyphs, and tactile nudge/sink.
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     readonly property string notifIcon: MatusNotificationService.dndEnabled ? "notifications_off" : (MatusNotificationService.unreadCount > 0 ? "notifications_active" : "notifications")
 
-    // --- Signals ---
     signal batteryClicked
     signal notificationsClicked
     signal notesClicked
 
-    // --- Functions ---
     function resetEntrance() {
         batAnim.reset()
         notifAnim.reset()
@@ -53,7 +45,7 @@ ColumnLayout {
             Qt.callLater(startEntrance)
     }
 
-    // ── Battery MaterialShape Container (icon only) ──
+    // Battery quick action
     ShapeCard {
         id: batShape
 
@@ -92,7 +84,7 @@ ColumnLayout {
         }
     }
 
-    // ── Notifications MaterialShape Container (icon only) ──
+    // Notifications quick action
     ShapeCard {
         id: notifShape
 
@@ -131,7 +123,7 @@ ColumnLayout {
         }
     }
 
-    // ── Notes MaterialShape Container (icon only) ──
+    // Notes quick action
     ShapeCard {
         id: notesShape
 
@@ -167,11 +159,9 @@ ColumnLayout {
         }
     }
 
-    // --- Subcomponents ---
     component ShapeCard: Item {
         id: card
 
-        // --- Public API ---
         default property alias contentData: glyphHolder.data
         property int restShape: MaterialShape.Shape.Circle
         property int morphShape: MaterialShape.Shape.Circle
@@ -181,12 +171,9 @@ ColumnLayout {
         property real hoverScale: 1.02
         property real pressScale: 0.97
         property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
-
         // Spring leap state
         property real leapRotation: 0
         property bool springSettled: true
-
-        // --- Local State ---
         readonly property bool isHovered: cardMa.containsMouse
 
         // Underdamped spring constants

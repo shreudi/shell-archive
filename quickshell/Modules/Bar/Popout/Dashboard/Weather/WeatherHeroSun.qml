@@ -7,15 +7,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Hero sun column: displays sunrise time at the top and sunset time at the bottom
-// with Material icons and styled typography.
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
-    // --- Functions ---
     function resetEntrance() {
         sunAnim.reset()
     }

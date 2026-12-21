@@ -9,9 +9,6 @@ import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.UnifiedShell
 
-// Dynamic Island background renderer (pill and notch modes):
-// Directly hosted inside DynamicIsland at z: 0 to layer above bar content
-// with full shell drop-shadow casting in both rest and expanded states.
 Item {
     id: root
 
@@ -39,9 +36,7 @@ Item {
     readonly property real _revealProgress: root.bar ? root.bar.state.dynamicIslandSilhouetteProgress : 1
     // Free corners flatten into the screen edge as the island retracts (full radius once 30% revealed).
     readonly property real _cornerFlatten: BlobJelly.cornerFlatten(root._revealProgress)
-    // Pair the notch viewport with the same spring driving its blob — consumed
-    // directly by DynamicIsland (independent modes only; connected islands are
-    // driven by IslandConnectedBackground).
+    // Viewport deform from the local spring (independent modes only).
     readonly property var deformMatrix: {
         if (!(root.bar && root.isNotch && MatusConfig.bar.mode !== "connected"))
             return Qt.matrix4x4()
@@ -50,9 +45,7 @@ Item {
 
     anchors.fill: parent
 
-    // Feed the height directly (no notch gate): growing morphs read as opening
-    // (subtle openGain), shrinking morphs as closing (full gain) — gating on
-    // isNotch snaps the source 0↔height and inverts the bias on expand.
+    // Feed height directly (ungated) so grow reads as opening and shrink as closing.
     MatusJelly {
         id: notchJelly
 
@@ -60,8 +53,7 @@ Item {
         gain: 0.012
     }
 
-    // Shadow host container: fixed max-bounding-box (island max footprint plus
-    // blur margin) allocated once, with the morphing shape centered inside it.
+    // Fixed max-bounding-box shadow host with morphing shape centered inside.
     Item {
         id: shadowHost
 
@@ -92,8 +84,7 @@ Item {
             }
         }
 
-        // Independent notches keep the SDF silhouette with BlobField's analytical
-        // shadow and fade as one flattened group when transparent (matching ShellBackgrounds).
+        // Independent notches use BlobField SDF shadow and flatten opacity when transparent.
         BlobField {
             id: notchField
 

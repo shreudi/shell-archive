@@ -7,17 +7,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar.Popout.Dashboard.Components
 
-// Audio Visualiser Studio tab for Dashboard Music view:
-// features an enlarged, full-fidelity rotating vinyl disc with spoke halo shader
-// paired with reactive multi-band CAVA frequency spectrum bars below.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var player: null
-
-    // --- Spectrum sizing ---
     readonly property int spectrumBarCount: 28
     readonly property int minBarHeight: Math.max(3, Math.round(4 * Theming.paddingMultiplier))
     readonly property real maxBarHeight: Math.round(68 * Theming.paddingMultiplier)

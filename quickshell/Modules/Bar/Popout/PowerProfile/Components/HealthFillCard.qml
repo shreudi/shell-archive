@@ -6,14 +6,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Health pill
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool active: false
 
-    // --- Local State ---
     readonly property bool onAc: !MatusBatteryService.isPresent
     readonly property bool healthSupported: MatusBatteryService.isPresent && MatusBatteryService.healthSupported
     readonly property string condition: !root.healthSupported ? "Good" : (MatusBatteryService.healthPercentage >= 80 ? "Good" : MatusBatteryService.healthPercentage >= 60 ? "Fair" : "Poor")

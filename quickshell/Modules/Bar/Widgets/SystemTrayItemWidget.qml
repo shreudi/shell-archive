@@ -9,12 +9,9 @@ import qs.Modules.Bar
 MouseArea {
     id: root
 
-    // --- Public API ---
     property var trayItemData: null
     property int orientation: 0
     readonly property bool popupOpen: MatusOverlays.systemTrayPopup && MatusOverlays.systemTrayPopup.isOpen && MatusOverlays.systemTrayPopup.anchorWidget === root
-
-    // --- Local State ---
     readonly property real stateOpacity: root.containsPress ? Theming.opacityPress : (root.containsMouse || root.popupOpen) ? Theming.opacityHover : 0
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton

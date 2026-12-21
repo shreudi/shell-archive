@@ -6,22 +6,18 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Bar.Widgets as BarWidgets
 
-// Transient workspace flash for the Dynamic Island
 Item {
     id: root
 
-    // --- Public API ---
     readonly property bool active: announcing && !suppressed
     property bool suppressed: false
     readonly property real sidePadding: Math.round(16 * Theming.paddingMultiplier)
 
-    // --- Local State ---
     property int previousWsId: -1
     readonly property int currentWsId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : -1
     readonly property string currentWsName: Hyprland.focusedWorkspace ? (Hyprland.focusedWorkspace.name ?? "") : ""
     property bool announcing: false
 
-    // --- Functions ---
     function announce() {
         // Add-on opt-out: the flash is pure feedback, disabled means silent switches
         if (!MatusConfig.bar.island.workspaces)
@@ -31,7 +27,6 @@ Item {
         MatusLogger.log("Island", "Workspace switch → " + root.currentWsName)
     }
 
-    // --- Layout & Geometry ---
     implicitWidth: ws.implicitWidth + root.sidePadding * 2
     implicitHeight: ws.implicitHeight
     width: implicitWidth

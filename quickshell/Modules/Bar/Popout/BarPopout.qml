@@ -8,7 +8,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar
 
-// Bar popout host: renders bar popout panels
+// Popout host for bar-attached and edge-anchored panels
 Item {
     id: root
 
@@ -59,15 +59,13 @@ Item {
         return root.anchorSection
     }
     readonly property bool isHugging: bar ? bar.geometry.isHugging : false
-    // Bar edge as geometry Orientation/Edge.
-    // MatusConfig fallback keeps the null-bar edge cases working.
+    // MatusConfig fallback handles null-bar cases
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
-    // Canonical positionMode projections (like geometry.isVertical for orientation): vertical bars are side-open by default.
+    // Vertical bars default to side-open unless edge-anchored
     readonly property bool isEdgeAnchored: positionMode === BarPopout.PositionMode.EdgeAnchoredTop
     readonly property bool isSideOpen: positionMode === BarPopout.PositionMode.SideOpen || (barOrientation === BarGeometry.Orientation.Vertical && !isEdgeAnchored)
-    // Resolved blob growth edge — the docked edge the popout pins to. Derived
-    // here so the background geometry and the resize matrix share one source.
+    // Docked edge shared by background geometry and resize matrix
     readonly property int growthEdge: isSideOpen ? ((barOrientation === BarGeometry.Orientation.Vertical && barEdge === BarGeometry.Edge.Start) ? BarGeometry.Edge.Start : BarGeometry.Edge.End) : ((barOrientation === BarGeometry.Orientation.Horizontal && barEdge === BarGeometry.Edge.End) ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
     readonly property bool isDockedLeft: !isSideOpen && isHugging && isConnected && (isAnchored ? (popoutHost.x <= (bar && bar.geometry ? bar.geometry.frameInset : 0) - shadowMargin) : effectiveAnchorSection === "left")
     readonly property bool isDockedRight: !isSideOpen && isHugging && isConnected && (isAnchored ? (bar && bar.screen && popoutHost.x >= bar.screen.width - bar.geometry.frameInset - shadowMargin - popupWidth - roundedCornerRadius) : effectiveAnchorSection === "right")
@@ -89,9 +87,7 @@ Item {
     readonly property int overshootBuffer: (root.isConnected && MatusConfig.animation.overshootEnabled) ? MatusMotion.panelOvershootBuffer : 0
     readonly property int shadowMargin: 20
 
-    // Per-axis resize wobble: the Behaviour-driven width/height changes
-    // (dashboard views, tray menus) ride their own springs. Springs live
-    // per-popout, so switching popouts or closed-state snaps never show one.
+    // Per-axis resize wobble for dynamic width/height changes
     readonly property var _resizeMatrix: {
         if (resizeWidthJelly.stretch === 1 && resizeHeightJelly.stretch === 1)
             return Qt.matrix4x4()
@@ -101,8 +97,7 @@ Item {
     property real contentSpatialProgress: 0
     property int contentDuration: MatusMotion.durationDefaultSpatial
     readonly property bool compressJelly: !root.isSideOpen && root.growthEdge === BarGeometry.Edge.Start
-    // Jelly outputs: blobJelly drives the waterdrop-style reveal/hide squash &
-    // stretch; closeSurface drives the frame/bar dent slap on close.
+    // Waterdrop reveal/hide stretch and close dent slap
     readonly property real stretch: blobJelly.stretch
     readonly property var dent: closeSurface.dent
     readonly property var deformMatrix: {
@@ -117,8 +112,7 @@ Item {
     property bool isPendingBarReveal: false
     property bool popupRegistered: false
 
-    // Background geometry, consumed by the unified shell background.
-    // Field geometry meets the bar and frame exactly; the SDF union handles their join.
+    // Background geometry for the unified shell SDF union
     readonly property real bgX: isSideOpen ? ((root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? (popoutHost.x + root.shadowMargin) : (popoutHost.x + root.shadowMargin + popupWidth - bgWidth)) : (popoutHost.x + root.shadowMargin + (!root.isConnected && (!root.isOpen || root.floatScaleSync) ? (root.popupWidth - root.bgWidth) / 2 : 0))
     readonly property real bgY: isSideOpen ? (popoutHost.y + root.shadowMargin) : ((root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End) ? (bar ? (root.isConnected ? (bar.geometry.startPos - bgHeight) : (bar.geometry.startPos - Theming.barPadding - bgHeight)) : 0) : (popoutHost.y + (isConnected ? 0 : root.shadowMargin)))
     readonly property real bgWidth: !root.isConnected ? (root.isOpen ? (root.floatScaleSync ? root.popupWidth * root._floatOpenScale : root.popupWidth) : root.popupWidth * root._floatCloseScale) : (isSideOpen ? (popupWidth + sideCornerSize) * contentSpatialProgress : (popupWidth + connectionPadding))
@@ -166,12 +160,10 @@ Item {
     }
 
     function open() {
-        // Never open during edit mode or over an active Polkit prompt: the auth input
-        // owns the keyboard grab; a popout appearing mid-auth would steal keystrokes.
+        // Do not steal keyboard focus from edit mode or Polkit prompts
         if (MatusEditMode.presented || MatusPolkitService.isActive || !bar || isOpen || isPendingBarReveal)
             return
-        // Edge-anchored surfaces (vertical dashboard) anchor top-center on
-        // their own
+        // Edge-anchored surfaces do not wait for auto-hide bar reveal
         if (!isEdgeAnchored && bar.state.effectiveAutoHide && bar.state.revealProgress < 1) {
             isPendingBarReveal = true
             MatusOverlays.pendingBarReveals++
@@ -182,16 +174,7 @@ Item {
         performOpen()
     }
 
-    // Horizontal anchor math shared by performOpen and dynamic-width
-    // re-anchoring. Resolves the popout's x from the bar silhouette, the
-    // anchor section/widget, and the *current* popupWidth — safe to call
-    // mid-resize-animation (used to keep a growing popout anchored and
-    // clamped to the screen while its width morphs).
-    // Unified anchoring. Along axis runs parallel to the bar (X horizontal,
-    // Y side-open); across axis runs perpendicular to it. An explicit mode
-    // replaces the orientation derivation from Phase 5.
-    // The margin semantics below are copied from the former twin functions
-    // and must not change without a visual regression test.
+    // Along axis runs parallel to the bar; across runs perpendicular
     function panelAlongSize() {
         return isSideOpen ? contentHeight : popupWidth
     }
@@ -212,8 +195,7 @@ Item {
         return root.isConnected ? (bar.geometry.isHugging ? barStart : safeFloatMargin) : (sideMargin - root.overshootBuffer)
     }
 
-    // Along-axis position. Widget-anchored clamps to targetMargin; section
-    // fallback uses the unified geometry anchor (no X/Y twins).
+    // Along-axis position clamped to targetMargin
     function targetAlong() {
         const screen = bar.screen
         if (isEdgeAnchored)
@@ -240,7 +222,6 @@ Item {
         }
 
         if (root.positionMode === BarPopout.PositionMode.Centered || root.effectiveAnchorSection === "middle") {
-            // getSectionAnchorX was a 1-line anchorFor wrapper; both branches are anchorFor now.
             const anchored = bar.geometry.anchorFor("middle", panelAlongSize(), root.isConnected ? root.roundedCornerRadius : root.overshootBuffer)
             return anchored - root.shadowMargin
         }
@@ -254,8 +235,7 @@ Item {
         return fallback - root.shadowMargin
     }
 
-    // Across-axis position. Side-open pins the bar edge; horizontal uses the
-    // bar's top/bottom edge Y.
+    // Across-axis position pinned to the bar edge
     function targetAcross() {
         if (isSideOpen) {
             const edge = (root.barOrientation === BarGeometry.Orientation.Vertical && root.barEdge === BarGeometry.Edge.Start) ? bar.geometry.endPos : bar.geometry.startPos
@@ -333,8 +313,7 @@ Item {
         isOpen ? close() : open()
     }
 
-    // Called when the open/close slide animation finishes and completes teardown
-    // if the popout ended closed.
+    // Finish teardown after the close slide animation ends
     function finishSlide() {
         if (isOpen)
             return
@@ -382,8 +361,7 @@ Item {
             root.contentDuration = root.isConnected ? MatusMotion.durationDefaultSpatial : MatusMotion.durationMedium4
             root._contentCurve = root.isConnected ? MatusMotion.curveDefaultSpatial : MatusMotion.curveEmphasizedDecel
             root.contentSpatialProgress = 1
-            // Mutual exclusion: only one overlay open at a time. The outgoing
-            // overlay animates closed while this one opens.
+            // Mutual exclusion: only one overlay open at a time
             if (MatusOverlays.activeOverlay && MatusOverlays.activeOverlay !== root)
                 MatusOverlays.activeOverlay.close()
             MatusOverlays.activeOverlay = root
@@ -394,8 +372,7 @@ Item {
         }
     }
 
-    // Bar position flips re-anchor an open popout;
-    // geometry owns orientation/edge so the bar bools are gone.
+    // Re-anchor open popouts when bar orientation or edge changes
     Connections {
         function onOrientationChanged() {
             root.reanchor()
@@ -427,8 +404,7 @@ Item {
         source: root._acrossExtent
     }
 
-    // Close slap: driven over the final 15% of the close and gated until the
-    // popout finishes collapsing (_acrossExtent <= 0), matching DrawerBackground.
+    // Close slap on the final 15% of close once collapsed
     MatusJellySurface {
         id: closeSurface
 
@@ -448,8 +424,7 @@ Item {
         }
     }
 
-    // Resize springs: gentle preview-class gain — the sizes animate via the
-    // Behaviour tweens, the springs only add the settle wobble on top.
+    // Gentle settle wobble on dynamic resize
     MatusJelly {
         id: resizeWidthJelly
 
@@ -512,20 +487,12 @@ Item {
                     y: root.isConnected ? 0 : root.floatOffsetY
                 }
 
-                // Consume clicks inside the card and return focus to the wrapper.
-                // hoverEnabled turns this into a full-card hover sink: every hover
-                // pass inside the popout then finds a hoverable leaf, keeping the
-                // delivery agent's hoveredLeafItemFound true. Without it, detail
-                // rows appearing under a stationary cursor (cursor resting on the
-                // expand chevron) trigger MouseArea's ItemVisibleHasChanged hover
-                // synthesis, which stamps an epoch-SECONDS timestamp and
-                // permanently poisons the pointing device's velocity tracker —
-                // killing flick momentum shell-wide until restart.
+                // hoverEnabled is required so newly shown rows under a stationary cursor
+                // do not synthesize an epoch-seconds timestamp and break velocity tracking.
                 // See .agents/docs/constraints/gotchas.md §14
-                // CRAZY QT BUG WHO WOULDA THOUGHT :>>
                 MouseArea {
                     anchors.fill: parent
-                    hoverEnabled: true // DONT REMOVE THIS, SEE COMMENT ABOVE
+                    hoverEnabled: true // required; see comment above
                     onClicked: function (event) {
                         contentHost.forceActiveFocus()
                         event.accepted = true
@@ -547,8 +514,7 @@ Item {
                     height: !root.isConnected ? Math.max(0, root.bgHeight) : (root.isSideOpen ? root.contentHeight : Math.max(0, root.contentHeight * root.contentSpatialProgress))
                     clip: root.isConnected || (!root.isOpen && root.contentSpatialProgress < 1)
 
-                    // Sliding content host, frosted mid-slide (arrives
-                    // frosted and sharpens on open, frosts out on close)
+                    // Frosted content host while sliding
                     FrostMorph {
                         id: contentSlot
 
@@ -601,17 +567,8 @@ Item {
         }
     }
 
-    // Dynamic outer size: popouts may rebind popupWidth/popupHeight while open
-    // (e.g. dashboard view switches) — the host morphs around the new size
-    // contentHeight is deliberately NOT animated: consumers with dynamic
-    // content height (ControlCenter details) already animate from inside and
-    // the values bubble up through plain bindings (motion doc §3.1 — single
-    // animation source). Stays enabled while open or while the close fade is
-    // still running (contentSpatialProgress > 0) so a mid-morph close settles
-    // under the fade instead of snapping; fully-closed changes snap and
-    // performOpen anchors against a settled width.
-
-    // These uses MatusMotion directly because of conditional
+    // contentHeight is not animated here because consumers animate from inside.
+    // Keep enabled while fading out so mid-morph closes settle instead of snapping.
     Behavior on popupWidth {
         enabled: root.isOpen || root.contentSpatialProgress > 0
 

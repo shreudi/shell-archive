@@ -7,18 +7,12 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Dashboard profile card content: avatar clipped to a MaterialShape that
-// morphs Clover4Leaf → Sunny on hover
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     readonly property int avatarSize: Math.round(160 * Theming.paddingMultiplier)
 
-    // --- Functions ---
     function resetEntrance() {
         shapeMorph.stop()
         faceShape.fromShape = MaterialShape.Shape.Circle

@@ -16,14 +16,11 @@ import qs.Modules.Bar.Components
 MatusBarPillWidget {
     id: root
 
-    // --- Public API ---
     readonly property var player: MatusMprisService.activePlayer
     readonly property bool hasPlayer: root.player !== null
     readonly property bool hasTrack: root.hasPlayer && (root.player.trackTitle || root.player.trackArtist)
     readonly property bool isPlaying: root.hasPlayer && root.player.isPlaying
     readonly property string ringStyle: MatusConfig.bar.widgets.mediaPlayer?.style ?? "outline"
-
-    // --- Local State ---
     readonly property real progress: {
         if (!root.hasPlayer || !root.isPlaying && !root.hasTrack)
             return 0
@@ -40,16 +37,13 @@ MatusBarPillWidget {
     readonly property color accent: root.hasTrack || root.isPlaying ? Theming.primary : Theming.withAlpha(Theming.primary, 0.4)
     readonly property color iconColor: root.hasTrack || root.isPlaying ? root.groupOnColor : Theming.withAlpha(root.groupOnColor, Theming.opacityHint)
 
-    // --- Material mode geometry ---
-    // Proportional to the pill height so the popped-out cookie never clips —
-    // MatusBarPillWidget clips its content.
+    // Proportional to pill height so the cookie never clips inside MatusBarPillWidget
     readonly property real materialArtSize: Theming.barPillHeight - Math.round(8 * Theming.paddingMultiplier)
     readonly property real materialCapsuleHeight: Math.round(Theming.barPillHeight * 0.68)
     readonly property real materialCookieSize: Theming.barPillHeight - Math.round(6 * Theming.paddingMultiplier)
     readonly property real materialEndCap: Math.round(22 * Theming.paddingMultiplier)
 
-    // --- Functions ---
-    // Reset to zero with Behavior disabled, then animate to target degree.
+    // Reset to zero with Behavior disabled, then animate to target degree
     function replayReveal() {
         sweepBehavior.enabled = false
         sweep = 0
@@ -104,9 +98,7 @@ MatusBarPillWidget {
         sourceComponent: root.ringStyle === "material" ? (root.orientation === BarGeometry.Orientation.Vertical ? vinylComp : materialComp) : (root.ringStyle === "filled" ? filledComp : outlineComp)
     }
 
-    // Plain Text (not StyledText): rich/styled text captures hover events and breaks the pill hover.
-    // Ring modes only — the material mode shows its own empty state instead.
-    // Vertical is icon-only: texts hide, the ring alone carries the state.
+    // Plain Text avoids capturing hover events from the pill
     MatusText {
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
@@ -285,12 +277,10 @@ MatusBarPillWidget {
         }
     }
 
-    // "Filled" pie-slice ring: a solid wedge fills clockwise from 12 o'clock
-    // proportional to `sweep`, over a dim full-circle track.
+    // Filled pie-slice ring clockwise from 12 o'clock
     component FilledRing: Item {
         id: ring
 
-        // --- Public API ---
         property real sweep: 0
         property bool hovered: false
         property string iconName: ""
@@ -298,15 +288,13 @@ MatusBarPillWidget {
         property color iconColor: root.groupOnColor
         property int orientation: 0
 
-        // --- Geometry ---
         readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
         readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
         readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
         readonly property color fillColor: Theming.withAlpha(ring.accent, 0.3)
 
-        // Vertical: full-sized box so the slot is square and the group chrome
-        // reads as a circle; the ring itself still draws at ringSize.
+        // Vertical keeps a square barPillHeight slot for circular group chrome
         implicitWidth: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
         implicitHeight: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
 
@@ -368,13 +356,10 @@ MatusBarPillWidget {
         }
     }
 
-    // Outline ring : value arc + dimmed track arc, each inset by
-    // a gap angle so the round caps never touch at any fill level. Both arcs
-    // track the animated sweep so the track recedes as the value springs in.
+    // Outline ring: value + track arcs inset by gapAngle so round caps never touch
     component OutlineRing: Item {
         id: outline
 
-        // --- Public API ---
         property real sweep: 0
         property bool hovered: false
         property string iconName: ""
@@ -382,15 +367,13 @@ MatusBarPillWidget {
         property color iconColor: root.groupOnColor
         property int orientation: 0
 
-        // --- Geometry ---
         readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
         readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
         readonly property real arcRadius: (ringSize - lineWidth) / 2
         readonly property real center: ringSize / 2
         readonly property real gapAngle: 10
 
-        // Vertical: full-sized box so the slot is square and the group chrome
-        // reads as a circle; the ring itself still draws at ringSize.
+        // Vertical keeps a square barPillHeight slot for circular group chrome
         implicitWidth: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
         implicitHeight: orientation === BarGeometry.Orientation.Vertical ? Theming.barPillHeight : ringSize
 

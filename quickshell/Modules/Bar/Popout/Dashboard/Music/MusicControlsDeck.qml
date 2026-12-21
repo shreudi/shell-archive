@@ -9,12 +9,9 @@ import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.MediaPlayer.Components
 
-// Playback controls deck for the Dashboard music view:
-// houses the M3 sinusoidal wave seek slider and the centered M3 Expressive control pill.
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var player: null
 

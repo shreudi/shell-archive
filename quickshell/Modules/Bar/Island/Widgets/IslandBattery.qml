@@ -4,17 +4,12 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Dynamic Island Battery glance:
-// Switchable between "material" (Android-style capsule gauge with fill & nipple)
-// and "simple" (Android status glyphs). Reuses MatusBatteryService.
 Item {
     id: root
 
-    // --- Public API ---
     property string batteryStyle: MatusConfig.bar.island.battery.style
     property bool showPercentage: MatusConfig.bar.island.battery.showPercentage
     readonly property bool isMaterial: batteryStyle === "material"
@@ -26,7 +21,6 @@ Item {
     readonly property bool ungrouped: root.groupStyle === "none"
     readonly property bool selfChrome: true
 
-    // --- Local State ---
     readonly property int percentage: MatusBatteryService.percentage
     readonly property bool isCharging: MatusBatteryService.isCharging
 
@@ -42,7 +36,6 @@ Item {
 
     readonly property color simpleBatteryColor: root.isCharging ? Theming.primary : root.batteryIconColor
 
-    // --- Layout & Geometry ---
     readonly property real batteryBodyWidth: Math.round(28 * Theming.paddingMultiplier)
     readonly property real batteryBodyHeight: Math.round(16 * Theming.paddingMultiplier)
     readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)

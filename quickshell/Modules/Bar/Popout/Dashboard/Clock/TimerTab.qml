@@ -8,15 +8,10 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
-// Timer view: custom duration numpad entry & quick presets in setting mode,
-// expressive thick circular progress ring with overrun support in active mode.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     property bool retained: false
     property string inputDigits: ""
     readonly property bool isRunningOrPaused: MatusTimerService.active || (MatusTimerService.remainingMs !== MatusTimerService.setSeconds * 1000 && MatusTimerService.setSeconds > 0) || MatusTimerService.overflowing
@@ -92,7 +87,7 @@ Item {
         delayBase: 40
     }
 
-    // ── 1. Setting Mode (Numpad + Quick Presets) ──
+    // Setting mode: numpad and quick presets
     ColumnLayout {
         id: settingCol
 
@@ -231,7 +226,7 @@ Item {
         }
     }
 
-    // ── 2. Running / Active Countdown Mode ──
+    // Running countdown mode
     ColumnLayout {
         id: countdownCol
 

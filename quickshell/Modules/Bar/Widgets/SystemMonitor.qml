@@ -13,20 +13,15 @@ import qs.Modules.Bar.Components
 MatusBarPillWidget {
     id: root
 
-    // --- Local State ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold
     readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold
     readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold
     readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
 
-    // Content breathing room — the slot pill is painted by the group chrome.
-    // Left pad is small on purpose: the ring is round and reads fine tight
-    // against the pill edge. Percentage-only has flat text on both edges,
-    // so restore the full pad on the left too.
+    // Tighter start pad next to round ring; full pad for flat percentage-only text
     padLeft: Math.round(((MatusConfig.bar.widgets.monitors.showValue && MatusConfig.bar.widgets.monitors.percentageOnly) ? 10 : 4) * Theming.paddingMultiplier)
     padRight: Math.round((MatusConfig.bar.widgets.monitors.showValue ? 10 : 4) * Theming.paddingMultiplier)
-    // Vertical pads mirror horizontal exactly (top=start/ring side, bottom=end).
     padTop: root.padLeft
     padBottom: root.padRight
     spacing: Theming.spacingSm
@@ -83,12 +78,10 @@ MatusBarPillWidget {
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
     }
 
-    // One metric slot: style-switchable ring + optional usage label.
-    // Transposes to a column in vertical (ring on top, % below).
+    // Metric slot: ring/icon + optional usage label
     component MonitorSlot: GridLayout {
         id: slot
 
-        // --- Public API ---
         property int slotIndex: 0
         property bool shown: true
         property real value: 0
@@ -101,12 +94,11 @@ MatusBarPillWidget {
         readonly property color accent: warning ? Theming.error : Theming.primary
         readonly property bool percentOnly: MatusConfig.bar.widgets.monitors.showValue && MatusConfig.bar.widgets.monitors.percentageOnly
 
-        // --- Local State ---
         property real sweep: 0
         property bool hoverActive: false
         readonly property real degree: Math.max(0, Math.min(360, value * 360))
 
-        // Reset to zero with the Behavior off, then spring to the live value.
+        // Reset to zero with Behavior off, then spring to live value
         function replayReveal() {
             sweepBehavior.enabled = false
             sweep = 0
@@ -159,19 +151,17 @@ MatusBarPillWidget {
             color: root.groupOnColor
             size: root.orientation === BarGeometry.Orientation.Vertical ? Theming.fontSizeSmallie : Theming.fontSizeSmall
             weight: MatusText.Weight.Medium
-            // Tabular figures keep the digit width fixed so the slot never
-            // jitters as the value changes.
+            // Tabular figures prevent width jitter as values change
             features: ({
                     "tnum": 1
                 })
             verticalAlignment: Text.AlignVCenter
             Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
-            // Optical centering: bare text reads a touch high without a ring/icon to anchor it.
+            // Optical centering when no ring/icon anchors the text
             Layout.topMargin: slot.percentOnly ? Math.round(1 * Theming.paddingMultiplier) : 0
         }
 
-        // Hover replay delay, first ring trigger
-        // first then subsequent rings staggered by 45ms each.
+        // Stagger hover replay by 45ms per ring
         Timer {
             id: replayTimer
 
@@ -223,18 +213,15 @@ MatusBarPillWidget {
         }
     }
 
-    // "Filled" pie-slice ring: a solid wedge fills clockwise from 12 o'clock
-    // proportional to `sweep`, over a dim full-circle track.
+    // Filled pie-slice ring clockwise from 12 o'clock
     component FilledRing: Item {
         id: ring
 
-        // --- Public API ---
         property real sweep: 0
         property bool hovered: false
         property string iconName: ""
         property color accent: Theming.primary
 
-        // --- Geometry ---
         readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
         readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
         readonly property real arcRadius: (ringSize - lineWidth) / 2
@@ -298,19 +285,15 @@ MatusBarPillWidget {
         }
     }
 
-    // Outline ring : value arc + dimmed track arc, each inset by
-    // a gap angle so the round caps never touch at any fill level. Both arcs
-    // track the animated sweep so the track recedes as the value springs in.
+    // Outline ring: value + track arcs inset by gapAngle so round caps never touch
     component OutlineRing: Item {
         id: outline
 
-        // --- Public API ---
         property real sweep: 0
         property bool hovered: false
         property string iconName: ""
         property color accent: Theming.primary
 
-        // --- Geometry ---
         readonly property real ringSize: Math.round(26 * Theming.paddingMultiplier)
         readonly property real lineWidth: Math.round(2 * Theming.paddingMultiplier)
         readonly property real arcRadius: (ringSize - lineWidth) / 2
@@ -377,11 +360,10 @@ MatusBarPillWidget {
         }
     }
 
-    // "Simple" style: bare MatusIcon + percentage text, no frame or pie ring.
+    // Simple style: bare icon with no frame or ring
     component SimpleIcon: Item {
         id: simple
 
-        // --- Public API ---
         property bool hovered: false
         property string iconName: ""
         property color accent: Theming.primary

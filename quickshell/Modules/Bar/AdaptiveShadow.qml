@@ -6,16 +6,10 @@ import Quickshell.Wayland
 import qs.Core
 import qs.Modules.Bar
 
-// Adaptive contrast scrim behind island bars (macOS menu-bar style soft
-// gradient), driven by bar.adaptiveShadow / bar.shadowStrength.
-// Ignored from blur rule
 PanelWindow {
     id: root
 
-    // --- Public API ---
     property var bar: null
-
-    // --- Local State ---
     // Bar edge as geometry Orientation/Edge; MatusConfig fallback covers the null-bar startup edge.
     readonly property int barOrientation: bar && bar.geometry ? bar.geometry.orientation : ((MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right") ? BarGeometry.Orientation.Vertical : BarGeometry.Orientation.Horizontal)
     readonly property int barEdge: bar && bar.geometry ? bar.geometry.edge : ((MatusConfig.bar.position === "bottom" || MatusConfig.bar.position === "right") ? BarGeometry.Edge.End : BarGeometry.Edge.Start)
@@ -29,7 +23,7 @@ PanelWindow {
     screen: bar && bar.screen ? bar.screen : null
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    // Top layer: above the wallpaper (Background), below the Overlay-layer shell.
+    // Above wallpaper, below Overlay-layer shell.
     WlrLayershell.namespace: "matushell:adaptiveshadow"
     WlrLayershell.layer: WlrLayer.Top
     anchors.top: root.barOrientation === BarGeometry.Orientation.Vertical || !(root.barOrientation === BarGeometry.Orientation.Horizontal && root.barEdge === BarGeometry.Edge.End)
@@ -39,7 +33,7 @@ PanelWindow {
     implicitWidth: root.barOrientation === BarGeometry.Orientation.Vertical ? Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier) : 0
     implicitHeight: root.barOrientation === BarGeometry.Orientation.Vertical ? 0 : Math.round(Math.max(Theming.barHeight, Theming.islandHeight) + root.pad + 48 * Theming.paddingMultiplier)
 
-    // Purely visual: empty input region, everything passes through.
+    // Empty input region: clicks pass through.
     mask: Region {
         item: null
     }

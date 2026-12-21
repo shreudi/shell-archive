@@ -8,11 +8,9 @@ import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
-// Dynamic clock tools bar widget: live Pomodoro, Timer, Stopwatch & Alarm readout.
 MatusBarPillWidget {
     id: root
 
-    // --- Public API ---
     readonly property bool isAlarmRinging: MatusAlarmService.ringing
     readonly property bool isTimerOverrun: MatusTimerService.isNegative || MatusTimerService.overflowing
     readonly property bool isTimerActive: MatusTimerService.active
@@ -119,11 +117,9 @@ MatusBarPillWidget {
         }
     }
 
-    // Vertical counter shows numeric states (overrun/active timer/pomodoro/stopwatch).
-    // Alarm-ringing/finished/idle are icon-only in vertical.
+    // Vertical counter shows numeric states only; alarm/finished/idle stay icon-only
     readonly property bool showCounter: root.isRunning && (root.activeTool === 1 || root.activeTool >= 3)
-    // Time as stacked lines: digit groups ("5" "32") — no separators,
-    // the spacing between groups is the divider.
+    // Digit groups stacked without separators
     readonly property var counterParts: root.showCounter ? root.timeDisplay.split(":") : []
 
     readonly property string modeLabel: {
@@ -162,9 +158,7 @@ MatusBarPillWidget {
     }
 
     MatusIcon {
-        // Vertical idle/informational states have no text (no space), so the
-        // icon is the only readout there — always show it unless the digit
-        // counter is up, where showIcon applies normally.
+        // Keep icon visible for icon-only vertical states when counter is hidden
         visible: MatusConfig.bar.widgets.clockTools.showIcon || (root.orientation === BarGeometry.Orientation.Vertical && !root.showCounter)
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         verticalAlignment: Text.AlignVCenter
@@ -178,8 +172,7 @@ MatusBarPillWidget {
         }
     }
 
-    // Vertical counter: icon on top, digit groups stacked below.
-    // Idle and informational states stay icon-only.
+    // Vertical digit counter
     ColumnLayout {
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         visible: root.orientation === BarGeometry.Orientation.Vertical && root.showCounter

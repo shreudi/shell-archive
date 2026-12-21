@@ -6,12 +6,10 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Chip face (3+x1): wide banner with icon badge, title/subtitle status,
-// and right-aligned On/Off toggle chip.
+// Chip face (3+x1) with icon badge, status text, and On/Off pill toggle.
 Item {
     id: root
 
-    // --- Public API ---
     required property var tileState
 
     property real baseCellHeight: 56
@@ -21,18 +19,15 @@ Item {
     readonly property real pad: root.scaled(8)
     readonly property real toggleChipWidth: Math.round(root.scaled(62) * Math.max(1.0, Theming.fontMultiplier))
 
-    // --- Static Axes ---
     readonly property var axesWide: ({
             "wght": 640,
             "wdth": 122,
             "ROND": 100
         })
 
-    // --- Signals ---
     signal mainToggled
     signal altActivated
 
-    // --- Functions ---
     function scaled(value) {
         return Resize.scaleForCell(value, root.baseCellHeight)
     }

@@ -2,15 +2,10 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Shared bar chrome — background, hover/press state layer, and ripple.
-// Dumb visuals only: the owner (pill shell, group container, bespoke widget)
-// supplies input state via hovered/pressed and calls triggerRipple from its
-// own MouseArea. Per-corner radius overrides exist for group seams and win
-// per corner over the uniform radius.
+// Shared bar chrome: background, hover/press state layer, and ripple.
 Item {
     id: root
 
-    // --- Public API ---
     property color bgColor: Theming.barGroupColor
     property bool hovered: false
     property bool pressed: false
@@ -22,7 +17,6 @@ Item {
     // Widgets that draw no ripple today (weather, monitor) opt out entirely.
     property bool rippleEnabled: true
 
-    // Hover / press tint — the standard pill-family state layer
     readonly property color stateColor: Theming.withAlpha(Theming.surfaceOn, root.pressed ? Theming.opacityPress : root.hovered ? Theming.opacityHover : 0)
 
     function triggerRipple(x, y) {

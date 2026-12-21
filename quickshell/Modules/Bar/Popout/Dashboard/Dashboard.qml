@@ -3,22 +3,15 @@ import qs.Core
 import qs.Modules.Bar
 import qs.Modules.Bar.Popout
 
-// Dashboard popout: wide multi-view panel opened from the bar clock widget.
-// The active view drives the outer size — BarPopout morphs width and height
-// around view switches (see its dynamic-size Behaviors).
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
-
-    // --- Layout & Geometry ---
     property var _pendingActionCallback: null
 
     signal closeFinished
 
-    // --- Functions ---
     function open() {
         MatusLogger.log("Dash", "Opening dashboard")
         overlay.open()
@@ -61,7 +54,7 @@ Item {
 
     anchors.fill: parent
 
-    // Big panel overlay: middle bar section, or screen top-center when the bar is vertical.
+    // Popout overlay host
     BarPopout {
         id: overlay
 

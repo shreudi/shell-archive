@@ -6,26 +6,20 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 
-// Dashboard home view: asymmetric card grid (clock + profile on top,
-// visualiser + weather below) on the left and a full-height calendar column.
 RowLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property bool island: false
     property real hoverScale: 1.010
     property real pressScale: 0.98
     property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
-
-    // --- Layout & Geometry ---
     readonly property int narrowCardWidth: Math.round(160 * Theming.paddingMultiplier)
     readonly property int wideCardMinWidth: Math.round(300 * Theming.paddingMultiplier)
     readonly property int quickActionsWidth: Math.round(58 * Theming.paddingMultiplier)
     readonly property int topRowHeight: Math.round(160 * Theming.paddingMultiplier)
     readonly property int bottomRowHeight: Math.round(160 * Theming.paddingMultiplier)
 
-    // --- Signals ---
     signal clockClicked
     signal weatherClicked
     signal musicClicked
@@ -44,7 +38,7 @@ RowLayout {
     implicitHeight: topRowHeight + Theming.spacingMd + bottomRowHeight
     spacing: Theming.spacingMd
 
-    // ── Column 1: Two-row card grid (clock/profile + visualiser/weather) ──
+    // Two-row card grid: clock/profile and visualiser/weather
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -262,7 +256,7 @@ RowLayout {
         }
     }
 
-    // ── Column 2: Vertical Control Center & MaterialShape quick actions ──
+    // Control center and quick actions column
     ColumnLayout {
         Layout.preferredWidth: root.quickActionsWidth
         Layout.fillHeight: true
@@ -289,7 +283,7 @@ RowLayout {
         }
     }
 
-    // ── Column 3: Calendar column ──
+    // Calendar column
     Rectangle {
         id: calendarCard
 

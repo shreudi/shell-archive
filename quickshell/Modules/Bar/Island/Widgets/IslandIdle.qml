@@ -3,21 +3,16 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Core
-import qs.Services
 import qs.Modules.Bar.Components
 import qs.Modules.Bar.Widgets as BarWidgets
 
-// Dynamic Island idle glances
 Item {
     id: root
 
-    // --- Public API ---
     readonly property string groupStyle: MatusConfig.bar.island.groupStyle
     readonly property string centeredWidget: MatusConfig.bar.island.centeredWidget
 
-    // --- Local State ---
-    // Layout filtered to known glances; falls back to the clock so the idle
-    // row never empties.
+    // Filtered to known glances; defaults to clock so the row never empties.
     readonly property var glances: {
         const known = ["clock", "weather", "network", "notifications", "battery", "dotSpacer"]
         const list = (MatusConfig.bar.island.layout || []).filter(id => known.indexOf(id) >= 0)
@@ -35,9 +30,7 @@ Item {
         return Theming.spacing
     }
 
-    // Text-form clock/weather carry side padding apiece (breathing room
-    // for the grouped top bar). With no island chrome that padding stacks
-    // onto the row gaps, so cancel it and let `slotSpacing` alone own every gap.
+    // Cancel simple clock/weather side padding in "none" mode so _slotSpacing owns gaps.
     function slotPadCompensation(id) {
         if (root.groupStyle !== "none")
             return 0
@@ -145,7 +138,6 @@ Item {
         }
     }
 
-    // --- Idle Glance Components ---
     Component {
         id: clockGlance
 

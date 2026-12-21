@@ -5,13 +5,10 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Deepened QuickToggle Presentation Module: single entry point for all
-// quick-toggle tile layouts (Adaptive, Metric, Banner, Chip, Spine, Poster).
-// Hides all format selection heuristics, typography scaling, and shape morphs behind the seam.
+// Entry point selecting and hosting the quick-toggle tile face for a given footprint.
 Item {
     id: root
 
-    // --- Inputs across the Seam ---
     required property var tileState
 
     // Grid footprint (columns x rows)
@@ -38,7 +35,6 @@ Item {
     property bool editMode: false
     property bool isDragging: false
 
-    // --- Footprint Derivation ---
     readonly property int effectiveSizeW: Math.round(gridSpan.width)
     readonly property int effectiveSizeH: Math.round(gridSpan.height)
     readonly property bool isSquare: effectiveSizeW === 0
@@ -48,7 +44,6 @@ Item {
     readonly property bool isOneByOne: (effectiveSizeW === 1 || effectiveSizeW === 0) && effectiveSizeH === 1
     readonly property bool isEndpoint: Boolean(tileState && tileState.endpointType && tileState.endpointType !== "")
 
-    // --- Deterministic Face Resolution ---
     readonly property string resolvedFaceType: {
         if (!tileState)
             return "adaptive"
@@ -96,7 +91,6 @@ Item {
         }
     }
 
-    // --- Signals across the Seam ---
     signal toggled
     signal menuRequested
     signal iconClicked
@@ -121,8 +115,6 @@ Item {
         from: 0
         to: 1
     }
-
-    // --- Face Component Definitions ---
 
     Component {
         id: adaptiveFaceComp

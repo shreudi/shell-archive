@@ -8,12 +8,9 @@ import qs.Modules.Bar.Hitboxes as BarHitboxes
 import qs.Modules.Bar.Island
 import qs.Modules.Bar.Widgets as BarWidgets // scanner anchor: `as` prevents MediaPlayer type shadowing (IGNORE UNUSED IMPORTS)
 
-// Bar content rendered on matushell:shell for seamless blur with the frame ring.
-// Single instance: gated to the primary screen by the Loader in UnifiedShell.
 Item {
     id: root
 
-    // --- Public API ---
     property var shellPanel: null
     property var screen: null
 
@@ -26,27 +23,21 @@ Item {
     readonly property alias dynamicIsland: dynamicIslandLoader.item
     property var deforms: null
 
-    // Mask item consumed by ShellMask: null while the bar is hidden or split
-    // into per-island hitboxes. Active-time predicates live beside the state
-    // they read (here and in the Hitboxes/ owners), not in ShellMask.
+    // Null while hidden or split into per-island hitboxes.
     readonly property Item contentMaskItem: (!state.effectiveAutoHide || state.barReveal) && !geometry.isIsolated ? contentArea : null
 
-    // --- Local State ---
     readonly property bool dynamicIslandExpanded: dynamicIsland ? (dynamicIsland.isExpanded && !dynamicIsland.notifPopupActive) : false
     readonly property bool needsKeyboardFocus: geometry.isDynamicIslandActive && dynamicIsland && dynamicIsland.isExpanded && dynamicIsland.keyboardEngaged
 
-    // --- Section Metrics ---
     readonly property real sectionIslandPadding: Theming.spacingMd
     readonly property bool hasLeftSection: leftSection ? leftSection.contentWidth > 0 : false
     readonly property bool hasMiddleSection: (!geometry.isDynamicIslandActive || geometry.isVertical) && (middleSection ? middleSection.contentWidth > 0 : false)
     readonly property bool hasRightSection: rightSection ? rightSection.contentWidth > 0 : false
-    // Along-bar island length: section contentHeight is the length for vertical
-    // sections, contentWidth for horizontal ones.
+    // Along-bar length: contentHeight when vertical, contentWidth when horizontal.
     readonly property real leftSectionAlongSize: hasLeftSection ? ((geometry.isVertical ? leftSection.contentHeight : leftSection.contentWidth) + 2 * sectionIslandPadding) : 0
     readonly property real middleSectionAlongSize: hasMiddleSection ? ((geometry.isVertical ? middleSection.contentHeight : middleSection.contentWidth) + 2 * sectionIslandPadding) : 0
     readonly property real rightSectionAlongSize: hasRightSection ? ((geometry.isVertical ? rightSection.contentHeight : rightSection.contentWidth) + 2 * sectionIslandPadding) : 0
 
-    // --- Functions ---
     function getSectionForWidget(widgetId) {
         if (MatusConfig.bar.leftLayout.indexOf(widgetId) >= 0)
             return "left"
@@ -79,9 +70,7 @@ Item {
         return null
     }
 
-    // Resolve which bar section a widget Item belongs to by walking its parent
-    // chain — layout-config lookup can't distinguish repeatable widgets (e.g.
-    // multiple visualisers placed across sections).
+    // Walk parent chain so repeatable widgets resolve to the right section.
     function getSectionForWidgetItem(item) {
         let node = item
         while (node) {
@@ -124,9 +113,7 @@ Item {
         MatusOverlays.barContent = root
     }
 
-    // --- Child Objects ---
-    // Single geometry source for the bar (orientation/edge, along/across sizes,
-    // section anchors, screen projector). Consumers speak along/across only.
+    // Shared orientation/edge and along/across screen projector.
     BarGeometry {
         id: geometry
 
@@ -134,8 +121,7 @@ Item {
         windowHeight: root.height
     }
 
-    // Reveal and screen-state owner: feeds scalar hover inputs from the layout
-    // tree and publishes the reveal decision back to consumers.
+    // Reveal and screen-state owner fed by scalar hover/monitor inputs.
     BarState {
         id: state
 
@@ -151,8 +137,7 @@ Item {
         dynamicIsland: root.dynamicIsland
     }
 
-    // Edge hover zones: top/bottom triggers, the floating-island bridge, and
-    // the vertical top strips. Owns the hovered flags BarState reads.
+    // Edge hover zones owning the hovered flags BarState reads.
     BarHitboxes.BarHoverZones {
         id: hoverZones
 
@@ -162,10 +147,7 @@ Item {
         dynamicIsland: root.dynamicIsland
     }
 
-    // Widget area — hosts the three layout sections (left / middle / right)
-    // Projected rect: along is the bar length inset once by barPadding (or
-    // the side margin when isolated); across is one barHeight inset from
-    // the bar edge with the old floor/ceil half-padding split (§10).
+    // Widget area hosting left, middle, and right sections.
     Item {
         id: contentArea
 
@@ -203,9 +185,7 @@ Item {
             hasRight: root.hasRightSection
         }
 
-        // Slide layer — reveal axis tracks hide direction; the HoverHandler lives here so hover
-        // follows the content mid-slide (bar-panels.md §7.3). Offset by the
-        // reveal distance across the bar and the flip slide along it.
+        // Slide layer; HoverHandler lives here so hover tracks content mid-slide.
         Item {
             id: contentLayout
 
@@ -303,15 +283,12 @@ Item {
         expanded: root.dynamicIslandExpanded
     }
 
-    // Dynamic Island: standalone surface element uncoupled from the middle bar section.
-    // Loader-gated: the island subtree (dashboard grid, service Connections, shadow
-    // layer) must not construct in float/connected modes where it can never show.
+    // Dynamic Island: Loader-gated so it is not constructed when disabled.
     Loader {
         id: dynamicIslandLoader
 
         active: geometry.isDynamicIslandActive
-        // Declarative centering (Qt anchor pass), not manual recomputation on
-        // the live animated width because it causes jitter when the island width changes mid-animation.
+        // Use anchor centering to avoid jitter while width animates.
         anchors.horizontalCenter: parent.horizontalCenter
         y: dynamicIslandHitbox.hitboxRect.y
         z: 10

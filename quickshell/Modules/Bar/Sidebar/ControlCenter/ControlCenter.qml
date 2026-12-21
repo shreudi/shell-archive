@@ -3,18 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// Control Center view in the sidebar: header, scrolling single-panel quick toggle grid,
-// bottom tray for editing toggles, edit mode control hint pill, and encapsulated detail sheets.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property bool settingsOpen: false
     property var bar: null
     property alias editMode: body.editMode
 
-    // --- Signals ---
     signal openDialogRequested(string dialogId)
     signal dispatchAfterCloseRequested(var actionFn)
     signal closeRequested

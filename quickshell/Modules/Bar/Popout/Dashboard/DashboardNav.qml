@@ -6,36 +6,26 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Vertical navigation rail on the right of the dashboard view: pill-shaped container with
-// dual-speed trailing active/hover morph indicators, wheel scrolling, and M3 fun-shaped icon backdrops.
-// Emits navigate(index); the parent view owns the active-index state.
 Rectangle {
     id: root
 
-    // --- Public API ---
-    // View index within DashboardContent (not a nav position) — derived state
-    // below maps it to a nav slot
+    // View index within DashboardContent (not a nav position)
     property int activeIndex: 0
-
-    // --- Hover & Trailing State ---
     readonly property int activePos: {
         for (let i = 0; i < root.navItems.length; i++)
             if (root.navItems[i].view === root.activeIndex)
                 return i
         return -1
     }
-    // Covers all DashboardContent views
     readonly property bool isNavActive: root.activePos >= 0
     property int hoveredIndex: -1
     readonly property real hoverTargetIndex: root.hoveredIndex >= 0 ? root.hoveredIndex : (root.isNavActive ? root.activePos : 0)
 
-    // Dual-speed animated trailing indices (lead: 100ms, follow: 300ms)
+    // Dual-speed trailing indices (lead: Short2, follow: Medium2)
     property real activeLead: root.isNavActive ? root.activePos : 0
     property real activeFollow: root.isNavActive ? root.activePos : 0
     property real hoverLead: root.hoverTargetIndex
     property real hoverFollow: root.hoverTargetIndex
-
-    // --- Layout & Geometry ---
     readonly property int itemSize: Math.round(44 * Theming.paddingMultiplier)
     readonly property int itemSpacing: Math.round(6 * Theming.spacingMultiplier)
     readonly property int pillPadding: Math.round(5 * Theming.paddingMultiplier)
@@ -69,10 +59,8 @@ Rectangle {
         }
     ]
 
-    // --- Signals ---
     signal navigate(int index)
 
-    // --- Functions ---
     function pillY(lead, follow) {
         return root.pillPadding + Math.min(lead, follow) * (root.itemSize + root.itemSpacing)
     }
@@ -238,7 +226,6 @@ Rectangle {
         }
     }
 
-    // --- Components ---
     component NavItem: Item {
         id: navItem
 

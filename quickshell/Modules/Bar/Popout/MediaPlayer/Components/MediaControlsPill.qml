@@ -8,13 +8,10 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Shapes
 
-// M3 Expressive media control pill shared by the Media popout and the
-// Dashboard music deck: shuffle / previous / play-pause / next / repeat
-// shape-morph buttons bound to an MPRIS player.
+// Shared MPRIS playback control pill with shape-morphing buttons
 Rectangle {
     id: root
 
-    // --- Public API ---
     property var player: null
     property bool revealActive: false
     property real buttonSize: 60 * Theming.paddingMultiplier
@@ -26,7 +23,6 @@ Rectangle {
     property real hoverScale: 1.012
     property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
 
-    // --- Local State ---
     property var optimisticIsPlaying: null
     property bool optimisticActive: false
 
@@ -109,8 +105,7 @@ Rectangle {
             }
         }
 
-        // Main Play / Pause morph button — size tween + shape morph are
-        // Behavior-driven inside the button, so the row glides on toggle
+        // Play / Pause morph button
         PlayPauseButton {
             id: playPauseBtn
 
@@ -174,9 +169,7 @@ Rectangle {
         }
     }
 
-    // One-shot expiry for the optimistic play state: if the DBus
-    // PlaybackStatus truth has not landed in 1000ms, drop the override
-    // and fall back to the service binding. Event timeout, not animation.
+    // Drop optimistic play state if DBus PlaybackStatus hasn't updated in 1s
     Timer {
         id: optimisticTimer
 

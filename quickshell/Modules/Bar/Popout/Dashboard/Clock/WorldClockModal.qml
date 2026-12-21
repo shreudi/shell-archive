@@ -10,17 +10,12 @@ import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Overlays
 
-// World clock editor
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
-
-    // --- Local State ---
     property bool isOpen: false
 
-    // --- Functions ---
     function open() {
         if (!overlay.active)
             overlay.active = true
@@ -54,7 +49,7 @@ Item {
                 target: modal
             }
 
-            // ── Modal body: city slot dropdowns and city count stepper ──
+            // Modal body: city slot dropdowns and count stepper
             ColumnLayout {
                 id: modalContent
 

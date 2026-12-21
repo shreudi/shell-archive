@@ -3,20 +3,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// Liquid fill band: rounded-rect-masked wave surface rendered in a single
-// shader pass — no offscreen mask FBO. While `active` the surface undulates
-// with an opening splash decay; idle renders a static level. The backdrop
-// (translucent wash) is whatever the host paints beneath the band.
+// Single-pass shader wave fill with rounded-rect mask
 Item {
     id: root
 
-    // --- Public API ---
     property real fillLevel: 0
     property color waveColor: Theming.primary
     property real cornerRadius: Theming.radiusLg
     property bool active: false
 
-    // --- Local State ---
     property real phase: 0
     property real splashAmplitude: 0
     readonly property real clampedFill: Math.max(0, Math.min(1, root.fillLevel))

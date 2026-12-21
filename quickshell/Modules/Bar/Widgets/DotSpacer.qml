@@ -2,12 +2,10 @@ import QtQuick
 import qs.Core
 import qs.Modules.Bar
 
-// Small circular dot separator for visual grouping in the bar.
 Item {
     id: root
 
-    // --- Public API ---
-    // Pure separator — never draws background group chrome in any bar mode.
+    // Pure separator — never draws background group chrome in any bar mode
     readonly property bool noChrome: true
     property string groupStyle: MatusConfig.bar.groupStyle
 

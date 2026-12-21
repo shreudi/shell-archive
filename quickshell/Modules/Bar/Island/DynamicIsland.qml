@@ -2,18 +2,12 @@ pragma ComponentBehavior: Bound
 
 import "../../../Components/Animations/BlobJelly.js" as BlobJelly
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Modules.Bar
 
-// Dynamic Island coordinator for the Status Bar:
-// Rest state presents compact text-based glances (Workspaces / OSDs / Media / Clock).
-// Expanding morphs the island into the Dashboard, Power Menu, or Polkit Auth states.
-// FrostMorph provides seamless blur transitions between rest and expanded states.
 Item {
     id: root
 
@@ -55,9 +49,7 @@ Item {
 
     property int morphDuration: MatusMotion.durationFastSpatial
     property var morphCurve: MatusMotion.curveStandard
-    // Content deform of the morphing viewport: connected islands are driven by
-    // IslandConnectedBackground's notch spring (wired through ShellBackgrounds),
-    // independent islands by the hosted IslandBackground spring.
+    // Deform driven by connected notch spring or local IslandBackground spring.
     property var deforms: null
     readonly property var morphDeformMatrix: MatusConfig.bar.mode === "connected" ? BlobJelly.deform(root.deforms, "island") : islandBackground.deformMatrix
     property var _pendingActionCallback: null
@@ -200,8 +192,7 @@ Item {
             return
         if (isHovered) {
             if (!expanded) {
-                // Vertical: hovering the island body opens straight to the
-                // dashboard; the top edge alone only reveals the rest state.
+                // Vertical bars open straight to the dashboard on island body hover.
                 if (root.bar && root.bar.geometry && root.bar.geometry.isVertical)
                     open()
                 else
@@ -214,8 +205,7 @@ Item {
 
     onAuthActiveChanged: {
         if (authActive) {
-            // Collapse dashboard/power states directly: close()/closePower()
-            // no-op here because their authActive guards fire first.
+            // Collapse directly because close()/closePower() no-op while authActive is true.
             expanded = false
             expandedState.closeSession()
             powerActive = false
@@ -243,8 +233,7 @@ Item {
     onNotifPopupActiveChanged: {
         if (notifPopupActive) {
             keyboardEngaged = false
-            // The notification face is display-only, it must not hold the
-            // fullscreen popup mask (click-through)
+            // Display-only notification face must not hold the fullscreen popup mask.
             if (MatusOverlays.activeOverlay === root)
                 MatusOverlays.activeOverlay = null
             unregisterPopup()

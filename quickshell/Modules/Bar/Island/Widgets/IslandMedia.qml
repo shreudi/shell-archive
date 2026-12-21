@@ -8,18 +8,11 @@ import qs.Services
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Media playback widget for the Dynamic Island rest state:
-// Shows album art, animated synchronized lyrics with a dux-style pixel
-// fill sweep (dim base text + shader-swept accent text that fills word by
-// word on the playback clock) or the track title, and a mini cava
-// visualiser while audio plays.
 RowLayout {
     id: root
 
-    // --- Public API ---
     property bool active: false
 
-    // --- Local State ---
     readonly property var activePlayer: MatusMprisService.activePlayer
     readonly property string mediaTitle: activePlayer ? (activePlayer.trackTitle || "Playing") : ""
 
@@ -30,7 +23,6 @@ RowLayout {
 
     property bool showingTitleFirst: false
 
-    // --- Lyric Display State ---
     readonly property real maxLyricWidth: Math.round(650 * Theming.paddingMultiplier)
     readonly property string fontKey: measure.font.family + "/" + measure.font.pixelSize + "/" + measure.font.weight
     property real currentLineWidth: Math.round(160 * Theming.paddingMultiplier)
@@ -40,7 +32,6 @@ RowLayout {
     property bool snapping: false
     property real shift: 0
 
-    // --- Functions ---
     function showTitleFirst() {
         showingTitleFirst = true
         titleTimer.restart()
@@ -129,8 +120,7 @@ RowLayout {
             return
         }
 
-        // Word cue spans in text order; synthesized word pacing when the
-        // provider only gave line timestamps, so every synced track sweeps.
+        // Synthesize word pacing when provider only gives line timestamps.
         const spans = LyricsModel.cueSpans(next)
         const key = idx + "/" + next.t + "/" + (next.voice || "") + "/" + (next.background ? "bg" : "lead")
         const paged = key + "/" + Math.round(root.maxLyricWidth) + "/" + root.fontKey
@@ -289,10 +279,7 @@ RowLayout {
         }
     }
 
-    // Per-span fill run: place() arms this at each lyric cue with the span's
-    // remaining time; it sweeps the fill to the span's end pixel in one linear
-    // pass. onFinished chains into the next span so synthesized word pacing
-    // keeps sweeping without needing any external signal between words.
+    // Sweeps fill across the active cue span; chains to the next span on completion.
     NumberAnimation {
         id: sweepMotion
 
@@ -442,9 +429,7 @@ RowLayout {
         }
     }
 
-    // Reusable face component representing one line / page of lyrics:
-    // a dim base layer plus a shader accent layer swept by the fill edge,
-    // so the sweep moves across the actual glyphs like dux's MediaLyricLine.
+    // Lyric line face: dim base text with shader-swept accent fill.
     component Face: Item {
         id: face
 
@@ -469,9 +454,7 @@ RowLayout {
             Accessible.name: face.text
         }
 
-        // Lit glyphs on a single GPU quad: the template text is hidden from
-        // the scene and ShaderEffect sweeps the fill edge across it, so
-        // singing no longer re-renders an offscreen layer every frame.
+        // Template glyphs hidden from scene; ShaderEffect sweeps fill across them.
         MatusText {
             id: litText
 

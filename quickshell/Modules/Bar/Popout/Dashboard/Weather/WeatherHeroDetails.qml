@@ -7,18 +7,12 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Hero right column: condition description plus detail metrics (feels like,
-// high/low, precipitation, humidity, clouds, wind). Row heights and spacing
-// match WeatherHeroDaily's grid so the seven lines pair up across the card.
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
-    // --- Functions ---
-    // Reset every element to its pre-entrance state — the warm loader keeps
-    // this content alive between opens, so each open must restart cleanly
+    // Warm loader stays alive between opens, so restart entrance each time
     function resetEntrance() {
         condText.resetSlide()
         feelsText.resetSlide()

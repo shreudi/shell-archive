@@ -7,15 +7,11 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Hourly forecast strip: horizontally flickable cards with day/night-aware
-// icons. The "Now" card reads as an M3 pill highlight.
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
-    // --- Functions ---
     function resetEntrance() {
         hourlyAnim.reset()
     }

@@ -6,13 +6,10 @@ import qs.Components.Animations
 import qs.Components.Sliders
 import qs.Components.Visual
 
-// Continuous fader slider base widget using MatusSlider.
-// Wraps MatusSlider with inset icon, dynamic handle-anchored value indicator
-// tooltip, guarded value binding, subtle tactile hover/press interaction, and right-click menu trigger.
+// Fader slider tile wrapping MatusSlider with inset icon, reveal delay, and right-click menu.
 Item {
     id: root
 
-    // --- Public API ---
     property string trackIcon: "volume_up"
     property alias materialSymbol: root.trackIcon
     property int value: 0
@@ -37,20 +34,16 @@ Item {
     property real nudgeY: Math.round(-1 * Theming.paddingMultiplier)
     property bool isTopRow: false
 
-    // --- Local State ---
-    // Square-width (0) or one column wide, and multiple cells tall, renders as
-    // a vertical pill fader.
+    // 0/1-column wide and multiple cells tall renders as a vertical pill fader.
     readonly property bool vertical: root.effectiveSizeW <= 1 && root.effectiveSizeH > 1
     readonly property bool isHovered: (menuArea.containsMouse || slider.hovered) && !slider.pressed && root.enabled && root.sliderEnabled && !root.editMode
     readonly property bool isPressed: slider.pressed && root.enabled && root.sliderEnabled && !root.editMode
     readonly property bool isIndicatorVisible: slider.isIndicatorVisible
 
-    // --- Signals ---
     signal moved(real value)
     signal iconClicked
     signal openMenu
 
-    // --- Functions ---
     function updateRevealState() {
         if (!root.revealActive) {
             revealTimer.stop()
@@ -112,8 +105,7 @@ Item {
         MatusSlider {
             id: slider
 
-            // Vertical renders the horizontal control rotated -90°, so the frame
-            // is swapped and centered inside the tile.
+            // Vertical mode rotates the horizontal control -90°, so frame dimensions are swapped.
             isVertical: root.vertical
             width: root.vertical ? root.height : root.width
             height: root.vertical ? root.width : root.height

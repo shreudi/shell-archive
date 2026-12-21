@@ -7,7 +7,6 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isError: false
     property string statusText: ""
 

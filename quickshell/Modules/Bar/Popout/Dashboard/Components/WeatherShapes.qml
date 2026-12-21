@@ -5,9 +5,7 @@ import QtQuick
 import qs.Services
 import qs.Components.Shapes
 
-// Single source of truth mapping the live weather condition (and day/night)
-// to the M3 Expressive shape preset. Shared by the Home weather card and the
-// Weather hero badge so both always resolve the identical shape.
+// Maps live weather condition and day/night to an M3 shape preset
 QtObject {
     function heroPreset(): int {
         switch (MatusWeatherService.weatherEffect) {

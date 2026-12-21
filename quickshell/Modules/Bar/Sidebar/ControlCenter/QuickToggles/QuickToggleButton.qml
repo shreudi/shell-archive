@@ -7,14 +7,10 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// QuickToggle button chrome: manages the visual surface, background elevation,
-// state color matrix, corner radius squish, and pointer interactions, delegating
-// all internal layout presentations to the deepened QuickTogglePresentation module.
+// QuickToggle button chrome wrapping QuickTogglePresentation with surface, color, radius, and input handling.
 Item {
     id: root
 
-    // --- Public API ---
-    // Injected TileState contract
     property var tileState: null
 
     // Backward-compatible individual properties
@@ -72,7 +68,6 @@ Item {
             "onAccentContainerColor": (root.endpointType === "mic") ? Theming.tertiaryContainerOn : Theming.primaryContainerOn
         })
 
-    // --- Morph Progress ---
     readonly property bool isSquare: root.effectiveSizeW === 0
     readonly property bool isWide: root.effectiveSizeW > 1
     readonly property bool isTall: root.effectiveSizeH > 1
@@ -105,7 +100,6 @@ Item {
         return "adaptive"
     }
 
-    // --- State Colors (GroupButton Matrix) ---
     readonly property real layer2Mix: Math.max(root.effectiveTileState.hasMenu ? root.morphWideProgress : 0, root.morphTallProgress * (1 - root.morphWideProgress))
 
     readonly property color colBackground: Theming.withAlpha(Theming.surfaceContainer, MatusConfig.appearance.layerTransparency)
@@ -130,7 +124,6 @@ Item {
     readonly property color colText: Theming.transparentize(root.effectiveTileState.toggled ? Theming.mix(Theming.primaryOn, Theming.surfaceVariantOn, 1 - root.layer2Mix) : Theming.surfaceVariantOn, root.effectiveTileState.available ? 0 : 0.7)
     readonly property color colIcon: root.effectiveTileState.toggled ? Theming.primaryOn : Theming.mix(root.colText, Theming.surfaceVariantOn, 1 - root.morphWideProgress)
 
-    // --- Radius Morph ---
     readonly property real fullRadius: Math.min(background.width, background.height) / 2
     readonly property real squareMorphProgress: Resize.progress(background.width, root.baseCellHeight, root.baseCellWidth)
     readonly property real tallTargetRadius: (root.effectiveSizeW <= 1) ? root.fullRadius : root.scaled(Theming.radiusLg)
@@ -140,12 +133,10 @@ Item {
     readonly property real radius: background.isPressed ? root.buttonRadiusPressed : root.buttonRadius
     readonly property bool isHovered: interaction.containsMouse
 
-    // --- Signals ---
     signal clicked
     signal openMenu
     signal iconClicked
 
-    // --- Scale Helper ---
     function scaled(value) {
         const reference = 56
         const factor = root.baseCellHeight > 0 ? Math.max(1, Math.pow(root.baseCellHeight / reference, 0.65)) : 1
@@ -209,8 +200,7 @@ Item {
             }
         }
 
-        // Base input surface: declared first so face hit targets (PowerSpot, DialogArrow)
-        // receive their clicks first; taps on the remaining surface fall through here.
+        // Declared first so face hit targets (PowerSpot, DialogArrow) receive clicks before falling through here.
         MouseArea {
             id: interaction
 
@@ -259,7 +249,6 @@ Item {
             }
         }
 
-        // Deepened presentation host: renders the active TileFace layout
         QuickTogglePresentation {
             anchors.fill: parent
             tileState: root.effectiveTileState

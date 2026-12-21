@@ -5,12 +5,10 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Adaptive tile face: one shared icon surface and label pair smoothly reflowing
-// across generic footprints (1x1, 1x2, 2x1, 2x2).
+// Adaptive tile face reflowing across 1x1, 1x2, 2x1, and 2x2 footprints.
 Item {
     id: root
 
-    // --- Public API ---
     required property var tileState
 
     property real morphWideProgress: 0
@@ -42,15 +40,13 @@ Item {
     // Icon circle: invisible on plain 1x1 tiles, fades in on tall tiles.
     readonly property real circleReveal: Resize.mix(tileState && tileState.toggled && tileState.hasMenu ? wide : 0, 1, tall)
 
-    // --- Signals ---
     signal iconClicked
 
-    // --- Functions ---
     function scaled(value) {
         return Resize.scaleForCell(value, root.baseCellHeight)
     }
 
-    // --- Shared icon surface ---
+    // Shared icon surface
     Item {
         id: iconButton
 
@@ -113,7 +109,7 @@ Item {
         }
     }
 
-    // --- Title + status labels (wide / tall tiles) ---
+    // Title + status labels
     MorphLayer {
         id: labels
 

@@ -1,8 +1,4 @@
-// MediaShapeButton — shape-backed media control button for the MediaPlayer
-// control bar. Uses MaterialShape as the background with the M3Shapes plugin's
-// built-in morph. Color follows MatusConnectedButton: Theming.mix() blending.
-// Shape inset from hit-box by Theming.spacing per side.
-// ponytail: MediaShapeButton is simplified to skip/shuffle/repeat only.
+// Shape-backed media control button with press morph
 import QtQuick
 import QtQuick.Effects
 import qs.Core
@@ -13,10 +9,8 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     property var shape: MaterialShape.Shape.Circle
-    // When set, pressing the button morphs the shape to pressedShape and holds
-    // it for pressedRevertInterval ms after release (skip and repeat/shuffle buttons).
+    // Morphs to pressedShape on press and holds for pressedRevertInterval ms
     property var pressedShape: null
     property string iconName: ""
     property real buttonSize: 60 * Theming.paddingMultiplier
@@ -28,16 +22,11 @@ Item {
     property real pressedScale: 0.92
     property real nudgeY: Math.round(-1.2 * Theming.paddingMultiplier)
     property real pressY: Math.round(0.8 * Theming.paddingMultiplier)
-    // Revert delay after release. Skips use 400 (default), repeat/shuffle use 200.
     property int pressedRevertInterval: 400
-    // Morph duration. Skips use 350 (default), repeat/shuffle use 200.
     property int morphDuration: 350
     property int scaleDuration: 150
 
-    // --- Local State ---
-    // Stays true for pressedRevertInterval ms after release
     property bool showPressed: false
-    // Drives color logic: true while active OR while pressed with a pressedShape
     readonly property bool visualActive: root.active || (root.showPressed && root.pressedShape !== null)
     readonly property var effectiveShape: (root.showPressed && root.pressedShape !== null) ? root.pressedShape : root.shape
 
@@ -45,8 +34,6 @@ Item {
 
     implicitWidth: buttonSize
     implicitHeight: buttonSize
-    width: buttonSize
-    height: buttonSize
     scale: root.clickable ? (ma.containsPress ? root.pressedScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
     z: (ma.containsMouse || ma.containsPress) ? 3 : 1
@@ -75,9 +62,7 @@ Item {
         onTriggered: root.showPressed = false
     }
 
-    // Background shape — analytic AA needs no multisampling; the layer exists
-    // only when the ripple is running because the ripple's MultiEffect uses
-    // this item as maskSource, which Qt requires to be a flattened texture.
+    // Layer enabled only while ripple runs (MultiEffect needs a texture maskSource)
     MaterialShape {
         id: shapeBg
 

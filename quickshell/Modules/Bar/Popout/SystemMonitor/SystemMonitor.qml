@@ -8,36 +8,28 @@ import qs.Components.Shapes
 import qs.Modules.Bar.Popout
 import qs.Modules.Bar.Popout.SystemMonitor.Components
 
-// System resource popout behind the bar monitor rings: CPU/Memory/GPU/Temp metrics
-// arranged in a clean 3-column layout. Fed by MatusResourceService and MatusGpuService.
-// Loaded destroy-on-close inside ShellOverlays.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
 
-    // --- Popup Geometry ---
     readonly property int popupWidth: Math.round(497 * Theming.paddingMultiplier) // 110 RAM/DISK card + 387 metric region
     readonly property int popupMaxMargin: 80
     readonly property int verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     readonly property real sessionMaxHeight: Math.min(maxHeight, estimateContentHeight() + verticalBuffer)
 
-    // --- Layout Constants ---
-    // RAM/DISK card height derives from this (2x + spacing) so its edges stay flush with the metric columns.
+    // RAM/DISK card height derives from this (2x + spacing) so edges stay flush
     readonly property int cardHeight: Math.round(108 * Theming.paddingMultiplier)
 
-    // --- Local State ---
     readonly property bool cpuWarning: MatusResourceService.cpuUsage >= MatusConfig.bar.widgets.monitors.cpuWarningThreshold
     readonly property bool memoryWarning: MatusResourceService.memUsage >= MatusConfig.bar.widgets.monitors.memoryWarningThreshold
     readonly property bool tempWarning: MatusResourceService.cpuTemp >= MatusConfig.bar.widgets.monitors.tempWarningThreshold
     readonly property bool gpuWarning: MatusGpuService.gpuUsage >= MatusConfig.bar.widgets.monitors.gpuWarningThreshold
     readonly property bool gpuTempWarning: MatusGpuService.gpuTemp >= MatusConfig.bar.widgets.monitors.gpuTempWarningThreshold
 
-    // GPU card explains why it cannot report instead of showing a fake 0%:
-    // "zzZ" while the device is runtime-suspended, "--" when the driver can't report.
+    // "zzZ" when runtime-suspended, "--" when driver cannot report
     readonly property string gpuUsageText: {
         if (MatusGpuService.gpuState === "sleeping")
             return "zzZ"

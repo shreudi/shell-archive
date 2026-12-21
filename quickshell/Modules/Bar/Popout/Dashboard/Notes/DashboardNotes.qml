@@ -10,20 +10,11 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
-// Combined notes + checklist dashboard view:
-// - Left: Notes card with Grid (2-column) and List (1-column) modes, categorized Pinned and Other sections
-// - Drag-to-reorder via grip handle (same interaction as TodoList): the dragged card follows the cursor
-//   while slot neighbours glide out of the way (MatusAnim-shifted Translates), committed once on release
-// - Right: Redesigned checklist card with M3 morphing checkboxes, animated strikethrough drawing, and Categorized Trash
-// - Inline NoteEditor with formatted Markdown preview and raw multiline editing (swaps to full width when editing)
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var bar: null
-
-    // --- Local State ---
     property string editingId: ""
     readonly property bool editing: root.editingId !== "" && root.currentNote !== null
     property bool noteIsNew: false
@@ -44,8 +35,6 @@ Item {
     readonly property string viewMode: MatusNotesService.viewMode || "grid"
     readonly property var pinnedNotes: MatusNotesService.notes.filter(n => n.pinned === true)
     readonly property var otherNotes: MatusNotesService.notes.filter(n => n.pinned !== true)
-
-    // --- Layout & Geometry ---
     readonly property int viewHeight: Math.round(460 * Theming.paddingMultiplier)
     readonly property int notesWidth: Math.round(520 * Theming.paddingMultiplier)
     readonly property int todoWidth: Math.round(360 * Theming.paddingMultiplier)
@@ -442,20 +431,14 @@ Item {
         }
     }
 
-    // Categorized note section: label header + card Flow with drag-to-reorder.
-    // Cards keep uniform heights per view mode so slot positions are computable;
-    // neighbours glide out of the way via animated slot-shift Translates while a
-    // drag is active, and the reorder itself is committed once on release.
+    // Categorized note section with uniform-height cards for drag slot math
     component NotesSection: Column {
         id: section
 
-        // --- Public API ---
         required property string sectionKey
         required property string title
         required property string titleIcon
         required property var sectionNotes
-
-        // --- Layout & Geometry ---
         property bool isList: root.viewMode === "list"
         property real cardWidth: isList ? cardFlow.width : Math.floor((cardFlow.width - Theming.spacing) / 2)
         property real cardHeight: Math.round((isList ? 72 : 132) * Theming.paddingMultiplier)

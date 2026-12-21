@@ -7,26 +7,19 @@ import qs.Core
 import qs.Services
 import qs.Modules.Bar.Popout
 
-// Media player popout: BarPopout wrapper hosting the blurred-art surface
-// and MediaPlayerContent. Loaded warm inside ShellOverlays.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
 
-    // --- Panel Sizing ---
     readonly property int popupWidth: 580
     readonly property int popupMaxMargin: 80
     readonly property real maxHeight: !bar || !bar.screen ? 700 : Math.max(400, bar.screen.height - popupMaxMargin)
-    // Vertical content padding — taller than panelPadding so the media popout breathes
     readonly property real contentPadding: 18 * Theming.paddingMultiplier
     readonly property int popupHeight: Math.min(maxHeight, contentInner.implicitHeight + contentPadding * 2)
 
-    // --- Local State ---
     readonly property var player: MatusMprisService.activePlayer
-    // Chrome mirrors the popout card's shell surface gate (opaque black in OLED mode)
     readonly property color chromeColor: Theming.shellSurface
     readonly property real chromeOpacity: Theming.shellSurfaceOpacity
 
@@ -78,8 +71,7 @@ Item {
                 opacity: root.chromeOpacity
                 visible: !!(root.player && root.player.trackArtUrl.length > 0)
 
-                // Album art image: only used as source for blur MultiEffect, not rendered directly.
-                // Capped decode size — the backdrop is fully blurred so full-res art is wasted VRAM.
+                // Source only for blur MultiEffect; capped decode height saves VRAM
                 Image {
                     id: bgArt
 

@@ -10,15 +10,10 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar.Popout.Dashboard.Components
 
-// Hero left column: time-of-day greeting, temperature, location, condition icon,
-// and the sunrise/sunset column. Elements enter with staggered animations each time the dashboard opens.
 RowLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     // Time-of-day greeting (mirrors AtAGlance timePeriod)
     readonly property string greeting: {
         const h = clock.hours
@@ -33,12 +28,9 @@ RowLayout {
         return "Late night"
     }
 
-    // --- Layout & Geometry ---
     readonly property int heroIconSize: Math.round(92 * Theming.paddingMultiplier)
 
-    // --- Functions ---
-    // Reset every element to its pre-entrance state — the warm loader keeps
-    // this content alive between opens, so each open must restart cleanly
+    // Warm loader stays alive between opens, so restart entrance each time
     function resetEntrance() {
         greetAnim.reset()
         tempAnim.reset()

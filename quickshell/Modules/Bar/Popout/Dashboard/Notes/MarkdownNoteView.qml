@@ -6,30 +6,20 @@ import QtQuick.Layouts
 import Quickshell
 import M3Shapes as M3
 import qs.Core
-import qs.Components.Animations
-import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Formatted Markdown viewer for dashboard notes:
-// Renders headings (H1/H2/H3), blockquotes, code blocks with quick-copy,
-// numbered lists, expressive M3-shape bullet lists, horizontal dividers,
-// and inline markdown styling with link handling. Double-clicking any block
-// or empty space signals the parent to open the raw editor at that location.
+// Formatted Markdown viewer for dashboard notes
 Item {
     id: root
 
-    // --- Public API ---
     property string rawText: ""
     property color accentColor: Theming.primary
     property bool hasCustomColor: false
-
-    // --- Local State ---
     readonly property var blocks: parseMarkdown(root.rawText)
 
     signal editRequested(int charIndex)
 
-    // --- Markdown Parser ---
     function parseMarkdown(text) {
         if (!text || text.trim().length === 0)
             return []
@@ -293,7 +283,6 @@ Item {
         }
     }
 
-    // --- Block Component Templates ---
     Component {
         id: compH1
 

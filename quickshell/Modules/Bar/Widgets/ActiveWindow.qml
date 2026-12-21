@@ -10,12 +10,9 @@ import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
-// Active-window indicator: app class + window title, no icon.
-// Clicking it toggles the ActiveWindow popout; the wrapping MatusBarGroup owns chrome.
 MatusBarPillWidget {
     id: root
 
-    // --- Local State ---
     readonly property var toplevel: ToplevelManager.activeToplevel
     readonly property string appId: root.toplevel?.activated ? (root.toplevel.appId || "") : ""
     readonly property string title: root.toplevel?.activated ? (root.toplevel.title || "") : ""
@@ -28,7 +25,7 @@ MatusBarPillWidget {
         return ""
     }
 
-    // Label alignment mapped from Hub config (applies when one line is wider than the other)
+    // Matches Hub alignment when one line is wider than the other
     readonly property int textAlign: {
         const a = MatusConfig.bar.widgets.activeWindow.alignment
         return a === "center" ? Text.AlignHCenter : a === "right" ? Text.AlignRight : Text.AlignLeft
@@ -43,21 +40,18 @@ MatusBarPillWidget {
         }
     }
 
-    // Vertical circle chrome rides the group's full-radius seam math — the slot
-    // only needs to be square, so the Pill's end pads go away (icon box below
-    // is exactly barPillHeight in both axes).
+    // Zero end pads on vertical bar so the slot stays square (iconBox is barPillHeight)
     padTop: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
     padBottom: root.orientation === BarGeometry.Orientation.Vertical ? 0 : root.padH
 
-    // Two-line label: dim app class above, prominent window title below.
-    // Vertical shows a single window glyph instead (icon-only collapse).
+    // App class + window title column (icon-only on vertical bar)
     ColumnLayout {
         id: colLayout
 
         Layout.alignment: root.orientation === BarGeometry.Orientation.Vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         spacing: -Math.round(4 * Theming.spacingMultiplier)
 
-        // Vertical: real app icon (end4 model) — icon-only, text hidden.
+        // Vertical app icon
         Item {
             id: iconBox
 

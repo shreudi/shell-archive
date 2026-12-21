@@ -8,20 +8,11 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Month calendar for the dashboard home view: month/year header with jump-to-today + chevron navigation,
-// Monday-first weekday labels, and an always-6-row grid with out-of-month
-// days faded. Wheel scroll moves by month; today's highlight follows the
-// system clock across midnight.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Local State ---
     property int monthShift: 0
-
-    // --- Layout & Geometry ---
     readonly property int gridSpacing: Theming.spacingSm
     readonly property int cellSize: Math.round(35 * Theming.paddingMultiplier)
     readonly property int gridWidth: 7 * cellSize + 6 * gridSpacing
@@ -36,7 +27,6 @@ Item {
 
     signal dayClicked(int day)
 
-    // --- Functions ---
     function shiftMonth(delta) {
         if (delta === 0)
             return
@@ -51,8 +41,7 @@ Item {
         gridSwitchAnim.start()
     }
 
-    // Reset the title to its pre-entrance state — the warm loader keeps this
-    // content alive between opens, so each open must restart cleanly
+    // Warm loader stays alive between opens, so restart entrance each time
     function resetEntrance() {
         titleAnim.reset()
     }
@@ -250,14 +239,10 @@ Item {
         }
     }
 
-    // Circular hover button for the header chevrons
     component NavButton: Item {
         id: navButton
 
-        // --- Public API ---
         property string icon
-
-        // --- Layout & Geometry ---
         readonly property real buttonSize: Math.round(28 * Theming.paddingMultiplier)
         readonly property real stateOpacity: navMa.containsPress ? Theming.opacityPress : navMa.containsMouse ? Theming.opacityHover : 0
 

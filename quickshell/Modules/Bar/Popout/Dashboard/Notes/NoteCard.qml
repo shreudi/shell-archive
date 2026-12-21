@@ -8,23 +8,14 @@ import qs.Components.Animations
 import qs.Components.Buttons
 import qs.Components.Visual
 
-// Expressive sticky-note card supporting both Grid (fixed tile) and List (compact row) modes:
-// - Clean Markdown-stripped snippet preview
-// - Pinned floating status with filled accent pin, press-settle scale & hover state layer
-// - Quick Copy and Delete actions (hover revealed) plus a drag grip handle for drag-to-reorder
-// - Dragged state lifts the card (primaryContainer tint + slight scale-up)
-// - Uniform heights per mode (set by the host section) keep the drag slot math exact
-// - MatusIconButton used for all action buttons (subtle circle hover on copy, M3 cookie leap on pin & trash)
+// Sticky-note card supporting Grid and List modes with drag-to-reorder
 Rectangle {
     id: card
 
-    // --- Public API ---
     property var note: null
     property string viewMode: "grid"
     property bool dragging: false
     property bool deleting: false
-
-    // --- Local State ---
     readonly property bool isList: viewMode === "list"
 
     readonly property bool hasBody: note !== null && note.body !== ""
@@ -124,9 +115,7 @@ Rectangle {
         onClicked: card.openRequested(card.note ? card.note.id : "")
     }
 
-    // ==========================================
-    // GRID MODE LAYOUT (fixed-height tile)
-    // ==========================================
+    // Grid mode layout (fixed-height tile)
     ColumnLayout {
         visible: !card.isList
         anchors.fill: parent
@@ -272,9 +261,7 @@ Rectangle {
         }
     }
 
-    // ==========================================
-    // LIST MODE LAYOUT (compact row)
-    // ==========================================
+    // List mode layout (compact row)
     RowLayout {
         visible: card.isList
         anchors.fill: parent
@@ -402,9 +389,7 @@ Rectangle {
         }
     }
 
-    // ==========================================
-    // DRAG GRIP HANDLE
-    // ==========================================
+    // Drag grip handle
     component GripHandle: Item {
         implicitWidth: Math.round(22 * Theming.paddingMultiplier)
         implicitHeight: Math.round(22 * Theming.paddingMultiplier)

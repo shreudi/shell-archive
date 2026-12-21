@@ -7,8 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// One transcript item (lyric group, instrumental break, or plain line) with
-// depth blur, drop shadow/glow, duet alignment, backing vocals, and word lift.
+// One transcript item with depth blur, glow, duet alignment, and word lift
 Item {
     id: root
 

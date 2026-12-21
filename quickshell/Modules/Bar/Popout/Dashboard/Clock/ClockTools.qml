@@ -7,17 +7,11 @@ import qs.Services
 import qs.Components.Buttons
 import qs.Components.Shapes
 
-// Tool suite for the Clock dashboard: shared segmented tab strip (Pomodoro,
-// Stopwatch, Timer, Alarm) floating above a surface "screen" card hosting the
-// active tool viewport — same separated strip + card layering as DashboardMusic.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var bar: null
-
-    // --- Local State ---
     property int currentTab: 0
 
     onIsOpenChanged: {
@@ -31,7 +25,6 @@ Item {
             root.currentTab = 0
     }
 
-    // --- Layout & Geometry ---
     implicitWidth: Math.round(480 * Theming.paddingMultiplier)
     implicitHeight: Math.round(400 * Theming.paddingMultiplier)
 
@@ -39,7 +32,7 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
-        // ── Tab strip: shared segmented strip with sliding primary pill ──
+        // Tab strip
         MatusTabStrip {
             id: tabStrip
 
@@ -71,7 +64,7 @@ Item {
             ]
         }
 
-        // ── Tool card: inset surface panel, tools fill it edge-to-edge ──
+        // Tool card viewport
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true

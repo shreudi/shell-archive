@@ -4,12 +4,10 @@ import "QuickToggleCatalog.js" as QuickToggleCatalog
 import "QuickToggleLayout.js" as QuickToggleLayout
 import QtQuick
 
-// Transaction controller for editable quick-toggle operations:
-// reordering, resizing, and persisting page layouts.
+// Transaction controller for quick-toggle reorder, resize, and layout persistence.
 Item {
     id: root
 
-    // --- Public API ---
     property var config: null
     property var persistedPages: []
     property int columns: 5
@@ -38,13 +36,11 @@ Item {
     property real reorderSettleTravel: 1.0
     readonly property var dragCellState: QuickToggleLayout.createDragCellState()
 
-    // --- Signals ---
     signal draftChanged
     signal committed
     signal cancelled
     signal rejected(string reason)
 
-    // --- Functions ---
     function clonePages(source) {
         const pages = source || []
         const cloned = JSON.parse(JSON.stringify(pages))

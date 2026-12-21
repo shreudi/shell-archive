@@ -2,12 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Directional dissolve clip layer used while a tile morphs between sizes.
-// The gesture owns progress; no Behavior may chase its per-frame values.
+// Directional dissolve layer driven directly by resize gesture (no Behaviors).
 Item {
     id: root
 
-    // --- Public API ---
     property real reveal: 1
     property real directionX: 0
     property real directionY: 1

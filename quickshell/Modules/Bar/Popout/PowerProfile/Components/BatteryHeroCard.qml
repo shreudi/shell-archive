@@ -9,14 +9,11 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Duotone battery hero card (expressive device card)
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool active: false
 
-    // --- Battery State ---
     readonly property bool onAc: !MatusBatteryService.isPresent
     readonly property bool warning: MatusBatteryService.status === "Discharging" && MatusBatteryService.percentage < 20
     readonly property color container: root.warning ? Theming.errorContainer : Theming.primaryContainer
@@ -32,7 +29,6 @@ Rectangle {
         return MatusBatteryService.status + " · " + MatusBatteryService.timeRemaining + (MatusBatteryService.isCharging ? " to full" : " left")
     }
 
-    // --- Local State ---
     property real liquidReveal: root.active ? 1.0 : 0.0
     property bool morphed: false
 
@@ -57,8 +53,7 @@ Rectangle {
         }
     }
 
-    // Liquid wave band, rises with the battery percentage, climbs from
-    // zero on open
+    // Liquid wave band rising to the current battery level
     LiquidBand {
         anchors.fill: parent
         fillLevel: (MatusBatteryService.isPresent ? MatusBatteryService.percentage : 98) / 100 * root.liquidReveal

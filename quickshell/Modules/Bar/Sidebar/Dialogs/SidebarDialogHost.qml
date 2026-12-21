@@ -9,11 +9,9 @@ import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Sidebar.Dialogs.Details as Details
 
-// In-Sidebar modal dialog host that displays Wi-Fi, Bluetooth, and Audio device selection.
 Item {
     id: root
 
-    // --- Public API ---
     property string activeDialog: ""
     property var bar: null
     property string effectiveMode: "float"
@@ -51,7 +49,6 @@ Item {
         }
     }
 
-    // --- Signals ---
     signal closeRequested
 
     onActiveDialogChanged: {
@@ -85,7 +82,7 @@ Item {
         }
     }
 
-    // Background dimming scrim covering the entire sidebar
+    // Background dimming scrim
     Rectangle {
         anchors.fill: parent
         color: Theming.withAlpha(Theming.scrim, 0.45)

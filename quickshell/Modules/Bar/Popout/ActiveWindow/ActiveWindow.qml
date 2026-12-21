@@ -11,30 +11,22 @@ import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Bar.Popout
 
-// Active-window popout behind the bar window pill: app icon hero, class chip
-// and wrapped title, monitor/workspace/address metadata, and window action
-// buttons (ii-p3drovfx inspired). Anchored to the clicked ActiveWindow widget;
-// loaded destroy-on-close inside ShellOverlays.
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property alias isOpen: overlay.isOpen
 
-    // --- Popup Geometry ---
     readonly property int popupWidth: Math.round(350 * Theming.paddingMultiplier)
     readonly property int popupMaxMargin: 80
     readonly property int verticalBuffer: Theming.panelPadding * 2 + overlay.overshootBuffer
     readonly property real maxHeight: !bar || !bar.screen ? 600 : Math.max(300, bar.screen.height - popupMaxMargin)
     readonly property real sessionMaxHeight: Math.min(maxHeight, estimateContentHeight() + verticalBuffer)
 
-    // --- Layout Constants ---
     readonly property int iconBoxSize: Math.round(48 * Theming.paddingMultiplier)
     readonly property int chipPadH: Math.round(10 * Theming.paddingMultiplier)
     readonly property int chipPadV: Math.round(3 * Theming.paddingMultiplier)
 
-    // --- Window State ---
     readonly property var toplevel: ToplevelManager.activeToplevel
     readonly property bool hasWindow: root.toplevel?.activated === true
     readonly property string appId: root.hasWindow ? root.toplevel.appId || "" : ""
@@ -57,7 +49,6 @@ Item {
 
     signal closeFinished
 
-    // --- Functions ---
     function open() {
         MatusLogger.log("Win", "Opening active window panel")
         overlay.open()
@@ -72,8 +63,7 @@ Item {
         toggleWithAnchor(null)
     }
 
-    // Anchors to the clicked widget; without one, resolves the section from
-    // the layout config's "activeWindow" entry.
+    // Anchors to the clicked widget, or falls back to the "activeWindow" layout entry
     function toggleWithAnchor(widget) {
         overlay.anchorWidget = widget || null
         overlay.toggle()
@@ -102,10 +92,6 @@ Item {
             root.toplevel.close()
     }
 
-    // --- Entrance ---
-    // Staged hero -> metadata -> actions pops; the destroy-on-close loader
-    // rebuilds content each open, but reset first so a same-session reopen
-    // always replays cleanly.
     function resetEntrance() {
         iconAnim.reset()
         chipAnim.reset()
@@ -326,9 +312,7 @@ Item {
                 }
             }
 
-            // Window actions — equal-width buttons filling the panel so the
-            // row stays uniform; hidden entirely when only the desktop is focused
-            // (no minimize: Hyprland ignores wlr-foreign-toplevel minimize requests)
+            // Window actions (no minimize: Hyprland ignores wlr-foreign-toplevel minimize)
             RowLayout {
                 id: actionsRow
 
@@ -337,8 +321,7 @@ Item {
                 spacing: Theming.spacingSm
 
                 MatusButton {
-                    // Exact third of the row — fixed so label swaps (Maximize/Restore)
-                    // can't resize the button via its text-driven implicitWidth
+                    // Fixed width so Maximize/Restore label swaps do not shift layout
                     Layout.preferredWidth: (root.popupWidth - Theming.panelPadding * 2 - Theming.spacingSm * 2) / 3
                     size: MatusButton.Size.XS
                     textAlignment: Text.AlignHCenter

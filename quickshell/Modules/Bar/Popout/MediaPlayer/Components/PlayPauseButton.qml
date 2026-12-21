@@ -1,7 +1,4 @@
-// PlayPauseButton — dedicated play/pause button for the MediaPlayer control bar.
-// Morphs between Cookie6Sided (paused) and SoftBurst (playing) with a 180°
-// rotation leap per toggle and a slow continuous spin while playing. All
-// motion is Motion-system animations — no per-frame solvers.
+// Shape-morphing play/pause button with rotation leap and spin
 import QtQuick
 import QtQuick.Effects
 import qs.Core
@@ -12,7 +9,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     property bool isPlaying: false
     property bool clickable: true
     property bool revealActive: true
@@ -26,26 +22,17 @@ Item {
     property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
     property real pressY: Math.round(1.0 * Theming.paddingMultiplier)
 
-    // --- Local State ---
-    // Layout size — tweens once per state change, so hosts reading
-    // implicitWidth glide instead of tracking per-frame motion
     readonly property real buttonSize: (root.isPlaying ? root.playingBaseSize : root.pausedBaseSize) * root.paddingMultiplier
-    // Morph target shape — derived from isPlaying so it can never be momentarily
-    // stale on init (avoids a spurious morph on first show when created playing)
+    // Derived from isPlaying to avoid a stale morph on initial render
     readonly property var playTransitionShape: root.isPlaying ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Cookie6Sided
 
     readonly property real slowSpinDurationSec: 10.0
     property real lastSpinTime: 0
-    // Rotation target kept on the 180° grid — the slow spin drifts the live
-    // angle, so toggles fly from wherever it is back to a perfectly aligned
-    // multiple of 180° (the spring version's rest guarantee)
+    // Keep rotation target aligned to multiples of 180 deg during spin
     property real targetRotation: 0
 
     signal clicked
 
-    // --- Functions ---
-    // Rotation leap — no size change, no shape morph. Used by the play/pause
-    // toggle (180°) and window-visible/skip reveals (360°).
     function startRotation(extra) {
         if (rotateAnim.running)
             rotateAnim.stop()
@@ -108,8 +95,7 @@ Item {
         }
     }
 
-    // Continuous rotation while playing. Gated on revealActive so it never
-    // ticks while the popout is hidden (FrameAnimation ignores visibility).
+    // Gated on revealActive because FrameAnimation ignores visibility
     FrameAnimation {
         id: slowSpin
 
@@ -122,8 +108,7 @@ Item {
         }
     }
 
-    // Toggle leap (180°) and open/skip reveal (360°) — snapped to the grid
-    // target on natural completion so the shape always rests perfectly aligned
+    // Snap rotation to the 180 deg grid on completion
     NumberAnimation {
         id: rotateAnim
 
@@ -139,8 +124,7 @@ Item {
         }
     }
 
-    // Background shape — the plugin's analytic AA keeps edges crisp while the
-    // geometry animates; the built-in M3 morph handles the shape swap
+    // Background shape
     MaterialShape {
         id: shapeBg
 

@@ -10,23 +10,13 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Time-progress column for the Clock dashboard:
-// - Top: Expressive day & time hero widget (capsule with vertical hour/minute +
-//   rounded card with date, big weekday, day progress percent & 24h segment strip)
-// - Bottom: World Clock card listing user-configured cities (MatusWorldClockService)
-//   with an edit button opening the WorldClockModal editor.
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var bar: null
-
-    // --- Layout & Geometry ---
     readonly property int columnWidth: Math.round(300 * Theming.paddingMultiplier)
     readonly property int stripCellWidth: Math.round(5 * Theming.paddingMultiplier)
-
-    // --- Time State ---
     readonly property var now: systemClock.date
     readonly property real dayFraction: (now.getHours() * 60 + now.getMinutes()) / 1440
     readonly property bool is12Hour: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
@@ -37,14 +27,9 @@ ColumnLayout {
     }
     readonly property string minStr: String(now.getMinutes()).padStart(2, "0")
     readonly property string meridian: root.is12Hour ? (now.getHours() >= 12 ? (root.uppercaseMeridiem ? "PM" : "pm") : (root.uppercaseMeridiem ? "AM" : "am")) : ""
-
-    // --- World Cities ---
     readonly property var worldCities: MatusWorldClockService.cities
-
-    // --- Local State ---
     property real stripReveal: 0
 
-    // --- Functions ---
     function resetEntrance() {
         stripRevealAnim.stop()
         stripReveal = 0
@@ -92,7 +77,7 @@ ColumnLayout {
         easing.bezierCurve: MatusMotion.curveStandard
     }
 
-    // ── Top: Day & Time Expressive Hero Section ──
+    // Day & time hero section
     RowLayout {
         Layout.preferredWidth: root.columnWidth
         Layout.preferredHeight: Math.round(185 * Theming.paddingMultiplier)
@@ -332,7 +317,7 @@ ColumnLayout {
         }
     }
 
-    // ── Bottom: World Clock Card ──
+    // World clock card
     Rectangle {
         id: worldClockCard
 

@@ -4,19 +4,15 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Stub dashboard view: marks an unbuilt nav destination. Publishes an
-// explicit footprint (base size scaled by paddingMultiplier) so each view
-// drives the popout's dynamic resize on its own.
+// Stub dashboard view for an unbuilt nav destination
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string icon: "event"
     property string title: "Coming soon"
     property int baseWidth: 360
     property int baseHeight: 300
 
-    // --- Layout & Geometry ---
     implicitWidth: Math.round(baseWidth * Theming.paddingMultiplier)
     implicitHeight: Math.round(baseHeight * Theming.paddingMultiplier)
     radius: Theming.radiusLg

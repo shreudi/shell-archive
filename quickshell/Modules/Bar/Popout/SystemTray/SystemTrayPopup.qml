@@ -6,9 +6,6 @@ import qs.Components.Animations
 import qs.Modules.Bar
 import qs.Modules.Bar.Popout
 
-// Tray item menu popout: anchors to the clicked tray widget (not a bar
-// section), hosted destroy-on-close inside ShellOverlays. Registered into
-// MatusOverlays.systemTrayPopup so tray widgets can check its open state.
 BarPopout {
     id: root
 
@@ -16,7 +13,6 @@ BarPopout {
     readonly property real maxHeight: {
         const available = !bar || !bar.screen ? 360 : (bar.geometry && bar.geometry.isVertical ? Math.max(160, bar.screen.height - 2 * MatusConfig.bar.floatEdgeMargin - 80) : Math.max(160, (bar.geometry && bar.geometry.orientation === BarGeometry.Orientation.Horizontal && bar.geometry.edge === BarGeometry.Edge.End) ? (bar.geometry.startPos - 80) : (bar.screen.height - (bar.geometry.endPos + 80))))
         return Math.min(380 * Theming.paddingMultiplier, available)
-        // capped to 380
     }
     property bool _pendingOpen: false
     property real _switchProgress: 1

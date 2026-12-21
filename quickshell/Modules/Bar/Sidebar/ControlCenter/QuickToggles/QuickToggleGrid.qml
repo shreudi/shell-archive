@@ -10,12 +10,10 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Single-panel quick toggle grid: 5-column bin-packed tile grid with
-// live drag-to-reorder, corner-arc resize, and categorized unused-toggle tray.
+// 5-column bin-packed quick toggle grid with drag reorder, corner resize, and tray sections.
 Item {
     id: root
 
-    // --- Public API ---
     property var config: (MatusConfig.sidebar && MatusConfig.sidebar.quickToggles) ? MatusConfig.sidebar.quickToggles : null
     property var defaultPages: MatusConfig.defaultSidebarPages
     property bool editMode: false
@@ -29,7 +27,6 @@ Item {
     // Minimum surface height (0 = content height); caller passes the scroll viewport height so the card always fills the view
     property real minHeight: 0
 
-    // --- Layout & Cell Metrics ---
     readonly property real baseCellWidth: {
         const panelWidth = root.width > 0 ? root.width : (root.parent ? root.parent.width : 450)
         const available = panelWidth - (root.surfacePad * 2) - (root.spacing * Math.max(0, root.columns - 1))
@@ -60,7 +57,6 @@ Item {
 
     property int layoutRevision: 0
 
-    // --- Model & Pages State ---
     readonly property var rawConfigPages: {
         root.layoutRevision
         return root.config ? root.config.pages : null
@@ -139,10 +135,8 @@ Item {
         return unused.map(t => QuickToggleCatalog.item(t, t, undefined, undefined, root.columns))
     }
 
-    // --- Edit Controller ---
     property alias editController: editController
 
-    // --- Tray sections ---
     readonly property var trayCategoryMeta: ({
             "connectivity": {
                 "label": "Connectivity",
@@ -198,12 +192,9 @@ Item {
         return sections
     }
 
-    // --- Signals ---
     signal openDialogRequested(string dialogId)
     signal dispatchAfterCloseRequested(var actionFn)
 
-    // --- Functions ---
-    // Restores the shipped layout, canceling any in-flight edit transaction.
     function resetLayout() {
         if (root.editController.active)
             root.editController.cancel()
@@ -271,7 +262,6 @@ Item {
             root.trayExpandedSection = ""
     }
 
-    // --- Child Objects ---
     QuickToggleEditController {
         id: editController
 
@@ -313,7 +303,7 @@ Item {
             radius: Theming.radiusLg
         }
 
-        // Decorative corner mass clipped to the card; fixed-size ClippingRectangle avoids FBO reallocation when editSurface animates height
+        // Fixed-size ClippingRectangle avoids FBO reallocation when editSurface animates height.
         Item {
             anchors.fill: parent
             clip: true

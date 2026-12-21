@@ -6,12 +6,9 @@ import qs.Services
 import qs.Components.Visual
 import qs.Modules.Bar.Components
 
-// Dynamic Island Network glance:
-// Simple Android cell bars glyph reflecting current connectivity.
 Item {
     id: root
 
-    // --- Public API ---
     property int maxBars: MatusConfig.bar.island.network.bars
     readonly property bool isConnected: MatusNetworkService.networkStatus !== "disconnected"
     readonly property bool isEthernet: MatusNetworkService.ethernetConnected
@@ -40,7 +37,6 @@ Item {
     readonly property bool ungrouped: root.groupStyle === "none"
     readonly property bool selfChrome: true
 
-    // --- Layout & Geometry ---
     readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
     readonly property int padH: Math.round(8 * Theming.paddingMultiplier)
     readonly property bool chipVisible: !root.grouped && !root.ungrouped

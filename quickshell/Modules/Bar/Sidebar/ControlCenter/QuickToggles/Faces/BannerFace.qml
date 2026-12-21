@@ -8,12 +8,10 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Banner face (2x1): typographic layout where status text scales weight
-// and an animated scalloped level fill indicates quantitative readings.
+// Banner face (2x1) with variable-weight status text and scalloped level fill.
 Item {
     id: root
 
-    // --- Public API ---
     required property var tileState
 
     property real baseCellHeight: 56
@@ -36,18 +34,15 @@ Item {
 
     property real boldness: root.isOn ? 1 : 0
 
-    // --- Static Axes ---
     readonly property var axesCaption: ({
             "wght": 700,
             "wdth": 100,
             "ROND": 100
         })
 
-    // --- Signals ---
     signal mainToggled
     signal altActivated
 
-    // --- Functions ---
     function scaled(value) {
         return Resize.scaleForCell(value, root.baseCellHeight)
     }

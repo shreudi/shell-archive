@@ -8,7 +8,6 @@ import qs.Components.Visual
 Rectangle {
     id: card
 
-    // --- Public API ---
     property bool isOpen: false
     property string label: ""
     property string valueText: ""

@@ -7,7 +7,6 @@ import qs.Components.Visual
 Rectangle {
     id: card
 
-    // --- Public API ---
     property bool isOpen: false
     property string label: ""
     property real value: 0
@@ -77,8 +76,7 @@ Rectangle {
             }
         }
 
-        // Metric ring — sweeps in from zero via its own reveal, delayed past
-        // the popout's open so the panel is visibly on screen first
+        // Metric ring
         Item {
             Layout.preferredWidth: Math.round(65 * Theming.paddingMultiplier)
             Layout.preferredHeight: Math.round(65 * Theming.paddingMultiplier)

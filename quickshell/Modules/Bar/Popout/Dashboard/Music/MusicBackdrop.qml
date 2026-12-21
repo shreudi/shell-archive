@@ -4,23 +4,17 @@ import QtQuick
 import QtQuick.Effects
 import qs.Core
 
-// Blurred album artwork backdrop for the Dashboard music view: one art
-// surface masked to the controls deck + tab card shapes (not the hero
-// card)
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var player: null
     property int leftColWidth: 0
     property int rightColWidth: 0
     property int topRowHeight: 0
     property int bottomRowHeight: 0
-    // tab card height: fills the right column above the tabs strip
+    // Fills the right column above the tabs strip
     property int cardHeight: 0
-
-    // --- Local State ---
     readonly property string artUrl: root.player ? (root.player.trackArtUrl || "") : ""
     readonly property bool hasArt: root.artUrl.length > 0
     // Chrome mirrors the popout card's shell surface gate (opaque black in OLED mode)

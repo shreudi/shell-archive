@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Services
 import qs.Components.Animations
@@ -9,11 +8,6 @@ import qs.Modules.Polkit
 import qs.Modules.Bar.Island.Widgets
 import qs.Modules.Bar.Popout.Dashboard
 
-// Dedicated Expanded State for the Dynamic Island:
-// Hosts and orchestrates the expanded panel modes:
-// 1. Dashboard panel (quick tools, glances, sub-views)
-// 2. Session power menu grid (poweroff, reboot, suspend, lock, logout)
-// 3. Inline Polkit authentication prompt (privileged execution auth)
 Item {
     id: root
 
@@ -25,7 +19,6 @@ Item {
         NotificationPopup
     }
 
-    // --- Public API ---
     property var bar: null
     property int mode: IslandExpandedState.Mode.None
     readonly property real activeViewProgress: Math.max(dashboardLoader.opacity, powerContent.opacity, authContent.opacity, notifPopupContent.opacity)
@@ -36,7 +29,6 @@ Item {
     signal closeRequested
     signal dispatchAfterCloseRequested(var actionFn)
 
-    // --- JavaScript Functions ---
     function resolveDashboardViewIndex(viewIndexOrName) {
         if (dashboardLoader.item)
             return dashboardLoader.item.viewIndex(viewIndexOrName || "home")
@@ -91,7 +83,6 @@ Item {
             dashboardLoader.active = true
     }
 
-    // Warm registration
     Component.onCompleted: MatusOverlays.registerOverlay("islandDashboard", dashboardLoader, true)
     Component.onDestruction: MatusOverlays.unregisterOverlay("islandDashboard")
 
@@ -100,7 +91,6 @@ Item {
             warmDashboard()
     }
 
-    // --- Layout & Geometry ---
     clip: true
     implicitWidth: {
         if (mode === IslandExpandedState.Mode.Polkit)

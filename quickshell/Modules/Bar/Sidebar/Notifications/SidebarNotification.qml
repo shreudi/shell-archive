@@ -6,15 +6,11 @@ import qs.Core
 import qs.Components.Shapes
 import qs.Modules.Notifications
 
-// SidebarNotification: notifications view in the sidebar — surfaceContainerLow canvas wrapping the
-// shared notification center (active/history tab stack) as the sidebar's second page.
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
-    // --- Signals ---
     signal closeRequested
 
     radius: Theming.radiusLg
@@ -25,8 +21,7 @@ Rectangle {
             notifView.resetTab()
     }
 
-    // Rounded-corner clip layer hosting the decorative corner mass, mirroring
-    // the reference card's scalloped blob (ours bleeds off the bottom-left)
+    // Clipped decorative corner shape
     ClippingRectangle {
         anchors.fill: parent
         color: "transparent"

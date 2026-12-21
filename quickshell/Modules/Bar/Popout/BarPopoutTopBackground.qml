@@ -6,14 +6,6 @@ import QtQuick
 import qs.Core
 import qs.Modules.Bar
 
-// Background shell shape of the top-edge popout (vertical-bar Dashboard,
-// BarPopout.PositionMode.EdgeAnchoredTop). It hangs off the screen's top edge,
-// never off the bar, so it has its own feeder instead of riding
-// BarPopoutBackground's bar-relative join and dent logic.
-// Connected: body rect joins the frame ring, or a synthetic off-screen edge
-// strip when there is no ring (float/transparent bar, fullscreen) — the
-// island/drawer pattern, so the flare survives without a frame.
-// Float: plain rounded card.
 Item {
     id: root
 
@@ -32,9 +24,7 @@ Item {
         return Math.max(0, Math.min(1, maxP))
     }
 
-    // Blob-field feeder: body hangs from the top edge (bezel-side corners 0,
-    // free corners radiusLg) and fuses with the frame, or with the edge strip
-    // when the ring is absent. Fuse depth is the popout's bulge size.
+    // Fuses top-edge body with frame ring or synthetic off-screen edge strip
     readonly property var fieldFeed: ({
             shapes: (() => {
                     const list = root._overlays

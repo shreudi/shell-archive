@@ -7,12 +7,10 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Telemetry metric tile face: an interactive MaterialShape showing state,
-// a caption + title block, and a prominent telemetry reading with calibrated unit.
+// Telemetry metric tile face with MaterialShape toggle, caption/title, and unit reading.
 Item {
     id: root
 
-    // --- Public API ---
     required property var tileState
 
     property real settledWidth: 0
@@ -196,15 +194,13 @@ Item {
         return g
     }
 
-    // --- Signals ---
     signal shapeToggled
 
-    // --- Functions ---
     function scaled(value) {
         return Resize.scaleForCell(value, root.baseCellHeight)
     }
 
-    // --- Content stage: laid out within inset ---
+    // Content stage laid out within inset
     Item {
         id: stage
 
@@ -213,7 +209,7 @@ Item {
         width: Math.max(1, root.width - root.pad * 2)
         height: Math.max(1, root.height - root.pad * 2)
 
-        // --- Toggle button shape ---
+        // Toggle button shape
         Item {
             id: shapeSlot
 
@@ -280,7 +276,7 @@ Item {
             }
         }
 
-        // --- Telemetry reading ---
+        // Telemetry reading
         Item {
             id: digitsBox
 
@@ -363,7 +359,7 @@ Item {
             }
         }
 
-        // --- Caption + title block ---
+        // Caption + title block
         Item {
             id: nameBlock
 

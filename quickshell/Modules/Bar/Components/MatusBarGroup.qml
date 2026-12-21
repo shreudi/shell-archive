@@ -2,45 +2,26 @@ import QtQuick
 import qs.Core
 import qs.Modules.Bar
 
-// Group container wrapping every bar widget slot. Owns the slot's group chrome,
-// derived from its groupStyle (master bar.groupStyle by default; MatusBarSection
-// pushes the per-section resolved style when bar.unifyGroupStyle is off) —
-// widgets are content-only and never paint their own pill (the group is equally
-// input-free, end4 BarGroup port):
-//   "pills"   — every slot renders as its own full-radius floating pill
-//   "segmented" — ChromeOS-style fusion: inner seam corners flatten toward the
-//               neighbour, outer corners keep the full pill radius (height/2)
-//   "none"    — zero chrome, zero backgrounds
+// Group container owning slot chrome for bar widgets (pills, segmented, none).
 Item {
     id: root
 
-    // --- Public API ---
     property color groupColor: Theming.barGroupColor
     property color groupOnColor: root.groupStyle === "none" ? Theming.surfaceOn : Theming.resolveBarGroupOnColor(MatusConfig.bar.groupColor)
-    // Grouping mode "pills" | "segmented" | "none". Defaults to the master
-    // bar.groupStyle; MatusBarSection overrides with the per-section resolved
-    // style when bar.unifyGroupStyle is off.
+    // Grouping mode: "pills" | "segmented" | "none".
     property string groupStyle: MatusConfig.bar.groupStyle
-    // Duck-typed by MatusBarSection off the loaded widget: true when the widget
-    // paints its own chrome (icon-widget cookies) and should only receive the
-    // group pill in the fused "segmented" mode.
+    // Duck-typed: true when the widget paints its own chrome outside segmented mode.
     property bool selfChrome: false
-    // True when the widget should never receive any group chrome (e.g. spacers/dots).
     property bool noChrome: false
-    // Slot position within its row — drives the seam radius algorithm.
     property int positionIndex: 0
     property int positionCount: 1
     property int orientation: 0
     default property alias content: contentHost.data
 
-    // --- Local State ---
     readonly property bool merged: groupStyle === "segmented"
-    // Self-chrome widgets (standalone cookies) only take the group pill when fused.
     readonly property bool chromeActive: !root.noChrome && (root.selfChrome ? root.merged : root.groupStyle !== "none")
 
-    // Seam algorithm: outer edges keep the full pill radius, inner
-    // seams collapse to midRadius; unmerged modes are all-full.
-    // Widgets mirror this across-half formula; BarGeometry is instance-only, not a singleton.
+    // Outer edges keep pill radius; inner seams collapse to midRadius.
     readonly property real fullRadius: orientation === BarGeometry.Orientation.Vertical ? (width / 2) : (height / 2)
     readonly property real midRadius: Theming.radiusSm
     readonly property real startRadius: !merged || positionCount <= 1 || positionIndex === 0 ? fullRadius : midRadius
@@ -95,8 +76,7 @@ Item {
         bottomRightRadius: root.endRadius
     }
 
-    // Slot hover tint — lives on the low-z chrome, so it never shadows the
-    // widget's own MouseAreas (gotchas §10); press feedback stays with widgets.
+    // HoverHandler stays on low-z chrome so it never shadows widget MouseAreas.
     HoverHandler {
         id: slotHover
     }

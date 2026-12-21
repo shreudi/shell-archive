@@ -4,17 +4,12 @@ import QtQuick
 import qs.Core
 import qs.Modules.Notifications
 
-// Dashboard notifications view: full-card notification center using
-// StackView transitions between Active Notifications and History, with a
-// header clear action and tab cycle, hosting the shared NotificationView.
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var bar: null
 
-    // --- Signals ---
     signal focusRequested
 
     onIsOpenChanged: {

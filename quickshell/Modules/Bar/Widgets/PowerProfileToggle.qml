@@ -10,13 +10,9 @@ import qs.Components.Visual
 import qs.Modules.Bar
 import qs.Modules.Bar.Components
 
-// Battery + power profile widget. Two styles: "simple" (bare status glyphs,
-// no containers) and "material" (Android-style capsule gauge + tonal
-// shape-morphing profile chip).
 MatusBarPillWidget {
     id: root
 
-    // --- Public API ---
     readonly property bool isMaterial: MatusConfig.bar.widgets.powerProfile.style === "material"
     readonly property bool batteryOnly: MatusConfig.bar.widgets.powerProfile.batteryOnly
     readonly property bool hasBattery: MatusBatteryService.isPresent
@@ -82,8 +78,7 @@ MatusBarPillWidget {
         sourceComponent: (root.isMaterial && MatusBatteryService.isPresent) ? materialBattery : simpleBattery
     }
 
-    // Simple battery — uses horizontal battery_android glyphs on horizontal bars
-    // and vertical battery_*_bar glyphs on vertical bars
+    // Simple battery indicator
     Component {
         id: simpleBattery
 
@@ -137,8 +132,7 @@ MatusBarPillWidget {
         }
     }
 
-    // Material battery — shared rounded capsule gauge; wrapped in a matching
-    // inner tonal pill when paired with the profile chip so both halves align
+    // Material battery capsule
     Component {
         id: materialBattery
 
@@ -173,8 +167,7 @@ MatusBarPillWidget {
         id: simpleProfile
 
         Item {
-            // Profile-only mode keeps a full pill-height footprint so the
-            // slot stays an even circle among the other widgets
+            // Keep full pill-height footprint in profile-only mode
             implicitWidth: root.profileOnly ? Theming.barPillHeight : Theming.iconSizeMd
             implicitHeight: root.profileOnly ? Theming.barPillHeight : Theming.iconSizeMd
 
@@ -193,19 +186,14 @@ MatusBarPillWidget {
         }
     }
 
-    // Material profile: tonal chip whose shape morphs with the active profile —
-    // calm circle for balanced, soft cookie for saver, spiky cookie for performance
+    // Material profile chip (shape morphs with active profile)
     Component {
         id: materialProfile
 
         MaterialShape {
             id: chip
 
-            // --- Public API ---
-            // Profile-only mode: full-height circle matching other icon widgets
             property bool solo: root.profileOnly
-
-            // --- Layout & Geometry ---
             readonly property real chipSize: solo ? Theming.barPillHeight : Math.round(26 * Theming.paddingMultiplier)
 
             implicitWidth: chipSize

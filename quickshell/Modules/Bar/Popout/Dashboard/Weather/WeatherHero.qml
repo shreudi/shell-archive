@@ -5,16 +5,10 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Visual
 
-// Weather hero card: atmospheric artwork behind primaryContainer and surfaceContainerLow cards —
-// primary typography + shape cluster in the left card, and 7-day forecast,
-// wavy divider, and detail metrics in the right card.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
-
-    // --- Layout & Geometry ---
     readonly property int heroPadding: Math.round(18 * Theming.paddingMultiplier)
 
     // Background card shapes

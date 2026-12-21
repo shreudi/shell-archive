@@ -6,12 +6,10 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Poster face (2x3+): large card layout where the headline text
-// is set as a typographic poster that re-deals on toggle.
+// Poster face (2x3+) with oversized headline typography that re-deals on toggle.
 Item {
     id: root
 
-    // --- Public API ---
     required property var tileState
 
     property real baseCellHeight: 56
@@ -28,7 +26,6 @@ Item {
     readonly property real stageTop: posterIcon.y + posterIcon.height + root.scaled(8)
     readonly property real stageHeight: posterFooter.y - stageTop - root.scaled(6)
 
-    // --- Static Axes ---
     readonly property var axesWide: ({
             "wght": 640,
             "wdth": 122,
@@ -45,11 +42,9 @@ Item {
             "ROND": 100
         })
 
-    // --- Signals ---
     signal mainToggled
     signal altActivated
 
-    // --- Functions ---
     function scaled(value) {
         return Resize.scaleForCell(value, root.baseCellHeight)
     }

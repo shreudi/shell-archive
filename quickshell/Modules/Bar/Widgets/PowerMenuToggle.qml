@@ -8,20 +8,14 @@ import qs.Modules.Bar
 Item {
     id: root
 
-    // --- Look (mirrors OsIcon) ---
     readonly property int iconSize: Theming.iconSizeLg
-
     readonly property bool materialLook: MatusConfig.bar.widgets.powerMenu.style === "material"
     readonly property bool selfChrome: root.materialLook
-
-    // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
-    // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
-    // rebinds it to the per-section resolved style on load.
+    // Rebound per-section by MatusBarSection on load
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupOnColor: Theming.surfaceOn
     property int orientation: 0
-    // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
@@ -70,15 +64,12 @@ Item {
         }
     }
 
-    // Material look: circle chip with a smaller cookie button riding it; the
-    // glyph is knocked out in the chip color.
+    // Material look: circle chip with cookie button inside
     Item {
         id: materialView
 
         readonly property bool grouped: root.groupStyle === "segmented"
         readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
-        // Knockout glyph color: the chip color on the cookie; plain primary when
-        // flat on a segmented group pill.
         readonly property color iconTint: Theming.primary
 
         visible: root.materialLook

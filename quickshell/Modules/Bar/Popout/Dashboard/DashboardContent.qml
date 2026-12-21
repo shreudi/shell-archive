@@ -16,24 +16,15 @@ import qs.Modules.Bar.Popout.Dashboard.Notes
 import qs.Modules.Bar.Popout.Dashboard.Notifications
 import qs.Modules.Bar.Popout.Dashboard.Weather
 
-// Dashboard content shell: active view on the left, vertical rail on the right.
-// Home stays warm as direct content; the remaining views lazy-load
-// behind native Loaders on first visit. closeSession returns to Home;
-// sleep/lock/screen-off flush the whole popout loader (ShellOverlays), which
-// destroys the inner views transitively. The active view's footprint sizes
-// this shell, so the popout dynamically resizes around view switches.
 RowLayout {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
     property var bar: null
     property real maxHeight: 0
     property bool showNav: true
     property bool island: false
     readonly property real effectiveMaxHeight: root.maxHeight > 0 ? root.maxHeight : (!root.bar || !root.bar.screen ? 600 : Math.max(300, root.bar.screen.height - root._popupMaxMargin))
-
-    // --- Local State ---
     property int activeIndex: 0
     property var backStack: [0]
     readonly property bool canGoBack: root.backStack.length > 1
@@ -44,13 +35,10 @@ RowLayout {
     readonly property int _popupMaxMargin: 80
     readonly property real _maxViewHeight: root.effectiveMaxHeight - Theming.panelPadding * 2
 
-    // --- Signals ---
     // Bubble-up from views so the popout host can close
     signal focusRequested
     signal dispatchAfterCloseRequested(var actionFn)
 
-    // --- Functions ---
-    // Maps view names (bar widgets / DynamicIsland) to indices — shared by both hosts.
     function viewIndex(view) {
         if (typeof view === "number")
             return view
@@ -87,8 +75,7 @@ RowLayout {
 
     spacing: Theming.spacingMd
 
-    // Active view slot — sizes to the active view's footprint; frosted while
-    // a view crossfade is mid-flight
+    // Active view slot; frosted during view crossfades
     FrostMorph {
         id: viewArea
 

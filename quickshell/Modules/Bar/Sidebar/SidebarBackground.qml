@@ -6,7 +6,6 @@ import QtQuick
 import qs.Core
 import qs.Components.Visual
 
-// Background silhouette for the Sidebar (right-edge by default, left-edge when bar is on the right)
 Item {
     id: root
 
@@ -29,16 +28,12 @@ Item {
     readonly property bool barConnected: MatusConfig.bar.mode === "connected"
     readonly property string effectiveMode: _focusSidebar ? _focusSidebar.effectiveMode : "float"
     readonly property bool isHugging: effectiveMode === "hugging"
-    // Connected hugging uses the frame band as its background; only its content
-    // follows the side-pinned jelly matrix.
+    // Hugging uses the frame band as its background; only content uses the jelly matrix.
     readonly property bool frameFillActive: root.barConnected && root.isHugging && root._focusSidebar !== null
     readonly property bool frameFillLeft: root.isLeft
     readonly property real frameFillProgress: (root.frameFillActive && root._focusSidebar) ? root._focusSidebar.visualRevealProgress : 0
     readonly property real frameFillWidth: (root.frameFillActive && root._focusSidebar) ? root._focusSidebar.sidebarWidth * root.frameFillProgress : 0
-    // Blob-field feeder (waterdrop sidebar): the body rect with the old corner
-    // table — the union with the frame ring replaces the concave flare fillets.
-    // Connected hugging feeds nothing (the swollen band is the silhouette); a
-    // plain strip feeds only when the frame ring is dropped (fullscreen).
+    // Blob-field feeder for waterdrop mode; hugging only feeds when the frame ring is dropped.
     readonly property var fieldFeed: ({
             shapes: (() => {
                     const list = root._overlays

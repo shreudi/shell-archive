@@ -9,12 +9,10 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Bar
-import qs.Modules.Bar.Components
 
 Item {
     id: root
 
-    // --- Icon Resolution ---
     readonly property int iconSize: Theming.iconSizeLg
 
     readonly property string resolvedIconPath: {
@@ -22,8 +20,7 @@ Item {
         return p.startsWith("~") ? Quickshell.env("HOME") + p.substring(1) : p
     }
 
-    // Bundled brand icons (gemini/antigravity) — pre-rasterized PNGs because
-    // the source SVGs rely on SVG filters Qt's renderer doesn't support.
+    // Pre-rasterized PNGs because source SVGs use filters Qt doesn't support
     readonly property bool isPresetIcon: MatusConfig.bar.widgets.osIcon.mode === "gemini" || MatusConfig.bar.widgets.osIcon.mode === "antigravity"
     readonly property url presetIconSource: {
         if (MatusConfig.bar.widgets.osIcon.mode === "gemini")
@@ -33,22 +30,16 @@ Item {
         return ""
     }
 
-    // Single readiness check both looks render from; fallback glyph covers
-    // auto-without-logo and custom-without-path.
     readonly property bool hasResolvedIcon: root.isPresetIcon || (MatusConfig.bar.widgets.osIcon.mode === "custom" && MatusConfig.bar.widgets.osIcon.path !== "") || (MatusConfig.bar.widgets.osIcon.mode === "auto" && MatusSystemService.osLogoResolved)
 
     readonly property bool materialLook: MatusConfig.bar.widgets.osIcon.style === "material"
     readonly property bool selfChrome: root.materialLook
     readonly property bool launcherActive: MatusOverlays.drawersContent ? MatusOverlays.drawersContent.launcherActive : false
-
-    // Same content breathing room the old base shell provided
     readonly property int padH: Math.round(4 * Theming.paddingMultiplier)
-    // Slot grouping mode — defaults to the master bar.groupStyle; MatusBarSection
-    // rebinds it to the per-section resolved style on load.
+    // Rebound per-section by MatusBarSection on load
     property string groupStyle: MatusConfig.bar.groupStyle
     property color groupOnColor: Theming.surfaceOn
     property int orientation: 0
-    // Segmented seam corners — MatusBarSection injects group radii into these
     property real slotStartRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
     property real slotEndRadius: orientation === BarGeometry.Orientation.Vertical ? width / 2 : height / 2
 
@@ -57,11 +48,10 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    // Simple look: bare icon on the group slot, slot ripple on press.
+    // Simple look
     MouseArea {
         id: simpleView
 
-        // Same content breathing room the old base shell provided
         readonly property int padH: root.padH
         readonly property bool isPillMode: root.groupStyle === "pills"
 
@@ -139,9 +129,7 @@ Item {
         }
     }
 
-    // Material look: ii-p3drovfx expressive policies-panel button — a plain
-    // circle chip with a smaller cookie button inside; the logo is knocked out
-    // in the chip color. Launcher-open settles the pair into the container palette.
+    // Material look: circle chip with cookie button inside
     Item {
         id: materialView
 
@@ -149,8 +137,6 @@ Item {
         readonly property int chipSize: Math.round(MatusConfig.bar.iconButtonSize * Theming.paddingMultiplier)
         readonly property color chipColor: root.launcherActive ? Theming.primaryContainer : Theming.primary
         readonly property color cookieColor: root.launcherActive ? Theming.primaryContainerOn : Theming.primaryOn
-        // Knockout tint: the chip color on the cookie; plain primary when flat
-        // on a segmented group pill.
         readonly property color iconTint: grouped ? Theming.primary : chipColor
 
         visible: root.materialLook
@@ -200,8 +186,7 @@ Item {
             onClicked: MatusOverlays.toggleLauncher()
         }
 
-        // Auto: distro icon via IconImage (the image://icon provider must not
-        // run through a plain async Image — it builds a QPixmap off-thread).
+        // Use IconImage — image://icon must not run through async Image
         IconImage {
             anchors.centerIn: cookieButton
             width: Math.round(materialView.chipSize * 0.45)
@@ -245,8 +230,7 @@ Item {
         }
     }
 
-    // Shared theme tint — colorization preserves internal luminance/gradient
-    // detail (vs an alpha-mask which flattens to a silhouette).
+    // Colorization preserves internal luminance detail unlike an alpha mask
     component OsIconTint: MultiEffect {
         property color tint: Theming.primary
 
