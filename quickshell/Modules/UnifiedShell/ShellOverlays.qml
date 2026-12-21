@@ -18,17 +18,15 @@ import qs.Modules.Bar.Popout.SystemMonitor
 import qs.Modules.Bar.Popout.SystemTray as SystemTray
 import qs.Modules.Bar.Popout.Taskbar as TaskbarPopout
 
-// Host for every bar widget panels and overlays
-// Also provide toggle signal for them
 Item {
     id: root
 
     required property var bar
+    readonly property bool _isDynamicIslandNotifs: root.bar && root.bar.geometry.isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup
 
-    // --- Local State ---
-    readonly property bool isDynamicIslandNotifs: root.bar && root.bar.geometry.isDynamicIslandActive && MatusConfig.bar.island.notificationsPopup
+    // Fill parent so BarPopout click-outside scrim stays screen-sized.
+    anchors.fill: parent
 
-    // Lifecycle registry
     Component.onCompleted: {
         MatusOverlays.registerOverlay("sidebar", sidebarLoader, true)
         MatusOverlays.registerOverlay("mediaPlayer", mediaPlayerLoader, false)
@@ -42,11 +40,6 @@ Item {
         MatusOverlays.registerOverlay("hub", hubLoader, false)
     }
 
-    // Fill the parent so descendants using anchors.fill propagate the screen-sized geometry.
-    // Without this, the click-outside scrim in BarPopout collapses to 0×0 and
-    // clicks outside an open popup are swallowed by the shell surface instead of triggering closeRequested.
-    anchors.fill: parent
-
     // Adaptive contrast scrim
     LazyLoader {
         id: adaptiveShadowLoader
@@ -58,11 +51,10 @@ Item {
         }
     }
 
-    // Persistent notification toast surface; visibility and input masking are managed reactively (gotchas.md §4)
-    // Suppressed in island mode when the island renders its own notification popups
+    // Persistent notification toast surface; suppressed when island renders its own popups.
     Notifications {
         bar: root.bar
-        suppressed: root.isDynamicIslandNotifs || MatusEditMode.presented
+        suppressed: root._isDynamicIslandNotifs || MatusEditMode.presented
     }
 
     Loader {
@@ -216,7 +208,7 @@ Item {
         onCancelled: _pendingAppId = ""
     }
 
-    // To toggle overlays
+    // Overlay toggle routing
     Connections {
         function onToggleSidebar() {
             MatusOverlays.requestOverlay("sidebar", "toggleToPage", [0])

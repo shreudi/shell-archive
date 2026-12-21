@@ -1,24 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 
-// Input mask for the unified shell surface: a union of the nullable mask
-// items exposed by BarContent and DrawersContent (null item = region off).
-// Each owner decides when its surface is clickable — the active-time
-// predicates live beside the state they read, not here. Everything else
-// passes through to windows below.
 Region {
     id: root
 
     required property var barContent
     required property var drawersContent
 
-    // Bar widgets (continuous, or per-island in isolated modes)
+    // Bar widgets
     Region {
         item: root.barContent ? root.barContent.contentMaskItem : null
     }
 
-    // Edge hover zones (top edge trigger, bottom anti-close buffer,
-    // floating-island bridge, vertical island/dashboard top strips)
+    // Edge hover zones
     Region {
         item: root.barContent ? root.barContent.hoverZones.topMaskItem : null
     }
@@ -46,7 +42,7 @@ Region {
         item: root.barContent ? root.barContent.sectionHitboxes.rightMaskItem : null
     }
 
-    // Dynamic island (target-footprint hitbox + expanded click catcher)
+    // Dynamic island
     Region {
         item: root.barContent ? root.barContent.dynamicIslandHitbox.hitboxMaskItem : null
     }
@@ -54,7 +50,7 @@ Region {
         item: root.barContent ? root.barContent.dynamicIslandHitbox.outsideCatcherMaskItem : null
     }
 
-    // Drawers: launcher click catcher + dock edge/content/buffer/preview
+    // Drawers
     Region {
         item: root.drawersContent ? root.drawersContent.launcherMaskItem : null
     }
