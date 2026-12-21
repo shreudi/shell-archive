@@ -6,7 +6,7 @@
 // items exposing advanceWidth(text), lineHeight and font.
 //
 // Song-paced timing constants below intentionally stay raw (motion-token
-// exception, see .agents/docs/ui/motion-and-shapes.md).
+// exception).
 
 // Lyric behavior constants.
 var metrics = {

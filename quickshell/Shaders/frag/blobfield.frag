@@ -4,8 +4,7 @@
 // silhouette (frame ring, bar, drawers, popouts, dock preview, sidebar, island)
 // is a rounded box in a signed-distance field, smooth-unioned through selective
 // joins: a shape melts only into what it declares (its join targets), never into
-// the global union. Modelled on iRiS IrisField.frag; contract in
-// .agents/docs/plans/blob-silhouette-migration.md.
+// the global union. Modelled on iRiS IrisField.frag.
 //
 // Shapes are one vec4 each (a ShaderEffect maps no uniform arrays): shapeN is
 // (centre.x, centre.y, halfW, halfH) in window pixels, cornersN its per-corner

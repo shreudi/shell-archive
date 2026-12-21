@@ -489,7 +489,6 @@ Item {
 
                 // hoverEnabled is required so newly shown rows under a stationary cursor
                 // do not synthesize an epoch-seconds timestamp and break velocity tracking.
-                // See .agents/docs/constraints/gotchas.md §14
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true // required; see comment above

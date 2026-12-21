@@ -1,13 +1,5 @@
 # GPU Fragment Shaders (`quickshell/Shaders/`)
 
-<!--
-Agent Navigation Card:
-- Domain: GLSL Fragment Shaders & Qt Shader Binary Compilation (.qsb)
-- Compilation Script: `./scripts/internal/compile-shaders.sh`
-- Compiler: `qsb` (Qt Shader Baker)
-- Related Docs: .agents/docs/constraints/performance.md, .agents/docs/ui/components.md, .agents/docs/architecture/capture-and-overlays.md
--->
-
 ## 1. Shader Catalog
 
 GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*.frag.qsb`) and consumed by `ShaderEffect` items across the shell.
