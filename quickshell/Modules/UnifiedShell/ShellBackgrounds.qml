@@ -39,7 +39,7 @@ Item {
         const barP = root.bar ? root.bar.state.revealProgress : 0
         const islandP = (root.bar && root.bar.geometry && root.bar.geometry.isVertical && root.bar.geometry.isDynamicIslandActive) ? root.bar.state.dynamicIslandRevealProgress : 0
         const drawerP = root._panelRevealProgress
-        const topPopoutP = popoutTopBg.revealProgress
+        const topPopoutP = popoutBg.topRevealProgress
         return Math.max(0, Math.min(1, Math.max(barP, islandP, drawerP, topPopoutP)))
     }
     readonly property bool _frameRingVisible: MatusConfig.bar.mode === "connected" && (!_fullscreen || (root._hasBar && MatusEditMode.presented) || root._fullscreenRevealProgress > 0)
@@ -96,7 +96,7 @@ Item {
     readonly property real _barContentHeight: bar ? bar.geometry.thickness : 0
     readonly property bool _isHugging: bar && bar.geometry.isHugging
     readonly property real _panelRevealProgress: drawerBg.panelRevealProgress
-    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, popoutTopBg.fieldFeed, drawerBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
+    readonly property var _feeders: [barBg.fieldFeed, popoutBg.fieldFeed, drawerBg.fieldFeed, sidebarBg.fieldFeed, islandBg.fieldFeed]
 
     function _insertStrongestDent(strongest: var, dent: var): void {
         if (!dent)
@@ -161,12 +161,6 @@ Item {
 
         BarPopoutBackground {
             id: popoutBg
-
-            hasBar: root._hasBar
-        }
-
-        BarPopoutTopBackground {
-            id: popoutTopBg
 
             hasBar: root._hasBar
             frameActive: root._frameRingVisible

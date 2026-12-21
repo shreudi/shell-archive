@@ -32,7 +32,7 @@ Pick the mechanism based on the **shape** of the surface casting the shadow:
 
 | Surface Shape | Mechanism | FBO Cost | Where / Examples |
 | :--- | :--- | :--- | :--- |
-| **Simple opaque `Rectangle` or uniform rounded `Rectangle`** | `MatusShellShadow` (`qs.Components.Visual`) | **0 FBO** (analytical `RectangularShadow`) | Floating bar islands (`BarFloatIsolated`), float popouts (`BarPopoutFloatCards`), float sidebar/drawer (`SidebarBackground`, `DrawerBackground`, `DockPreviewBackground`), island pill mode (`IslandBackground`), overlays/modals (`MatusFloatingWindow`, `MatusCenteredModal`, `MatusSearchDropdown`, `WallpaperPopupCard`), edit mode (`EditWidgetMenu`, `EditWidgetConfigPanel`, `CardPoster`) |
+| **Simple opaque `Rectangle` or uniform rounded `Rectangle`** | `MatusShellShadow` (`qs.Components.Visual`) | **0 FBO** (analytical `RectangularShadow`) | Floating bar islands (`BarFloatIsolated`), float popouts (`BarPopoutBackground`), float sidebar/drawer (`SidebarBackground`, `DrawerBackground`, `DockPreviewBackground`), island pill mode (`IslandBackground`), overlays/modals (`MatusFloatingWindow`, `MatusCenteredModal`, `MatusSearchDropdown`, `WallpaperPopupCard`), edit mode (`EditWidgetMenu`, `EditWidgetConfigPanel`, `CardPoster`) |
 | **Unified shell / waterdrop / connected silhouettes** | `BlobField` (`ShellBackgrounds.qml`) | **0 extra shadow FBO** (in-shader Gaussian CDF in `blobfield.frag`) | Connected frame ring, hugging bar/sidebar, waterdrop bar/popout/sidebar/drawer, `BarFloatPill` |
 | **Complex silhouettes (`MatusConcavedRect`), per-corner radii, translucent frosted glass, or text/artwork** | `layer.enabled` + `MultiEffect` using `Theming.shellShadow*` | **1 FBO** (must be decoupled from interactive children) | `WallpaperFloatingBar`, `EditModeDrawer`, `EditModeToolbar`, `IslandBackground` notch mode (`BlobField`), Lockscreen frosted glass pills/cards (`LockPasswordField`, `LockPowerMenu`, `LockQuickTools`, `LockToast`, `LockNotificationsCard`), `HubClockVisual`, `LyricsLine` |
 
@@ -67,7 +67,7 @@ MatusShellShadow {
 
 ### 3.2 `BlobField` Connected & Waterdrop Surfaces
 
-Surfaces that feed shapes into `ShellBackgrounds.qml`'s `BlobField` (`BarFieldShapes`, `BarPopoutBackground`, `BarPopoutTopBackground`, `SidebarBackground` connected/waterdrop, `DrawerBackground` connected/waterdrop) get their shadow analytically from [`blobfield.frag`](../../quickshell/Shaders/frag/blobfield.frag). Do **not** add `MatusShellShadow` or `MultiEffect` to them — only their detached `float` `Rectangle` branches (or non-ring fallback strips) use `MatusShellShadow`.
+Surfaces that feed shapes into `ShellBackgrounds.qml`'s `BlobField` (`BarFieldShapes`, `BarPopoutBackground`, `SidebarBackground` connected/waterdrop, `DrawerBackground` connected/waterdrop) get their shadow analytically from [`blobfield.frag`](../../quickshell/Shaders/frag/blobfield.frag). Do **not** add `MatusShellShadow` or `MultiEffect` to them — only their detached `float` `Rectangle` branches (or non-ring fallback strips) use `MatusShellShadow`.
 
 ### 3.3 `MultiEffect` for Complex Shapes & Translucent Frosted Glass
 
