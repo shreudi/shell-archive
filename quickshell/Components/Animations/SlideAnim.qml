@@ -1,14 +1,10 @@
 import QtQuick
 import qs.Core
 
-// Slide-in entrance preset: opacity fade (slow effects) paired with a
-// horizontal Translate settle (fast spatial, decel). The offset sign sets the
-// entry direction — negative slides in from the left, positive from the right.
-// Hosts call reset() to restore the pre-entrance state, then start().
+// Slide-in entrance preset: opacity fade + horizontal Translate settle.
 SequentialAnimation {
     id: root
 
-    // --- Public API ---
     property Item target: null
     property Translate slide: null
     property real offset: 0

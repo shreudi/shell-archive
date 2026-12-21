@@ -1,5 +1,4 @@
-// Notch-reveal spring preset: slap class at reduced speed (same bounce, slower
-// ring-down) — the shared blob reveal recipe (bar pill, sidebar sheet, Hub preview).
+// Notch-reveal spring preset (slap class at reduced speed).
 
 MatusSlapJelly {
     stiffness: 100

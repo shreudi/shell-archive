@@ -1,7 +1,6 @@
 import "./BlobJelly.js" as BlobJelly
 
-// Slap-class spring preset: hot close-slap tuning (~7x launcher gain, clamped
-// from 0.08/35% — user: too strong). Constants live in BlobJelly.js.
+// Slap-class spring preset using BlobJelly tuning.
 
 MatusJelly {
     gain: BlobJelly.slapGain

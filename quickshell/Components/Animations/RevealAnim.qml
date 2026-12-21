@@ -1,16 +1,10 @@
 import QtQuick
 import qs.Core
 
-// Trigger-driven entrance preset: replays a staggered fade + scale settle +
-// optional Translate slide every time `trigger` flips true, and auto-resets
-// while false so the next reveal always animates. Drives dashboard tab
-// switches and mode flips — no manual reset()/start() wiring needed. The
-// offset sign sets the entry direction — negative enters from the left/top,
-// positive from the right/bottom.
+// Trigger-driven entrance preset: staggered fade + scale + optional slide.
 SequentialAnimation {
     id: root
 
-    // --- Public API ---
     property Item target: null
     property bool trigger: false
     property Translate slide: null
@@ -41,11 +35,7 @@ SequentialAnimation {
             reset()
     }
 
-    // Cold construction while already triggered: the open edge may not arrive
-    // after synchronous incubation (same safety net as the warm-loader restart
-    // pattern — see StopwatchTab). Reset always runs first — initial binding
-    // evaluation fires no change signal, so targets would otherwise sit at
-    // full opacity until the deferred start, flashing before the reveal.
+    // Reset immediately so cold construction while triggered doesn't flash before deferred start.
     Component.onCompleted: {
         reset()
         if (trigger)

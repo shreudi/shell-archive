@@ -1,16 +1,11 @@
 import QtQuick
 import QtQuick.Effects
 
-// morph frost: blurs the item's content while its morph/crossfade
-// clock is mid-flight and sharpens it at settle, so state swaps hide under the
-// frost instead of hard-cutting. Wrap the morphing container with this and
-// feed it its transition clock
+// Blurs content mid-transition (progress 0→1) and disables the layer at settle.
 Item {
     id: root
 
-    // --- Public API ---
     // Transition clock: 1 = settled (sharp, layer off), 0 = fully frosted.
-    // Overshoot past either end is clamped.
     property real progress: 1
     property int blurMax: 24
 

@@ -8,15 +8,13 @@ import qs.Core
 Item {
     id: root
 
-    // Driver value (extent in px, or a dimensionless BlobJelly.closeDrive) — its velocity drives the spring.
+    // Driver value (px extent or BlobJelly.closeDrive); velocity drives the spring.
     property real source: 0
-    // Velocity → stretch gain, normalized to the extent (fraction/s). Close-biased:
-    // closing motion deforms at gain, opening at the much smaller openGain.
+    // Velocity → stretch gain (fraction/s); close-biased (gain > openGain).
     property real gain: 0.006
     property real openGain: 0.002
     property real maxStretch: 0.35
-    // Spring constants (Caelestia BlobRect defaults). Instance-overridable for
-    // slower variants — keep damping ≈ 1.13 × √stiffness for the same bounce.
+    // Keep damping ≈ 1.13 × √stiffness for the same bounce.
     property real stiffness: 200
     property real damping: 16
 
@@ -50,10 +48,7 @@ Item {
         if (root._alive || root._deformScale === 0)
             return
         root._alive = true
-        // Keep _last across re-wakes: the first integration frame must see the
-        // whole jump (Caelestia diffs positions every frame, even at rest), so a
-        // snap change from rest still springs. Only a construction-time change
-        // (before the first tick ever ran) re-seeds it.
+        // Keep _last across re-wakes so snap changes from rest still spring.
         if (root._lastTime === 0)
             root._last = root.source
         root._lastTime = Date.now()
