@@ -11,76 +11,59 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Post-snip preview toast; sits bottom-left by default and flips to the bottom-right
-// when notification popups occupy the bottom-left corner (MatusConfig.appearance.notifPosition)
 PanelWindow {
     id: root
 
-    // --- Public API ---
     property bool previewOpen: false
     property int snipEpoch: 0
     property int snipWidth: 0
     property int snipHeight: 0
     property string cropPath: ""
 
-    // --- Local State ---
-    property bool isHiding: false
-    property bool entered: false
+    property bool _isHiding: false
+    property bool _entered: false
 
-    readonly property bool active: root.previewOpen || root.isHiding
-    readonly property bool isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
+    readonly property bool _active: root.previewOpen || root._isHiding
+    readonly property bool _isHovered: cardHoverSink.containsMouse || saveMa.containsMouse || editBtn.hovered || dismissMa.containsMouse
 
-    // --- Layout & Geometry ---
-    readonly property bool flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
-    readonly property bool isBarBottom: MatusConfig.bar.position === "bottom"
-    readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
-    readonly property bool isLeftBar: MatusConfig.bar.position === "left"
-    // BarGeometry is always instantiated by BarContent; barContent is null only in the startup race, so these fall back to the pre-geometry gate there (same null-bar fallback as OsdPanelWindow).
-    readonly property var barGeometry: (MatusOverlays.barContent && MatusOverlays.barContent.geometry) ? MatusOverlays.barContent.geometry : null
+    readonly property bool _flipRight: MatusConfig.appearance.notifPosition === "bottom-left"
+    readonly property bool _isBarBottom: MatusConfig.bar.position === "bottom"
+    readonly property bool _isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
+    readonly property bool _isLeftBar: MatusConfig.bar.position === "left"
+    readonly property var _barGeometry: (MatusOverlays.barContent && MatusOverlays.barContent.geometry) ? MatusOverlays.barContent.geometry : null
     readonly property var _barState: (MatusOverlays.barContent && MatusOverlays.barContent.state) ? MatusOverlays.barContent.state : null
     readonly property bool _barRevealed: root._barState ? root._barState.barReveal : (MatusConfig.bar.autoHide !== "always")
     readonly property real _barRevealProgress: (root._barState && root._barState.revealProgress !== undefined) ? root._barState.revealProgress : (root._barRevealed ? 1 : 0)
-    readonly property bool dynamicIslandPillActive: root.barGeometry ? root.barGeometry.isDynamicIslandPill : (MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle !== "notch" && (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")))
-    readonly property real dynamicIslandFarEdge: root.barGeometry ? root.barGeometry.dynamicIslandFarEdge : (MatusConfig.bar.island.edgeMargin + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
-    readonly property int barClearance: isBarBottom ? Math.round(Math.max(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0), root.dynamicIslandPillActive ? root.dynamicIslandFarEdge : 0)) : 0
-    // Keep PanelWindow.implicitHeight fixed to card.implicitHeight + barClearance so the
-    // surface never resizes while the bottom bar hides/shows; only card.y shifts.
-    // Multiplies by _barRevealProgress so motion tracks the bar's reveal curve 1:1.
-    readonly property int _effectiveBarClearance: Math.round(root.barClearance * root._barRevealProgress)
-    // No frame term here: edgeMargin already adds it, so the gap beyond the
-    // side bar matches the bottom-bar gap (barClearance omits frame too).
-    readonly property int sideBarClearance: isVerticalBar ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0)) : 0
-    // Keep sideBarClearancePadding fixed to the full clearance so PanelWindow.implicitWidth
-    // never resizes while the bar hides/shows; only card.x shifts via _effectiveSideBarClearance.
-    readonly property int _effectiveSideBarClearance: Math.round(root.sideBarClearance * root._barRevealProgress)
-    // Window width must include the side-bar gap when the preview is anchored
-    // on the same side as the bar, otherwise the card overflows the window.
-    readonly property int sideBarClearancePadding: (isVerticalBar && ((!root.flipRight && root.isLeftBar) || (root.flipRight && !root.isLeftBar))) ? root.sideBarClearance : 0
-    readonly property int edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
-    readonly property int overshootBuffer: 40 * Theming.paddingMultiplier
-    readonly property int maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
-    readonly property int maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
-    readonly property int cardSpacing: Math.round(8 * Theming.spacingMultiplier)
-    readonly property int borderWidth: Math.round(2 * Theming.paddingMultiplier)
-    readonly property real previewAspect: (root.snipWidth > 0 && root.snipHeight > 0) ? (root.snipWidth / root.snipHeight) : (16 / 9)
-    readonly property int previewW: Math.round(Math.min(maxPreviewWidth, maxPreviewHeight * previewAspect))
-    readonly property int previewH: Math.round(previewW / previewAspect)
-    readonly property int editBtnSize: Math.round(54 * Theming.paddingMultiplier)
-    readonly property int toolbarBtnHeight: Math.round(44 * Theming.paddingMultiplier)
-    readonly property int toolbarPadding: Math.round(6 * Theming.paddingMultiplier)
-    readonly property int toolbarSpacing: Math.round(8 * Theming.spacingMultiplier)
-    readonly property int toolbarH: toolbarBtnHeight + toolbarPadding * 2
+    readonly property bool _dynamicIslandPillActive: root._barGeometry ? root._barGeometry.isDynamicIslandPill : (MatusConfig.bar.island.enabled && MatusConfig.bar.islandStyle !== "notch" && (MatusConfig.bar.mode === "transparent" || (MatusConfig.bar.mode === "float" && MatusConfig.bar.floatStyle === "isolated")))
+    readonly property real _dynamicIslandFarEdge: root._barGeometry ? root._barGeometry.dynamicIslandFarEdge : (MatusConfig.bar.island.edgeMargin + Math.floor(Theming.barPadding / 2) + (Theming.barHeight + Theming.islandHeight) / 2)
+    readonly property int _barClearance: root._isBarBottom ? Math.round(Math.max(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0), root._dynamicIslandPillActive ? root._dynamicIslandFarEdge : 0)) : 0
+    // Keep surface height fixed across bar reveals; shift card.y instead
+    readonly property int _effectiveBarClearance: Math.round(root._barClearance * root._barRevealProgress)
+    readonly property int _sideBarClearance: root._isVerticalBar ? Math.round(Theming.barHeight + Theming.barPadding + ((MatusConfig.bar.mode === "float" || MatusConfig.bar.mode === "transparent") ? MatusConfig.bar.floatEdgeMargin : 0)) : 0
+    readonly property int _effectiveSideBarClearance: Math.round(root._sideBarClearance * root._barRevealProgress)
+    // Reserve full side-bar clearance so PanelWindow width never resizes on reveal
+    readonly property int _sideBarClearancePadding: (root._isVerticalBar && ((!root._flipRight && root._isLeftBar) || (root._flipRight && !root._isLeftBar))) ? root._sideBarClearance : 0
+    readonly property int _edgeMargin: Theming.spacingLg + (MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0)
+    readonly property int _overshootBuffer: 40 * Theming.paddingMultiplier
+    readonly property int _maxPreviewWidth: Math.round(320 * Theming.paddingMultiplier)
+    readonly property int _maxPreviewHeight: Math.round(220 * Theming.paddingMultiplier)
+    readonly property int _cardSpacing: Math.round(8 * Theming.spacingMultiplier)
+    readonly property int _borderWidth: Math.round(2 * Theming.paddingMultiplier)
+    readonly property real _previewAspect: (root.snipWidth > 0 && root.snipHeight > 0) ? (root.snipWidth / root.snipHeight) : (16 / 9)
+    readonly property int _previewW: Math.round(Math.min(root._maxPreviewWidth, root._maxPreviewHeight * root._previewAspect))
+    readonly property int _previewH: Math.round(root._previewW / root._previewAspect)
+    readonly property int _editBtnSize: Math.round(54 * Theming.paddingMultiplier)
+    readonly property int _toolbarBtnHeight: Math.round(44 * Theming.paddingMultiplier)
+    readonly property int _toolbarPadding: Math.round(6 * Theming.paddingMultiplier)
+    readonly property int _toolbarSpacing: Math.round(8 * Theming.spacingMultiplier)
+    readonly property int _toolbarH: root._toolbarBtnHeight + root._toolbarPadding * 2
 
-    // --- Signals ---
     signal saveRequested
     signal editRequested
     signal dismissRequested
-
-    // Emitted when the exit animation completes (destroy-on-close).
     signal closeFinished
 
-    // --- Window Settings ---
-    visible: root.active
+    visible: root._active
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
@@ -89,14 +72,14 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     anchors.bottom: true
-    anchors.left: !root.flipRight
-    anchors.right: root.flipRight
+    anchors.left: !root._flipRight
+    anchors.right: root._flipRight
     margins.left: 0
     margins.right: 0
-    margins.bottom: root.edgeMargin
+    margins.bottom: root._edgeMargin
 
-    implicitWidth: card.implicitWidth + root.edgeMargin + root.overshootBuffer + root.sideBarClearancePadding
-    implicitHeight: card.implicitHeight + root.barClearance
+    implicitWidth: card.implicitWidth + root._edgeMargin + root._overshootBuffer + root._sideBarClearancePadding
+    implicitHeight: card.implicitHeight + root._barClearance
 
     mask: Region {
         item: card
@@ -105,47 +88,46 @@ PanelWindow {
     onPreviewOpenChanged: {
         if (root.previewOpen) {
             hideTimer.stop()
-            root.isHiding = false
+            root._isHiding = false
         } else {
-            root.isHiding = true
+            root._isHiding = true
             hideTimer.restart()
         }
     }
 
     Component.onCompleted: Qt.callLater(function () {
         if (root.previewOpen)
-            root.entered = true
+            root._entered = true
     })
 
-    // Graceful Teardown Timer
     Timer {
         id: hideTimer
 
         interval: MatusMotion.durationDefaultSpatial + 50
         onTriggered: {
-            root.isHiding = false
+            root._isHiding = false
             root.closeFinished()
         }
     }
 
-    // Auto-dismiss timer (pauses on hover)
+    // Auto-dismiss timer (paused on hover)
     Timer {
         interval: 6000
-        running: root.previewOpen && !root.isHovered
+        running: root.previewOpen && !root._isHovered
         onTriggered: root.dismissRequested()
     }
 
-    // Preview container sliding horizontally from screen edge
+    // Preview toast container
     Item {
         id: card
 
         width: implicitWidth
         height: implicitHeight
-        implicitWidth: Math.max(root.previewW + root.borderWidth * 2, toolbarContainer.Layout.preferredWidth + root.editBtnSize + Math.round(8 * Theming.paddingMultiplier))
-        implicitHeight: root.previewH + root.borderWidth * 2 + root.cardSpacing + root.toolbarH
+        implicitWidth: Math.max(root._previewW + root._borderWidth * 2, toolbarContainer.Layout.preferredWidth + root._editBtnSize + Math.round(8 * Theming.paddingMultiplier))
+        implicitHeight: root._previewH + root._borderWidth * 2 + root._cardSpacing + root._toolbarH
 
-        x: (root.previewOpen && root.entered) ? (root.flipRight ? parent.width - width - root.edgeMargin - (root.isVerticalBar && !root.isLeftBar ? root._effectiveSideBarClearance : 0) : root.edgeMargin + (root.isVerticalBar && root.isLeftBar ? root._effectiveSideBarClearance : 0)) : (root.flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
-        y: root.barClearance - root._effectiveBarClearance
+        x: (root.previewOpen && root._entered) ? (root._flipRight ? parent.width - width - root._edgeMargin - (root._isVerticalBar && !root._isLeftBar ? root._effectiveSideBarClearance : 0) : root._edgeMargin + (root._isVerticalBar && root._isLeftBar ? root._effectiveSideBarClearance : 0)) : (root._flipRight ? parent.width + Theming.spacingLg : -width - Theming.spacingLg)
+        y: root._barClearance - root._effectiveBarClearance
 
         Behavior on x {
             MatusAnim {
@@ -163,15 +145,14 @@ PanelWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            spacing: root.cardSpacing
+            spacing: root._cardSpacing
 
-            // Top screenshot preview card with outer accent border
+            // Screenshot preview card
             Item {
-                Layout.preferredWidth: root.previewW + root.borderWidth * 2
-                Layout.preferredHeight: root.previewH + root.borderWidth * 2
+                Layout.preferredWidth: root._previewW + root._borderWidth * 2
+                Layout.preferredHeight: root._previewH + root._borderWidth * 2
                 Layout.alignment: Qt.AlignLeft
 
-                // Outer border/frame background
                 Rectangle {
                     id: outerFrame
 
@@ -180,34 +161,32 @@ PanelWindow {
                     color: Theming.mix(Theming.primaryContainer, Theming.primary, 0.4)
                 }
 
-                // Dedicated background rectangle for base transparency
                 Rectangle {
                     id: imageCardBg
 
                     anchors.fill: parent
-                    anchors.margins: root.borderWidth
-                    radius: Math.max(0, Theming.radiusLg - root.borderWidth)
+                    anchors.margins: root._borderWidth
+                    radius: Math.max(0, Theming.radiusLg - root._borderWidth)
                     color: Theming.surfaceContainer
                     opacity: Theming.shellSurfaceOpacity
                 }
 
-                // Masked screenshot crop
                 ClippingRectangle {
                     id: imageCropWrapper
 
                     anchors.fill: parent
-                    anchors.margins: root.borderWidth
-                    radius: Math.max(0, Theming.radiusLg - root.borderWidth)
+                    anchors.margins: root._borderWidth
+                    radius: Math.max(0, Theming.radiusLg - root._borderWidth)
                     color: "transparent"
 
                     Image {
                         id: thumbImage
 
                         anchors.fill: parent
-                        source: (root.cropPath !== "" && root.snipEpoch > 0 && (root.previewOpen || root.isHiding)) ? "file://" + root.cropPath + "?t=" + root.snipEpoch : ""
-                        sourceSize: Qt.size(root.previewW * 2, root.previewH * 2)
+                        source: (root.cropPath !== "" && root.snipEpoch > 0 && (root.previewOpen || root._isHiding)) ? "file://" + root.cropPath + "?t=" + root.snipEpoch : ""
+                        sourceSize: Qt.size(root._previewW * 2, root._previewH * 2)
                         cache: false
-                        asynchronous: true // dont block UI thread
+                        asynchronous: true
                         fillMode: Image.PreserveAspectCrop
                         smooth: true
                         visible: status === Image.Ready
@@ -219,15 +198,14 @@ PanelWindow {
                 }
             }
 
-            // Bottom toolbar pill container
+            // Bottom toolbar pill
             Item {
                 id: toolbarContainer
 
-                Layout.preferredHeight: root.toolbarH
-                Layout.preferredWidth: toolbarRow.implicitWidth + root.toolbarPadding * 2
+                Layout.preferredHeight: root._toolbarH
+                Layout.preferredWidth: toolbarRow.implicitWidth + root._toolbarPadding * 2
                 Layout.alignment: Qt.AlignLeft
 
-                // Dedicated background rectangle for base transparency & shadow
                 Rectangle {
                     id: toolbarBg
 
@@ -241,16 +219,16 @@ PanelWindow {
                     id: toolbarRow
 
                     anchors.fill: parent
-                    anchors.margins: root.toolbarPadding
-                    spacing: root.toolbarSpacing
+                    anchors.margins: root._toolbarPadding
+                    spacing: root._toolbarSpacing
 
-                    // Save extended pill button
+                    // Save button
                     Rectangle {
                         id: saveBtn
 
-                        Layout.preferredHeight: root.toolbarBtnHeight
+                        Layout.preferredHeight: root._toolbarBtnHeight
                         implicitWidth: saveRow.implicitWidth + Math.round(24 * Theming.paddingMultiplier)
-                        radius: root.toolbarBtnHeight / 2
+                        radius: root._toolbarBtnHeight / 2
                         color: saveMa.pressed ? Theming.mix(Theming.primaryContainer, Theming.primaryContainerOn, 0.75) : (saveMa.containsMouse ? Theming.mix(Theming.primaryContainer, Theming.primaryContainerOn, 0.88) : Theming.primaryContainer)
 
                         Behavior on color {
@@ -293,9 +271,9 @@ PanelWindow {
                     Rectangle {
                         id: dismissBtn
 
-                        Layout.preferredWidth: root.toolbarBtnHeight
-                        Layout.preferredHeight: root.toolbarBtnHeight
-                        radius: root.toolbarBtnHeight / 2
+                        Layout.preferredWidth: root._toolbarBtnHeight
+                        Layout.preferredHeight: root._toolbarBtnHeight
+                        radius: root._toolbarBtnHeight / 2
                         color: dismissMa.containsMouse ? Theming.withAlpha(Theming.error, Theming.opacityHover) : Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
 
                         MatusIcon {
@@ -316,7 +294,7 @@ PanelWindow {
                     }
                 }
 
-                // Edit button (opens swappy)
+                // Edit button
                 MatusIconButton {
                     id: editBtn
 
@@ -325,8 +303,7 @@ PanelWindow {
                     anchors.verticalCenter: toolbarContainer.verticalCenter
                     onClicked: root.editRequested()
 
-                    // Matches fab menu
-                    buttonSize: root.editBtnSize
+                    buttonSize: root._editBtnSize
                     iconName: "edit"
                     restShape: MaterialShape.Shape.Circle
                     morphShape: MaterialShape.Shape.Square

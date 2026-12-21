@@ -15,59 +15,52 @@ import qs.Modules.Lockscreen.Components
 WlSessionLockSurface {
     id: root
 
-    // --- Public API ---
     required property WlSessionLock lock
     readonly property bool isPrimary: root.screen === Quickshell.screens[0]
 
-    // --- Layout & Geometry ---
-    readonly property real fieldWidth: Math.round(360 * Theming.paddingMultiplier)
-    readonly property real topMargin: Math.round(96 * Theming.paddingMultiplier)
-    readonly property real sideMargin: Math.round(72 * Theming.paddingMultiplier)
-    readonly property real bottomMargin: Math.round(56 * Theming.paddingMultiplier)
+    readonly property real _fieldWidth: Math.round(360 * Theming.paddingMultiplier)
+    readonly property real _topMargin: Math.round(96 * Theming.paddingMultiplier)
+    readonly property real _sideMargin: Math.round(72 * Theming.paddingMultiplier)
+    readonly property real _bottomMargin: Math.round(56 * Theming.paddingMultiplier)
 
-    // --- Local State ---
-    readonly property color resolvedBlurColor: (MatusConfig.configLoaded && MatusConfig.lockscreen.blurColor === "shadow") ? Theming.shadow : Theming.surface
-    property real bgBlur: 0.0
-    property real bgScale: 1.035
-    property bool anyHolding: false
-    property bool surfaceReady: false
-    readonly property var player: MatusMprisService.activePlayer
+    readonly property color _resolvedBlurColor: (MatusConfig.configLoaded && MatusConfig.lockscreen.blurColor === "shadow") ? Theming.shadow : Theming.surface
+    property real _bgBlur: 0.0
+    property real _bgScale: 1.035
+    property bool _anyHolding: false
+    property bool _surfaceReady: false
+    readonly property var _player: MatusMprisService.activePlayer
 
-    // --- Parallax Alignment (matches desktop wallpaper 1:1 to eliminate transition nudge) ---
-    readonly property string monName: root.screen ? root.screen.name : ""
-    readonly property bool parallaxActive: MatusConfig.configLoaded && MatusConfig.lockscreen.parallaxEnabled && MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
-    readonly property real parallaxZoom: root.parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
-    readonly property int parallaxChunkSize: 10
-    readonly property int currentLockWsId: {
-        if (root.monName && MatusLockService.temporaryWorkspaces[root.monName] !== undefined)
-            return Math.max(1, MatusLockService.temporaryWorkspaces[root.monName])
+    // Parallax matches desktop wallpaper 1:1 to avoid transition nudge
+    readonly property string _monName: root.screen ? root.screen.name : ""
+    readonly property bool _parallaxActive: MatusConfig.configLoaded && MatusConfig.lockscreen.parallaxEnabled && MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0
+    readonly property real _parallaxZoom: root._parallaxActive ? MatusConfig.wallpaper.parallaxZoom : 1.0
+    readonly property int _parallaxChunkSize: 10
+    readonly property int _currentLockWsId: {
+        if (root._monName && MatusLockService.temporaryWorkspaces[root._monName] !== undefined)
+            return Math.max(1, MatusLockService.temporaryWorkspaces[root._monName])
         return Math.max(1, Hyprland.monitorFor(root.screen)?.activeWorkspace?.id ?? 1)
     }
-    readonly property real lockWsFraction: Math.max(0, Math.min(1, ((root.currentLockWsId - 1) % root.parallaxChunkSize) / (root.parallaxChunkSize - 1)))
-    readonly property real parallaxFractionX: (root.parallaxActive && !MatusConfig.wallpaper.parallaxVertical) ? root.lockWsFraction : 0.5
-    readonly property real parallaxFractionY: (root.parallaxActive && MatusConfig.wallpaper.parallaxVertical) ? root.lockWsFraction : 0.5
+    readonly property real _lockWsFraction: Math.max(0, Math.min(1, ((root._currentLockWsId - 1) % root._parallaxChunkSize) / (root._parallaxChunkSize - 1)))
+    readonly property real _parallaxFractionX: (root._parallaxActive && !MatusConfig.wallpaper.parallaxVertical) ? root._lockWsFraction : 0.5
+    readonly property real _parallaxFractionY: (root._parallaxActive && MatusConfig.wallpaper.parallaxVertical) ? root._lockWsFraction : 0.5
 
-    // --- Functions ---
-    function restoreFocus() {
+    function _restoreFocus(): void {
         if (!keyHandler.activeFocus)
             keyHandler.forceActiveFocus()
     }
 
     color: "transparent"
-    Component.onCompleted: {
-        root.restoreFocus()
-    }
+    Component.onCompleted: root._restoreFocus()
 
-    // Intro animation: M3 Expressive Depth Breath (wallpaper recedes 1.035 -> 1.0 with blur + content advances 0.94 -> 1.0)
+    // Intro animation
     ParallelAnimation {
         id: initAnim
 
         running: true
 
-        // Background frost morph: ramp blur in-place from sharp to frosted
         NumberAnimation {
             target: root
-            property: "bgBlur"
+            property: "_bgBlur"
             from: 0.0
             to: 1.0
             duration: MatusMotion.durationMedium4
@@ -75,10 +68,9 @@ WlSessionLockSurface {
             easing.bezierCurve: MatusMotion.curveStandardDecel
         }
 
-        // Background depth settle: subtle 3D pull-back as camera recedes
         NumberAnimation {
             target: root
-            property: "bgScale"
+            property: "_bgScale"
             from: 1.035
             to: 1.000
             duration: MatusMotion.durationLong4
@@ -86,7 +78,6 @@ WlSessionLockSurface {
             easing.bezierCurve: MatusMotion.curveEmphasizedDecel
         }
 
-        // Foreground content: slight pause + 3D advance settle
         SequentialAnimation {
             PauseAnimation {
                 duration: MatusMotion.durationShort2
@@ -125,12 +116,12 @@ WlSessionLockSurface {
             }
 
             ScriptAction {
-                script: root.surfaceReady = true
+                script: root._surfaceReady = true
             }
         }
     }
 
-    // Exit animation: fade content, unblur wallpaper, and zoom back to sharp desktop scale
+    // Unlock exit animation
     ParallelAnimation {
         id: unlockAnim
 
@@ -156,7 +147,7 @@ WlSessionLockSurface {
 
         NumberAnimation {
             target: root
-            property: "bgBlur"
+            property: "_bgBlur"
             to: 0.0
             duration: MatusMotion.durationMedium4
             easing.type: Easing.BezierSpline
@@ -165,7 +156,7 @@ WlSessionLockSurface {
 
         NumberAnimation {
             target: root
-            property: "bgScale"
+            property: "_bgScale"
             to: 1.035
             duration: MatusMotion.durationMedium4
             easing.type: Easing.BezierSpline
@@ -173,57 +164,57 @@ WlSessionLockSurface {
         }
     }
 
-    // Refocus key handler on outside clicks (full-surface hover sink)
+    // Focus sink for outside clicks
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: root.restoreFocus()
+        onClicked: root._restoreFocus()
     }
 
-    // Opaque base behind blur
+    // Base tint behind blur
     Rectangle {
         anchors.fill: parent
-        color: root.resolvedBlurColor
-        opacity: root.bgBlur * (MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.0)
+        color: root._resolvedBlurColor
+        opacity: root._bgBlur * (MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.0)
     }
 
-    // Wallpaper container matching desktop viewport & parallax offsets
+    // Wallpaper source matching desktop parallax
     Item {
         id: wallpaperViewport
 
         anchors.fill: parent
         clip: true
-        scale: root.bgScale
+        scale: root._bgScale
         transformOrigin: Item.Center
         visible: false
 
         Image {
             id: wallpaperSource
 
-            property bool loadFailed: false
-            readonly property url defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
-            readonly property real cacheZoom: (MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0) ? MatusConfig.wallpaper.parallaxZoom : 1.0
+            property bool _loadFailed: false
+            readonly property url _defaultWallpaper: Qt.resolvedUrl("../../assets/wallpaper/matushell.png")
+            readonly property real _cacheZoom: (MatusConfig.wallpaper.parallaxEnabled && MatusConfig.wallpaper.parallaxZoom > 1.0) ? MatusConfig.wallpaper.parallaxZoom : 1.0
 
-            width: root.parallaxActive ? (parent.width * root.parallaxZoom) : parent.width
-            height: root.parallaxActive ? (parent.height * root.parallaxZoom) : parent.height
-            x: root.parallaxActive ? (-(width - parent.width) * root.parallaxFractionX) : 0
-            y: root.parallaxActive ? (-(height - parent.height) * root.parallaxFractionY) : 0
-            source: (!loadFailed && MatusWallpaperService.stillImageUrl !== "") ? MatusWallpaperService.stillImageUrl : defaultWallpaper
+            width: root._parallaxActive ? (parent.width * root._parallaxZoom) : parent.width
+            height: root._parallaxActive ? (parent.height * root._parallaxZoom) : parent.height
+            x: root._parallaxActive ? (-(width - parent.width) * root._parallaxFractionX) : 0
+            y: root._parallaxActive ? (-(height - parent.height) * root._parallaxFractionY) : 0
+            source: (!wallpaperSource._loadFailed && MatusWallpaperService.stillImageUrl !== "") ? MatusWallpaperService.stillImageUrl : wallpaperSource._defaultWallpaper
             fillMode: Image.PreserveAspectCrop
-            // don't use asynchronous loading here, because it can cause a black flash when the wallpaper stillImage is loading
+            // Synchronous decode prevents a black flash when locking
             asynchronous: false
             cache: true
-            sourceSize: Qt.size(Math.round(parent.width * cacheZoom * Screen.devicePixelRatio), Math.round(parent.height * cacheZoom * Screen.devicePixelRatio))
+            sourceSize: Qt.size(Math.round(parent.width * wallpaperSource._cacheZoom * Screen.devicePixelRatio), Math.round(parent.height * wallpaperSource._cacheZoom * Screen.devicePixelRatio))
             onStatusChanged: {
                 if (status === Image.Error)
-                    loadFailed = true
+                    wallpaperSource._loadFailed = true
                 else if (status === Image.Ready)
-                    loadFailed = false
+                    wallpaperSource._loadFailed = false
             }
 
             Connections {
                 function onStillImageUrlChanged() {
-                    wallpaperSource.loadFailed = false
+                    wallpaperSource._loadFailed = false
                 }
 
                 target: MatusWallpaperService
@@ -231,7 +222,7 @@ WlSessionLockSurface {
         }
     }
 
-    // Downsampled Gaussian blur container + scrim + vignette
+    // Blur, scrim, and vignette stack
     Item {
         id: blurContainer
 
@@ -254,20 +245,18 @@ WlSessionLockSurface {
             source: wallpaperSourceItem
             scale: 1.0
             blurEnabled: MatusConfig.configLoaded ? MatusConfig.lockscreen.blurStrength > 0 : true
-            blur: (MatusConfig.configLoaded ? (MatusConfig.lockscreen.blurStrength / 100) : 1.0) * root.bgBlur
+            blur: (MatusConfig.configLoaded ? (MatusConfig.lockscreen.blurStrength / 100) : 1.0) * root._bgBlur
             blurMax: 64
             blurMultiplier: 1.0
             autoPaddingEnabled: false
         }
 
-        // Color wash / scrim for enhanced contrast and readability
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(root.resolvedBlurColor, MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.0)
-            opacity: root.bgBlur
+            color: Theming.withAlpha(root._resolvedBlurColor, MatusConfig.configLoaded ? (MatusConfig.lockscreen.tintStrength / 100) : 0.0)
+            opacity: root._bgBlur
         }
 
-        // Cinematic radial vignette for M3 Expressive depth (GPU ShaderEffect)
         ShaderEffect {
             id: vignetteShader
 
@@ -276,14 +265,14 @@ WlSessionLockSurface {
             readonly property real maxAlpha: 0.60
 
             anchors.fill: parent
-            opacity: (MatusConfig.configLoaded ? (MatusConfig.lockscreen.vignetteStrength / 100) : 0.65) * root.bgBlur
+            opacity: (MatusConfig.configLoaded ? (MatusConfig.lockscreen.vignetteStrength / 100) : 0.65) * root._bgBlur
             visible: opacity > 0
             blending: true
             fragmentShader: Qt.resolvedUrl("../../Shaders/qsb/lockvignette.frag.qsb")
         }
     }
 
-    // Unlocking radial ripple wave effect (rendered on top of blur & behind UI)
+    // Unlock ripple wave
     LockRippleEffect {
         id: rippleEffect
 
@@ -292,19 +281,17 @@ WlSessionLockSurface {
         z: 2
     }
 
-    // Key handler: collects password keystrokes across all lock surfaces
+    // Password key input handler
     FocusScope {
         id: keyHandler
 
         enabled: true
         focus: true
-        Component.onCompleted: {
-            forceActiveFocus()
-        }
+        Component.onCompleted: forceActiveFocus()
         Keys.onPressed: function (event) {
             event.accepted = true
             if (event.key === Qt.Key_CapsLock) {
-                // Ask the daemon for the real state — blind local toggles desync (auto-repeat, missed presses).
+                // Query daemon for real state — local toggles desync on auto-repeat
                 if (MatusDaemonService.isConnected)
                     MatusDaemonService.send("get_keyboard_locks")
                 return
@@ -339,7 +326,7 @@ WlSessionLockSurface {
         }
     }
 
-    // Content layer: clock + now playing top-left, notifs top-right, auth bottom-center, tools bottom-left, power bottom-right
+    // Foreground lockscreen content
     Item {
         id: content
 
@@ -354,14 +341,14 @@ WlSessionLockSurface {
             id: contentSlide
         }
 
-        // Top-left: Decoupled digital clock with live date/weather and glance/media cluster
+        // Clock and glance/media stack (top-left)
         ColumnLayout {
             id: clockSection
 
             anchors.left: parent.left
             anchors.top: parent.top
-            anchors.leftMargin: root.sideMargin
-            anchors.topMargin: root.topMargin
+            anchors.leftMargin: root._sideMargin
+            anchors.topMargin: root._topMargin
             spacing: 0
 
             LockClock {
@@ -371,30 +358,29 @@ WlSessionLockSurface {
             }
 
             LockAtAGlance {
-                player: root.player
+                player: root._player
                 visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showAtAGlance
             }
         }
 
-        // Top-right: Translucent glass notifications card aligned with top of the clock section
+        // Notifications deck (top-right)
         LockNotificationsCard {
             anchors.right: parent.right
             anchors.top: clockSection.top
             anchors.topMargin: Math.round(30 * Theming.paddingMultiplier)
-            anchors.rightMargin: root.sideMargin
+            anchors.rightMargin: root._sideMargin
             visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showNotifications
         }
 
-        // Bottom-center: User profile avatar, username, password field, and confirmation hint
+        // Auth column (bottom-center)
         ColumnLayout {
             id: authColumn
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: root.bottomMargin
+            anchors.bottomMargin: root._bottomMargin
             spacing: Math.round(14 * Theming.spacingMultiplier)
 
-            // User profile avatar
             MatusMaskedImage {
                 Layout.alignment: Qt.AlignHCenter
                 implicitWidth: Math.round(76 * Theming.paddingMultiplier)
@@ -411,7 +397,6 @@ WlSessionLockSurface {
                 visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showAvatar
             }
 
-            // Username
             MatusText {
                 Layout.alignment: Qt.AlignHCenter
                 text: MatusSystemService.username || (MatusLockService.userName ? MatusLockService.userName : "User")
@@ -420,43 +405,41 @@ WlSessionLockSurface {
                 color: Theming.surfaceOn
             }
 
-            // Password entry field
             LockPasswordField {
                 id: passwordField
 
                 Layout.alignment: Qt.AlignHCenter
-                maxWidth: root.fieldWidth
+                maxWidth: root._fieldWidth
                 buffer: MatusLockService.buffer
                 isError: MatusLockService.isError
                 isAuthenticating: MatusLockService.isAuthenticating
                 isCapsLock: MatusLockService.capsLock
                 onSubmitted: {
                     MatusLockService.submitPassword()
-                    root.restoreFocus()
+                    root._restoreFocus()
                 }
-                onFocusRequested: root.restoreFocus()
+                onFocusRequested: root._restoreFocus()
             }
 
-            // Destructive action / auth hint
             RowLayout {
                 id: hintRow
 
                 Layout.alignment: Qt.AlignHCenter
                 spacing: Theming.spacingSm
-                opacity: root.anyHolding ? 1 : Theming.opacityHint
+                opacity: root._anyHolding ? 1 : Theming.opacityHint
 
                 MatusIcon {
+                    Layout.alignment: Qt.AlignVCenter
                     text: "touch_app"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     font.pixelSize: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 MatusText {
-                    text: root.anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
+                    Layout.alignment: Qt.AlignVCenter
+                    text: root._anyHolding ? "Hold to confirm..." : "Hold destructive actions to confirm"
                     color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                     size: Theming.fontSizeSmallie
-                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 Behavior on opacity {
@@ -467,31 +450,31 @@ WlSessionLockSurface {
             }
         }
 
-        // Bottom-left: Expanding quick lock utilities (DND, Night Light, Audio Mute)
+        // Quick tools pill (bottom-left)
         LockQuickTools {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
-            anchors.leftMargin: root.sideMargin
-            anchors.bottomMargin: root.bottomMargin
+            anchors.leftMargin: root._sideMargin
+            anchors.bottomMargin: root._bottomMargin
             visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showQuickTools
-            onFocusRequested: root.restoreFocus()
+            onFocusRequested: root._restoreFocus()
         }
 
-        // Bottom-right: Expanding floating power action menu (Poweroff, Reboot, Suspend)
+        // Power menu pill (bottom-right)
         LockPowerMenu {
             id: powerMenu
 
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.rightMargin: root.sideMargin
-            anchors.bottomMargin: root.bottomMargin
+            anchors.rightMargin: root._sideMargin
+            anchors.bottomMargin: root._bottomMargin
             visible: MatusConfig.configLoaded && MatusConfig.lockscreen.showPowerMenu
-            onFocusRequested: root.restoreFocus()
-            onAnyHoldingChanged: root.anyHolding = powerMenu.anyHolding
+            onFocusRequested: root._restoreFocus()
+            onAnyHoldingChanged: root._anyHolding = powerMenu.anyHolding
         }
     }
 
-    // Dynamic lock status pill & error toast floating top-center
+    // Status pill and error toast (top-center)
     LockToast {
         id: toast
 
@@ -509,7 +492,7 @@ WlSessionLockSurface {
 
     RevealAnim {
         target: toast
-        trigger: root.surfaceReady && root.isPrimary
+        trigger: root._surfaceReady && root.isPrimary
         slide: toastSlide
         vertical: true
         offset: -Math.round(18 * Theming.paddingMultiplier)
@@ -517,7 +500,7 @@ WlSessionLockSurface {
         delayBase: 60
     }
 
-    // Screen corners
+    // Screen bezel corners
     Item {
         anchors.fill: parent
         visible: MatusConfig.configLoaded && MatusConfig.appearance.screenCornerMode > 0
@@ -566,20 +549,20 @@ WlSessionLockSurface {
 
         function onLockedChanged() {
             if (MatusLockService.locked) {
-                root.bgBlur = 1.0
-                root.bgScale = 1.0
-                root.surfaceReady = true
+                root._bgBlur = 1.0
+                root._bgScale = 1.0
+                root._surfaceReady = true
             } else {
-                root.surfaceReady = false
-                root.bgBlur = 0.0
-                root.bgScale = 1.035
+                root._surfaceReady = false
+                root._bgBlur = 0.0
+                root._bgScale = 1.035
             }
         }
 
         function onIsErrorChanged() {
             if (MatusLockService.isError) {
                 toast.show()
-                root.restoreFocus()
+                root._restoreFocus()
             }
         }
 

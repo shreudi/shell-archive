@@ -3,57 +3,47 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell
 import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Expanding floating power menu for the lockscreen: starts as a single circle,
-// morphs into a full power options row on click, with MultiEffect blurred shadow and clipped content.
 Item {
     id: root
 
-    // --- Public API ---
     property bool anyHolding: false
 
-    // --- Local State ---
-    property bool expanded: false
-    readonly property real buttonSize: Math.round(44 * Theming.paddingMultiplier)
-    readonly property real rowHeight: Math.round(52 * Theming.paddingMultiplier)
+    property bool _expanded: false
+    readonly property real _buttonSize: Math.round(44 * Theming.paddingMultiplier)
+    readonly property real _rowHeight: Math.round(52 * Theming.paddingMultiplier)
 
-    // --- Signals ---
     signal focusRequested
 
-    // --- Functions ---
-    function toggle() {
-        root.expanded = !root.expanded
+    function _toggle(): void {
+        root._expanded = !root._expanded
         root.focusRequested()
     }
 
-    // --- Layout & Geometry ---
-    implicitHeight: root.rowHeight
-    implicitWidth: root.expanded ? contentRow.implicitWidth + Math.round(8 * Theming.paddingMultiplier) : root.rowHeight
+    implicitHeight: root._rowHeight
+    implicitWidth: root._expanded ? contentRow.implicitWidth + Math.round(8 * Theming.paddingMultiplier) : root._rowHeight
     height: implicitHeight
     width: implicitWidth
 
     Behavior on implicitWidth {
         MatusAnim {
-            id: menuWidthAnim
-
             type: MatusAnim.FastSpatial
         }
     }
 
-    // Frosted glass background pill with MultiEffect shadow (RectangularShadow fills behind translucent glass and darkens it)
+    // Shadowed glass pill background (MultiEffect avoids dark fill behind translucent glass)
     Rectangle {
         id: bgRect
 
-        readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+        readonly property real _baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
 
         anchors.fill: parent
         radius: height / 2
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? Math.min(1.0, bgRect.baseAlpha + 0.04) : bgRect.baseAlpha)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root._expanded ? Math.min(1.0, bgRect._baseAlpha + 0.04) : bgRect._baseAlpha)
 
         layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
@@ -79,7 +69,7 @@ Item {
         acceptedButtons: Qt.NoButton
     }
 
-    // Content container clipped to the animated pill geometry
+    // Clipped pill content
     Item {
         id: contentWrapper
 
@@ -94,12 +84,12 @@ Item {
             anchors.rightMargin: Math.round(4 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            // Expanded actions (Suspend, Reboot, Poweroff)
+            // Expanded power actions
             RowLayout {
                 spacing: Math.round(6 * Theming.spacingMultiplier)
                 visible: opacity > 0
-                opacity: root.expanded ? 1 : 0
-                scale: root.expanded ? 1 : 0.8
+                opacity: root._expanded ? 1 : 0
+                scale: root._expanded ? 1 : 0.8
 
                 Behavior on opacity {
                     MatusAnim {
@@ -113,10 +103,10 @@ Item {
                     }
                 }
 
-                // Poweroff (Hold to confirm)
+                // Poweroff button
                 LockPowerButton {
-                    implicitWidth: root.buttonSize
-                    implicitHeight: root.buttonSize
+                    implicitWidth: root._buttonSize
+                    implicitHeight: root._buttonSize
                     iconText: "power_settings_new"
                     hoverColor: Theming.error
                     requireHold: true
@@ -131,10 +121,10 @@ Item {
                     onHoldCancelled: root.anyHolding = false
                 }
 
-                // Reboot (Hold to confirm)
+                // Reboot button
                 LockPowerButton {
-                    implicitWidth: root.buttonSize
-                    implicitHeight: root.buttonSize
+                    implicitWidth: root._buttonSize
+                    implicitHeight: root._buttonSize
                     iconText: "restart_alt"
                     hoverColor: Theming.error
                     requireHold: true
@@ -149,10 +139,10 @@ Item {
                     onHoldCancelled: root.anyHolding = false
                 }
 
-                // Suspend (Instant)
+                // Suspend button
                 LockPowerButton {
-                    implicitWidth: root.buttonSize
-                    implicitHeight: root.buttonSize
+                    implicitWidth: root._buttonSize
+                    implicitHeight: root._buttonSize
                     iconText: "bedtime"
                     hoverColor: Theming.primary
                     requireHold: false
@@ -167,10 +157,10 @@ Item {
                 }
             }
 
-            // Main trigger button (Power icon when closed, Close icon when open)
+            // Expand/collapse trigger
             Rectangle {
-                implicitWidth: root.buttonSize
-                implicitHeight: root.buttonSize
+                implicitWidth: root._buttonSize
+                implicitHeight: root._buttonSize
                 radius: width / 2
                 color: triggerMA.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
@@ -183,9 +173,9 @@ Item {
                 MatusIcon {
                     anchors.centerIn: parent
                     font.pixelSize: Theming.iconSizeLg
-                    text: root.expanded ? "close" : "power_settings_new"
-                    color: root.expanded ? Theming.surfaceOn : Theming.primary
-                    rotation: root.expanded ? 90 : 0
+                    text: root._expanded ? "close" : "power_settings_new"
+                    color: root._expanded ? Theming.surfaceOn : Theming.primary
+                    rotation: root._expanded ? 90 : 0
                     renderType: Text.QtRendering
 
                     Behavior on rotation {
@@ -207,7 +197,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.toggle()
+                    onClicked: root._toggle()
                 }
             }
         }

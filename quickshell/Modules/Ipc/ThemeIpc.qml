@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for Theme and Matugen Scheme management (target: "theme").
-// Controls theme mode (dark/light/smart), scheme type, and recoloring.
 IpcHandler {
     id: root
 
@@ -15,10 +12,10 @@ IpcHandler {
     }
 
     function setMode(mode: string): string {
-        var clean = mode.toLowerCase().trim()
+        const clean = mode.toLowerCase().trim()
         if (clean !== "dark" && clean !== "light" && clean !== "smart")
             return "error: invalid mode '" + mode + "'. Expected 'dark', 'light', or 'smart'"
-        var blocked = Theming.setThemeMode(clean)
+        const blocked = Theming.setThemeMode(clean)
         if (blocked.length > 0)
             return "error: " + blocked
         MatusLogger.log("Ipc", "Theme mode set to " + clean + " via IPC")
@@ -26,7 +23,7 @@ IpcHandler {
     }
 
     function toggle(): string {
-        var blocked = Theming.toggleTheme()
+        const blocked = Theming.toggleTheme()
         if (blocked.length > 0)
             return "error: " + blocked
         MatusLogger.log("Ipc", "Theme toggled to " + Theming.currentTheme + " via IPC")
@@ -38,7 +35,7 @@ IpcHandler {
     }
 
     function setColorSource(source: string): string {
-        var clean = source.toLowerCase().trim()
+        let clean = source.toLowerCase().trim()
         if (clean === "dynamic")
             clean = "wallpaper"
         if (clean !== "wallpaper" && clean !== "custom")
@@ -60,7 +57,7 @@ IpcHandler {
     }
 
     function setCustomScheme(id: string): string {
-        var entry = MatusMatugenService.customSchemeById(id.trim())
+        const entry = MatusMatugenService.customSchemeById(id.trim())
         if (!entry)
             return "error: unknown custom scheme '" + id + "'"
         if (!MatusMatugenService.selectCustomScheme(entry.id))
@@ -83,11 +80,11 @@ IpcHandler {
         if (Theming.isCustomSource)
             return "error: scheme type is only available in dynamic (wallpaper) colour mode"
 
-        var clean = type.toLowerCase().trim()
+        let clean = type.toLowerCase().trim()
         if (!clean.startsWith("scheme-"))
             clean = "scheme-" + clean
 
-        var validTypes = MatusMatugenService.schemeTypes
+        const validTypes = MatusMatugenService.schemeTypes
         if (validTypes.indexOf(clean) < 0)
             return "error: invalid scheme type '" + type + "'. Valid types: " + validTypes.join(", ")
 

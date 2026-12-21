@@ -1,17 +1,14 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for Cava service and all visualiser consumers (target: "cava").
-// Completely disables the Cava audio process and unloads both background and bar visualisers.
 IpcHandler {
     id: root
 
     function disable(): string {
-        var err = MatusGamemodeService.checkIpcLock("cava", "Cava")
+        const err = MatusGamemodeService.checkIpcLock("cava", "Cava")
         if (err !== "")
             return err
         MatusCavaService.enabled = false
@@ -20,7 +17,7 @@ IpcHandler {
     }
 
     function enable(): string {
-        var err = MatusGamemodeService.checkIpcLock("cava", "Cava")
+        const err = MatusGamemodeService.checkIpcLock("cava", "Cava")
         if (err !== "")
             return err
         MatusCavaService.enabled = true
@@ -29,7 +26,7 @@ IpcHandler {
     }
 
     function toggle(): string {
-        var err = MatusGamemodeService.checkIpcLock("cava", "Cava")
+        const err = MatusGamemodeService.checkIpcLock("cava", "Cava")
         if (err !== "")
             return err
         MatusCavaService.enabled = !MatusCavaService.enabled
@@ -38,7 +35,7 @@ IpcHandler {
     }
 
     function setEnabled(enabled: bool): string {
-        var err = MatusGamemodeService.checkIpcLock("cava", "Cava")
+        const err = MatusGamemodeService.checkIpcLock("cava", "Cava")
         if (err !== "")
             return err
         MatusCavaService.enabled = enabled

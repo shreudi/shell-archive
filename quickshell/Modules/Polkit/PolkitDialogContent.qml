@@ -5,12 +5,9 @@ import qs.Core
 import qs.Services
 import qs.Components.Overlays
 
-// Floating Polkit authentication dialog window:
-// Hosts the shared PolkitAuthCard in a MatusFloatingWindow for non-island bar modes.
 Item {
     id: root
 
-    // --- Public API ---
     readonly property alias authWindowVisible: authWindow.visible
 
     Component.onCompleted: {

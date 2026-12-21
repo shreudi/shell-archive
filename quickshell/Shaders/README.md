@@ -22,7 +22,7 @@ GLSL fragment shaders (`frag/*.frag`) are compiled to Qt shader binaries (`qsb/*
 | `lockvignette.frag` | `quickshell/Modules/Lockscreen/LockscreenSurface.qml` | Radial vignette behind the lock screen content |
 | `ripple.frag` | `quickshell/Components/Visual/MatusRipple.qml` | Expanding press ripple clipped to per-corner rounded rect |
 | `blobfield.frag` | `quickshell/Modules/UnifiedShell/BlobField.qml` | One-pass SDF blob field for the shell chrome silhouettes (frame ring, bar, drawers, popouts, sidebar, island): per-corner rounded-box shapes, smooth-union through selective joins, inverted-rect frame member, analytical Gaussian CDF (`erfc`) drop shadow, `fwidth` AA, premultiplied out |
-| `snipdim.frag` | `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
+| `snipdim.frag` | `quickshell/Modules/AreaPicker/AreaPickerOverlay.qml` | Dim scrim with rounded selection cutout for screen snipping |
 | `waveslider.frag` | `quickshell/Components/Sliders/MatusWaveSlider.qml` | Single-pass GPU wave seek track with flatten-on-pause |
 | `liquidshape.frag` | `quickshell/Components/Visual/LiquidShape.qml` | Liquid level inside an M3 expressive shape mask |
 | `liquidband.frag` | `quickshell/Modules/Bar/Popout/PowerProfile/Components/LiquidBand.qml` | Liquid wave fill masked by an in-shader rounded-rect SDF (no mask FBO) |

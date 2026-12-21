@@ -1,17 +1,14 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for Keep Awake / idle inhibition (target: "keepawake").
-// Prevents screen locking, display sleep, and system suspend while active.
 IpcHandler {
     id: root
 
     function disable(): string {
-        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
+        const err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
         if (err !== "")
             return err
         MatusState.idleInhibited = false
@@ -20,7 +17,7 @@ IpcHandler {
     }
 
     function enable(): string {
-        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
+        const err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
         if (err !== "")
             return err
         MatusState.idleInhibited = true
@@ -29,7 +26,7 @@ IpcHandler {
     }
 
     function toggle(): string {
-        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
+        const err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
         if (err !== "")
             return err
         MatusIdleService.toggle()
@@ -38,7 +35,7 @@ IpcHandler {
     }
 
     function setEnabled(enabled: bool): string {
-        var err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
+        const err = MatusGamemodeService.checkIpcLock("keepawake", "Keep awake")
         if (err !== "")
             return err
         MatusState.idleInhibited = enabled

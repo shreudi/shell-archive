@@ -5,14 +5,11 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Modules.AreaPicker.Common
+import qs.Modules.AreaPicker
 
-// Screen recorder coordinator: manages live overlay selection (Region, Window, Fullscreen)
-// without screen freezing, and triggers MatusRecorderService to capture using gpu-screen-recorder.
 Item {
     id: root
 
-    // --- Public API ---
     enum Mode {
         Region,
         Window,
@@ -22,16 +19,16 @@ Item {
     property int currentMode: ScreenRecorder.Mode.Region
     property bool isOpen: false
     property bool closing: false
-    property bool initialized: false
 
-    // --- Local State ---
-    function openMode(mode) {
+    property bool _initialized: false
+
+    function openMode(mode: int): void {
         if (MatusRecorderService.isRecording) {
             MatusRecorderService.stopRecording()
             return
         }
 
-        root.initialized = true
+        root._initialized = true
         closeFadeTimer.stop()
         root.closing = false
         root.currentMode = mode
@@ -43,21 +40,21 @@ Item {
         MatusLogger.log("Rec", "Opening area picker for recording (mode " + mode + ")")
     }
 
-    function close() {
+    function close(): void {
         if (root.closing)
             return
         root.closing = true
         closeFadeTimer.restart()
     }
 
-    function closeInstant() {
+    function closeInstant(): void {
         closeFadeTimer.stop()
         root.closing = false
         root.isOpen = false
-        root.initialized = false
+        root._initialized = false
     }
 
-    function confirmSelection(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win) {
+    function _confirmSelection(screenItem, monitorName: string, cropX: int, cropY: int, cropWidth: int, cropHeight: int, globalX: int, globalY: int, win): void {
         root.closeInstant()
 
         if (root.currentMode === ScreenRecorder.Mode.Fullscreen) {
@@ -65,9 +62,7 @@ Item {
         } else if (root.currentMode === ScreenRecorder.Mode.Window && win) {
             MatusRecorderService.startWindow(monitorName, win.at[0], win.at[1], win.size[0], win.size[1])
         } else {
-            // cropWidth/cropHeight arrive scaled to device pixels (the snip crop
-            // convention); gsr's -region is slurp-compatible, i.e. logical layout
-            // units — so divide the scale back out before handing them over
+            // Convert device-pixel crop dimensions back to logical units for gsr -region
             const mon = Hyprland.monitorFor(screenItem)
             const scale = (mon && mon.scale) ? mon.scale : 1
             MatusRecorderService.startRegion(monitorName, globalX, globalY, cropWidth / scale, cropHeight / scale)
@@ -81,7 +76,7 @@ Item {
         onTriggered: {
             root.closing = false
             root.isOpen = false
-            root.initialized = false
+            root._initialized = false
         }
     }
 
@@ -90,8 +85,6 @@ Item {
             root.openMode(mode)
         }
 
-        // Tool switch (FAB / CC / shortcut): get out of the way instantly; the
-        // switch owner re-requests the other tool after our overlays unmap
         function onSnipRequested(mode) {
             if (!root.isOpen)
                 return
@@ -114,27 +107,23 @@ Item {
     Connections {
         function onSleepRequested() {
             root.closeInstant()
-            root.initialized = false
         }
 
         function onLockRequested() {
             root.closeInstant()
-            root.initialized = false
         }
 
         function onScreenIsOffChanged() {
-            if (MatusIdleService.screenIsOff) {
+            if (MatusIdleService.screenIsOff)
                 root.closeInstant()
-                root.initialized = false
-            }
         }
 
         target: MatusIdleService
     }
 
-    // Per-screen live overlay (freezeFrame: false)
+    // Per-screen live overlays
     Variants {
-        model: root.initialized ? Quickshell.screens : []
+        model: root._initialized ? Quickshell.screens : []
 
         AreaPickerOverlay {
             required property var modelData
@@ -145,7 +134,7 @@ Item {
             windowNamespace: "matushell:snip"
             onCancelled: root.close()
             onConfirmed: function (screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win) {
-                root.confirmSelection(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win)
+                root._confirmSelection(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight, globalX, globalY, win)
             }
         }
     }

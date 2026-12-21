@@ -1,13 +1,9 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for Game Mode (target: "gamemode").
-// Coordinates shell states (DND, keep awake, disable shell on fullscreen, CAVA, wallpaper)
-// and applies Hyprland performance overrides via hypreval.
 IpcHandler {
     id: root
 

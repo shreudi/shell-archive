@@ -6,7 +6,6 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 
 Item {
     id: root
@@ -15,8 +14,9 @@ Item {
     property real surfaceOpacity: 1.0
     property bool isClosing: false
     property int hyprRounding: Theming.radiusLg
-    readonly property bool isActive: progress > 0 || _gestureActive
+    readonly property bool isActive: root.progress > 0 || root._gestureActive
     readonly property bool isFading: fadeAnim.running
+
     property bool _windowsLoaded: false
     property bool _windowsActive: false
     property bool _gestureActive: false
@@ -24,14 +24,14 @@ Item {
     property bool _needsWorkspaceSettle: false
     property real _gestureBase: 0
 
-    function toggle() {
+    function _toggle(): void {
         if (root.progress > 0.5)
-            root.close(false)
+            root._close(false)
         else
-            root.open()
+            root._open()
     }
 
-    function open() {
+    function _open(): void {
         root.isClosing = false
         root._needsWorkspaceSettle = false
         root._windowsLoaded = true
@@ -40,16 +40,16 @@ Item {
         root.surfaceOpacity = 1.0
         MatusOverlays.flushOverlays()
         root._windowsActive = true
-        root.setProgress(1.0, MatusMotion.durationDefaultSpatial, false)
+        root._setProgress(1.0, MatusMotion.durationDefaultSpatial, false)
     }
 
-    function close(needsSettle) {
+    function _close(needsSettle): void {
         root._needsWorkspaceSettle = !!needsSettle
         root.isClosing = true
-        root.setProgress(0.0, MatusMotion.durationNormal, true)
+        root._setProgress(0.0, MatusMotion.durationNormal, true)
     }
 
-    function setProgress(value, duration, isClosing) {
+    function _setProgress(value: real, duration: real, isClosing: bool): void {
         const target = Math.max(0.0, Math.min(1.0, value))
         if (target > 0) {
             root.isClosing = false
@@ -79,21 +79,18 @@ Item {
         }
     }
 
-    function applyGestureSample(text) {
+    function _applyGestureSample(text: string): void {
         const parts = String(text).trim().split(/\s+/)
         if (parts.length < 2)
             return
         const value = parseFloat(parts[1])
         if (isNaN(value))
             return
-
-        // Release: value is velocity
         if (parts[0] !== "1") {
-            root.finishGesture(value)
+            root._finishGesture(value)
             return
         }
 
-        // Gesture active: follow finger displacement
         if (!root._gestureActive) {
             root._gestureActive = true
             root._windowsLoaded = true
@@ -107,10 +104,10 @@ Item {
             if (root.progress <= 0)
                 root.progress = 0.0001
         }
-        root.setProgress(root._gestureBase + value, 0, false)
+        root._setProgress(root._gestureBase + value, 0, false)
     }
 
-    function finishGesture(velocity) {
+    function _finishGesture(velocity: real): void {
         if (!root._gestureActive)
             return
         root._gestureActive = false
@@ -122,19 +119,18 @@ Item {
         const speed = Math.abs(velocity)
         const distance = Math.abs(target - root.progress)
         const animDuration = Math.max(140, Math.min(360, speed > 0 ? (distance / speed * 1000) : (isClosing ? MatusMotion.durationNormal : 250)))
-        root.setProgress(target, animDuration, isClosing)
+        root._setProgress(target, animDuration, isClosing)
     }
 
-    function requestHyprRounding() {
+    function _requestHyprRounding(): void {
         MatusDaemonService.hyprGetOption("decoration:rounding")
     }
 
     Component.onCompleted: {
         if (MatusDaemonService.isConnected)
-            root.requestHyprRounding()
+            root._requestHyprRounding()
     }
 
-    // Progress animation
     NumberAnimation {
         id: progressAnim
 
@@ -159,8 +155,7 @@ Item {
         }
     }
 
-    // Settle timer: holds the fully-settled window and wallpaper surface before unmapping,
-    // guaranteeing compositor workspace-switching animations are 100% complete underneath.
+    // Hold surface until compositor workspace animation finishes underneath
     Timer {
         id: settleTimer
 
@@ -172,7 +167,6 @@ Item {
         }
     }
 
-    // Fade animation: dissolves the overview screencopy and wallpaper backing to reveal the live desktop
     NumberAnimation {
         id: fadeAnim
 
@@ -197,7 +191,7 @@ Item {
         }
     }
 
-    // Gesture bridge: read streaming gesture events from POSIX shm non-blockingly
+    // Streaming gesture bridge from POSIX shm
     FileView {
         id: gestureFile
 
@@ -210,15 +204,14 @@ Item {
                 root._gesturePrimed = true
                 return
             }
-            root.applyGestureSample(gestureFile.text())
+            root._applyGestureSample(gestureFile.text())
         }
     }
 
-    // Query Hyprland window rounding via daemon socket (cached at boot and on config reload)
     Connections {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected)
-                root.requestHyprRounding()
+                root._requestHyprRounding()
         }
 
         function onHyprOptionReceived(option, data) {
@@ -229,17 +222,15 @@ Item {
         target: MatusDaemonService
     }
 
-    // Refresh rounding when Hyprland config reloads
     Connections {
         function onRawEvent(event) {
             if (event.name === "configreloaded")
-                root.requestHyprRounding()
+                root._requestHyprRounding()
         }
 
         target: Hyprland
     }
 
-    // Flush fullscreen overview windows on sleep/lock to release RAM/VRAM
     Connections {
         function onSleepRequested() {
             root._windowsActive = false
@@ -260,24 +251,23 @@ Item {
         target: MatusLockService
     }
 
-    // Listen to global toggle requests
     Connections {
         function onToggleOverview() {
-            root.toggle()
+            root._toggle()
         }
 
         function onOpenOverview() {
-            root.open()
+            root._open()
         }
 
         function onCloseOverview() {
-            root.close()
+            root._close(false)
         }
 
         target: MatusOverlays
     }
 
-    // Multi-monitor instances gated by LazyLoader
+    // Per-monitor overview windows
     LazyLoader {
         id: overviewLoader
 
@@ -299,9 +289,9 @@ Item {
                     isActive: root._windowsActive
                     windowRounding: root.hyprRounding
 
-                    onCloseRequested: root.close(false)
+                    onCloseRequested: root._close(false)
                     onWindowActivated: function (switchedWorkspace) {
-                        root.close(switchedWorkspace)
+                        root._close(switchedWorkspace)
                     }
                 }
             }

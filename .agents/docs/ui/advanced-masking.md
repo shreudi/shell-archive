@@ -3,7 +3,7 @@
 <!--
 Agent Navigation Card:
 - Domain: Shell Silhouette Engine (Blob Field), GPU Masking, MultiEffect, Shadow-Flatten, and Hole-Cutting Patterns
-- Primary Code Locations: `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Modules/UnifiedShell/BlobField.qml`, `quickshell/Shaders/frag/blobfield.frag`, `quickshell/Modules/AreaPicker/Common/AreaPickerOverlay.qml`
+- Primary Code Locations: `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `quickshell/Modules/UnifiedShell/BlobField.qml`, `quickshell/Shaders/frag/blobfield.frag`, `quickshell/Modules/AreaPicker/AreaPickerOverlay.qml`
 - Key Techniques: `ShaderEffect` SDF blob field, `MultiEffect`, `layer.enabled`, `ClippingRectangle`, Single-Pass FBO Flattening
 - Related Docs: ../ui/shell-silhouettes.md, .agents/docs/constraints/performance.md, .agents/docs/constraints/gotchas.md, .agents/docs/architecture/unified-shell.md
 - Relevant Skills: design-standard

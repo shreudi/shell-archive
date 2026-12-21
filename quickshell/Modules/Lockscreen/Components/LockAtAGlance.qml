@@ -8,25 +8,19 @@ import qs.Core
 import qs.Services
 import qs.Components.Visual
 
-// Mini "At a Glance" lockscreen widget: shows live media metadata (album art,
-// track title, artist) when music is playing, seamlessly morphing into an
-// AtAGlance time-of-day greeting and inspirational quote using the rounded
-// font axes when idle (hiding the album circle entirely).
 RowLayout {
     id: root
 
-    // --- Public API ---
     property var player: null
-    readonly property bool hasPlayer: root.player !== null && !MatusMprisService.isIdle(root.player)
-    readonly property string title: root.hasPlayer ? (root.player.trackTitle || "") : ""
-    readonly property string artist: root.hasPlayer ? (root.player.trackArtist || root.player.identity || "") : ""
-    readonly property string artUrl: root.hasPlayer ? (root.player.trackArtUrl || "") : ""
 
-    // --- Local State ---
-    readonly property real textWidth: Math.round(280 * Theming.paddingMultiplier)
-    readonly property date now: clock.date
-    readonly property string timePeriod: {
-        const h = root.now.getHours()
+    readonly property bool _hasPlayer: root.player !== null && !MatusMprisService.isIdle(root.player)
+    readonly property string _title: root._hasPlayer ? (root.player.trackTitle || "") : ""
+    readonly property string _artist: root._hasPlayer ? (root.player.trackArtist || root.player.identity || "") : ""
+    readonly property string _artUrl: root._hasPlayer ? (root.player.trackArtUrl || "") : ""
+    readonly property real _textWidth: Math.round(280 * Theming.paddingMultiplier)
+    readonly property date _now: clock.date
+    readonly property string _timePeriod: {
+        const h = root._now.getHours()
         if (h >= 5 && h < 12)
             return "morning"
         if (h >= 12 && h < 17)
@@ -38,20 +32,19 @@ RowLayout {
         return "midnight"
     }
 
-    property var quotesData: null
-    property string greeting: "Welcome back"
-    property string quote: "Take a deep breath and start your session."
+    property var _quotesData: null
+    property string _greeting: "Welcome back"
+    property string _quote: "Take a deep breath and start your session."
 
-    // --- Functions ---
-    function updateGlance() {
-        root.pickGreeting()
-        root.pickQuote()
+    function _updateGlance(): void {
+        root._pickGreeting()
+        root._pickQuote()
     }
 
-    function pickGreeting() {
-        const greetings = root.quotesData && root.quotesData.greetings ? root.quotesData.greetings[root.timePeriod] : null
+    function _pickGreeting(): void {
+        const greetings = root._quotesData && root._quotesData.greetings ? root._quotesData.greetings[root._timePeriod] : null
         if (greetings && greetings.length > 0) {
-            root.greeting = greetings[Math.floor(Math.random() * greetings.length)]
+            root._greeting = greetings[Math.floor(Math.random() * greetings.length)]
             return
         }
         const defaults = {
@@ -61,31 +54,28 @@ RowLayout {
             "night": "Good night",
             "midnight": "Solemn midnight"
         }
-        root.greeting = defaults[root.timePeriod] || "Hello there"
+        root._greeting = defaults[root._timePeriod] || "Hello there"
     }
 
-    function pickQuote() {
-        if (!root.quotesData)
+    function _pickQuote(): void {
+        if (!root._quotesData)
             return
-        const list = root.quotesData[root.timePeriod] || root.quotesData.general || []
+        const list = root._quotesData[root._timePeriod] || root._quotesData.general || []
         if (list.length === 0)
             return
-        root.quote = list[Math.floor(Math.random() * list.length)]
+        root._quote = list[Math.floor(Math.random() * list.length)]
     }
 
-    // --- Layout & Geometry ---
-    spacing: root.hasPlayer ? Math.round(14 * Theming.spacingMultiplier) : 0
-    implicitWidth: (root.hasPlayer ? (thumbWrapper.width + spacing) : 0) + root.textWidth
+    spacing: root._hasPlayer ? Math.round(14 * Theming.spacingMultiplier) : 0
+    implicitWidth: (root._hasPlayer ? (thumbWrapper.width + spacing) : 0) + root._textWidth
 
-    Component.onCompleted: {
-        root.updateGlance()
-    }
+    Component.onCompleted: root._updateGlance()
 
     SystemClock {
         id: clock
 
         precision: SystemClock.Minutes
-        onDateChanged: root.updateGlance()
+        onDateChanged: root._updateGlance()
     }
 
     FileView {
@@ -95,30 +85,28 @@ RowLayout {
         printErrors: false
         onLoaded: {
             try {
-                root.quotesData = JSON.parse(text())
-                root.updateGlance()
+                root._quotesData = JSON.parse(text())
+                root._updateGlance()
             } catch (e) {
                 MatusLogger.error("Lock", "Failed to parse quotes.json: " + e)
             }
         }
     }
 
-    // Left album artwork thumbnail (strictly visible only when music is playing)
+    // Album artwork (media mode only)
     Item {
         id: thumbWrapper
 
-        visible: root.hasPlayer
-        Layout.preferredWidth: root.hasPlayer ? Math.round(86 * Theming.paddingMultiplier) : 0
+        Layout.preferredWidth: root._hasPlayer ? Math.round(86 * Theming.paddingMultiplier) : 0
         Layout.preferredHeight: Math.round(86 * Theming.paddingMultiplier)
-        width: Layout.preferredWidth
-        height: Layout.preferredHeight
         Layout.alignment: Qt.AlignVCenter
+        visible: root._hasPlayer
 
         MatusMaskedImage {
             anchors.fill: parent
             radius: width / 2
             color: Theming.withAlpha(Theming.surface, 0.3)
-            source: root.artUrl
+            source: root._artUrl
             sourceSize: Qt.size(104, 104)
             cache: false
             fallbackIcon: "music_note"
@@ -127,16 +115,17 @@ RowLayout {
         }
     }
 
-    // Right text container: AtAGlance-style typography with Google Sans Flex ROND: 100
+    // Greeting/quote or track metadata column
     ColumnLayout {
         Layout.alignment: Qt.AlignVCenter
-        Layout.preferredWidth: root.textWidth
-        Layout.maximumWidth: root.textWidth
+        Layout.preferredWidth: root._textWidth
+        Layout.maximumWidth: root._textWidth
         spacing: Math.round(2 * Theming.spacingMultiplier)
 
-        // Top line: "Now Playing" or time-of-day greeting
         MatusText {
-            text: root.hasPlayer ? "Now Playing" : (root.greeting + ".")
+            Layout.fillWidth: true
+            Layout.maximumWidth: root._textWidth
+            text: root._hasPlayer ? "Now Playing" : (root._greeting + ".")
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             size: Math.round(24 * Theming.fontMultiplier)
             axes: ({
@@ -145,31 +134,29 @@ RowLayout {
                     "ROND": 100
                 })
             elide: Text.ElideRight
-            Layout.fillWidth: true
-            Layout.maximumWidth: root.textWidth
         }
 
-        // Main line: Track title or quote
         MatusText {
-            text: root.hasPlayer ? (root.title !== "" ? root.title : "Unknown Track") : root.quote
+            Layout.fillWidth: true
+            Layout.maximumWidth: root._textWidth
+            text: root._hasPlayer ? (root._title !== "" ? root._title : "Unknown Track") : root._quote
             color: Theming.surfaceOn
-            size: root.hasPlayer ? Math.round(22 * Theming.fontMultiplier) : Math.round(16 * Theming.fontMultiplier)
+            size: root._hasPlayer ? Math.round(22 * Theming.fontMultiplier) : Math.round(16 * Theming.fontMultiplier)
             axes: ({
-                    "wght": root.hasPlayer ? 600 : 500,
+                    "wght": root._hasPlayer ? 600 : 500,
                     "wdth": 100,
                     "ROND": 100
                 })
             wrapMode: Text.WordWrap
-            elide: root.hasPlayer ? Text.ElideRight : Text.ElideNone
-            maximumLineCount: root.hasPlayer ? 2 : 5
-            Layout.fillWidth: true
-            Layout.maximumWidth: root.textWidth
+            elide: root._hasPlayer ? Text.ElideRight : Text.ElideNone
+            maximumLineCount: root._hasPlayer ? 2 : 5
         }
 
-        // Sub line: Artist name (media mode only)
         MatusText {
-            visible: root.hasPlayer && root.artist !== ""
-            text: root.artist
+            Layout.fillWidth: true
+            Layout.maximumWidth: root._textWidth
+            visible: root._hasPlayer && root._artist !== ""
+            text: root._artist
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
             size: Math.round(16 * Theming.fontMultiplier)
             axes: ({
@@ -178,15 +165,13 @@ RowLayout {
                     "ROND": 100
                 })
             elide: Text.ElideRight
-            Layout.fillWidth: true
-            Layout.maximumWidth: root.textWidth
         }
     }
 
-    // Tap to re-roll quote when idle
+    // Re-roll quote on tap when idle
     TapHandler {
-        enabled: !root.hasPlayer
+        enabled: !root._hasPlayer
         cursorShape: Qt.PointingHandCursor
-        onTapped: root.pickQuote()
+        onTapped: root._pickQuote()
     }
 }

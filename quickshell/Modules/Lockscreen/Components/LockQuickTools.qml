@@ -8,53 +8,44 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Expanding floating quick tools menu for the lockscreen: starts as a single circle,
-// morphs into a quick utility toggles row (DND, Night Light, Audio Mute), with MultiEffect blurred shadow and clipped content.
 Item {
     id: root
 
-    // --- Local State ---
-    property bool expanded: false
-    readonly property real buttonSize: Math.round(44 * Theming.paddingMultiplier)
-    readonly property real rowHeight: Math.round(52 * Theming.paddingMultiplier)
+    property bool _expanded: false
+    readonly property real _buttonSize: Math.round(44 * Theming.paddingMultiplier)
+    readonly property real _rowHeight: Math.round(52 * Theming.paddingMultiplier)
 
-    // --- Signals ---
     signal focusRequested
 
-    // --- Functions ---
-    function toggle() {
-        root.expanded = !root.expanded
+    function _toggle(): void {
+        root._expanded = !root._expanded
         root.focusRequested()
     }
 
-    // --- Layout & Geometry ---
-    implicitHeight: root.rowHeight
-    implicitWidth: root.expanded ? contentRow.implicitWidth + Math.round(8 * Theming.paddingMultiplier) : root.rowHeight
+    implicitHeight: root._rowHeight
+    implicitWidth: root._expanded ? contentRow.implicitWidth + Math.round(8 * Theming.paddingMultiplier) : root._rowHeight
     height: implicitHeight
     width: implicitWidth
 
     Behavior on implicitWidth {
         MatusAnim {
-            id: toolsWidthAnim
-
             type: MatusAnim.FastSpatial
         }
     }
 
-    // Constructed per lock; released on unlock.
     MatusServiceRef {
         service: MatusNightLightService
     }
 
-    // Frosted glass background pill with MultiEffect shadow (RectangularShadow fills behind translucent glass and darkens it)
+    // Shadowed glass pill background (MultiEffect avoids dark fill behind translucent glass)
     Rectangle {
         id: bgRect
 
-        readonly property real baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
+        readonly property real _baseAlpha: (MatusConfig.configLoaded ? MatusConfig.lockscreen.elementTransparency : 88) / 100
 
         anchors.fill: parent
         radius: height / 2
-        color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root.expanded ? Math.min(1.0, bgRect.baseAlpha + 0.04) : bgRect.baseAlpha)
+        color: Theming.withAlpha(Theming.surfaceContainerHigh, hoverMA.containsMouse || root._expanded ? Math.min(1.0, bgRect._baseAlpha + 0.04) : bgRect._baseAlpha)
 
         layer.enabled: root.visible && MatusConfig.appearance.shadowsEnabled
         layer.smooth: true
@@ -80,7 +71,7 @@ Item {
         acceptedButtons: Qt.NoButton
     }
 
-    // Content container clipped to the animated pill geometry
+    // Clipped pill content
     Item {
         id: contentWrapper
 
@@ -95,10 +86,10 @@ Item {
             anchors.leftMargin: Math.round(4 * Theming.paddingMultiplier)
             spacing: Math.round(6 * Theming.spacingMultiplier)
 
-            // Main trigger button (Tune icon when closed, Close icon when open)
+            // Expand/collapse trigger
             Rectangle {
-                implicitWidth: root.buttonSize
-                implicitHeight: root.buttonSize
+                implicitWidth: root._buttonSize
+                implicitHeight: root._buttonSize
                 radius: width / 2
                 color: triggerMA.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
@@ -111,9 +102,9 @@ Item {
                 MatusIcon {
                     anchors.centerIn: parent
                     font.pixelSize: Theming.iconSizeLg
-                    text: root.expanded ? "close" : "tune"
-                    color: root.expanded ? Theming.surfaceOn : Theming.primary
-                    rotation: root.expanded ? 90 : 0
+                    text: root._expanded ? "close" : "tune"
+                    color: root._expanded ? Theming.surfaceOn : Theming.primary
+                    rotation: root._expanded ? 90 : 0
                     renderType: Text.QtRendering
 
                     Behavior on rotation {
@@ -135,16 +126,16 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.toggle()
+                    onClicked: root._toggle()
                 }
             }
 
-            // Expanded quick toggle actions
+            // Expanded quick toggles
             RowLayout {
                 spacing: Math.round(6 * Theming.spacingMultiplier)
                 visible: opacity > 0
-                opacity: root.expanded ? 1 : 0
-                scale: root.expanded ? 1 : 0.8
+                opacity: root._expanded ? 1 : 0
+                scale: root._expanded ? 1 : 0.8
 
                 Behavior on opacity {
                     MatusAnim {
@@ -158,7 +149,6 @@ Item {
                     }
                 }
 
-                // DND Toggle
                 QuickToolButton {
                     iconText: MatusNotificationService.dndEnabled ? "notifications_off" : "notifications"
                     active: MatusNotificationService.dndEnabled
@@ -168,7 +158,6 @@ Item {
                     }
                 }
 
-                // Night Light Toggle
                 QuickToolButton {
                     iconText: "nightlight"
                     active: MatusNightLightService.nightLightEnabled
@@ -178,7 +167,6 @@ Item {
                     }
                 }
 
-                // Audio Mute Toggle
                 QuickToolButton {
                     iconText: MatusAudioService.outputMuted ? "volume_off" : "volume_up"
                     active: MatusAudioService.outputMuted
@@ -191,7 +179,6 @@ Item {
         }
     }
 
-    // Inline delegate for quick utility buttons
     component QuickToolButton: Rectangle {
         id: btnRoot
 
@@ -200,8 +187,8 @@ Item {
 
         signal clicked
 
-        implicitWidth: root.buttonSize
-        implicitHeight: root.buttonSize
+        implicitWidth: root._buttonSize
+        implicitHeight: root._buttonSize
         radius: width / 2
         color: btnRoot.active ? Theming.primaryContainer : btnMA.containsMouse ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 

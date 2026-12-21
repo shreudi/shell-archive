@@ -1,12 +1,9 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for Night Light mode (target: "nightlight").
-// Controls the hyprsunset blue-light filter via the Go daemon.
 IpcHandler {
     id: root
 
@@ -15,7 +12,7 @@ IpcHandler {
     }
 
     function disable(): string {
-        var err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
+        let err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
         if (err !== "")
             return err
         err = _unavailableError()
@@ -27,7 +24,7 @@ IpcHandler {
     }
 
     function enable(): string {
-        var err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
+        let err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
         if (err !== "")
             return err
         err = _unavailableError()
@@ -39,7 +36,7 @@ IpcHandler {
     }
 
     function toggle(): string {
-        var err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
+        let err = MatusGamemodeService.checkIpcLock("nightlight", "Night Light")
         if (err !== "")
             return err
         err = _unavailableError()
@@ -55,7 +52,7 @@ IpcHandler {
     }
 
     function status(): string {
-        var err = _unavailableError()
+        const err = _unavailableError()
         if (err !== "")
             return err
         return "enabled=" + MatusNightLightService.nightLightEnabled + " temp=" + MatusNightLightService.currentTemp + " mode=" + MatusNightLightService.currentMode + " override=" + MatusNightLightService.scheduleOverride + " until=" + MatusState.nightLightOverrideUntil

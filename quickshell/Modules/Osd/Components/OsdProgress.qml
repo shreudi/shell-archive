@@ -6,12 +6,10 @@ import qs.Core
 import qs.Components.Sliders
 import qs.Components.Visual
 
-// Progress OSD component for Volume, Brightness, and Battery indicators:
-// Reused by both standalone OsdPanelWindow and DynamicIsland rest state.
+// Progress OSD pill shared by OsdPanelWindow and DynamicIsland.
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string iconName: ""
     property real value: 0
     property string label: ""
@@ -30,19 +28,19 @@ Rectangle {
         spacing: Theming.spacingSm
 
         MatusIcon {
+            Layout.alignment: Qt.AlignVCenter
+            Layout.rightMargin: Theming.spacingXs
             visible: root.showIcon && root.iconName !== ""
             text: root.iconName
             color: Theming.surfaceOn
             font.pixelSize: Theming.iconSizeXl
-            Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: Theming.spacingXs
         }
 
         MatusSlider {
-            value: root.value
-            variant: MatusSlider.Variant.XXS
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
+            value: root.value
+            variant: MatusSlider.Variant.XXS
             leftPadding: 0
             rightPadding: 0
             topPadding: 0
@@ -50,13 +48,13 @@ Rectangle {
         }
 
         MatusText {
+            Layout.alignment: Qt.AlignVCenter
+            Layout.minimumWidth: Math.round(35 * Theming.fontMultiplier)
             visible: root.showLabel && root.label !== ""
             text: root.label
             size: Theming.fontSizeSmall
             weight: MatusText.Weight.DemiBold
             color: Theming.surfaceOn
-            Layout.alignment: Qt.AlignVCenter
-            Layout.minimumWidth: Math.round(35 * Theming.fontMultiplier)
             horizontalAlignment: Text.AlignRight
         }
     }

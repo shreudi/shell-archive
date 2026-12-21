@@ -1,14 +1,13 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell
 
+// Centered aspect-preserving grid layout helper for overview thumbnails.
 Singleton {
     id: root
 
-    // Computes centered aspect-preserving grid layout for windows
-    function doLayout(windowList, outerWidth, outerHeight, gap, offsetX, offsetY) {
+    function doLayout(windowList, outerWidth: real, outerHeight: real, gap: real, offsetX: real, offsetY: real) {
         const count = windowList.length
         if (count === 0 || outerWidth <= 0 || outerHeight <= 0)
             return []

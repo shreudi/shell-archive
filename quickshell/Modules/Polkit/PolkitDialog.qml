@@ -5,11 +5,9 @@ import Quickshell
 import qs.Core
 import qs.Services
 
-// Polkit dialog is a floating window
 Item {
     id: root
 
-    // Destroy on close and load on demand
     LazyLoader {
         id: polkitLoader
 
@@ -18,7 +16,6 @@ Item {
         PolkitDialogContent {}
     }
 
-    // Connection must live outside the loader
     Connections {
         function onAuthWindowVisibleChanged() {
             if (polkitLoader.item && !polkitLoader.item.authWindowVisible)
@@ -30,9 +27,7 @@ Item {
 
     Connections {
         function onAuthenticationRequestStarted() {
-            // Island bar mode hosts auth inline in the Dynamic Island;
-            // the floating window is the fallback when island is inactive,
-            // or island with the polkit add-on opted out.
+            // Fall back to floating window when island polkit add-on is inactive
             const bar = MatusOverlays.barContent
             const isDynamicIslandActive = bar ? bar.geometry.isDynamicIslandActive : false
             if (!isDynamicIslandActive || !MatusConfig.bar.island.polkit)
