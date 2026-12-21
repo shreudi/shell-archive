@@ -388,7 +388,7 @@ Variants {
                     }
                 }
 
-                // Custom free-text widget (dragable, end4 port)
+                // Custom free-text widget (draggable)
                 Loader {
                     active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.customText.enabled
 
@@ -624,7 +624,7 @@ Variants {
                     }
                 }
 
-                // Productivity timers widget (dragable, end4 port)
+                // Productivity timers widget (draggable)
                 Loader {
                     active: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.timers.enabled
 
@@ -928,7 +928,7 @@ Variants {
                     }
                 }
 
-                // Custom images (dragable, end4 port): one wrapper per pinned entry
+                // Custom images (draggable): one wrapper per pinned entry
                 Repeater {
                     model: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.customImage.enabled ? (MatusConfig.backgroundWidgets.customImage.images || []) : []
 
@@ -999,7 +999,7 @@ Variants {
                     }
                 }
 
-                // Sticker widgets (dragable, end4 port): one wrapper per sticker entry
+                // Sticker widgets (draggable): one wrapper per sticker entry
                 Repeater {
                     model: canvasWindow._shouldLoadWidgets && MatusConfig.backgroundWidgets.sticker.enabled ? (MatusConfig.backgroundWidgets.sticker.stickers || []) : []
 

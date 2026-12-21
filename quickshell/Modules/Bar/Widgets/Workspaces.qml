@@ -117,7 +117,7 @@ Item {
         target: MatusLockService
     }
 
-    // Alternative indicators view (GNOME dots & Ticks styles ported from end4-pC)
+    // Alternative indicators view (GNOME dots & Ticks styles)
     WorkspacesAlt {
         id: altView
 

@@ -7,7 +7,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: page
 
-    // ii's numeral presets for the index style: workspace n renders map[n-1]
+    // Numeral presets for the index style: workspace n renders map[n-1]
     readonly property var numberPresets: [
         {
             "name": "Normal",
@@ -80,7 +80,7 @@ HubPageBase {
         ]
     }
 
-    // Numeral system for the index style (ii's numberMap presets)
+    // Numeral system for the index style
     MatusConnectedRow {
         visible: MatusConfig.bar.widgets.workspaces.style === "index"
         interactive: false
@@ -105,7 +105,7 @@ HubPageBase {
         ]
     }
 
-    // Active numeral opacity, index style only (ii's activeIndicatorOpacity)
+    // Active numeral opacity, index style only
     MatusSliderRow {
         visible: MatusConfig.bar.widgets.workspaces.style === "index"
         connected: true

@@ -13,7 +13,7 @@ HubPageBase {
         active: true
         iconName: "tune"
         title: "Bar toggle look"
-        subtitle: MatusConfig.bar.widgets.controlCenter.style === "material" ? "ii Dashboard Panel Button indicator row" : "Status icons, dot spacer, and primary action glyphs"
+        subtitle: MatusConfig.bar.widgets.controlCenter.style === "material" ? "Dashboard panel button indicator row" : "Status icons, dot spacer, and primary action glyphs"
 
         rightChildren: [
             MatusConnectedButton {

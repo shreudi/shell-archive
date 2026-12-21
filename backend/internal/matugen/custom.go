@@ -175,7 +175,7 @@ func cleanRoleMap(in map[string]string) map[string]string {
 }
 
 // parseCustomThemeJSON parses either Matushell's structured dual-mode schema
-// or a flat Material 3 role JSON (such as ii-p3drovfx drop-in themes).
+// or a flat Material 3 role JSON drop-in theme.
 func parseCustomThemeJSON(fallbackID string, data []byte, userDefined bool) (*customTheme, error) {
 	var structured customThemeFile
 	if err := json.Unmarshal(data, &structured); err == nil && len(structured.Colors) > 0 {

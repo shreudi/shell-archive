@@ -1,16 +1,14 @@
 .pragma library
 
-// Lyrics transcript model + karaoke fill math, ported verbatim from
-// dux-shell's LyricsModel.js (Modules/DDash/Media). Rows are measured into
+// Lyrics transcript model + karaoke fill math. Rows are measured into
 // per-word pixel segments so a ShaderEffect can sweep a fill edge across the
-// actual glyphs (see LyricsLine.qml). Measurement objects are dux-style
-// LineMeasure items exposing advanceWidth(text), lineHeight and font.
+// actual glyphs (see LyricsLine.qml). Measurement objects are LineMeasure
+// items exposing advanceWidth(text), lineHeight and font.
 //
-// Song-paced timing constants below mirror dux's DashMetrics lyric block;
-// they intentionally stay raw (motion-token exception, see
-// .agents/docs/ui/motion-and-shapes.md).
+// Song-paced timing constants below intentionally stay raw (motion-token
+// exception, see .agents/docs/ui/motion-and-shapes.md).
 
-// Lyric behavior constants, mirroring dux DashMetrics.
+// Lyric behavior constants.
 var metrics = {
     sweepLead: 0.9,
     sweepWindow: 0.24,

@@ -1,15 +1,15 @@
-# Surface Colour Hierarchy for Matushell (Caelestia-Aligned)
+# Surface Colour Hierarchy for Matushell
 
 <!--
 Agent Navigation Card:
-- Domain: Caelestia-Aligned 6-Tier Tonal Color Hierarchy
+- Domain: 6-Tier Tonal Color Hierarchy
 - Primary Code Locations: `quickshell/Core/Theming.qml`, `quickshell/Core/MatusConfig.qml`
 - Key Tokens: `Theming.surface` (Tone 6), `Theming.surfaceContainerLow` (Tone 10), `Theming.surfaceContainer` (Tone 12), `Theming.surfaceContainerHighest` (Tone 22), `Theming.primary`
 - Related Docs: .agents/docs/architecture/hub-tones.md, .agents/docs/ui/design-tokens.md, .agents/docs/ui/components.md, .agents/docs/ui/advanced-masking.md
 - Relevant Skills: design-standard
 -->
 
-Matushell follows the **Caelestia Shell Surface Hierarchy**, staying 100% faithful to Material 3 Expressive color token specs while optimizing for desktop shell transparency, blur, and visual contrast.
+Matushell uses a 6-tier **Material 3 Expressive surface hierarchy**, optimized for desktop shell transparency, blur, and visual contrast.
 
 ---
 
@@ -63,7 +63,7 @@ Desktop / Wallpaper
   │    ├─ Placed Widget & Badge Chips (BarSectionLayout / AvailableWidgetFlow placed chips, WallpaperSettings badge pills)
   │    └─ Hover elevated state layers
   │
-  ├─ 6. Expressive Sliders & Progress Track (Material 3 Expressive + Caelestia)
+  ├─ 6. Expressive Sliders & Progress Track (Material 3 Expressive)
   │    ├─ Active track / fill: Theming.primary
   │    └─ Inactive track: Theming.secondaryContainer
   │
@@ -81,7 +81,7 @@ Desktop / Wallpaper
 All root windows, edge frame rings, bar background surfaces, dock/drawer backgrounds, popout extrusion card bodies, and OSD surfaces sit directly on `Theming.surface` (Tone 6).
 - **Tone Contrast:** 4 full tone levels below the lowest container tier `surfaceContainerLow` (Tone 10).
 - **Transparency:** Scaled by `MatusConfig.appearance.baseTransparency`.
-- **Detached surfaces stay on the base canvas:** Standalone floating windows (Settings Hub via `MatusFloatingWindow`, Polkit, Centered Confirm popups / Power Menu via `MatusCenteredModal`) intentionally use the same `Theming.surface` + `MatusConfig.appearance.baseTransparency` instead of Caelestia's raised `surfaceContainerLow` — this is a deliberate deviation from Caelestia so detached modals don't read as a brighter, elevated tier.
+- **Detached surfaces stay on the base canvas:** Standalone floating windows (Settings Hub via `MatusFloatingWindow`, Polkit, Centered Confirm popups / Power Menu via `MatusCenteredModal`) intentionally use the same `Theming.surface` + `MatusConfig.appearance.baseTransparency` rather than a raised `surfaceContainerLow`, so detached modals don't read as a brighter, elevated tier.
 
 ### Tier 2: Lowest Container Tier: Primary Cards, View Canvases & Base Containers (`Theming.surfaceContainerLow`)
 **`Theming.surfaceContainerLow` (Tone 10) is ALWAYS what should be used for lowest container colours in the hierarchy.**
@@ -107,7 +107,7 @@ Elements nested directly inside a normal container card or row sit at Tone 17 (`
 Draggable/floating chips (`AvailableWidgetFlow.qml` placed chips, `WallpaperSettings.qml` badge pills) sit at Tone 22 (`surfaceContainerHighest`).
 
 ### Tier 6: Sliders & Expressive Accents (`Theming.secondaryContainer`)
-Sliders (`MatusSlider`, `MatusWaveSlider`) use `Theming.primary` for the active track/playhead and `Theming.secondaryContainer` for the inactive track, matching Material 3 Expressive slider specs and Caelestia's `StyledSlider.qml`.
+Sliders (`MatusSlider`, `MatusWaveSlider`) use `Theming.primary` for the active track/playhead and `Theming.secondaryContainer` for the inactive track, matching Material 3 Expressive slider specs.
 
 ### Tier 7: State Layers (`Theming.surfaceOn` & `Theming.primary`)
 Hover overlays (8%) and press ripples (12%) use `Theming.primary` on Hub and Control Center interactive rows, quick action buttons, chips, and inactive tabs (matching `MatusConnectedRow`), neutral `Theming.surfaceOn` on standard shell controls, and `Theming.primaryContainerOn` on active controls.
@@ -117,22 +117,22 @@ Hover overlays (8%) and press ripples (12%) use `Theming.primary` on Hub and Con
 
 ---
 
-## 3. Reference Comparison Matrix
+## 3. Token Matrix
 
-| Shell Component | Matushell Token | Caelestia Reference (`caelestia-dots/shell`) | M3 Expressive Tone |
-|-----------------|-----------------|---------------------------------------------|--------------------|
-| Frame Ring & Bar Background | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
-| Popout Base Shape (Float & Connected) | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
-| Drawer & Dock Background | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
-| OSD Background | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
-| Settings Hub Window (deliberate deviation) | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
-| Settings Hub Sidebar & PageBase Cards | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainerLow` | Tone 10 |
-| Settings Hub Rows & Inactive Tabs | `Theming.surfaceContainer` | `Colours.tPalette.m3surfaceContainer` | Tone 12 |
-| Settings Hub Inset Tiles & Wells | `Theming.surfaceContainerHigh` | `Colours.tPalette.m3surfaceContainerHigh` | Tone 17 |
-| Settings Hub Badges & Draggable Chips | `Theming.surfaceContainerHighest` | `Colours.tPalette.m3surfaceContainerHighest` | Tone 22 |
-| Bar Widget Pills | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainer` | Tone 10 / Tone 12 |
-| CC Sections | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainerLow` | Tone 10 |
-| Dashboard Cards & Nav Rail | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainerLow` | Tone 10 |
+| Shell Component | Matushell Token | M3 Expressive Tone |
+|-----------------|-----------------|--------------------|
+| Frame Ring & Bar Background | `Theming.surface` | Tone 6 |
+| Popout Base Shape (Float & Connected) | `Theming.surface` | Tone 6 |
+| Drawer & Dock Background | `Theming.surface` | Tone 6 |
+| OSD Background | `Theming.surface` | Tone 6 |
+| Settings Hub Window | `Theming.surface` | Tone 6 |
+| Settings Hub Sidebar & PageBase Cards | `Theming.surfaceContainerLow` | Tone 10 |
+| Settings Hub Rows & Inactive Tabs | `Theming.surfaceContainer` | Tone 12 |
+| Settings Hub Inset Tiles & Wells | `Theming.surfaceContainerHigh` | Tone 17 |
+| Settings Hub Badges & Draggable Chips | `Theming.surfaceContainerHighest` | Tone 22 |
+| Bar Widget Pills | `Theming.surfaceContainerLow` | Tone 10 |
+| CC Sections | `Theming.surfaceContainerLow` | Tone 10 |
+| Dashboard Cards & Nav Rail | `Theming.surfaceContainerLow` | Tone 10 |
 | Sidebar & Dashboard Notifications Canvas | `Theming.surfaceContainerLow` | `Colours.tPalette.m3surfaceContainerLow` | Tone 10 |
 | CC Device Rows & Detail Lists | `Theming.surface` | `Colours.tPalette.m3surface` | Tone 6 |
 | Inactive Slider Track | `Theming.secondaryContainer` | `Colours.palette.m3secondaryContainer` | Accent Container |

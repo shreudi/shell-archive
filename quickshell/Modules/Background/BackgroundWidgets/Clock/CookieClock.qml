@@ -460,7 +460,7 @@ BackgroundWidgetRoot {
         easing.bezierCurve: MatusMotion.curveEmphasized
     }
 
-    // Opacity-fade show/hide container — end4 FadeLoader pattern
+    // Opacity-fade show/hide container
     component FadeGroup: Item {
         default property alias content: fadeHolder.data
 
@@ -640,7 +640,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // Hour hand — hollow is an alpha fade of the fill on a border-always rect (end4 pattern)
+    // Hour hand — hollow is an alpha fade of the fill on a border-always rect
     component HourHand: Item {
         id: hourHandRoot
 
@@ -690,7 +690,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // Minute hand — classic is end4's flat bar: thin, low rounding, tail past the pivot
+    // Minute hand — classic is a flat bar: thin, low rounding, tail past the pivot
     component MinuteHand: Item {
         id: minuteHandRoot
 
@@ -730,7 +730,7 @@ BackgroundWidgetRoot {
         }
     }
 
-    // Second hand — line retracts into the pivot, tip dot scales away (end4 geometry morphs)
+    // Second hand — line retracts into the pivot, tip dot scales away
     component SecondHand: Item {
         id: secondHandRoot
 

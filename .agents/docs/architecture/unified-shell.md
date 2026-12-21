@@ -39,7 +39,7 @@ Every primary desktop shell component — status bar, dock/launcher drawers, fra
 ### Why One Surface?
 1. **Seamless Blur & Compositing:** Hyprland and Wayland compositors blur each layer surface independently. Multiple overlapping surfaces cause dark halo seams and multi-pass compositor overhead. A single surface produces **one unified blur sample**.
 2. **Zero Popout Desync:** Popout content and its backdrop shape animate synchronously on the same display frame clock.
-3. **Caelestia Pattern Alignment:** Directly mirrors the unified single-window `Drawers` architecture.
+3. **Unified Single-Window Architecture:** Consolidates drawers, bar, popouts, and island overlays into a single unified surface.
 
 ---
 

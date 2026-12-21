@@ -1,6 +1,6 @@
 ---
 name: code-convention
-description: Enforce clean, readable QML coding conventions, building-block comments, and proper separation of concerns aligned with Caelestia shell best practices.
+description: Enforce clean, readable QML coding conventions, building-block comments, and proper separation of concerns.
 ---
 
 ## Rules & Conventions
@@ -11,7 +11,7 @@ description: Enforce clean, readable QML coding conventions, building-block comm
 
 ### 2. Property Naming (`_` Prefix for Internal State)
 - **Use `_` for Internal/Private State**: Prefix internal properties, helper functions, and throwaway bindings with `_` (e.g. `property bool _updatingFromUser: false`, `property var _cachedItems: []`, `readonly property var _: { ... }`).
-- **Clean Distinction**: Distinguish private vs public API through this naming convention (matching Caelestia shell best practices) rather than artificial comment headers.
+- **Clean Distinction**: Distinguish private vs public API through this naming convention rather than artificial comment headers.
 - **Public API**: Public properties remain clean and unprefixed (e.g. `property string text`, `property bool active`).
 
 ### 3. Minimal, Human Comments (Anti-Verbosity & Greppability)

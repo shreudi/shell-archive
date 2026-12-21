@@ -69,7 +69,7 @@ void main() {
     float waveIntensity = waveAlpha * invProgress;
 
     // --- 2. Wavefront Crest Microscopic Sparkle Particles ---
-    // Exactly reproducing ii-p3drovfx's ~320 microscopic wavefront particles:
+    // ~320 microscopic wavefront particles:
     // Active when progress < 0.95, centered along r = currentRadius * 0.96 with ±0.06 variance.
     float sparkle = 0.0;
     float crestZone = max(20.0, currentRadius * 0.06);
@@ -99,7 +99,7 @@ void main() {
                         float crestEnv = exp(-3.0 * (pDistDiff * pDistDiff) / (crestZone * crestZone));
                         float dToPart = length(px - partPx);
 
-                        // Particle size (0.3px to 1.0px radius, matching ii-p3drovfx)
+                        // Particle size (0.3px to 1.0px radius)
                         float pSize = 0.35 + 0.65 * fract(pRand.x * 31.41);
                         float pShape = 1.0 - smoothstep(max(0.05, pSize - 0.35), pSize + 0.75, dToPart);
 
@@ -107,7 +107,7 @@ void main() {
                         float twinkle = sin(pRand.y * 50.0 + ubuf.progress * 36.0) * 0.5 + 0.5;
                         twinkle = pow(twinkle, 2.0);
 
-                        // Particle alpha: max 0.35 * life (matching ii-p3drovfx life * 0.35)
+                        // Particle alpha: max 0.35 * life
                         sparkle += pShape * crestEnv * (0.2 + 0.8 * twinkle) * 0.35;
                     }
                 }

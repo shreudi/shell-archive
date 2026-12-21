@@ -152,9 +152,9 @@ Item {
             property var _simData: []
             property real _simTime: 0
 
-            // Smoothed per-bar values + beat energy for the animated style,
-            // mirrored from vacuited's VisualiserView (attack 45ms, decay 220ms,
-            // gamma 0.92, sub-bass transient beat detection at 0.5 reactivity)
+            // Smoothed per-bar values + beat energy for the animated style
+            // (attack 45ms, decay 220ms, gamma 0.92, sub-bass transient beat
+            // detection at 0.5 reactivity)
             property var _smoothData: []
             property real _prevBass: 0
             property real _beatEnergy: 0

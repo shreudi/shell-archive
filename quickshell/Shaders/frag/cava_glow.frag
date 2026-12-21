@@ -2,8 +2,8 @@
 
 // Ambient edge glow visualiser style (BackgroundVisualiser): audio-reactive
 // glow breathing inward from any of the four screen edges (0: bottom, 1: top,
-// 2: left, 3: right). Ported from vacuited's visualiser_glow.frag; options
-// baked at vacuited defaults (heightScale 0.40, spread 0.80, glow 0.35).
+// 2: left, 3: right). Defaults baked in: heightScale 0.40, spread 0.80,
+// glow 0.35.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;

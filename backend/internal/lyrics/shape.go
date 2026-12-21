@@ -267,7 +267,7 @@ func shapeLines(source []lyrics.Line, voices map[lyrics.VoiceID]lyrics.Voice, tr
 	sort.SliceStable(groups, func(i, j int) bool { return groups[i].t < groups[j].t })
 
 	// Song-paced move: the transition into a line takes a share of the gap
-	// since the previous one, clamped to 0.4-1s (dux lyricsMoveShare).
+	// since the previous one, clamped to 0.4-1s.
 	prevT := -1.0
 	for _, group := range groups {
 		if prevT >= 0 {

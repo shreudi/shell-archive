@@ -1,8 +1,7 @@
 .pragma library
 
 // Declarative definitions of quick-toggle kinds, default footprints, size
-// constraints, and tray categories. Ported from ii-p3drovfx's androidStyle
-// catalog, reduced to Matushell's toggle set (no variant groups).
+// constraints, and tray categories.
 
 var TOGGLE_TYPES = {
     network: { kind: "toggle", category: "connectivity", defaultSize: [2, 1], maxHeight: 8 },
@@ -78,15 +77,14 @@ function categoryOrder() {
 }
 
 // Network/Bluetooth use the expanded-icon treatment: a larger icon docked left
-// when wide, and a band-centered icon with centered labels when tall
-// (ii-p3drovfx centerExpandedIcon).
+// when wide, and a band-centered icon with centered labels when tall.
 function centerExpandedIcon(type) {
     var resolved = canonicalType(type);
     return resolved === "network" || resolved === "bluetooth";
 }
 
 // Types that swap to the endpoint face (shape icon + caption/title + big
-// metric) when resized taller than one row (ii-p3drovfx *EndpointPanel).
+// metric) when resized taller than one row.
 function endpointType(type) {
     var resolved = canonicalType(type);
     if (resolved === "network" || resolved === "bluetooth" || resolved === "audio" || resolved === "mic")

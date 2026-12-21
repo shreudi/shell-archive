@@ -77,7 +77,7 @@ Authoritative registry defining the 9 Garden Chapters and their subpages:
 7. **Plugins**: Shell extensions, custom modules, community plugins.
 8. **About & Updates**: System updates and User account.
 
-**Optional sidebar categories**: A subpage entry may carry a `group: "<name>"` tag (see chapter 02/Status Bar). When any subpage in a chapter is tagged, `HubChapterSidebar` buckets the pills into collapsible category headers (ii-p3drovfx settings-sidebar pattern: label + `keyboard_arrow_down` chevron rotating 0→-90, height collapse with clip, pills stay instantiated, navigation into a group auto-expands it, collapsed ids reset per chapter switch). Chapters with no tags render one implicit flat group exactly as before — all-or-nothing per chapter.
+**Optional sidebar categories**: A subpage entry may carry a `group: "<name>"` tag (see chapter 02/Status Bar). When any subpage in a chapter is tagged, `HubChapterSidebar` buckets the pills into collapsible category headers (label + `keyboard_arrow_down` chevron rotating 0→-90, height collapse with clip, pills stay instantiated, navigation into a group auto-expands it, collapsed ids reset per chapter switch). Chapters with no tags render one implicit flat group exactly as before — all-or-nothing per chapter.
 
 ### 2.3 Component Registry (`PageCompRegistry.qml`)
 Correlates 1:1 with `HubChapters.chapters` (indices 0 to 8). Every entry is a `Component` wrapping a `HubStackPage { chapterIdx: i }`:

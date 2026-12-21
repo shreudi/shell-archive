@@ -47,7 +47,7 @@ Item {
     property bool _openSnapping: false
     // Global-controls slot in the home cascade (after the category cards)
     readonly property real _globalT: MatusMotion.cascadeT((1.0 - root._pageT) * root._openT, root._categories.length, root._categories.length + 1)
-    // Incoming page's cascade length: enter + capped stagger (ii timing)
+    // Incoming page's cascade length: enter + capped stagger
     readonly property int _incomingCount: root._onSubpage ? (root._category === "Images" ? MatusWidgetRegistry.imageShapes.length : MatusWidgetRegistry.entriesForCategory(root._category).length) : (root._searching ? root._results.length : root._categories.length + 1)
     readonly property int _cascadeTotalMs: MatusMotion.cascadeTotalMs(root._incomingCount)
 
@@ -78,7 +78,7 @@ Item {
     }
 
     // Replay the home cascade from zero (edit-mode entry / late creation while
-    // the drawer is already open); snap with the Behavior held off (ii pattern)
+    // the drawer is already open); snap with the Behavior held off
     function _restartOpenCascade() {
         root._openSnapping = true
         root._openT = 0.0

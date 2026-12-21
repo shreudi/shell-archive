@@ -1,9 +1,8 @@
 // Package mpris exposes MPRIS player state reads over the daemon socket.
 // Quickshell's Mpris service fetches Position only on track, state and seek
 // events and extrapolates from there, so a player whose Position lagged at
-// fetch time stays off until the next seek (mirrors dux-shell's position
-// probe workaround). The lyrics service uses this action as its periodic
-// truth probe.
+// fetch time stays off until the next seek. The lyrics service uses this
+// action as its periodic truth probe.
 package mpris
 
 import (

@@ -4,7 +4,7 @@
 Agent Navigation Card:
 - Domain: Go Backend Daemon & Supervisor Architecture
 - Primary Code Locations: `backend/cmd/matus/`, `backend/internal/`, `quickshell/Services/MatusDaemonService.qml`
-- Reference Implementations: `duxlabs-dev/dux-shell`, `duxlabs-dev/dux-go`, `liixini/skwd-deck`, `liixini/skwd-paper`
+- Key Dependencies: `github.com/duxlabs-dev/dux-go`, `skwd-walld`, `skwd-paper`
 - Key Symbols: `matus`, `matus.sock`, `Server`, `Service`, `ZwlrScreencopyManagerV1`, `skwd-walld`, `wall.sock`
 - Related Docs: .agents/docs/backend/ipc-protocol.md, .agents/docs/backend/cli-reference.md, .agents/docs/architecture/system-services.md, .agents/docs/backend/skwd-integration.md
 - Relevant Skills: backend-dev, code-structure

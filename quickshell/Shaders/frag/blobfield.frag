@@ -154,9 +154,8 @@ void main() {
     // and its concentric inner corners come out of the same formula the shapes use.
     // The complement has no outer boundary — it already covers every pixel outside the
     // hole, so a closing shape's stretch bulge past the inner edge is swallowed into
-    // the band (Caelestia reaches the same with a -50 margin on their band rect). The
-    // band never scales as a whole, but closing panels slap it locally: see the dent
-    // pass below.
+    // the band. The band never scales as a whole, but closing panels slap it locally:
+    // see the dent pass below.
     float shadowMargin = (u.shadow.x > 0.0 && u.shadow.y > 0.0) ? u.shadow.x : 0.0;
     float frameDistance = FAR * 10.0;
     float shadowFrameDist = FAR * 10.0;
