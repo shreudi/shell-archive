@@ -154,7 +154,18 @@ Variants {
                     anchors.fill: parent
                     // Destroyed in fullscreen unless edit mode presents the shrunken card
                     active: MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && MatusConfig.visualiser.enabled && MatusCavaService.enabled && (!canvasWindow.fullscreen || canvasWindow._editPresented)
-                    sourceComponent: MediaWidgets.BackgroundVisualiser {}
+                    sourceComponent: MediaWidgets.BackgroundVisualiser {
+                        editMode: canvasWindow._editPresented && MatusEditMode.active
+                    }
+                }
+            }
+
+            // Edit-mode hit target and options handle for the edge visualiser (under gridCanvas widgets)
+            Loader {
+                anchors.fill: parent
+                active: canvasWindow.isPrimary && canvasWindow._editPresented && MatusEditMode.active && visLoader.active
+                sourceComponent: EditMode.VisualiserEditOverlay {
+                    canvasScale: canvasWindow._editTransform.scale
                 }
             }
 

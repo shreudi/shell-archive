@@ -11,6 +11,10 @@ Item {
 
     // Catalog tile preview: simulated bars at fixed tile size, never retains cava
     property bool preview: false
+    // Edit-mode live preview: keeps visualiser awake and simulates bars while silent
+    property bool editMode: false
+
+    readonly property bool _simulating: root.preview || (root.editMode && MatusCavaService.isSilent)
 
     readonly property real frameInset: MatusConfig.bar.mode === "connected" ? MatusConfig.bar.connectedFrameThickness : 0
     readonly property var palette: Theming.visualiserPalette(MatusConfig.visualiser.color)
@@ -52,7 +56,7 @@ Item {
     }
 
     function sleep() {
-        if (root.preview)
+        if (root.preview || root.editMode)
             return
         fadeAnim.to = 0
         fadeAnim.restart()
@@ -71,11 +75,18 @@ Item {
 
     onSoundActiveChanged: root.syncRetain()
 
+    onEditModeChanged: {
+        if (root.editMode)
+            root.wake()
+        else if (!MatusCavaService.active)
+            root.sleep()
+    }
+
     Component.onCompleted: {
-        if (root.preview)
+        if (root.preview || root.editMode)
             root.sleeping = false
         root.syncRetain()
-        if (!root.preview && !MatusCavaService.active)
+        if (!root.preview && !root.editMode && !MatusCavaService.active)
             contentRoot.opacity = 0
     }
 
@@ -142,7 +153,7 @@ Item {
         Item {
             id: gpuContent
 
-            readonly property bool _animated: MatusConfig.visualiser.style === "glow" || root.preview
+            readonly property bool _animated: MatusConfig.visualiser.style === "glow" || root._simulating
 
             // Cached bar count — only mutated when length actually changes to avoid
             // 60Hz QML property notifications on Canvas width & ShaderEffect barCount.
@@ -167,7 +178,7 @@ Item {
             }
 
             function _updateSmoothed(dtSec) {
-                const bars = root.preview ? gpuContent._simData : MatusCavaService.cavaData
+                const bars = root._simulating ? gpuContent._simData : MatusCavaService.cavaData
                 const n = bars.length
                 if (_smoothData.length !== n) {
                     _smoothData = new Array(n)
@@ -176,7 +187,7 @@ Item {
                     _prevBass = 0
                 }
                 if (n === 0) {
-                    _glowSettled = !root.preview && MatusCavaService.isSilent && _beatEnergy === 0
+                    _glowSettled = !root._simulating && MatusCavaService.isSilent && _beatEnergy === 0
                     return
                 }
                 _syncBarCount(n)
@@ -213,7 +224,7 @@ Item {
                     if (_smoothData[i] > 0.0005)
                         anyActive = true
                 }
-                _glowSettled = !root.preview && MatusCavaService.isSilent && !anyActive
+                _glowSettled = !root._simulating && MatusCavaService.isSilent && !anyActive
             }
 
             function _genSimData() {
@@ -263,7 +274,7 @@ Item {
                     const w = Math.max(1, width)
                     let peak = 0
 
-                    if (n === 0 || (!root.preview && MatusCavaService.isSilent && !gpuContent._animated)) {
+                    if (n === 0 || (!root._simulating && MatusCavaService.isSilent && !gpuContent._animated)) {
                         ctx.fillStyle = g[0]
                         ctx.fillRect(0, 0, w, 1)
                         dataCanvas.paintedZero = true
@@ -329,14 +340,14 @@ Item {
 
                 property real _accum: 0
 
-                running: root.visible && (root.preview || (shaderItem._style === "glow" && !gpuContent._glowSettled))
+                running: root.visible && (root._simulating || (shaderItem._style === "glow" && !gpuContent._glowSettled))
                 onTriggered: {
                     _accum += frameTime
-                    if (root.preview)
+                    if (root._simulating)
                         gpuContent._simTime += frameTime
                     const minStep = 1.0 / Math.max(15, MatusConfig.visualiser.fps)
                     if (_accum >= minStep) {
-                        if (root.preview)
+                        if (root._simulating)
                             gpuContent._genSimData()
                         gpuContent._updateSmoothed(_accum)
                         dataCanvas.requestPaint()
