@@ -44,7 +44,7 @@ Item {
             root.availableProfiles = data.availableProfiles || [root.activeProfile]
             MatusLogger.log("Pow", "Power state: " + root.activeProfile + " (" + root.backend + ")")
         })
-        MatusDaemonService.onConnected(function () {
+        MatusDaemonService.subscribeConnected(function () {
             MatusDaemonService.send("get_power_profile")
         })
     }

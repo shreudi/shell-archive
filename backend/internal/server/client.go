@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"net"
 	"strconv"
-	"sync/atomic"
 	"time"
 )
 
 // Client is a newline-delimited JSON client for the matus Unix domain socket.
+// It is not safe for concurrent Call invocations.
 type Client struct {
 	conn   net.Conn
 	reader *bufio.Reader
-	seq    atomic.Uint64
+	seq    uint64
 }
 
 // Dial connects to the matus daemon Unix socket at socketPath.
@@ -40,7 +40,8 @@ func (c *Client) Close() error {
 // Call sends an action request with a unique correlation id and waits for the
 // matching reply, skipping any unsolicited broadcasts or unrelated messages.
 func (c *Client) Call(action string, params map[string]any, timeout time.Duration) ([]byte, error) {
-	id := strconv.FormatUint(c.seq.Add(1), 10)
+	c.seq++
+	id := strconv.FormatUint(c.seq, 10)
 
 	payload := make(map[string]any, len(params)+2)
 	for k, v := range params {

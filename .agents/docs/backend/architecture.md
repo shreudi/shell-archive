@@ -52,7 +52,7 @@ Agent Navigation Card:
 │  ┌─────────────────────────┐                                                │
 │  │ MatusDaemonService.qml  │ (Quickshell.Io.Socket + SplitParser)           │
 │  └────────┬────────────────┘                                                │
-│           │ Typed signals (metricsReceived, cavaReceived, displayReceived, etc.) │
+│           │ subscribe(type, cb) / subscribeConnected(cb) / messageReceived     │
 │           ▼                                                                 │
 │  ┌───────────────────────────────────────────────────────────────────────┐  │
 │  │ QML Singletons:                                                       │  │
@@ -184,7 +184,7 @@ QML MatusWallpaperService ──matus.sock (skwd_* actions)──▶ internal/sk
 - `internal/skwd/client.go` — NDJSON JSON-RPC client (`{"method","params","id"}` / `{"id","result"|"error"}` / `{"event","data"}`) over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (`SKWD_WALL_V2_SOCK` override), auto-reconnect (fixed 2s poll), response/event routing, in-flight failure propagation.
 - `internal/skwd/supervise.go` — spawn/supervision with a 30s respawn cooldown, process-group kill (`Setpgid`, SIGTERM → SIGKILL escalation), single-Wait ownership, and `EnsureSkwdConfig` (arms walld's own config: `wallpaperLayer=background`, `notify=false`, `matugen=false`, `restoreOnStartup=false`, `playback.fullscreen=true` + `fullscreenScope="display"`).
 - `internal/skwd/reconcile.go` — boot/reconnect reconciliation: re-applies the configured wallpaper (any type; kind derived by `classify.go`) or unloads walld per `~/.config/matushell/config.json` (config stays source of truth).
-- `internal/skwd/skwd.go` — IPC surface (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status` + aliases) and walld-event fan-out to QML broadcasts (`skwd_wall_applied`, `skwd_wall_apply_result`, …).
+- `internal/skwd/skwd.go` — IPC surface (`skwd_apply`/`skwd_set_paused`/`skwd_stop`/`skwd_shutdown`/`skwd_resume`/`skwd_status`) and walld-event fan-out to QML broadcasts (`skwd_wall_applied`, `skwd_wall_apply_result`, …).
 
 ### Ownership Split (do not duplicate upstream watchers)
 

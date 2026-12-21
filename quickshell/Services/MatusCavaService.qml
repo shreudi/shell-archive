@@ -71,7 +71,7 @@ Item {
             if (data.bars && data.bars.length > 0)
                 root.cavaData = data.bars
         })
-        MatusDaemonService.onConnected(function () {
+        MatusDaemonService.subscribeConnected(function () {
             root.configure()
             for (let i = 0; i < root._retainedCount; i++)
                 MatusDaemonService.send("cava_retain")

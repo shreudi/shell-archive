@@ -126,6 +126,7 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
+		reqID := server.RequestID(raw)
 		s.srv.Go(func() {
 			reply := positionReply{Serial: req.Serial}
 			position, err := s.probePosition(req.BusName)
@@ -135,7 +136,7 @@ func (s *Service) registerHandlers() {
 				reply.Position = position
 				reply.Found = true
 			}
-			_ = s.srv.Reply(client, "mpris_position", &reply)
+			_ = s.srv.ReplyWithID(client, reqID, "mpris_position", &reply)
 		})
 		return nil
 	})

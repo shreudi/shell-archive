@@ -79,6 +79,7 @@ func (s *Service) registerHandlers() {
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return err
 		}
+		reqID := server.RequestID(raw)
 		s.srv.Go(func() {
 			// No caller deadline needed: dux-go bounds every provider fetch
 			// internally (12s lookup, 3s dial), so this goroutine always ends.
@@ -93,10 +94,10 @@ func (s *Service) registerHandlers() {
 			if err != nil {
 				logger.Warnf("Lyrics", "Lookup failed for %s - %s: %v", req.Artist, req.Title, err)
 				// Reply found:false (with serial) so QML resets its loading state
-				_ = s.srv.Reply(client, "lyrics", newLyricsReply(&lyrics.Result{}, req.Serial, req.TrackLength))
+				_ = s.srv.ReplyWithID(client, reqID, "lyrics", newLyricsReply(&lyrics.Result{}, req.Serial, req.TrackLength))
 				return
 			}
-			_ = s.srv.Reply(client, "lyrics", newLyricsReply(result, req.Serial, req.TrackLength))
+			_ = s.srv.ReplyWithID(client, reqID, "lyrics", newLyricsReply(result, req.Serial, req.TrackLength))
 			// Prune stale cache entries in the background, like Dux Shell does
 			s.srv.Go(s.client.Prune)
 		})

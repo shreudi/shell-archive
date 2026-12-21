@@ -97,6 +97,17 @@ func (s *Server) RegisterHandler(action string, handler ActionHandler) {
 	s.handlers[action] = handler
 }
 
+// RequestID extracts the optional correlation id from a raw JSON request frame.
+func RequestID(raw []byte) string {
+	var req struct {
+		ID string `json:"id"`
+	}
+	if len(raw) == 0 || json.Unmarshal(raw, &req) != nil {
+		return ""
+	}
+	return req.ID
+}
+
 // HandleJSON registers an action handler that unmarshals the raw JSON request
 // into Req before invoking fn.
 func HandleJSON[Req any](s *Server, action string, fn func(client net.Conn, req Req) error) {

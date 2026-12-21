@@ -26,6 +26,7 @@ Item {
     // 2s startup grace avoids false OSD popups from initial Pipewire/backlight reports
     property bool _suppressOsd: true
     property bool _numlockOn: true
+    property bool _keyboardLocksInitialized: false
 
     function showProgressOsd(icon, value, muted) {
         if (root._suppressOsd || root.fullscreenSuppressed)
@@ -54,8 +55,32 @@ Item {
     }
 
     Component.onCompleted: {
-        if (MatusDaemonService.isConnected)
+        // First daemon payload seeds lock state without firing an OSD on boot
+        MatusDaemonService.subscribe("keyboard_locks", function (data) {
+            if (!data)
+                return
+            const newCaps = data.capsLock ?? false
+            const newNum = data.numLock ?? false
+
+            if (root._keyboardLocksInitialized) {
+                if (root.capslockOn !== newCaps) {
+                    root.showTextOsd(newCaps ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (newCaps ? "On" : "Off"))
+                    MatusLogger.log("OSD", "Caps lock: " + (newCaps ? "on" : "off"))
+                }
+                if (root._numlockOn !== newNum) {
+                    root.showTextOsd("keyboard_lock", "Num Lock: " + (newNum ? "On" : "Off"))
+                    MatusLogger.log("OSD", "Num lock: " + (newNum ? "on" : "off"))
+                }
+            } else {
+                root._keyboardLocksInitialized = true
+            }
+
+            root.capslockOn = newCaps
+            root._numlockOn = newNum
+        })
+        MatusDaemonService.subscribeConnected(function () {
             MatusDaemonService.send("get_keyboard_locks")
+        })
     }
 
     // Entering a suppressed fullscreen dismisses an already-visible OSD
@@ -257,41 +282,6 @@ Item {
         }
 
         target: Hyprland
-    }
-
-    // First daemon payload seeds lock state without firing an OSD on boot
-    Connections {
-        property bool initialized: false
-
-        function onMessageReceived(type, data) {
-            if (type !== "keyboard_locks" || !data)
-                return
-            const newCaps = data.capsLock ?? false
-            const newNum = data.numLock ?? false
-
-            if (initialized) {
-                if (root.capslockOn !== newCaps) {
-                    root.showTextOsd(newCaps ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (newCaps ? "On" : "Off"))
-                    MatusLogger.log("OSD", "Caps lock: " + (newCaps ? "on" : "off"))
-                }
-                if (root._numlockOn !== newNum) {
-                    root.showTextOsd("keyboard_lock", "Num Lock: " + (newNum ? "On" : "Off"))
-                    MatusLogger.log("OSD", "Num lock: " + (newNum ? "on" : "off"))
-                }
-            } else {
-                initialized = true
-            }
-
-            root.capslockOn = newCaps
-            root._numlockOn = newNum
-        }
-
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_keyboard_locks")
-        }
-
-        target: MatusDaemonService
     }
 
     Connections {

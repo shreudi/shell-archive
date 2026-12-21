@@ -65,7 +65,7 @@ Item {
                 root.diskTotalGb = data.disk.totalGb ?? 0
             }
         })
-        MatusDaemonService.onConnected(function () {
+        MatusDaemonService.subscribeConnected(function () {
             root._sendDesiredInterval()
         })
     }

@@ -51,12 +51,17 @@ Item {
         }
     }
 
-    function onConnected(callback) {
+    function subscribeConnected(callback) {
         if (typeof callback !== "function")
             return function () {}
         root._connectCallbacks.push(callback)
-        if (root.isConnected)
-            callback()
+        if (root.isConnected) {
+            try {
+                callback()
+            } catch (e) {
+                MatusLogger.error("Daemon", "Connect callback failed: " + e)
+            }
+        }
         return function () {
             var idx = root._connectCallbacks.indexOf(callback)
             if (idx !== -1)
@@ -66,16 +71,26 @@ Item {
 
     function _notifyConnected() {
         var list = root._connectCallbacks.slice()
-        for (var i = 0; i < list.length; i++)
-            list[i]()
+        for (var i = 0; i < list.length; i++) {
+            try {
+                list[i]()
+            } catch (e) {
+                MatusLogger.error("Daemon", "Connect callback failed: " + e)
+            }
+        }
     }
 
     function _dispatch(type, data) {
         var list = root._subscribers[type]
         if (list && list.length > 0) {
             var snapshot = list.slice()
-            for (var i = 0; i < snapshot.length; i++)
-                snapshot[i](data)
+            for (var i = 0; i < snapshot.length; i++) {
+                try {
+                    snapshot[i](data)
+                } catch (e) {
+                    MatusLogger.error("Daemon", "Subscriber for '" + type + "' failed: " + e)
+                }
+            }
         }
         root.messageReceived(type, data)
     }

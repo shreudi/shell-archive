@@ -117,7 +117,7 @@ Item {
             root.elapsedSeconds = data.elapsedSeconds ?? 0
             root.formattedElapsed = data.formattedElapsed || "00:00"
         })
-        MatusDaemonService.onConnected(function () {
+        MatusDaemonService.subscribeConnected(function () {
             MatusDaemonService.send("get_recorder")
         })
     }

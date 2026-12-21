@@ -39,7 +39,7 @@ Item {
             root.brightness = data.brightness ?? 0
             MatusLogger.log("Bri", "Display state: " + root.brightness + "% (" + root.backend + ")")
         })
-        MatusDaemonService.onConnected(function () {
+        MatusDaemonService.subscribeConnected(function () {
             MatusDaemonService.send("get_display")
         })
     }

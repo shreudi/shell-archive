@@ -28,11 +28,12 @@ Communication between the `matus` Go daemon and clients (Quickshell frontend, CL
 
 ### 2.1 Inbound Action Request (Client → Daemon)
 
-Every inbound command is a JSON object with a required `"action"` string and arbitrary parameter fields:
+Every inbound command is a JSON object with a required `"action"` string, an optional `"id"` correlation string, and arbitrary parameter fields:
 
 ```json
 {
   "action": "<action_name>",
+  "id": "<optional_correlation_id>",
   "<param_key>": "<param_value>"
 }
 ```
@@ -44,11 +45,12 @@ Daemon broadcasts and direct replies follow the standard event envelope:
 ```json
 {
   "type": "<type_name>",
+  "id": "<echoed_id_if_present>",
   "data": { ... }
 }
 ```
 
-*Note:* All outbound payloads emitted via `srv.Broadcast(type, data)` or `srv.Reply(conn, type, data)` wrap their domain payload inside the `"data"` key.
+*Note:* All outbound payloads emitted via `srv.Broadcast(type, data)`, `srv.Reply(conn, type, data)`, or `srv.ReplyWithID(conn, id, type, data)` wrap their domain payload inside the `"data"` key. When a request carries `"id"`, synchronous `Reply` echoes it automatically; async `srv.Go(...)` handlers capture `server.RequestID(raw)` and pass it explicitly to `ReplyWithID`. `"id"` is omitted (`omitempty`) on broadcasts and legacy no-ID requests.
 
 ### 2.3 Outbound Error Envelope
 
@@ -688,7 +690,7 @@ Queries or sets the system power profile over D-Bus `net.hadess.PowerProfiles`.
 
 Proxies wallpaper application (stills, GIFs, and videos — delegation is type-agnostic and gated only on parallax), playback state, and event broadcasts to the `skwd-walld` daemon over `$XDG_RUNTIME_DIR/skwd-wall-v2/wall.sock` (JSON-RPC; override with `SKWD_WALL_V2_SOCK`). The `skwd-wall-v2` directory name is upstream's runtime namespace for the whole daemon stack — walld's socket, config (`~/.config/skwd-wall-v2/`), and cache all live under it, and despite colliding with the suite's GUI client name it is walld's own path resolution (mirrored in `internal/skwd/client.go`), so it cannot be renamed from the matushell side.
 
-#### `skwd_apply` (alias: `skwd.apply`)
+#### `skwd_apply`
 Requests `skwd-walld` to render a wallpaper (still, GIF, video, or Wallpaper Engine item) on one or all outputs. The wire kind is derived from the path by the daemon (`classify.go`): videos → `"video"`, stills → `"static"`, Wallpaper Engine items (`we:<id>` or workshop path) → `"we"`, GIFs → content-probed (animated → `"video"` via wall-vk's ffmpeg pipeline, single-frame → `"static"` frozen frame) — upstream does NO extension auto-detection on the apply path, so the kind is always explicit. An apply is render intent: it clears any unload suppression (parallax / Game Mode), spawns walld on demand when the socket is down, waits out the boot before the RPC, and reconciliation re-asserts the same state on every reconnect.
 - **Request:**
   ```json
@@ -714,7 +716,7 @@ Requests `skwd-walld` to render a wallpaper (still, GIF, video, or Wallpaper Eng
   }
   ```
 
-#### `skwd_set_paused` (aliases: `skwd.set_paused`, `skwd.setPaused`)
+#### `skwd_set_paused`
 Pauses or resumes video playback for power-saving, lock, or screen-off gating.
 - **Request:**
   ```json
@@ -737,7 +739,7 @@ Pauses or resumes video playback for power-saving, lock, or screen-off gating.
 
   `result` carries walld's own response payload and is omitted on failure (`ok: false` + `error`).
 
-#### `skwd_battery` (alias: `skwd.battery`)
+#### `skwd_battery`
 Power-state sync for the WE scene rendering policy (§7.6 of skwd-integration.md): walld is spawned with `SKWD_VK_DEVICE=discrete` + `SKWD_VK_SCENE_SHM=1` plus battery-only scene clamps (`SKWD_VK_SCENE_MAX/FX`, `SKWD_VK_FX_PASSES`), and since a process env is fixed at spawn, an AC↔battery flip mid-session requires a walld restart. QML sends this on battery status/presence changes, on `walldPlaybackPaused` flips, and on walld connect. Battery state is shell-owned — `MatusBatteryService` (UPower) is the single battery source; the daemon only tracks the reported state for spawn-env bookkeeping.
 - **Request:**
   ```json
@@ -759,7 +761,7 @@ Power-state sync for the WE scene rendering policy (§7.6 of skwd-integration.md
   ```
   `battery` echoes the reported state the swap keyed off. The restart bypasses the 30s respawn cooldown; boot reconciliation re-applies the wallpaper on reconnect and QML re-asserts playback gating on the apply confirmation. Plain syncs never restart a paused walld (the next sync after unpause converges the state); stills/videos/WE video items are ignored (scene-only env keys).
 
-#### `skwd_stop` (alias: `skwd.stop`)
+#### `skwd_stop`
 Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle stays walld's own). Reserved for transient handoffs where walld must stay warm so the next apply resumes instantly — the shell's launcher previews currently pause via `skwd_set_paused` instead, so nothing sends `skwd_stop` today; persistent non-delegated states unload instead (see `skwd_shutdown`). A no-op for stills (walld pauses only animated kinds), so a uniform pause re-assert stays type-agnostic.
 - **Request:**
   ```json
@@ -777,7 +779,7 @@ Pauses `skwd-walld` playback on all outputs (pause-only: the renderer lifecycle 
   }
   ```
 
-#### `skwd_shutdown` (alias: `skwd.shutdown`)
+#### `skwd_shutdown`
 Fully unloads walld: kills the supervised process group and suppresses respawns until `skwd_resume`. Used by the shell whenever delegation does not hold — parallax active (QML renders stills only) or disabled wallpaper / Game Mode — since a resident walld under the parallax layer holds RAM/VRAM for nothing. The QML poster frame shows instead. Idempotent; boot spawns walld whenever the persisted config delegates (any type, parallax off).
 - **Request:** `{"action": "skwd_shutdown"}`
 - **Response Reply (`"skwd_shutdown_reply"`):**
@@ -785,7 +787,7 @@ Fully unloads walld: kills the supervised process group and suppresses respawns 
   {"type": "skwd_shutdown_reply", "data": {"ok": true}}
   ```
 
-#### `skwd_resume` (alias: `skwd.resume`)
+#### `skwd_resume`
 Clears a `skwd_shutdown` unload and respawns walld when the socket is not connected; boot reconciliation re-applies the configured wallpaper once it reconnects. Also implied by any `skwd_apply` on an unloaded walld.
 - **Request:** `{"action": "skwd_resume"}`
 - **Response Reply (`"skwd_resume_reply"`):**
@@ -793,7 +795,7 @@ Clears a `skwd_shutdown` unload and respawns walld when the socket is not connec
   {"type": "skwd_resume_reply", "data": {"ok": true}}
   ```
 
-#### `skwd_status` (alias: `skwd.status`)
+#### `skwd_status`
 Queries availability, supervision status, and active output assignments.
 - **Request:**
   ```json
@@ -835,7 +837,7 @@ Queries availability, supervision status, and active output assignments.
 
   `outputs` is always an array — `[]` when walld is absent or the query fails. The connect/disconnect broadcast of the same event name omits `outputs` entirely. `steam_helper` indicates whether the optional `skwd-steam` helper binary is installed. `transitions` returns the discovered transition families catalog.
 
-#### `skwd_transitions` (alias: `skwd.transitions`)
+#### `skwd_transitions`
 Queries the cached catalog of transition families and shader effects.
 - **Request:**
   ```json
@@ -871,7 +873,7 @@ Queries the cached catalog of transition families and shader effects.
   }
   ```
 
-#### `skwd_we_list` (alias: `skwd.we_list`)
+#### `skwd_we_list`
 Scans the local Steam Workshop directory (`steamapps/workshop/content/431960`) and returns installed Wallpaper Engine items.
 - **Request:**
   ```json
@@ -904,7 +906,7 @@ Scans the local Steam Workshop directory (`steamapps/workshop/content/431960`) a
   }
   ```
 
-#### `skwd_we_search` (alias: `skwd.we_search`)
+#### `skwd_we_search`
 Searches the Steam Workshop for Wallpaper Engine items via the optional `skwd-steam` helper (skwd-deck-steamworks). Requires a running, signed-in Steam client owning WE (AppID 431960).
 - **Request:**
   ```json
@@ -940,7 +942,7 @@ Searches the Steam Workshop for Wallpaper Engine items via the optional `skwd-st
   ```
   `subscribed`/`installed` are merged from a best-effort `inventory` probe of the result ids. On failure (`ok: false`), `error` carries the helper message (e.g. Steam not running).
 
-#### `skwd_we_inventory` (alias: `skwd.we_inventory`)
+#### `skwd_we_inventory`
 Returns the Steam account's subscribed workshop ids.
 - **Request:** `{ "action": "skwd_we_inventory" }`
 - **Response Reply (`"skwd_we_inventory_reply"`):**
@@ -955,12 +957,12 @@ Returns the Steam account's subscribed workshop ids.
   }
   ```
 
-#### `skwd_we_subscribe` (alias: `skwd.we_subscribe`)
+#### `skwd_we_subscribe`
 Subscribes to and downloads one workshop item. The reply is immediate (`started`); progress streams as `skwd_we_download` broadcasts until terminal status.
 - **Request:** `{ "action": "skwd_we_subscribe", "id": "1250971693" }`
 - **Response Reply (`"skwd_we_subscribe_reply"`):** `{ "ok": true, "id": "1250971693", "status": "started" }` — or `ok: false` with `status: "in_flight"` when the same id is already downloading.
 
-#### `skwd_we_unsubscribe` (alias: `skwd.we_unsubscribe`)
+#### `skwd_we_unsubscribe`
 Removes a workshop subscription.
 - **Request:** `{ "action": "skwd_we_unsubscribe", "id": "1250971693" }`
 - **Response Reply (`"skwd_we_unsubscribe_reply"`):** `{ "ok": true, "id": "1250971693" }` plus an `skwd_we_download` broadcast with `status: "unsubscribed"`.
@@ -1011,14 +1013,14 @@ Reads `org.mpris.MediaPlayer2.Player.Position` straight from the player over a s
 ### 3.15 Hyprland IPC Bridge (`hyprland`)
 
 #### `hypr_eval`
-Evaluates a Hyprland config snippet (the `hyprctl eval` path) over Hyprland's native command socket (`$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock`, 2s deadline per query). Fire-and-forget: dispatched on a worker goroutine, failures logged daemon-side, no reply sent. QML wrapper `MatusDaemonService.hyprEval(script)` returns `false` when disconnected so callers can queue and re-apply on connect (see `MatusConfig._pendingHyprLayerRules`). Consumers: `MatusConfig` (layer rules), `MatusGamemodeService` (performance overrides).
+Evaluates a Hyprland config snippet (the `hyprctl eval` path) over Hyprland's native command socket (`$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock`, 2s deadline per query). Fire-and-forget: dispatched on a worker goroutine, failures logged daemon-side, no reply sent. Called via `MatusDaemonService.send("hypr_eval", { script })`, which returns `false` when disconnected so callers can queue and re-apply on connect (see `MatusConfig._pendingHyprLayerRules`). Consumers: `MatusConfig` (layer rules), `MatusGamemodeService` (performance overrides).
 - **Request:**
   ```json
   { "action": "hypr_eval", "script": "hl.config({ animations = { enabled = false } })" }
   ```
 
 #### `hypr_reload`
-Triggers a Hyprland config reload (`hyprctl reload` equivalent). Fire-and-forget like `hypr_eval`, no reply. QML wrapper: `MatusDaemonService.hyprReload()`. Consumer: `MatusGamemodeService` (restores eval'd overrides).
+Triggers a Hyprland config reload (`hyprctl reload` equivalent). Fire-and-forget like `hypr_eval`, no reply. Called via `MatusDaemonService.send("hypr_reload", {})`. Consumer: `MatusGamemodeService` (restores eval'd overrides).
 - **Request:**
   ```json
   { "action": "hypr_reload" }
