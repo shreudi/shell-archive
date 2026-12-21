@@ -22,16 +22,8 @@ Item {
     property bool _modeSwitching: false
     property var _activeCommand: null
     property string _commandFilterText: ""
-    readonly property Loader _activeLoader: {
-        const count = viewRepeater.count
-        const target = (root.mode === "commands" || !root.mode) ? "apps" : root.mode
-        for (let i = 0; i < count; i++) {
-            const loader = viewRepeater.itemAt(i)
-            if (loader && loader.viewName === target)
-                return loader
-        }
-        return count > 0 ? viewRepeater.itemAt(0) : null
-    }
+    property var _loadersByName: ({})
+    readonly property Loader _activeLoader: _loaderFor(root.mode)
     readonly property Item _activeItem: _activeLoader ? _activeLoader.item : null
     readonly property bool _dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property bool _simple: MatusConfig.launcher.style === "simple"
@@ -47,12 +39,7 @@ Item {
 
     function _loaderFor(name) {
         const target = (name === "commands" || !name) ? "apps" : name
-        for (let i = 0; i < viewRepeater.count; i++) {
-            const loader = viewRepeater.itemAt(i)
-            if (loader && loader.viewName === target)
-                return loader
-        }
-        return viewRepeater.count > 0 ? viewRepeater.itemAt(0) : null
+        return _loadersByName[target] || _loadersByName["apps"] || null
     }
 
     function _forEachLoadedView(fn) {
@@ -504,6 +491,28 @@ Item {
                 id: viewRepeater
 
                 model: LauncherCommands.views
+
+                onItemAdded: (index, item) => {
+                    const desc = LauncherCommands.views[index]
+                    if (!desc)
+                        return
+                    const next = Object.assign({}, root._loadersByName)
+                    next[desc.name] = item
+                    root._loadersByName = next
+                }
+
+                onItemRemoved: (index, item) => {
+                    const next = Object.assign({}, root._loadersByName)
+                    let changed = false
+                    for (const key in next) {
+                        if (next[key] === item) {
+                            delete next[key]
+                            changed = true
+                        }
+                    }
+                    if (changed)
+                        root._loadersByName = next
+                }
 
                 delegate: ViewLoader {
                     required property var modelData
