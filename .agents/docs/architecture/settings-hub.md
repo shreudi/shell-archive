@@ -89,14 +89,14 @@ Subpages are loaded lazily and only instantiated when navigated into. Switching 
 
 ## 3. Deep Linking API
 
-Other shell components trigger the Hub to open directly into specific subpages by emitting signals on `MatusOverlays`:
+Other shell components trigger the Hub to open directly into specific subpages via `MatusOverlays.requestOverlay`:
 
 ```qml
-// Deep link into Wallpaper Picker from bar widget, launcher, or shortcut
-MatusOverlays.toggleWallpaperPicker();
+// Deep link into Wallpaper Picker from bar widget, menu, or shortcut
+MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
 
 // Deep link into Background Widget Config from canvas settings handle
-MatusOverlays.toggleWidgetSettings();
+MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [subPageIdx])
 ```
 
 ---

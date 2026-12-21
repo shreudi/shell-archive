@@ -142,7 +142,7 @@ Expandable detail rows inside panels (Network/Bluetooth/Audio sub-views) wrap th
 - **Structure:** `ControlCenter.qml` + `ControlCenterHeader.qml` (host page) with a `QuickToggleGrid` of user-editable quick toggles (`QuickToggles/` — see [quick-toggles.md](quick-toggles.md) for the face/presentation/state-adapter taxonomy) and `Components/RecordingSection.qml`.
 - **Expandable Detail Dialogs:** expand chevrons open warm detail dialogs (`NetworkDetail.qml`, `BluetoothDetail.qml`, `AudioInputDetail.qml`/`AudioOutputDetail.qml`) through `../Dialogs/SidebarDialogHost.qml`.
 - **Audio/Brightness Sliders:** `QuickToggleSlider` with `suppressOsd()` integration to prevent redundant OSD popups.
-- **Toggle routing:** `MatusOverlays.toggleControlCenter` opens the sidebar on page 0, or Dashboard's `controlcenter` view when `bar.widgets.controlCenter.clickAction` is `"dashboard"`; `toggleToPage` routes notification toggles to page 1 of the same warm host (see 6.4).
+- **Toggle routing:** `MatusOverlays.requestOverlay("controlCenter")` opens the sidebar on page 0, or Dashboard's `controlcenter` view when `bar.widgets.controlCenter.clickAction` is `"dashboard"`; `toggleToPage` routes notification toggles to page 1 of the same warm host (see 6.4).
 
 ### 6.2 Multi-View Dashboard (`quickshell/Modules/Bar/Popout/Dashboard/`)
 - **Structure:** Tabbed navigation (`DashboardNav.qml`) as a vertical rail on the right of the active view: a subset in `DashboardContent.viewMap` order (Home, Weather, Music, Clock, Notes; Notifications/Battery/Control Center hidden). Home shows the full quick-actions column in both hosts; the island hides the rail (`showNav:false`).
@@ -157,13 +157,13 @@ Expandable detail rows inside panels (Network/Bluetooth/Audio sub-views) wrap th
 - **Features:** Track title, artist, album art, playback controls, and GPU wave slider seek bar (`waveslider.frag`). No lyrics here — lyrics live only in the Dashboard Music tab card (`Dashboard/Music/`, `LyricsView` + `MatusLyricsService`, whose clock runs globally once lyrics exist).
 
 ### 6.4 Notification Panel (`quickshell/Modules/Bar/Sidebar/Notifications/`)
-- **Not a popout anymore:** the notification panel renders as the sidebar's second view (`SidebarNotification` wrapping the shared `NotificationView`, page index 1 in `SidebarContent`, with `SidebarPlaceholder` remaining page 2). `MatusOverlays.toggleNotifPanel` routes to `requestOverlay("sidebar", "toggleToPage", [1])` — `Sidebar.toggleToPage()` opens the sidebar on that page, or closes it when it is already showing — unless `bar.widgets.notifications.clickAction` is `"dashboard"`, which toggles Dashboard's `notifications` view instead.
+- **Not a popout anymore:** the notification panel renders as the sidebar's second view (`SidebarNotification` wrapping the shared `NotificationView`, page index 1 in `SidebarContent`, with `SidebarPlaceholder` remaining page 2). `MatusOverlays.requestOverlay("notifications")` routes to `requestOverlay("sidebar", "toggleToPage", [1])` — `Sidebar.toggleToPage()` opens the sidebar on that page, or closes it when it is already showing — unless `bar.widgets.notifications.clickAction` is `"dashboard"`, which toggles Dashboard's `notifications` view instead.
 - **Features:** Dismissible notification card deck with swipe gestures, Do Not Disturb toggle, and clear-all action.
 - **Shared domain:** the toast popup window `Notifications.qml` with its `NotificationPopupCard`, center view `NotificationView.qml`, `NotificationGroupedCard`, and `Components/` live in the root module `quickshell/Modules/Notifications/` — the toast surface is a standalone `matushell:notifpopup` PanelWindow, not a popout.
 
 ### 6.5 Power Profile (`quickshell/Modules/Bar/Popout/PowerProfile/`)
 - **Features:** D-Bus Power Profiles switcher (`performance`, `balanced`, `power-saver`) and battery wave gauge shader (`wavegauge.frag`).
-- **Anchoring:** Widget-anchored `SizeMode.Small` — `ShellOverlays` routes `togglePowerProfile(anchorWidget)` into `toggleWithAnchor(widget)` (the toggle widget passes itself; programmatic callers use the no-anchor `toggle()`). The anchor is cleared in `onCloseFinished` so a later open falls back to section anchoring if the widget is gone (e.g. hardware-guarded hidden).
+- **Anchoring:** Widget-anchored `SizeMode.Small` — `PowerProfileToggle` calls `MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [root])` (or routes to Dashboard's `battery` view when `clickAction === "dashboard"`). The anchor is cleared in `onCloseFinished` so a later open falls back to section anchoring if the widget is gone (e.g. hardware-guarded hidden).
 
 ### 6.6 System Monitor (`quickshell/Modules/Bar/Popout/SystemMonitor/`)
 - **Features:** Real-time telemetry cards with liquid morphing shaders (`liquidshape.frag`), CPU core meters, RAM/Disk gauges, and GPU temperature monitors.
