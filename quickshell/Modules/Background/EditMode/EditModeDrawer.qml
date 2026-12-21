@@ -140,6 +140,7 @@ Item {
         if (visible) {
             root._replayHeaderPops()
         } else {
+            searchField.textInput.focus = false
             root._category = ""
             root._query = ""
             searchField.text = ""
@@ -173,6 +174,8 @@ Item {
 
         function onDrawerOpenChanged() {
             root._openT = MatusEditMode.drawerOpen ? 1.0 : 0.0
+            if (!MatusEditMode.drawerOpen)
+                searchField.textInput.focus = false
         }
 
         function onCancelConfirmRequested() {
@@ -182,6 +185,7 @@ Item {
 
         function onDrawerSectionChanged() {
             if (MatusEditMode.drawerSection !== "widgets") {
+                searchField.textInput.focus = false
                 root._category = ""
                 root._query = ""
                 searchField.text = ""
@@ -351,6 +355,10 @@ Item {
                     showUnfocusedBorder: false
                     radius: height / 2
                     placeholderText: "Search widgets"
+                    Keys.onEscapePressed: event => {
+                        searchField.textInput.focus = false
+                        event.accepted = true
+                    }
                     onTextEdited: text => {
                         root._pendingQuery = text
                         if (text.trim() === "") {
