@@ -44,7 +44,7 @@ Every animated, frame-fused silhouette in the unified shell (frame ring, bar wat
 
 ## Pattern 1: Group-Opacity Flatten & Zero-FBO Shadows
 
-In `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `shellBackground` no longer wraps the screen in a fullscreen `MultiEffect` shadow FBO: `BlobField` renders its drop shadow analytically in-shader, and detached floating sibling cards (`BarFloatIsolated`, `BarHugging`, `BarPopoutFloatCards`, `SidebarBackground`, `DockPreviewBackground`, `DrawerBackground`) use `QtQuick.Effects.RectangularShadow` (`z: -1`, zero FBO, zero resize reallocation, zero bounds clipping).
+In `quickshell/Modules/UnifiedShell/ShellBackgrounds.qml`, `shellBackground` no longer wraps the screen in a fullscreen `MultiEffect` shadow FBO: `BlobField` renders its drop shadow analytically in-shader, and detached floating sibling cards (`BarFloatIsolated`, `BarHugging`, `BarPopoutBackground`, `SidebarBackground`, `DockPreviewBackground`, `DrawerBackground`) use `QtQuick.Effects.RectangularShadow` (`z: -1`, zero FBO, zero resize reallocation, zero bounds clipping).
 
 ### Steps
 
