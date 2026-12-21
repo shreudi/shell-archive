@@ -131,10 +131,6 @@ make run                     # builds Go backend + shaders and launches ./quicks
 matus run --dev
 ```
 
-## For AI Agents
-
-See `AGENTS.md` for the full coding guide architecture, conventions, research tools, skills, and documentation references.
-
 ## License
 
 Licensed under the [GNU General Public License v3.0](LICENSE).
