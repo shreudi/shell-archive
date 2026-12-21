@@ -7,18 +7,15 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
-// Screen recorder service: supervised by the Go daemon (matus) via gpu-screen-recorder.
-// Handles process execution, elapsed timer, pause state, and status synchronization.
+// Screen recorder service supervised by the Go daemon (gpu-screen-recorder).
 Item {
     id: root
 
-    // --- Public API ---
     property bool isRecording: false
     property bool isPaused: false
     property int elapsedSeconds: 0
     property string formattedElapsed: "00:00"
 
-    // --- Public Functions ---
     function recordingArgs(monitorName) {
         const settings = MatusConfig.services.recording
         const fps = settings.fps > 0 ? settings.fps : root.matchRefreshRate(monitorName)
@@ -116,7 +113,6 @@ Item {
             MatusDaemonService.send("get_recorder")
     }
 
-    // --- Listeners ---
     Connections {
         function onRecorderReceived(data) {
             if (!data)

@@ -2,31 +2,20 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
-// Session power actions shared by the centered PowerMenu modal and the island
-// power grid: action metadata, hold-confirm policy, and execution with the
-// lock-before-sleep coordination. UI layers own their hold/confirm UX and only
-// decide WHEN to call run() (the modal after its close animation, the island
-// immediately on confirm).
+// Session power actions with hold-confirm policy and lock-before-sleep coordination.
 Item {
     id: root
 
-    // --- Local State ---
-    property string pendingSleepAction: ""
+    property string _pendingSleepAction: ""
 
-    // --- Public API ---
-
-    // Destructive actions require hold-to-confirm in every UI.
     function needsConfirm(action) {
         return action === "poweroff" || action === "reboot" || action === "logout"
     }
 
-    // Icon + label metadata for an action. `key` is the modal's keyboard hint
-    // badge; the island grid ignores it.
     function actionData(action) {
         switch (action) {
         case "poweroff":
@@ -74,9 +63,6 @@ Item {
         }
     }
 
-    // Runs a session action. Suspend/hibernate honor lockBeforeSleep: the lock
-    // screen is engaged first and the daemon session action is deferred until
-    // the WlSessionLock has had time to establish (dispatch is async).
     function run(action) {
         switch (action) {
         case "poweroff":
@@ -98,7 +84,7 @@ Item {
                 // Lock directly (no shortcut round-trip) so the WlSessionLock engage time is deterministic.
                 MatusOverlays.flushOverlays()
                 MatusLockService.lock()
-                root.pendingSleepAction = "suspend"
+                root._pendingSleepAction = "suspend"
                 suspendDelayTimer.start()
             } else {
                 MatusDaemonService.send("session_action", {
@@ -113,7 +99,7 @@ Item {
                 // Lock directly (no shortcut round-trip) so the WlSessionLock engage time is deterministic.
                 MatusOverlays.flushOverlays()
                 MatusLockService.lock()
-                root.pendingSleepAction = "hibernate"
+                root._pendingSleepAction = "hibernate"
                 suspendDelayTimer.start()
             } else {
                 MatusDaemonService.send("session_action", {
@@ -132,8 +118,7 @@ Item {
         }
     }
 
-    // Wait until the WlSessionLock has actually established before cutting power;
-    // lock() engages it 260ms after the workspace switch, plus transition time.
+    // Defer sleep until WlSessionLock establishes (~260ms after workspace switch)
     Timer {
         id: suspendDelayTimer
 
@@ -141,14 +126,14 @@ Item {
 
         interval: 350
         onTriggered: {
-            if (root.pendingSleepAction !== "" && !MatusLockService.locked && lockWaits < 3) {
+            if (root._pendingSleepAction !== "" && !MatusLockService.locked && lockWaits < 3) {
                 lockWaits++
                 suspendDelayTimer.start()
                 return
             }
             lockWaits = 0
-            const action = root.pendingSleepAction
-            root.pendingSleepAction = ""
+            const action = root._pendingSleepAction
+            root._pendingSleepAction = ""
             if (action === "suspend")
                 MatusDaemonService.send("session_action", {
                     "sessionAction": "suspend"

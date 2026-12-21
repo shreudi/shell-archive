@@ -7,12 +7,10 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
-// Unified hardware resource metrics for the system monitor widget.
-// Fed natively by the Go daemon (matus) over Unix socket.
+// Hardware resource metrics fed by the Go daemon.
 Item {
     id: root
 
-    // --- Public API ---
     property int cpuUsage: 0
     property int memUsage: 0
     property int diskUsage: 0
@@ -22,8 +20,7 @@ Item {
     property real diskTotalGb: 0
     property real diskUsedGb: 0
 
-    // --- Local State ---
-    readonly property bool isPopoutOpen: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.toggleWidgetId === "systemMonitor"
+    readonly property bool _isPopoutOpen: MatusOverlays.activeOverlay !== null && MatusOverlays.activeOverlay.toggleWidgetId === "systemMonitor"
 
     // Demand signals mirror the surfaces' own gating (BarContent layouts, BackgroundWidgets loaders).
     readonly property bool _barMonitorVisible: MatusConfig.bar.leftLayout.indexOf("systemMonitor") >= 0 || MatusConfig.bar.middleLayout.indexOf("systemMonitor") >= 0 || MatusConfig.bar.rightLayout.indexOf("systemMonitor") >= 0
@@ -32,11 +29,9 @@ Item {
     readonly property bool _backgroundLoadable: MatusOverlays.shellReady && MatusConfig.configLoaded && MatusConfig.backgroundWidgets.enabled && (!_primaryFullscreen || _primaryEditPresented)
     readonly property bool _backgroundResourcesVisible: _backgroundLoadable && MatusConfig.backgroundWidgets.resources.enabled && (!MatusConfig.backgroundWidgets.resources.freePositioning || MatusConfig.backgroundWidgets.resources.showCpu || MatusConfig.backgroundWidgets.resources.showRam || MatusConfig.backgroundWidgets.resources.showGpu || MatusConfig.backgroundWidgets.resources.showDisk)
 
-    // Demand-driven daemon sampling: 1s only while the popout is open,
-    // 10s for always-on background surfaces, paused (0) otherwise.
-    readonly property int _desiredIntervalMs: isPopoutOpen ? 1000 : (_barMonitorVisible || _backgroundResourcesVisible) ? 10000 : 0
+    // Demand-driven sampling: 1s while popout open, 10s for visible surfaces, paused otherwise
+    readonly property int _desiredIntervalMs: _isPopoutOpen ? 1000 : (_barMonitorVisible || _backgroundResourcesVisible) ? 10000 : 0
 
-    // --- Functions ---
     function _sendDesiredInterval() {
         if (!MatusDaemonService.isConnected)
             return
@@ -47,7 +42,6 @@ Item {
             MatusDaemonService.send("get_metrics")
     }
 
-    // --- Bindings & Listeners ---
     on_DesiredIntervalMsChanged: _sendDesiredInterval()
 
     Component.onCompleted: _sendDesiredInterval()

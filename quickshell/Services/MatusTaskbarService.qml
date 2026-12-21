@@ -13,12 +13,9 @@ Item {
     property var pinnedApps: MatusConfig.dock.pinnedApps
     property var apps: []
     property int entriesRevision: 0
-    // Launch feedback: lowercased appIds launched but not showing a window yet
-    // (appId -> wall-clock start). isLaunching() reads this, so bindings calling
-    // it re-evaluate on every reassignment.
+    // Launch feedback: appId -> wall-clock start, read by isLaunching().
     property var _launching: ({})
-    // Cache of TaskbarAppEntry QtObjects keyed by appId. Preserves object identity
-    // across updates so delegate bindings track property changes without rebuilds.
+    // Cache of TaskbarAppEntry objects keyed by appId to keep delegate identity.
     property var _appCache: ({})
     property var _previousKeys: []
 
@@ -67,9 +64,7 @@ Item {
     function launchApp(appId) {
         const entry = getDesktopEntry(appId)
         if (entry) {
-            // DesktopEntry.execute() inherits quickshell's CWD when the entry
-            // has no Path= key — pass $HOME explicitly so apps (thunar, terminals)
-            // don't open inside ~/.config/quickshell/matushell.
+            // Pass $HOME explicitly so entries without Path= don't inherit quickshell's CWD.
             Quickshell.execDetached({
                 command: entry.command,
                 workingDirectory: entry.workingDirectory || Quickshell.env("HOME")
@@ -207,9 +202,7 @@ Item {
             }
         }
 
-        // Only rebuild the model array when the app set/order changed. Focus shifts
-        // and toplevel churn update cached entries in-place, avoiding delegate
-        // destruction/recreation (see .agents/docs/constraints/performance.md section 7).
+        // Only rebuild the model when app set/order changed; other updates mutate cached entries in-place.
         if (keysChanged) {
             var values = []
             for (const key of newKeys) {

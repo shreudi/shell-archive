@@ -5,12 +5,10 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Pomodoro timer service: manages focus/break countdown cycles, auto-continue,
-// session completion sound and notifications, and persists state in MatusState.
+// Pomodoro focus/break timer service persisted in MatusState.
 Item {
     id: root
 
-    // --- Public API ---
     property bool active: false
     property bool finished: false
     property int mode: 0 // 0: Focus, 1: Break
@@ -26,15 +24,13 @@ Item {
     readonly property string modeName: mode === 0 ? "Focus" : "Break"
     readonly property string timeString: MatusTime.formatClock(remainingTime)
 
-    // --- Local State ---
-    property double startTimestamp: 0
-    property double targetTimestamp: 0
-    property double elapsedMs: 0
-    property bool restoringState: false
+    property double _startTimestamp: 0
+    property double _targetTimestamp: 0
+    property double _elapsedMs: 0
+    property bool _restoringState: false
 
-    // --- Functions ---
     function loadFromState() {
-        restoringState = true
+        _restoringState = true
         if (MatusState.pomodoroFocusTime > 0)
             focusTime = MatusState.pomodoroFocusTime
         if (MatusState.pomodoroBreakTime > 0)
@@ -47,7 +43,7 @@ Item {
             finished = true
             active = false
             remainingTime = 0
-            restoringState = false
+            _restoringState = false
             return
         }
 
@@ -55,19 +51,19 @@ Item {
             const now = Date.now()
             const remMs = MatusState.pomodoroTargetTimestamp - now
             if (remMs > 0) {
-                targetTimestamp = MatusState.pomodoroTargetTimestamp
+                _targetTimestamp = MatusState.pomodoroTargetTimestamp
                 remainingTime = Math.ceil(remMs / 1000)
-                startTimestamp = targetTimestamp - (duration * 1000)
+                _startTimestamp = _targetTimestamp - (duration * 1000)
                 active = true
-                restoringState = false
+                _restoringState = false
                 MatusLogger.log("Pomo", "Resumed " + modeName + " session from state (" + remainingTime + "s left)")
                 return
             } else if (remMs > -300000) {
-                restoringState = false
+                _restoringState = false
                 completeSession()
                 return
             } else {
-                restoringState = false
+                _restoringState = false
                 reset()
                 return
             }
@@ -78,11 +74,11 @@ Item {
         } else {
             remainingTime = duration
         }
-        restoringState = false
+        _restoringState = false
     }
 
     function saveState() {
-        if (!MatusState.stateLoaded || restoringState)
+        if (!MatusState.stateLoaded || _restoringState)
             return
         MatusState.pomodoroFocusTime = focusTime
         MatusState.pomodoroBreakTime = breakTime
@@ -91,7 +87,7 @@ Item {
         MatusState.pomodoroRotations = rotations
         MatusState.pomodoroRemainingTime = remainingTime
         MatusState.pomodoroActive = active
-        MatusState.pomodoroTargetTimestamp = active ? targetTimestamp : 0
+        MatusState.pomodoroTargetTimestamp = active ? _targetTimestamp : 0
         MatusState.pomodoroFinished = finished
     }
 
@@ -104,8 +100,8 @@ Item {
             reset()
 
         const now = Date.now()
-        targetTimestamp = now + (remainingTime * 1000)
-        startTimestamp = targetTimestamp - (duration * 1000)
+        _targetTimestamp = now + (remainingTime * 1000)
+        _startTimestamp = _targetTimestamp - (duration * 1000)
         active = true
         finished = false
         saveState()
@@ -116,7 +112,7 @@ Item {
         if (!active)
             return
         active = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         saveState()
         MatusLogger.log("Pomo", "Paused " + modeName + " session at " + timeString)
     }
@@ -124,7 +120,7 @@ Item {
     function stop() {
         active = false
         finished = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         reset()
         saveState()
         MatusLogger.log("Pomo", "Stopped and reset " + modeName + " session")
@@ -133,10 +129,10 @@ Item {
     function reset() {
         active = false
         finished = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         remainingTime = duration
-        startTimestamp = Date.now()
-        elapsedMs = 0
+        _startTimestamp = Date.now()
+        _elapsedMs = 0
         saveState()
     }
 
@@ -152,7 +148,7 @@ Item {
         mode = newMode
         active = false
         finished = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         reset()
     }
 
@@ -175,7 +171,7 @@ Item {
     function skip() {
         active = false
         finished = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         if (mode === 0) {
             mode = 1
         } else {
@@ -190,7 +186,7 @@ Item {
         if (!finished)
             return
         finished = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         if (mode === 0) {
             mode = 1
         } else {
@@ -205,7 +201,7 @@ Item {
         if (!finished)
             return
         finished = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         if (mode === 0) {
             mode = 1
         } else {
@@ -217,7 +213,7 @@ Item {
 
     function completeSession() {
         active = false
-        targetTimestamp = 0
+        _targetTimestamp = 0
         const wasFocus = mode === 0
 
         MatusSoundService.play("complete")
@@ -268,8 +264,8 @@ Item {
         running: root.active
         onTriggered: {
             const now = Date.now()
-            root.elapsedMs = now - root.startTimestamp
-            const elapsed = Math.floor(root.elapsedMs / 1000)
+            root._elapsedMs = now - root._startTimestamp
+            const elapsed = Math.floor(root._elapsedMs / 1000)
             if (elapsed >= root.duration) {
                 root.completeSession()
             } else {

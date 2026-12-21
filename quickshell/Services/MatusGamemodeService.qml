@@ -3,31 +3,23 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// Game Mode management service.
-// Coordinates shell states (DND, keep awake, direct scanout fullscreen disable, CAVA, wallpaper)
-// and applies Hyprland performance overrides via hypreval (`hl.config`).
-// Restores all pre-gamemode shell and compositor states when disabled.
+// Game Mode service coordinating shell states and Hyprland overrides.
 Item {
     id: root
 
-    // --- Public API ---
     property bool active: false
 
-    // --- Local State (stashed pre-gamemode states) ---
-    property bool prevDnd: false
-    property bool prevKeepAwake: false
-    property bool prevCava: true
-    property bool prevWallpaper: true
-
-    // True during startup restore — skips the pre-state stash (current values
-    // are already gamemode-modified) and the boot OSD.
-    property bool restoring: false
+    property bool _prevDnd: false
+    property bool _prevKeepAwake: false
+    property bool _prevCava: true
+    property bool _prevWallpaper: true
+    // True during startup restore so pre-gamemode state isn't overwritten.
+    property bool _restoring: false
 
     function enable(): void {
         if (root.active)
@@ -91,16 +83,14 @@ Item {
         return true
     }
 
-    // Sidecar sync — makes Game Mode restart-safe (like the old gamemode.sh
-    // gamemode.prev stash): a shell restart mid-game no longer strands the
-    // Hyprland overrides or loses the pre-gamemode states.
+    // Sidecar sync keeps Game Mode restart-safe.
     function persistState(): void {
         adapter.active = root.active
         if (root.active) {
-            adapter.prevDnd = root.prevDnd
-            adapter.prevKeepAwake = root.prevKeepAwake
-            adapter.prevCava = root.prevCava
-            adapter.prevWallpaper = root.prevWallpaper
+            adapter.prevDnd = root._prevDnd
+            adapter.prevKeepAwake = root._prevKeepAwake
+            adapter.prevCava = root._prevCava
+            adapter.prevWallpaper = root._prevWallpaper
         }
     }
 
@@ -149,11 +139,11 @@ Item {
 
     onActiveChanged: {
         if (root.active) {
-            if (!root.restoring) {
-                root.prevDnd = MatusConfig.appearance.dndEnabled
-                root.prevKeepAwake = MatusState.idleInhibited
-                root.prevCava = MatusCavaService.enabled
-                root.prevWallpaper = MatusWallpaperService.enabled
+            if (!root._restoring) {
+                root._prevDnd = MatusConfig.appearance.dndEnabled
+                root._prevKeepAwake = MatusState.idleInhibited
+                root._prevCava = MatusCavaService.enabled
+                root._prevWallpaper = MatusWallpaperService.enabled
             }
 
             if (MatusConfig.services.gamemode.dnd)
@@ -168,19 +158,19 @@ Item {
                 MatusWallpaperService.enabled = false
 
             root.applyHyprlandOverrides()
-            if (!root.restoring)
+            if (!root._restoring)
                 MatusOverlays.showTextOsd("sports_esports", "Game Mode ON")
             MatusLogger.log("Game", "Game Mode enabled (shell + Hyprland overrides applied)")
         } else {
             if (MatusConfig.services.gamemode.dnd)
-                MatusNotificationService.setDnd(root.prevDnd)
+                MatusNotificationService.setDnd(root._prevDnd)
             if (MatusConfig.services.gamemode.keepAwake)
-                MatusState.idleInhibited = root.prevKeepAwake
+                MatusState.idleInhibited = root._prevKeepAwake
             MatusState.disableShellOnFullscreen = false
             if (MatusConfig.services.gamemode.cavaDisable)
-                MatusCavaService.enabled = root.prevCava
+                MatusCavaService.enabled = root._prevCava
             if (MatusConfig.services.gamemode.wallpaperDisable)
-                MatusWallpaperService.enabled = root.prevWallpaper
+                MatusWallpaperService.enabled = root._prevWallpaper
 
             root.restoreHyprlandOverrides()
             MatusOverlays.showTextOsd("sports_esports", "Game Mode OFF")
@@ -189,8 +179,7 @@ Item {
         root.persistState()
     }
 
-    // hyprctl reload wipes eval'd config overrides — re-apply while active
-    // (same pattern as MatusConfig's layer-rule restore).
+    // Re-apply eval'd overrides after hyprctl reload wipes them.
     Connections {
         function onRawEvent(event) {
             if (event.name === "configreloaded" && root.active)
@@ -200,7 +189,6 @@ Item {
         target: Hyprland
     }
 
-    // Restart-safe state sidecar (pattern from MatusConfig's settings FileView).
     FileView {
         id: stateFile
 
@@ -212,13 +200,13 @@ Item {
         onLoaded: {
             fileLoaded = true
             if (adapter.active && !root.active) {
-                root.prevDnd = adapter.prevDnd
-                root.prevKeepAwake = adapter.prevKeepAwake
-                root.prevCava = adapter.prevCava
-                root.prevWallpaper = adapter.prevWallpaper
-                root.restoring = true
+                root._prevDnd = adapter.prevDnd
+                root._prevKeepAwake = adapter.prevKeepAwake
+                root._prevCava = adapter.prevCava
+                root._prevWallpaper = adapter.prevWallpaper
+                root._restoring = true
                 root.enable()
-                root.restoring = false
+                root._restoring = false
                 MatusLogger.log("Game", "Game Mode restored after shell restart")
             }
         }

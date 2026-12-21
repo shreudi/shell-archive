@@ -8,27 +8,23 @@ import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// Alarm service: standalone alarms with persistent JSON storage, scheduled
-// firing timer, audio alerts, and notifications.
+// Standalone alarms with persistent JSON storage, firing timer, and alerts.
 Item {
     id: root
 
-    // --- Public API ---
     property var alarms: []
     property string alarmState: "" // "" | "ringing"
     property string ringingAlarmId: ""
-    property double ringingSince: 0 // wall-clock ms; survives suspend (gotchas §22)
+    property double ringingSince: 0 // wall-clock ms; survives suspend
 
     readonly property bool ringing: alarmState === "ringing"
     readonly property string storagePath: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/alarms.json"
 
-    // --- Local State ---
-    property var scheduledTarget: null
-    property bool canSave: false
+    property var _scheduledTarget: null
+    property bool _canSave: false
 
-    // --- Functions ---
     function save() {
-        if (!root.canSave) {
+        if (!root._canSave) {
             MatusLogger.warn("Alarm", "Skipping save — alarms file failed to load")
             return
         }
@@ -93,14 +89,12 @@ Item {
             if (d !== null && (best === null || d < best))
                 best = d
         }
-        root.scheduledTarget = best
+        root._scheduledTarget = best
         if (best === null) {
             fireTimer.running = false
             return
         }
-        // Cap the interval: Qt timers run on the monotonic clock, which does
-        // not advance during suspend — a multi-hour one-shot would fire hours
-        // late after resume. Re-check the wall clock at most every 60s.
+        // Cap interval at 60s so suspend/resume re-checks the wall clock.
         fireTimer.interval = Math.min(60000, Math.max(250, best.getTime() - Date.now()))
         fireTimer.restart()
     }
@@ -114,8 +108,7 @@ Item {
         const timeStr = alarm && alarm.time ? alarm.time : ""
 
         MatusSoundService.play("alarm")
-        // Advisory-only: the toast never touches alarm state (banner in AlarmTab is the stop path).
-        // "default" id (not "view") so IslandNotificationPopup's card click finds it via a.identifier === "default".
+        // Use "default" action id so IslandNotificationPopup card clicks trigger it.
         MatusNotificationService.sendNotificationActions("", label, timeStr, true, "Alarm", [["default", "View"]], key => {
             if (key === "default")
                 MatusOverlays.toggleDashboard("clock", null)
@@ -160,8 +153,8 @@ Item {
         repeat: false
         running: false
         onTriggered: {
-            if (root.scheduledTarget !== null && !root.ringing) {
-                const target = root.scheduledTarget
+            if (root._scheduledTarget !== null && !root.ringing) {
+                const target = root._scheduledTarget
                 const remaining = target.getTime() - Date.now()
                 if (remaining > 50) {
                     fireTimer.interval = Math.min(60000, Math.max(remaining, 50))
@@ -192,7 +185,7 @@ Item {
         }
     }
 
-    // Wall-clock deadline
+    // Wall-clock deadline (5 minutes max ring).
     Timer {
         id: autoStopTimer
 
@@ -204,7 +197,6 @@ Item {
                 root.stop()
             else if (Date.now() - root.ringingSince >= 300000)
                 root.stop()
-            // 5 minutes max ring
         }
     }
 
@@ -225,7 +217,7 @@ Item {
                         root.alarms = parsed.alarms
                     }
                 }
-                root.canSave = true
+                root._canSave = true
             } catch (e) {
                 MatusLogger.warn("Alarm", "Failed to parse alarms.json: " + e)
             }
@@ -237,10 +229,9 @@ Item {
                     "version": 1,
                     "alarms": []
                 }, null, 2))
-                root.canSave = true
+                root._canSave = true
             } else {
-                // Corrupt file — keep it on disk for manual recovery instead
-                // of letting the next save wipe it
+                // Keep corrupt file on disk for manual recovery instead of overwriting on save.
                 MatusLogger.error("Alarm", "Failed to load alarms file: " + error)
             }
         }

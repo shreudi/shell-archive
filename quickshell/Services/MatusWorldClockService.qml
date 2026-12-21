@@ -7,20 +7,10 @@ import Quickshell
 import Quickshell.Io
 import qs.Core
 
-// World clock service: the user's city list shown on the Dashboard world
-// clock card (persisted JSON, MatusAlarmService storage pattern), plus a
-// searchable timezone catalog lazily loaded from /usr/share/zoneinfo/zone1970.tab
-// with a static fallback list.
-//
-// City times: Quickshell's JS engine has no Intl object at all (the
-// `timeZone` option is ignored in older V4 builds), so offsets come from a
-// debounced `TZ=<zone> date +%z` sweep (end4-pC's WorldClock pattern) —
-// cached, refreshed on city changes and every 10 min for DST — then applied
-// to the UTC getters.
+// World clock city list and timezone catalog with debounced TZ offset lookup.
 Item {
     id: root
 
-    // --- Public API ---
     property var cities: root.defaultCities
     property var catalog: root.fallbackCatalog
     property var offsets: ({})
@@ -30,11 +20,6 @@ Item {
     readonly property int maxCities: 6
     readonly property string storagePath: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/worldclock.json"
 
-    // --- Local State ---
-    property bool canSave: false
-    property bool _zonesLoaded: false
-
-    // --- Time Anchor ---
     readonly property var now: systemClock.date
     readonly property bool use12hClock: MatusConfig.services.clock.format.toLowerCase().indexOf("ap") !== -1
     readonly property bool uppercaseMeridiem: MatusConfig.services.clock.format.indexOf("AP") !== -1
@@ -166,7 +151,9 @@ Item {
         }
     ]
 
-    // --- Functions ---
+    property bool _canSave: false
+    property bool _zonesLoaded: false
+
     function retain() {
         root.retainedCount++
         if (root.retainedCount === 1) {
@@ -188,7 +175,7 @@ Item {
     }
 
     function save() {
-        if (!root.canSave) {
+        if (!root._canSave) {
             MatusLogger.warn("WClock", "Skipping save — cities file failed to load")
             return
         }
@@ -237,11 +224,7 @@ Item {
         return root.catalog[0] ?? root.defaultCities[0]
     }
 
-    // Zone offset sweep — one bash process formats all configured cities at
-    // once; debounced so bulk city edits cost a single spawn.
-    // (Intl is not a viable in-process path: Quickshell's QJSEngine ships
-    // without the Intl object, so DateTimeFormat throws and every offset
-    // would render as null / "--:--".)
+    // Uses `TZ=<zone> date +%z` because Quickshell's QJSEngine has no Intl object.
     function refreshOffsets() {
         offsetRefreshDebounce.restart()
     }
@@ -376,18 +359,17 @@ Item {
                         root.cities = parsed.cities
                     }
                 }
-                root.canSave = true
+                root._canSave = true
             } catch (e) {
                 MatusLogger.warn("WClock", "Failed to parse worldclock.json: " + e)
             }
         }
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
-                root.canSave = true
+                root._canSave = true
                 save()
             } else {
-                // Corrupt file — keep it on disk for manual recovery instead
-                // of letting the next save wipe it
+                // Keep corrupt file on disk for manual recovery.
                 MatusLogger.error("WClock", "Failed to load cities file: " + error)
             }
         }

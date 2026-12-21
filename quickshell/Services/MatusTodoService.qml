@@ -3,33 +3,24 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
-import Quickshell
 import Quickshell.Io
 import qs.Core
 
-// Persistent checklist tasks ({ id, text, done, due, createdAt, shapeIndex }) and trashed tasks.
-// Sole writer of the backing file (no watchChanges); mutations rebuild the array and the save timer
-// coalesces rapid interactions into a single disk write.
+// Persistent checklist tasks and trash, saved via debounced FileView writes.
 Item {
     id: root
 
-    // --- Public API ---
     property var tasks: []
     property var trash: []
-    // Writable counters maintained incrementally at each mutation site
-    // (and seeded in onLoaded) — filtering tasks in a binding re-ran two
-    // O(n) passes on every tasks reassignment (performance.md §7)
+    // Maintained incrementally at mutation sites to avoid two O(n) filter passes per tasks update.
     property int doneCount: 0
     property int activeCount: 0
     readonly property int trashCount: trash.length
 
-    // --- Local State ---
-    property int idCounter: 0
-    // False until a clean load (or first-create) — blocks saves so a corrupt
-    // file is never overwritten with empty defaults
-    property bool canSave: false
+    property int _idCounter: 0
+    // False until clean load or first create so a corrupt file is never overwritten.
+    property bool _canSave: false
 
-    // --- Functions ---
     // New tasks land on top so the freshest item is always visible first.
     function addTask(text, due) {
         const trimmed = (text || "").trim()
@@ -197,21 +188,21 @@ Item {
     }
 
     function makeId() {
-        root.idCounter++
-        return Date.now().toString(36) + "_" + root.idCounter.toString(36)
+        root._idCounter++
+        return Date.now().toString(36) + "_" + root._idCounter.toString(36)
     }
 
     function save() {
         saveTimer.restart()
     }
 
-    // Coalesces rapid toggles — a burst of checks = one disk write
+    // Coalesces rapid toggles into a single disk write.
     Timer {
         id: saveTimer
 
         interval: 300
         onTriggered: {
-            if (!root.canSave) {
+            if (!root._canSave) {
                 MatusLogger.warn("Todo", "Skipping save — todo file failed to load")
                 return
             }
@@ -226,9 +217,8 @@ Item {
 
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/todo.json"
         onLoaded: {
-            root.canSave = true
-            // Merge defaults under every entry — fields added later load as
-            // undefined and would poison bindings
+            root._canSave = true
+            // Merge defaults under loaded entries so newly added fields don't stay undefined.
             root.tasks = (todoAdapter.tasks || []).map(t => Object.assign({
                     text: "",
                     done: false,
@@ -249,10 +239,9 @@ Item {
         onLoadFailed: function (error) {
             if (error === FileViewError.FileNotFound) {
                 todoFileView.writeAdapter()
-                root.canSave = true
+                root._canSave = true
             } else {
-                // Corrupt file — keep it on disk for manual recovery instead
-                // of letting the next save wipe it
+                // Keep corrupt file on disk for manual recovery.
                 MatusLogger.error("Todo", "Failed to load todo file: " + error)
             }
         }

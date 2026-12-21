@@ -6,41 +6,26 @@ import Quickshell
 import Quickshell.Io
 import qs.Core
 
-// Centralized yad (Yet Another Dialog) picker frontend.
-// All yad spawns go through pick() so flags, styling, and the CWD are consistent.
-// workingDirectory is forced to $HOME — yad would otherwise inherit the shell's
-// CWD (~/.config/quickshell/matushell) and open there.
+// Centralized yad file/folder picker frontend; forces CWD to $HOME.
 Item {
     id: root
 
     readonly property bool picking: proc.running
 
-    // --- Internal state ---
+    readonly property string _home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
+    readonly property int _defaultWidth: 840
+    readonly property int _defaultHeight: 560
+    property var _callback: null
 
-    readonly property string home: Quickshell.env("HOME") || ("/home/" + (Quickshell.env("USER") || "user"))
-    // Universal default size for a centered floating file dialog — wide enough
-    // for sidebar + file list and the preview pane, compact enough to read as
-    // floating. Callers may override per-pick but should not without reason.
-    readonly property int defaultWidth: 840
-    readonly property int defaultHeight: 560
-    property var callback: null
-
-    // ponytail: no concurrent pick support — a second pick() overwrites the
-    // pending callback. Impossible in practice, but single-flight by design.
-
-    // --- Public methods ---
-
-    // Open a yad file/folder picker. Calls `callback(selectedPath)` only on
-    // success (non-empty stdout).
-    // options: { title, directory?, preview?, startDir?, width?, height? }
+    // Single-flight by design: a second pick() overwrites the pending callback.
     function pick(options, callbackFn) {
-        root.callback = callbackFn || null
+        root._callback = callbackFn || null
 
         var args = ["yad", "--file", "--center", "--on-top"]
         args.push("--title=" + (options.title || "Select"))
-        args.push("--filename=" + (options.startDir || root.home) + "/")
-        args.push("--width=" + (options.width !== undefined ? options.width : root.defaultWidth))
-        args.push("--height=" + (options.height !== undefined ? options.height : root.defaultHeight))
+        args.push("--filename=" + (options.startDir || root._home) + "/")
+        args.push("--width=" + (options.width !== undefined ? options.width : root._defaultWidth))
+        args.push("--height=" + (options.height !== undefined ? options.height : root._defaultHeight))
         args.push("--button=Select:0", "--button=Cancel:1")
         if (options.fileFilter !== undefined)
             args.push("--file-filter=" + options.fileFilter)
@@ -53,23 +38,21 @@ Item {
         proc.exec(args)
     }
 
-    // --- Child objects ---
-
     Process {
         id: proc
 
-        workingDirectory: root.home
+        workingDirectory: root._home
         stdout: StdioCollector {
             onStreamFinished: {
                 var path = text.trim()
-                if (path.length > 0 && root.callback)
-                    root.callback(path)
+                if (path.length > 0 && root._callback)
+                    root._callback(path)
             }
         }
         onExited: function (exitCode) {
             if (exitCode !== 0)
                 MatusLogger.log("Yad", "Picker cancelled (exit " + exitCode + ")")
-            root.callback = null
+            root._callback = null
         }
     }
 }

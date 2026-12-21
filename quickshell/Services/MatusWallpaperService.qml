@@ -10,8 +10,6 @@ import qs.Services
 Item {
     id: root
 
-    // --- Public API ---
-
     property bool enabled: true
 
     // Live carousel preview
@@ -81,8 +79,6 @@ Item {
     // True when live wallpaper should pause because windows appear on the workspace
     readonly property bool windowPauseActive: MatusConfig.wallpaper.pauseOnWindow && MatusHyprlandState.hasVisibleWindows
 
-    // --- Skwd-Walld Integration ---
-
     property bool walldAvailable: false
     property bool walldConnected: false
     property string walldAppliedPath: ""
@@ -92,19 +88,10 @@ Item {
     // Renderer failed after walld accepted the apply
     property bool walldDegraded: false
 
-    // True while walld playback should be paused (lock, screen-off, eco,
-    // window appearance, manual pause, previewing)
     readonly property bool walldPlaybackPaused: !enabled || !MatusConfig.wallpaper.enabled || root.paused || MatusLockService.locked || MatusIdleService.screenIsOff || ecoPauseActive || windowPauseActive || previewPath.length > 0
 
     // True while walld was fully unloaded at our request (parallax / disabled)
     property bool walldUnloaded: false
-
-    // Set by callers whose config toggle is still inside MatusConfig's 100ms
-    // write debounce; the battery sync must wait for the flush or the daemon
-    // re-reads the old toggle value from disk
-    property bool _pendingBatteryRefresh: false
-
-    // --- Skwd Transitions ---
 
     property var skwdTransitionCatalog: []
 
@@ -346,8 +333,6 @@ Item {
 
     readonly property var effectiveSkwdTransitions: skwdTransitionCatalog && skwdTransitionCatalog.length > 0 ? skwdTransitionCatalog : skwdDefaultTransitionCatalog
 
-    // --- Wallpaper Engine ---
-
     property var weItems: []
     property var weItemMap: ({})
     property bool weAvailable: false
@@ -355,9 +340,6 @@ Item {
     property string weWorkshopDir: ""
     property string weError: ""
 
-    // --- Wallpaper Engine Workshop (Steam) ---
-
-    // skwd-steam helper present (skwd-deck-steamworks installed)
     property bool steamAvailable: false
     // when Steam is closed or the account does not own Wallpaper Engine
     property bool steamConnected: false
@@ -399,18 +381,16 @@ Item {
     // Whether the current apply may use the configured transition
     property bool applyUsesTransition: true
 
-    // --- Local State ---
-
     // Poster cache (~/.cache/matushell/wallposters): keyed by djb2 hash
     readonly property string cacheBase: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "")
 
     // Resolved still image of the applied wallpaper
     property string stillImageUrl: ""
 
-    // Fired when the daemon finishes generating a wallpaper's thumbnails
-    signal thumbReady(string path)
+    // Waits for MatusConfig's debounced write to flush before daemon re-reads battery scene policy.
+    property bool _pendingBatteryRefresh: false
 
-    // --- Public Functions ---
+    signal thumbReady(string path)
 
     // Dedupes by normalised path.
     function addDirectory(path) {
@@ -672,8 +652,6 @@ Item {
         } : {})
     }
 
-    // --- Wallpaper Engine Workshop (Steam) ---
-
     // Queries the skwd-steam helper for the account's subscribed ids.
     function refreshWorkshopInventory() {
         if (!MatusDaemonService.isConnected)
@@ -802,12 +780,7 @@ Item {
         })
     }
 
-    // Nudges the daemon to swap walld's battery scene-policy env when the
-    // power source changed (UPower is the single battery source; the daemon
-    // only owns the spawn-state bookkeeping). refresh forces a walld restart
-    // even when the power state is unchanged — used by the battery scene
-    // toggle (sent only after the config flush lands on disk) so the setting
-    // applies without a shell reload.
+    // Syncs walld battery scene-policy env; refresh=true forces a restart after config flush.
     function syncWalldBattery(refresh) {
         if (!walldConnected)
             return
@@ -998,8 +971,6 @@ Item {
             })
     }
 
-    // --- Internal Functions ---
-
     // djb2 hash → unsigned base36. Pure JS, zero process spawns.
     function hashPath(s) {
         var h = 5381
@@ -1038,8 +1009,6 @@ Item {
             return p
         return p && p.toString ? p.toString() : ""
     }
-
-    // --- Listeners & Timers ---
 
     Component.onCompleted: {
         refreshStillImageUrl(false)

@@ -5,35 +5,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// System identity: username, uptime, distro info.
-// Single source of truth for the data previously duplicated across
-// UserSection, UserAccountView, and OsIcon.
-// Uptime is read once at startup (/proc/uptime) and refreshed on the minute
-// via SystemClock; boot time is fixed so no polling is needed.
-// /etc/os-release is parsed once for PRETTY_NAME/ID/LOGO.
+// System identity: username, uptime, and distro info.
 Item {
     id: root
-
-    // --- Public API ---
 
     property string username: Quickshell.env("USER") || "user"
     property string hostname: Quickshell.env("HOSTNAME") || Quickshell.env("HOST") || "Linux Device"
 
-    // Bare formatted duration, no "up " prefix. Callers add their own prefix.
+    // Bare formatted duration without "up " prefix
     property string uptimeString: "0 minutes"
 
     property string distroName: "Linux"
     property string distroId: ""
     property string distroLogo: ""
 
-    // Resolved distro icon URL ("image://icon/...") or "" if not found.
-    // LOGO= field per os-release spec may be space-separated; first token
-    // present in the icon theme wins. ID/ID-logo guesswork intentionally
-    // omitted — distros own the LOGO= → icon-name contract.
+    // First LOGO= token present in the icon theme wins; ID guesswork omitted
     property string osLogo: ""
     property bool osLogoResolved: false
-
-    // --- Internal state ---
 
     property real bootTimeMs: 0
 
@@ -82,8 +70,6 @@ Item {
         root.osLogoResolved = false
     }
 
-    // --- One-shot reads at startup ---
-
     FileView {
         path: "/proc/uptime"
 
@@ -114,8 +100,6 @@ Item {
                 root.hostname = h
         }
     }
-
-    // --- Per-minute uptime refresh ---
 
     SystemClock {
         precision: SystemClock.Minutes

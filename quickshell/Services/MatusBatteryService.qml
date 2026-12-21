@@ -9,8 +9,7 @@ import qs.Core
 Item {
     id: root
 
-    // --- Test Mode ---
-    // Fake battery states so the UI can be tweaked on machines without one.
+    // Fake battery states for testing UI on machines without a battery.
     enum TestMode {
         Off,
         Low,
@@ -20,8 +19,6 @@ Item {
     }
     property int testMode: MatusBatteryService.TestMode.Off
 
-    // Fixture readings served while test mode is active; percentages chosen to
-    // exercise specific UI branches (icon bars, error color, bolt overlay).
     readonly property bool testActive: testMode !== MatusBatteryService.TestMode.Off
     readonly property bool testCharging: testMode === MatusBatteryService.TestMode.Charging
     readonly property bool testFull: testMode === MatusBatteryService.TestMode.FullCharged
@@ -32,13 +29,8 @@ Item {
     readonly property string testCapacity: "4700 mAh"
     readonly property string testVoltage: "3.862 V"
 
-    property var _device: UPower.displayDevice
-    property bool _soundInitialized: false
-    property bool _lowBatteryAlerted: false
-
     property bool isPresent: testActive || (_device != null && _device.ready && _device.isLaptopBattery)
 
-    // Multiply the float by 100 before rounding to get a 0-100 integer
     property int percentage: {
         if (testActive)
             return testPercentage
@@ -46,7 +38,6 @@ Item {
         return _device && _device.ready ? Math.round(_device.percentage * 100) : 0
     }
 
-    // Reported model string of the laptop battery, with a generic fallback
     property string modelName: {
         if (testActive)
             return "Matushell Test Cell"
@@ -79,16 +70,6 @@ Item {
         default:
             return "Unknown"
         }
-    }
-
-    readonly property var _batteryDevice: {
-        var devList = UPower.devices.values
-        for (var i = 0; i < devList.length; ++i) {
-            var dev = devList[i]
-            if (dev.isLaptopBattery)
-                return dev
-        }
-        return null
     }
 
     property bool healthSupported: testActive || (_batteryDevice != null && _batteryDevice.healthSupported)
@@ -181,9 +162,7 @@ Item {
         return "Poor"
     }
 
-    // Android battery-family glyph for the current charge, shared by the island,
-    // bar toggle, and dashboard cards: cable without a battery, bolt while
-    // charging, full at 98%+, 7-step level ladder below that.
+    // Shared battery glyph: cable if absent, bolt while charging, full at 98%+, 7-step ladder below.
     readonly property string levelGlyph: {
         if (!isPresent)
             return "cable"
@@ -193,6 +172,19 @@ Item {
             return "battery_android_full"
         return "battery_android_" + Math.max(0, Math.min(6, Math.floor(percentage * 7 / 100)))
     }
+
+    property var _device: UPower.displayDevice
+    readonly property var _batteryDevice: {
+        var devList = UPower.devices.values
+        for (var i = 0; i < devList.length; ++i) {
+            var dev = devList[i]
+            if (dev.isLaptopBattery)
+                return dev
+        }
+        return null
+    }
+    property bool _soundInitialized: false
+    property bool _lowBatteryAlerted: false
 
     function _initSoundBaseline(): void {
         if (root._soundInitialized || !root.isPresent)
@@ -228,7 +220,6 @@ Item {
         }
     }
 
-    // Startup warning so a test mode left on is obvious
     Component.onCompleted: {
         root._initSoundBaseline()
         if (testActive)

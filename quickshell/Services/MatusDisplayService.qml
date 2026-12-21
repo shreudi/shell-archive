@@ -5,18 +5,15 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Display brightness service: managed by the Go daemon (matus).
-// Handles asdbctl, ddcutil (with rate-limiting/debouncing), and sysfs backlight.
+// Display brightness service backed by the Go daemon (matus).
 Item {
     id: root
 
-    // --- Public API ---
     property int brightness: 0
     property bool available: false
     property string backend: "none"
     property bool osdSuppressed: false
 
-    // --- Public Functions ---
     function suppressOsd() {
         root.osdSuppressed = true
         osdSuppressTimer.restart()
@@ -38,7 +35,6 @@ Item {
             MatusDaemonService.send("get_display")
     }
 
-    // --- Listeners & Timers ---
     Timer {
         id: osdSuppressTimer
 

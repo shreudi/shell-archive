@@ -24,16 +24,12 @@ Item {
     readonly property int unreadCount: notificationCount
     readonly property alias dndEnabled: _internal.dndEnabled
     readonly property bool fullscreenActive: MatusHyprlandState.isMonitorFullscreen(Hyprland.focusedMonitor)
-    // Persisted mirror of received notifications (plain JSON snapshots, newest first).
-    // Live list and history are independent stores: dismissal/clear never touches history.
+    // Live list and history are independent stores; dismissal never touches history
     property var historyList: []
     readonly property int historyCount: historyList.length
 
-    // Live (undismissed) cap, deliberately independent of _historyMaxEntries: history
-    // depth is a persistence concern, not a reason to hold thousands of live fdo handles
+    // Live cap is separate from _historyMaxEntries so fdo handles stay bounded
     readonly property int _maxActiveCount: 50
-    // Grouped UI collapses per-app so a deep history stays browsable; images are
-    // disk-cached per entry and swept only when their history entry is removed
     readonly property int _historyMaxEntries: 3000
     property bool _addGateBusy: false
     property var _pendingQueue: []
@@ -69,14 +65,9 @@ Item {
         Quickshell.execDetached(args)
     }
 
-    // Interactive notification: actions are [key, label] pairs rendered as
-    // clickable chips (both in the fdo client and our own popup cards). The
-    // persistent notify-send client reports the invoked key through onAction;
-    // "view" handlers typically open the matching dashboard view.
+    // Interactive notification: actions are [key, label] pairs; onAction receives the invoked key.
     function sendNotificationActions(icon, title, body, critical, appName, actions, onAction) {
-        // Cap concurrent -A clients: each pins a notify-send process for up to
-        // the 1h watchdog window, so un-actioned interactive notifications
-        // would otherwise pile up processes indefinitely
+        // Cap concurrent -A clients (each pins a notify-send process for up to 1h)
         if (_actionProcessCount >= 3) {
             MatusLogger.warn("Notif", "Interactive notification cap hit, sending without actions")
             sendNotification(icon, title, body, critical, appName, 10000)
@@ -141,8 +132,7 @@ Item {
         _dismissAllPopups()
     }
 
-    // "now" / "5m ago" / "3h ago" / "2d ago" for a creation timestamp.
-    // Not reactive on its own: cards pair it with a 30s tick to re-render.
+    // Not reactive on its own: cards pair it with a 30s tick to re-render
     function relativeTime(ts) {
         if (!ts)
             return "now"
@@ -300,9 +290,7 @@ Item {
         while (_pendingQueue.length > 0) {
             var next = _pendingQueue.shift()
             _addPopup(next)
-            // _addPopup sets _addGateBusy=true only when it actually adds a popup.
-            // If it returned via the duplicate branch, the gate stays false and we
-            // keep draining until the queue empties or a real popup is added.
+            // Duplicate branch leaves _addGateBusy false so drain continues
             if (_addGateBusy)
                 return
         }
@@ -314,9 +302,7 @@ Item {
             var newPopups = popups.slice()
             newPopups.splice(idx, 1)
             popups = newPopups
-            // Toast window is destroy-on-close: it can die mid-hover with the
-            // pause still set and never resume. Clear on empty or every future
-            // popup would spawn with its countdown frozen.
+            // Destroy-on-close toast window can die mid-hover; clear pause when empty
             if (popups.length === 0)
                 setPopupsPaused(false)
             else
@@ -363,11 +349,7 @@ Item {
             newQueue.splice(qIdx, 1)
             _pendingQueue = newQueue
         }
-        // Reclaim the wrapper — QML never GCs parented QObjects. dismiss()
-        // first: the dedup path splices unclosed entries, and quickshell never
-        // times tracked notifications out itself (the sending app would wait
-        // forever for NotificationClosed). Destroy is deferred so
-        // exit-animating cards finish reading notifData bindings.
+        // Reclaim wrapper (QML never GCs parented QObjects); dismiss first so senders don't hang
         notifData.dismiss()
         notifData.scheduleDestroy()
     }
@@ -439,9 +421,7 @@ Item {
         _cleanupOrphanImages()
     }
 
-    // Renders a provider image URL (image://qsimage/...)
-    // dummy-image approach: load into a pixel-invisible Image inside a
-    // lazy-loaded grab window, grabToImage, saveToFile, then hand the file path back
+    // Renders image://qsimage URLs via an offscreen grab window and saves to PNG
     function cacheProviderImage(sourceUrl, targetPath, onSaved) {
         if (!sourceUrl || !targetPath)
             return

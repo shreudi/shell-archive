@@ -5,12 +5,10 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Timer service: countdown timer with negative overrun tracking, +1m extension,
-// audio completion alert and notifications.
+// Countdown timer with negative overrun tracking and completion alerts.
 Item {
     id: root
 
-    // --- Public API ---
     property bool active: false
     property bool overflowing: false
     property int setSeconds: 300 // 5 min default
@@ -25,7 +23,6 @@ Item {
     readonly property bool isNegative: Math.ceil(remainingMs / 1000) < 0
     readonly property string timeString: formatTime(remainingMs)
 
-    // --- Functions ---
     function retain() {
         root.retainedCount++
         root.updateRemaining()

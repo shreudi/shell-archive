@@ -14,11 +14,7 @@ Item {
     property bool outputMuted: false
     property int inputVolume: 0
     property bool inputMuted: false
-    // Used by CC sliders to suppress reactive OSD while the user is
-    // interacting with a visible control. CC calls suppressOsd() before
-    // changing volume; the reactive Connections in Osd.qml and the island's
-    // rest state check this flag. Auto-resets after 500ms so external
-    // changes still show OSD.
+    // Suppresses reactive OSD while CC sliders are interacted with; auto-resets after 500ms.
     property bool osdSuppressed: false
 
     readonly property string defaultSinkDescription: Pipewire.defaultAudioSink ? (Pipewire.defaultAudioSink.description || Pipewire.defaultAudioSink.name || "") : ""

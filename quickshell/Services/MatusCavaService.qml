@@ -5,38 +5,33 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Audio frequency visualiser data source: supervised by the Go daemon (matus).
-// Manages cava execution, smoothing, silence detection, and socket frame streaming.
+// Audio visualiser data source backed by the Go daemon (matus).
 Item {
     id: root
 
-    // --- Public API ---
     property var cavaData: []
     property bool isSilent: true
     property bool active: false
 
-    // --- Local State ---
-    // Outstanding retain count mirrored daemon-side; re-sent after a daemon
-    // restart wipes its refcounts (consumers retain once per lifecycle).
-    property int retainedCount: 0
-
-    // Effective bar count sent to CAVA (clamped >= 2 and guaranteed even for stereo mode).
+    // Clamped >= 2 and even for stereo mode.
     readonly property int effectiveBars: {
         const raw = Math.max(2, Math.round(MatusConfig.visualiser.bars))
         return raw % 2 === 0 ? raw : raw + 1
     }
 
-    // --- Public Functions ---
+    // Mirrored daemon-side; re-sent after a daemon restart wipes refcounts.
+    property int _retainedCount: 0
+
     function retain() {
-        root.retainedCount++
+        root._retainedCount++
         if (root.enabled)
             MatusDaemonService.send("cava_retain")
     }
 
     function release() {
-        if (root.retainedCount <= 0)
+        if (root._retainedCount <= 0)
             return
-        root.retainedCount--
+        root._retainedCount--
         if (root.enabled)
             MatusDaemonService.send("cava_release")
     }
@@ -54,11 +49,11 @@ Item {
             root.cavaData = []
             root.isSilent = true
             root.active = false
-            for (let i = 0; i < root.retainedCount; i++)
+            for (let i = 0; i < root._retainedCount; i++)
                 MatusDaemonService.send("cava_release")
         } else {
             root.configure()
-            for (let i = 0; i < root.retainedCount; i++)
+            for (let i = 0; i < root._retainedCount; i++)
                 MatusDaemonService.send("cava_retain")
         }
     }
@@ -70,7 +65,6 @@ Item {
         }
     }
 
-    // --- Listeners & Timers ---
     Timer {
         id: configDebounce
 
@@ -114,7 +108,7 @@ Item {
         function onIsConnectedChanged() {
             if (MatusDaemonService.isConnected) {
                 root.configure()
-                for (let i = 0; i < root.retainedCount; i++)
+                for (let i = 0; i < root._retainedCount; i++)
                     MatusDaemonService.send("cava_retain")
                 MatusDaemonService.send("get_cava")
             }
