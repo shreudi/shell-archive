@@ -307,11 +307,11 @@ BackgroundWidgetRoot {
 
                 MatusIcon {
                     anchors.centerIn: parent
-                    text: root.preview || root.hasPlayer ? "music_note" : "music_off"
+                    text: root.hasPlayer ? "music_note" : "music_off"
                     font.pixelSize: Math.round(root.cellHeight * 0.35 * root.renderScale)
                     fill: 1
-                    color: root.preview ? Theming.secondaryContainerOn : Theming.withAlpha(root.onSurface, 0.40)
-                    visible: oneByOneArt.status !== Image.Ready && (root.preview || root.hasPlayer)
+                    color: Theming.withAlpha(root.onSurface, 0.40)
+                    visible: oneByOneArt.status !== Image.Ready && !root.preview && root.hasPlayer
                 }
 
                 // Bottom gradient scrim for control contrast
@@ -509,10 +509,10 @@ BackgroundWidgetRoot {
 
                         anchors.fill: parent
                         radius: Math.min(width, height) / 2
-                        color: root.artPlaceholderBg
+                        color: root.preview ? Theming.secondary : root.artPlaceholderBg
                         source: root.artUrl
                         sourceSize: Qt.size(Math.ceil(Math.max(1, width)), Math.ceil(Math.max(1, height)))
-                        fallbackIcon: root.preview || root.hasPlayer ? "music_note" : "music_off"
+                        fallbackIcon: root.preview ? "" : (root.hasPlayer ? "music_note" : "music_off")
                         fallbackIconColor: root.artPlaceholderIcon
                         fallbackIconSize: 40 * root.renderScale
 
@@ -543,8 +543,7 @@ BackgroundWidgetRoot {
                         ColumnLayout {
                             width: parent.width - 36 * root.renderScale
                             anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 12 * root.renderScale
+                            y: root.preview ? Math.round((parent.height - height) / 2) : Math.round(parent.height - height - 12 * root.renderScale)
                             spacing: 1 * root.renderScale
                             visible: root.preview || (root.hasPlayer && twoByTwoArt.status === Image.Ready)
 
@@ -553,7 +552,7 @@ BackgroundWidgetRoot {
                                 text: root.trackTitle
                                 size: Theming.fontSizeNormal * root.renderScale
                                 weight: MatusText.Weight.Bold
-                                color: Theming.primary
+                                color: root.preview ? Theming.secondaryOn : Theming.primary
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                             }
@@ -562,7 +561,7 @@ BackgroundWidgetRoot {
                                 Layout.fillWidth: true
                                 text: root.trackArtist
                                 size: Theming.fontSizeSmaller * root.renderScale
-                                color: Theming.withAlpha(Theming.primary, 0.8)
+                                color: root.preview ? Theming.withAlpha(Theming.secondaryOn, 0.8) : Theming.withAlpha(Theming.primary, 0.8)
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                             }
