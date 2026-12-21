@@ -37,6 +37,7 @@ HubPageBase {
                 catalog: previewCatalog
                 tone: root.tone
                 previewsLive: true
+                showSettingsButton: true
                 subtitle: modelData.id === "sticker" ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0) ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length) + " pinned") : "") : ""
                 onToggleRequested: MatusWidgetRegistry.toggle(modelData.id)
                 onSettingsRequested: root.hubState.openSubPage(modelData.settingsRoute)
