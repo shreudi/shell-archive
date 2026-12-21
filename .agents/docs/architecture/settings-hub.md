@@ -5,7 +5,7 @@ Agent Navigation Card:
 - Domain: Desktop Settings Hub, Navigation Stack, and Page Registry
 - Primary Surface: Regular xdg toplevel window via `MatusFloatingWindow` (Title: `matushell:hub`)
 - Primary Code Locations: `quickshell/Modules/Hub/`, `quickshell/Modules/Hub/Pages/`, `quickshell/Modules/Hub/Components/`
-- Key Singletons & Types: `HubState`, `HubChapters`, `PageCompRegistry`, `HubPages`, `HubChapterView`
+- Key Singletons & Types: `HubState`, `HubRegistry`, `HubPages`, `HubChapterView`
 - Related Docs: .agents/docs/architecture/unified-shell.md, .agents/docs/architecture/hub-tones.md, .agents/docs/ui/components.md, .agents/docs/ui/design-tokens.md
 - Relevant Skills: code-structure, design-standard
 -->
@@ -49,41 +49,38 @@ The **Settings Hub** is Matushell's desktop configuration center. Unlike panels 
 
 ---
 
-## 2. Navigation Architecture (`HubState`, `HubChapters`, `PageCompRegistry`)
+## 2. Navigation Architecture (`HubState`, `HubRegistry`)
 
-The Hub separates chapter metadata, component resolution, and runtime navigation state across three dedicated singletons:
+The Hub separates runtime navigation state (`HubState`) from the unified chapter/route/component/tone registry (`HubRegistry`):
 
 ### 2.1 Navigation State (`HubState.qml`)
-Tracks the active view mode, chapter index, and a LIFO stack of subpage indices:
-- `viewMode`: `Home` (Bento Grid), `Chapter` (Two-Column Chapter View), `Search` (Live Interactive Search).
-- `currentChapterIdx`: Active Garden Chapter index (0 to 8).
-- `currentSubPageIdx`: Active subpage index inside the chapter (-1 is Overview).
-- `subPageIdxStack`: Array of open sub-view IDs for deep navigation.
+Tracks the active view mode, chapter slug, and a LIFO stack of subpage route slugs:
+- `viewMode`: `Home` (Bento Grid), `Chapter` (Two-Column Chapter View), `Search` (Live Interactive Search), `WallpaperPicker` (Dedicated Picker).
+- `currentChapterSlug`: Active Garden Chapter slug (e.g. `"style"`, `"widgets"`, `"bar"`, `"about"`).
+- `currentSubPageSlug`: Active subpage route slug inside the chapter (`""` is Overview).
+- `routeParam`: Optional trailing parameter extracted from parameterized routes (e.g. `"widgets/category/<name>"`).
+- `subPageStack`: Array of open subpage route slugs for deep navigation.
 - `openHome()`: Clears search and navigation stack, returning to Bento Grid Home.
-- `openChapter(chapterIdx, subPageIdx)`: Opens a chapter and optional subpage.
+- `openRoute(route)`: Resolves and opens any route slug (`"home"`, `"<chapter>"`, `"<chapter>/<subpage>"`, `"widgets/category/<name>"`, or action routes like `"style/wallpaper-picker"`).
 - `openSearch(query)`: Enters search mode with live query filtering.
-- `openUserAccount()`: Opens Chapter 8 (About & Updates) subpage 1 (User account).
-- `openSubPage(idx)` / `closeSubPage()`: Pushes/pops subpages within the active chapter.
+- `openUserAccount()`: Opens `"about/account"`.
+- `openSubPage(route)` / `closeSubPage()`: Pushes/pops subpage route slugs within the active chapter.
 
-### 2.2 Chapter Registry (`HubChapters.qml`)
-Authoritative registry defining the 9 Garden Chapters and their subpages:
-0. **Style & Theming**: Wallpaper Picker, Wallpaper Settings, Colors and Theme, Appearance.
-1. **Background Widgets**: 20 styleable desktop widgets (Clocks, Weather, Calendar, Notes, etc.).
-2. **Status Bar**: Bar Look, Widget Grouping, Island, Workspaces, Tray, Clock, Weather, Monitors, etc.
-3. **Dock & Launcher**: Application Dock, pins, and launcher shortcuts.
-4. **Lockscreen**: Background blur, tint, vignette, parallax, and lockscreen widgets.
-5. **Services**: Night Light, Idle & Sleep, Game Mode, Screen Recording.
-6. **System & Devices**: Display & monitors, Network & Wi-Fi, Connected devices, Audio & sound.
-7. **Plugins**: Shell extensions, custom modules, community plugins.
-8. **About & Updates**: System updates and User account.
+### 2.2 Unified Registry (`HubRegistry.qml`)
+Single source of truth defining the 9 Garden Chapters, their subpages, lazy `Component` factories, route resolution (`resolveRoute`, `componentForRoute`), and tonal palette derivation (`toneFor`, `cardTone`, `deriveTone`):
+- `"style"` (**Style & Theming**): Wallpaper Picker (`"style/wallpaper-picker"`), Wallpaper Settings (`"style/wallpaper"`), Colors and Theme (`"style/theme"`), Appearance (`"style/appearance"`).
+- `"widgets"` (**Background Widgets**): 20 styleable desktop widgets (`"widgets/<widget>"`) plus parameterized category view (`"widgets/category/<name>"`).
+- `"bar"` (**Status Bar**): Bar Look, Widget Grouping, Island, Workspaces, Tray, Clock, Weather, Monitors, etc. (`"bar/<subpage>"`).
+- `"dock"` (**Dock & Launcher**): Application Dock, pins, and launcher (`"dock/launcher"`).
+- `"lockscreen"` (**Lockscreen**): Background blur, tint, vignette, parallax, and lockscreen widgets.
+- `"services"` (**Services**): Night Light, Idle & Sleep, Game Mode, Screen Recording, Notifications, Sound Effects (`"services/<subpage>"`).
+- `"devices"` (**System & Devices**): Display & monitors, Network & Wi-Fi, Connected devices, Audio & sound (`"devices/<subpage>"`).
+- `"plugins"` (**Plugins**): Shell extensions, custom modules, community plugins (`"plugins/manager"`).
+- `"about"` (**About & Updates**): System updates (`"about/updates"`) and User account (`"about/account"`).
 
-**Optional sidebar categories**: A subpage entry may carry a `group: "<name>"` tag (see chapter 02/Status Bar). When any subpage in a chapter is tagged, `HubChapterSidebar` buckets the pills into collapsible category headers (label + `keyboard_arrow_down` chevron rotating 0→-90, height collapse with clip, pills stay instantiated, navigation into a group auto-expands it, collapsed ids reset per chapter switch). Chapters with no tags render one implicit flat group exactly as before — all-or-nothing per chapter.
+**Optional sidebar categories**: A subpage entry may carry a `group: "<name>"` tag (see chapter 03/Status Bar). When any subpage in a chapter is tagged, `HubChapterSidebar` buckets the pills into collapsible category headers (label + `keyboard_arrow_down` chevron rotating 0→-90, height collapse with clip, pills stay instantiated, navigation into a group auto-expands it, collapsed ids reset per chapter switch). Chapters with no tags render one implicit flat group exactly as before — all-or-nothing per chapter.
 
-### 2.3 Component Registry (`PageCompRegistry.qml`)
-Correlates 1:1 with `HubChapters.chapters` (indices 0 to 8). Every entry is a `Component` wrapping a `HubStackPage { chapterIdx: i }`:
-- `pages[0]`: Chapter Overview component (e.g. `StyleHome`, `BarHome`, `ServicesHome`).
-- `pages[1..N]`: Subpage components mapped directly from `subpages[k].pageCompId`.
-Subpages are loaded lazily and only instantiated when navigated into. Switching chapters destroys the previous chapter's stack and incubates the new chapter asynchronously.
+Subpages are loaded lazily via `HubRegistry.componentForRoute(route)` and only instantiated when navigated into. Switching chapters destroys the previous `HubStackPage` and incubates a new one asynchronously.
 
 ---
 
@@ -92,11 +89,14 @@ Subpages are loaded lazily and only instantiated when navigated into. Switching 
 Other shell components trigger the Hub to open directly into specific subpages via `MatusOverlays.requestOverlay`:
 
 ```qml
+// Deep link into any Hub route from bar widget, drawer, or shortcut
+MatusOverlays.requestOverlay("hub", "openRoute", ["style/wallpaper"])
+
 // Deep link into Wallpaper Picker from bar widget, menu, or shortcut
 MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
 
 // Deep link into Background Widget Config from canvas settings handle
-MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [subPageIdx])
+MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", ["widgets/cookie-clock"])
 ```
 
 ---
@@ -119,7 +119,7 @@ The search index lives in **chapter-colocated singletons** next to the pages the
 
 - `toggle` / `stepper` / `slider` — live-bound via the entry's dot `configKey` (path relative to `MatusConfig`).
 - `option` — cycles a page picker's values on click (`options` array, or `optionsFrom: "singleRoles"/"pairRoles"` to resolve `Theming` role lists exactly like the pages' `ColorPaletteGrid` models).
-- `nav` — deep-link to the page via `chapterIdx` + `subPageIdx` (index into `HubChapters.chapters[].subpages`).
+- `nav` — deep-link to the page via `route` (e.g. `"style/wallpaper"`, `"about/account"`).
 
 Rows whose page handler does more than a plain config write (service toggles like Game Mode/DND, text inputs, preset appliers, dynamic per-instance editors) must stay `nav` — a search-side write alone would be inert. Never point a `configKey` at a service object; the resolver walks `MatusConfig` only.
 
@@ -127,7 +127,7 @@ Rows whose page handler does more than a plain config write (service toggles lik
 
 ## 5. Tonal Theming & Chapter Tone Architecture
 
-The Hub employs an expressive, per-chapter tonal identity derived by `HubChapters.cardTone(idx)` or `HubChapters.deriveTone(palette, isDark)`. Controls dynamically tint their accents, containers, and indicators to match the active chapter.
+The Hub employs an expressive, per-chapter tonal identity derived by `HubRegistry.cardTone(slug)` or `HubRegistry.deriveTone(hueType, variant)`. Controls dynamically tint their accents, containers, and indicators to match the active chapter.
 
 ### 5.1 Decoupled Architecture & Explicit Cascading
 
@@ -147,7 +147,7 @@ To keep reusable primitives pure and decoupled from the Hub window while cleanly
    - Compound rows automatically cascade `tone: root.effTone` down to their embedded controls (`MatusToggleSwitch`, `MatusSlider`, `MatusStepper`, `StyledTextInput`).
 
 3. **Multi-Chapter Views**:
-   - Views showing multiple chapters simultaneously (such as `HubSearchResultsView`) pass explicit `tone: HubChapters.toneFor(chapterIdx)` to their row or card delegates, cleanly overriding the window's ambient `currentTone`.
+   - Views showing multiple chapters simultaneously (such as `HubSearchResultsView`) pass explicit `tone: HubRegistry.toneFor(chapterSlug)` to their row or card delegates, cleanly overriding the window's ambient `currentTone`.
 
 ### 5.2 Hub Surface Elevation Hierarchy
 
@@ -161,7 +161,7 @@ The Hub strictly adheres to a 4-tier positive surface elevation model:
 
 ### 5.3 Layer Transparency & Tinting Contract
 
-All tinted surface tokens in `HubChapters.deriveTone()` (`row`, `well`, `frame`) wrap their derived background colors in:
+All tinted surface tokens in `HubRegistry.deriveTone()` (`row`, `well`, `frame`) wrap their derived background colors in:
 ```qml
 Theming.withAlpha(surfaceContColor, MatusConfig.appearance.layerTransparency)
 ```

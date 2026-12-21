@@ -4,10 +4,10 @@
 Guards the seam between the search index and the pages it describes:
 - every entry carries the fields the results view consumes
 - every actuable entry has an explicit icon (nav entries may derive theirs
-  from HubChapters)
+  from HubRegistry)
 - configKey paths are well-formed dotted paths rooted at a known MatusConfig
   domain (the same seam rows write through: MatusConfig.pathValue)
-- no duplicate (chapterIdx, subPageIdx, title) entries
+- no duplicate (route, title, controlType) entries
 """
 
 import re
@@ -27,11 +27,16 @@ META_FILES = [
 
 # Top-level domains of MatusConfig (property JsonObject declarations)
 CONFIG_QML = "quickshell/Core/MatusConfig.qml"
+REGISTRY_QML = "quickshell/Modules/Hub/HubRegistry.qml"
 KNOWN_DOMAINS = set(re.findall(r"property JsonObject (\w+):", Path(ROOT, CONFIG_QML).read_text()))
+KNOWN_ROUTES = set(re.findall(r'"([a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)*)":\s*comp\w+', Path(ROOT, REGISTRY_QML).read_text())) | set(
+    re.findall(r'slug:\s*"([a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)*)"', Path(ROOT, REGISTRY_QML).read_text())
+)
 
-REQUIRED = ["chapterIdx", "subPageIdx", "section", "title", "keywords", "controlType"]
+REQUIRED = ["route", "section", "title", "keywords", "controlType"]
 VALID_CONTROL = {"toggle", "stepper", "slider", "option", "nav"}
 KEY_RE = re.compile(r"^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)+$")
+ROUTE_RE = re.compile(r"^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*$")
 
 
 def strip_strings_and_comments(text: str) -> str:
@@ -155,8 +160,14 @@ def main() -> int:
                     failures.append(f"{where}: malformed configKey {key!r}")
                 elif key.split(".")[0] not in KNOWN_DOMAINS:
                     failures.append(f"{where}: configKey root {key.split('.')[0]!r} is not a MatusConfig domain")
-            # nav and row controls may share (chapter, subpage, title)
-            ident = (field(entry, "chapterIdx"), field(entry, "subPageIdx"), field(entry, "title"), field(entry, "controlType"))
+            route = field(entry, "route")
+            if route is not None:
+                if not ROUTE_RE.match(route):
+                    failures.append(f"{where}: malformed route {route!r}")
+                elif route not in KNOWN_ROUTES:
+                    failures.append(f"{where}: unknown route {route!r} (not in HubRegistry)")
+            # nav and row controls may share (route, title)
+            ident = (route, field(entry, "title"), field(entry, "controlType"))
             if ident in seen:
                 failures.append(f"{where}: duplicate entry {ident} (first seen in {seen[ident]})")
             else:

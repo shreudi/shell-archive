@@ -58,10 +58,7 @@ HubPageBase {
                 representativeEntry: MatusWidgetRegistry.get(modelData.name === "Images" ? "customImage" : previewCatalog.representative(modelData.name))
                 catalog: previewCatalog
                 previewsLive: true
-                onActivated: {
-                    root.hubState.bgWidgetCategory = categoryName
-                    root.hubState.openSubPage(20)
-                }
+                onActivated: root.hubState.openSubPage("widgets/category/" + categoryName)
             }
         }
     }

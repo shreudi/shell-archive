@@ -26,7 +26,7 @@ Item {
     property var tone: null
     property bool sortPopupOpen: false
     property bool folderPopupOpen: false
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     property bool _sortEverOpened: false
     property bool _folderEverOpened: false

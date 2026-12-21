@@ -14,7 +14,7 @@ Rectangle {
     property var availableWidgets: []
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubTone: effTone
     readonly property int innerPad: Theming.spacing
 

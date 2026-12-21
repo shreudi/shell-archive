@@ -17,7 +17,7 @@ MatusConnectedRect {
     property var tone: null
     property string shape: "hugging"
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property real _shapeTarget: root.shape === "waterdrop" ? 1 : root.shape === "isolated" ? 2 : 0
     readonly property real _shapeProgress: Math.max(0, Math.min(2, _shapeAnimation))
     property real _shapeAnimation: root._shapeTarget

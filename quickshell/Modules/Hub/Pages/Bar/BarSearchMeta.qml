@@ -10,8 +10,7 @@ Singleton {
     // Search metadata for the Status Bar chapter — colocated with the pages it describes.
     readonly property var entries: [
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "LOOK & LAYOUT",
             title: "Bar look & style",
             subtitle: "Bar shape, position, margins, and behavior",
@@ -20,8 +19,7 @@ Singleton {
             iconName: "design_services"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "LOOK & LAYOUT",
             title: "Widget grouping & styling",
             subtitle: "Widget popout mode, section grouping, group colors, pill sizing, and spacing",
@@ -30,8 +28,7 @@ Singleton {
             iconName: "dashboard_customize"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "LOOK & LAYOUT",
             title: "Dynamic island",
             subtitle: "Island style, sizing, auto-hide, and glance addons",
@@ -40,8 +37,7 @@ Singleton {
             iconName: "sliders"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR BEHAVIOR",
             title: "Bar position",
             subtitle: "Choose bar position on the screen",
@@ -52,8 +48,7 @@ Singleton {
             options: ["top", "left", "bottom", "right"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR BEHAVIOR",
             title: "Auto-hide bar",
             subtitle: "Off, always, or smart activity-based hiding",
@@ -64,8 +59,7 @@ Singleton {
             options: ["off", "always", "smart"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Bar shape",
             subtitle: "Floating, connected frame, or transparent bar",
@@ -76,8 +70,7 @@ Singleton {
             options: ["float", "connected", "transparent"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Float style",
             subtitle: "Widget groups float directly over the wallpaper",
@@ -88,8 +81,7 @@ Singleton {
             options: ["free", "isolated"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Connected style",
             subtitle: "A continuous bar merged into the frame",
@@ -100,8 +92,7 @@ Singleton {
             options: ["hugging", "waterdrop", "isolated"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Connected frame thickness",
             subtitle: "Thickness of the frame around the connected bar",
@@ -115,8 +106,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Bar height",
             subtitle: "Inner height of the status bar",
@@ -131,8 +121,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Bar width",
             subtitle: "Percentage of screen width",
@@ -146,8 +135,7 @@ Singleton {
             suffix: "%"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Edge margin",
             subtitle: "Gap between the bar and its screen edge",
@@ -161,8 +149,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Side margin",
             subtitle: "Gap between isolated islands and screen edges",
@@ -176,8 +163,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Corner radius",
             subtitle: "Rounding size of the bar corners",
@@ -191,8 +177,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Round corner size",
             subtitle: "Rounding size of the concaved fillets joining the screen bezel",
@@ -206,8 +191,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Bar adaptive shadow",
             subtitle: "Soft gradient shadow behind the bar",
@@ -217,8 +201,7 @@ Singleton {
             configKey: "bar.adaptiveShadow"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 0,
+            route: "bar/look",
             section: "BAR LOOK",
             title: "Shadow strength",
             subtitle: "Opacity percentage of the background gradient",
@@ -232,8 +215,7 @@ Singleton {
             suffix: "%"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Group style",
             subtitle: "All sections share one grouping mode",
@@ -244,8 +226,7 @@ Singleton {
             options: ["pills", "segmented", "none"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Unify group style",
             subtitle: "All sections share one grouping mode",
@@ -255,8 +236,7 @@ Singleton {
             configKey: "bar.unifyGroupStyle"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Left section widget grouping",
             keywords: "bar left section group style pills segmented none",
@@ -266,8 +246,7 @@ Singleton {
             options: ["pills", "segmented", "none"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Middle section widget grouping",
             keywords: "bar middle section group style pills segmented none",
@@ -277,8 +256,7 @@ Singleton {
             options: ["pills", "segmented", "none"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Right section widget grouping",
             keywords: "bar right section group style pills segmented none",
@@ -288,8 +266,7 @@ Singleton {
             options: ["pills", "segmented", "none"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Group color",
             subtitle: "Color role behind widget group pills",
@@ -300,8 +277,7 @@ Singleton {
             options: ["surfaceContainer", "surfaceContainerLow", "surfaceContainerHigh", "surfaceContainerHighest", "surfaceVariant", "primaryContainer", "secondaryContainer", "tertiaryContainer"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Unify group colors",
             subtitle: "All sections share one group color",
@@ -311,8 +287,7 @@ Singleton {
             configKey: "bar.unifyGroupColors"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Left section group color",
             subtitle: "Color role behind left section widget group pills",
@@ -323,8 +298,7 @@ Singleton {
             options: ["surfaceContainer", "surfaceContainerLow", "surfaceContainerHigh", "surfaceContainerHighest", "surfaceVariant", "primaryContainer", "secondaryContainer", "tertiaryContainer"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Middle section group color",
             subtitle: "Color role behind middle section widget group pills",
@@ -335,8 +309,7 @@ Singleton {
             options: ["surfaceContainer", "surfaceContainerLow", "surfaceContainerHigh", "surfaceContainerHighest", "surfaceVariant", "primaryContainer", "secondaryContainer", "tertiaryContainer"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "GROUPING & STYLING",
             title: "Right section group color",
             subtitle: "Color role behind right section widget group pills",
@@ -347,8 +320,7 @@ Singleton {
             options: ["surfaceContainer", "surfaceContainerLow", "surfaceContainerHigh", "surfaceContainerHighest", "surfaceVariant", "primaryContainer", "secondaryContainer", "tertiaryContainer"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "POPOUTS",
             title: "Widget popout mode",
             subtitle: "Popouts float detached beside the bar",
@@ -359,8 +331,7 @@ Singleton {
             options: ["float", "connected"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "DIMENSIONS",
             title: "Pill height",
             subtitle: "Inner height of widget pills",
@@ -375,8 +346,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "DIMENSIONS",
             title: "Icon button size",
             subtitle: "Diameter of standalone bar icon buttons",
@@ -391,8 +361,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "DIMENSIONS",
             title: "Pill spacing",
             subtitle: "Gap between widget pills",
@@ -406,8 +375,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 1,
+            route: "bar/grouping",
             section: "DIMENSIONS",
             title: "Widget spacing",
             subtitle: "Gap between unstyled widgets",
@@ -421,8 +389,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "GENERAL",
             title: "Enable Dynamic Island",
             subtitle: "Centered dynamic island replacing middle bar widgets",
@@ -432,8 +399,7 @@ Singleton {
             configKey: "bar.island.enabled"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "GENERAL",
             title: "Auto-hide island",
             subtitle: "Off, always, or smart activity-based hiding",
@@ -444,8 +410,7 @@ Singleton {
             options: ["off", "always", "smart"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "SHAPE & STYLE",
             title: "Island style",
             subtitle: "Floating pill or notch-reveal",
@@ -456,8 +421,7 @@ Singleton {
             options: ["pill", "notch"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "SHAPE & STYLE",
             title: "Round corner size",
             subtitle: "Rounding size of the concaved fillets",
@@ -471,8 +435,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "SHAPE & STYLE",
             title: "Edge margin",
             subtitle: "Gap between the island and its screen edge",
@@ -487,8 +450,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "SHAPE & STYLE",
             title: "Island height",
             subtitle: "Height of the dynamic island",
@@ -503,8 +465,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "SHAPE & STYLE",
             title: "Allow transparency",
             subtitle: "Island will be opaque when disabled",
@@ -514,8 +475,7 @@ Singleton {
             configKey: "bar.island.transparent"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "SHAPE & STYLE",
             title: "Group style",
             subtitle: "Island glance grouping mode",
@@ -526,8 +486,7 @@ Singleton {
             options: ["pills", "segmented", "none"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "IDLE GLANCE OPTIONS",
             title: "Show date in clock",
             subtitle: "Time only when disabled",
@@ -537,8 +496,7 @@ Singleton {
             configKey: "bar.island.clock.showDate"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "IDLE GLANCE OPTIONS",
             title: "Time pill side",
             subtitle: "Time pill on the right of the date",
@@ -549,8 +507,7 @@ Singleton {
             options: ["left", "right"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "IDLE GLANCE OPTIONS",
             title: "Weather icon side",
             subtitle: "Icon on the left of the temperature",
@@ -561,8 +518,7 @@ Singleton {
             options: ["left", "right"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "IDLE GLANCE OPTIONS",
             title: "Network bar scale",
             subtitle: "5-bar or 4-bar Android cell glyph",
@@ -573,8 +529,7 @@ Singleton {
             options: [5, 4]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "IDLE GLANCE OPTIONS",
             title: "Show percentage",
             subtitle: "Battery gauge digits next to the icon",
@@ -584,8 +539,7 @@ Singleton {
             configKey: "bar.island.battery.showPercentage"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "REST ACTIVITIES",
             title: "Media playback",
             subtitle: "Island reacts to media playback",
@@ -595,8 +549,7 @@ Singleton {
             configKey: "bar.island.media"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "REST ACTIVITIES",
             title: "Show lyrics",
             subtitle: "Display media title in the island",
@@ -606,8 +559,7 @@ Singleton {
             configKey: "bar.island.mediaLyrics"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "REST ACTIVITIES",
             title: "OSD glances",
             subtitle: "Standalone OSD windows above the bar",
@@ -617,8 +569,7 @@ Singleton {
             configKey: "bar.island.osd"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "REST ACTIVITIES",
             title: "Workspace flash",
             subtitle: "Island flashes on workspace switches",
@@ -628,8 +579,7 @@ Singleton {
             configKey: "bar.island.workspaces"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "EXPANDED ACTIVITIES",
             title: "Power menu face",
             subtitle: "Centered power menu modal",
@@ -639,8 +589,7 @@ Singleton {
             configKey: "bar.island.power"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "EXPANDED ACTIVITIES",
             title: "Polkit auth face",
             subtitle: "Floating authentication window",
@@ -650,8 +599,7 @@ Singleton {
             configKey: "bar.island.polkit"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 2,
+            route: "bar/island",
             section: "EXPANDED ACTIVITIES",
             title: "Notification popups face",
             subtitle: "Floating notification toasts window",
@@ -661,8 +609,7 @@ Singleton {
             configKey: "bar.island.notificationsPopup"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 3,
+            route: "bar/workspaces",
             section: "WORKSPACES",
             title: "Workspaces",
             subtitle: "Workspace indicator style and numerals",
@@ -671,8 +618,7 @@ Singleton {
             iconName: "workspaces"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 3,
+            route: "bar/workspaces",
             section: "WORKSPACES",
             title: "Workspace indicator style",
             subtitle: "Material-style shapes, GNOME dots, index, or ticks",
@@ -683,8 +629,7 @@ Singleton {
             options: ["material", "gnome", "index", "ticks"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 3,
+            route: "bar/workspaces",
             section: "WORKSPACES",
             title: "Number style",
             subtitle: "Numeral system for the workspace index",
@@ -695,8 +640,7 @@ Singleton {
             options: [[], ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"], ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"], ["α", "β", "γ", "δ", "ε", "ζ", "η", "θ", "ι", "κ"], ["〡", "〢", "〣", "〤", "〥", "〦", "〧", "〨", "〩", "〸"]]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 3,
+            route: "bar/workspaces",
             section: "WORKSPACES",
             title: "Active indicator opacity",
             subtitle: "Opacity of the active workspace numeral",
@@ -711,8 +655,7 @@ Singleton {
             defaultValue: 100
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 3,
+            route: "bar/workspaces",
             section: "WORKSPACES",
             title: "Minimum workspaces",
             subtitle: "Always-visible workspace slots",
@@ -726,8 +669,7 @@ Singleton {
             step: 1
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 4,
+            route: "bar/tray",
             section: "SYSTEM TRAY",
             title: "Compact system tray",
             subtitle: "Show all tray icons on the bar",
@@ -737,8 +679,7 @@ Singleton {
             configKey: "bar.widgets.tray.compact"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 4,
+            route: "bar/tray",
             section: "SYSTEM TRAY",
             title: "Click to expand",
             subtitle: "Expand tray on click",
@@ -748,8 +689,7 @@ Singleton {
             configKey: "bar.widgets.tray.clickExpand"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 4,
+            route: "bar/tray",
             section: "SYSTEM TRAY",
             title: "Tray icon style",
             subtitle: "Tray icon color treatment",
@@ -760,8 +700,7 @@ Singleton {
             options: [0, 1, 2]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 5,
+            route: "bar/clock",
             section: "CLOCK",
             title: "Clock & date",
             subtitle: "Bar clock widget style and date format",
@@ -770,8 +709,7 @@ Singleton {
             iconName: "schedule"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 5,
+            route: "bar/clock",
             section: "CLOCK",
             title: "Clock style",
             subtitle: "M3 pill form or simple text",
@@ -782,8 +720,7 @@ Singleton {
             options: ["simple", "material", "pixel"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 5,
+            route: "bar/clock",
             section: "CLOCK",
             title: "Show date in clock",
             subtitle: "Time only when disabled",
@@ -793,8 +730,7 @@ Singleton {
             configKey: "bar.widgets.clock.showDate"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 5,
+            route: "bar/clock",
             section: "CLOCK",
             title: "Pill side",
             subtitle: "Time pill on the right of the date",
@@ -805,8 +741,7 @@ Singleton {
             options: ["left", "right"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 6,
+            route: "bar/weather",
             section: "WEATHER",
             title: "Bar weather",
             subtitle: "Weather widget style and layout",
@@ -815,8 +750,7 @@ Singleton {
             iconName: "partly_cloudy_day"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 6,
+            route: "bar/weather",
             section: "WEATHER",
             title: "Style",
             subtitle: "Plain glyph • temperature, clock text styling",
@@ -827,8 +761,7 @@ Singleton {
             options: ["material", "simple"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 6,
+            route: "bar/weather",
             section: "WEATHER",
             title: "Icon position",
             subtitle: "Icon at the top of the temperature",
@@ -839,8 +772,7 @@ Singleton {
             options: ["left", "right"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "System monitor",
             subtitle: "Bar resource rings and thresholds",
@@ -849,8 +781,7 @@ Singleton {
             iconName: "speed"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "Style",
             subtitle: "Solid disc with a pie-slice fill",
@@ -861,8 +792,7 @@ Singleton {
             options: ["filled", "outline", "simple"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "Show percentage",
             subtitle: "Percentage digits on the rings",
@@ -872,8 +802,7 @@ Singleton {
             configKey: "bar.widgets.monitors.showValue"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "Animate percentage",
             subtitle: "Percentage updates instantly when disabled",
@@ -883,8 +812,7 @@ Singleton {
             configKey: "bar.widgets.monitors.animateValue"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "Percentage only",
             subtitle: "Keep icon or ring with percentage",
@@ -894,8 +822,7 @@ Singleton {
             configKey: "bar.widgets.monitors.percentageOnly"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "CPU Usage ring",
             subtitle: "CPU load percentage ring",
@@ -905,8 +832,7 @@ Singleton {
             configKey: "bar.widgets.monitors.showCpu"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "CPU Temperature ring",
             subtitle: "CPU temperature ring",
@@ -916,8 +842,7 @@ Singleton {
             configKey: "bar.widgets.monitors.showTemp"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "Memory ring",
             subtitle: "Memory usage ring",
@@ -927,8 +852,7 @@ Singleton {
             configKey: "bar.widgets.monitors.showMemory"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "Monitored GPU",
             subtitle: "Which GPU the monitor rings track",
@@ -936,8 +860,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "GPU Usage ring",
             subtitle: "GPU utilization ring",
@@ -947,8 +870,7 @@ Singleton {
             configKey: "bar.widgets.monitors.showGpu"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "SYSTEM MONITOR",
             title: "GPU Temperature ring",
             subtitle: "GPU temperature ring",
@@ -958,8 +880,7 @@ Singleton {
             configKey: "bar.widgets.monitors.showGpuTemp"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "WARNING THRESHOLDS",
             title: "CPU warning threshold",
             subtitle: "CPU ring turns red above this usage",
@@ -974,8 +895,7 @@ Singleton {
             suffix: "%"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "WARNING THRESHOLDS",
             title: "Memory warning threshold",
             subtitle: "Memory ring turns red above this usage",
@@ -990,8 +910,7 @@ Singleton {
             suffix: "%"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "WARNING THRESHOLDS",
             title: "Temperature warning threshold",
             subtitle: "Temperature ring turns red above this CPU temp",
@@ -1006,8 +925,7 @@ Singleton {
             suffix: "°"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "WARNING THRESHOLDS",
             title: "GPU warning threshold",
             subtitle: "GPU ring turns red above this usage",
@@ -1022,8 +940,7 @@ Singleton {
             suffix: "%"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 7,
+            route: "bar/system-monitor",
             section: "WARNING THRESHOLDS",
             title: "GPU temperature warning threshold",
             subtitle: "GPU temperature ring turns red above this temp",
@@ -1038,8 +955,7 @@ Singleton {
             suffix: "°"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 8,
+            route: "bar/active-window",
             section: "ACTIVE WINDOW",
             title: "Active window",
             subtitle: "Focused window title widget",
@@ -1048,8 +964,7 @@ Singleton {
             iconName: "desktop_windows"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 8,
+            route: "bar/active-window",
             section: "ACTIVE WINDOW",
             title: "Show",
             subtitle: "App name, window title, or both",
@@ -1060,8 +975,7 @@ Singleton {
             options: ["app", "title", "both"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 8,
+            route: "bar/active-window",
             section: "ACTIVE WINDOW",
             title: "Text alignment",
             keywords: "active window alignment left center right",
@@ -1071,8 +985,7 @@ Singleton {
             options: ["left", "center", "right"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 8,
+            route: "bar/active-window",
             section: "ACTIVE WINDOW",
             title: "Icon style",
             keywords: "active window icon style app",
@@ -1082,8 +995,7 @@ Singleton {
             options: [0, 1, 2]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 9,
+            route: "bar/audio-visualiser",
             section: "AUDIO VISUALISER",
             title: "Bar audio visualiser",
             subtitle: "Pill visualiser on the bar",
@@ -1092,8 +1004,7 @@ Singleton {
             iconName: "graphic_eq"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 9,
+            route: "bar/audio-visualiser",
             section: "AUDIO VISUALISER",
             title: "Pill width",
             subtitle: "Width of the bar audio visualiser pill",
@@ -1108,8 +1019,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 9,
+            route: "bar/audio-visualiser",
             section: "AUDIO VISUALISER",
             title: "Gain",
             subtitle: "Amplitude gain of the bar visualiser",
@@ -1123,8 +1033,7 @@ Singleton {
             step: 0.1
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 9,
+            route: "bar/audio-visualiser",
             section: "AUDIO VISUALISER",
             title: "Click action",
             keywords: "visualiser click action media player dashboard",
@@ -1134,8 +1043,7 @@ Singleton {
             options: ["none", "mediaPlayer", "dashboard"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 10,
+            route: "bar/media-player",
             section: "MEDIA PLAYER",
             title: "Media player",
             subtitle: "Bar media widget with controls",
@@ -1144,8 +1052,7 @@ Singleton {
             iconName: "music_note"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 10,
+            route: "bar/media-player",
             section: "MEDIA PLAYER",
             title: "Style",
             keywords: "bar media player style filled outline material",
@@ -1155,8 +1062,7 @@ Singleton {
             options: ["filled", "outline", "material"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 10,
+            route: "bar/media-player",
             section: "MEDIA PLAYER",
             title: "Click action",
             subtitle: "Open the media player popout or dashboard music view",
@@ -1167,8 +1073,7 @@ Singleton {
             options: ["popout", "dashboard"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 11,
+            route: "bar/power-profile",
             section: "POWER PROFILE",
             title: "Power profile",
             subtitle: "Power mode chip widget",
@@ -1177,8 +1082,7 @@ Singleton {
             iconName: "battery_charging_full"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 11,
+            route: "bar/power-profile",
             section: "POWER PROFILE",
             title: "Widget style",
             keywords: "power profile style simple material",
@@ -1188,8 +1092,7 @@ Singleton {
             options: ["simple", "material"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 11,
+            route: "bar/power-profile",
             section: "POWER PROFILE",
             title: "Battery only",
             subtitle: "Hide the power profile chip when no battery is present",
@@ -1199,8 +1102,7 @@ Singleton {
             configKey: "bar.widgets.powerProfile.batteryOnly"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 11,
+            route: "bar/power-profile",
             section: "POWER PROFILE",
             title: "Show battery percentage",
             subtitle: "Percentage digits next to the battery indicator",
@@ -1210,8 +1112,7 @@ Singleton {
             configKey: "bar.widgets.powerProfile.showPercentage"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 11,
+            route: "bar/power-profile",
             section: "POWER PROFILE",
             title: "Click action",
             subtitle: "Open the power profile popout or dashboard battery view",
@@ -1222,8 +1123,7 @@ Singleton {
             options: ["popout", "dashboard"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 12,
+            route: "bar/power-menu",
             section: "POWER MENU",
             title: "Power menu",
             subtitle: "Hold-to-confirm power options widget",
@@ -1232,8 +1132,7 @@ Singleton {
             iconName: "power_settings_new"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 12,
+            route: "bar/power-menu",
             section: "POWER MENU",
             title: "Bar toggle style",
             keywords: "power menu style simple material toggle",
@@ -1243,8 +1142,7 @@ Singleton {
             options: ["simple", "material"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 13,
+            route: "bar/control-center",
             section: "CONTROL CENTER",
             title: "Control center",
             subtitle: "Quick toggles, sliders, and detail pages",
@@ -1253,8 +1151,7 @@ Singleton {
             iconName: "tune"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 13,
+            route: "bar/control-center",
             section: "CONTROL CENTER",
             title: "Bar toggle look",
             keywords: "control center style simple material toggle",
@@ -1264,8 +1161,7 @@ Singleton {
             options: ["simple", "material"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 13,
+            route: "bar/control-center",
             section: "CONTROL CENTER",
             title: "Click action",
             subtitle: "Open the sidebar or dashboard control center view",
@@ -1276,8 +1172,7 @@ Singleton {
             options: ["sidebar", "dashboard"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 14,
+            route: "bar/os-icon",
             section: "OS ICON",
             title: "OS icon",
             subtitle: "Distribution icon widget",
@@ -1286,8 +1181,7 @@ Singleton {
             iconName: "dvr"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 14,
+            route: "bar/os-icon",
             section: "OS ICON",
             title: "OS icon style",
             keywords: "os icon style simple material",
@@ -1297,8 +1191,7 @@ Singleton {
             options: ["simple", "material"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 14,
+            route: "bar/os-icon",
             section: "OS ICON",
             title: "OS icon mode",
             subtitle: "Auto-detect, Gemini, Antigravity, or custom image",
@@ -1309,8 +1202,7 @@ Singleton {
             options: ["auto", "gemini", "antigravity", "custom"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 14,
+            route: "bar/os-icon",
             section: "OS ICON",
             title: "Icon path",
             subtitle: "Custom icon image path",
@@ -1318,8 +1210,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 14,
+            route: "bar/os-icon",
             section: "OS ICON",
             title: "Tint icon",
             subtitle: "Colorized with theme primary color",
@@ -1329,8 +1220,7 @@ Singleton {
             configKey: "bar.widgets.osIcon.tint"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 15,
+            route: "bar/clock-tools",
             section: "CLOCK TOOLS",
             title: "Clock tools",
             subtitle: "Timers, alarms, and idle status in the clock",
@@ -1339,8 +1229,7 @@ Singleton {
             iconName: "alarm"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 15,
+            route: "bar/clock-tools",
             section: "CLOCK TOOLS",
             title: "Show icon",
             subtitle: "Tool icon displayed next to the time readout",
@@ -1350,8 +1239,7 @@ Singleton {
             configKey: "bar.widgets.clockTools.showIcon"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 15,
+            route: "bar/clock-tools",
             section: "CLOCK TOOLS",
             title: "Use greeting",
             subtitle: "Show greeting when idle",
@@ -1361,8 +1249,7 @@ Singleton {
             configKey: "bar.widgets.clockTools.useGreeting"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 15,
+            route: "bar/clock-tools",
             section: "CLOCK TOOLS",
             title: "Idle label",
             subtitle: "Custom idle status text",
@@ -1370,8 +1257,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 16,
+            route: "bar/dashboard",
             section: "DASHBOARD",
             title: "Dashboard",
             subtitle: "Dashboard popout pages and widgets",
@@ -1380,8 +1266,7 @@ Singleton {
             iconName: "dashboard"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 16,
+            route: "bar/dashboard",
             section: "DASHBOARD",
             title: "Show navigation tab",
             subtitle: "Dashboard popout shows the vertical rail on the right",
@@ -1391,8 +1276,7 @@ Singleton {
             configKey: "bar.dashboard.showNav"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 16,
+            route: "bar/dashboard",
             section: "DASHBOARD",
             title: "Dashboard style",
             subtitle: "Float or connected dashboard surface",
@@ -1403,8 +1287,7 @@ Singleton {
             options: ["float", "connected"]
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 17,
+            route: "bar/notifications",
             section: "NOTIFICATIONS",
             title: "Notifications",
             subtitle: "Notification center bar toggle widget",
@@ -1413,8 +1296,7 @@ Singleton {
             iconName: "notifications"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 17,
+            route: "bar/notifications",
             section: "NOTIFICATIONS",
             title: "Bar toggle style",
             subtitle: "Plain circular icon or expressive Material cookie button",
@@ -1423,8 +1305,7 @@ Singleton {
             iconName: "notifications"
         },
         {
-            chapterIdx: 2,
-            subPageIdx: 17,
+            route: "bar/notifications",
             section: "NOTIFICATIONS",
             title: "Click action",
             subtitle: "Open the sidebar or dashboard notifications view",

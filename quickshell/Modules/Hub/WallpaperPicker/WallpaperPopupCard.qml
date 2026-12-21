@@ -14,7 +14,7 @@ Item {
     default property alias contentData: contentCol.data
     property int minWidth: Math.round(290 * Theming.paddingMultiplier)
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     implicitWidth: Math.max(root.minWidth, contentCol.implicitWidth + (Theming.spacingMd * 2))
     implicitHeight: contentCol.implicitHeight + (Theming.spacingMd * 2)

@@ -10,7 +10,7 @@ import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 HubPageBase {
     id: root
 
-    readonly property string _category: root.hubState ? root.hubState.bgWidgetCategory : ""
+    readonly property string _category: root.hubState ? root.hubState.routeParam : ""
 
     isSubPage: true
     title: root._category
@@ -37,9 +37,10 @@ HubPageBase {
                 catalog: previewCatalog
                 tone: root.tone
                 previewsLive: true
+                showSettingsButton: true
                 subtitle: modelData.id === "sticker" ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length > 0) ? (((MatusConfig.backgroundWidgets.sticker.stickers || []).length) + " pinned") : "") : ""
                 onToggleRequested: MatusWidgetRegistry.toggle(modelData.id)
-                onSettingsRequested: root.hubState.openSubPage(modelData.subPageIdx)
+                onSettingsRequested: root.hubState.openSubPage(modelData.settingsRoute)
             }
         }
     }
@@ -65,7 +66,7 @@ HubPageBase {
                 tone: root.tone
                 previewsLive: true
                 onAddRequested: MatusWidgetRegistry.addShapeImage(shapeValue)
-                onSettingsRequested: root.hubState.openSubPage(15)
+                onSettingsRequested: root.hubState.openSubPage("widgets/images")
             }
         }
     }

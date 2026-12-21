@@ -35,7 +35,7 @@ HubPageBase {
         iconName: "design_services"
         title: "Bar look & style"
         subtitle: "Bar shape, position, margins, and behavior"
-        onClicked: root.hubState.openSubPage(1)
+        onClicked: root.hubState.openSubPage("bar/look")
     }
 
     HubNavRow {
@@ -44,7 +44,7 @@ HubPageBase {
         iconName: "dashboard_customize"
         title: "Widget grouping & styling"
         subtitle: "Widget popout mode, section grouping, group colors, pill sizing, and spacing"
-        onClicked: root.hubState.openSubPage(2)
+        onClicked: root.hubState.openSubPage("bar/grouping")
     }
 
     HubNavRow {
@@ -53,7 +53,7 @@ HubPageBase {
         iconName: "crop_16_9"
         title: "Dynamic island"
         subtitle: "Island style, sizing, auto-hide, and glance addons"
-        onClicked: root.hubState.openSubPage(3)
+        onClicked: root.hubState.openSubPage("bar/island")
     }
 
     HubSectionHeader {

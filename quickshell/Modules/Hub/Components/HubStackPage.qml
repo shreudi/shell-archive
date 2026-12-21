@@ -11,28 +11,29 @@ import qs.Modules.Hub
 StackView {
     id: root
 
-    default property list<Component> pages
-    // Chapter index corresponding to HubChapters (0 to 8).
-    property int chapterIdx: -1
+    // Chapter slug corresponding to HubRegistry (e.g. "style", "widgets", "bar").
+    property string chapterSlug: ""
 
     readonly property HubState hubState: QsWindow.window?.hubState ?? null
-    property int _currentSubIdx: -1
+    property string _currentSubSlug: ""
     property int _navDirection: 1
 
-    function openSubPage(idx: int, immediate: bool): void {
-        if (root.chapterIdx >= 0 && root.hubState && root.hubState.currentChapterIdx !== root.chapterIdx)
+    function openSubPage(slug: string, immediate: bool): void {
+        if (root.chapterSlug !== "" && root.hubState && root.hubState.currentChapterSlug !== root.chapterSlug)
             return
-        const page = root.pages[idx]
+        const page = HubRegistry.componentForRoute(slug)
         if (!page) {
-            MatusLogger.warn("Hub", "HubStackPage: invalid sub-page index " + idx)
+            MatusLogger.warn("Hub", "HubStackPage: invalid sub-page route '" + slug + "'")
             root.hubState?.closeSubPage()
             return
         }
 
-        root._navDirection = idx >= root._currentSubIdx ? 1 : -1
-        root._currentSubIdx = idx
+        const nextOrder = HubRegistry.subPageIndex(root.chapterSlug, slug)
+        const prevOrder = HubRegistry.subPageIndex(root.chapterSlug, root._currentSubSlug)
+        root._navDirection = nextOrder >= prevOrder ? 1 : -1
+        root._currentSubSlug = slug
 
-        const stackDepth = root.hubState?.subPageIdxStack?.length ?? 1
+        const stackDepth = root.hubState?.subPageStack?.length ?? 1
 
         if (root.depth > 1 && stackDepth <= 1) {
             // Sibling subpage switch: replace the current subpage directly without flashing home
@@ -45,7 +46,7 @@ StackView {
 
     function popToHome(immediate: bool): void {
         if (root.depth > 1) {
-            root._currentSubIdx = -1
+            root._currentSubSlug = ""
             root.pop(null, immediate ? StackView.Immediate : StackView.PopTransition)
         }
     }
@@ -53,17 +54,19 @@ StackView {
     function replayFromState(): void {
         if (root.depth > 0 || !root.hubState)
             return
-        if (root.chapterIdx >= 0 && root.hubState.currentChapterIdx !== root.chapterIdx)
+        if (root.chapterSlug !== "" && root.hubState.currentChapterSlug !== root.chapterSlug)
             return
-
-        // Push index 0 (the home view) and target subpage atomically if one is queued
-        const stackItems = [root.pages[0]]
-        const stackIndices = root.hubState.subPageIdxStack ?? []
-        for (let i = 0; i < stackIndices.length; i++) {
-            const idx = stackIndices[i]
-            if (root.pages[idx]) {
-                stackItems.push(root.pages[idx])
-                root._currentSubIdx = idx
+        const overviewComp = HubRegistry.componentForRoute(root.chapterSlug)
+        if (!overviewComp)
+            return
+        const stackItems = [overviewComp]
+        const stackSlugs = root.hubState.subPageStack ?? []
+        for (let i = 0; i < stackSlugs.length; i++) {
+            const slug = stackSlugs[i]
+            const comp = HubRegistry.componentForRoute(slug)
+            if (comp) {
+                stackItems.push(comp)
+                root._currentSubSlug = slug
             }
         }
 
@@ -192,17 +195,17 @@ StackView {
     onHubStateChanged: root.replayFromState()
 
     Connections {
-        function onSubPageOpened(idx: int) {
-            root.openSubPage(idx, false)
+        function onSubPageOpened(slug: string) {
+            root.openSubPage(slug, false)
         }
 
         function onSubPageClosed() {
             if (root.depth > 1) {
                 root.pop()
-                const stack = root.hubState?.subPageIdxStack
-                root._currentSubIdx = (stack && stack.length > 1) ? stack[stack.length - 2] : -1
+                const stack = root.hubState?.subPageStack
+                root._currentSubSlug = (stack && stack.length > 1) ? stack[stack.length - 2] : ""
             } else {
-                root._currentSubIdx = -1
+                root._currentSubSlug = ""
             }
         }
 
@@ -211,7 +214,7 @@ StackView {
         }
 
         // Ignore navigation while a top-level page swap is in flight
-        enabled: !root.hubState?.pageTransitioning && (root.chapterIdx < 0 || !root.hubState || root.hubState.currentChapterIdx === root.chapterIdx)
+        enabled: !root.hubState?.pageTransitioning && (root.chapterSlug === "" || !root.hubState || root.hubState.currentChapterSlug === root.chapterSlug)
         target: root.hubState
     }
 }

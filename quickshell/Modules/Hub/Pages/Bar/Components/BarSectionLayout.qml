@@ -28,7 +28,7 @@ MatusConnectedRect {
     property HubState hubState: null
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubTone: effTone
     property bool isRemoving: false
     readonly property bool dropdownOpen: root.expandedSection === root.sectionTitle
@@ -211,7 +211,7 @@ MatusConnectedRect {
                     readonly property string icon: rowCard.widgetInfo.icon
                     readonly property string name: rowCard.widgetInfo.name
                     readonly property bool hasStyleOptions: rowCard.widgetInfo.styleOptions && rowCard.widgetInfo.styleOptions.length > 0
-                    readonly property bool hasSubPage: rowCard.widgetInfo.subPageIdx !== undefined && rowCard.widgetInfo.subPageIdx >= 0
+                    readonly property bool hasSubPage: (rowCard.widgetInfo.settingsRoute ?? "") !== ""
                     readonly property real rowStep: rowCard.height + rowsCol.spacing
 
                     // Drag-to-reorder state (mirrors Dashboard TodoList rows)
@@ -421,8 +421,8 @@ MatusConnectedRect {
                             hoverIconColor: root.effTone.on
                             Layout.alignment: Qt.AlignVCenter
                             onClicked: {
-                                if (root.hubState && rowCard.widgetInfo.subPageIdx >= 0)
-                                    root.hubState.openSubPage(rowCard.widgetInfo.subPageIdx)
+                                if (root.hubState && (rowCard.widgetInfo.settingsRoute ?? "") !== "")
+                                    root.hubState.openSubPage(rowCard.widgetInfo.settingsRoute)
                             }
                         }
 

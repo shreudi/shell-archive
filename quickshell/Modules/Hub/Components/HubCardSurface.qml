@@ -11,15 +11,16 @@ import qs.Modules.Hub
 Rectangle {
     id: root
 
-    required property int chapterIdx
+    required property string chapterSlug
     required property HubState hubState
     property bool showChapterNumber: true
     property real cascadeT: 1.0
     readonly property bool hovered: cardArea.containsMouse
     default property alias content: contentContainer.data
 
-    readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
-    readonly property var tone: HubChapters.toneFor(root.chapterIdx)
+    readonly property var ch: HubRegistry.chapterBySlug(root.chapterSlug) ?? ({})
+    readonly property var tone: HubRegistry.toneFor(root.chapterSlug)
+    readonly property bool _isHero: root.chapterSlug === "style"
     readonly property bool _settled: root.cascadeT > 0.99
     property real _hoverFactor: 1.0
 
@@ -84,13 +85,13 @@ Rectangle {
         visible: root.showChapterNumber && (root.ch.number ?? "") !== ""
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: root.chapterIdx === 0 ? Math.round(24 * Theming.paddingMultiplier) : Math.round(18 * Theming.paddingMultiplier)
-        anchors.rightMargin: root.chapterIdx === 0 ? Math.round(24 * Theming.paddingMultiplier) : Math.round(20 * Theming.paddingMultiplier)
+        anchors.topMargin: root._isHero ? Math.round(24 * Theming.paddingMultiplier) : Math.round(18 * Theming.paddingMultiplier)
+        anchors.rightMargin: root._isHero ? Math.round(24 * Theming.paddingMultiplier) : Math.round(20 * Theming.paddingMultiplier)
         text: root.ch.number ?? ""
         size: Math.round(16 * Theming.fontMultiplier)
         weight: MatusText.Weight.DemiBold
-        color: root.chapterIdx === 0 ? Theming.surfaceOn : root.tone.on
-        opacity: root.chapterIdx === 0 ? 0.95 : 0.75
+        color: root._isHero ? Theming.surfaceOn : root.tone.on
+        opacity: root._isHero ? 0.95 : 0.75
         z: 4
     }
 
@@ -103,7 +104,7 @@ Rectangle {
         onPressed: mouse => ripple.triggerRipple(mouse.x, mouse.y)
         onClicked: {
             MatusSoundService.playUi("ui-nav")
-            root.hubState.openChapter(root.chapterIdx)
+            root.hubState.openRoute(root.chapterSlug)
         }
     }
 }

@@ -101,14 +101,14 @@ Item {
             MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
             return
         }
-        var chapterIdx = 1
+        var route = "widgets"
         if (section === "bar")
-            chapterIdx = 2
+            route = "bar"
         else if (section === "dock")
-            chapterIdx = 3
+            route = "dock"
         else if (section === "style")
-            chapterIdx = 0
-        MatusOverlays.requestOverlay("hub", "openChapter", [chapterIdx, -1])
+            route = "style"
+        MatusOverlays.requestOverlay("hub", "openRoute", [route])
     }
 
     implicitWidth: root._drawerWidth

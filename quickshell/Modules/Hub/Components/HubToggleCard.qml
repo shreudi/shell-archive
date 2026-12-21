@@ -31,7 +31,7 @@ Rectangle {
     readonly property alias hovered: ma.containsMouse
     default property alias content: customSlot.data
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubTone: effTone
     readonly property color rowColor: effTone.row
     readonly property color accColor: effTone.acc

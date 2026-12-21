@@ -13,7 +13,7 @@ Item {
     id: root
 
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     Component.onCompleted: {
         if (visible)

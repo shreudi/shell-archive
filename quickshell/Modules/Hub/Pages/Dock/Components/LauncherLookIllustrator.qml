@@ -18,7 +18,7 @@ MatusConnectedRect {
     id: root
 
     property var tone: null
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     readonly property bool _simple: MatusConfig.launcher.style === "simple"
     readonly property bool _spotlight: MatusConfig.launcher.mode === "spotlight"

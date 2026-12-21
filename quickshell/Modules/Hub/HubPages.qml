@@ -4,6 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 import qs.Modules.Hub
+import qs.Modules.Hub.Components
 
 // Dynamic chapter content incubator for HubChapterContent.
 Item {
@@ -13,11 +14,11 @@ Item {
     readonly property alias currentItem: root._currentPage
 
     property Item _currentPage: null
-    property int _lastChapterIdx: -1
+    property string _lastChapterSlug: ""
     property int _loadGeneration: 0
     property bool _loadingPage: false
 
-    function _loadPage(idx: int, onReady: var): void {
+    function _loadPage(slug: string, onReady: var): void {
         root._loadGeneration++
         root._loadingPage = false
 
@@ -26,9 +27,8 @@ Item {
             root._currentPage = null
         }
 
-        const comp = PageCompRegistry.pageComps[idx] ?? null
-        if (!comp) {
-            MatusLogger.warn("Hub", "HubPages: no component for chapter index " + idx)
+        if (!HubRegistry.componentForRoute(slug)) {
+            MatusLogger.warn("Hub", "HubPages: no component for chapter route '" + slug + "'")
             if (typeof onReady === "function")
                 onReady()
             else
@@ -36,7 +36,9 @@ Item {
             return
         }
 
-        const incubator = comp.incubateObject(container)
+        const incubator = stackPageComp.incubateObject(container, {
+            chapterSlug: slug
+        })
         const generation = root._loadGeneration
         const attach = () => {
             if (generation !== root._loadGeneration) {
@@ -67,7 +69,7 @@ Item {
                         return
                     }
                     root._loadingPage = false
-                    MatusLogger.error("Hub", "HubPages: failed to incubate chapter page " + idx + " — " + incubator.errorString())
+                    MatusLogger.error("Hub", "HubPages: failed to incubate chapter page '" + slug + "' — " + incubator.errorString())
                     if (typeof onReady === "function")
                         onReady()
                     else
@@ -91,17 +93,17 @@ Item {
             return
         }
 
-        const nextIdx = root.hubState.currentChapterIdx
-        if (root._currentPage && root._lastChapterIdx === nextIdx)
+        const nextSlug = root.hubState.currentChapterSlug
+        if (root._currentPage && root._lastChapterSlug === nextSlug)
             return
         if (!animate || !root._currentPage || !root.visible || !container.visible) {
             switchAnim.stop()
             enterAnim.stop()
             container.opacity = 1
             slide.y = 0
-            root._lastChapterIdx = nextIdx
+            root._lastChapterSlug = nextSlug
             root.hubState.pageTransitioning = false
-            root._loadPage(nextIdx, null)
+            root._loadPage(nextSlug, null)
             return
         }
 
@@ -153,10 +155,12 @@ Item {
 
         ScriptAction {
             script: {
-                const nextIdx = root.hubState.currentChapterIdx
-                slide.y = (nextIdx >= root._lastChapterIdx ? 1 : -1) * Math.round(24 * Theming.paddingMultiplier)
-                root._lastChapterIdx = nextIdx
-                root._loadPage(nextIdx, () => {
+                const nextSlug = root.hubState.currentChapterSlug
+                const nextIdx = HubRegistry.chapterIndex(nextSlug)
+                const prevIdx = HubRegistry.chapterIndex(root._lastChapterSlug)
+                slide.y = (nextIdx >= prevIdx ? 1 : -1) * Math.round(24 * Theming.paddingMultiplier)
+                root._lastChapterSlug = nextSlug
+                root._loadPage(nextSlug, () => {
                     root.hubState.pageTransitioning = false
                     enterAnim.restart()
                 })
@@ -165,7 +169,7 @@ Item {
     }
 
     Connections {
-        function onCurrentChapterIdxChanged() {
+        function onCurrentChapterSlugChanged() {
             root._syncChapter(true)
         }
 
@@ -174,5 +178,11 @@ Item {
         }
 
         target: root.hubState
+    }
+
+    Component {
+        id: stackPageComp
+
+        HubStackPage {}
     }
 }

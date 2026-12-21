@@ -10,8 +10,7 @@ Singleton {
     // Search metadata for the Services chapter — colocated with the pages it describes.
     readonly property var entries: [
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "SYSTEM SERVICES",
             title: "Night Light Settings",
             subtitle: "Configure night temperature, day temperature, and scheduled starts",
@@ -20,8 +19,7 @@ Singleton {
             iconName: "bedtime"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "SYSTEM SERVICES",
             title: "Idle Settings",
             subtitle: "Configure auto lock timer, screen off timeout, and auto suspend settings",
@@ -30,8 +28,7 @@ Singleton {
             iconName: "schedule"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SYSTEM SERVICES",
             title: "Game Mode Settings",
             subtitle: "Configure shell features, direct scanout, and Hyprland performance overrides",
@@ -40,8 +37,7 @@ Singleton {
             iconName: "sports_esports"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 3,
+            route: "services/recordings",
             section: "SYSTEM SERVICES",
             title: "Recording Settings",
             subtitle: "Configure recording framerate, quality, and encoder preset",
@@ -50,8 +46,7 @@ Singleton {
             iconName: "videocam"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 4,
+            route: "services/notifications",
             section: "NOTIFICATIONS & OSD",
             title: "Notification Settings",
             subtitle: "Popup position, do not disturb, and fullscreen behavior",
@@ -60,8 +55,7 @@ Singleton {
             iconName: "notifications"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "SYSTEM SERVICES",
             title: "Sound Effects",
             subtitle: "Configure UI feedback, system event sounds, and volume levels",
@@ -70,8 +64,7 @@ Singleton {
             iconName: "volume_up"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: -1,
+            route: "services",
             section: "NOTIFICATIONS & OSD",
             title: "Show OSD in fullscreen",
             subtitle: "OSD appears in fullscreen",
@@ -81,8 +74,7 @@ Singleton {
             configKey: "appearance.osdFullscreenPopups"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "STATUS",
             title: "Night Light",
             subtitle: "Reduce blue light to ease eye strain",
@@ -91,8 +83,7 @@ Singleton {
             iconName: "bedtime"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "STATUS",
             title: "Enable Now",
             subtitle: "Apply night temperature now",
@@ -100,8 +91,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "TEMPERATURE",
             title: "Night Temperature",
             subtitle: "Target warmth in Kelvin at night",
@@ -109,8 +99,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "TEMPERATURE",
             title: "Day Temperature",
             subtitle: "Target warmth in Kelvin at day",
@@ -118,8 +107,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "SCHEDULE",
             title: "Automatic Schedule",
             subtitle: "Sunset & sunrise from weather",
@@ -127,8 +115,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "SCHEDULE",
             title: "Night Starts At",
             subtitle: "Manual night start time",
@@ -136,8 +123,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 0,
+            route: "services/night-light",
             section: "SCHEDULE",
             title: "Day Starts At",
             subtitle: "Manual day start time",
@@ -145,8 +131,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "LOCK SETTINGS",
             title: "Auto Lock",
             subtitle: "Lock screen automatically when idle",
@@ -156,8 +141,7 @@ Singleton {
             configKey: "services.idle.lockEnabled"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "LOCK SETTINGS",
             title: "Lock Timeout",
             subtitle: "Seconds of inactivity before locking",
@@ -172,8 +156,7 @@ Singleton {
             suffix: "s"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "LOCK SETTINGS",
             title: "Lock Before Sleep",
             subtitle: "Locks screen on suspend and screen off",
@@ -183,8 +166,7 @@ Singleton {
             configKey: "services.idle.lockBeforeSleep"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "SCREEN OFF SETTINGS",
             title: "Screen Off",
             subtitle: "Turn the screen off automatically when idle",
@@ -194,8 +176,7 @@ Singleton {
             configKey: "services.idle.screenOffEnabled"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "SCREEN OFF SETTINGS",
             title: "Screen Off Timeout",
             subtitle: "Seconds of inactivity before screen off",
@@ -210,8 +191,7 @@ Singleton {
             suffix: "s"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "SUSPEND SETTINGS",
             title: "Auto Suspend",
             subtitle: "Suspend the system automatically when idle",
@@ -221,8 +201,7 @@ Singleton {
             configKey: "services.idle.suspendEnabled"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 1,
+            route: "services/idle",
             section: "SUSPEND SETTINGS",
             title: "Suspend Timeout",
             subtitle: "Seconds of inactivity before suspend",
@@ -237,8 +216,7 @@ Singleton {
             suffix: "s"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "GAME MODE",
             title: "Game Mode Active",
             subtitle: "Performance mode with shell and Hyprland overrides",
@@ -246,8 +224,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SHELL OVERRIDES",
             title: "Do Not Disturb",
             subtitle: "Silence notification popups during Game Mode",
@@ -257,8 +234,7 @@ Singleton {
             configKey: "services.gamemode.dnd"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SHELL OVERRIDES",
             title: "Keep Awake",
             subtitle: "Inhibit screen lock, sleep, and suspend during Game Mode",
@@ -268,8 +244,7 @@ Singleton {
             configKey: "services.gamemode.keepAwake"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SHELL OVERRIDES",
             title: "Mute sound effects",
             subtitle: "Silence shell UI and system sound effects during Game Mode",
@@ -279,8 +254,7 @@ Singleton {
             configKey: "services.gamemode.muteSoundEffects"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SHELL OVERRIDES",
             title: "Disable CAVA",
             subtitle: "Shut down visualisers and audio capture process to free CPU",
@@ -290,8 +264,7 @@ Singleton {
             configKey: "services.gamemode.cavaDisable"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SHELL OVERRIDES",
             title: "Disable Wallpaper",
             subtitle: "Unload wallpaper to free memory and GPU resources",
@@ -301,8 +274,7 @@ Singleton {
             configKey: "services.gamemode.wallpaperDisable"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SHELL OVERRIDES",
             title: "Disable Window Blur",
             subtitle: "Turn off wallpaper frost and window blur during Game Mode",
@@ -312,8 +284,7 @@ Singleton {
             configKey: "services.gamemode.disableWindowBlur"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "SHELL OVERRIDES",
             title: "Disable Shell on Fullscreen",
             subtitle: "Hide the bar, dock, and popouts while a window is fullscreen",
@@ -323,8 +294,7 @@ Singleton {
             configKey: "services.gamemode.disableShellOnFullscreen"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Direct Scanout",
             subtitle: "Bypass compositor to scan out fullscreen buffers directly",
@@ -334,8 +304,7 @@ Singleton {
             configKey: "services.gamemode.hyprDirectScanout"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Hardware Cursor",
             subtitle: "Render the cursor on a hardware plane for lower latency",
@@ -345,8 +314,7 @@ Singleton {
             configKey: "services.gamemode.hyprHwCursor"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Allow Tearing",
             subtitle: "Enable asynchronous page flipping for lowest input latency",
@@ -356,8 +324,7 @@ Singleton {
             configKey: "services.gamemode.hyprTearing"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Disable Animations",
             subtitle: "Turn off Hyprland window and layer animations",
@@ -367,8 +334,7 @@ Singleton {
             configKey: "services.gamemode.hyprAnimations"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Disable Blur",
             subtitle: "Turn off Hyprland background and window blur",
@@ -378,8 +344,7 @@ Singleton {
             configKey: "services.gamemode.hyprBlur"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Disable Shadows",
             subtitle: "Turn off drop shadows on windows",
@@ -389,8 +354,7 @@ Singleton {
             configKey: "services.gamemode.hyprShadows"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Force Opaque Windows",
             subtitle: "Disable window transparency for full opacity rendering",
@@ -400,8 +364,7 @@ Singleton {
             configKey: "services.gamemode.hyprOpaque"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 2,
+            route: "services/gamemode",
             section: "HYPRLAND PERFORMANCE OVERRIDES",
             title: "Disable Gaps & Rounding",
             subtitle: "Zero window rounding and workspace gaps",
@@ -411,8 +374,7 @@ Singleton {
             configKey: "services.gamemode.hyprGapsRounding"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 3,
+            route: "services/recordings",
             section: "CAPTURE",
             title: "Framerate",
             subtitle: "Frames per second of new recordings",
@@ -423,8 +385,7 @@ Singleton {
             options: [30, 60, 90, 120, 0]
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 3,
+            route: "services/recordings",
             section: "CAPTURE",
             title: "Quality",
             subtitle: "Constant-quality preset, ignored when a bitrate is set",
@@ -435,8 +396,7 @@ Singleton {
             options: ["medium", "high", "very_high", "ultra"]
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 3,
+            route: "services/recordings",
             section: "ENCODING",
             title: "Bitrate",
             subtitle: "Auto (follows gsr quality preset) when zero",
@@ -451,8 +411,7 @@ Singleton {
             suffix: " Mbps"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 3,
+            route: "services/recordings",
             section: "ENCODING",
             title: "Encoder preset",
             subtitle: "Performance encodes faster, Quality compresses better",
@@ -463,8 +422,7 @@ Singleton {
             options: ["performance", "quality"]
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 4,
+            route: "services/notifications",
             section: "SETTINGS",
             title: "Popup position",
             subtitle: "Screen corner where notification popups stack",
@@ -475,8 +433,7 @@ Singleton {
             options: ["top-left", "top-right", "bottom-left", "bottom-right"]
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 4,
+            route: "services/notifications",
             section: "SETTINGS",
             title: "Show in fullscreen",
             subtitle: "Popups appear in fullscreen",
@@ -486,8 +443,7 @@ Singleton {
             configKey: "appearance.notifFullscreenPopups"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 4,
+            route: "services/notifications",
             section: "SETTINGS",
             title: "Do Not Disturb",
             subtitle: "Popups silenced (notifications still saved in history)",
@@ -495,8 +451,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 4,
+            route: "services/notifications",
             section: "SETTINGS",
             title: "Always show critical",
             subtitle: "Critical popups bypass DND and fullscreen",
@@ -506,8 +461,7 @@ Singleton {
             configKey: "appearance.showCriticalAlways"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "SOUND EFFECTS",
             title: "System sound effects",
             subtitle: "Play feedback sounds for UI and system events",
@@ -517,8 +471,7 @@ Singleton {
             configKey: "services.sound.enabled"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "VOLUME",
             title: "UI & System Effects Volume",
             subtitle: "Buttons, lockscreen, battery, and capture sounds",
@@ -533,8 +486,7 @@ Singleton {
             updateOnRelease: true
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "VOLUME",
             title: "Alerts & Timers Volume",
             subtitle: "Timers, alarms, and notification chimes",
@@ -549,8 +501,7 @@ Singleton {
             updateOnRelease: true
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "CATEGORIES",
             title: "UI Interactions",
             subtitle: "Play subtle clicks, toggles, and slider ticks",
@@ -560,8 +511,7 @@ Singleton {
             configKey: "services.sound.uiInteractions"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "CATEGORIES",
             title: "Panels & Overlays",
             subtitle: "Play subtle transition sounds when opening or closing panels",
@@ -571,8 +521,7 @@ Singleton {
             configKey: "services.sound.panels"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "CATEGORIES",
             title: "Lock & Unlock",
             subtitle: "Play sounds when locking or unlocking the session",
@@ -582,8 +531,7 @@ Singleton {
             configKey: "services.sound.lockUnlock"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "CATEGORIES",
             title: "Power & Battery",
             subtitle: "Play sounds for charger plug/unplug and low battery",
@@ -593,8 +541,7 @@ Singleton {
             configKey: "services.sound.powerBattery"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "CATEGORIES",
             title: "Capture & Recording",
             subtitle: "Play sounds for screenshots, color picker, and screen recording",
@@ -604,8 +551,7 @@ Singleton {
             configKey: "services.sound.captureRecording"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "CATEGORIES",
             title: "Timers & Alarms",
             subtitle: "Play sounds when timers, pomodoros, or alarms finish",
@@ -615,8 +561,7 @@ Singleton {
             configKey: "services.sound.timersAlarms"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: 5,
+            route: "services/sound-effects",
             section: "CATEGORIES",
             title: "Notifications",
             subtitle: "Play a chime on incoming notifications (muted during DND)",
@@ -626,8 +571,7 @@ Singleton {
             configKey: "services.sound.notifications"
         },
         {
-            chapterIdx: 5,
-            subPageIdx: -1,
+            route: "services",
             section: "CLOCK",
             title: "Clock format",
             subtitle: "24-hour or 12-hour bar clock",
@@ -638,8 +582,7 @@ Singleton {
             options: ["hh:mm", "h:mm ap", "h:mm AP"]
         },
         {
-            chapterIdx: 5,
-            subPageIdx: -1,
+            route: "services",
             section: "WEATHER",
             title: "Temperature units",
             subtitle: "Convert all weather temperatures",
@@ -650,8 +593,7 @@ Singleton {
             options: ["celsius", "fahrenheit"]
         },
         {
-            chapterIdx: 5,
-            subPageIdx: -1,
+            route: "services",
             section: "WEATHER",
             title: "Weather location",
             subtitle: "City name, empty auto-detects",

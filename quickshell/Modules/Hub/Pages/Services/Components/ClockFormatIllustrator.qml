@@ -16,7 +16,7 @@ MatusConnectedRect {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubTone: effTone
     // Meridian split out of the formatted time so am/pm renders as a small accent suffix
     readonly property var _timeParts: Qt.formatTime(systemClock.date, MatusConfig.services.clock.format).split(/[: ]/)

@@ -13,11 +13,12 @@ import qs.Modules.Hub
 ColumnLayout {
     id: root
 
-    required property int chapterIdx
+    required property string chapterSlug
     required property HubState hubState
 
-    readonly property var ch: HubChapters.chapters[root.chapterIdx] ?? ({})
-    readonly property var tone: HubChapters.toneFor(root.chapterIdx)
+    readonly property var ch: HubRegistry.chapterBySlug(root.chapterSlug) ?? ({})
+    readonly property var tone: HubRegistry.toneFor(root.chapterSlug)
+    readonly property int _activeSubIdx: root.hubState.currentSubPageSlug !== "" ? HubRegistry.subPageIndex(root.chapterSlug, root.hubState.currentSubPageSlug) : -1
 
     // Collapsible category buckets — derived from optional `group` tags on subpages.
     // Chapters without tags get one implicit unlabelled group and render exactly as before.
@@ -58,7 +59,7 @@ ColumnLayout {
     // Chapter uses labelled category groups (vs one implicit untagged list)
     readonly property bool _grouped: root._groups.length > 0 && root._groups[0].name !== ""
 
-    onChapterIdxChanged: root._collapsedIds = ({})
+    onChapterSlugChanged: root._collapsedIds = ({})
 
     Layout.fillHeight: true
     Layout.fillWidth: false
@@ -163,16 +164,16 @@ ColumnLayout {
                 subIdx: -1
                 isFirst: true
                 isLast: root._grouped || (root.ch.subpages ?? []).length === 0
-                isActive: root.hubState.currentSubPageIdx === -1
+                isActive: root._activeSubIdx === -1
                 prevIsActive: false
-                nextIsActive: !root._grouped && root.hubState.currentSubPageIdx === 0
+                nextIsActive: !root._grouped && root._activeSubIdx === 0
                 prevIsPressed: false
                 nextIsPressed: !root._grouped && subpagesCol.pressedSubIdx === 0
 
                 iconName: root.ch.iconName ?? "dashboard"
                 title: root.ch.overviewTitle ?? "Overview"
 
-                onClicked: root.hubState.openChapter(root.chapterIdx, -1)
+                onClicked: root.hubState.openRoute(root.chapterSlug)
             }
 
             // Collapsible category groups
@@ -191,7 +192,7 @@ ColumnLayout {
                     readonly property bool _expanded: !_collapsible || !(root._collapsedIds[_groupId] === true)
                     readonly property int _startSubIdx: modelData.start ?? 0
                     readonly property int _itemCount: modelData.items ? modelData.items.length : 0
-                    readonly property bool _containsActive: root.hubState.currentSubPageIdx >= _startSubIdx && root.hubState.currentSubPageIdx < _startSubIdx + _itemCount
+                    readonly property bool _containsActive: root._activeSubIdx >= _startSubIdx && root._activeSubIdx < _startSubIdx + _itemCount
 
                     function setCollapsed(collapsed) {
                         if (!groupDelegate._collapsible)
@@ -313,11 +314,11 @@ ColumnLayout {
 
                                     subIdx: groupDelegate._startSubIdx + index
 
-                                    isFirst: index === 0 && (groupDelegate._groupId !== "" || root.hubState.currentSubPageIdx === -1)
+                                    isFirst: index === 0 && (groupDelegate._groupId !== "" || root._activeSubIdx === -1)
                                     isLast: index === (groupDelegate._itemCount - 1)
-                                    isActive: root.hubState.currentSubPageIdx === subIdx
-                                    prevIsActive: index > 0 && root.hubState.currentSubPageIdx === (subIdx - 1)
-                                    nextIsActive: index < (groupDelegate._itemCount - 1) && root.hubState.currentSubPageIdx === (subIdx + 1)
+                                    isActive: root._activeSubIdx === subIdx
+                                    prevIsActive: index > 0 && root._activeSubIdx === (subIdx - 1)
+                                    nextIsActive: index < (groupDelegate._itemCount - 1) && root._activeSubIdx === (subIdx + 1)
                                     prevIsPressed: index > 0 && subpagesCol.pressedSubIdx === (subIdx - 1)
                                     nextIsPressed: index < (groupDelegate._itemCount - 1) && subpagesCol.pressedSubIdx === (subIdx + 1)
 
@@ -331,7 +332,7 @@ ColumnLayout {
                                             subpagesCol.pressedSubIdx = -1
                                         }
                                     }
-                                    onClicked: root.hubState.openChapter(root.chapterIdx, subIdx)
+                                    onClicked: root.hubState.openRoute(modelData.slug)
                                 }
                             }
                         }

@@ -19,7 +19,7 @@ MatusConnectedRect {
     property real _demoProgress: 0
     property bool _demoOpen: false
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property bool _isPageShown: pageShown && root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
     readonly property real _illustratorRadius: Theming.radiusLg
     readonly property real _edgeRadius: MatusConfig.dock.roundCornerRadius

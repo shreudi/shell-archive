@@ -15,7 +15,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    readonly property var _effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var _effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     // Build device model from PipeWire sinks. "auto" follows the default sink
     readonly property var _deviceModel: {

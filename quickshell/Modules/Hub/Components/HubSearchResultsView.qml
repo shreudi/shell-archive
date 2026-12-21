@@ -28,13 +28,14 @@ Item {
     readonly property var _allEntries: [...StyleSearchMeta.entries, ...WidgetsSearchMeta.entries, ...BarSearchMeta.entries, ...DockSearchMeta.entries, ...LockSearchMeta.entries, ...ServicesSearchMeta.entries, ...AboutSearchMeta.entries]
     readonly property var allResults: root.search(root.hubState.searchQuery)
     readonly property var _resultsByChapter: {
-        const groups = []
-        for (let i = 0; i < HubChapters.chapters.length; i++)
-            groups.push([])
+        const groups = {}
+        for (let i = 0; i < HubRegistry.chapters.length; i++)
+            groups[HubRegistry.chapters[i].slug] = []
         for (let i = 0; i < root.allResults.length; i++) {
             const item = root.allResults[i]
-            if (item && item.chapterIdx >= 0 && item.chapterIdx < groups.length)
-                groups[item.chapterIdx].push(item)
+            const resolved = item?.route ? HubRegistry.resolveRoute(item.route) : null
+            if (resolved && resolved.chapterSlug && groups[resolved.chapterSlug])
+                groups[resolved.chapterSlug].push(item)
         }
         return groups
     }
@@ -43,8 +44,8 @@ Item {
             return false
         if (root.allResults.length > 0)
             return true
-        for (let i = 0; i < HubChapters.chapters.length; i++) {
-            const ch = HubChapters.chapters[i]
+        for (let i = 0; i < HubRegistry.chapters.length; i++) {
+            const ch = HubRegistry.chapters[i]
             if (ch && ch.name && ch.name.toLowerCase().indexOf(root._trimmedQuery) !== -1)
                 return true
         }
@@ -53,11 +54,10 @@ Item {
 
     // Nav entries derive their icon from the chapter registry they deep-link to
     function navIcon(entry: var): string {
-        const ch = HubChapters.chapters[entry?.chapterIdx]
-        if (!ch)
+        const resolved = entry?.route ? HubRegistry.resolveRoute(entry.route) : null
+        if (!resolved || !resolved.chapter)
             return entry?.iconName ?? ""
-        const sub = entry?.subPageIdx >= 0 ? ch.subpages?.[entry.subPageIdx] : null
-        return sub?.iconName ?? ch.iconName ?? entry?.iconName ?? ""
+        return resolved.subPage?.iconName ?? resolved.chapter.iconName ?? entry?.iconName ?? ""
     }
 
     function itemMatches(item: var, terms: var): bool {
@@ -122,17 +122,17 @@ Item {
 
             // Chapter Group Cards
             Repeater {
-                model: HubChapters.chapters.length
+                model: HubRegistry.chapters
 
                 delegate: Rectangle {
                     id: chapterCard
 
-                    required property int index
+                    required property var modelData
 
-                    readonly property int chapterIdx: index
-                    readonly property var ch: HubChapters.chapters[chapterIdx] ?? ({})
-                    readonly property var cardTone: HubChapters.toneFor(chapterIdx)
-                    readonly property var chapterMatches: root._resultsByChapter[chapterIdx] ?? []
+                    readonly property var ch: modelData ?? ({})
+                    readonly property string chapterSlug: ch.slug ?? ""
+                    readonly property var cardTone: HubRegistry.toneFor(chapterSlug)
+                    readonly property var chapterMatches: root._resultsByChapter[chapterSlug] ?? []
                     readonly property int matchCount: chapterMatches.length
 
                     visible: matchCount > 0 || (root._trimmedQuery !== "" && ch.name && ch.name.toLowerCase().indexOf(root._trimmedQuery) !== -1)
@@ -200,7 +200,7 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     MatusSoundService.playUi("ui-nav")
-                                    root.hubState.openChapter(chapterCard.chapterIdx)
+                                    root.hubState.openRoute(chapterCard.chapterSlug)
                                 }
                             }
                         }
@@ -324,7 +324,7 @@ Item {
             property var entry: ({})
             property bool groupFirst: false
             property bool groupLast: false
-            property var cardTone: HubChapters.cardTone(0)
+            property var cardTone: HubRegistry.cardTone("style")
 
             width: parent ? parent.width : 0
             first: groupFirst
@@ -345,7 +345,7 @@ Item {
             property var entry: ({})
             property bool groupFirst: false
             property bool groupLast: false
-            property var cardTone: HubChapters.cardTone(0)
+            property var cardTone: HubRegistry.cardTone("style")
 
             width: parent ? parent.width : 0
             first: groupFirst
@@ -373,7 +373,7 @@ Item {
             property var entry: ({})
             property bool groupFirst: false
             property bool groupLast: false
-            property var cardTone: HubChapters.cardTone(0)
+            property var cardTone: HubRegistry.cardTone("style")
 
             readonly property bool isRatio: (entry?.scale === 100) || (entry?.unit === "%" && (entry?.to === undefined || entry?.to <= 1.0)) || (entry?.step !== undefined && entry?.step < 1.0)
             readonly property real valueScale: isRatio ? (entry?.scale ?? 100) : 1
@@ -422,7 +422,7 @@ Item {
             property var entry: ({})
             property bool groupFirst: false
             property bool groupLast: false
-            property var cardTone: HubChapters.cardTone(0)
+            property var cardTone: HubRegistry.cardTone("style")
 
             readonly property var _values: entry?.options ?? (entry?.optionsFrom ? (Theming[entry.optionsFrom] ?? []).map(r => r.value) : [])
             readonly property var _current: MatusConfig.pathValue(entry?.configKey)
@@ -482,7 +482,7 @@ Item {
             property var entry: ({})
             property bool groupFirst: false
             property bool groupLast: false
-            property var cardTone: HubChapters.cardTone(0)
+            property var cardTone: HubRegistry.cardTone("style")
 
             width: parent ? parent.width : 0
             first: groupFirst
@@ -493,8 +493,8 @@ Item {
             iconName: entry?.iconName ?? root.navIcon(entry)
             active: true
             onClicked: {
-                if (entry)
-                    root.hubState.openChapter(entry.chapterIdx, entry.subPageIdx)
+                if (entry?.route)
+                    root.hubState.openRoute(entry.route)
             }
 
             rightChildren: [

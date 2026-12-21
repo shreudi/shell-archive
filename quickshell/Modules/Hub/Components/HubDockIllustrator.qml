@@ -35,7 +35,7 @@ Item {
     readonly property int activeSquareIdx: Math.floor(root.numSquares / 2)
     readonly property real dockBodyWidth: itemsRow.implicitWidth + 2 * sidePad
 
-    readonly property var effTone: root.tone ?? HubChapters.cardTone(3)
+    readonly property var effTone: root.tone ?? HubRegistry.cardTone("dock")
     readonly property color dockBgColor: effTone.row
     readonly property color activeColor: effTone.acc
     readonly property color edgeShapeColor: Theming.withAlpha(effTone.acc, 0.70)

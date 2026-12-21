@@ -15,7 +15,7 @@ MatusFloatingWindow {
     id: root
 
     readonly property HubState hubState: HubState {}
-    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubChapters.cardTone(hubState.currentChapterIdx) : (hubState.viewMode === HubState.ViewMode.WallpaperPicker ? HubChapters.cardTone(0) : null)
+    readonly property var currentTone: hubState.viewMode === HubState.ViewMode.Chapter ? HubRegistry.cardTone(hubState.currentChapterSlug) : (hubState.viewMode === HubState.ViewMode.WallpaperPicker ? HubRegistry.cardTone("style") : null)
 
     property int _presentedViewMode: HubState.ViewMode.Home
     property int _navDirection: 1
@@ -47,28 +47,19 @@ MatusFloatingWindow {
         }
     }
 
-    function openChapter(chapterIdx: int, subPageIdx: int): void {
-        root.hubState.openChapter(chapterIdx, subPageIdx)
+    function openRoute(route: string): void {
+        root.hubState.openRoute(route)
         if (!root.isOpen)
             root.open()
     }
 
-    function toggleWidgetSettings(subPageIdx: var): void {
-        const onTarget = root.hubState.viewMode === HubState.ViewMode.Chapter && root.hubState.currentChapterIdx === 1
-        if (root.isOpen && onTarget && (typeof subPageIdx === "undefined" || subPageIdx < 0)) {
+    function toggleWidgetSettings(route: var): void {
+        const targetRoute = typeof route === "string" && route !== "" ? route : "widgets"
+        const onWidgetsOverview = root.hubState.viewMode === HubState.ViewMode.Chapter && root.hubState.currentChapterSlug === "widgets"
+        if (root.isOpen && onWidgetsOverview && targetRoute === "widgets") {
             root.close()
         } else {
-            let targetSub = -1
-            if (typeof subPageIdx === "number" && subPageIdx >= 0) {
-                const subs = HubChapters.chapters[1]?.subpages ?? []
-                for (let i = 0; i < subs.length; i++) {
-                    if (subs[i].pageCompId === subPageIdx) {
-                        targetSub = i
-                        break
-                    }
-                }
-            }
-            root.hubState.openChapter(1, targetSub)
+            root.hubState.openRoute(targetRoute)
             if (!root.isOpen)
                 root.open()
         }

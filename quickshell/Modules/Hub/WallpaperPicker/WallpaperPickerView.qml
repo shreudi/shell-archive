@@ -14,7 +14,7 @@ Item {
 
     required property HubState hubState
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     property int _activeProvider: WallpaperPickerTypes.Provider.Local
     property int _weMode: WallpaperPickerTypes.WeMode.Installed

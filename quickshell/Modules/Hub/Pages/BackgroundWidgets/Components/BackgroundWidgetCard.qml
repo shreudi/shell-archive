@@ -11,7 +11,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared widget catalog card with live preview, add chip, and tune button
+// Shared widget catalog card with live preview, add chip, and optional tune button
 Rectangle {
     id: card
 
@@ -24,6 +24,7 @@ Rectangle {
     property real pressScale: 0.97
     // Overrides the size footer (e.g. sticker pinned count in Hub)
     property string subtitle: ""
+    property bool showSettingsButton: false
     property var tone: null
 
     // Hover/press nudge, settled cards only (animated via _hoverFactor under cascadeT)
@@ -173,7 +174,7 @@ Rectangle {
                     }
 
                     MatusIconButton {
-                        visible: card.entry && card.entry.subPageIdx >= 0
+                        visible: card.showSettingsButton && card.entry && !!card.entry.settingsRoute
                         Layout.alignment: Qt.AlignVCenter
                         iconName: "tune"
                         buttonSize: Theming.iconCircleSize

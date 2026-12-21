@@ -8,7 +8,6 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
-import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages as BWSubpages
 
 // Per-widget options panel hosting the widget's Hub settings subpage.
 Item {
@@ -18,8 +17,8 @@ Item {
     // Latched while shown so the close fade keeps its widget (target clears on close)
     property string _shownTargetId: ""
     readonly property var _entry: root._shownTargetId !== "" ? MatusWidgetRegistry.get(root._shownTargetId) : null
-    readonly property int _subPageIdx: _entry ? _entry.subPageIdx : -1
-    readonly property bool _shown: MatusEditMode.widgetMenuOpen && MatusEditMode.widgetMenuConfigOpen && root._subPageIdx >= 0
+    readonly property string _settingsRoute: _entry ? (_entry.settingsRoute ?? "") : ""
+    readonly property bool _shown: MatusEditMode.widgetMenuOpen && MatusEditMode.widgetMenuConfigOpen && root._settingsRoute !== ""
     // Beside the widget: right if it sits left of the screen center, else left
     readonly property var _anchor: {
         var r = MatusEditMode.widgetMenuRect
@@ -50,13 +49,6 @@ Item {
     property bool _frozen: false
     property real _frozenX: 0
     property real _frozenY: 0
-
-    // subPageIdx -> settings page file (index-correlated with Hub subpages, 0 unused)
-    readonly property var _pageFiles: ["", "CookieClockSettings.qml", "PixelClockSettings.qml", "StackedClockSettings.qml", "SmoothClockSettings.qml", "WeatherPillSettings.qml", "WeatherCardSettings.qml", "AtAGlanceSettings.qml", "CalendarSettings.qml", "TodoSettings.qml", "NotesSettings.qml", "TimersSettings.qml", "ResourcesSettings.qml", "MediaSettings.qml", "VisualiserSettings.qml", "ImagesSettings.qml", "CustomTextSettings.qml", "UserCardSettings.qml", "StickerSettings.qml", "LyricsSettings.qml"]
-    readonly property url _pageUrl: {
-        var f = root._pageFiles[root._subPageIdx]
-        return f ? Qt.resolvedUrl("../../Hub/Pages/BackgroundWidgets/Subpages/" + f) : ""
-    }
 
     implicitWidth: Math.round(580 * Theming.paddingMultiplier)
     // Fits the loaded page's rows exactly (scrolls past the cap); the max-height fallback only applies while hidden pre-load
@@ -245,7 +237,7 @@ Item {
 
                     anchors.fill: parent
                     active: MatusEditMode.widgetMenuOpen || root._shown || root.visible
-                    source: root._pageUrl
+                    sourceComponent: HubRegistry.componentForRoute(root._settingsRoute)
                     asynchronous: true
                     onLoaded: {
                         item.isSubPage = false

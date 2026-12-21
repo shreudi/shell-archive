@@ -20,7 +20,7 @@ Item {
 
     property real cascadeT: 1.0
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     readonly property string _itemId: modelData && modelData.id ? String(modelData.id) : ""
     readonly property string _itemTitle: modelData && modelData.title ? modelData.title : _itemId
