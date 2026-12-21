@@ -1,9 +1,7 @@
 import QtQuick
 import qs.Core
-import qs.Components.Visual
 
 // Rotating "sync" icon spinner for loading/scanning states.
-// Override color, font.pixelSize, opacity, Layout props as needed.
 MatusIcon {
     id: root
 

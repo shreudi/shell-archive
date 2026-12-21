@@ -3,9 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Services
 
-// Wallpaper visual: resolves any wallpaper path (local still, video, or
-// Wallpaper Engine item) to its skwd thumb/poster URL and self-heals via the
-// daemon's ensure_thumb/ensure_poster when the file isn't generated yet.
+// Wallpaper image resolving skwd thumb/poster URLs and requesting generation on error.
 Image {
     id: root
 

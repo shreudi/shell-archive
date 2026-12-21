@@ -6,15 +6,12 @@ MatusConnectedRow {
     id: root
 
     property bool checked: false
-    // Opt-in: when set, toggle() applies the flip to this config path itself.
-    // Pages keep only side-effect handlers on toggled.
+    // Opt-in config path for direct toggle commits.
     property string configKey: ""
 
     signal toggled
 
-    // Controlled row: `checked` is owned by the caller's binding (e.g. MatusConfig).
-    // Never write it here — an imperative write breaks the caller's binding and
-    // the row stops following programmatic config changes.
+    // Controlled row: never write checked imperatively or the caller's binding breaks.
     function toggle() {
         if (root.configKey) {
             const next = !MatusConfig.pathValue(root.configKey)

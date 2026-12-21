@@ -1,15 +1,11 @@
-// MaterialShape — wrapper around the M3Shapes Qt QML plugin (AUR: qt6-m3shapes-git,
-// upstream: https://github.com/soramanew/m3shapes). The plugin type is a GPU
-// scene-graph item with analytic-antialiased shaders and a built-in 350ms M3 morph
-// on shape changes; the Shape enum, shape/color/implicitSize/stroke properties and
-// manual morph controls (fromShape/toShape/morphProgress) are inherited as-is.
-// This wrapper only adds the string-name mapping for config-driven consumers
-// (shapeString/getShape).
+// Wrapper around qt6-m3shapes adding string-name shape lookup.
 
 import QtQuick
 import M3Shapes as M3
 
 M3.MaterialShape {
+    property string shapeString
+
     readonly property var shapeMap: ({
             "Circle": M3.MaterialShape.Shape.Circle,
             "Square": M3.MaterialShape.Shape.Square,
@@ -47,8 +43,6 @@ M3.MaterialShape {
             "Bun": M3.MaterialShape.Shape.Bun,
             "Heart": M3.MaterialShape.Shape.Heart
         })
-
-    property string shapeString
 
     function getShape(str) {
         return shapeMap[str] !== undefined ? shapeMap[str] : M3.MaterialShape.Shape.Circle

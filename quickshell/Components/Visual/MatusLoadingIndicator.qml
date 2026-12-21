@@ -2,11 +2,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Material Android linear indeterminate progress bar (the "disjoint" variant).
-// Two primary segments sweep left→right with staggered timing over a 1800ms
-// cycle, matching MDC-Android's LinearIndeterminateDisjointAnimatorDelegate.
-// Used for Wi-Fi scanning state. Reserves a constant height slot and fades its
-// content when idle so the surrounding layout never shifts.
+// Material linear indeterminate disjoint progress bar
 Item {
     id: root
 
@@ -20,8 +16,7 @@ Item {
     readonly property real _seg2Left: root._edge(333, 850, 0.0, 0.0, 0.65, 1.0)
     readonly property real _seg2Right: root._edge(0, 750, 0.1, 0.0, 0.45, 1.0)
 
-    // Cubic-bezier eval (WebKit UnitBezier form): map input x→y for control
-    // points (x1,y1),(x2,y2) with endpoints pinned to (0,0)/(1,1).
+    // UnitBezier eval mapping x->y for control points (x1,y1), (x2,y2)
     function _bezier(x1, y1, x2, y2, t) {
         const cx = 3 * x1
         const bx = 3 * (x2 - x1) - cx
@@ -42,7 +37,7 @@ Item {
         return ((ay * s + by) * s + cy) * s
     }
 
-    // Per-edge fraction within one 1800ms cycle (Material MDC constants).
+    // Per-edge fraction within one 1800ms cycle (MDC constants)
     function _edge(delay, duration, x1, y1, x2, y2) {
         const elapsed = root._progress * 1800
         const local = (elapsed - delay) / duration

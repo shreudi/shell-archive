@@ -16,7 +16,6 @@ Item {
         Credentials
     }
 
-    // --- Public API ---
     property var bar: null
     readonly property bool isOpen: popupLoader.item ? popupLoader.item.isOpen : false
     property string title: ""
@@ -34,14 +33,12 @@ Item {
     property bool closeOnConfirm: true
     property string errorText: ""
 
-    // --- Mode-Derived States ---
     property bool showInput: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
     property string inputLabel: ""
     property string inputText: ""
     property bool inputPasswordToggle: mode === MatusConfirmPopup.Mode.Password || mode === MatusConfirmPopup.Mode.Credentials
     property bool inputPasswordVisible: false
 
-    // --- Credentials Mode States ---
     property bool showIdentityInput: mode === MatusConfirmPopup.Mode.Credentials
     property string identityLabel: ""
     property string identityText: ""
@@ -71,8 +68,7 @@ Item {
         if (showIdentityInput)
             identityText = ""
 
-        // LazyLoader creates synchronously on activation, so the item exists
-        // right after `active = true`.
+        // LazyLoader creates synchronously on activation
         if (!popupLoader.active)
             popupLoader.active = true
 
@@ -85,9 +81,7 @@ Item {
             popupLoader.item.closePopup()
     }
 
-    // Destroy the modal after its close animation — these are rare-action
-    // popups. All consumer-facing state lives on this stable root, so a fresh
-    // body picks it up on the next show().
+    // Destroy modal after close animation so rare-action popups don't stay resident
     Connections {
         function onCloseFinished() {
             popupLoader.active = false

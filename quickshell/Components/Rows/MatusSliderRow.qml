@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Sliders
@@ -26,8 +25,7 @@ MatusConnectedRect {
     property bool revealActive: true
     property string unit: ""
     property var defaultValue: undefined
-    // Opt-in: when set, value commits and reset apply to this config path itself.
-    // Pages keep only side-effect handlers on sliderValueChanged/resetClicked.
+    // Opt-in config path for direct value commit and reset.
     property string configKey: ""
     property int sliderVariant: MatusSlider.Variant.S
     property bool updateOnRelease: false
@@ -53,16 +51,10 @@ MatusConnectedRect {
         root.resetClicked()
     }
 
-    // Live width hint for ColumnLayout parents (no fallback-hint capture).
+    // Live width hint for ColumnLayout parents.
     implicitWidth: parent ? parent.width : 0
     height: layoutColumn.implicitHeight + root._verticalInset + root._bottomInset
     implicitHeight: height
-    // Connected by default like every other row: hosts derive first/last
-    // from the run, and a middle slider must not fall back to standalone
-    // radius (which the first||last binding caused).
-    // Standardized disabled affordance for the whole row family — rows dim
-    // as one unit; embedded controls must not add their own opacity dimming
-    // or it compounds.
     opacity: root.enabled ? 1 : Theming.opacityDisabled
     z: slider.pressed ? 2 : 0
 
@@ -100,8 +92,7 @@ MatusConnectedRect {
                         isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
                         onClicked: root._resetToDefault()
 
-                        // Override to prevent layout jump:
-                        // Keep visible as long as reset exists for this row, but fade it/disable it.
+                        // Keep visible while reset exists for this row to avoid layout jump.
                         visible: root.defaultValue !== undefined
                         opacity: isModified ? (hovered ? 1 : Theming.opacityHint) : 0
                         enabled: isModified && root.enabled

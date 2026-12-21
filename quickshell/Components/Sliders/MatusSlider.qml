@@ -8,12 +8,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// M3 Android-style slider primitive.
-// Vertical orientation renders the SAME horizontal layout rotated -90° (value
-// grows upward, inset icon docks at the bottom edge but stays upright), so
-// both orientations are pixel-identical by construction. Consumers give the
-// item its on-screen frame: when vertical, size it swapped (width = on-screen
-// height, height = on-screen width) and center it — see QuickToggleSlider.
+// M3 slider; vertical orientation rotates the horizontal control -90°.
 T.Slider {
     id: root
 
@@ -30,29 +25,22 @@ T.Slider {
     }
 
     property int variant: MatusSlider.Variant.S
-    // On-screen orientation. The control's internal axis always stays
-    // horizontal; vertical is achieved by rotating the whole control -90°,
-    // which Qt maps input events through correctly.
+    // Rotated -90° for vertical so Qt maps input through unchanged.
     property bool isVertical: false
-
     property bool active: true
-
     property bool revealActive: true
-
     property string icon: ""
-
     property int iconMode: MatusSlider.IconMode.None
-
     property bool iconClickable: false
-
     property var tone: null
     property bool showValueIndicator: true
     property string unit: ""
     property bool flipIndicator: false
     property bool soundEnabled: true
     readonly property bool isIndicatorVisible: valueIndicator.visible
-
     property color inactiveColor: Theming.withAlpha(root.effTone ? root.effTone.bg : Theming.secondaryContainer, MatusConfig.appearance.layerTransparency)
+    property real animPosition: revealActive ? root.visualPosition : 0.0
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
 
     readonly property real _trackHeight: {
         if (root.isVertical)
@@ -123,16 +111,12 @@ T.Slider {
         }
     }
 
-    property real animPosition: revealActive ? root.visualPosition : 0.0
-
     readonly property real _remainingOpacity: Math.min(_emptyLength, 12) / 12
-
     readonly property real _thickness: {
         if (root.isVertical)
             return pressed ? Math.round(3 * Theming.paddingMultiplier) : Math.round(5 * Theming.paddingMultiplier)
         return pressed ? 2 : Math.max(Theming.radiusTrack, 3)
     }
-
     readonly property real _handleGap: {
         if (root.isVertical)
             return pressed ? Math.round(8 * Theming.paddingMultiplier) : Math.round(7 * Theming.paddingMultiplier)
@@ -140,17 +124,10 @@ T.Slider {
             return pressed ? Math.round(4 * Theming.paddingMultiplier) : Math.round(3 * Theming.paddingMultiplier)
         return pressed ? Math.round(7 * Theming.paddingMultiplier) : Math.round(6 * Theming.paddingMultiplier)
     }
-
     readonly property real _mainAvailable: availableWidth - (_handleGap * 2)
-
     readonly property real _filledLength: Math.max(0, _handleGap + (animPosition * _mainAvailable) - (_thickness / 2 + _handleGap))
-
     readonly property real _emptyLength: Math.max(0, _handleGap + ((1 - animPosition) * _mainAvailable) - (_thickness / 2 + _handleGap))
-
     readonly property real _handlePos: _handleGap + (animPosition * _mainAvailable)
-
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-
     readonly property real _indicatorGap: Math.round(6 * Theming.spacingMultiplier)
     readonly property real _indicatorHeight: Math.round(38 * Theming.paddingMultiplier)
     readonly property real _requiredIndicatorClearance: root._indicatorHeight + root._indicatorGap
@@ -163,11 +140,8 @@ T.Slider {
     readonly property real _indicatorNormalAboveY: (root.handle ? root.handle.y : 0) - root._indicatorHeight - root._indicatorGap
     readonly property real _indicatorFlippedBelowY: root.height + root._indicatorGap
     readonly property bool _indicatorIsFlipped: root._effectiveFlipBelow
-
     readonly property color _activeColor: root.active ? (root.effTone ? root.effTone.acc : Theming.primary) : Theming.outlineVariant
-
     readonly property color _inactiveColor: root.inactiveColor
-
     readonly property color _disabledColor: Theming.outlineVariant
 
     signal iconClicked
@@ -202,8 +176,7 @@ T.Slider {
     implicitWidth: 200
     z: root.showValueIndicator && root.pressed ? 2 : 0
 
-    // Placement only matters while the indicator can be visible (press-gated),
-    // so recompute on press and rare structural changes — not on geometry ticks.
+    // Placement only matters while pressed; recompute on structural changes.
     onIsVerticalChanged: root._updateIndicatorPlacement()
     onParentChanged: root._updateIndicatorPlacement()
     onPressedChanged: {
@@ -238,8 +211,7 @@ T.Slider {
             sourceComponent: Item {
                 visible: root.icon !== "" && root._iconSize > 0
 
-                // Counter-rotate so the glyph reads upright when the control
-                // itself is rotated for the vertical orientation.
+                // Counter-rotate so the glyph reads upright when vertical.
                 MatusIcon {
                     rotation: root.isVertical ? 90 : 0
                     text: root.icon

@@ -5,14 +5,10 @@ import Quickshell
 import qs.Core
 import qs.Services
 
-// Liquid Frosted Bokeh Blur Backdrop:
-// Single-pass high-quality Golden-Angle Fermat spiral bokeh blur with 4x4 Bayer
-// micro-dither, real-time screen UV tracking, and SDF rounded-box cutout with
-// luminous frosted rim glow.
+// Single-pass frosted bokeh blur backdrop with screen UV tracking
 Item {
     id: root
 
-    // --- Public API ---
     property real cornerRadius: Math.round(26 * Theming.radiusMultiplier)
     property real blurRadius: 0.024
     property real ditherStrength: 0.015
@@ -24,15 +20,13 @@ Item {
     property color highlightColor: Theming.withAlpha("#ffffff", 0.85)
     property color fallbackColor: Theming.surfaceContainer
     property string wallpaperSource: MatusWallpaperService.stillImageUrl
-
-    // --- Screen & Canvas Coordinate Tracking (passed from host widget or resolved from window) ---
     property real screenWidth: root.Window.window ? root.Window.window.width : Screen.width
     property real screenHeight: root.Window.window ? root.Window.window.height : Screen.height
     property real canvasX: 0
     property real canvasY: 0
     property real visualScale: 1.0
 
-    // Wallpaper texture (full screen texture for real-time UV coordinate mapping)
+    // Wallpaper texture for UV mapping
     Image {
         id: blurBgSource
 
@@ -42,8 +36,7 @@ Item {
         sourceSize: Qt.size(Math.max(1, Math.round(root.screenWidth / 2)), Math.max(1, Math.round(root.screenHeight / 2)))
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        // cache stays on: all bgwidget instances share this same wallpaper URL + sourceSize,
-        // so cache:true collapses them into one decode instead of one per instance
+        // Shared wallpaper URL + sourceSize across widgets collapses into one decode
         cache: true
         visible: false
     }

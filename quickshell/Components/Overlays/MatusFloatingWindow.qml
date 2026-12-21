@@ -11,16 +11,13 @@ FloatingWindow {
 
     default property alias contentData: contentItem.data
 
-    // --- Public API ---
     property color surfaceColor: Theming.surface
     property bool enableShadow: true
     readonly property bool isOpen: visible && !closeTimer.running
 
-    // --- Signals ---
     signal closeRequested
     signal closeFinished
 
-    // --- Functions ---
     function open() {
         closeTimer.stop()
         visible = true
@@ -30,7 +27,7 @@ FloatingWindow {
         if (!visible || closeTimer.running)
             return
 
-        // Anchor active regular workspace before unmap to prevent Hyprland from falling back to MRU (gotcha #12).
+        // Anchor active regular workspace before unmap (gotcha #12)
         const ws = Hyprland.focusedWorkspace
         if (ws && ws.id > 0 && !ws.name.startsWith("special:"))
             ws.activate()
@@ -42,7 +39,6 @@ FloatingWindow {
         isOpen ? close() : open()
     }
 
-    // --- Bindings ---
     color: "transparent"
     surfaceFormat.opaque: false
 
@@ -53,8 +49,7 @@ FloatingWindow {
         closeFinished()
     }
 
-    // --- Child Objects ---
-    // Delay unmap so the async Hyprland IPC (ws.activate) connects and commits before the Wayland surface unmaps.
+    // Delay unmap so async Hyprland ws.activate commits first
     Timer {
         id: closeTimer
 
@@ -65,7 +60,7 @@ FloatingWindow {
         }
     }
 
-    // Background separated from content so the shadow doesn't distort content.
+    // Separate background from content so shadow doesn't distort content
     Rectangle {
         id: bgRect
 
@@ -73,7 +68,7 @@ FloatingWindow {
         color: root.surfaceColor
         opacity: Theming.shellSurfaceOpacity
 
-        // Square surface (radius 0): Hyprland's decoration:rounding owns the window corners.
+        // Square surface: Hyprland decoration:rounding owns window corners
         MatusShellShadow {
             active: root.enableShadow
         }
@@ -84,9 +79,7 @@ FloatingWindow {
 
         anchors.fill: parent
 
-        // Hover sink — gotchas §14: Hub/Polkit page content (rows, thumbnails,
-        // buttons) materializes under a stationary cursor; every hover pass in
-        // this window needs a hoverable leaf to reset the pointer velocity tracker.
+        // Hover sink to reset pointer velocity tracker under a stationary cursor (gotchas §14)
         MouseArea {
             anchors.fill: parent
             z: 0

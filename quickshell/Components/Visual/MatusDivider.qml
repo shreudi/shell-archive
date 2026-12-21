@@ -1,8 +1,7 @@
 import QtQuick
 import qs.Core
 
-// Thin visual divider line. Uses outlineVariant at 1px.
-// Override width/visible as needed for special cases.
+// Thin 1px horizontal divider line
 Rectangle {
     width: parent.width
     height: 1

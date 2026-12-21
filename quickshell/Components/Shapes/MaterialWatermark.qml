@@ -1,6 +1,4 @@
-// MaterialWatermark — the M3 "nothing" empty-state watermark: an Arrow /
-// SoftBurst / mirrored-Slanted shape cluster used as a decorative placeholder
-// above empty-state text. GPU-rendered like MaterialShape — static by design.
+// Static M3 empty-state shape cluster watermark.
 
 import QtQuick
 import qs.Core
@@ -9,15 +7,12 @@ import qs.Components.Shapes
 Item {
     id: root
 
-    // --- Public API ---
-    // Cluster tint — keep low-contrast against the host surface.
     property color color: Theming.withAlpha(Theming.surfaceVariantOn, 0.08)
 
-    // --- Layout & Geometry ---
     implicitWidth: 120 * Theming.paddingMultiplier
     implicitHeight: 96 * Theming.paddingMultiplier
 
-    // Top shape — Arrow
+    // Top arrow
     MaterialShape {
         shape: MaterialShape.Shape.Arrow
         implicitSize: 48 * Theming.paddingMultiplier
@@ -26,7 +21,7 @@ Item {
         anchors.top: parent.top
     }
 
-    // Bottom-left shape — SoftBurst, pushed slightly left of center
+    // Bottom-left soft burst
     MaterialShape {
         shape: MaterialShape.Shape.SoftBurst
         implicitSize: 48 * Theming.paddingMultiplier
@@ -36,7 +31,7 @@ Item {
         anchors.bottom: parent.bottom
     }
 
-    // Bottom-right shape — mirrored, slightly rotated Slanted
+    // Bottom-right mirrored slanted shape
     MaterialShape {
         id: slanted
 

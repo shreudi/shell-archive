@@ -4,12 +4,10 @@ import QtQuick
 import Quickshell.Widgets
 import qs.Core
 
-// Image clipped to a rounded shape via native ClippingRectangle (zero FBO allocation)
-// Supports optional background color and fallback icon when image is absent or loading.
+// Rounded-clipped image via ClippingRectangle with optional fallback icon
 ClippingRectangle {
     id: root
 
-    // --- Public API ---
     property alias source: image.source
     property alias sourceSize: image.sourceSize
     property alias cache: image.cache

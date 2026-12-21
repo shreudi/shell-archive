@@ -9,27 +9,25 @@ Rectangle {
 
     property bool first: false
     property bool last: false
-    // Standalone (non-group) rows keep the plain card radius instead of
-    // group rounding.
+    // Standalone (non-group) rows keep the plain card radius.
     property bool connected: true
     property real standaloneRadius: root.radius > 0 ? root.radius : Theming.radius
     property var tone: null
     property bool isPressed: false
     property real effectiveRadius: root.radius > 0 ? root.radius : Theming.radiusLg
 
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
+    readonly property real pressRadius: Theming.radiusMultiplier > 0 ? Math.min(root.height / 2, Math.round(28 * Theming.radiusMultiplier)) : 0
+
     property var _prevRow: null
     property var _nextRow: null
     property var _trackedParent: null
 
     readonly property bool _isConnectedRect: true
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    readonly property real pressRadius: Theming.radiusMultiplier > 0 ? Math.min(root.height / 2, Math.round(28 * Theming.radiusMultiplier)) : 0
     readonly property bool _prevPressed: root.connected && (root._prevRow?.isPressed ?? false)
     readonly property bool _nextPressed: root.connected && (root._nextRow?.isPressed ?? false)
 
-    // Standardized disabled affordance for the whole row family — rows dim
-    // as one unit; embedded controls must not add their own opacity dimming
-    // or it compounds.
+    // Rows dim as one unit; embedded controls must not add their own opacity dimming.
     opacity: root.enabled ? 1.0 : Theming.opacityDisabled
     topLeftRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusSm) : root.standaloneRadius)
     topRightRadius: (root.isPressed || root._prevPressed) ? root.pressRadius : (root.connected ? (root.first ? root.effectiveRadius : Theming.radiusSm) : root.standaloneRadius)

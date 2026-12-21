@@ -2,13 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Vertical or horizontal scrollable Flickable with edge-fading masks.
-// Self-masking: layer.enabled is gated on visibility and overflow so non-overflowing
-// or hidden views allocate 0 FBOs.
+// Self-masking Flickable with edge-fade effect gated on visibility and overflow
 Flickable {
     id: root
 
-    // --- Public API ---
     property int orientation: flickableDirection === Flickable.HorizontalFlick ? Qt.Horizontal : Qt.Vertical
     property bool fadeEnabled: true
     property bool fadeTop: true
@@ -16,7 +13,6 @@ Flickable {
     property bool fadeLeft: true
     property bool fadeRight: true
 
-    // --- Bindings ---
     flickableDirection: Flickable.VerticalFlick
     clip: true
     layer.enabled: root.fadeEnabled && visible && (root.orientation === Qt.Horizontal ? contentWidth > width : contentHeight > height)

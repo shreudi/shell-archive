@@ -6,14 +6,10 @@ import Quickshell
 import qs.Core
 import qs.Components.Animations
 
-// M3-style progress-indicator scrollbar with disconnected capsule tracks & handle and active-scroll fade.
-// Pattern: latched active flag set on flickable motion, cleared by a hide
-// timer; opacity ladder {0, opacitySecondary, 1.0} based on overflow/active/press.
-// Usage: ScrollBar.vertical: MatusScrollBar { flickable: <hostFlickable> }
+// M3-style scrollbar with disconnected capsule tracks and active-scroll fade.
 ScrollBar {
     id: root
 
-    // --- Public API ---
     required property Flickable flickable
 
     property var tone: null
@@ -23,15 +19,14 @@ ScrollBar {
     property real gapSize: 4 * Theming.spacingMultiplier
     property bool showTrack: true
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
-    property bool scrollActive: false
-    readonly property real visualOpacity: {
+    property bool _scrollActive: false
+    readonly property real _visualOpacity: {
         if (root.flickable.contentHeight <= root.flickable.height && root.flickable.contentWidth <= root.flickable.width)
             return 0
         if (root.pressed || root.hovered)
             return 1.0
-        if (root.scrollActive)
+        if (root._scrollActive)
             return Theming.opacitySecondary
         return 0
     }
@@ -41,13 +36,12 @@ ScrollBar {
     implicitHeight: thickness
     visible: flickable.contentHeight > flickable.height || flickable.contentWidth > flickable.width
     padding: 0
-    // Single fade — opacity multiplies into the background and contentItem
-    opacity: root.visualOpacity
+    opacity: root._visualOpacity
     onHoveredChanged: {
         if (hovered)
-            scrollActive = true
+            _scrollActive = true
         else
-            scrollActive = flickable.moving
+            _scrollActive = flickable.moving
     }
 
     // Disconnected inactive track capsules
@@ -108,7 +102,7 @@ ScrollBar {
         function onMovingChanged() {
             if (root.flickable.moving) {
                 hideTimer.stop()
-                root.scrollActive = true
+                root._scrollActive = true
             } else {
                 hideTimer.restart()
             }
@@ -121,7 +115,7 @@ ScrollBar {
         id: hideTimer
 
         interval: MatusMotion.durationLong4
-        onTriggered: root.scrollActive = root.flickable.moving
+        onTriggered: root._scrollActive = root.flickable.moving
     }
 
     Behavior on opacity {
