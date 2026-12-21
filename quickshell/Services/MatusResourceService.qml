@@ -44,19 +44,8 @@ Item {
 
     on_DesiredIntervalMsChanged: _sendDesiredInterval()
 
-    Component.onCompleted: _sendDesiredInterval()
-
-    Connections {
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                root._sendDesiredInterval()
-        }
-
-        target: MatusDaemonService
-    }
-
-    Connections {
-        function onMetricsReceived(data) {
+    Component.onCompleted: {
+        MatusDaemonService.subscribe("metrics", function (data) {
             if (!data)
                 return
             if (data.cpu) {
@@ -75,8 +64,9 @@ Item {
                 root.diskUsedGb = data.disk.usedGb ?? 0
                 root.diskTotalGb = data.disk.totalGb ?? 0
             }
-        }
-
-        target: MatusDaemonService
+        })
+        MatusDaemonService.subscribeConnected(function () {
+            root._sendDesiredInterval()
+        })
     }
 }

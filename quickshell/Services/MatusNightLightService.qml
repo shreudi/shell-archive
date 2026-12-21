@@ -151,6 +151,17 @@ Item {
     }
 
     Component.onCompleted: {
+        MatusDaemonService.subscribe("nightlight", function (data) {
+            if (!data)
+                return
+            root.available = data.available ?? false
+            // enabled stays local: MatusState is the source of truth, the daemon defaults it false on restart
+            root.currentTemp = data.currentTemp || 4500
+            root.currentMode = data.currentMode || "night"
+        })
+        MatusDaemonService.subscribeConnected(function () {
+            root.syncAndApply()
+        })
         root.syncAndApply()
     }
 
@@ -171,23 +182,6 @@ Item {
                 root.applySettings()
             }
         }
-    }
-
-    Connections {
-        function onNightlightReceived(data) {
-            if (!data)
-                return
-            root.available = data.available ?? false
-            // enabled stays local: MatusState is the source of truth, the daemon defaults it false on restart
-            root.currentTemp = data.currentTemp || 4500
-            root.currentMode = data.currentMode || "night"
-        }
-
-        function onIsConnectedChanged() {
-            root.syncAndApply()
-        }
-
-        target: MatusDaemonService
     }
 
     Connections {

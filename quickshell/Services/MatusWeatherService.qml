@@ -224,28 +224,7 @@ Item {
     Component.onCompleted: {
         if (testActive)
             MatusLogger.warn("Wx", "Test mode active — weather data is fake")
-        root.syncWeather()
-    }
-
-    Timer {
-        id: staleCheckTimer
-
-        interval: 300000
-        repeat: true
-        running: MatusDaemonService.isConnected
-        onTriggered: {
-            if (root.lastFetchedAt > 0) {
-                var ageSec = Math.floor(Date.now() / 1000) - root.lastFetchedAt
-                if (ageSec >= 1800) {
-                    MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, refreshing")
-                    root.fetchWeather()
-                }
-            }
-        }
-    }
-
-    Connections {
-        function onWeatherReceived(data) {
+        MatusDaemonService.subscribe("weather", function (data) {
             if (!data)
                 return
 
@@ -279,19 +258,32 @@ Item {
             var ageSec = data.fetchedAt ? Math.floor(Date.now() / 1000) - data.fetchedAt : 0
             if (ageSec >= 1800 && !root._initialStaleRefreshSent) {
                 root._initialStaleRefreshSent = true
-                MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, requesting refresh")
+                MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, refreshing")
                 root.fetchWeather()
             } else if (ageSec < 1800) {
                 root._initialStaleRefreshSent = false
             }
-        }
+        })
+        MatusDaemonService.subscribeConnected(function () {
+            root.syncWeather()
+        })
+    }
 
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                root.syncWeather()
-        }
+    Timer {
+        id: staleCheckTimer
 
-        target: MatusDaemonService
+        interval: 300000
+        repeat: true
+        running: MatusDaemonService.isConnected
+        onTriggered: {
+            if (root.lastFetchedAt > 0) {
+                var ageSec = Math.floor(Date.now() / 1000) - root.lastFetchedAt
+                if (ageSec >= 1800) {
+                    MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, refreshing")
+                    root.fetchWeather()
+                }
+            }
+        }
     }
 
     Connections {

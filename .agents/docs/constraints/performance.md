@@ -72,7 +72,7 @@ Use reactive APIs instead of spawning shell tools on intervals:
 | **Clock / Time** | `Quickshell.SystemClock` | Running `date` / `new Date()` + Timer |
 | **Idle Monitor** | `Quickshell.Wayland.IdleMonitor` | Polling idle timers |
 | **Backlight** | Go Daemon Socket (`logind` D-Bus / sysfs) | Spawning `brightnessctl` subprocesses |
-| **Hyprland `eval` / `reload` / `getoption`** | Go Daemon Direct `.socket.sock` (`MatusDaemonService.hyprEval` / `hyprReload` / `hyprGetOption`, `backend/internal/hyprland`) | Spawning `hyprctl` / `hypreval` subprocesses |
+| **Hyprland `eval` / `reload` / `getoption`** | Go Daemon Direct `.socket.sock` (`MatusDaemonService.send("hypr_eval" / "hypr_reload" / "hypr_getoption", ...)`, `backend/internal/hyprland`) | Spawning `hyprctl` / `hypreval` subprocesses |
 | **Clipboard Text** | Native `Quickshell.clipboardText` | Spawning `wl-copy` subprocesses |
 | **Timezone Offsets & Catalog** | In-process `Intl.DateTimeFormat(..., { timeZoneName: "shortOffset" })` + lazy `FileView` on `/usr/share/zoneinfo/zone1970.tab` | Spawning `timedatectl` or `bash`+`date` loops |
 

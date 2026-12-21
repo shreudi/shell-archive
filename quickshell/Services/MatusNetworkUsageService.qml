@@ -27,8 +27,8 @@ Item {
         return formatBytes(bytes) + "/s"
     }
 
-    Connections {
-        function onMetricsReceived(data) {
+    Component.onCompleted: {
+        MatusDaemonService.subscribe("metrics", function (data) {
             if (!data || !data.network)
                 return
             var net = data.network
@@ -36,8 +36,6 @@ Item {
             root.uploadSpeed = net.upSpeed ?? 0
             root.downloadTotal = net.downTotal ?? 0
             root.uploadTotal = net.upTotal ?? 0
-        }
-
-        target: MatusDaemonService
+        })
     }
 }

@@ -31,8 +31,17 @@ Item {
     }
 
     Component.onCompleted: {
-        if (MatusDaemonService.isConnected)
+        MatusDaemonService.subscribe("display", function (data) {
+            if (!data)
+                return
+            root.available = data.available ?? false
+            root.backend = data.backend || "none"
+            root.brightness = data.brightness ?? 0
+            MatusLogger.log("Bri", "Display state: " + root.brightness + "% (" + root.backend + ")")
+        })
+        MatusDaemonService.subscribeConnected(function () {
             MatusDaemonService.send("get_display")
+        })
     }
 
     Timer {
@@ -40,23 +49,5 @@ Item {
 
         interval: 500
         onTriggered: root.osdSuppressed = false
-    }
-
-    Connections {
-        function onDisplayReceived(data) {
-            if (!data)
-                return
-            root.available = data.available ?? false
-            root.backend = data.backend || "none"
-            root.brightness = data.brightness ?? 0
-            MatusLogger.log("Bri", "Display state: " + root.brightness + "% (" + root.backend + ")")
-        }
-
-        function onIsConnectedChanged() {
-            if (MatusDaemonService.isConnected)
-                MatusDaemonService.send("get_display")
-        }
-
-        target: MatusDaemonService
     }
 }

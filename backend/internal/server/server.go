@@ -23,8 +23,22 @@ const writeTimeout = 5 * time.Second
 // goroutines, and action handlers can target the same socket concurrently,
 // and interleaved writes corrupt the newline-delimited JSON framing.
 type clientConn struct {
-	conn net.Conn
-	mu   sync.Mutex
+	conn      net.Conn
+	mu        sync.Mutex
+	lastReqID atomic.Value
+}
+
+func (c *clientConn) setLastReqID(id string) {
+	c.lastReqID.Store(id)
+}
+
+func (c *clientConn) getLastReqID() string {
+	if v := c.lastReqID.Load(); v != nil {
+		if id, ok := v.(string); ok {
+			return id
+		}
+	}
+	return ""
 }
 
 func (c *clientConn) write(payload []byte) error {
@@ -41,11 +55,13 @@ type ActionHandler func(client net.Conn, raw []byte) error
 // Request represents the base structure of incoming command JSON.
 type Request struct {
 	Action string `json:"action"`
+	ID     string `json:"req_id,omitempty"`
 }
 
 // OutgoingMessage represents standard downstream messages from daemon to clients.
 type OutgoingMessage struct {
 	Type string `json:"type"`
+	ID   string `json:"req_id,omitempty"`
 	Data any    `json:"data"`
 }
 
@@ -79,6 +95,31 @@ func (s *Server) RegisterHandler(action string, handler ActionHandler) {
 	s.handlersMu.Lock()
 	defer s.handlersMu.Unlock()
 	s.handlers[action] = handler
+}
+
+// RequestID extracts the optional correlation req_id from a raw JSON request frame.
+func RequestID(raw []byte) string {
+	var req struct {
+		ID string `json:"req_id"`
+	}
+	if len(raw) == 0 || json.Unmarshal(raw, &req) != nil {
+		return ""
+	}
+	return req.ID
+}
+
+// HandleJSON registers an action handler that unmarshals the raw JSON request
+// into Req before invoking fn.
+func HandleJSON[Req any](s *Server, action string, fn func(client net.Conn, req Req) error) {
+	s.RegisterHandler(action, func(client net.Conn, raw []byte) error {
+		var req Req
+		if len(raw) > 0 {
+			if err := json.Unmarshal(raw, &req); err != nil {
+				return fmt.Errorf("invalid %s payload: %w", action, err)
+			}
+		}
+		return fn(client, req)
+	})
 }
 
 // Go runs fn on a goroutine tracked by the server's WaitGroup, so Close waits
@@ -193,6 +234,13 @@ func (s *Server) handleClient(conn net.Conn) {
 			continue
 		}
 
+		s.clientsMu.RLock()
+		c := s.clients[conn]
+		s.clientsMu.RUnlock()
+		if c != nil {
+			c.setLastReqID(req.ID)
+		}
+
 		raw := append([]byte(nil), line...)
 		if err := handler(conn, raw); err != nil {
 			logger.Errorf("Server", "Error executing handler for action %s: %v", req.Action, err)
@@ -205,20 +253,39 @@ func (s *Server) handleClient(conn net.Conn) {
 }
 
 // Reply sends a typed message to a single client, serialized with broadcasts.
+// If the client's most recent request carried a req_id, it is echoed automatically.
 func (s *Server) Reply(conn net.Conn, msgType string, data any) error {
+	c := s.lookupClient(conn)
+	if c == nil {
+		return fmt.Errorf("reply to unregistered client")
+	}
+	return s.replyTo(c, c.getLastReqID(), msgType, data)
+}
+
+// ReplyWithID sends a typed message with an explicit correlation req_id to a single client.
+func (s *Server) ReplyWithID(conn net.Conn, id, msgType string, data any) error {
+	c := s.lookupClient(conn)
+	if c == nil {
+		return fmt.Errorf("reply to unregistered client")
+	}
+	return s.replyTo(c, id, msgType, data)
+}
+
+func (s *Server) lookupClient(conn net.Conn) *clientConn {
+	s.clientsMu.RLock()
+	c := s.clients[conn]
+	s.clientsMu.RUnlock()
+	return c
+}
+
+func (s *Server) replyTo(c *clientConn, id, msgType string, data any) error {
 	payload, err := json.Marshal(OutgoingMessage{
 		Type: msgType,
+		ID:   id,
 		Data: data,
 	})
 	if err != nil {
 		return err
-	}
-
-	s.clientsMu.RLock()
-	c := s.clients[conn]
-	s.clientsMu.RUnlock()
-	if c == nil {
-		return fmt.Errorf("reply to unregistered client")
 	}
 	return c.write(append(payload, '\n'))
 }

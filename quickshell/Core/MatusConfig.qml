@@ -320,7 +320,9 @@ Item {
         luaScript += "hl.layer_rule({ name = 'matushell-overview-rules', match = { namespace = '^matushell:overview$' }, blur = false, no_anim = true, ignore_alpha = 0.0 }); "
         luaScript += "hl.layer_rule({ name = 'skwd-paper-noanim', match = { namespace = '^skwd-paper.*' }, no_anim = true }); "
         luaScript += "hl.layer_rule({ name = 'skwd-wall-noanim', match = { namespace = '^skwd-wall.*' }, no_anim = true });"
-        if (!MatusDaemonService.hyprEval(luaScript))
+        if (!MatusDaemonService.send("hypr_eval", {
+            "script": luaScript
+        }))
             root._pendingHyprLayerRules = true
         else
             root._pendingHyprLayerRules = false

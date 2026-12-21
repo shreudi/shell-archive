@@ -167,51 +167,25 @@ func (s *Service) handleWalldStateChange(connected bool) {
 
 func (s *Service) registerHandlers() {
 	s.srv.RegisterHandler("skwd_apply", s.handleApply)
-	s.srv.RegisterHandler("skwd.apply", s.handleApply)
-
 	s.srv.RegisterHandler("skwd_set_paused", s.handleSetPaused)
-	s.srv.RegisterHandler("skwd.set_paused", s.handleSetPaused)
-	s.srv.RegisterHandler("skwd.setPaused", s.handleSetPaused)
-
 	s.srv.RegisterHandler("skwd_battery", s.handleBattery)
-	s.srv.RegisterHandler("skwd.battery", s.handleBattery)
-
 	s.srv.RegisterHandler("skwd_stop", s.handleStop)
-	s.srv.RegisterHandler("skwd.stop", s.handleStop)
-
 	s.srv.RegisterHandler("skwd_shutdown", s.handleShutdown)
-	s.srv.RegisterHandler("skwd.shutdown", s.handleShutdown)
-
 	s.srv.RegisterHandler("skwd_resume", s.handleResume)
-	s.srv.RegisterHandler("skwd.resume", s.handleResume)
-
 	s.srv.RegisterHandler("skwd_status", s.handleStatus)
-	s.srv.RegisterHandler("skwd.status", s.handleStatus)
-
 	s.srv.RegisterHandler("skwd_transitions", s.handleTransitions)
-	s.srv.RegisterHandler("skwd.transitions", s.handleTransitions)
-
 	s.srv.RegisterHandler("skwd_we_list", s.handleWEList)
-	s.srv.RegisterHandler("skwd.we_list", s.handleWEList)
-
 	s.srv.RegisterHandler("skwd_we_search", s.handleWESearch)
-	s.srv.RegisterHandler("skwd.we_search", s.handleWESearch)
-
 	s.srv.RegisterHandler("skwd_we_inventory", s.handleWEInventory)
-	s.srv.RegisterHandler("skwd.we_inventory", s.handleWEInventory)
-
 	s.srv.RegisterHandler("skwd_we_subscribe", s.handleWESubscribe)
-	s.srv.RegisterHandler("skwd.we_subscribe", s.handleWESubscribe)
-
 	s.srv.RegisterHandler("skwd_we_unsubscribe", s.handleWEUnsubscribe)
-	s.srv.RegisterHandler("skwd.we_unsubscribe", s.handleWEUnsubscribe)
-
 	s.srv.RegisterHandler("ensure_thumb", s.handleEnsureThumb)
 	s.srv.RegisterHandler("ensure_poster", s.handleEnsurePoster)
 }
 
 func (s *Service) handleWEList(client net.Conn, raw []byte) error {
 	rawCopy := append([]byte(nil), raw...)
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		var req struct {
 			Dir string `json:"dir"`
@@ -222,7 +196,7 @@ func (s *Service) handleWEList(client net.Conn, raw []byte) error {
 		if req.Dir != "" {
 			resolved, ok := ResolveWorkshopDir(req.Dir)
 			if !ok {
-				_ = s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
+				_ = s.srv.ReplyWithID(client, reqID, "skwd_we_list_reply", map[string]any{
 					"ok":    false,
 					"error": "invalid workshop directory: must contain steamapps/workshop/content/431960",
 					"items": []WEItem{},
@@ -237,7 +211,7 @@ func (s *Service) handleWEList(client net.Conn, raw []byte) error {
 		if items == nil {
 			items = make([]WEItem, 0)
 		}
-		_ = s.srv.Reply(client, "skwd_we_list_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_we_list_reply", map[string]any{
 			"ok":    true,
 			"items": items,
 			"dir":   workshopDir,
@@ -250,6 +224,7 @@ func (s *Service) handleWEList(client net.Conn, raw []byte) error {
 // annotates results with local subscription/install state.
 func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
 	rawCopy := append([]byte(nil), raw...)
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		var req struct {
 			Query        string   `json:"query"`
@@ -265,7 +240,7 @@ func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
 		}
 
 		if !SteamHelperAvailable() {
-			_ = s.srv.Reply(client, "skwd_we_search_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_we_search_reply", map[string]any{
 				"ok":    false,
 				"page":  req.Page,
 				"items": []SteamSearchItem{},
@@ -277,7 +252,7 @@ func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
 		items, err := steamSearch(req.Query, req.QueryType, req.Days, req.Page, req.Tags, req.ExcludedTags)
 		if err != nil {
 			logger.Warnf("SKWD", "Workshop search failed: %v", err)
-			_ = s.srv.Reply(client, "skwd_we_search_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_we_search_reply", map[string]any{
 				"ok":    false,
 				"page":  req.Page,
 				"items": []SteamSearchItem{},
@@ -310,7 +285,7 @@ func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
 			}
 		}
 
-		_ = s.srv.Reply(client, "skwd_we_search_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_we_search_reply", map[string]any{
 			"ok":    true,
 			"page":  req.Page,
 			"items": items,
@@ -320,10 +295,11 @@ func (s *Service) handleWESearch(client net.Conn, raw []byte) error {
 }
 
 // handleWEInventory returns the account's subscribed workshop ids.
-func (s *Service) handleWEInventory(client net.Conn, _ []byte) error {
+func (s *Service) handleWEInventory(client net.Conn, raw []byte) error {
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		if !SteamHelperAvailable() {
-			_ = s.srv.Reply(client, "skwd_we_inventory_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_we_inventory_reply", map[string]any{
 				"ok":         false,
 				"subscribed": []string{},
 				"error":      errMissingSteamworks,
@@ -333,14 +309,14 @@ func (s *Service) handleWEInventory(client net.Conn, _ []byte) error {
 		inv, err := steamInventory(nil)
 		if err != nil {
 			logger.Warnf("SKWD", "Workshop inventory failed: %v", err)
-			_ = s.srv.Reply(client, "skwd_we_inventory_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_we_inventory_reply", map[string]any{
 				"ok":         false,
 				"subscribed": []string{},
 				"error":      err.Error(),
 			})
 			return
 		}
-		_ = s.srv.Reply(client, "skwd_we_inventory_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_we_inventory_reply", map[string]any{
 			"ok":         true,
 			"account":    inv.Account,
 			"subscribed": inv.Subscribed,
@@ -397,10 +373,11 @@ func (s *Service) handleWEUnsubscribe(client net.Conn, raw []byte) error {
 		ID string `json:"id"`
 	}
 	_ = json.Unmarshal(raw, &req)
+	reqID := server.RequestID(raw)
 
 	s.srv.Go(func() {
 		if !isNumeric(req.ID) {
-			_ = s.srv.Reply(client, "skwd_we_unsubscribe_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_we_unsubscribe_reply", map[string]any{
 				"ok":    false,
 				"id":    req.ID,
 				"error": "a numeric workshop id is required",
@@ -409,7 +386,7 @@ func (s *Service) handleWEUnsubscribe(client net.Conn, raw []byte) error {
 		}
 		if err := steamUnsubscribe(req.ID); err != nil {
 			logger.Warnf("SKWD", "Workshop unsubscribe %s failed: %v", req.ID, err)
-			_ = s.srv.Reply(client, "skwd_we_unsubscribe_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_we_unsubscribe_reply", map[string]any{
 				"ok":    false,
 				"id":    req.ID,
 				"error": err.Error(),
@@ -424,7 +401,7 @@ func (s *Service) handleWEUnsubscribe(client net.Conn, raw []byte) error {
 			"message":  "",
 			"folder":   "",
 		})
-		_ = s.srv.Reply(client, "skwd_we_unsubscribe_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_we_unsubscribe_reply", map[string]any{
 			"ok": true,
 			"id": req.ID,
 		})
@@ -453,6 +430,7 @@ func (s *Service) handleBattery(client net.Conn, raw []byte) error {
 		return err
 	}
 
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		s.supervisor.SetBatteryMode(req.OnBattery)
 		// Sync the particles config regardless of gating — a later walld spawn
@@ -462,7 +440,7 @@ func (s *Service) handleBattery(client net.Conn, raw []byte) error {
 		if !s.client.IsConnected() || !s.supervisor.IsAvailable() ||
 			!walldWantedByConfig() || !currentWEScene() ||
 			(!req.Refresh && (req.Paused || !s.supervisor.SceneEnvStale())) {
-			_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_battery_reply", map[string]any{
 				"ok": true,
 			})
 			return
@@ -475,7 +453,7 @@ func (s *Service) handleBattery(client net.Conn, raw []byte) error {
 		logger.Infof("SKWD", "Scene policy changed (%s); restarting walld", mode)
 		s.supervisor.Restart()
 		s.client.Nudge()
-		_ = s.srv.Reply(client, "skwd_battery_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_battery_reply", map[string]any{
 			"ok":      true,
 			"battery": req.OnBattery,
 			"restart": true,
@@ -507,10 +485,11 @@ func currentWEScene() bool {
 
 func (s *Service) handleApply(client net.Conn, raw []byte) error {
 	rawCopy := append([]byte(nil), raw...)
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		var req applyParams
 		if err := json.Unmarshal(rawCopy, &req); err != nil {
-			_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_apply_reply", map[string]any{
 				"ok":    false,
 				"error": "invalid json payload",
 			})
@@ -522,7 +501,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 			req.Path = "we:" + req.WeID
 		}
 		if req.Path == "" {
-			_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_apply_reply", map[string]any{
 				"ok":    false,
 				"error": "path is required",
 			})
@@ -594,7 +573,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 			s.lastApplyPath = ""
 			s.lastApplyAt = time.Time{}
 			s.lastApplyMu.Unlock()
-			_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_apply_reply", map[string]any{
 				"ok":    false,
 				"error": err.Error(),
 			})
@@ -609,7 +588,7 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 		// lock/screen-off/eco transitions. Unpausing here
 		// would defeat that gating on every re-apply/reconcile.
 
-		_ = s.srv.Reply(client, "skwd_apply_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_apply_reply", map[string]any{
 			"ok":     true,
 			"result": result,
 		})
@@ -619,10 +598,11 @@ func (s *Service) handleApply(client net.Conn, raw []byte) error {
 
 func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 	rawCopy := append([]byte(nil), raw...)
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		var req setPausedParams
 		if err := json.Unmarshal(rawCopy, &req); err != nil {
-			_ = s.srv.Reply(client, "skwd_set_paused_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_set_paused_reply", map[string]any{
 				"ok":    false,
 				"error": "invalid json payload",
 			})
@@ -645,14 +625,14 @@ func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 		result, err := s.client.Call(ctx, "wall.set_paused", walldParams)
 		if err != nil {
 			logger.Warnf("SKWD", "wall.set_paused failed: %v", err)
-			_ = s.srv.Reply(client, "skwd_set_paused_reply", map[string]any{
+			_ = s.srv.ReplyWithID(client, reqID, "skwd_set_paused_reply", map[string]any{
 				"ok":    false,
 				"error": err.Error(),
 			})
 			return
 		}
 
-		_ = s.srv.Reply(client, "skwd_set_paused_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_set_paused_reply", map[string]any{
 			"ok":     true,
 			"result": result,
 		})
@@ -662,7 +642,8 @@ func (s *Service) handleSetPaused(client net.Conn, raw []byte) error {
 
 // handleStop pauses playback only, walld-stays-warm handoff.
 // eg the shell's launcher previews pause via skwd_set_paused instead.
-func (s *Service) handleStop(client net.Conn, _ []byte) error {
+func (s *Service) handleStop(client net.Conn, raw []byte) error {
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		if s.client.IsConnected() {
 			ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
@@ -672,7 +653,7 @@ func (s *Service) handleStop(client net.Conn, _ []byte) error {
 				"output": "*",
 			})
 		}
-		_ = s.srv.Reply(client, "skwd_stop_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_stop_reply", map[string]any{
 			"ok": true,
 		})
 	})
@@ -680,12 +661,13 @@ func (s *Service) handleStop(client net.Conn, _ []byte) error {
 }
 
 // handleShutdown fully unloads walld (Game Mode / wallpaper-disable)
-func (s *Service) handleShutdown(client net.Conn, _ []byte) error {
+func (s *Service) handleShutdown(client net.Conn, raw []byte) error {
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		s.client.SetPaused(true)
 		s.supervisor.StopTemporarily()
 		logger.Infof("SKWD", "Walld unloaded by shell (VRAM reclaimed)")
-		_ = s.srv.Reply(client, "skwd_shutdown_reply", map[string]any{
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_shutdown_reply", map[string]any{
 			"ok": true,
 		})
 	})
@@ -707,7 +689,8 @@ func (s *Service) handleResume(client net.Conn, _ []byte) error {
 	})
 }
 
-func (s *Service) handleStatus(client net.Conn, _ []byte) error {
+func (s *Service) handleStatus(client net.Conn, raw []byte) error {
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		outputs := json.RawMessage("[]")
 		if s.client.IsConnected() {
@@ -734,7 +717,7 @@ func (s *Service) handleStatus(client net.Conn, _ []byte) error {
 			"transitions":  GetTransitionsCatalog(),
 		}
 
-		_ = s.srv.Reply(client, "skwd_status", status)
+		_ = s.srv.ReplyWithID(client, reqID, "skwd_status", status)
 	})
 	return nil
 }

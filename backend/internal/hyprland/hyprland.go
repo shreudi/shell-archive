@@ -136,6 +136,7 @@ func (s *Service) handleGetOption(client net.Conn, raw []byte) error {
 		return errors.New("hypr_getoption: empty option")
 	}
 
+	reqID := server.RequestID(raw)
 	s.srv.Go(func() {
 		resp, err := Query("j/getoption " + option)
 		if err != nil {
@@ -147,7 +148,7 @@ func (s *Service) handleGetOption(client net.Conn, raw []byte) error {
 			logger.Warnf("Hyprland", "hypr_getoption %s invalid JSON: %v", option, err)
 			return
 		}
-		if err := s.srv.Reply(client, "hypr_option", OptionReply{
+		if err := s.srv.ReplyWithID(client, reqID, "hypr_option", OptionReply{
 			Option: option,
 			Value:  parsed,
 		}); err != nil {

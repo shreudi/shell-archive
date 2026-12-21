@@ -188,21 +188,21 @@ Item {
     }
 
     Connections {
-        function onClipboardReceived(data) {
-            if (!data)
-                return
-            root._entries = data.entries || []
-            if (data.decodedImages)
-                root._markDecodedBatch(data.decodedImages)
-            root._updateFilteredEntries()
-            root._queueVisibleImageDecodes()
-            MatusLogger.log("Clip", "Loaded " + root._entries.length + " entries from daemon")
-        }
-
-        function onClipboardImageDecoded(data) {
-            if (!data || !data.id)
-                return
-            root._markDecoded(data.id, data.ext || "png")
+        function onMessageReceived(type, data) {
+            if (type === "clipboard_history") {
+                if (!data)
+                    return
+                root._entries = data.entries || []
+                if (data.decodedImages)
+                    root._markDecodedBatch(data.decodedImages)
+                root._updateFilteredEntries()
+                root._queueVisibleImageDecodes()
+                MatusLogger.log("Clip", "Loaded " + root._entries.length + " entries from daemon")
+            } else if (type === "clipboard_image_decoded") {
+                if (!data || !data.id)
+                    return
+                root._markDecoded(data.id, data.ext || "png")
+            }
         }
 
         function onIsConnectedChanged() {

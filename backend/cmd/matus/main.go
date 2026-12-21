@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -824,44 +823,7 @@ func sendDaemonAction(action string, params map[string]any) ([]byte, error) {
 // wall.apply call), so its reply can legitimately exceed the default 5s —
 // a too-short deadline would print an error while the apply still succeeds.
 func sendDaemonActionTimeout(action string, params map[string]any, timeout time.Duration) ([]byte, error) {
-	sockPath := supervisor.DefaultSocketPath()
-	conn, err := net.Dial("unix", sockPath)
-	if err != nil {
-		return nil, fmt.Errorf("daemon is not running (%w)", err)
-	}
-	defer func() { _ = conn.Close() }()
-
-	payload := map[string]any{"action": action}
-	for k, v := range params {
-		payload[k] = v
-	}
-	data, err := json.Marshal(payload)
-	if err != nil {
-		return nil, err
-	}
-	data = append(data, '\n')
-	_ = conn.SetDeadline(time.Now().Add(timeout))
-	if _, err := conn.Write(data); err != nil {
-		return nil, err
-	}
-	reader := bufio.NewReader(conn)
-	for {
-		line, err := reader.ReadBytes('\n')
-		if err != nil {
-			return nil, err
-		}
-		var msg struct {
-			Type string `json:"type"`
-		}
-		if err := json.Unmarshal(line, &msg); err == nil && msg.Type != "" {
-			if msg.Type == action || msg.Type == action+"_reply" || strings.HasPrefix(msg.Type, action) {
-				return line, nil
-			}
-			// Skip unsolicited broadcast frames (e.g. cava, metrics, etc.)
-			continue
-		}
-		return line, nil
-	}
+	return server.Call(supervisor.DefaultSocketPath(), action, params, timeout)
 }
 
 func handleSkwd(args []string) {

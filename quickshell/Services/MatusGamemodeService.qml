@@ -129,12 +129,14 @@ Item {
 
         if (parts.length > 0) {
             var luaScript = "hl.config({ " + parts.join(", ") + " })"
-            MatusDaemonService.hyprEval(luaScript)
+            MatusDaemonService.send("hypr_eval", {
+                "script": luaScript
+            })
         }
     }
 
     function restoreHyprlandOverrides(): void {
-        MatusDaemonService.hyprReload()
+        MatusDaemonService.send("hypr_reload", {})
     }
 
     onActiveChanged: {

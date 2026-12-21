@@ -405,6 +405,12 @@ Item {
     }
 
     Component.onCompleted: {
+        MatusDaemonService.subscribe("lyrics", function (data) {
+            root.receiveLyrics(data)
+        })
+        MatusDaemonService.subscribe("mpris_position", function (data) {
+            root.receiveProbe(data)
+        })
         if (player)
             loadLyrics()
     }
@@ -442,18 +448,6 @@ Item {
 
         interval: 300
         onTriggered: root.executeLoadLyrics()
-    }
-
-    Connections {
-        function onLyricsReceived(data) {
-            root.receiveLyrics(data)
-        }
-
-        function onMprisPositionReceived(data) {
-            root.receiveProbe(data)
-        }
-
-        target: MatusDaemonService
     }
 
     Connections {
