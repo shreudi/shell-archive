@@ -730,7 +730,10 @@ func handleRun(args []string) {
 	metricsCollector.Start()
 	defer metricsCollector.Stop()
 
-	matugenService := matugen.New(srv)
+	skwdService := skwd.New(srv)
+	defer skwdService.Close()
+
+	matugenService := matugen.New(srv, skwdService.ResolveImage)
 	defer matugenService.Close()
 
 	weatherService := weather.New(srv)
@@ -765,9 +768,6 @@ func handleRun(args []string) {
 
 	screenshotService := screenshot.New(srv)
 	defer screenshotService.Close()
-
-	skwdService := skwd.New(srv)
-	defer skwdService.Close()
 
 	hyprlandService := hyprland.New(srv)
 	defer hyprlandService.Close()
