@@ -138,8 +138,8 @@ func TestServerBackwardCompatNoID(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read failed: %v", err)
 	}
-	if strings.Contains(line, `"id"`) {
-		t.Errorf("expected omitted id for legacy request, got: %s", line)
+	if strings.Contains(line, `"req_id"`) {
+		t.Errorf("expected omitted req_id for legacy request, got: %s", line)
 	}
 	if !strings.Contains(line, `"type":"pong"`) {
 		t.Errorf("expected pong reply, got: %s", line)
@@ -232,7 +232,7 @@ func TestServerReplyWithID(t *testing.T) {
 	defer func() { _ = conn.Close() }()
 
 	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
-	if _, err := conn.Write([]byte(`{"action":"explicit","id":"req-1"}` + "\n")); err != nil {
+	if _, err := conn.Write([]byte(`{"action":"explicit","req_id":"req-1"}` + "\n")); err != nil {
 		t.Fatalf("write failed: %v", err)
 	}
 
@@ -247,6 +247,28 @@ func TestServerReplyWithID(t *testing.T) {
 	}
 	if msg.ID != "explicit-42" || msg.Type != "explicit_reply" {
 		t.Errorf("got id=%q type=%q, want id=%q type=%q", msg.ID, msg.Type, "explicit-42", "explicit_reply")
+	}
+}
+
+func TestServerDomainNumericIDDoesNotCollide(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	srv.RegisterHandler("clip_decode", func(client net.Conn, raw []byte) error {
+		var req struct {
+			ID int `json:"id"`
+		}
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		return srv.Reply(client, "clip_decoded", map[string]any{"id": req.ID})
+	})
+
+	raw, err := Call(sockPath, "clip_decode", map[string]any{"id": 4532}, 2*time.Second)
+	if err != nil {
+		t.Fatalf("Call with numeric domain id failed: %v", err)
+	}
+	if !strings.Contains(string(raw), `"id":4532`) {
+		t.Errorf("expected domain id 4532 in reply, got: %s", string(raw))
 	}
 }
 

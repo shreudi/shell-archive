@@ -48,7 +48,7 @@ func (c *Client) Call(action string, params map[string]any, timeout time.Duratio
 		payload[k] = v
 	}
 	payload["action"] = action
-	payload["id"] = id
+	payload["req_id"] = id
 
 	data, err := json.Marshal(payload)
 	if err != nil {
@@ -72,7 +72,7 @@ func (c *Client) Call(action string, params map[string]any, timeout time.Duratio
 			return nil, err
 		}
 		var env struct {
-			ID string `json:"id"`
+			ID string `json:"req_id"`
 		}
 		if err := json.Unmarshal(line, &env); err == nil && env.ID == id {
 			return line, nil

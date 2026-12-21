@@ -28,12 +28,12 @@ Communication between the `matus` Go daemon and clients (Quickshell frontend, CL
 
 ### 2.1 Inbound Action Request (Client → Daemon)
 
-Every inbound command is a JSON object with a required `"action"` string, an optional `"id"` correlation string, and arbitrary parameter fields:
+Every inbound command is a JSON object with a required `"action"` string, an optional `"req_id"` correlation string (separate from domain `"id"` payload fields), and arbitrary parameter fields:
 
 ```json
 {
   "action": "<action_name>",
-  "id": "<optional_correlation_id>",
+  "req_id": "<optional_correlation_id>",
   "<param_key>": "<param_value>"
 }
 ```
@@ -45,12 +45,12 @@ Daemon broadcasts and direct replies follow the standard event envelope:
 ```json
 {
   "type": "<type_name>",
-  "id": "<echoed_id_if_present>",
+  "req_id": "<echoed_req_id_if_present>",
   "data": { ... }
 }
 ```
 
-*Note:* All outbound payloads emitted via `srv.Broadcast(type, data)`, `srv.Reply(conn, type, data)`, or `srv.ReplyWithID(conn, id, type, data)` wrap their domain payload inside the `"data"` key. When a request carries `"id"`, synchronous `Reply` echoes it automatically; async `srv.Go(...)` handlers capture `server.RequestID(raw)` and pass it explicitly to `ReplyWithID`. `"id"` is omitted (`omitempty`) on broadcasts and legacy no-ID requests.
+*Note:* All outbound payloads emitted via `srv.Broadcast(type, data)`, `srv.Reply(conn, type, data)`, or `srv.ReplyWithID(conn, id, type, data)` wrap their domain payload inside the `"data"` key. When a request carries `"req_id"`, synchronous `Reply` echoes it automatically; async `srv.Go(...)` handlers capture `server.RequestID(raw)` and pass it explicitly to `ReplyWithID`. `"req_id"` is omitted (`omitempty`) on broadcasts and legacy no-`req_id` requests.
 
 ### 2.3 Outbound Error Envelope
 
