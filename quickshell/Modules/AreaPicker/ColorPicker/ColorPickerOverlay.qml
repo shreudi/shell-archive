@@ -9,34 +9,27 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Per-screen color picker overlay window.
-// Displays a freeze-frame background with a real-time GPU shader magnifier loupe.
-// Clicking samples the exact pixel at cursor location and sends it to the Go daemon.
 PanelWindow {
     id: root
 
-    // --- Public API ---
     property var host: null
 
-    // --- Local State ---
-    readonly property var monitor: Hyprland.monitorFor(root.screen)
-    readonly property string monitorName: root.monitor ? root.monitor.name : ""
-    readonly property real monitorScale: root.monitor ? root.monitor.scale : 1
-    readonly property real loupeSize: Math.round(152 * Theming.paddingMultiplier)
-    readonly property real zoomFactor: 10
-    readonly property real loupeHalf: root.loupeSize / 2
-    readonly property real edgeMargin: 16 * Theming.paddingMultiplier
-    readonly property real badgeTotalHeight: badge.implicitHeight + 10 * Theming.spacingMultiplier
-    readonly property real totalClusterHeight: root.loupeSize + root.badgeTotalHeight
-    readonly property bool flipBelow: (inputArea.mouseY - root.totalClusterHeight - root.edgeMargin) < 0
-    readonly property real clusterX: Math.max(root.edgeMargin, Math.min(root.width - root.loupeSize - root.edgeMargin, inputArea.mouseX - root.loupeHalf))
-    readonly property real clusterY: root.flipBelow ? Math.min(root.height - root.totalClusterHeight - root.edgeMargin, inputArea.mouseY + 28 * Theming.paddingMultiplier) : Math.max(root.edgeMargin, inputArea.mouseY - root.totalClusterHeight - 12 * Theming.paddingMultiplier)
+    readonly property var _monitor: Hyprland.monitorFor(root.screen)
+    readonly property string _monitorName: root._monitor ? root._monitor.name : ""
+    readonly property real _monitorScale: root._monitor ? root._monitor.scale : 1
+    readonly property real _loupeSize: Math.round(152 * Theming.paddingMultiplier)
+    readonly property real _zoomFactor: 10
+    readonly property real _loupeHalf: root._loupeSize / 2
+    readonly property real _edgeMargin: 16 * Theming.paddingMultiplier
+    readonly property real _badgeTotalHeight: badge.implicitHeight + 10 * Theming.spacingMultiplier
+    readonly property real _totalClusterHeight: root._loupeSize + root._badgeTotalHeight
+    readonly property bool _flipBelow: (inputArea.mouseY - root._totalClusterHeight - root._edgeMargin) < 0
+    readonly property real _clusterX: Math.max(root._edgeMargin, Math.min(root.width - root._loupeSize - root._edgeMargin, inputArea.mouseX - root._loupeHalf))
+    readonly property real _clusterY: root._flipBelow ? Math.min(root.height - root._totalClusterHeight - root._edgeMargin, inputArea.mouseY + 28 * Theming.paddingMultiplier) : Math.max(root._edgeMargin, inputArea.mouseY - root._totalClusterHeight - 12 * Theming.paddingMultiplier)
 
-    // --- Signals ---
     signal confirmed(var screenItem, string monitorName, int pixelX, int pixelY)
     signal cancelled
 
-    // --- Window Settings ---
     visible: root.host !== null && root.host.isOpen
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -64,7 +57,7 @@ PanelWindow {
         id: emptyRegion
     }
 
-    // Fade wrapper for smooth open/close animation
+    // Fade wrapper
     Item {
         id: fadeRoot
 
@@ -85,7 +78,7 @@ PanelWindow {
             }
         }
 
-        // Frozen frame background
+        // Freeze-frame background
         ScreencopyView {
             id: freezeFrameItem
 
@@ -99,7 +92,7 @@ PanelWindow {
             }
         }
 
-        // Texture grab for loupe fragment shader pass
+        // Frozen frame texture for loupe shader
         ShaderEffectSource {
             id: screenTexSource
 
@@ -109,13 +102,13 @@ PanelWindow {
             smooth: false
         }
 
-        // Dim overlay to make the loupe pop
+        // Dim scrim
         Rectangle {
             anchors.fill: parent
             color: Theming.withAlpha(Theming.scrim, 0.3)
         }
 
-        // Vertical crosshair aim line
+        // Vertical crosshair line
         Rectangle {
             z: 9990
             visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
@@ -127,7 +120,7 @@ PanelWindow {
             color: Theming.primary
         }
 
-        // Horizontal crosshair aim line
+        // Horizontal crosshair line
         Rectangle {
             z: 9990
             visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
@@ -139,36 +132,35 @@ PanelWindow {
             color: Theming.primary
         }
 
-        // Magnifier Loupe Container (GPU Loupe Shader + M3 Info Badge)
+        // Magnifier loupe and info badge
         Item {
             id: loupeContainer
 
             z: 9995
             visible: inputArea.containsMouse && (root.host === null || !root.host.closing)
-            width: root.loupeSize
-            height: root.totalClusterHeight
-            x: root.clusterX
-            y: root.clusterY
+            width: root._loupeSize
+            height: root._totalClusterHeight
+            x: root._clusterX
+            y: root._clusterY
 
-            // Circular Magnifier Loupe Shader
             Item {
                 id: loupeItem
 
-                width: root.loupeSize
-                height: root.loupeSize
+                width: root._loupeSize
+                height: root._loupeSize
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 ShaderEffect {
                     id: loupeShader
 
                     property variant sourceTex: screenTexSource
-                    property real loupeRadius: root.loupeHalf
-                    property real zoomFactor: root.zoomFactor
+                    property real loupeRadius: root._loupeHalf
+                    property real zoomFactor: root._zoomFactor
                     property real ringWidth: 2 * Theming.paddingMultiplier
                     property vector2d screenResolution: Qt.vector2d(root.width, root.height)
                     property vector2d cursorPos: Qt.vector2d(inputArea.mouseX, inputArea.mouseY)
                     property color primaryColor: Theming.primary
-                    property color reticleColor: "#ffffff"
+                    property color reticleColor: Qt.rgba(1, 1, 1, 1)
                     property color outlineColor: Theming.outline
 
                     anchors.fill: parent
@@ -182,7 +174,7 @@ PanelWindow {
                 }
             }
 
-            // Material 3 Floating Info Pill below (or above) the loupe
+            // Info pill
             Rectangle {
                 id: badge
 
@@ -200,7 +192,6 @@ PanelWindow {
                     anchors.centerIn: parent
                     spacing: 8 * Theming.spacingMultiplier
 
-                    // Leading colorize icon in primary container circle
                     Rectangle {
                         implicitWidth: 22 * Theming.paddingMultiplier
                         implicitHeight: 22 * Theming.paddingMultiplier
@@ -215,25 +206,22 @@ PanelWindow {
                         }
                     }
 
-                    // Coordinates display
                     MatusText {
-                        text: Math.round(inputArea.mouseX * root.monitorScale) + ", " + Math.round(inputArea.mouseY * root.monitorScale)
+                        text: Math.round(inputArea.mouseX * root._monitorScale) + ", " + Math.round(inputArea.mouseY * root._monitorScale)
                         family: Theming.fontFamilyMono
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.DemiBold
                         color: Theming.primaryContainerOn
                     }
 
-                    // Subtle separator dot
                     Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
                         implicitWidth: 3
                         implicitHeight: 3
                         radius: 1.5
                         color: Theming.primaryContainerOn
-                        Layout.alignment: Qt.AlignVCenter
                     }
 
-                    // Action hint
                     MatusText {
                         text: "Click to copy"
                         size: Theming.fontSizeSmaller
@@ -244,7 +232,7 @@ PanelWindow {
             }
         }
 
-        // Fullscreen Mouse Input Area
+        // Fullscreen pointer input
         MouseArea {
             id: inputArea
 
@@ -261,10 +249,10 @@ PanelWindow {
                 }
 
                 if (mouse.button === Qt.LeftButton) {
-                    const scale = root.monitorScale
+                    const scale = root._monitorScale
                     const pixelX = Math.max(0, Math.round(mouse.x * scale))
                     const pixelY = Math.max(0, Math.round(mouse.y * scale))
-                    root.confirmed(root.screen, root.monitorName, pixelX, pixelY)
+                    root.confirmed(root.screen, root._monitorName, pixelX, pixelY)
                 }
             }
         }

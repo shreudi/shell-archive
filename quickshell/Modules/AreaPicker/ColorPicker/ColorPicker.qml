@@ -5,51 +5,46 @@ import Quickshell
 import qs.Core
 import qs.Services
 
-// Color picker host: coordinates per-screen magnifier overlays and dispatches
-// 1-pixel color sampling to the Go daemon (matus).
-// Triggered via MatusOverlays.pickColor. Instantiated in shell.qml.
 Item {
     id: root
 
-    // --- Public API ---
     readonly property alias isOpen: root.pickerOpen
     property bool pickerOpen: false
     property bool closing: false
-    property bool initialized: false
 
-    // --- Public Functions ---
-    function open() {
+    property bool _initialized: false
+
+    function open(): void {
         closeFadeTimer.stop()
         root.closing = false
-        root.initialized = true
+        root._initialized = true
         if (root.pickerOpen)
             root.pickerOpen = false
 
         root.pickerOpen = true
-        // Hold the frames pick_color samples from during this session.
+        // Hold the frames pick_color samples from during this session
         MatusDaemonService.send("snip_arm", {})
         MatusLogger.log("Pick", "Opening color picker")
     }
 
-    function close() {
+    function close(): void {
         if (root.closing)
             return
         root.closing = true
         closeFadeTimer.restart()
     }
 
-    function closeInstant() {
+    function closeInstant(): void {
         closeFadeTimer.stop()
         root.closing = false
         root.pickerOpen = false
-        root.initialized = false
+        root._initialized = false
     }
 
-    function confirmPick(screenItem, monitorName, pixelX, pixelY) {
+    function _confirmPick(screenItem, monitorName: string, pixelX: int, pixelY: int): void {
         MatusLogger.log("Pick", "Sampling color on " + monitorName + " at (" + pixelX + ", " + pixelY + ")")
         MatusSoundService.play("color-picker")
-        // Sent before closeInstant: a frozen sample reads the held frame and
-        // matches the loupe pixel exactly.
+        // Send before closeInstant so the frozen sample matches the loupe pixel
         MatusDaemonService.send("pick_color", {
             "monitor": monitorName,
             "x": pixelX,
@@ -60,7 +55,6 @@ Item {
         root.closeInstant()
     }
 
-    // --- Listeners & Timers ---
     Timer {
         id: closeFadeTimer
 
@@ -68,7 +62,7 @@ Item {
         onTriggered: {
             root.closing = false
             root.pickerOpen = false
-            root.initialized = false
+            root._initialized = false
             MatusDaemonService.send("snip_disarm", {})
         }
     }
@@ -78,7 +72,6 @@ Item {
             root.open()
         }
 
-        // Tool switch / other overlay triggers: close instantly.
         function onSnipRequested() {
             if (root.pickerOpen)
                 root.closeInstant()
@@ -100,8 +93,7 @@ Item {
             const hex = data.hex || ""
             MatusLogger.log("Pick", "Color picked: " + hex)
             MatusOverlays.showTextOsd("palette", "Copied " + hex)
-            // Sample consumed its hold; release the other monitors' frames —
-            // unless a fast re-pick already re-armed a newer session.
+            // Release other monitors' holds unless a fast re-pick re-armed
             if (!root.pickerOpen)
                 MatusDaemonService.send("snip_disarm", {})
         }
@@ -112,20 +104,17 @@ Item {
     Connections {
         function onSleepRequested() {
             root.closeInstant()
-            root.initialized = false
             MatusDaemonService.send("snip_disarm", {})
         }
 
         function onLockRequested() {
             root.closeInstant()
-            root.initialized = false
             MatusDaemonService.send("snip_disarm", {})
         }
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
                 root.closeInstant()
-                root.initialized = false
                 MatusDaemonService.send("snip_disarm", {})
             }
         }
@@ -135,7 +124,7 @@ Item {
 
     // Per-screen color picker overlays
     Variants {
-        model: root.initialized ? Quickshell.screens : []
+        model: root._initialized ? Quickshell.screens : []
 
         ColorPickerOverlay {
             required property var modelData
@@ -144,7 +133,7 @@ Item {
             host: root
             onCancelled: root.close()
             onConfirmed: function (screenItem, monitorName, pixelX, pixelY) {
-                root.confirmPick(screenItem, monitorName, pixelX, pixelY)
+                root._confirmPick(screenItem, monitorName, pixelX, pixelY)
             }
         }
     }

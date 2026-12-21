@@ -5,17 +5,11 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Core
 import qs.Services
-import qs.Modules.AreaPicker.Common
+import qs.Modules.AreaPicker
 
-// Screen snipper host: coordinates the per-screen freeze-frame overlays and
-// the post-capture chain (crop -> clipboard -> notify -> thumbnail).
-// Consumes MatusOverlays.snipRequested to immediately capture the screen.
-// Instantiated directly from shell.qml, it hosts its own windows and is not
-// part of the unified shell surface.
 Item {
     id: root
 
-    // --- Public API ---
     enum Mode {
         Region,
         Window,
@@ -30,59 +24,48 @@ Item {
     property bool snipOpen: false
     property bool closing: false
 
-    // --- Local State ---
-    property bool initialized: false
-    property var lastSnipScreen: null
-    property bool previewOpen: false
-    property int snipEpoch: 0
-    // Native crop dimensions from snip_done
-    property int snipWidth: 0
-    property int snipHeight: 0
+    property bool _initialized: false
+    property var _lastSnipScreen: null
+    property bool _previewOpen: false
+    property int _snipEpoch: 0
+    property int _snipWidth: 0
+    property int _snipHeight: 0
 
-    function openMode(mode) {
-        root.initialized = true
+    function openMode(mode: int): void {
+        root._initialized = true
         closeFadeTimer.stop()
         root.closing = false
         root.currentMode = mode
         if (root.snipOpen) {
-            // Reopen during the close fade (snipOpen is still true while the
-            // fade runs): force a full re-arm so the reset + fresh capture
-            // happens instead of early-returning on the stale session.
+            // Re-arm when reopening mid close fade
             root.snipOpen = false
         }
         root.snipOpen = true
-        // Hold the exact frame the overlays freeze
         MatusDaemonService.send("snip_arm", {})
         if (mode === ScreenSnip.Mode.Window)
             Hyprland.refreshToplevels()
         MatusLogger.log("Snip", "Opening snipper (mode " + mode + ")")
     }
 
-    // Cancel path: fade overlays out, then end the session.
-    function close() {
+    function close(): void {
         if (root.closing)
             return
         root.closing = true
         closeFadeTimer.restart()
     }
 
-    // Confirm path: no fade — capture speed matters, the shutter covers it.
-    function closeInstant() {
+    function closeInstant(): void {
         closeFadeTimer.stop()
         root.closing = false
         root.snipOpen = false
-        root.initialized = false
+        root._initialized = false
     }
 
-    // Selection confirmed by an overlay: native-pixel rect relative to that
-    // screen's freeze-frame. Shutter sound, then native Go screencopy + crop;
-    // the thumbnail opens when snip_done arrives from daemon.
-    function confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
-        root.lastSnipScreen = screenItem
+    function _confirmSnip(screenItem, monitorName: string, cropX: int, cropY: int, cropWidth: int, cropHeight: int): void {
+        root._lastSnipScreen = screenItem
         MatusLogger.log("Snip", "Capturing " + monitorName + " " + cropWidth + "x" + cropHeight + "+" + cropX + "+" + cropY)
         MatusSoundService.play("screen-capture")
-        // Sent before closeInstant: a frozen crop reads the held frame and can
-        // never race the overlay teardown into the shot.
+        // Send before closeInstant so the frozen crop reads the held frame
         MatusDaemonService.send("snip_region", {
             "monitor": monitorName,
             "x": cropX,
@@ -94,12 +77,11 @@ Item {
         root.closeInstant()
     }
 
-    function dismissPreview() {
-        root.previewOpen = false
+    function _dismissPreview(): void {
+        root._previewOpen = false
     }
 
-    // Direct fullscreen capture without opening picker overlays.
-    function snipFullscreenDirect() {
+    function _snipFullscreenDirect(): void {
         if (root.snipOpen) {
             root.closeInstant()
             MatusDaemonService.send("snip_disarm", {})
@@ -127,8 +109,8 @@ Item {
             monName = m ? m.name : (targetScreen.name || "")
         }
 
-        root.lastSnipScreen = targetScreen
-        root.initialized = true
+        root._lastSnipScreen = targetScreen
+        root._initialized = true
         MatusLogger.log("Snip", "Immediate fullscreen capture on " + monName)
         MatusSoundService.play("screen-capture")
         MatusDaemonService.send("snip_fullscreen", {
@@ -136,36 +118,29 @@ Item {
         })
     }
 
-    function saveSnip() {
+    function _saveSnip(): void {
         const saveDir = Quickshell.env("HOME") + "/Pictures/Screenshots";
         const fileName = "screenshot-" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH.mm.ss") + ".png"
         const savedPath = saveDir + "/" + fileName
-        // Daemon does mkdir+copy+notify off the QML thread (no bash fork here).
         MatusDaemonService.send("snip_finish", {
             "mode": "save",
             "srcPath": root.cropPath,
             "destPath": savedPath,
             "fileName": fileName
         })
-        // Linger a beat so the save visibly completes before the slide-out.
         saveDismissTimer.restart()
     }
 
-    function editSnip() {
-        // swappy is an interactive GUI editor, so it stays QML-side: it must
-        // launch in the user's session and reads the crop directly (skip cleanup).
+    function _editSnip(): void {
         Quickshell.execDetached(["swappy", "-f", root.cropPath])
-        root.previewOpen = false
+        root._previewOpen = false
     }
 
-    // Destroy-on-close: re-arm the preview window on the next capture.
-    onPreviewOpenChanged: {
-        if (root.previewOpen)
+    on_PreviewOpenChanged: {
+        if (root._previewOpen)
             thumbnailLoader.active = true
     }
 
-    // Cancel fade: overlays animate over MatusMotion.durationFastEffects; the
-    // buffer keeps the fade from being cut short by the session teardown.
     Timer {
         id: closeFadeTimer
 
@@ -173,29 +148,26 @@ Item {
         onTriggered: {
             root.closing = false
             root.snipOpen = false
-            root.initialized = false
+            root._initialized = false
             MatusDaemonService.send("snip_disarm", {})
         }
     }
 
-    // Post-save linger: the thumbnail stays up a beat after the save spawns.
     Timer {
         id: saveDismissTimer
 
         interval: MatusMotion.durationDefaultSpatial + 50
-        onTriggered: root.previewOpen = false
+        onTriggered: root._previewOpen = false
     }
 
     Connections {
         function onSnipRequested(mode) {
             if (mode === ScreenSnip.Mode.FullscreenNow)
-                root.snipFullscreenDirect()
+                root._snipFullscreenDirect()
             else
                 root.openMode(mode)
         }
 
-        // Tool switch (FAB / CC / shortcut): get out of the way instantly; the
-        // switch owner re-requests the other tool after our overlays unmap
         function onRecordRequested(mode) {
             if (!root.snipOpen)
                 return
@@ -206,9 +178,7 @@ Item {
         function onPickColor() {
             if (!root.snipOpen)
                 return
-            // No disarm here: ColorPicker.open() re-arms immediately and the
-            // store-overwrite releases our holds. A disarm could land after
-            // that arm (handler order is undefined) and wipe the new frames.
+            // Skip disarm: ColorPicker.open() re-arms immediately and handler order is undefined
             root.closeInstant()
         }
 
@@ -219,12 +189,11 @@ Item {
         function onMessageReceived(type, data) {
             if (type !== "snip_done" || !data)
                 return
-            root.snipEpoch++
-            root.snipWidth = data.width || 0
-            root.snipHeight = data.height || 0
-            root.previewOpen = true
-            // Capture consumed its hold; release the other monitors' frames —
-            // unless a fast re-trigger already re-armed a newer session.
+            root._snipEpoch++
+            root._snipWidth = data.width || 0
+            root._snipHeight = data.height || 0
+            root._previewOpen = true
+            // Release other monitors' holds unless a fast re-trigger re-armed
             if (!root.snipOpen)
                 MatusDaemonService.send("snip_disarm", {})
         }
@@ -232,49 +201,23 @@ Item {
         target: MatusDaemonService
     }
 
-    // Destroy-on-close: the preview window exists only while a capture is
-    // shown or animating out (the thumbnail emits closeFinished when its hide
-    // animation completes).
-    LazyLoader {
-        id: thumbnailLoader
-
-        active: false
-
-        SnipThumbnail {
-            previewOpen: root.previewOpen
-            snipEpoch: root.snipEpoch
-            snipWidth: root.snipWidth
-            snipHeight: root.snipHeight
-            cropPath: root.cropPath
-            screen: root.lastSnipScreen
-
-            onSaveRequested: root.saveSnip()
-            onEditRequested: root.editSnip()
-            onDismissRequested: root.dismissPreview()
-            onCloseFinished: thumbnailLoader.active = false
-        }
-    }
-
     Connections {
         function onSleepRequested() {
             root.closeInstant()
-            root.previewOpen = false
-            root.initialized = false
+            root._previewOpen = false
             MatusDaemonService.send("snip_disarm", {})
         }
 
         function onLockRequested() {
             root.closeInstant()
-            root.previewOpen = false
-            root.initialized = false
+            root._previewOpen = false
             MatusDaemonService.send("snip_disarm", {})
         }
 
         function onScreenIsOffChanged() {
             if (MatusIdleService.screenIsOff) {
                 root.closeInstant()
-                root.previewOpen = false
-                root.initialized = false
+                root._previewOpen = false
                 MatusDaemonService.send("snip_disarm", {})
             }
         }
@@ -282,9 +225,30 @@ Item {
         target: MatusIdleService
     }
 
-    // One overlay per screen, only freezes its own monitor before mapping.
+    // Destroy-on-close preview thumbnail
+    LazyLoader {
+        id: thumbnailLoader
+
+        active: false
+
+        SnipThumbnail {
+            previewOpen: root._previewOpen
+            snipEpoch: root._snipEpoch
+            snipWidth: root._snipWidth
+            snipHeight: root._snipHeight
+            cropPath: root.cropPath
+            screen: root._lastSnipScreen
+
+            onSaveRequested: root._saveSnip()
+            onEditRequested: root._editSnip()
+            onDismissRequested: root._dismissPreview()
+            onCloseFinished: thumbnailLoader.active = false
+        }
+    }
+
+    // Per-screen freeze-frame overlays
     Variants {
-        model: root.initialized ? Quickshell.screens : []
+        model: root._initialized ? Quickshell.screens : []
 
         AreaPickerOverlay {
             required property var modelData
@@ -295,7 +259,7 @@ Item {
             windowNamespace: "matushell:snip"
             onCancelled: root.close()
             onConfirmed: function (screenItem, monitorName, cropX, cropY, cropWidth, cropHeight) {
-                root.confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight)
+                root._confirmSnip(screenItem, monitorName, cropX, cropY, cropWidth, cropHeight)
             }
         }
     }
