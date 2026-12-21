@@ -6,8 +6,7 @@ import qs.Core
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
-// Mirrors the edit-mode drawer: global controls, then a category card grid
-// drilling into per-category subpages of shared preview cards.
+// Global controls and category card grid for background widgets
 HubPageBase {
     id: root
 

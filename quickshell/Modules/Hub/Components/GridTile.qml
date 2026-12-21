@@ -6,7 +6,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
-import qs.Modules.Hub
 
 // Clickable swatch tile chrome shared by Style page pickers & HubOptionGrid.
 Rectangle {

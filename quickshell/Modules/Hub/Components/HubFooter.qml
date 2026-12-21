@@ -8,9 +8,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// HubFooter — Minimal pinned footer for the Settings Hub home view.
-// Recreates the KiiteShell "Recently changed" footer pattern: an unboxed,
-// borderless text row with a crisp title ("Quote") and muted contextual quote text.
+// Pinned contextual quote footer for the Hub home view
 Item {
     id: root
 

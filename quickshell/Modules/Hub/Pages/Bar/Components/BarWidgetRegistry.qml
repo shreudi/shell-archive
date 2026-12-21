@@ -5,12 +5,10 @@ import QtQuick
 import Quickshell
 import qs.Core
 
-// Central metadata catalog for all bar widgets, their names, icons, subpage
-// IDs, style options, and configuration property mappings.
+// Metadata catalog for bar widgets, subpages, and style options
 Singleton {
     id: root
 
-    // --- Public API ---
     readonly property list<var> allWidgets: [
         {
             id: "osIcon",
@@ -351,7 +349,6 @@ Singleton {
         }
     ]
 
-    // --- Functions ---
     function getWidget(id) {
         for (let i = 0; i < root.allWidgets.length; i++) {
             if (root.allWidgets[i].id === id)

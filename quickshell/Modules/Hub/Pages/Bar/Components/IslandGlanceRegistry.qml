@@ -9,7 +9,6 @@ import qs.Core
 Singleton {
     id: root
 
-    // --- Public API ---
     readonly property list<var> allGlances: [
         {
             id: "clock",
@@ -81,9 +80,7 @@ Singleton {
         }
     ]
 
-    // --- Functions ---
-    // Mirrors the BarWidgetRegistry API surface so BarSectionLayout can take
-    // either registry interchangeably.
+    // Mirrors BarWidgetRegistry API so BarSectionLayout accepts either registry
     function getWidget(id) {
         for (let i = 0; i < root.allGlances.length; i++) {
             if (root.allGlances[i].id === id)

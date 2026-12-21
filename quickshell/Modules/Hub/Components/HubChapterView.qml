@@ -6,22 +6,17 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Hub
 
-// HubChapterView — Complete Two-Column Chapter surface.
-// Coordinates top navigation header, left hero sidebar, and right content host.
+// Two-column Chapter surface (header, sidebar, content host)
 ColumnLayout {
     id: root
 
-    // --- Public API ---
     required property HubState hubState
     readonly property alias currentItem: chapterContent.currentItem
 
-    // --- Local State ---
     readonly property var tone: HubChapters.toneFor(root.hubState.currentChapterIdx)
 
-    // --- Bindings ---
     spacing: Math.round(16 * Theming.spacingMultiplier)
 
-    // --- Child Objects ---
     HubChapterHeader {
         Layout.fillWidth: true
         Layout.topMargin: Math.round(8 * Theming.paddingMultiplier)

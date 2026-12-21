@@ -7,8 +7,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Modules.Hub
 
-// HubStackPage: StackView managing overview and subpages for a single chapter.
-// Replays the subpage navigation depth from HubState when recreated.
+// StackView managing overview and subpages for a single chapter
 StackView {
     id: root
 
@@ -211,10 +210,7 @@ StackView {
             root.popToHome(false)
         }
 
-        // Ignore navigation while a top-level page swap is in flight — the
-        // outgoing page must not react before it is destroyed. Null-safe:
-        // hubState resolves from the window scope, which may not exist yet
-        // during incubation (enabled stays true; target is null anyway).
+        // Ignore navigation while a top-level page swap is in flight
         enabled: !root.hubState?.pageTransitioning && (root.chapterIdx < 0 || !root.hubState || root.hubState.currentChapterIdx === root.chapterIdx)
         target: root.hubState
     }

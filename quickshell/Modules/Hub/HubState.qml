@@ -3,8 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Modules.Hub
 
-// HubState — Navigation state machine, chapter tracking, and search query owner.
-// Manages Hub view modes (Home, Chapter, Search) and per-chapter subpage stack navigation.
+// Navigation state machine, chapter tracking, and search query owner
 QtObject {
     id: root
 

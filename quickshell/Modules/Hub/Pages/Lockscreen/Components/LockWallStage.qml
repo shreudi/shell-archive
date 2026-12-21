@@ -7,13 +7,10 @@ import qs.Core
 import qs.Services
 import qs.Components.Visual
 
-// Wallpaper stage mirroring the LockscreenSurface background stack: wallpaper
-// with live blur, tint wash and vignette shader — all live-bound to
-// MatusConfig.lockscreen so Hub sliders drive the preview.
+// Live lockscreen wallpaper stage (blur, tint wash, and vignette)
 ClippingRectangle {
     id: root
 
-    // --- Local State ---
     readonly property real _blurAmount: MatusConfig.configLoaded ? MatusConfig.lockscreen.blurStrength / 100 : 1.0
     readonly property real _tintAmount: MatusConfig.configLoaded ? MatusConfig.lockscreen.tintStrength / 100 : 0.0
     readonly property real _vignetteAmount: MatusConfig.configLoaded ? MatusConfig.lockscreen.vignetteStrength / 100 : 0.65
@@ -25,10 +22,7 @@ ClippingRectangle {
     color: root._blurColor
     clip: true
 
-    // Overscanned wallpaper layer with a live blur — extra bleed beyond every
-    // visible edge keeps the gaussian kernel fed past the stage. Uses the
-    // FrostMorph layer.effect pattern; nested effect-source grabs break inside
-    // ClippingRectangle's own clip pass.
+    // Overscanned live blur layer (extra bleed feeds the gaussian kernel past edges)
     Item {
         id: blurLayer
 
@@ -63,9 +57,7 @@ ClippingRectangle {
         }
     }
 
-    // Reload the poster once the daemon finishes generating it — video / WE
-    // wallpapers have no poster file on first open, and the service bumps
-    // stillImageUrl the moment it lands
+    // Reload poster once daemon finishes generating it for video/WE wallpapers
     Connections {
         function onStillImageUrlChanged() {
             wall.applySource()

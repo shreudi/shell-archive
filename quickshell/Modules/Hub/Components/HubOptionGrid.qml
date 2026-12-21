@@ -9,8 +9,7 @@ import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
-// GridTile option picker with header & icon badges.
-// Reusable across Hub subpages for mode selectors (transitions, view modes, layouts, presets).
+// GridTile option picker with header and icon badges
 ColumnLayout {
     id: root
 

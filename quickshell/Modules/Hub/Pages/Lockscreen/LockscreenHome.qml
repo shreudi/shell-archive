@@ -6,7 +6,6 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Components.Shapes
-import qs.Components.Sliders
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.Lockscreen.Components as LockComponents
 

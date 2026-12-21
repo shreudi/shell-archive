@@ -7,7 +7,6 @@ import Quickshell
 import Quickshell.Widgets
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Rows
 import qs.Components.Visual
 import qs.Modules.Hub

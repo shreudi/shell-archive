@@ -11,7 +11,6 @@ import qs.Modules.Hub.Pages.Bar.Components as BarComponents
 HubPageBase {
     id: root
 
-    // --- Local State ---
     readonly property bool isVerticalBar: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
     // Spacing steppers apply when any section uses the matching style (respects unify)
     readonly property bool usePillSpacing: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle === "pills" : [MatusConfig.bar.leftGroupStyle, MatusConfig.bar.middleGroupStyle, MatusConfig.bar.rightGroupStyle].includes("pills")
@@ -53,16 +52,14 @@ HubPageBase {
         }
     ]
 
-    // --- Functions ---
     function groupStyleIndex(style) {
         return style === "segmented" ? 1 : style === "none" ? 2 : 0
     }
 
-    // --- Bindings ---
     title: "Widget Grouping & Styling"
     isSubPage: true
 
-    // --- Section: Widget Grouping & Styling ---
+    // Widget grouping & styling
     HubSectionHeader {
         first: true
         text: "Grouping & Styling"
@@ -255,7 +252,7 @@ HubPageBase {
         }
     }
 
-    // --- Section: Widget Dimensions ---
+    // Widget dimensions
     HubSectionHeader {
         text: "Dimensions"
     }

@@ -11,8 +11,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared widget catalog card (Hub sections + edit-mode drawer subpages):
-// live preview well over name, size, Add chip and tune button.
+// Shared widget catalog card with live preview, add chip, and tune button
 Rectangle {
     id: card
 

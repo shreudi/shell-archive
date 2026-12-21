@@ -39,10 +39,7 @@ ColumnLayout {
     readonly property real _topBuffer: Math.round(60 * Theming.paddingMultiplier)
     readonly property real _bottomBuffer: Math.round(100 * Theming.paddingMultiplier)
 
-    // Connected-group edges are derived, not declared: every visible connected
-    // row/illustrator in the content column gets first/last from its run; a
-    // visible non-connected child (section header, standalone card) ends the
-    // run. Pages must not set first/last on direct content children anymore.
+    // Derive connected-group first/last edges from visible runs
     function _updateEdges() {
         // Teardown-queued callLater runs after contentCol is destroyed
         if (root._destroyed)
@@ -229,9 +226,7 @@ ColumnLayout {
         root._stopAllScrollAnims()
     }
 
-    // Subpage title header. Gated on hubState too: embedded hosts (edit
-    // panel) have no Hub window, so the title never flashes before the
-    // loader's onLoaded cleanup runs.
+    // Subpage title header (hidden in embedded hosts without hubState)
     MatusText {
         visible: root.isSubPage && root.hubState !== null
         Layout.fillWidth: true
@@ -347,9 +342,7 @@ ColumnLayout {
         }
     }
 
-    // Ephemeral scroll-reveal animator: attaches Scale (0.92 -> 1.0) + Translate (20px -> 0)
-    // only while a child is actively animating into view, then detaches so settled/offscreen
-    // items hold zero transform nodes or animation objects.
+    // Ephemeral scroll-reveal animator; detaches once settled
     Component {
         id: scrollRevealAnimComp
 

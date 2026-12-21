@@ -26,10 +26,7 @@ Item {
     implicitWidth: Math.round(153 * Theming.paddingMultiplier)
     implicitHeight: Math.round(99 * Theming.paddingMultiplier)
 
-    // Connected overlapping cluster:
-    // 1. Sound (left, vertically centered, rendered underneath)
-    // 2. Wi-Fi (top-right, overlapping above Sound)
-    // 3. Bluetooth (bottom-right, overlapping above Sound and Wi-Fi)
+    // Connected overlapping cluster (Sound, Wi-Fi, Bluetooth)
     Item {
         id: clusterContainer
 

@@ -9,8 +9,7 @@ import qs.Components.Rows
 import qs.Modules.Hub
 import qs.Modules.Hub.Components
 
-// Live preview of the lockscreen background: wallpaper blur, tint wash and
-// vignette render in real time from the sliders below.
+// Live preview of lockscreen wallpaper blur, tint wash, and vignette
 MatusConnectedRect {
     id: root
 

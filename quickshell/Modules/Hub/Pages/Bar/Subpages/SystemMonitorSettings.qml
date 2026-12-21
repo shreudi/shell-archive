@@ -121,10 +121,7 @@ HubPageBase {
             MatusSplitButton {
                 mode: MatusSplitButton.Mode.TextOnly
                 customWidth: Math.round(200 * Theming.paddingMultiplier)
-                // The binding re-evaluates when the probe result lands because
-                // it reads both gpuCount and gpuList[i].name (a var reassignment
-                // notifies dependents); plain strings match every other
-                // SplitButton model.
+                // Reads gpuCount and gpuList[i].name so probe updates re-evaluate
                 model: {
                     var items = []
                     var count = MatusGpuService.gpuCount

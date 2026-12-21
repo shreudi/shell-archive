@@ -10,14 +10,12 @@ import qs.Modules.Hub.Pages.Bar.Components as BarComponents
 HubPageBase {
     id: root
 
-    // --- Local State ---
     readonly property bool isVertical: MatusConfig.bar.position === "left" || MatusConfig.bar.position === "right"
 
-    // --- Bindings ---
     title: "Bar Look"
     isSubPage: true
 
-    // --- Section: Bar Behaviour ---
+    // Bar behavior
     HubSectionHeader {
         first: true
         text: "Bar Behavior"
@@ -53,7 +51,7 @@ HubPageBase {
         ]
     }
 
-    // --- Section: Bar Look ---
+    // Bar look
     HubSectionHeader {
         text: "Bar Look"
     }

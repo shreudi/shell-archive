@@ -11,8 +11,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared material-shape catalog card (Hub Images section + drawer subpage):
-// silhouette preview, tap pins a new custom image in that shape.
+// Shared material-shape catalog card for adding custom image shapes
 Rectangle {
     id: card
 

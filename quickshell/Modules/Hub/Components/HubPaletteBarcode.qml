@@ -8,8 +8,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Barcode illustrator displaying the key Material 3 palette roles from Matugen.
-// Styled as an authentic industrial product barcode with varying line weights and monospace spec readouts.
+// Barcode illustrator displaying Material 3 palette roles from Matugen
 Item {
     id: root
 

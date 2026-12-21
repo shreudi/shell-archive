@@ -9,8 +9,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Shared home category card (Hub home grid + edit-mode drawer): label beside
-// a live representative preview fitted inside the right edge.
+// Shared category card with label and live representative preview
 Rectangle {
     id: card
 

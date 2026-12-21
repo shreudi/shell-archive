@@ -6,8 +6,7 @@ import Quickshell
 import qs.Core
 import qs.Components.Shapes
 
-// HubChapters — Garden Chapters metadata, tonal palette computation, and live status strings.
-// Maps Matushell's real configuration domains into 9 Garden Chapters.
+// Chapter metadata, tonal palette computation, and live status strings
 Singleton {
     id: root
 

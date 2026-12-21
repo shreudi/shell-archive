@@ -8,8 +8,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Modules.Hub
 
-// HubChapterHeader — Navigation header for the opened Chapter view.
-// Contains the back button (returns to Overview or Home) and right action buttons (Search, Grid view).
+// Chapter view navigation header (back button and right actions)
 RowLayout {
     id: root
 

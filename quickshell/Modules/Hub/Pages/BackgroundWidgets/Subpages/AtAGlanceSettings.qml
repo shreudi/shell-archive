@@ -4,7 +4,6 @@ import QtQuick
 import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
-import qs.Components.Sliders
 import qs.Modules.Hub.Components
 
 // At a Glance settings — enable toggle, line and color rows.

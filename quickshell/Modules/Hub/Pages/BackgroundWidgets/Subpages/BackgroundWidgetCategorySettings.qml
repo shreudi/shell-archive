@@ -6,9 +6,7 @@ import qs.Core
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.Pages.BackgroundWidgets.Components as BWComponents
 
-// Category subpage (pageCompId 20): shared preview-card grid for one widget
-// category, mirroring the edit-mode drawer subpage. The category arrives via
-// HubState.bgWidgetCategory (push initial properties do not apply here).
+// Shared preview-card grid subpage for a single background widget category
 HubPageBase {
     id: root
 

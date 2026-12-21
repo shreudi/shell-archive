@@ -7,7 +7,6 @@ import qs.Core
 import qs.Services
 import qs.Components.Rows
 import qs.Components.Shapes
-import qs.Components.Sliders
 import qs.Components.Visual
 import qs.Modules.Hub
 import qs.Modules.Hub.Pages.AboutUpdates
@@ -18,8 +17,7 @@ import qs.Modules.Hub.Pages.Lockscreen
 import qs.Modules.Hub.Pages.Services
 import qs.Modules.Hub.Pages.Style
 
-// HubSearchResultsView — Instant grouped search results surface.
-// Displays matches grouped by chapter with direct in-result interactive controls.
+// Instant grouped search results surface with inline controls
 Item {
     id: root
 

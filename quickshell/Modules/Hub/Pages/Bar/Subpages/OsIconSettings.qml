@@ -8,7 +8,6 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // --- OS icon ---
     readonly property var osIconModes: ["auto", "gemini", "antigravity", "custom"]
     readonly property bool osIconIsPreset: MatusConfig.bar.widgets.osIcon.mode === "gemini" || MatusConfig.bar.widgets.osIcon.mode === "antigravity"
 

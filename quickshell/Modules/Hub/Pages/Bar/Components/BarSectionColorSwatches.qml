@@ -3,9 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// Compact per-section color picker row — dots preview the resolved theme
-// role color, the active one wears the theme accent ring. Binds Theming
-// directly (no Hub tone system) since it previews global theme roles.
+// Compact per-section color picker previewing resolved global theme roles
 Row {
     id: swatches
 

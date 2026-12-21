@@ -8,8 +8,7 @@ import qs.Components.Buttons
 import qs.Components.Rows
 import qs.Modules.Hub.Components
 
-// fillWidth sizes the section from the layout column — a plain width binding
-// would circularize against the positioner's implicit-width computation.
+// fillWidth avoids a circular width binding against the positioner
 ColumnLayout {
     Layout.fillWidth: true
     spacing: Math.round(2 * Theming.spacingMultiplier)

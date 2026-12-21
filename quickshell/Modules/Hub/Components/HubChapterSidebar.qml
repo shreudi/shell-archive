@@ -9,10 +9,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubChapterSidebar — Left hero sidebar for the opened Chapter view.
-// Shows giant chapter number, M3 shape badge, title, multi-line description,
-// and "In this chapter" subpage navigation pills (collapsible categories when
-// subpages carry `group` tags).
+// Left hero sidebar for the opened Chapter view with subpage navigation
 ColumnLayout {
     id: root
 

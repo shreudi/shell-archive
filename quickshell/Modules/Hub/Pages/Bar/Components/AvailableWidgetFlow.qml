@@ -7,25 +7,19 @@ import qs.Components.Buttons
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// Available-widget chip grid, loaded via source URL inside BarSectionLayout's
-// warm detail host. Self-contained (own ids, required-property delegates) so
-// it loads safely through a Loader.
+// Available-widget chip grid loaded inside BarSectionLayout
 Rectangle {
     id: root
 
-    // --- Public API ---
     property var availableWidgets: []
     property var tone: null
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
     readonly property var _hubTone: effTone
     readonly property int innerPad: Theming.spacing
 
-    // --- Signals ---
     signal widgetPicked(string id)
 
-    // --- Bindings ---
     implicitHeight: availFlow.implicitHeight + root.innerPad * 2
     radius: Theming.radius
     color: root.effTone.row

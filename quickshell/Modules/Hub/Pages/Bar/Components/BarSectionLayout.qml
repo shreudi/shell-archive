@@ -472,10 +472,7 @@ MatusConnectedRect {
             }
         }
 
-        // Widget picker dropdown (warm detail host). The +1px floor keeps the
-        // wrapper's slot alive while the host collapses to exactly 0; the
-        // card height binding subtracts the eased slack to cancel it
-        // (components.md §5.4 Pattern C — no end-of-collapse snap).
+        // +1px floor keeps the slot alive while collapsing (see components.md §5.4)
         Item {
             width: parent.width
             height: pickerCol.implicitHeight + 1
@@ -515,9 +512,7 @@ MatusConnectedRect {
         }
     }
 
-    // One shared FastSpatial animation for the list move Transition and the
-    // visualOffset Behavior — they must stay identical so the drag-room
-    // offsets cancel exactly against the model move on release
+    // Shared FastSpatial anim so drag-room offsets cancel the model move on release
     component DragShiftAnim: MatusAnim {
         type: MatusAnim.FastSpatial
         duration: root._dragActive ? 0 : MatusMotion.durationFastSpatial

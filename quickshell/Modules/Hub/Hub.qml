@@ -10,8 +10,7 @@ import qs.Modules.Hub
 import qs.Modules.Hub.Components
 import qs.Modules.Hub.WallpaperPicker
 
-// Hub — Desktop Settings Hub window backed by MatusFloatingWindow.
-// Hosts KiiteShell's Garden Chapters: Home Bento Grid, Two-Column Chapter View, and Interactive Search.
+// Desktop Settings Hub window backed by MatusFloatingWindow
 MatusFloatingWindow {
     id: root
 

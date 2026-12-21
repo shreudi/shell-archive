@@ -10,8 +10,7 @@ import qs.Modules.Hub.Components
 import qs.Modules.Lockscreen.Components as LockUI
 import qs.Modules.Hub.Pages.Lockscreen.Components
 
-// Simple live preview: the real lockscreen password field (empty buffer)
-// rendering at the current element transparency over the blurred wallpaper.
+// Live preview of the lockscreen password field over the blurred wallpaper
 MatusConnectedRect {
     id: root
 

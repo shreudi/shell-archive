@@ -152,9 +152,7 @@ MatusConnectedRect {
                     }
                 }
 
-                // No Behavior on x: it derives from the animating width every
-                // frame, so its own animation would double-smooth and drift
-                // the body off-center during the width phase.
+                // No Behavior on x: derived from animating width every frame
                 Behavior on y {
                     MatusAnim {
                         type: MatusAnim.DefaultSpatial

@@ -13,9 +13,7 @@ import qs.Modules.Hub.Components
 HubPageBase {
     id: root
 
-    // Scheme values, labels, and hardcoded fallback swatch triples (primary /
-    // primaryContainer / surfaceContainer) shown until MatusMatugenService
-    // delivers the live matugen dry-run colors for the current wallpaper.
+    // Scheme presets with fallback swatch triples until matugen responds
     readonly property var schemeTypes: [
         {
             "value": "scheme-tonal-spot",

@@ -7,9 +7,7 @@ import qs.Core
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// Section title above a group of rows. Uses Text padding instead of Layout
-// margins so spacing works inside both positioner (Column) sections and
-// Layout parents — attached Layout.* properties are ignored by positioners.
+// Section title using Text padding so spacing works in both Column and Layout parents
 MatusText {
     id: root
 

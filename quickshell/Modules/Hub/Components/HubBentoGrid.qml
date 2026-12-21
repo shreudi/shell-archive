@@ -12,12 +12,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubBentoGrid — Fully adaptive custom Bento Grid matching the Matushell Figma layout.
-// Responsively sizes rows and cards to fill the floating Hub window.
-// Row 1: Style & Theming (ClippingRectangle wallpaper visual) + Background Widgets (CookieClock classic).
-// Row 2: Status Bar (borderless screen illustration) + Dock & Launcher (borderless screen illustration).
-// Row 3: Square Lockscreen + Services (vibrant service dashboard) + System & Devices (connected device ecosystem).
-// Row 4: Strip cards for Plugins + About & Updates.
+// Adaptive Bento Grid home screen for the Hub chapters
 Item {
     id: root
 

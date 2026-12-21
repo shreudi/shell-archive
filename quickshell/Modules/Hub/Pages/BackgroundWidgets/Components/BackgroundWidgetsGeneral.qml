@@ -6,8 +6,7 @@ import qs.Core
 import qs.Components.Buttons
 import qs.Components.Rows
 
-// Shared global enable toggle and preset style selector for background widgets,
-// reused by Hub's BackgroundWidgetsHome and the EditModeDrawer catalog.
+// Shared global enable toggle and style selector for background widgets
 ColumnLayout {
     id: root
 

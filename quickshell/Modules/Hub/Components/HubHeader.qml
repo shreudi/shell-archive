@@ -11,8 +11,7 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
 
-// HubHeader — Top header bar for the Settings Hub home and search views.
-// Features a dynamic time-of-day greeting, search input pill, and profile avatar badge.
+// Top header bar with greeting, search pill, and profile avatar
 RowLayout {
     id: root
 

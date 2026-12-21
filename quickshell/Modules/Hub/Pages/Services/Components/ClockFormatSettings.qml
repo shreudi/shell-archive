@@ -5,8 +5,7 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Modules.Hub.Components
 
-// Central clock format, single source for every clock surface (bar, island,
-// dashboard, world clock, background clocks, lockscreen). AlarmTab ignores it.
+// Central clock format shared across clock surfaces (AlarmTab ignores it)
 ColumnLayout {
     Layout.fillWidth: true
     spacing: Math.round(2 * Theming.spacingMultiplier)

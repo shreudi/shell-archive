@@ -64,7 +64,6 @@ Rectangle {
         target: cardArea
     }
 
-    // --- Child Objects ---
     MatusRipple {
         id: ripple
 

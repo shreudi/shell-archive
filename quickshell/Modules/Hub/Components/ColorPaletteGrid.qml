@@ -6,7 +6,6 @@ import Quickshell
 import qs.Core
 import qs.Components.Rows
 import qs.Components.Visual
-import qs.Modules.Hub
 
 // Shared swatch-palette picker
 Column {

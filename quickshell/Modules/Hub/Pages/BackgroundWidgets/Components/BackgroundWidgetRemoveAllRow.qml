@@ -7,8 +7,7 @@ import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Rows
 
-// Shared "Remove all widgets" row + confirmation; the host wires `confirmed`
-// (direct config write in Hub, undo-aware removal in the edit-mode drawer).
+// Shared "Remove all widgets" row with confirmation popup
 MatusConnectedRow {
     id: root
 

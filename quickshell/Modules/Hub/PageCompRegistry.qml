@@ -16,11 +16,8 @@ import qs.Modules.Hub.Pages.Bar.Subpages
 import qs.Modules.Hub.Pages.Services.Subpages
 import qs.Modules.Hub.Pages.Style.Subpages
 
-// Per-chapter Component list for the Hub. Index-correlated 1:1 with HubChapters.chapters (0 to 8).
-// Every entry is a Component so no page is instantiated until first navigation;
-// the Hub incubates only the active chapter page and destroys the previous one on switch.
+// Per-chapter Component list (index 0..8 matching HubChapters.chapters)
 Singleton {
-    // --- Public API ---
     readonly property list<Component> pageComps: [
         // 0 — Style & Theming
         Component {

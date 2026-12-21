@@ -5,9 +5,7 @@ import QtQuick.Window
 import qs.Core
 import qs.Components.Visual
 
-// Scale-to-fit holder for one live widget preview (Nebula WidgetStudio tile pattern):
-// builds the bare widget via the catalog only while active, caps upscale at 1.0 in
-// fit mode, never forwards input to the preview tree.
+// Scale-to-fit holder for a single non-interactive live widget preview
 Item {
     id: root
 
