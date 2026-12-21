@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -17,6 +18,7 @@ type Service struct {
 	srv        *server.Server
 	client     *Client
 	supervisor *Supervisor
+	posterDir  string
 	quit       chan struct{}
 	closeOnce  sync.Once
 
@@ -36,9 +38,12 @@ type Service struct {
 // New creates and registers the skwd daemon service.
 func New(srv *server.Server) *Service {
 	ctx, cancel := context.WithCancel(context.Background())
+	posterDir := defaultPosterDir()
+	_ = os.MkdirAll(posterDir, 0755)
 	s := &Service{
 		srv:        srv,
 		supervisor: NewSupervisor(),
+		posterDir:  posterDir,
 		quit:       make(chan struct{}),
 		ctx:        ctx,
 		cancel:     cancel,
@@ -200,6 +205,9 @@ func (s *Service) registerHandlers() {
 
 	s.srv.RegisterHandler("skwd_we_unsubscribe", s.handleWEUnsubscribe)
 	s.srv.RegisterHandler("skwd.we_unsubscribe", s.handleWEUnsubscribe)
+
+	s.srv.RegisterHandler("ensure_thumb", s.handleEnsureThumb)
+	s.srv.RegisterHandler("ensure_poster", s.handleEnsurePoster)
 }
 
 func (s *Service) handleWEList(client net.Conn, raw []byte) error {

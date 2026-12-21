@@ -1,4 +1,4 @@
-package matugen
+package skwd
 
 import "testing"
 

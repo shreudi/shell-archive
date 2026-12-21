@@ -18,7 +18,6 @@ import (
 
 	"matus/internal/logger"
 	"matus/internal/server"
-	"matus/internal/skwd"
 )
 
 const maxCaptureBytes = 1 << 20 // matugen JSON/logs are at most tens of KiB
@@ -47,9 +46,15 @@ var (
 	}
 )
 
+// ImageResolver returns a matugen-readable image path for the given wallpaper
+// (e.g. a skwd thumbnail, poster frame, or Wallpaper Engine preview). Returning
+// "" signals that frame extraction failed for an animated source.
+type ImageResolver func(path string) string
+
 // Service coordinates all Matugen operations, dry-runs, caching, and previews.
 type Service struct {
 	srv             *server.Server
+	resolveImage    ImageResolver
 	cacheDir        string
 	schemeDir       string
 	sourceDir       string
@@ -57,7 +62,6 @@ type Service struct {
 	indexesPath     string
 	currentLink     string
 	matugenImgDir   string
-	posterDir       string
 	themesDir       string
 	customInputPath string
 
@@ -74,7 +78,7 @@ type Service struct {
 }
 
 // New creates and initializes a new Matugen Service instance.
-func New(srv *server.Server) *Service {
+func New(srv *server.Server, resolveImage ImageResolver) *Service {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		home = os.Getenv("HOME")
@@ -88,7 +92,6 @@ func New(srv *server.Server) *Service {
 	currentLink := filepath.Join(configHome, "matushell", "current")
 	themesDir := filepath.Join(configHome, "matushell", "themes")
 	cacheDir := filepath.Join(cacheBase, "matushell")
-	posterDir := filepath.Join(cacheDir, "wallposters")
 	schemeDir := filepath.Join(cacheDir, "scheme-previews")
 	sourceDir := filepath.Join(cacheDir, "source-colors")
 	colorsPath := filepath.Join(cacheDir, "colors.json")
@@ -98,10 +101,10 @@ func New(srv *server.Server) *Service {
 
 	_ = os.MkdirAll(schemeDir, 0755)
 	_ = os.MkdirAll(sourceDir, 0755)
-	_ = os.MkdirAll(posterDir, 0755)
 
 	s := &Service{
 		srv:             srv,
+		resolveImage:    resolveImage,
 		cacheDir:        cacheDir,
 		schemeDir:       schemeDir,
 		sourceDir:       sourceDir,
@@ -109,7 +112,6 @@ func New(srv *server.Server) *Service {
 		indexesPath:     indexesPath,
 		currentLink:     currentLink,
 		matugenImgDir:   matugenImgDir,
-		posterDir:       posterDir,
 		themesDir:       themesDir,
 		customInputPath: customInputPath,
 		indexes:         make(map[string]int),
@@ -207,70 +209,6 @@ func (s *Service) registerHandlers() {
 		return nil
 	})
 
-	// Ensure Thumbnail (legacy: now triggers a skwd delta scan).
-	s.srv.RegisterHandler("ensure_thumb", func(client net.Conn, raw []byte) error {
-		var req struct {
-			Path string `json:"path"`
-		}
-		if err := json.Unmarshal(raw, &req); err != nil {
-			return err
-		}
-		clean := CleanPath(req.Path)
-		if clean == "" {
-			return nil
-		}
-		s.srv.Go(func() {
-			if skwd.ResolveThumbSM(clean) != "" {
-				if s.srv != nil {
-					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
-				}
-				return
-			}
-			if err := skwd.TriggerScanForPaths([]string{clean}); err != nil {
-				logger.Warnf("Matugen", "ensure_thumb scan unavailable for %s: %v", clean, err)
-				return
-			}
-			if waitThumbSM(clean) {
-				if s.srv != nil {
-					s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
-				}
-				return
-			}
-			logger.Warnf("Matugen", "ensure_thumb: no thumbs-sm for %s within timeout; not broadcasting thumb_ready", clean)
-		})
-		return nil
-	})
-
-	// Fullscreen poster for animated live previews (fixed 1920 cap).
-	s.srv.RegisterHandler("ensure_poster", func(client net.Conn, raw []byte) error {
-		var req struct {
-			Path string `json:"path"`
-			Cap  int    `json:"cap"`
-		}
-		if err := json.Unmarshal(raw, &req); err != nil {
-			return err
-		}
-		clean := CleanPath(req.Path)
-		if clean == "" {
-			return nil
-		}
-		s.srv.Go(func() {
-			dest, err := GeneratePoster(s.posterDir, clean, req.Cap)
-			if err != nil {
-				logger.Warnf("Matugen/Poster", "poster failed for %s: %v", clean, err)
-				return
-			}
-			if !fileNonEmpty(dest) {
-				logger.Warnf("Matugen/Poster", "poster for %s is empty; not broadcasting thumb_ready", clean)
-				return
-			}
-			if s.srv != nil {
-				s.srv.Broadcast("thumb_ready", map[string]any{"path": clean})
-			}
-		})
-		return nil
-	})
-
 	// Source Indexes
 	s.srv.RegisterHandler("get_source_indexes", func(client net.Conn, raw []byte) error {
 		s.broadcastIndexes()
@@ -326,72 +264,22 @@ func (s *Service) updateCurrentLink(cleanPath string) {
 	}
 }
 
-// waitThumbSM polls for the skwd thumbs-sm file after a delta scan — the
-// scan CLI only waits for the request to be accepted, not for frames.
-func waitThumbSM(clean string) bool {
-	deadline := time.Now().Add(10 * time.Second)
-	for time.Now().Before(deadline) {
-		if skwd.ResolveThumbSM(clean) != "" {
-			return true
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
-	return skwd.ResolveThumbSM(clean) != ""
-}
-
-// ensureAnimatedSource guarantees a skwd thumbs-sm frame exists for animated
-// sources — matugen cannot read video/gif files. For stills the original is
-// readable, so missing thumbs-sm is not fatal. When walld is down (or the
-// scan times out), fall back to the local poster frame (ffmpeg frame 0) so
-// the parallax path — which never runs walld — keeps working.
-func (s *Service) ensureAnimatedSource(clean string) bool {
-	if !IsAnimated(clean) || skwd.ResolveThumbSM(clean) != "" {
-		return true
-	}
-	if err := skwd.TriggerScanForPaths([]string{clean}); err != nil {
-		logger.Warnf("Matugen", "walld scan unavailable for %s, falling back to local poster: %v", clean, err)
-	} else if waitThumbSM(clean) {
-		return true
-	}
-	poster, err := GeneratePoster(s.posterDir, clean, 0)
-	if err == nil && fileNonEmpty(poster) {
-		logger.Infof("Matugen", "Using local poster for %s (walld unavailable)", clean)
-		return true
-	}
-	logger.Warnf("Matugen", "No usable frame for %s: %v", clean, err)
-	return false
-}
-
-// resolveTarget returns the skwd 240 thumb if available, else the local
-// poster frame, else the WE preview, else the original.
+// resolveTarget delegates image resolution to the injected ImageResolver seam,
+// falling back to the cleaned original path when no resolver is configured.
 func (s *Service) resolveTarget(wpPath string) string {
 	clean := CleanPath(wpPath)
-	if thumb := skwd.ResolveThumbSM(clean); thumb != "" {
-		return thumb
-	}
-	if IsAnimated(clean) {
-		if poster := PosterPath(s.posterDir, clean); fileNonEmpty(poster) {
-			return poster
-		}
-	}
-	if wePrev := skwd.ResolveWEPreview(clean); wePrev != "" {
-		return wePrev
+	if s.resolveImage != nil {
+		return s.resolveImage(clean)
 	}
 	return clean
 }
 
 // clearMatugenCache removes image cache files from ~/.cache/matugen/images/ for the given image.
-func (s *Service) clearMatugenCache(wpPath string) {
+func (s *Service) clearMatugenCache(wpPath, target string) {
 	clean := CleanPath(wpPath)
 	var baseThumb string
-	if thumb := skwd.ResolveThumbSM(clean); thumb != "" {
-		baseThumb = filepath.Base(thumb)
-	}
-	if baseThumb == "" {
-		_, thumbSM, _ := skwd.ResolveThumbPaths(clean)
-		if thumbSM != "" {
-			baseThumb = filepath.Base(thumbSM)
-		}
+	if target != "" && target != clean {
+		baseThumb = filepath.Base(target)
 	}
 
 	baseWp := filepath.Base(clean)
@@ -477,11 +365,11 @@ func (s *Service) Recolor(req RecolorRequest) error {
 	s.recolorMu.Lock()
 	defer s.recolorMu.Unlock()
 
-	s.clearMatugenCache(clean)
-	if !s.ensureAnimatedSource(clean) {
+	target := s.resolveTarget(clean)
+	if target == "" {
 		return fmt.Errorf("cannot recolor animated wallpaper %s: frame extraction failed", clean)
 	}
-	target := s.resolveTarget(clean)
+	s.clearMatugenCache(clean, target)
 
 	args := []string{"image", target,
 		"--source-color-index", strconv.Itoa(req.SourceIndex),
@@ -556,11 +444,11 @@ func (s *Service) PreviewRecolor(req PreviewRecolorRequest) error {
 		matType = "scheme-smart"
 	}
 
-	s.clearMatugenCache(clean)
-	if !s.ensureAnimatedSource(clean) {
+	target := s.resolveTarget(clean)
+	if target == "" {
 		return fmt.Errorf("cannot preview recolor animated wallpaper %s: frame extraction failed", clean)
 	}
-	target := s.resolveTarget(clean)
+	s.clearMatugenCache(clean, target)
 
 	args := []string{
 		"--dry-run",
@@ -620,11 +508,11 @@ func (s *Service) EnsureSchemePreviews(wpPath string, sourceIndex int) (*SchemeP
 		}
 	}
 
-	if !s.ensureAnimatedSource(clean) {
+	target := s.resolveTarget(clean)
+	if target == "" {
 		return nil, fmt.Errorf("cannot preview animated wallpaper %s: frame extraction failed", clean)
 	}
-	target := s.resolveTarget(clean)
-	s.clearMatugenCache(clean)
+	s.clearMatugenCache(clean, target)
 
 	cache := &SchemePreviewsCache{
 		Version:     1,
@@ -703,11 +591,11 @@ func (s *Service) EnsureSourceColors(wpPath string, schemeType string) (*SourceC
 		}
 	}
 
-	if !s.ensureAnimatedSource(clean) {
+	target := s.resolveTarget(clean)
+	if target == "" {
 		return nil, fmt.Errorf("cannot extract source colors for animated wallpaper %s: frame extraction failed", clean)
 	}
-	target := s.resolveTarget(clean)
-	s.clearMatugenCache(clean)
+	s.clearMatugenCache(clean, target)
 
 	// 1. Fetch source colors
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

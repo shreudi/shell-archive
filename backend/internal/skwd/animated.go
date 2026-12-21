@@ -1,7 +1,6 @@
-package matugen
+package skwd
 
 import (
-	"os"
 	"path/filepath"
 	"strings"
 )
@@ -24,9 +23,4 @@ var animatedExts = map[string]bool{
 // by extension. Purely extension-based, matching the QML-side check.
 func IsAnimated(path string) bool {
 	return animatedExts[strings.ToLower(filepath.Ext(path))]
-}
-
-func fileNonEmpty(path string) bool {
-	info, err := os.Stat(path)
-	return err == nil && info.Mode().IsRegular() && info.Size() > 0
 }
