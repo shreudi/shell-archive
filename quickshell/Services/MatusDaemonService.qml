@@ -32,7 +32,7 @@ Item {
         return true
     }
 
-    function subscribe(type: string, callback: var) {
+    function subscribe(type: string, callback: var): var {
         if (!type || typeof callback !== "function")
             return function () {}
         var list = root._subscribers[type]
@@ -51,7 +51,7 @@ Item {
         }
     }
 
-    function subscribeConnected(callback: var) {
+    function subscribeConnected(callback: var): var {
         if (typeof callback !== "function")
             return function () {}
         root._connectCallbacks.push(callback)
