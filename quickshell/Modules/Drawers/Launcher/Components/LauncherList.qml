@@ -5,12 +5,10 @@ import QtQuick.Controls
 import qs.Core
 import qs.Components.Visual
 
-// Scrollable results list capped to maxVisibleItems rows — shared by all
-// launcher views.
+// Scrollable results list capped to maxVisibleItems rows.
 Item {
     id: root
 
-    // --- Public API ---
     property var model
     property Component delegate
     property int maxVisibleItems: 8
@@ -65,7 +63,6 @@ Item {
             fadeRight: false
         }
 
-        // scrollbar
         ScrollBar.vertical: MatusScrollBar {
             flickable: listViewRef
         }

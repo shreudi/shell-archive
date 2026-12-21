@@ -9,36 +9,30 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Components
 
-// Calculator command view: evaluates expressions via qalc and copies results
-// to the clipboard.
+// Calculator command view using qalc.
 Item {
     id: root
 
-    // --- Public API ---
     property string filterText: ""
 
-    // --- Local State ---
-    property string expression: ""
-    property string resultText: ""
-    property string rawResult: ""
-    property string errorText: ""
-    property bool hasError: false
-    property bool busy: false
-    // The expression the running qalc process was started with — stale results
-    // (user kept typing) are dropped by comparing against `expression`.
-    property string requestedExpression: ""
-    property bool queued: false
-    property string stdoutText: ""
-    property string stderrText: ""
+    property string _expression: ""
+    property string _resultText: ""
+    property string _rawResult: ""
+    property string _errorText: ""
+    property bool _hasError: false
+    property bool _busy: false
+    property string _requestedExpression: ""
+    property bool _queued: false
+    property string _stdoutText: ""
+    property string _stderrText: ""
 
     signal closeRequested
 
-    // --- Activation ---
     function activateCurrent() {
-        if (busy || hasError || rawResult.length === 0)
+        if (_busy || _hasError || _rawResult.length === 0)
             return
-        Quickshell.clipboardText = rawResult
-        MatusLogger.log("Calc", "Copied result: " + rawResult)
+        Quickshell.clipboardText = _rawResult
+        MatusLogger.log("Calc", "Copied result: " + _rawResult)
         closeRequested()
     }
 
@@ -49,8 +43,7 @@ Item {
         debounceTimer.stop()
     }
 
-    // --- Evaluation ---
-    function firstLine(text) {
+    function _firstLine(text) {
         const lines = text.split("\n")
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim()
@@ -60,45 +53,45 @@ Item {
         return ""
     }
 
-    function queueEvaluation(expr) {
+    function _queueEvaluation(expr) {
         if (expr.length === 0)
             return
         if (evalProc.running) {
-            queued = true
+            _queued = true
             return
         }
-        startEvaluation(expr)
+        _startEvaluation(expr)
     }
 
-    function startEvaluation(expr) {
-        requestedExpression = expr
-        stdoutText = ""
-        stderrText = ""
-        busy = true
+    function _startEvaluation(expr) {
+        _requestedExpression = expr
+        _stdoutText = ""
+        _stderrText = ""
+        _busy = true
         evalProc.command = ["qalc", "-t", "--", expr]
         evalProc.running = true
     }
 
-    function resetState() {
-        resultText = ""
-        rawResult = ""
-        errorText = ""
-        hasError = false
-        busy = false
-        queued = false
+    function _resetState() {
+        _resultText = ""
+        _rawResult = ""
+        _errorText = ""
+        _hasError = false
+        _busy = false
+        _queued = false
     }
 
     onFilterTextChanged: {
         const expr = filterText.trim()
-        expression = expr
-        resultText = ""
-        rawResult = ""
-        errorText = ""
-        hasError = false
+        _expression = expr
+        _resultText = ""
+        _rawResult = ""
+        _errorText = ""
+        _hasError = false
 
         if (expr.length === 0) {
             debounceTimer.stop()
-            resetState()
+            _resetState()
             return
         }
 
@@ -107,72 +100,68 @@ Item {
 
     implicitHeight: resultCard.implicitHeight
 
-    // Debounce timer — coalesces rapid keystrokes before evaluating with qalc.
     Timer {
         id: debounceTimer
 
         interval: MatusMotion.durationMedium2
         repeat: false
-        onTriggered: root.queueEvaluation(root.expression)
+        onTriggered: root._queueEvaluation(root._expression)
     }
 
-    // qalc evaluation process — runs on debounced input change.
     Process {
         id: evalProc
 
         running: false
 
         stdout: StdioCollector {
-            onStreamFinished: root.stdoutText = text
+            onStreamFinished: root._stdoutText = text
         }
 
         stderr: StdioCollector {
-            onStreamFinished: root.stderrText = text
+            onStreamFinished: root._stderrText = text
         }
 
         onExited: function (exitCode) {
-            const stdoutText = root.stdoutText
-            const stderrText = root.stderrText.trim()
-            const raw = root.firstLine(stdoutText)
+            const stdoutText = root._stdoutText
+            const stderrText = root._stderrText.trim()
+            const raw = root._firstLine(stdoutText)
 
-            root.busy = false
+            root._busy = false
 
-            if (root.requestedExpression !== root.expression) {
-                if (root.queued) {
-                    root.queued = false
-                    root.queueEvaluation(root.expression)
+            if (root._requestedExpression !== root._expression) {
+                if (root._queued) {
+                    root._queued = false
+                    root._queueEvaluation(root._expression)
                 }
                 return
             }
 
             if (exitCode !== 0 || raw.length === 0) {
-                root.hasError = true
-                root.errorText = stderrText.length > 0 ? stderrText : "Invalid expression"
-                root.resultText = ""
-                root.rawResult = ""
+                root._hasError = true
+                root._errorText = stderrText.length > 0 ? stderrText : "Invalid expression"
+                root._resultText = ""
+                root._rawResult = ""
                 if (stderrText.length > 0)
                     MatusLogger.warn("Calc", "qalc error: " + stderrText)
                 else
                     MatusLogger.warn("Calc", "qalc exited with code " + exitCode)
             } else {
-                root.rawResult = raw
-                root.resultText = root.requestedExpression + " = " + raw
-                root.hasError = false
-                root.errorText = ""
+                root._rawResult = raw
+                root._resultText = root._requestedExpression + " = " + raw
+                root._hasError = false
+                root._errorText = ""
                 if (stderrText.length > 0)
                     MatusLogger.warn("Calc", "qalc warning: " + stderrText)
             }
 
-            if (root.queued) {
-                root.queued = false
-                root.queueEvaluation(root.expression)
+            if (root._queued) {
+                root._queued = false
+                root._queueEvaluation(root._expression)
             }
         }
     }
 
-    // Result card — displays expression result or error, click to copy.
-    // No title row — the search field icon and placeholder already identify
-    // the view, matching App/Emoji.
+    // Result card
     Item {
         id: resultCard
 
@@ -191,7 +180,6 @@ Item {
             groupLast: true
         }
 
-        // Result content — function icon, expression text, copy hint.
         RowLayout {
             id: resultRow
 
@@ -213,17 +201,17 @@ Item {
 
                 MatusText {
                     text: {
-                        if (root.expression.length === 0)
+                        if (root._expression.length === 0)
                             return "Type a math expression..."
-                        if (root.busy)
+                        if (root._busy)
                             return "Calculating..."
-                        if (root.hasError)
-                            return root.errorText
-                        if (root.resultText.length > 0)
-                            return root.resultText
+                        if (root._hasError)
+                            return root._errorText
+                        if (root._resultText.length > 0)
+                            return root._resultText
                         return "Calculating..."
                     }
-                    color: resultBg.accentSelected ? Theming.primaryOn : (root.hasError ? Theming.error : Theming.surfaceOn)
+                    color: resultBg.accentSelected ? Theming.primaryOn : (root._hasError ? Theming.error : Theming.surfaceOn)
                     size: Theming.fontSizeNormal
                     weight: MatusText.Weight.DemiBold
                     elide: Text.ElideRight
@@ -232,7 +220,7 @@ Item {
 
                 MatusText {
                     text: "Press Enter to copy"
-                    visible: !root.busy && !root.hasError && root.rawResult.length > 0
+                    visible: !root._busy && !root._hasError && root._rawResult.length > 0
                     color: resultBg.secondaryTextColor
                     size: Theming.fontSizeSmallie
                     Layout.fillWidth: true
@@ -240,13 +228,12 @@ Item {
             }
         }
 
-        // Click handler — copies result on Enter / click.
         MouseArea {
             id: resultMouse
 
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: root.rawResult.length > 0 && !root.busy && !root.hasError ? Qt.PointingHandCursor : Qt.ArrowCursor
+            cursorShape: root._rawResult.length > 0 && !root._busy && !root._hasError ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: root.activateCurrent()
         }
     }

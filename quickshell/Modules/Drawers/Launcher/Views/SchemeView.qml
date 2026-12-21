@@ -4,30 +4,19 @@ import QtQuick
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Components
 
-// Matugen scheme type picker — same list and apply flow as the Hub's
-// ThemeSettings page, as a launcher view. Swatches go live via
-// MatusMatugenService dry-run previews once generated, falling back to
-// hardcoded triples until then.
+// Matugen scheme type picker view.
 Item {
     id: root
 
-    // --- Public API ---
     property string filterText: ""
     property int maxVisibleItems: 8
 
-    // --- Local State ---
-    property point lastCursorPos: Qt.point(-1, -1)
-    property var filteredSchemes: schemeTypes
-
-    // Scheme values, labels, descriptions, and hardcoded fallback swatch
-    // triples (primary / primaryContainer / surfaceContainer) shown until
-    // MatusMatugenService delivers the live matugen dry-run colors for the
-    // current wallpaper.
-    readonly property var schemeTypes: [
+    property point _lastCursorPos: Qt.point(-1, -1)
+    property var _filteredSchemes: _schemeTypes
+    readonly property var _schemeTypes: [
         {
             "value": "scheme-tonal-spot",
             "text": "Tonal spot",
@@ -92,7 +81,6 @@ Item {
 
     signal closeRequested
 
-    // --- Selection ---
     function selectUp() {
         if (schemeList.count > 0) {
             schemeList.decrementCurrentIndex()
@@ -108,34 +96,31 @@ Item {
     }
 
     function activateCurrent() {
-        if (schemeList.currentIndex < 0 || schemeList.currentIndex >= filteredSchemes.length)
+        if (schemeList.currentIndex < 0 || schemeList.currentIndex >= _filteredSchemes.length)
             return
-        applyScheme(filteredSchemes[schemeList.currentIndex])
+        _applyScheme(_filteredSchemes[schemeList.currentIndex])
     }
 
-    // Same apply flow as ThemeSettings' scheme grid.
-    function applyScheme(t) {
+    function _applyScheme(t) {
         MatusConfig.theme.matugenType = t.value
         MatusLogger.log("Launcher", "Scheme type: " + t.value)
         Theming.recolorRequested()
         closeRequested()
     }
 
-    // --- Search ---
-    function updateFiltered() {
+    function _updateFiltered() {
         const query = filterText.toLowerCase().trim()
-        filteredSchemes = query.length === 0 ? schemeTypes : schemeTypes.filter(function (t) {
+        _filteredSchemes = query.length === 0 ? _schemeTypes : _schemeTypes.filter(function (t) {
             return t.text.toLowerCase().indexOf(query) !== -1 || t.value.indexOf(query) !== -1
         })
-        schemeScriptModel.values = filteredSchemes
-        schemeList.currentIndex = filteredSchemes.length > 0 ? 0 : -1
+        schemeScriptModel.values = _filteredSchemes
+        schemeList.currentIndex = _filteredSchemes.length > 0 ? 0 : -1
         schemeList.positionViewAtIndex(0, ListView.Beginning)
     }
 
-    // View contract entry point — re-filter from the current filterText.
     function refresh() {
         searchDebounceTimer.stop()
-        root.updateFiltered()
+        root._updateFiltered()
     }
 
     function dismiss() {
@@ -145,10 +130,10 @@ Item {
     onFilterTextChanged: searchDebounceTimer.restart()
     Component.onCompleted: {
         MatusMatugenService.ensureSchemePreviews()
-        schemeScriptModel.values = filteredSchemes
+        schemeScriptModel.values = _filteredSchemes
     }
 
-    implicitHeight: filteredSchemes.length === 0 ? noResultsText.height : schemeList.height
+    implicitHeight: _filteredSchemes.length === 0 ? noResultsText.height : schemeList.height
 
     ScriptModel {
         id: schemeScriptModel
@@ -157,15 +142,14 @@ Item {
         comparisonMode: ObjectComparison.Identity
     }
 
-    // Debounces keystrokes before re-filtering.
     Timer {
         id: searchDebounceTimer
 
         interval: 60
-        onTriggered: root.updateFiltered()
+        onTriggered: root._updateFiltered()
     }
 
-    // Scheme list — swatch, name, description, and a check on the active type.
+    // Scheme list
     LauncherList {
         id: schemeList
 
@@ -267,10 +251,10 @@ Item {
                     root.activateCurrent()
                 }
                 onPositionChanged: function (mouse) {
-                    var globalPos = mapToGlobal(mouse.x, mouse.y)
-                    if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                    const globalPos = mapToGlobal(mouse.x, mouse.y)
+                    if (globalPos.x === root._lastCursorPos.x && globalPos.y === root._lastCursorPos.y)
                         return
-                    root.lastCursorPos = globalPos
+                    root._lastCursorPos = globalPos
                     if (schemeList.currentIndex !== schemeDelegate.index)
                         schemeList.currentIndex = schemeDelegate.index
                 }
@@ -278,7 +262,7 @@ Item {
         }
     }
 
-    // Empty state when a query matches nothing.
+    // Empty state
     MatusText {
         id: noResultsText
 
@@ -286,7 +270,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: schemeList.rowHeight
-        visible: root.filteredSchemes.length === 0
+        visible: root._filteredSchemes.length === 0
         text: "No schemes found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeNormal

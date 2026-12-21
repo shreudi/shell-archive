@@ -7,12 +7,10 @@ import qs.Services
 import qs.Components.Shapes
 import qs.Modules.Drawers.Launcher.Views
 
-// Launcher command registry — the plugin point for ">commands".
-// Will be expanded in the future for plugins
+// Command registry for launcher ">commands".
 QtObject {
     id: root
 
-    // --- Public API ---
     property Component clipboardView: ClipboardView {}
     property Component emojiView: EmojiView {}
     property Component calculatorView: CalculatorView {}
@@ -20,9 +18,6 @@ QtObject {
     property Component schemeView: SchemeView {}
     property Component coloursView: ColoursView {}
 
-    // For Plugins:
-    // In the future action could be an exec detached instead
-    // view could be pluginable allowing user to create custom views for example
     readonly property var commands: [
         {
             "name": "clipboard",
@@ -141,8 +136,7 @@ QtObject {
         return isCommandAvailable(cmd) ? cmd : null
     }
 
-    // Detects ">shorthand [arg]" input and maps it to a matching view command.
-    // Action commands are skipped — they run from the suggestion list on Enter.
+    // Action commands are skipped so they run on Enter from suggestions.
     function matchShorthand(text) {
         if (!text || text.charAt(0) !== '>')
             return null

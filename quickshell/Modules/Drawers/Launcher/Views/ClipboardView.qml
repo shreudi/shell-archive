@@ -8,40 +8,27 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Components
 
-// Clipboard history viewer integrated with the launcher.
-// Enumeration, decoding, and actions are delegated to the Go daemon (matus)
-// over the /tmp/matus.sock socket for zero-fork QML performance.
-//
-// Keyboard: Up/Down navigate, Enter copies and closes, Right deletes,
-// Escape returns to apps mode.
+// Clipboard history view backed by the Go daemon (matus).
 Item {
     id: root
 
-    // --- Public API ---
     property string filterText: ""
-    // Set from LauncherContent.commandLoader.onLoaded — reference to the
-    // persistent LauncherContent instance, used to read/write the shared image
-    // cache maps so decoded file paths survive view recycling.
     property var launcherContent: null
     property int maxVisibleItems: 8
 
-    // --- Local State ---
-    readonly property string clipImageDir: (Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") : "/tmp") + "/matushell/cliphist-image"
-    property point lastCursorPos: Qt.point(-1, -1)
-    property var entries: []
-    property var filteredEntries: []
-    // Reads transparently from the shared cache when available, falling back
-    // to local maps if launcherContent is not yet wired.
-    readonly property var decodedImages: launcherContent ? launcherContent.decodedImages : localDecodedImages
-    property var queuedImages: ({})
-    property var localDecodedImages: ({})
+    readonly property string _clipImageDir: (Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") : "/tmp") + "/matushell/cliphist-image"
+    property point _lastCursorPos: Qt.point(-1, -1)
+    property var _entries: []
+    property var _filteredEntries: []
+    readonly property var _decodedImages: launcherContent ? launcherContent.decodedImages : _localDecodedImages
+    property var _queuedImages: ({})
+    property var _localDecodedImages: ({})
 
     signal closeRequested
 
-    // --- Entry Actions ---
     function activateCurrent() {
         if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
-            const entry = filteredEntries[clipList.currentIndex]
+            const entry = _filteredEntries[clipList.currentIndex]
             if (!entry)
                 return
             MatusDaemonService.send("copy_clipboard_entry", {
@@ -56,38 +43,37 @@ Item {
 
     function deleteCurrent() {
         if (clipList.currentIndex >= 0 && clipList.currentIndex < clipList.count) {
-            const entry = filteredEntries[clipList.currentIndex]
+            const entry = _filteredEntries[clipList.currentIndex]
             if (entry)
-                deleteEntry(entry.id)
+                _deleteEntry(entry.id)
         }
     }
 
     function clearAll() {
         MatusDaemonService.send("wipe_clipboard")
-        root.entries = []
-        root.filteredEntries = []
+        root._entries = []
+        root._filteredEntries = []
         clipScriptModel.values = []
         clipList.currentIndex = -1
         if (launcherContent)
             launcherContent.decodedImages = {}
         else
-            localDecodedImages = {}
-        queuedImages = {}
+            _localDecodedImages = {}
+        _queuedImages = {}
         MatusLogger.log("Clip", "Cleared all entries — image cache reset")
     }
 
-    function deleteEntry(id) {
+    function _deleteEntry(id) {
         MatusDaemonService.send("delete_clipboard_entry", {
             "id": id
         })
-        root.entries = root.entries.filter(function (e) {
+        root._entries = root._entries.filter(function (e) {
             return e.id !== id
         })
-        root.updateFilteredEntries()
+        root._updateFilteredEntries()
         MatusLogger.log("Clip", "Deleted entry " + id)
     }
 
-    // --- Selection & Search ---
     function selectUp() {
         if (clipList.count > 0) {
             clipList.decrementCurrentIndex()
@@ -102,30 +88,29 @@ Item {
         }
     }
 
-    function updateFilteredEntries() {
+    function _updateFilteredEntries() {
         const query = filterText.toLowerCase().trim()
         if (query.length === 0) {
-            filteredEntries = entries.slice()
+            _filteredEntries = _entries.slice()
         } else {
             const results = []
-            for (let i = 0; i < entries.length; i++) {
-                if (entries[i].isImage)
+            for (let i = 0; i < _entries.length; i++) {
+                if (_entries[i].isImage)
                     continue
-                if (entries[i].content.toLowerCase().indexOf(query) !== -1) {
-                    results.push(entries[i])
+                if (_entries[i].content.toLowerCase().indexOf(query) !== -1) {
+                    results.push(_entries[i])
                     if (results.length >= 50)
                         break
                 }
             }
-            filteredEntries = results
+            _filteredEntries = results
         }
-        clipScriptModel.values = filteredEntries
-        clipList.currentIndex = filteredEntries.length > 0 ? 0 : -1
+        clipScriptModel.values = _filteredEntries
+        clipList.currentIndex = _filteredEntries.length > 0 ? 0 : -1
         clipList.positionViewAtIndex(0, ListView.Beginning)
     }
 
-    // --- Cache Helpers ---
-    function markDecodedBatch(map) {
+    function _markDecodedBatch(map) {
         if (!map)
             return
         if (launcherContent) {
@@ -134,41 +119,41 @@ Item {
                 d[parseInt(idStr, 10)] = map[idStr]
             launcherContent.decodedImages = d
         } else {
-            const d2 = Object.assign({}, localDecodedImages)
+            const d2 = Object.assign({}, _localDecodedImages)
             for (const idStr in map)
                 d2[parseInt(idStr, 10)] = map[idStr]
-            localDecodedImages = d2
+            _localDecodedImages = d2
         }
     }
 
-    function markDecoded(id, ext) {
+    function _markDecoded(id, ext) {
         if (launcherContent) {
             const d = Object.assign({}, launcherContent.decodedImages)
             d[id] = ext
             launcherContent.decodedImages = d
         } else {
-            const d2 = Object.assign({}, localDecodedImages)
+            const d2 = Object.assign({}, _localDecodedImages)
             d2[id] = ext
-            localDecodedImages = d2
+            _localDecodedImages = d2
         }
     }
 
-    function queueVisibleImageDecodes() {
-        if (filteredEntries.length === 0)
+    function _queueVisibleImageDecodes() {
+        if (_filteredEntries.length === 0)
             return
         const firstIdx = Math.max(0, Math.floor(clipList.contentY / Theming.rowHeightTall) - 1)
-        const lastIdx = Math.min(filteredEntries.length - 1, Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2)
+        const lastIdx = Math.min(_filteredEntries.length - 1, Math.ceil((clipList.contentY + clipList.height) / Theming.rowHeightTall) + 2)
 
         let nextQueued = null
         for (let i = firstIdx; i <= lastIdx; i++) {
-            const item = filteredEntries[i]
+            const item = _filteredEntries[i]
             if (!item || !item.isImage)
                 continue
             const id = item.id
-            if (root.decodedImages[id] !== undefined || root.queuedImages[id] || (nextQueued && nextQueued[id]))
+            if (root._decodedImages[id] !== undefined || root._queuedImages[id] || (nextQueued && nextQueued[id]))
                 continue
             if (!nextQueued)
-                nextQueued = Object.assign({}, queuedImages)
+                nextQueued = Object.assign({}, _queuedImages)
             nextQueued[id] = true
             MatusDaemonService.send("decode_clipboard_image", {
                 "id": id,
@@ -176,7 +161,7 @@ Item {
             })
         }
         if (nextQueued)
-            queuedImages = nextQueued
+            _queuedImages = nextQueued
     }
 
     function refresh() {
@@ -192,7 +177,7 @@ Item {
     onFilterTextChanged: searchDebounceTimer.restart()
     Component.onCompleted: root.refresh()
 
-    implicitHeight: filteredEntries.length === 0 ? emptyText.height : clipList.height
+    implicitHeight: _filteredEntries.length === 0 ? emptyText.height : clipList.height
 
     ScriptModel {
         id: clipScriptModel
@@ -201,31 +186,29 @@ Item {
         comparisonMode: ObjectComparison.Identity
     }
 
-    // Debounces keystrokes before re-filtering.
     Timer {
         id: searchDebounceTimer
 
         interval: 60
-        onTriggered: root.updateFilteredEntries()
+        onTriggered: root._updateFilteredEntries()
     }
 
-    // Listens for daemon clipboard responses and image decode broadcasts.
     Connections {
         function onClipboardReceived(data) {
             if (!data)
                 return
-            root.entries = data.entries || []
+            root._entries = data.entries || []
             if (data.decodedImages)
-                root.markDecodedBatch(data.decodedImages)
-            root.updateFilteredEntries()
-            root.queueVisibleImageDecodes()
-            MatusLogger.log("Clip", "Loaded " + root.entries.length + " entries from daemon")
+                root._markDecodedBatch(data.decodedImages)
+            root._updateFilteredEntries()
+            root._queueVisibleImageDecodes()
+            MatusLogger.log("Clip", "Loaded " + root._entries.length + " entries from daemon")
         }
 
         function onClipboardImageDecoded(data) {
             if (!data || !data.id)
                 return
-            root.markDecoded(data.id, data.ext || "png")
+            root._markDecoded(data.id, data.ext || "png")
         }
 
         function onIsConnectedChanged() {
@@ -236,8 +219,7 @@ Item {
         target: MatusDaemonService
     }
 
-    // Clipboard entry list. No title row — the search field icon and
-    // placeholder already identify the view, matching App/Emoji.
+    // Clipboard entry list
     LauncherList {
         id: clipList
 
@@ -247,18 +229,17 @@ Item {
         maxVisibleItems: root.maxVisibleItems
         model: clipScriptModel
 
-        listView.onContentYChanged: root.queueVisibleImageDecodes()
-        listView.onHeightChanged: root.queueVisibleImageDecodes()
+        listView.onContentYChanged: root._queueVisibleImageDecodes()
+        listView.onHeightChanged: root._queueVisibleImageDecodes()
 
-        // Single clipboard entry row — icon/image, text, delete button.
         delegate: Item {
             id: clipDelegate
 
             required property int index
             required property var modelData
 
-            readonly property bool hasImage: root.decodedImages[modelData.id] !== undefined
-            readonly property string imageExt: root.decodedImages[modelData.id] || "png"
+            readonly property bool hasImage: root._decodedImages[modelData.id] !== undefined
+            readonly property string imageExt: root._decodedImages[modelData.id] || "png"
             readonly property bool showImage: Boolean(modelData.isImage && clipDelegate.hasImage)
 
             width: ListView.view.width
@@ -267,7 +248,6 @@ Item {
             ListView.onPooled: clipBg.animateTransitions = false
             ListView.onReused: clipBg.snap()
 
-            // Selection / hover / press background.
             LauncherRowBackground {
                 id: clipBg
 
@@ -303,7 +283,7 @@ Item {
                 anchors.topMargin: Theming.spacingMd
                 anchors.bottomMargin: Theming.spacingMd
                 visible: clipDelegate.showImage
-                source: visible ? ("file://" + root.clipImageDir + "/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt) : ""
+                source: visible ? ("file://" + root._clipImageDir + "/" + clipDelegate.modelData.id + "." + clipDelegate.imageExt) : ""
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 cache: false
@@ -350,16 +330,16 @@ Item {
                     root.activateCurrent()
                 }
                 onPositionChanged: function (mouse) {
-                    var globalPos = mapToGlobal(mouse.x, mouse.y)
-                    if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                    const globalPos = mapToGlobal(mouse.x, mouse.y)
+                    if (globalPos.x === root._lastCursorPos.x && globalPos.y === root._lastCursorPos.y)
                         return
-                    root.lastCursorPos = globalPos
+                    root._lastCursorPos = globalPos
                     if (clipList.currentIndex !== clipDelegate.index)
                         clipList.currentIndex = clipDelegate.index
                 }
             }
 
-            // Per-entry delete button — removes a single entry from history.
+            // Delete entry button
             Rectangle {
                 id: deleteBtn
 
@@ -390,14 +370,14 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.deleteEntry(clipDelegate.modelData.id)
+                    onClicked: root._deleteEntry(clipDelegate.modelData.id)
                     onEntered: clipList.currentIndex = clipDelegate.index
                 }
             }
         }
     }
 
-    // Empty state label — shown when no history or no search matches.
+    // Empty state
     MatusText {
         id: emptyText
 
@@ -405,8 +385,8 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: clipList.rowHeight
-        visible: filteredEntries.length === 0
-        text: entries.length === 0 ? "No clipboard history" : "No matches found"
+        visible: _filteredEntries.length === 0
+        text: _entries.length === 0 ? "No clipboard history" : "No matches found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeLarger
         horizontalAlignment: Text.AlignHCenter
