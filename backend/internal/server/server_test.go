@@ -217,3 +217,167 @@ func TestHandleJSON(t *testing.T) {
 		})
 	}
 }
+
+func TestServerReplyWithID(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	srv.RegisterHandler("explicit", func(client net.Conn, _ []byte) error {
+		return srv.ReplyWithID(client, "explicit-42", "explicit_reply", map[string]any{"ok": true})
+	})
+
+	conn, err := net.Dial("unix", sockPath)
+	if err != nil {
+		t.Fatalf("dial failed: %v", err)
+	}
+	defer func() { _ = conn.Close() }()
+
+	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
+	if _, err := conn.Write([]byte(`{"action":"explicit","id":"req-1"}` + "\n")); err != nil {
+		t.Fatalf("write failed: %v", err)
+	}
+
+	line, err := bufio.NewReader(conn).ReadBytes('\n')
+	if err != nil {
+		t.Fatalf("read failed: %v", err)
+	}
+
+	var msg OutgoingMessage
+	if err := json.Unmarshal(line, &msg); err != nil {
+		t.Fatalf("unmarshal failed: %v (raw: %s)", err, string(line))
+	}
+	if msg.ID != "explicit-42" || msg.Type != "explicit_reply" {
+		t.Errorf("got id=%q type=%q, want id=%q type=%q", msg.ID, msg.Type, "explicit-42", "explicit_reply")
+	}
+}
+
+func TestServerLifecycleAndBroadcast(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	conn, err := net.Dial("unix", sockPath)
+	if err != nil {
+		t.Fatalf("Failed to connect client: %v", err)
+	}
+	defer func() { _ = conn.Close() }()
+
+	time.Sleep(50 * time.Millisecond)
+
+	srv.Broadcast("test_event", map[string]string{"status": "ok"})
+
+	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
+	line, err := bufio.NewReader(conn).ReadBytes('\n')
+	if err != nil {
+		t.Fatalf("Failed to read broadcast message: %v", err)
+	}
+
+	var msg OutgoingMessage
+	if err := json.Unmarshal(line, &msg); err != nil {
+		t.Fatalf("Failed to unmarshal broadcast message: %v (raw: %s)", err, string(line))
+	}
+	if msg.Type != "test_event" {
+		t.Errorf("Expected msg.Type 'test_event', got '%s'", msg.Type)
+	}
+}
+
+func TestServerActionHandler(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	actionReceived := make(chan string, 1)
+	srv.RegisterHandler("ping", func(_ net.Conn, raw []byte) error {
+		var req struct {
+			Action  string `json:"action"`
+			Payload string `json:"payload"`
+		}
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return err
+		}
+		actionReceived <- req.Payload
+		return nil
+	})
+
+	conn, err := net.Dial("unix", sockPath)
+	if err != nil {
+		t.Fatalf("Failed to connect client: %v", err)
+	}
+	defer func() { _ = conn.Close() }()
+
+	reqBytes := []byte(`{"action":"ping","payload":"pong"}` + "\n")
+	if _, err := conn.Write(reqBytes); err != nil {
+		t.Fatalf("Failed to send action request: %v", err)
+	}
+
+	select {
+	case res := <-actionReceived:
+		if res != "pong" {
+			t.Errorf("Expected 'pong', got '%s'", res)
+		}
+	case <-time.After(1 * time.Second):
+		t.Fatal("Timed out waiting for action handler to execute")
+	}
+}
+
+func TestServerGoWaitsForTrackedWork(t *testing.T) {
+	sockPath := filepath.Join(t.TempDir(), "matus.sock")
+	srv := New(sockPath)
+	if err := srv.Start(); err != nil {
+		t.Fatalf("Failed to start server: %v", err)
+	}
+
+	done := make(chan struct{})
+	srv.Go(func() {
+		time.Sleep(100 * time.Millisecond)
+		close(done)
+	})
+
+	if err := srv.Close(); err != nil {
+		t.Fatalf("Close failed: %v", err)
+	}
+	select {
+	case <-done:
+	default:
+		t.Fatal("Close returned before tracked goroutine finished")
+	}
+}
+
+func TestServerBroadcastRaw(t *testing.T) {
+	srv, sockPath := startTestServer(t)
+
+	conn, err := net.Dial("unix", sockPath)
+	if err != nil {
+		t.Fatalf("Failed to connect client: %v", err)
+	}
+	defer func() { _ = conn.Close() }()
+
+	time.Sleep(50 * time.Millisecond)
+
+	raw := []byte(`{"type":"cava","data":[0.1000,0.2000]}` + "\n")
+	srv.BroadcastRaw(raw)
+
+	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
+	line, err := bufio.NewReader(conn).ReadBytes('\n')
+	if err != nil {
+		t.Fatalf("Failed to read raw broadcast: %v", err)
+	}
+	if string(line) != string(raw) {
+		t.Errorf("Expected %q, got %q", string(raw), string(line))
+	}
+}
+
+func BenchmarkBroadcastRawNoClients(b *testing.B) {
+	srv := New("")
+	payload := []byte(`{"type":"cava","data":[0.1,0.2]}` + "\n")
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		srv.BroadcastRaw(payload)
+	}
+}
+
+func BenchmarkBroadcastNoClients(b *testing.B) {
+	srv := New("")
+	data := map[string]string{"status": "ok"}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		srv.Broadcast("test_event", data)
+	}
+}

@@ -244,9 +244,7 @@ func (s *Server) handleClient(conn net.Conn) {
 // Reply sends a typed message to a single client, serialized with broadcasts.
 // If the client's most recent request carried an id, it is echoed automatically.
 func (s *Server) Reply(conn net.Conn, msgType string, data any) error {
-	s.clientsMu.RLock()
-	c := s.clients[conn]
-	s.clientsMu.RUnlock()
+	c := s.lookupClient(conn)
 	if c == nil {
 		return fmt.Errorf("reply to unregistered client")
 	}
@@ -255,13 +253,18 @@ func (s *Server) Reply(conn net.Conn, msgType string, data any) error {
 
 // ReplyWithID sends a typed message with an explicit correlation id to a single client.
 func (s *Server) ReplyWithID(conn net.Conn, id, msgType string, data any) error {
-	s.clientsMu.RLock()
-	c := s.clients[conn]
-	s.clientsMu.RUnlock()
+	c := s.lookupClient(conn)
 	if c == nil {
 		return fmt.Errorf("reply to unregistered client")
 	}
 	return s.replyTo(c, id, msgType, data)
+}
+
+func (s *Server) lookupClient(conn net.Conn) *clientConn {
+	s.clientsMu.RLock()
+	c := s.clients[conn]
+	s.clientsMu.RUnlock()
+	return c
 }
 
 func (s *Server) replyTo(c *clientConn, id, msgType string, data any) error {

@@ -44,8 +44,6 @@ Item {
 
     on_DesiredIntervalMsChanged: _sendDesiredInterval()
 
-    Component.onCompleted: _sendDesiredInterval()
-
     Component.onCompleted: {
         MatusDaemonService.subscribe("metrics", function (data) {
             if (!data)
