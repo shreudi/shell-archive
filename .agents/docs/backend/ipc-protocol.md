@@ -192,7 +192,7 @@ Triggers a skwd delta scan (`skwd-wall-scan --paths <path>`) for the wallpaper a
   ```
 
 #### `ensure_poster`
-Generates the fullscreen poster frame for an animated wallpaper locally via `ffmpeg` (frame 0, capped at 1920px by default) into `~/.cache/matushell/wallposters/<hash>_poster.jpg` (`GeneratePoster` in `backend/internal/matugen/poster.go`). `thumb_ready` is broadcast ONLY when generation succeeded and the poster file is non-empty; failures are logged and no broadcast is sent. Used as the carousel desktop preview and the live layer's poster frame, and as the local fallback when walld is unavailable.
+Generates the fullscreen poster frame for an animated wallpaper locally via `ffmpeg` (frame 0, capped at 1920px by default) into `~/.cache/matushell/wallposters/<hash>_poster.jpg` (`GeneratePoster` in `backend/internal/skwd/poster.go`). `thumb_ready` is broadcast ONLY when generation succeeded and the poster file is non-empty; failures are logged and no broadcast is sent. Used as the carousel desktop preview and the live layer's poster frame, and as the local fallback when walld is unavailable.
 - **Request:** `{"action": "ensure_poster", "path": "/path/to/wall.mp4", "cap": 1920}`
 - **Response Broadcast (`"thumb_ready"`):** fired only on confirmed non-empty poster:
   ```json

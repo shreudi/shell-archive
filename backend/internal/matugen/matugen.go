@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"matus/internal/common"
 	"matus/internal/logger"
 	"matus/internal/server"
 )
@@ -297,49 +298,9 @@ func (s *Service) clearMatugenCache(wpPath, target string) {
 	}
 }
 
-// cappedBuffer drains a pipe without retaining more than max bytes, so a
-// flooding subprocess neither blocks on a full pipe nor grows daemon RSS.
-// The mutex makes one buffer safe as both Stdout and Stderr, whose copying
-// goroutines write concurrently.
-type cappedBuffer struct {
-	mu    sync.Mutex
-	buf   []byte
-	total int
-	max   int
-}
-
-func (b *cappedBuffer) Write(p []byte) (int, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	b.total += len(p)
-	if room := b.max - len(b.buf); room > 0 {
-		b.buf = append(b.buf, p[:min(room, len(p))]...)
-	}
-	return len(p), nil
-}
-
-func (b *cappedBuffer) exceeded() bool {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return b.total > b.max
-}
-
-func (b *cappedBuffer) Bytes() []byte {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return append([]byte(nil), b.buf...)
-}
-
 // combinedOutputCapped is CombinedOutput bounded to maxCaptureBytes retained.
 func combinedOutputCapped(cmd *exec.Cmd) ([]byte, error) {
-	buf := &cappedBuffer{max: maxCaptureBytes}
-	cmd.Stdout = buf
-	cmd.Stderr = buf
-	err := cmd.Run()
-	if buf.exceeded() {
-		return buf.Bytes(), fmt.Errorf("output exceeds %d bytes", maxCaptureBytes)
-	}
-	return buf.Bytes(), err
+	return common.CombinedOutputCapped(cmd, maxCaptureBytes)
 }
 
 // Recolor runs active recoloring and writes ~/.cache/matushell/colors.json.
@@ -494,7 +455,7 @@ func (s *Service) EnsureSchemePreviews(wpPath string, sourceIndex int) (*SchemeP
 		return nil, fmt.Errorf("empty wallpaper path")
 	}
 
-	h := HashPath(clean)
+	h := common.HashPath(clean)
 	cacheFile := filepath.Join(s.schemeDir, fmt.Sprintf("%s-%d.json", h, sourceIndex))
 
 	// Check cache
@@ -577,7 +538,7 @@ func (s *Service) EnsureSourceColors(wpPath string, schemeType string) (*SourceC
 		schemeType = "scheme-smart"
 	}
 
-	h := HashPath(clean)
+	h := common.HashPath(clean)
 	cacheFile := filepath.Join(s.sourceDir, fmt.Sprintf("%s.json", h))
 
 	// Check cache

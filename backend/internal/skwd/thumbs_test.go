@@ -213,6 +213,7 @@ func TestEnsureThumbAndPosterHandlers(t *testing.T) {
 	)
 
 	t.Setenv("HOME", tmpDir)
+	t.Setenv("XDG_RUNTIME_DIR", tmpDir)
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(tmpDir, "cache"))
 	t.Setenv("XDG_CONFIG_HOME", configDir)
 	t.Setenv("SKWD_WALL_V2_CACHE", cacheDir)

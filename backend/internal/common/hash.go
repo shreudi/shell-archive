@@ -1,4 +1,4 @@
-package skwd
+package common
 
 import (
 	"strconv"
