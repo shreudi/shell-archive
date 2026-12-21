@@ -6,7 +6,7 @@ import qs.Core
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Notification icon: calm circle at rest, SoftBurst shape signals critical; image preview, smart symbol, app icon, and letter fallbacks
+// Notification icon with urgency shape and image/symbol/app/letter fallbacks.
 Item {
     id: root
 
@@ -14,26 +14,25 @@ Item {
     property bool isCritical: false
     property bool squircle: false
 
-    readonly property string symbol: _resolveSymbol(root.notifData ? root.notifData.appIcon : "", root.notifData ? root.notifData.appName : "")
-    readonly property bool usesSymbol: symbol !== ""
-    readonly property string rawSource: {
+    readonly property string _symbol: _resolveSymbol(root.notifData ? root.notifData.appIcon : "", root.notifData ? root.notifData.appName : "")
+    readonly property bool _usesSymbol: _symbol !== ""
+    readonly property string _rawSource: {
         if (!notifData)
             return ""
-        var src = notifData.resolvedImage || notifData.cachedImagePath || notifData.rawImage || notifData.image || ""
+        const src = notifData.resolvedImage || notifData.cachedImagePath || notifData.rawImage || notifData.image || ""
         return root._normalizeImageSource(src)
     }
-    readonly property string iconSource: {
-        if (!rawSource)
+    readonly property string _iconSource: {
+        if (!_rawSource)
             return ""
-        if (rawSource.startsWith("/") && !rawSource.startsWith("file://"))
-            return "file://" + rawSource
-        return rawSource
+        if (_rawSource.startsWith("/") && !_rawSource.startsWith("file://"))
+            return "file://" + _rawSource
+        return _rawSource
     }
-    readonly property bool hasImage: iconSource !== "" && (iconSource.startsWith("file://") || iconSource.startsWith("image://") || iconSource.startsWith("qsimage://") || iconSource.startsWith("http://") || iconSource.startsWith("https://"))
-    readonly property string iconCandidate: notifData ? (notifData.resolvedAppIconName ?? notifData.appIcon ?? "") : ""
-    readonly property bool isIconName: iconCandidate !== "" && !iconCandidate.startsWith("/") && !iconCandidate.startsWith("file://") && !iconCandidate.includes("/")
-    readonly property string resolvedAppIcon: isIconName ? Quickshell.iconPath(iconCandidate, true) : ""
-    readonly property bool hasAppIcon: !hasImage && resolvedAppIcon !== ""
+    readonly property bool _hasImage: _iconSource !== "" && (_iconSource.startsWith("file://") || _iconSource.startsWith("image://") || _iconSource.startsWith("qsimage://") || _iconSource.startsWith("http://") || _iconSource.startsWith("https://"))
+    readonly property string _iconCandidate: notifData ? (notifData.resolvedAppIconName ?? notifData.appIcon ?? "") : ""
+    readonly property bool _isIconName: _iconCandidate !== "" && !_iconCandidate.startsWith("/") && !_iconCandidate.startsWith("file://") && !_iconCandidate.includes("/")
+    readonly property string _resolvedAppIcon: _isIconName ? Quickshell.iconPath(_iconCandidate, true) : ""
 
     function _resolveSymbol(appIcon, appName) {
         const ic = (appIcon || "").toString().toLowerCase()
@@ -74,30 +73,29 @@ Item {
     implicitWidth: Theming.iconCircleSize
     implicitHeight: Theming.iconCircleSize
 
-    // Shape carries urgency: SoftBurst for critical, calm circle otherwise
     ClippingMaterialShape {
         anchors.fill: parent
         shape: root.isCritical ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Circle
-        color: root.usesSymbol ? Theming.withAlpha(Theming.primary, 0.18) : Theming.withAlpha(Theming.primary, 0.12)
+        color: root._usesSymbol ? Theming.withAlpha(Theming.primary, 0.18) : Theming.withAlpha(Theming.primary, 0.12)
 
-        // Notification image preview (highest priority)
+        // Image preview
         MatusMaskedImage {
             anchors.fill: parent
             anchors.margins: 2
-            visible: root.hasImage
-            source: root.iconSource
+            visible: root._hasImage
+            source: root._iconSource
             sourceSize: Qt.size(Math.round(64 * Theming.paddingMultiplier), Math.round(64 * Theming.paddingMultiplier))
             radius: Math.round(width / 2)
             cache: false
         }
 
-        // Smart symbol icon
+        // Smart symbol
         MatusIcon {
             anchors.centerIn: parent
-            text: root.symbol
+            text: root._symbol
             font.pixelSize: Theming.iconSize
             color: Theming.primary
-            visible: root.usesSymbol && !root.hasImage
+            visible: root._usesSymbol && !root._hasImage
         }
 
         // App icon fallback
@@ -106,27 +104,27 @@ Item {
 
             anchors.fill: parent
             anchors.margins: 5
-            visible: !root.usesSymbol && !root.hasImage && status === Image.Ready
-            source: root.resolvedAppIcon || (root.notifData ? root.notifData.appIcon : "")
+            visible: !root._usesSymbol && !root._hasImage && status === Image.Ready
+            source: root._resolvedAppIcon || (root.notifData ? root.notifData.appIcon : "")
             sourceSize: Qt.size(Math.round(26 * Theming.paddingMultiplier), Math.round(26 * Theming.paddingMultiplier))
             fillMode: Image.PreserveAspectFit
             cache: false
         }
 
-        // Fallback: Material symbols icon for squircle cards, initial-letter for circular panel items
+        // Squircle fallback icon
         MatusIcon {
             anchors.centerIn: parent
             text: "notifications"
             font.pixelSize: Theming.iconSize
             color: Theming.primary
-            visible: root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
+            visible: root.squircle && !root._usesSymbol && !root._hasImage && appIconImage.status !== Image.Ready
         }
 
         MatusText {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: Math.round(Theming.fontSizeSmall * 0.10)
             horizontalAlignment: Text.AlignHCenter
-            visible: !root.squircle && !root.usesSymbol && !root.hasImage && appIconImage.status !== Image.Ready
+            visible: !root.squircle && !root._usesSymbol && !root._hasImage && appIconImage.status !== Image.Ready
             text: root.notifData ? root.notifData.displayAppName.charAt(0).toUpperCase() : "?"
             color: Theming.primary
             size: Theming.fontSizeSmall
@@ -134,9 +132,9 @@ Item {
         }
     }
 
-    // App icon badge overlay (outside the shape clip so it can hug the icon edge)
+    // App icon badge (outside clip to hug the edge)
     Rectangle {
-        visible: !root.squircle && root.hasImage && root.resolvedAppIcon !== ""
+        visible: !root.squircle && root._hasImage && root._resolvedAppIcon !== ""
         width: root.width * 0.5
         height: root.height * 0.5
         radius: width / 2
@@ -151,7 +149,7 @@ Item {
         Image {
             anchors.fill: parent
             anchors.margins: 2
-            source: root.resolvedAppIcon
+            source: root._resolvedAppIcon
             sourceSize: Qt.size(Math.round(root.width), Math.round(root.height))
             fillMode: Image.PreserveAspectFit
             cache: false

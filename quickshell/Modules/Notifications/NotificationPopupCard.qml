@@ -11,71 +11,58 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
-// Notification popup toast card: deck peek, expandable body, actions, swipe-to-dismiss.
+// Notification popup toast card.
 Item {
     id: root
 
     required property var modelData
     required property int index
+    property int relativeTimeTick: 0
     readonly property var notifData: modelData || null
-    readonly property bool isCritical: notifData ? notifData.isCritical : false
-    readonly property int cardWidth: 380
-    readonly property real swipeThreshold: cardWidth * 0.35
     readonly property bool hovered: hoverArea.containsMouse || chevronBtn.hovered
-
-    property bool _expanded: false
-    property bool _expanding: false
-    readonly property bool hasBody: !!(root.notifData && root.notifData.body && root.notifData.body !== "")
-    readonly property bool hasActions: !!(root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
-    readonly property real singleLineHeight: Math.ceil(singleLineMetrics.height)
-    readonly property real collapsedBodyHeight: Math.min(singleLineHeight, bodyText.implicitHeight)
-    readonly property bool hasExpandableContent: (root.hasBody && bodyText.implicitHeight > (root.collapsedBodyHeight + 2)) || root.hasActions
-
-    readonly property real fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
-    readonly property int peek: ListView.view ? ListView.view.peek : Math.round(6 * Theming.paddingMultiplier)
-    readonly property int fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
-    // Side semantics from the host stack: atLeft mirrors entry/exit swipe travel,
-    // growDown flips which card edge (top/bottom) is the anchored leading edge
-    readonly property bool atLeft: ListView.view ? ListView.view.atLeft : false
-    readonly property bool growDown: ListView.view ? ListView.view.growDown : false
-    // Resting x of the visual card inside the window: left-anchored windows sit flush
-    // with the screen edge, so the card rests at the window's content offset instead of
-    // the swipe-travel buffer
-    readonly property int restX: ListView.view ? ListView.view.contentX : root.leftSwipeBuffer
-    readonly property bool isBottom: root.index === 0
-    readonly property bool isTop: ListView.view ? (root.index >= ListView.view.count - 1) : true
-    readonly property real depart: (root.dragActive || root._removing || root._snapping) && root.swipeThreshold > 0 ? Math.min(1, Math.abs(contentItem.x) / root.swipeThreshold) : 0
-    readonly property real groupAmount: ListView.view && ListView.view.count > 1 ? Math.min(1, root.fanProgress) : 0
-    // Corner freedom: index 0 leads the deck at the anchored edge (bottom edge in the
-    // default upward stack, top edge when the stack grows downward)
-    readonly property real leadingFree: Math.max(root.depart, root.isBottom ? 1.0 : (1.0 - root.groupAmount))
-    readonly property real trailingFree: Math.max(root.depart, root.isTop ? 1.0 : (1.0 - root.groupAmount))
-    readonly property real topFree: root.growDown ? root.leadingFree : root.trailingFree
-    readonly property real bottomFree: root.growDown ? root.trailingFree : root.leadingFree
     readonly property bool dragActive: swipeHandler.active
 
+    readonly property bool _isCritical: notifData ? notifData.isCritical : false
+    readonly property int _cardWidth: 380
+    readonly property real _swipeThreshold: _cardWidth * 0.35
+    property bool _expanded: false
+    property bool _expanding: false
+    readonly property bool _hasBody: !!(root.notifData && root.notifData.body && root.notifData.body !== "")
+    readonly property bool _hasActions: !!(root.notifData && root.notifData.actions && root.notifData.actions.length > 0)
+    readonly property real _singleLineHeight: Math.ceil(singleLineMetrics.height)
+    readonly property real _collapsedBodyHeight: Math.min(_singleLineHeight, bodyText.implicitHeight)
+    readonly property bool _hasExpandableContent: (root._hasBody && bodyText.implicitHeight > (root._collapsedBodyHeight + 2)) || root._hasActions
+    readonly property real _fanProgress: ListView.view ? ListView.view.fanProgress : 0.0
+    readonly property int _peek: ListView.view ? ListView.view.peek : Math.round(6 * Theming.paddingMultiplier)
+    readonly property int _fanGap: ListView.view ? ListView.view.fanGap : Theming.spacingXs
+    readonly property bool _atLeft: ListView.view ? ListView.view.atLeft : false
+    readonly property bool _growDown: ListView.view ? ListView.view.growDown : false
+    readonly property int _restX: ListView.view ? ListView.view.contentX : root._leftSwipeBuffer
+    readonly property bool _isBottom: root.index === 0
+    readonly property bool _isTop: ListView.view ? (root.index >= ListView.view.count - 1) : true
+    readonly property real _depart: (root.dragActive || root._removing || root._snapping) && root._swipeThreshold > 0 ? Math.min(1, Math.abs(contentItem.x) / root._swipeThreshold) : 0
+    readonly property real _groupAmount: ListView.view && ListView.view.count > 1 ? Math.min(1, root._fanProgress) : 0
+    readonly property real _leadingFree: Math.max(root._depart, root._isBottom ? 1.0 : (1.0 - root._groupAmount))
+    readonly property real _trailingFree: Math.max(root._depart, root._isTop ? 1.0 : (1.0 - root._groupAmount))
+    readonly property real _topFree: root._growDown ? root._leadingFree : root._trailingFree
+    readonly property real _bottomFree: root._growDown ? root._trailingFree : root._leadingFree
     property bool _removing: false
     property int _lastDepth: 0
-    readonly property int depth: (root._removing || root.dragActive) ? root._lastDepth : root.index
-    readonly property bool front: root.depth === 0
-    readonly property bool isInteractive: root.front || root.fanProgress > 0.3
-
-    readonly property real targetCardHeight: Math.max(70, layout.implicitHeight + Theming.panelPaddingSm * 2)
-
-    readonly property real collapsedSlotHeight: root.front ? root.targetCardHeight : root.peek
-    readonly property real fannedSlotHeight: root.targetCardHeight + (root.front ? 0 : root.fanGap)
-    readonly property real baseSlotHeight: root.collapsedSlotHeight + (root.fannedSlotHeight - root.collapsedSlotHeight) * root.fanProgress
-    property int relativeTimeTick: 0
+    readonly property int _depth: (root._removing || root.dragActive) ? root._lastDepth : root.index
+    readonly property bool _front: root._depth === 0
+    readonly property bool _isInteractive: root._front || root._fanProgress > 0.3
+    readonly property real _targetCardHeight: Math.max(70, layout.implicitHeight + Theming.panelPaddingSm * 2)
+    readonly property real _collapsedSlotHeight: root._front ? root._targetCardHeight : root._peek
+    readonly property real _fannedSlotHeight: root._targetCardHeight + (root._front ? 0 : root._fanGap)
+    readonly property real _baseSlotHeight: root._collapsedSlotHeight + (root._fannedSlotHeight - root._collapsedSlotHeight) * root._fanProgress
     readonly property string _relativeTime: {
         void root.relativeTimeTick
         return MatusNotificationService.relativeTime(root.notifData ? root.notifData.createdAt : 0)
     }
-
-    readonly property int overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
-    readonly property int leftSwipeBuffer: Math.max(overshootBuffer * 4, cardWidth)
-    readonly property int rightSwipeBuffer: overshootBuffer
-
-    readonly property bool exiting: ListView.view ? ListView.view.isExiting(root.notifData) : false
+    readonly property int _overshootBuffer: MatusConfig.animation.overshootEnabled ? MatusMotion.panelOvershootBuffer : 0
+    readonly property int _leftSwipeBuffer: Math.max(_overshootBuffer * 4, _cardWidth)
+    readonly property int _rightSwipeBuffer: _overshootBuffer
+    readonly property bool _exiting: ListView.view ? ListView.view.isExiting(root.notifData) : false
     property real _dragX: 0
     property bool _snapping: false
 
@@ -90,18 +77,18 @@ Item {
         exitAnim.start()
     }
 
-    z: 100 - root.depth
+    z: 100 - root._depth
     clip: false
-    implicitWidth: cardWidth + leftSwipeBuffer + rightSwipeBuffer
-    implicitHeight: root.baseSlotHeight
+    implicitWidth: _cardWidth + _leftSwipeBuffer + _rightSwipeBuffer
+    implicitHeight: root._baseSlotHeight
 
-    onDepthChanged: {
+    on_DepthChanged: {
         if (!root._removing)
-            root._lastDepth = root.depth
+            root._lastDepth = root._depth
     }
 
-    onExitingChanged: {
-        if (root.exiting)
+    on_ExitingChanged: {
+        if (root._exiting)
             root._startExit()
     }
 
@@ -115,7 +102,7 @@ Item {
     }
 
     Component.onCompleted: {
-        root._lastDepth = root.depth
+        root._lastDepth = root._depth
         entryAnim.start()
     }
 
@@ -127,18 +114,16 @@ Item {
         text: "Ag"
     }
 
-    // New notification arrival slides in from the anchored horizontal screen edge
     MatusAnim {
         id: entryAnim
 
         target: contentItem
         property: "x"
-        from: (root.atLeft ? -1 : 1) * (root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer)
+        from: (root._atLeft ? -1 : 1) * (root._cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer)
         to: 0
         type: MatusAnim.DefaultSpatial
     }
 
-    // Drag snap back uses effects curve (no overshoot)
     ParallelAnimation {
         id: snapBackAnim
 
@@ -162,17 +147,13 @@ Item {
         }
     }
 
-    // Exit is slide+fade only; the slot closes at model removal and the
-    // ListView displaced transition animates the stack reflow (effects curve)
     ParallelAnimation {
         id: exitAnim
 
-        // Exit toward the anchored screen edge (right stacks exit right, left stacks exit
-        // left) so the card never crosses into the centered drawer
         MatusAnim {
             target: contentItem
             property: "x"
-            to: (root.atLeft ? -1 : 1) * (root.cardWidth * 2 + root.leftSwipeBuffer + root.rightSwipeBuffer)
+            to: (root._atLeft ? -1 : 1) * (root._cardWidth * 2 + root._leftSwipeBuffer + root._rightSwipeBuffer)
             type: MatusAnim.SlowEffects
         }
 
@@ -184,18 +165,18 @@ Item {
         }
     }
 
-    // Horizontal swipe gesture for dismissing individual cards
+    // Horizontal swipe-to-dismiss
     DragHandler {
         id: swipeHandler
 
-        enabled: root.isInteractive && !root._removing
+        enabled: root._isInteractive && !root._removing
         target: null
         xAxis.enabled: true
         yAxis.enabled: false
 
         onActiveChanged: {
             if (!active && !root._removing) {
-                if (Math.abs(root._dragX) > root.swipeThreshold) {
+                if (Math.abs(root._dragX) > root._swipeThreshold) {
                     root.dismissRequested()
                 } else {
                     root._snapping = true
@@ -214,34 +195,30 @@ Item {
     Binding {
         target: contentItem
         property: "opacity"
-        value: 1 - Math.min(1, Math.abs(root._dragX) / root.cardWidth)
+        value: 1 - Math.min(1, Math.abs(root._dragX) / root._cardWidth)
         when: !root._snapping && !root._removing
     }
 
-    // Sliding content wrapper offset by swipe buffers for gesture and entry/exit travel.
-    // Downward stacks anchor content to the slot top so peek overflow hides behind the
-    // cards below; upward-growing (top-anchored) stacks anchor to the slot bottom so the
-    // peek strip shows below the front card and the overflow hides behind it
+    // Sliding content wrapper offset by swipe buffers
     Item {
         id: contentItem
 
-        y: root.growDown ? root.height - height : 0
-        width: root.cardWidth + root.leftSwipeBuffer + root.rightSwipeBuffer
+        y: root._growDown ? root.height - height : 0
+        width: root._cardWidth + root._leftSwipeBuffer + root._rightSwipeBuffer
         height: contentCard.height
 
         NotificationConnectedCard {
             id: contentCard
 
-            x: root.restX
-            width: root.cardWidth
-            height: root.targetCardHeight
-            topFree: root.topFree
-            bottomFree: root.bottomFree
+            x: root._restX
+            width: root._cardWidth
+            height: root._targetCardHeight
+            topFree: root._topFree
+            bottomFree: root._bottomFree
             animatedCorners: !root.dragActive
             color: Theming.surface // purposely not transparent
-            opacity: 1.0 - root.depth * 0.15 * (1.0 - root.fanProgress)
+            opacity: 1.0 - root._depth * 0.15 * (1.0 - root._fanProgress)
 
-            // Mouse interaction: body hover, right-click toggles expand, middle-click dismisses
             MouseArea {
                 id: hoverArea
 
@@ -252,7 +229,7 @@ Item {
 
                 onClicked: function (mouse) {
                     if (mouse.button === Qt.RightButton) {
-                        if (root.hasExpandableContent)
+                        if (root._hasExpandableContent)
                             root._expanded = !root._expanded
                     } else if (mouse.button === Qt.MiddleButton) {
                         root.dismissRequested()
@@ -260,7 +237,6 @@ Item {
                 }
             }
 
-            // Card content: header and expandable content column
             Column {
                 id: layout
 
@@ -270,7 +246,7 @@ Item {
                 anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacingSm
 
-                // Header row: icon, metadata/summary column, and expand chevron
+                // Header row
                 RowLayout {
                     id: headerRow
 
@@ -280,11 +256,11 @@ Item {
                     NotificationIcon {
                         Layout.alignment: Qt.AlignTop
                         notifData: root.notifData
-                        isCritical: root.isCritical
+                        isCritical: root._isCritical
                         squircle: true
                     }
 
-                    // Text column: App metadata and summary
+                    // App metadata and summary
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: Theming.spacingXs
@@ -315,7 +291,6 @@ Item {
                             }
                         }
 
-                        // Summary title
                         MatusText {
                             Layout.fillWidth: true
                             text: root.notifData ? root.notifData.summary : ""
@@ -327,12 +302,12 @@ Item {
                         }
                     }
 
-                    // Expand / collapse chevron button
+                    // Expand chevron
                     MatusIconButton {
                         id: chevronBtn
 
                         Layout.alignment: Qt.AlignTop
-                        visible: root.hasExpandableContent && root.isInteractive
+                        visible: root._hasExpandableContent && root._isInteractive
                         iconName: "expand_more"
                         iconColor: Theming.surfaceOn
                         bgColor: Theming.surfaceContainer
@@ -349,14 +324,14 @@ Item {
                     }
                 }
 
-                // Expandable content container: clips to 1 line of body when collapsed, unrolls body + actions on expand
+                // Expandable body and actions
                 Item {
                     id: bodyContainer
 
                     x: Theming.iconCircleSize + Theming.spacing
                     width: parent.width - (Theming.iconCircleSize + Theming.spacing)
-                    height: root._expanded ? expandedContent.implicitHeight : (root.hasBody ? root.collapsedBodyHeight : 0)
-                    visible: root.hasBody || root.hasActions
+                    height: root._expanded ? expandedContent.implicitHeight : (root._hasBody ? root._collapsedBodyHeight : 0)
+                    visible: root._hasBody || root._hasActions
                     clip: true
 
                     Behavior on height {
@@ -375,7 +350,7 @@ Item {
                             id: bodyText
 
                             width: parent.width
-                            visible: root.hasBody
+                            visible: root._hasBody
                             text: root.notifData ? root.notifData.body : ""
                             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                             size: Theming.fontSizeSmall
@@ -389,14 +364,13 @@ Item {
                             }
                         }
 
-                        // Notification action buttons
                         NotificationActions {
                             id: notifActions
 
                             width: parent.width
-                            visible: root.hasActions && root.isInteractive && root._expanded
+                            visible: root._hasActions && root._isInteractive && root._expanded
                             notifData: root.notifData
-                            enabled: root.isInteractive && root._expanded
+                            enabled: root._isInteractive && root._expanded
                             onInvoked: root.dismissRequested()
                         }
                     }

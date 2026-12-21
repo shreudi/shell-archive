@@ -5,8 +5,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Compact pill button for notification group controls with tactile hover lift,
-// press sink, and M3 squircle morphing.
+// Compact pill button for notification group controls.
 Rectangle {
     id: root
 
@@ -22,15 +21,14 @@ Rectangle {
     property real pressScale: 0.94
     property real nudgeY: Math.round(-1.2 * Theming.paddingMultiplier)
 
-    readonly property real pressedRadius: Math.round(4 * Theming.radiusMultiplier)
     readonly property alias hovered: ma.containsMouse
+    readonly property real _pressedRadius: Math.round(4 * Theming.radiusMultiplier)
 
     signal clicked
 
     implicitHeight: root.buttonHeight
     implicitWidth: contentRow.implicitWidth + Theming.spacingLg
-    // Pill at rest, squishes to a rounded rect on press (M3 state-layer shape morph)
-    radius: ma.containsPress ? root.pressedRadius : height / 2
+    radius: ma.containsPress ? root._pressedRadius : height / 2
     color: Theming.withAlpha(root.baseColor, ma.containsMouse ? Theming.opacityDisabled : Theming.opacityPress)
     scale: root.nudgeOnHover ? (ma.containsPress ? root.pressScale : (ma.containsMouse ? root.hoverScale : 1.0)) : 1.0
     transformOrigin: Item.Center
@@ -57,7 +55,6 @@ Rectangle {
         }
     }
 
-    // Width morphs when the label changes (e.g. "Show less" <-> "+ N more")
     Behavior on implicitWidth {
         MatusAnim {
             type: MatusAnim.StandardSmall

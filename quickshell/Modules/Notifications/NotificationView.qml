@@ -11,7 +11,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared notification center view: animated header + active/history tab stack with empty state.
+// Shared notification center view with active/history tabs.
 FocusScope {
     id: root
 
@@ -245,11 +245,11 @@ FocusScope {
             }
         }
 
-        // Animated tab stack (Active vs History)
+        // Animated tab stack
         StackView {
             id: tabStack
 
-            readonly property real tabSlideOffset: Theming.spacingXl * 2
+            readonly property real _tabSlideOffset: Theming.spacingXl * 2
 
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -260,13 +260,13 @@ FocusScope {
                 PropertyAction {
                     target: historyTab.slideTransform
                     property: "x"
-                    value: tabStack.tabSlideOffset
+                    value: tabStack._tabSlideOffset
                 }
 
                 SlideAnim {
                     target: historyTab
                     slide: historyTab.slideTransform
-                    offset: tabStack.tabSlideOffset
+                    offset: tabStack._tabSlideOffset
                 }
             }
 
@@ -286,7 +286,7 @@ FocusScope {
                         target: liveTab.slideTransform
                         property: "x"
                         from: 0
-                        to: -tabStack.tabSlideOffset
+                        to: -tabStack._tabSlideOffset
                         duration: MatusMotion.durationFastSpatial
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: MatusMotion.curveStandardAccel
@@ -298,13 +298,13 @@ FocusScope {
                 PropertyAction {
                     target: liveTab.slideTransform
                     property: "x"
-                    value: -tabStack.tabSlideOffset
+                    value: -tabStack._tabSlideOffset
                 }
 
                 SlideAnim {
                     target: liveTab
                     slide: liveTab.slideTransform
-                    offset: -tabStack.tabSlideOffset
+                    offset: -tabStack._tabSlideOffset
                 }
             }
 
@@ -324,7 +324,7 @@ FocusScope {
                         target: historyTab.slideTransform
                         property: "x"
                         from: 0
-                        to: tabStack.tabSlideOffset
+                        to: tabStack._tabSlideOffset
                         duration: MatusMotion.durationFastSpatial
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: MatusMotion.curveStandardAccel
@@ -354,7 +354,7 @@ FocusScope {
         }
     }
 
-    // One notifications/history page: card list + animated empty state
+    // Active or history tab page
     component NotificationTab: Rectangle {
         id: tab
 
@@ -364,8 +364,8 @@ FocusScope {
         property int timeTick: 0
         readonly property alias slideTransform: tabSlide
 
-        readonly property var groupedModel: tab._groupList(tab.listModel)
-        readonly property bool empty: tab.groupedModel.length === 0
+        readonly property var _groupedModel: tab._groupList(tab.listModel)
+        readonly property bool _empty: tab._groupedModel.length === 0
 
         function _groupList(items) {
             if (!items || items.length === 0)
@@ -424,7 +424,7 @@ FocusScope {
         radius: Theming.radiusLg
 
         onVisibleChanged: {
-            if (visible && panelOpen && empty) {
+            if (visible && panelOpen && _empty) {
                 emptyCookie.triggerLeap()
                 _resetEntrance()
                 Qt.callLater(_startEntrance)
@@ -432,12 +432,12 @@ FocusScope {
         }
 
         onPanelOpenChanged: {
-            if (panelOpen && visible && empty)
+            if (panelOpen && visible && _empty)
                 emptyLeapTimer.start()
         }
 
-        onEmptyChanged: {
-            if (empty && visible && panelOpen) {
+        on_EmptyChanged: {
+            if (_empty && visible && panelOpen) {
                 emptyCookie.triggerLeap()
                 _resetEntrance()
                 Qt.callLater(_startEntrance)
@@ -448,10 +448,10 @@ FocusScope {
             id: tabSlide
         }
 
-        // Card list, hidden while empty
+        // Card list
         Item {
             anchors.fill: parent
-            visible: !tab.empty
+            visible: !tab._empty
 
             ListView {
                 id: notifListView
@@ -465,7 +465,6 @@ FocusScope {
                     view: notifListView
                 }
 
-                // Slide cards smoothly when a group is dismissed or reordered
                 displaced: Transition {
                     NumberAnimation {
                         property: "y"
@@ -486,7 +485,7 @@ FocusScope {
 
                 model: ScriptModel {
                     objectProp: "groupKey"
-                    values: tab.groupedModel
+                    values: tab._groupedModel
                 }
 
                 delegate: NotificationGroupedCard {
@@ -528,10 +527,10 @@ FocusScope {
             }
         }
 
-        // Empty state with animated cookie icon and caption
+        // Empty state
         Item {
             anchors.fill: parent
-            visible: tab.empty
+            visible: tab._empty
 
             Item {
                 anchors.fill: parent
@@ -606,7 +605,7 @@ FocusScope {
 
             interval: 100
             onTriggered: {
-                if (tab.visible && tab.panelOpen && tab.empty) {
+                if (tab.visible && tab.panelOpen && tab._empty) {
                     emptyCookie.triggerLeap()
                     tab._resetEntrance()
                     Qt.callLater(tab._startEntrance)
