@@ -113,21 +113,26 @@ MatusConnectedRect {
                 visible: !root._loading && (MatusWeatherService.humidity !== "" || MatusWeatherService.windSpeed !== "")
 
                 MatusChip {
-                    iconName: "water_drop"
-                    text: MatusWeatherService.humidity
+                    showIcon: false
+                    text: "Humidity " + MatusWeatherService.humidity
+                    textAlignment: Text.AlignHCenter
                     size: MatusChip.Size.XXS
                     tone: root.effTone
+                    active: true
                     clickable: false
+                    nudgeOnHover: false
                     visible: MatusWeatherService.humidity !== ""
                 }
 
                 MatusChip {
-                    iconName: "air"
-                    text: MatusWeatherService.windSpeed
+                    showIcon: false
+                    text: "Wind " + MatusWeatherService.windSpeed
                     textAlignment: Text.AlignHCenter
                     size: MatusChip.Size.XXS
                     tone: root.effTone
+                    active: true
                     clickable: false
+                    nudgeOnHover: false
                     visible: MatusWeatherService.windSpeed !== ""
                 }
             }

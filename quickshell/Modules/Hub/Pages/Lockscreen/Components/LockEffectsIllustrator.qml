@@ -61,8 +61,11 @@ MatusConnectedRect {
                     tone: root.effTone
                     clickable: false
                     nudgeOnHover: false
+                    showIcon: false
+                    textAlignment: Text.AlignHCenter
                     size: MatusChip.Size.XXS
-                    iconName: "blur_on"
+                    customColor: root.effTone ? root.effTone.cont : Theming.primaryContainer
+                    customTextColor: root.effTone ? root.effTone.on : Theming.primaryContainerOn
                     text: "Blur " + (MatusConfig.configLoaded ? MatusConfig.lockscreen.blurStrength : 100) + "%"
                 }
 
@@ -70,8 +73,11 @@ MatusConnectedRect {
                     tone: root.effTone
                     clickable: false
                     nudgeOnHover: false
+                    showIcon: false
+                    textAlignment: Text.AlignHCenter
                     size: MatusChip.Size.XXS
-                    iconName: "opacity"
+                    customColor: root.effTone ? root.effTone.cont : Theming.primaryContainer
+                    customTextColor: root.effTone ? root.effTone.on : Theming.primaryContainerOn
                     text: "Tint " + (MatusConfig.configLoaded ? MatusConfig.lockscreen.tintStrength : 0) + "%"
                 }
 
@@ -79,8 +85,11 @@ MatusConnectedRect {
                     tone: root.effTone
                     clickable: false
                     nudgeOnHover: false
+                    showIcon: false
+                    textAlignment: Text.AlignHCenter
                     size: MatusChip.Size.XXS
-                    iconName: "gradient"
+                    customColor: root.effTone ? root.effTone.cont : Theming.primaryContainer
+                    customTextColor: root.effTone ? root.effTone.on : Theming.primaryContainerOn
                     text: "Vignette " + (MatusConfig.configLoaded ? MatusConfig.lockscreen.vignetteStrength : 65) + "%"
                 }
             }
