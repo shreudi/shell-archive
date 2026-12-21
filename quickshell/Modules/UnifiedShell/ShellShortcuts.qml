@@ -42,7 +42,7 @@ Item {
         name: "wallpaperPicker"
         description: "Toggle wallpaper picker"
         onPressed: if (!root._popoutsDisabled)
-            MatusOverlays.toggleWallpaperPicker()
+            MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
     }
 
     GlobalShortcut {
@@ -50,7 +50,7 @@ Item {
         name: "notificationView"
         description: "Toggle notification view"
         onPressed: if (!root._popoutsDisabled)
-            MatusOverlays.toggleNotifPanel()
+            MatusOverlays.requestOverlay("notifications")
     }
 
     GlobalShortcut {
@@ -58,7 +58,7 @@ Item {
         name: "sidebar"
         description: "Toggle sidebar"
         onPressed: if (!root._popoutsDisabled)
-            MatusOverlays.toggleSidebar()
+            MatusOverlays.requestOverlay("sidebar", "toggleToPage", [0])
     }
 
     GlobalShortcut {
@@ -66,7 +66,7 @@ Item {
         name: "controlCenter"
         description: "Toggle control center"
         onPressed: if (!root._popoutsDisabled)
-            MatusOverlays.toggleControlCenter()
+            MatusOverlays.requestOverlay("controlCenter")
     }
 
     GlobalShortcut {
@@ -81,15 +81,21 @@ Item {
         name: "powerMenu"
         description: "Toggle power menu"
         onPressed: if (!MatusEditMode.presented)
-            MatusOverlays.togglePowerMenu()
+            MatusOverlays.requestOverlay("powerMenu")
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "mediaPlayer"
         description: "Toggle media player"
-        onPressed: if (!root._popoutsDisabled)
-            MatusOverlays.toggleMediaPlayer(null)
+        onPressed: {
+            if (root._popoutsDisabled)
+                return
+            if (MatusConfig.bar.widgets.mediaPlayer.clickAction === "dashboard")
+                MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["music", null])
+            else
+                MatusOverlays.requestOverlay("mediaPlayer")
+        }
     }
 
     GlobalShortcut {
@@ -97,7 +103,7 @@ Item {
         name: "systemMonitor"
         description: "Toggle system monitor popout"
         onPressed: if (!root._popoutsDisabled)
-            MatusOverlays.toggleSystemMonitor()
+            MatusOverlays.requestOverlay("systemMonitor")
     }
 
     GlobalShortcut {
@@ -162,7 +168,7 @@ Item {
         name: "hub"
         description: "Toggle settings hub"
         onPressed: if (!root._popoutsDisabled)
-            MatusOverlays.toggleHub()
+            MatusOverlays.requestOverlay("hub")
     }
 
     GlobalShortcut {

@@ -57,7 +57,12 @@ MatusBarPillWidget {
     padTop: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(4 * Theming.paddingMultiplier) : root.padH
     padBottom: root.orientation === BarGeometry.Orientation.Vertical ? Math.round(4 * Theming.paddingMultiplier) : root.padH
     spacing: Theming.spacingSm
-    onClicked: MatusOverlays.toggleMediaPlayer(root)
+    onClicked: {
+        if (MatusConfig.bar.widgets.mediaPlayer.clickAction === "dashboard")
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["music", root])
+        else
+            MatusOverlays.requestOverlay("mediaPlayer", "toggleWithAnchor", [root])
+    }
     onDegreeChanged: sweep = degree
 
     Component.onCompleted: replayReveal()

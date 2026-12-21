@@ -38,10 +38,11 @@ Item {
         if (root._previewApp !== null) {
             if (entry.appIsRunning) {
                 root._previewApp = entry.appToplevel
-                MatusOverlays.showTaskbarPreview(entry, entry.appToplevel)
+                MatusOverlays.requestOverlay("taskbarPreview", "showApp", [entry, entry.appToplevel])
             } else {
                 root._previewApp = null
-                MatusOverlays.hideTaskbarPreview()
+                if (MatusOverlays.taskbarPreviewPopup)
+                    MatusOverlays.taskbarPreviewPopup.hidePreview()
             }
         } else if (entry.appIsRunning) {
             previewDelayTimer.restart()
@@ -56,7 +57,8 @@ Item {
 
     Component.onDestruction: {
         if (root._previewApp !== null)
-            MatusOverlays.hideTaskbarPreview()
+            if (MatusOverlays.taskbarPreviewPopup)
+                MatusOverlays.taskbarPreviewPopup.hidePreview()
     }
 
     Connections {
@@ -64,7 +66,8 @@ Item {
             if (!MatusConfig.bar.widgets.taskbar.previewEnabled) {
                 root._previewCandidate = null
                 root._previewApp = null
-                MatusOverlays.hideTaskbarPreview()
+                if (MatusOverlays.taskbarPreviewPopup)
+                    MatusOverlays.taskbarPreviewPopup.hidePreview()
             }
         }
 
@@ -80,7 +83,7 @@ Item {
         onTriggered: {
             if (root._previewCandidate && root._previewCandidate.appIsRunning) {
                 root._previewApp = root._previewCandidate.appToplevel
-                MatusOverlays.showTaskbarPreview(root._previewCandidate, root._previewCandidate.appToplevel)
+                MatusOverlays.requestOverlay("taskbarPreview", "showApp", [root._previewCandidate, root._previewCandidate.appToplevel])
             }
         }
     }
@@ -93,7 +96,8 @@ Item {
         running: root._previewApp !== null && root._previewCandidate === null && !root._previewCardHovered
         onTriggered: {
             root._previewApp = null
-            MatusOverlays.hideTaskbarPreview()
+            if (MatusOverlays.taskbarPreviewPopup)
+                MatusOverlays.taskbarPreviewPopup.hidePreview()
         }
     }
 
@@ -138,7 +142,8 @@ Item {
                         root._previewCandidate = null
                     if (root._previewApp === appEntry.appToplevel) {
                         root._previewApp = null
-                        MatusOverlays.hideTaskbarPreview()
+                        if (MatusOverlays.taskbarPreviewPopup)
+                            MatusOverlays.taskbarPreviewPopup.hidePreview()
                     }
                 }
 

@@ -5,5 +5,5 @@ import qs.Modules.Bar.Components
 MatusBarIconWidget {
     widgetId: "wallpaperToggle"
     iconName: "wallpaper"
-    onClicked: MatusOverlays.toggleWallpaperPicker()
+    onClicked: MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
 }

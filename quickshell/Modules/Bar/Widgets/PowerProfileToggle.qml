@@ -58,7 +58,12 @@ MatusBarPillWidget {
     padBottom: root.orientation === BarGeometry.Orientation.Vertical ? root.padRight : 0
     spacing: Theming.spacingSm
     visible: root.showBattery || root.showProfile
-    onClicked: MatusOverlays.togglePowerProfile(root)
+    onClicked: {
+        if (MatusConfig.bar.widgets.powerProfile.clickAction === "dashboard")
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["battery", root])
+        else
+            MatusOverlays.requestOverlay("powerProfile", "toggleWithAnchor", [root])
+    }
 
     // Profile indicator — left side (top in vertical), style-switchable chip or bare glyph
     Loader {

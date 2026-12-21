@@ -31,7 +31,7 @@ MatusBarPillWidget {
         return a === "center" ? Text.AlignHCenter : a === "right" ? Text.AlignRight : Text.AlignLeft
     }
 
-    onClicked: MatusOverlays.toggleActiveWindow(root)
+    onClicked: MatusOverlays.requestOverlay("activeWindow", "toggleWithAnchor", [root])
 
     onIconSourceChanged: {
         if (root.orientation === BarGeometry.Orientation.Vertical) {

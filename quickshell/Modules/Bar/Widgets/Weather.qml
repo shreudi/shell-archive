@@ -36,7 +36,7 @@ MouseArea {
     onClicked: {
         if (root.interactive) {
             MatusSoundService.playUi("ui-click")
-            MatusOverlays.toggleDashboard("weather", root)
+            MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["weather", root])
         }
     }
 

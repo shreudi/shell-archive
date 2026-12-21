@@ -98,7 +98,7 @@ Item {
     function _openFullSettings(section) {
         MatusEditMode.closeEditMode()
         if (section === "wallpaper") {
-            MatusOverlays.toggleWallpaperPicker()
+            MatusOverlays.requestOverlay("hub", "toggleWallpaperPicker")
             return
         }
         var chapterIdx = 1
@@ -108,7 +108,7 @@ Item {
             chapterIdx = 3
         else if (section === "style")
             chapterIdx = 0
-        MatusOverlays.toggleHubChapter(chapterIdx, -1)
+        MatusOverlays.requestOverlay("hub", "openChapter", [chapterIdx, -1])
     }
 
     implicitWidth: root._drawerWidth

@@ -255,7 +255,11 @@ Item {
             root._flushPendingAction()
     }
 
+    Component.onCompleted: MatusOverlays.dynamicIsland = root
+
     Component.onDestruction: {
+        if (MatusOverlays.dynamicIsland === root)
+            MatusOverlays.dynamicIsland = null
         if (MatusOverlays.activeOverlay === root)
             MatusOverlays.activeOverlay = null
         unregisterPopup()
@@ -304,25 +308,6 @@ Item {
 
         interval: 150
         onTriggered: root.open()
-    }
-
-    // External Dashboard / PowerMenu trigger listener
-    Connections {
-        function onToggleDashboard(view, anchorWidget) {
-            if (root.bar && root.bar.geometry.isDynamicIslandActive)
-                root.toggleWithView(view || "home")
-        }
-
-        function onTogglePowerMenu() {
-            if (root.bar && root.bar.geometry.isDynamicIslandActive && MatusConfig.bar.island.power) {
-                if (root.powerActive)
-                    root.closePower()
-                else
-                    root.openPower()
-            }
-        }
-
-        target: MatusOverlays
     }
 
     // Watch for rest state workspace pager activation to adjust spatial morph speed

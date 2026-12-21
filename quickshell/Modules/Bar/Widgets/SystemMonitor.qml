@@ -25,7 +25,7 @@ MatusBarPillWidget {
     padTop: root.padLeft
     padBottom: root.padRight
     spacing: Theming.spacingSm
-    onClicked: MatusOverlays.toggleSystemMonitor()
+    onClicked: MatusOverlays.requestOverlay("systemMonitor")
 
     MonitorSlot {
         slotIndex: 0

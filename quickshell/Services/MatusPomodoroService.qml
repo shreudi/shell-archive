@@ -226,7 +226,7 @@ Item {
             if (key === "start")
                 root.advanceAndStart()
             else if (key === "view")
-                MatusOverlays.toggleDashboard("clock", null)
+                MatusOverlays.requestOverlay("dashboard", "toggleWithView", ["clock", null])
             else if (key === "dismiss")
                 root.dismissFinished()
         })

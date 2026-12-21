@@ -79,7 +79,7 @@ QtObject {
             "icon": "settings",
             "shape": MaterialShape.Shape.Cookie9Sided,
             "shorthands": ["settings", "config"],
-            "action": () => MatusOverlays.toggleHub()
+            "action": () => MatusOverlays.requestOverlay("hub")
         },
         {
             "name": "dark",

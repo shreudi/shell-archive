@@ -646,7 +646,7 @@ Item {
 
                     onClicked: {
                         if (root.registryId === "") {
-                            MatusOverlays.toggleWidgetSettings(root.settingsSubPage)
+                            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [root.settingsSubPage])
                             return
                         }
                         // Edit mode: gear opens the per-widget config menu

@@ -43,7 +43,7 @@ Item {
         onPressed: function (mouse) {
             ripple.triggerRipple(mouse.x, mouse.y)
         }
-        onClicked: MatusOverlays.togglePowerMenu()
+        onClicked: MatusOverlays.requestOverlay("powerMenu")
 
         MatusSlotRipple {
             id: ripple
@@ -108,7 +108,7 @@ Item {
             bottomRightRadius: root.slotEndRadius
             width: root.orientation === BarGeometry.Orientation.Vertical ? (materialView.grouped ? Theming.barPillHeight : buttonSize) : (buttonSize + materialView.padH * 2)
             height: root.orientation === BarGeometry.Orientation.Vertical ? (buttonSize + materialView.padH * 2) : (materialView.grouped ? Theming.barPillHeight : buttonSize)
-            onClicked: MatusOverlays.togglePowerMenu()
+            onClicked: MatusOverlays.requestOverlay("powerMenu")
         }
 
         // Glyph knocked out in the chip color, centered on the cookie
