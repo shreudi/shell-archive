@@ -37,6 +37,8 @@ type fakeSysAdapter struct {
 	onSignal      func(pid int, sig syscall.Signal, f *fakeSysAdapter) error
 	env           map[string]string
 	exe           string
+	cwd           string
+	configDir     string
 	detachedPID   int
 	detachedCalls []struct {
 		exe     string
@@ -141,13 +143,23 @@ func (f *fakeSysAdapter) startDetached(exe string, args []string, logPath string
 	return f.detachedPID, nil
 }
 
-func (f *fakeSysAdapter) executable() (string, error)    { return f.exe, nil }
-func (f *fakeSysAdapter) getenv(key string) string       { return f.env[key] }
-func (f *fakeSysAdapter) getwd() (string, error)         { return "", os.ErrNotExist }
-func (f *fakeSysAdapter) userConfigDir() (string, error) { return "", os.ErrNotExist }
-func (f *fakeSysAdapter) userHomeDir() (string, error)   { return "", os.ErrNotExist }
-func (f *fakeSysAdapter) now() time.Time                 { return f.clock }
-func (f *fakeSysAdapter) sleep(d time.Duration)          { f.clock = f.clock.Add(d) }
+func (f *fakeSysAdapter) executable() (string, error) { return f.exe, nil }
+func (f *fakeSysAdapter) getenv(key string) string    { return f.env[key] }
+func (f *fakeSysAdapter) getwd() (string, error) {
+	if f.cwd == "" {
+		return "", os.ErrNotExist
+	}
+	return f.cwd, nil
+}
+func (f *fakeSysAdapter) userConfigDir() (string, error) {
+	if f.configDir == "" {
+		return "", os.ErrNotExist
+	}
+	return f.configDir, nil
+}
+func (f *fakeSysAdapter) userHomeDir() (string, error) { return "", os.ErrNotExist }
+func (f *fakeSysAdapter) now() time.Time               { return f.clock }
+func (f *fakeSysAdapter) sleep(d time.Duration)        { f.clock = f.clock.Add(d) }
 
 func newTestManager(sys *fakeSysAdapter) *Manager {
 	return &Manager{
@@ -465,4 +477,130 @@ func TestBuildDetachedAndRestartArgs(t *testing.T) {
 			})
 		}
 	})
+}
+
+func TestManagerQSTargetArgs(t *testing.T) {
+	tests := []struct {
+		name  string
+		setup func(*fakeSysAdapter)
+		want  []string
+	}{
+		{
+			name: "MATUS_SHELL_DIR directory appends shell.qml",
+			setup: func(sys *fakeSysAdapter) {
+				sys.env["MATUS_SHELL_DIR"] = "/opt/custom-shell"
+			},
+			want: []string{"-p", "/opt/custom-shell/shell.qml"},
+		},
+		{
+			name: "MATUS_SHELL_DIR explicit qml path kept verbatim",
+			setup: func(sys *fakeSysAdapter) {
+				sys.env["MATUS_SHELL_DIR"] = "/opt/custom-shell/entry.qml"
+			},
+			want: []string{"-p", "/opt/custom-shell/entry.qml"},
+		},
+		{
+			name: "running daemon target takes precedence over installed config",
+			setup: func(sys *fakeSysAdapter) {
+				sys.files["/cache/matus.pid"] = []byte("200\n")
+				sys.table[200] = &procInfo{
+					comm: "matus", state: "S", ppid: 1, sid: 200,
+					argv: []string{"matus", "run", "--", "-p", "/worktree/quickshell/shell.qml"},
+				}
+				sys.files["/etc/xdg/quickshell/matus/shell.qml"] = []byte("// system")
+			},
+			want: []string{"-p", "/worktree/quickshell/shell.qml"},
+		},
+		{
+			name: "installed user config takes precedence over local checkout",
+			setup: func(sys *fakeSysAdapter) {
+				sys.configDir = "/home/user/.config"
+				sys.files["/home/user/.config/quickshell/matus/shell.qml"] = []byte("// user")
+				sys.cwd = "/repo"
+				sys.files["/repo/quickshell/shell.qml"] = []byte("// local")
+			},
+			want: []string{"-c", "matus"},
+		},
+		{
+			name: "installed system config takes precedence over local checkout",
+			setup: func(sys *fakeSysAdapter) {
+				sys.files["/etc/xdg/quickshell/matus/shell.qml"] = []byte("// system")
+				sys.cwd = "/repo"
+				sys.files["/repo/quickshell/shell.qml"] = []byte("// local")
+			},
+			want: []string{"-c", "matus"},
+		},
+		{
+			name: "local checkout used when no installed config exists",
+			setup: func(sys *fakeSysAdapter) {
+				sys.cwd = "/repo"
+				sys.files["/repo/quickshell/shell.qml"] = []byte("// local")
+			},
+			want: []string{"-p", "/repo/quickshell/shell.qml"},
+		},
+		{
+			name:  "fallback to -c matus when nothing exists",
+			setup: func(_ *fakeSysAdapter) {},
+			want:  []string{"-c", "matus"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sys := newFakeSys()
+			tc.setup(sys)
+			got := newTestManager(sys).QSTargetArgs()
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("QSTargetArgs() = %v; want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestManagerDevShellTargetArgs(t *testing.T) {
+	tests := []struct {
+		name    string
+		setup   func(*fakeSysAdapter)
+		want    []string
+		wantErr bool
+	}{
+		{
+			name: "MATUS_SHELL_DIR overrides local checkout",
+			setup: func(sys *fakeSysAdapter) {
+				sys.env["MATUS_SHELL_DIR"] = "/dev/shell"
+				sys.cwd = "/repo"
+				sys.files["/repo/quickshell/shell.qml"] = []byte("// local")
+			},
+			want: []string{"-p", "/dev/shell/shell.qml"},
+		},
+		{
+			name: "local checkout shell.qml",
+			setup: func(sys *fakeSysAdapter) {
+				sys.cwd = "/repo"
+				sys.files["/repo/quickshell/shell.qml"] = []byte("// local")
+			},
+			want: []string{"-p", "/repo/quickshell/shell.qml"},
+		},
+		{
+			name: "missing local checkout returns error",
+			setup: func(sys *fakeSysAdapter) {
+				sys.cwd = "/empty"
+			},
+			wantErr: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sys := newFakeSys()
+			tc.setup(sys)
+			got, err := newTestManager(sys).devShellTargetArgs()
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("devShellTargetArgs() err = %v; wantErr = %v", err, tc.wantErr)
+			}
+			if !tc.wantErr && !slices.Equal(got, tc.want) {
+				t.Errorf("devShellTargetArgs() = %v; want %v", got, tc.want)
+			}
+		})
+	}
 }

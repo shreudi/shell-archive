@@ -76,11 +76,13 @@ backend/
 ├── cmd/
 │   └── matus/
 │       ├── main.go           # Daemon bootstrap, CLI parser (run/restart/kill/logs/shell/...), signal handler, supervisor launch
-│       └── doctor.go         # Arch Linux diagnostics (pacman/AUR deps, fonts, shaders, session, daemon health)
+│       ├── doctor.go         # Arch Linux diagnostics (pacman/AUR deps, fonts, shaders, session, daemon health)
+│       └── setup.go          # User-space dotfile setup (`matus setup`) and AUR/dots updater (`matus update`)
 ├── internal/
 │   ├── cava/                 # Cava child process supervisor with FIFO streaming
 │   ├── clipboard/            # Clipboard history manager & image thumbnail decoder
 │   ├── display/              # DDC/CI monitor brightness controller (ddcutil)
+│   ├── dots/                 # matus-dots manifest loader, backup/copy installer, git sync, and Bubble Tea setup/update TUI
 │   ├── hyprland/             # Hyprland IPC bridge: native command socket client (eval/reload/getoption)
 │   ├── keyboard/             # Linux sysfs / evdev CapsLock & NumLock state monitor
 │   ├── logger/               # Thread-safe leveled logger (Debug, Info, Warn, Error)
