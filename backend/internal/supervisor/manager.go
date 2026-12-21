@@ -98,6 +98,10 @@ func NewManager() *Manager {
 
 // Status reports whether the matus daemon recorded in the PID file is alive.
 func (m *Manager) Status() UnitStatus {
+	return m.statusFrom(nil)
+}
+
+func (m *Manager) statusFrom(table map[int]*procInfo) UnitStatus {
 	status := UnitStatus{
 		SocketPath: m.defaultSocketPath,
 	}
@@ -112,11 +116,12 @@ func (m *Manager) Status() UnitStatus {
 	if err := m.sys.signalProcess(pid, syscall.Signal(0)); err == nil && m.sys.isMatusProcess(pid) {
 		status.Running = true
 		status.PID = pid
-		if table := m.sys.readProcTable(); table != nil {
-			if info, ok := table[pid]; ok {
-				if sock := socketFromArgv(info.argv); sock != "" {
-					status.SocketPath = sock
-				}
+		if table == nil {
+			table = m.sys.readProcTable()
+		}
+		if info, ok := table[pid]; ok {
+			if sock := socketFromArgv(info.argv); sock != "" {
+				status.SocketPath = sock
 			}
 		}
 	}
@@ -128,32 +133,31 @@ func (m *Manager) Status() UnitStatus {
 // the current working directory's quickshell/shell.qml, then the installed
 // config path, and finally -c matushell.
 func (m *Manager) QSTargetArgs() []string {
-	if st := m.Status(); st.Running {
-		if table := m.sys.readProcTable(); table != nil {
-			if info, ok := table[st.PID]; ok {
-				if target := qsTargetFromArgv(info.argv); len(target) == 2 {
-					return target
-				}
+	table := m.sys.readProcTable()
+	if st := m.statusFrom(table); st.Running {
+		if info, ok := table[st.PID]; ok {
+			if target := qsTargetFromArgv(info.argv); len(target) == 2 {
+				return target
 			}
 		}
 	}
-	if cwd, err := os.Getwd(); err == nil {
+	if cwd, err := m.sys.getwd(); err == nil {
 		shellPath := filepath.Join(cwd, "quickshell", "shell.qml")
-		if _, err := os.Stat(shellPath); err == nil {
+		if _, err := m.sys.statFile(shellPath); err == nil {
 			return []string{"-p", shellPath}
 		}
 	}
-	if configDir, err := os.UserConfigDir(); err == nil {
+	if configDir, err := m.sys.userConfigDir(); err == nil {
 		for _, name := range []string{"matushell", "Matushell"} {
 			shellPath := filepath.Join(configDir, "quickshell", name, "quickshell", "shell.qml")
-			if _, err := os.Stat(shellPath); err == nil {
+			if _, err := m.sys.statFile(shellPath); err == nil {
 				return []string{"-p", shellPath}
 			}
 		}
 	}
-	if home, err := os.UserHomeDir(); err == nil {
+	if home, err := m.sys.userHomeDir(); err == nil {
 		shellPath := filepath.Join(home, ".config", "quickshell", "matushell", "quickshell", "shell.qml")
-		if _, err := os.Stat(shellPath); err == nil {
+		if _, err := m.sys.statFile(shellPath); err == nil {
 			return []string{"-p", shellPath}
 		}
 	}
@@ -220,18 +224,16 @@ func (m *Manager) Kill(force bool) (*KillResult, error) {
 	}
 	res.WasRunning = true
 
+	unitPIDs := make([]int, 0, len(unit))
+	for pid := range unit {
+		unitPIDs = append(unitPIDs, pid)
+	}
+	sort.Ints(unitPIDs)
+
 	// alive lists unit pids still running; zombies and pids whose comm no
 	// longer matches the snapshot (recycled) count as gone.
 	alive := func() []int {
-		t := m.sys.readProcTable()
-		var out []int
-		for pid, snap := range unit {
-			if info, ok := t[pid]; ok && info.state != "Z" && info.comm == snap.comm {
-				out = append(out, pid)
-			}
-		}
-		sort.Ints(out)
-		return out
+		return liveSurvivors(unitPIDs, unit, m.sys.readProcTable())
 	}
 	waitGone := func(d time.Duration) {
 		deadline := m.sys.now().Add(d)
@@ -471,7 +473,7 @@ func extractRunArgs(argv []string) (runFlags []string, qsArgs []string) {
 // daemon (preferring the pidfile PID when alive, otherwise the lowest PID
 // matching isDaemonArgv).
 func (m *Manager) findRunningDaemonArgv(table map[int]*procInfo) []string {
-	if st := m.Status(); st.Running {
+	if st := m.statusFrom(table); st.Running {
 		if info, ok := table[st.PID]; ok && isDaemonArgv(info.argv) {
 			return info.argv
 		}

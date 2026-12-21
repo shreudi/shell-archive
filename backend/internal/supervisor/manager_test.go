@@ -141,10 +141,13 @@ func (f *fakeSysAdapter) startDetached(exe string, args []string, logPath string
 	return f.detachedPID, nil
 }
 
-func (f *fakeSysAdapter) executable() (string, error) { return f.exe, nil }
-func (f *fakeSysAdapter) getenv(key string) string    { return f.env[key] }
-func (f *fakeSysAdapter) now() time.Time              { return f.clock }
-func (f *fakeSysAdapter) sleep(d time.Duration)       { f.clock = f.clock.Add(d) }
+func (f *fakeSysAdapter) executable() (string, error)    { return f.exe, nil }
+func (f *fakeSysAdapter) getenv(key string) string       { return f.env[key] }
+func (f *fakeSysAdapter) getwd() (string, error)         { return "", os.ErrNotExist }
+func (f *fakeSysAdapter) userConfigDir() (string, error) { return "", os.ErrNotExist }
+func (f *fakeSysAdapter) userHomeDir() (string, error)   { return "", os.ErrNotExist }
+func (f *fakeSysAdapter) now() time.Time                 { return f.clock }
+func (f *fakeSysAdapter) sleep(d time.Duration)          { f.clock = f.clock.Add(d) }
 
 func newTestManager(sys *fakeSysAdapter) *Manager {
 	return &Manager{

@@ -38,6 +38,12 @@ const (
 	version = "0.1.0"
 )
 
+func printDetachedStart(res *supervisor.RunResult) {
+	if res != nil && res.Detached {
+		fmt.Printf("matus daemon started in background (PID %d)\nLogs: %s\n", res.PID, res.LogPath)
+	}
+}
+
 func printKillResult(res *supervisor.KillResult) {
 	if res == nil {
 		return
@@ -587,9 +593,7 @@ func handleRun(args []string) {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		os.Exit(1)
 	}
-	if res != nil && res.Detached {
-		fmt.Printf("matus daemon started in background (PID %d)\nLogs: %s\n", res.PID, res.LogPath)
-	}
+	printDetachedStart(res)
 }
 
 func handleLogs(args []string) {
@@ -744,8 +748,8 @@ func handleRestart(args []string) {
 		fmt.Fprintf(os.Stderr, "matus restart: %v\n", err)
 		os.Exit(1)
 	}
-	if res != nil && res.Run != nil && res.Run.Detached {
-		fmt.Printf("matus daemon started in background (PID %d)\nLogs: %s\n", res.Run.PID, res.Run.LogPath)
+	if res != nil {
+		printDetachedStart(res.Run)
 	}
 }
 

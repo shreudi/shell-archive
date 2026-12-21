@@ -25,6 +25,9 @@ type sysAdapter interface {
 	startDetached(exe string, args []string, logPath string) (int, error)
 	executable() (string, error)
 	getenv(key string) string
+	getwd() (string, error)
+	userConfigDir() (string, error)
+	userHomeDir() (string, error)
 	now() time.Time
 	sleep(d time.Duration)
 }
@@ -80,6 +83,7 @@ func (osAdapter) startDetached(exe string, args []string, logPath string) (int, 
 	if err != nil {
 		return 0, fmt.Errorf("failed to open log file %s: %w", logPath, err)
 	}
+	defer func() { _ = logFile.Close() }()
 
 	cmd := exec.Command(exe, args...)
 	cmd.Env = append(os.Environ(), "MATUS_DETACHED=1")
@@ -90,7 +94,6 @@ func (osAdapter) startDetached(exe string, args []string, logPath string) (int, 
 	}
 
 	if err := cmd.Start(); err != nil {
-		_ = logFile.Close()
 		return 0, fmt.Errorf("failed to detach matus daemon: %w", err)
 	}
 	return cmd.Process.Pid, nil
@@ -102,6 +105,18 @@ func (osAdapter) executable() (string, error) {
 
 func (osAdapter) getenv(key string) string {
 	return os.Getenv(key)
+}
+
+func (osAdapter) getwd() (string, error) {
+	return os.Getwd()
+}
+
+func (osAdapter) userConfigDir() (string, error) {
+	return os.UserConfigDir()
+}
+
+func (osAdapter) userHomeDir() (string, error) {
+	return os.UserHomeDir()
 }
 
 func (osAdapter) now() time.Time {
