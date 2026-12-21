@@ -6,7 +6,7 @@ import qs.Core
 import qs.Components.Animations
 import qs.Components.Visual
 
-// Notification action buttons row Google Android style
+// Notification action buttons row.
 RowLayout {
     id: root
 
@@ -17,10 +17,7 @@ RowLayout {
     visible: notifData && notifData.actions && notifData.actions.length > 0
     spacing: Theming.spacingSm
 
-    // Emphasized text actions
     Repeater {
-        id: actionRepeater
-
         model: root.notifData && root.notifData.actions ? root.notifData.actions : null
 
         Item {
@@ -97,7 +94,7 @@ RowLayout {
         }
     }
 
-    // Trailing spacer: keeps chips left-aligned within the full-width row
+    // Trailing spacer keeps chips left-aligned
     Item {
         Layout.fillWidth: true
     }

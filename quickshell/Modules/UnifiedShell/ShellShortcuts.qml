@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Hyprland
 import qs.Core
@@ -5,15 +7,11 @@ import qs.Services
 import qs.Modules.AreaPicker.ScreenRecorder
 import qs.Modules.AreaPicker.ScreenSnip
 
-// Global shortcuts for everything in the unified shell:
-// - bar
-// - bar widgets
-// - drawers
 Item {
     id: root
 
     // Suppress popouts and drawer shortcuts during edit mode or fullscreen Game Mode
-    readonly property bool popoutsDisabled: {
+    readonly property bool _popoutsDisabled: {
         if (MatusEditMode.presented)
             return true
         if (!MatusState.disableShellOnFullscreen)
@@ -22,18 +20,16 @@ Item {
         return MatusHyprlandState.isMonitorFullscreen(mon)
     }
 
-    property bool launcherInterrupted: false
+    property bool _launcherInterrupted: false
 
-    // Drawer shortcuts route through the drawers host once it has registered.
-    function toggleDrawers(fn) {
-        if (popoutsDisabled)
+    function _toggleDrawers(fn) {
+        if (root._popoutsDisabled)
             return
-        var drawers = MatusOverlays.drawersContent
+        const drawers = MatusOverlays.drawersContent
         if (drawers)
             fn(drawers)
     }
 
-    // -- Bar widget shortcuts --
     GlobalShortcut {
         appid: "matushell"
         name: "themeToggle"
@@ -45,7 +41,7 @@ Item {
         appid: "matushell"
         name: "wallpaperPicker"
         description: "Toggle wallpaper picker"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleWallpaperPicker()
     }
 
@@ -53,7 +49,7 @@ Item {
         appid: "matushell"
         name: "notificationView"
         description: "Toggle notification view"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleNotifPanel()
     }
 
@@ -61,7 +57,7 @@ Item {
         appid: "matushell"
         name: "sidebar"
         description: "Toggle sidebar"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleSidebar()
     }
 
@@ -69,7 +65,7 @@ Item {
         appid: "matushell"
         name: "controlCenter"
         description: "Toggle control center"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleControlCenter()
     }
 
@@ -92,7 +88,7 @@ Item {
         appid: "matushell"
         name: "mediaPlayer"
         description: "Toggle media player"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleMediaPlayer(null)
     }
 
@@ -100,7 +96,7 @@ Item {
         appid: "matushell"
         name: "systemMonitor"
         description: "Toggle system monitor popout"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleSystemMonitor()
     }
 
@@ -108,7 +104,7 @@ Item {
         appid: "matushell"
         name: "overview"
         description: "Toggle workspace overview"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleOverview()
     }
 
@@ -165,7 +161,7 @@ Item {
         appid: "matushell"
         name: "hub"
         description: "Toggle settings hub"
-        onPressed: if (!popoutsDisabled)
+        onPressed: if (!root._popoutsDisabled)
             MatusOverlays.toggleHub()
     }
 
@@ -176,16 +172,15 @@ Item {
         onPressed: MatusGamemodeService.toggle()
     }
 
-    // -- Drawer widget shortcuts --
     GlobalShortcut {
         appid: "matushell"
         name: "launcher"
         description: "Toggle app launcher"
-        onPressed: root.launcherInterrupted = false
+        onPressed: root._launcherInterrupted = false
         onReleased: {
-            if (!root.launcherInterrupted && !root.popoutsDisabled)
-                toggleDrawers(drawers => drawers.toggleLauncher())
-            root.launcherInterrupted = false
+            if (!root._launcherInterrupted && !root._popoutsDisabled)
+                root._toggleDrawers(drawers => drawers.toggleLauncher())
+            root._launcherInterrupted = false
         }
     }
 
@@ -193,34 +188,34 @@ Item {
         appid: "matushell"
         name: "launcherInterrupt"
         description: "Interrupt launcher keybind"
-        onPressed: root.launcherInterrupted = true
+        onPressed: root._launcherInterrupted = true
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "clipboard"
         description: "Toggle clipboard manager"
-        onPressed: toggleDrawers(drawers => drawers.toggleCommand("clipboard"))
+        onPressed: root._toggleDrawers(drawers => drawers.toggleCommand("clipboard"))
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "calculator"
         description: "Toggle calculator"
-        onPressed: toggleDrawers(drawers => drawers.toggleCommand("calculator"))
+        onPressed: root._toggleDrawers(drawers => drawers.toggleCommand("calculator"))
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "emoji"
         description: "Toggle emoji picker"
-        onPressed: toggleDrawers(drawers => drawers.toggleCommand("emoji"))
+        onPressed: root._toggleDrawers(drawers => drawers.toggleCommand("emoji"))
     }
 
     GlobalShortcut {
         appid: "matushell"
         name: "wallpaperCarousel"
         description: "Toggle wallpaper carousel"
-        onPressed: toggleDrawers(drawers => drawers.toggleCommand("wallpaper"))
+        onPressed: root._toggleDrawers(drawers => drawers.toggleCommand("wallpaper"))
     }
 }

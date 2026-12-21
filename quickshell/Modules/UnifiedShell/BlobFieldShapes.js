@@ -4,8 +4,7 @@
 const Horizontal = 0
 const Vertical = 1
 
-// Rounded corners for a shape docked on one screen edge: bezel-side corners 0,
-// free corners radius. Shared by every blob-field feeder's corner table.
+// Bezel-side corners 0, free corners radius.
 function edgeCorners(orientation, atStart, radius) {
     if (orientation === Vertical)
         return atStart ? {

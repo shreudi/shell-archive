@@ -10,33 +10,20 @@ import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Views
 
-// Launcher body: search field, apps/command mode switching, and the Loader
-// hosting the active view.
-//
-// View contract — every command view (see LauncherCommands.qml) must:
-//   - declare `filterText` (driven by the search text) and `implicitHeight`
-//   - emit `closeRequested` when an entry is activated
-//   - implement `refresh()` (re-filter from the current filterText); when
-//     list-based, also `selectUp()`/`selectDown()`/`activateCurrent()`
-//   - optionally implement `deleteCurrent()`, `dismiss()` (launcher closed —
-//     the instance survives the close in the retained loader, so views with
-//     live side effects pause them here), `cycleSourceIndex(delta)` (←/→
-//     source-colour cycling, wallpaper carousel) and emit `commandActivated(cmd)`
+// Launcher body: search field, mode switching, and active view loader.
 Item {
     id: root
 
-    // --- Public API ---
-    property var decodedImages: ({}) // Shared decoded-image cache
+    property var decodedImages: ({})
     property string mode: "apps"
-    property Component appView: AppView {} // default view for the launcher is AppView
+    property Component appView: AppView {}
     property bool spotlightMode: false
+    readonly property bool hasContent: _showHints || (_activeItem !== null && _activeItem.implicitHeight > 0)
 
-    // --- Local State ---
-    // Guards searchField.onTextChanged while a mode is switching
-    property bool modeSwitching: false
-    property var activeCommand: null
-    property string commandFilterText: ""
-    readonly property Loader activeLoader: {
+    property bool _modeSwitching: false
+    property var _activeCommand: null
+    property string _commandFilterText: ""
+    readonly property Loader _activeLoader: {
         if (root.mode === "clipboard")
             return clipboardLoader
         if (root.mode === "emoji")
@@ -51,17 +38,15 @@ Item {
             return coloursLoader
         return appLoader
     }
-    readonly property Item activeItem: activeLoader.item
-    readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
+    readonly property Item _activeItem: _activeLoader.item
+    readonly property bool _dockAtTop: MatusConfig.bar.position === "bottom"
     readonly property bool _simple: MatusConfig.launcher.style === "simple"
-    readonly property bool _searchAtTop: dockAtTop || spotlightMode
-    readonly property bool _showHints: !spotlightMode || activeCommand !== null || commandFilterText.trim().length > 0
-    readonly property bool hasContent: _showHints || (activeItem !== null && activeItem.implicitHeight > 0)
+    readonly property bool _searchAtTop: _dockAtTop || spotlightMode
+    readonly property bool _showHints: !spotlightMode || _activeCommand !== null || _commandFilterText.trim().length > 0
 
     signal closeRequested
 
-    // --- Mode Switching ---
-    function cancelAllPending() {
+    function _cancelAllPending() {
         const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader, coloursLoader]
         for (let i = 0; i < loaders.length; i++) {
             const item = loaders[i].item
@@ -74,72 +59,58 @@ Item {
         }
     }
 
-    function playViewAnims() {
+    function _playViewAnims() {
         fieldAnim.reset()
         fieldAnim.start()
         listAnim.reset()
         listAnim.start()
     }
 
-    function switchToAppsMode() {
-        // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
-        // resident loaders no longer destroy views on mode switch.
-        const outgoing = root.activeItem
-        playViewAnims()
-        modeSwitching = true
+    function _switchToAppsMode() {
+        const outgoing = root._activeItem
+        _playViewAnims()
+        _modeSwitching = true
         mode = "apps"
         if (outgoing && outgoing.dismiss && outgoing !== appLoader.item)
             outgoing.dismiss()
         searchField.text = ""
-        activeCommand = null
-        commandFilterText = ""
+        _activeCommand = null
+        _commandFilterText = ""
         appLoader.active = true
-        modeSwitching = false
-        if (appLoader.item && appLoader.item.refresh) {
-            // Force an instant refresh so a reused AppView doesn't height-jump on open.
+        _modeSwitching = false
+        if (appLoader.item && appLoader.item.refresh)
             appLoader.item.refresh()
-        }
-        cancelAllPending()
+        _cancelAllPending()
     }
 
-    function switchToCommandMode(cmd, initialText, isOpening) {
-        // Dismiss the outgoing view (e.g. stop a live wallpaper preview) —
-        // resident loaders no longer destroy views on mode switch.
-        const outgoing = root.activeItem
-        playViewAnims()
-        modeSwitching = true
+    function _switchToCommandMode(cmd, initialText, isOpening) {
+        const outgoing = root._activeItem
+        _playViewAnims()
+        _modeSwitching = true
         mode = cmd.name
         if (outgoing && outgoing.dismiss)
             outgoing.dismiss()
         searchField.text = initialText || ""
-        activeCommand = cmd
-        commandFilterText = initialText || ""
-        const targetLoader = root.activeLoader
+        _activeCommand = cmd
+        _commandFilterText = initialText || ""
+        const targetLoader = root._activeLoader
         targetLoader.active = true
-        modeSwitching = false
-        if (targetLoader.item && targetLoader.item.refresh) {
-            // Force an instant refresh so a reused view doesn't height-jump on open.
+        _modeSwitching = false
+        if (targetLoader.item && targetLoader.item.refresh)
             targetLoader.item.refresh()
-        }
-        cancelAllPending()
+        _cancelAllPending()
         MatusLogger.log("Launcher", "Activated command: " + cmd.name)
     }
 
-    // Command chosen from the ">suggestion" list, "action" commands run and
-    // close the launcher, "view" commands switch into their view.
-    function handleCommandActivated(cmd) {
+    function _handleCommandActivated(cmd) {
         if (cmd.action) {
             cmd.action()
             closeRequested()
             return
         }
-        switchToCommandMode(cmd, "")
+        _switchToCommandMode(cmd, "")
     }
 
-    // Called by Launcher.close() — lets the active view pause live effects
-    // while it sits retained-but-hidden until the next open. Search clearing
-    // waits for present() (same frame as isOpen = true) so closing never
-    // re-filters or rebuilds models mid-animation.
     function notifyClosed() {
         const loaders = [appLoader, clipboardLoader, emojiLoader, calculatorLoader, wallpaperLoader, schemeLoader, coloursLoader]
         for (let i = 0; i < loaders.length; i++) {
@@ -148,15 +119,14 @@ Item {
         }
     }
 
-    // --- Public Entry Points ---
     function openCommand(commandName, initialText, isOpening) {
         const cmd = LauncherCommands.byName(commandName)
         if (cmd && cmd.view)
-            switchToCommandMode(cmd, initialText || "", isOpening)
+            _switchToCommandMode(cmd, initialText || "", isOpening)
     }
 
     function reset() {
-        switchToAppsMode()
+        _switchToAppsMode()
     }
 
     function forceSearchFocus() {
@@ -165,45 +135,43 @@ Item {
 
     function cycleMode(forward) {
         const modes = ["apps"].concat(LauncherCommands.commands.filter(c => c.view && LauncherCommands.isCommandAvailable(c)).map(c => c.name))
-        let currentIdx = modes.indexOf(activeCommand ? activeCommand.name : (mode === "commands" ? "apps" : mode))
+        let currentIdx = modes.indexOf(_activeCommand ? _activeCommand.name : (mode === "commands" ? "apps" : mode))
         if (currentIdx === -1)
             currentIdx = 0
         const nextIdx = (currentIdx + (forward ? 1 : -1) + modes.length) % modes.length
         const nextMode = modes[nextIdx]
 
         if (nextMode === "apps")
-            switchToAppsMode()
+            _switchToAppsMode()
         else
             openCommand(nextMode, "")
     }
 
     function deleteCurrentEntry() {
-        if (activeCommand && root.activeItem && root.activeItem.deleteCurrent) {
-            root.activeItem.deleteCurrent()
+        if (_activeCommand && root._activeItem && root._activeItem.deleteCurrent) {
+            root._activeItem.deleteCurrent()
             return true
         }
         return false
     }
 
-    // Wide views (e.g. the wallpaper carousel) widen the drawer past the
-    // dock-panel default, views without implicitWidth keep the current width.
     implicitWidth: {
         let w = Theming.dockPanelWidth - 2 * (root.spotlightMode ? Theming.spacing : Theming.panelPaddingLg)
-        if (root.activeItem && root.activeItem.implicitWidth > w)
-            w = root.activeItem.implicitWidth
+        if (root._activeItem && root._activeItem.implicitWidth > w)
+            w = root._activeItem.implicitWidth
         return w
     }
 
     implicitHeight: {
         let contentH = 0
-        if (root.activeItem && (!root.spotlightMode || root.activeItem.implicitHeight > 0))
-            contentH = root.activeItem.implicitHeight + (root._simple ? Theming.spacingLg : Theming.spacingMd)
+        if (root._activeItem && (!root.spotlightMode || root._activeItem.implicitHeight > 0))
+            contentH = root._activeItem.implicitHeight + (root._simple ? Theming.spacingLg : Theming.spacingMd)
 
         const hintsH = root._showHints ? (controlHints.height + Theming.spacing) : 0
         return contentH + searchBar.height + hintsH
     }
 
-    // Row of navigation/action hints — always anchored at the bottom of the launcher.
+    // Key hints row
     Row {
         id: controlHints
 
@@ -226,7 +194,7 @@ Item {
 
         KeyHint {
             key: "Enter"
-            label: root.activeCommand ? (root.mode === "wallpaper" || root.mode === "scheme" || root.mode === "colours" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
+            label: root._activeCommand ? (root.mode === "wallpaper" || root.mode === "scheme" || root.mode === "colours" ? "Apply" : "Copy") : (root.mode === "commands" ? "Select" : "Open")
         }
 
         KeyHint {
@@ -235,7 +203,7 @@ Item {
         }
     }
 
-    // Primary search bar: outer pill hosting the mode icon, recessed inner input pill, and optional clear button.
+    // Search bar
     Rectangle {
         id: searchBar
 
@@ -255,7 +223,7 @@ Item {
             }
         }
 
-        // Contextual search/mode icon — shape morphs per active mode in Material style, flat in Simple (Spotlight) style
+        // Mode icon
         MatusIconButton {
             id: searchIcon
 
@@ -268,10 +236,10 @@ Item {
             bgColor: root._simple ? "transparent" : Theming.primaryContainer
             iconColor: root._simple ? Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary) : Theming.primaryContainerOn
             iconSize: root._simple ? Theming.iconSizeLg : Theming.iconSizeSm
-            morphShape: root.activeCommand ? root.activeCommand.shape : LauncherCommands.defaultShape
+            morphShape: root._activeCommand ? root._activeCommand.shape : LauncherCommands.defaultShape
             iconName: {
-                if (root.activeCommand)
-                    return root.activeCommand.icon
+                if (root._activeCommand)
+                    return root._activeCommand.icon
 
                 if (root.mode === "commands")
                     return "terminal"
@@ -280,7 +248,7 @@ Item {
             }
         }
 
-        // Recessed inner pill for the text input (transparent in Simple/Spotlight style)
+        // Input pill
         Rectangle {
             id: inputPill
 
@@ -301,7 +269,7 @@ Item {
                 }
             }
 
-            // Primary search input — drives app results, command suggestions (>) and shorthand switching.
+            // Search input
             TextField {
                 id: searchField
 
@@ -313,8 +281,8 @@ Item {
                     if (root.mode === "commands")
                         return "Type a command..."
 
-                    if (root.activeCommand && root.activeCommand.placeholder)
-                        return root.activeCommand.placeholder
+                    if (root._activeCommand && root._activeCommand.placeholder)
+                        return root._activeCommand.placeholder
 
                     return "Search..."
                 }
@@ -334,20 +302,20 @@ Item {
                 onTextEdited: searchField._prevLen = MatusSoundService.playKeyEdit(searchField._prevLen, searchField.text.length)
                 onTextChanged: {
                     searchField._prevLen = searchField.text.length
-                    if (root.modeSwitching)
+                    if (root._modeSwitching)
                         return
                     const text = searchField.text
-                    if (root.activeCommand) {
-                        root.commandFilterText = text
+                    if (root._activeCommand) {
+                        root._commandFilterText = text
                         return
                     }
                     const matched = LauncherCommands.matchShorthand(text)
                     if (matched) {
-                        root.switchToCommandMode(matched.command, matched.arg)
+                        root._switchToCommandMode(matched.command, matched.arg)
                         return
                     }
 
-                    root.commandFilterText = text
+                    root._commandFilterText = text
                     if (text.length > 0 && text.charAt(0) === '>') {
                         if (root.mode !== "commands")
                             root.mode = "commands"
@@ -357,38 +325,33 @@ Item {
                     }
                 }
                 onAccepted: {
-                    if (root.activeItem && root.activeItem.activateCurrent) {
-                        root.activeItem.activateCurrent()
+                    if (root._activeItem && root._activeItem.activateCurrent) {
+                        root._activeItem.activateCurrent()
                     }
                 }
 
-                // --- Unified Keyboard Routing ---
-
-                // For wallpaper carousel cycle
                 Keys.onUpPressed: function (event) {
-                    if (root.activeItem && root.activeItem.selectUp)
-                        root.activeItem.selectUp()
+                    if (root._activeItem && root._activeItem.selectUp)
+                        root._activeItem.selectUp()
                     event.accepted = true
                 }
 
                 Keys.onDownPressed: function (event) {
-                    if (root.activeItem && root.activeItem.selectDown)
-                        root.activeItem.selectDown()
+                    if (root._activeItem && root._activeItem.selectDown)
+                        root._activeItem.selectDown()
                     event.accepted = true
                 }
 
-                // For wallpaper carousel source cycling (←/→) — only when search is empty, otherwise let the cursor move.
                 Keys.onLeftPressed: function (event) {
-                    if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
-                        event.accepted = root.activeItem.cycleSourceIndex(-1)
+                    if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root._activeItem && root._activeItem.cycleSourceIndex)
+                        event.accepted = root._activeItem.cycleSourceIndex(-1)
                 }
 
                 Keys.onRightPressed: function (event) {
-                    if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root.activeItem && root.activeItem.cycleSourceIndex)
-                        event.accepted = root.activeItem.cycleSourceIndex(1)
+                    if (event.modifiers === Qt.NoModifier && searchField.text.length === 0 && root._activeItem && root._activeItem.cycleSourceIndex)
+                        event.accepted = root._activeItem.cycleSourceIndex(1)
                 }
 
-                // Cycle through mode (views app, clipboard, wallpaper)
                 Keys.onTabPressed: function (event) {
                     root.cycleMode(true)
                     event.accepted = true
@@ -403,19 +366,18 @@ Item {
                     if (root.mode === "apps") {
                         root.closeRequested()
                     } else {
-                        root.switchToAppsMode()
+                        root._switchToAppsMode()
                     }
                     event.accepted = true
                 }
 
-                // Delete the currently selected entry (for clipboard).
                 Keys.onDeletePressed: function (event) {
                     event.accepted = root.deleteCurrentEntry()
                 }
             }
         }
 
-        // Clipboard Clear All
+        // Clipboard clear all button
         MatusIconButton {
             id: clearBtn
 
@@ -430,8 +392,8 @@ Item {
             bgColor: root._simple ? "transparent" : Theming.primaryContainer
             iconName: "clear_all"
             onClicked: {
-                if (root.activeItem && root.activeItem.clearAll)
-                    root.activeItem.clearAll()
+                if (root._activeItem && root._activeItem.clearAll)
+                    root._activeItem.clearAll()
                 searchField.forceActiveFocus()
             }
         }
@@ -444,16 +406,14 @@ Item {
         }
     }
 
-    // Spotlight hairline divider between search bar and results list in Simple style
     MatusDivider {
-        visible: root._simple && root.activeItem !== null && root.activeItem.implicitHeight > 0
+        visible: root._simple && root._activeItem !== null && root._activeItem.implicitHeight > 0
         anchors.left: parent.left
         anchors.right: parent.right
         y: root._searchAtTop ? (searchBar.y + searchBar.height + Math.round(Theming.spacingLg / 2)) : (searchBar.y - Math.round(Theming.spacingLg / 2))
     }
 
-    // Active view, lives on the card's morphing edge, glued to the field's
-    // far side (below on top-dock, above on bottom-dock).
+    // Active view container
     Item {
         id: viewContainer
 
@@ -463,7 +423,7 @@ Item {
             const gap = root._simple ? Theming.spacingLg : Theming.spacingMd
             return root._searchAtTop ? (searchBar.y + searchBar.height + gap) : (searchBar.y - gap - height)
         }
-        height: root.activeItem ? root.activeItem.implicitHeight : 0
+        height: root._activeItem ? root._activeItem.implicitHeight : 0
         transform: Translate {
             id: listTranslate
 
@@ -528,15 +488,15 @@ Item {
 
         anchors.fill: parent
         active: false
-        visible: root.activeLoader === vLoader && active && item !== null
+        visible: root._activeLoader === vLoader && active && item !== null
 
         onLoaded: {
             item.filterText = Qt.binding(function () {
-                return root.commandFilterText
+                return root._commandFilterText
             })
             if (item.commandActivated) {
                 item.commandActivated.connect(function (cmd) {
-                    root.handleCommandActivated(cmd)
+                    root._handleCommandActivated(cmd)
                 })
             }
             if (typeof item.launcherContent !== "undefined")
@@ -552,7 +512,6 @@ Item {
         }
     }
 
-    // Keycap chip + adjacent label, e.g. [Enter] Open.
     component KeyHint: Row {
         id: hint
 

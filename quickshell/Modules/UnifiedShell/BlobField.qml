@@ -1,16 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
 
 // Single-pass SDF blob field for the unified shell chrome silhouettes.
 Item {
     id: root
 
     property var shapes: []
-    // Jelly slap dents on the frame band: { x, y, radius, depth } junction
-    // descriptors from the feeders' closing springs, up to three — see
-    // blobfield.frag. Snapshot+flushed with the shapes.
+    // Up to 3 frame-band dents: { x, y, radius, depth }.
     property var dents: []
     // One anchor-local dent on a body shape: { x, y, radiusX, radiusY, depth, target }.
     property var shapeDent: null
@@ -130,8 +127,7 @@ Item {
         return Qt.vector4d((loX + hiX) * 0.5, (loY + hiY) * 0.5, Math.max((hiX - loX) * 0.5, 0), Math.max((hiY - loY) * 0.5, 0))
     }
 
-    // Partition active frame strips and shape bounding boxes into strictly
-    // non-overlapping quads so blending never double-shades overlapping seams.
+    // Partition active strips and shapes into non-overlapping quads to avoid double-blending seams.
     function _computeQuads(shapeList: var, count: int): var {
         const w = Math.ceil(root.width)
         const h = Math.ceil(root.height)

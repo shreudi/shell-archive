@@ -10,34 +10,30 @@ import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Notifications.Components
 
-// Grouped notification card: hosts one or more notifications for a single app
+// Grouped notification card for a single app.
 Item {
     id: root
 
     required property var modelData
-    readonly property var groupData: modelData || null
-    readonly property var notifications: (groupData && groupData.notifications) ? groupData.notifications : []
-    readonly property int notificationCount: notifications.length
-    readonly property var latestNotif: notificationCount > 0 ? notifications[0] : null
-    readonly property bool isCritical: groupData ? !!groupData.isCritical : false
-    readonly property real latestTime: groupData ? (groupData.latestTime ?? 0) : 0
-
-    // Bumped by the panel every 30s so relative timestamps re-render
     property real timeTick: 0
     property bool panelOpen: true
+
+    readonly property var _groupData: modelData || null
+    readonly property var _notifications: (_groupData && _groupData.notifications) ? _groupData.notifications : []
+    readonly property int _notificationCount: _notifications.length
+    readonly property var _latestNotif: _notificationCount > 0 ? _notifications[0] : null
+    readonly property bool _isCritical: _groupData ? !!_groupData.isCritical : false
+    readonly property real _latestTime: _groupData ? (_groupData.latestTime ?? 0) : 0
+    readonly property real _groupSwipeThreshold: width * 0.35
+    // Cap expanded groups so huge histories don't bulk-instantiate delegates.
+    readonly property int _renderCap: 100
+    readonly property int _visibleCount: Math.min(_expanded || _notificationCount <= 2 ? _notificationCount : 2, _renderCap)
+
     property bool _expanded: false
     property bool _animateHeight: false
-
     property real _groupSwipeX: 0
-    readonly property real groupSwipeThreshold: width * 0.35
-    // Expanded groups render at most this many newest entries: a multi-thousand-entry
-    // group must not bulk-instantiate its whole delegate tree at once (performance.md §12)
-    readonly property int _renderCap: 100
-    // Entries actually instantiated in the inner list. Held at the pre-collapse count
-    // while the morph animation runs so exiting cards shrink instead of vanishing,
-    // then trimmed by expandTimer once the height animation is done.
+    // Held at pre-collapse count while shrinking; trimmed by expandTimer.
     property int _renderedCount: 2
-    readonly property int visibleCount: Math.min(_expanded || notificationCount <= 2 ? notificationCount : 2, _renderCap)
 
     signal dismissGroupClicked(var notifications)
     signal dismissNotificationClicked(var notifData)
@@ -51,15 +47,11 @@ Item {
         groupExitAnim.start()
     }
 
-    // Presence of an inner card as an edge neighbor: 1 = firmly sharing an
-    // edge, 0 = gone or still growing in after a removal reflow
+    // Match delegates by `presence` marker because Repeater child slots shift on insert.
     function _itemPresence(idx) {
-        // Resolve delegates by their `presence` marker instead of raw children
-        // indexing: the Repeater's own slot in itemsColumn.children shifts around
-        // depending on how the engine stacked model inserts
-        var seen = -1
-        for (var i = 0; i < itemsColumn.children.length; i++) {
-            var n = itemsColumn.children[i]
+        let seen = -1
+        for (let i = 0; i < itemsColumn.children.length; i++) {
+            const n = itemsColumn.children[i]
             if (n && n.presence !== undefined) {
                 seen++
                 if (seen === idx)
@@ -80,22 +72,17 @@ Item {
     }
 
     on_ExpandedChanged: {
-        // Expanding sizes the list to the render cap immediately.
-        // Collapsing leaves _renderedCount as-is so every currently-rendered card
-        // stays alive through the shrink animation; expandTimer trims it afterwards.
         if (root._expanded)
-            _renderedCount = Math.min(root.notificationCount, root._renderCap)
+            _renderedCount = Math.min(root._notificationCount, root._renderCap)
         _animateHeight = true
         expandTimer.restart()
     }
 
-    onGroupDataChanged: {
+    on_GroupDataChanged: {
         _groupSwipeX = 0
         contentCard.opacity = 1.0
-        // Grow the render window when new notifications arrive while expanded,
-        // so the connected-card seam stays intact (capped at _renderCap)
         if (root._expanded)
-            _renderedCount = Math.min(root.notificationCount, root._renderCap)
+            _renderedCount = Math.min(root._notificationCount, root._renderCap)
     }
 
     Timer {
@@ -104,9 +91,8 @@ Item {
         interval: 350
         onTriggered: {
             root._animateHeight = false
-            // Collapse animation done: drop the hidden cards beyond the 2-card preview
             if (!root._expanded)
-                root._renderedCount = Math.min(root.notificationCount, 2)
+                root._renderedCount = Math.min(root._notificationCount, 2)
         }
     }
 
@@ -169,7 +155,7 @@ Item {
                     yAxis.enabled: false
                     onActiveChanged: {
                         if (!active) {
-                            if (Math.abs(root._groupSwipeX) > root.groupSwipeThreshold)
+                            if (Math.abs(root._groupSwipeX) > root._groupSwipeThreshold)
                                 root._startGroupExit(root._groupSwipeX < 0)
                             else
                                 groupSnapBackAnim.start()
@@ -188,12 +174,12 @@ Item {
 
                     NotificationIcon {
                         Layout.alignment: Qt.AlignVCenter
-                        notifData: root.latestNotif
-                        isCritical: root.isCritical
+                        notifData: root._latestNotif
+                        isCritical: root._isCritical
                         squircle: true
                     }
 
-                    // Metadata text column: App name + relative timestamp
+                    // App name and timestamp
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
@@ -204,7 +190,7 @@ Item {
                             spacing: Theming.spacingSm
 
                             MatusText {
-                                text: root.groupData ? root.groupData.appName : ""
+                                text: root._groupData ? root._groupData.appName : ""
                                 color: Theming.primary
                                 size: Theming.fontSizeNormal
                                 weight: MatusText.Weight.DemiBold
@@ -220,7 +206,7 @@ Item {
                             MatusText {
                                 text: {
                                     root.timeTick
-                                    return MatusNotificationService.relativeTime(root.latestTime)
+                                    return MatusNotificationService.relativeTime(root._latestTime)
                                 }
                                 color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
                                 size: Theming.fontSizeSmall
@@ -236,15 +222,15 @@ Item {
                     NotificationGroupButton {
                         id: countBadge
 
-                        visible: root.notificationCount > 1
+                        visible: root._notificationCount > 1
                         Layout.alignment: Qt.AlignVCenter
                         iconName: "expand_more"
-                        text: root.notificationCount.toString()
+                        text: root._notificationCount.toString()
                         rotated: root._expanded
                         onClicked: root._expanded = !root._expanded
                     }
 
-                    // Clear group / dismiss button
+                    // Dismiss group button
                     NotificationGroupButton {
                         Layout.alignment: Qt.AlignVCenter
                         iconName: "close"
@@ -260,7 +246,6 @@ Item {
                 width: parent.width
                 spacing: Theming.spacingSm
 
-                // Slide remaining cards into place when a sibling leaves
                 move: Transition {
                     NumberAnimation {
                         property: "y"
@@ -273,7 +258,7 @@ Item {
                 Repeater {
                     model: ScriptModel {
                         objectProp: "notifId"
-                        values: root.notifications.slice(0, root._renderedCount)
+                        values: root._notifications.slice(0, root._renderedCount)
                     }
 
                     delegate: NotificationItemDelegate {
@@ -283,7 +268,7 @@ Item {
                         width: itemsColumn.width
                         notifData: modelData
                         itemIndex: index
-                        isSingle: root.notificationCount === 1
+                        isSingle: root._notificationCount === 1
                         timeTick: root.timeTick
                         onDismissClicked: function (data) {
                             root.dismissNotificationClicked(data)
@@ -294,15 +279,15 @@ Item {
                 }
             }
 
-            // Expand/collapse footer segment, last connected segment
+            // Expand/collapse footer
             NotificationConnectedCard {
                 id: footerSegment
 
                 width: parent.width
                 implicitHeight: Math.round(28 * Theming.paddingMultiplier)
                 height: implicitHeight
-                visible: root.notificationCount > 2
-                topFree: root.visibleCount > 0 ? 1 - root._itemPresence(root.visibleCount - 1) : 1
+                visible: root._notificationCount > 2
+                topFree: root._visibleCount > 0 ? 1 - root._itemPresence(root._visibleCount - 1) : 1
                 bottomFree: 1.0
                 customColor: Theming.withAlpha(Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
                 scale: footerArea.containsPress ? 0.98 : (footerArea.containsMouse ? 1.015 : 1.0)
@@ -373,7 +358,7 @@ Item {
 
                     MatusText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root._expanded ? "Show less" : ("+ " + (root.notificationCount - 2) + " more")
+                        text: root._expanded ? "Show less" : ("+ " + (root._notificationCount - 2) + " more")
                         color: footerArea.containsMouse ? Theming.surfaceOn : Theming.withAlpha(Theming.surfaceOn, Theming.opacitySecondary)
                         size: Theming.fontSizeSmaller
                         weight: MatusText.Weight.Medium
@@ -422,7 +407,7 @@ Item {
 
             property bool leftExit: true
 
-            onStopped: root.dismissGroupClicked(root.notifications)
+            onStopped: root.dismissGroupClicked(root._notifications)
 
             NumberAnimation {
                 target: root
@@ -451,31 +436,29 @@ Item {
         property bool isSingle: false
         property color contentColor: Theming.surfaceOn
         property real timeTick: 0
+        readonly property real presence: (1 - _depart) * (innerCard.implicitHeight > 0 ? Math.min(1, height / innerCard.implicitHeight) : 0)
 
-        readonly property real notifTime: notifData ? (notifData.timestamp ?? notifData.createdAt ?? 0) : 0
-        readonly property bool isCritical: notifData ? !!(notifData.isCritical || notifData.urgency === 2) : false
-        readonly property bool hasActions: !!(notifData && notifData.actions && notifData.actions.length > 0)
-        readonly property bool hasSummary: !!(notifData && notifData.summary && notifData.summary.length > 0)
-        readonly property bool hasBody: !!(notifData && notifData.body && notifData.body.length > 0)
-        readonly property string imageSrc: {
+        readonly property real _notifTime: notifData ? (notifData.timestamp ?? notifData.createdAt ?? 0) : 0
+        readonly property bool _hasActions: !!(notifData && notifData.actions && notifData.actions.length > 0)
+        readonly property bool _hasSummary: !!(notifData && notifData.summary && notifData.summary.length > 0)
+        readonly property bool _hasBody: !!(notifData && notifData.body && notifData.body.length > 0)
+        readonly property string _imageSrc: {
             if (!notifData)
                 return ""
-            var raw = notifData.resolvedImage || notifData.cachedImagePath || notifData.image || ""
+            const raw = notifData.resolvedImage || notifData.cachedImagePath || notifData.image || ""
             if (raw.startsWith("/") && !raw.startsWith("file://"))
                 return "file://" + raw
             return raw
         }
-        readonly property bool hasPreviewImage: !!(notifData && notifData.image && notifData.image !== "" && notifData.image !== notifData.appIcon && imageSrc !== "")
-
+        readonly property bool _hasPreviewImage: !!(notifData && notifData.image && notifData.image !== "" && notifData.image !== notifData.appIcon && _imageSrc !== "")
+        readonly property real _itemSwipeThreshold: width * 0.35
+        readonly property bool _isHidden: !root._expanded && itemIndex >= root._visibleCount
+        readonly property real _depart: _itemSwipeThreshold > 0 ? Math.min(1, Math.abs(_itemSwipeX) / _itemSwipeThreshold) : 0
+        readonly property real _topEdgePresence: itemIndex > 0 ? root._itemPresence(itemIndex - 1) : 0
+        readonly property real _bottomEdgePresence: itemIndex + 1 < root._visibleCount ? root._itemPresence(itemIndex + 1) : root._notificationCount > 2 ? 1 : 0
+        readonly property real _topFree: Math.max(_depart, 1 - _topEdgePresence)
+        readonly property real _bottomFree: Math.max(_depart, 1 - _bottomEdgePresence)
         property real _itemSwipeX: 0
-        readonly property real itemSwipeThreshold: width * 0.35
-        readonly property bool isHidden: !root._expanded && itemIndex >= root.visibleCount
-        readonly property real depart: itemSwipeThreshold > 0 ? Math.min(1, Math.abs(_itemSwipeX) / itemSwipeThreshold) : 0
-        readonly property real presence: (1 - depart) * (innerCard.implicitHeight > 0 ? Math.min(1, height / innerCard.implicitHeight) : 0)
-        readonly property real topEdgePresence: itemIndex > 0 ? root._itemPresence(itemIndex - 1) : 0
-        readonly property real bottomEdgePresence: itemIndex + 1 < root.visibleCount ? root._itemPresence(itemIndex + 1) : root.notificationCount > 2 ? 1 : 0
-        readonly property real topFree: Math.max(depart, 1 - topEdgePresence)
-        readonly property real bottomFree: Math.max(depart, 1 - bottomEdgePresence)
 
         signal dismissClicked(var data)
         signal actionInvoked
@@ -494,11 +477,11 @@ Item {
         }
 
         width: parent ? parent.width : 0
-        implicitHeight: isHidden ? 0 : innerCard.implicitHeight
+        implicitHeight: _isHidden ? 0 : innerCard.implicitHeight
         height: implicitHeight
         visible: height > 0
-        clip: isHidden || (root._animateHeight && height < innerCard.implicitHeight)
-        opacity: isHidden ? 0 : 1.0
+        clip: _isHidden || (root._animateHeight && height < innerCard.implicitHeight)
+        opacity: _isHidden ? 0 : 1.0
 
         Behavior on height {
             enabled: root._animateHeight
@@ -522,7 +505,7 @@ Item {
             yAxis.enabled: false
             onActiveChanged: {
                 if (!active) {
-                    if (Math.abs(itemRoot._itemSwipeX) > itemRoot.itemSwipeThreshold)
+                    if (Math.abs(itemRoot._itemSwipeX) > itemRoot._itemSwipeThreshold)
                         itemRoot._startItemExit(itemRoot._itemSwipeX < 0)
                     else
                         itemSnapBackAnim.start()
@@ -566,7 +549,6 @@ Item {
             }
         }
 
-        // Inner card Connected-group segment
         NotificationConnectedCard {
             id: innerCard
 
@@ -575,8 +557,8 @@ Item {
             implicitHeight: itemColumn.implicitHeight + Theming.panelPaddingSm * 2
             height: implicitHeight
             customColor: Theming.withAlpha(innerHover.hovered ? Theming.surfaceContainerHighest : Theming.surfaceContainerHigh, MatusConfig.appearance.layerTransparency)
-            topFree: itemRoot.topFree
-            bottomFree: itemRoot.bottomFree
+            topFree: itemRoot._topFree
+            bottomFree: itemRoot._bottomFree
             animatedCorners: !itemSwipeHandler.active
             scale: itemSwipeHandler.active ? 1.0 : (innerHover.hovered ? 1.010 : 1.0)
             transformOrigin: Item.Center
@@ -615,11 +597,11 @@ Item {
                 anchors.margins: Theming.panelPaddingSm
                 spacing: Theming.spacingSm
 
-                // Summary and relative timestamp row + item dismiss
+                // Summary and dismiss row
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theming.spacingSm
-                    visible: itemRoot.hasSummary
+                    visible: itemRoot._hasSummary
 
                     MatusText {
                         Layout.fillWidth: true
@@ -632,16 +614,15 @@ Item {
                     }
 
                     MatusText {
-                        visible: !itemRoot.isSingle && itemRoot.notifTime > 0
+                        visible: !itemRoot.isSingle && itemRoot._notifTime > 0
                         text: {
                             itemRoot.timeTick
-                            return MatusNotificationService.relativeTime(itemRoot.notifTime)
+                            return MatusNotificationService.relativeTime(itemRoot._notifTime)
                         }
                         color: Theming.withAlpha(itemRoot.contentColor, Theming.opacityHint)
                         size: Theming.fontSizeSmaller
                     }
 
-                    // Item dismiss button (shown on multi-item groups)
                     NotificationGroupButton {
                         visible: !itemRoot.isSingle
                         Layout.alignment: Qt.AlignVCenter
@@ -652,17 +633,17 @@ Item {
                     }
                 }
 
-                // Content row: Body text on the left, compact image circle on the right
+                // Body text and thumbnail
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theming.spacingSm
-                    visible: itemRoot.hasBody || itemRoot.hasPreviewImage
+                    visible: itemRoot._hasBody || itemRoot._hasPreviewImage
 
                     MatusText {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
                         text: itemRoot.notifData ? itemRoot.notifData.body : ""
-                        visible: itemRoot.hasBody
+                        visible: itemRoot._hasBody
                         color: Theming.withAlpha(itemRoot.contentColor, Theming.opacitySecondary)
                         size: Theming.fontSizeSmall
                         wrapMode: Text.WordWrap
@@ -676,9 +657,9 @@ Item {
                         }
                     }
 
-                    // Compact image thumbnail circle
+                    // Preview thumbnail
                     Rectangle {
-                        visible: itemRoot.hasPreviewImage
+                        visible: itemRoot._hasPreviewImage
                         Layout.alignment: Qt.AlignTop
                         implicitWidth: Theming.iconCircleSize
                         implicitHeight: Theming.iconCircleSize
@@ -687,7 +668,7 @@ Item {
 
                         MatusMaskedImage {
                             anchors.fill: parent
-                            source: itemRoot.imageSrc
+                            source: itemRoot._imageSrc
                             sourceSize: Qt.size(Theming.iconCircleSize * 2, Theming.iconCircleSize * 2)
                             radius: parent.radius
                             cache: false
@@ -698,7 +679,7 @@ Item {
                 // Action buttons
                 NotificationActions {
                     Layout.fillWidth: true
-                    visible: itemRoot.hasActions
+                    visible: itemRoot._hasActions
                     notifData: itemRoot.notifData
                     onInvoked: itemRoot.actionInvoked()
                 }

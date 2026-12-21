@@ -4,32 +4,28 @@ import QtQuick
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher
 import qs.Modules.Drawers.Launcher.Components
 
-// Apps view: one scrolling list of apps followed by commands.
+// Launcher apps and commands list view.
 Item {
     id: root
 
-    // --- Public API ---
     property string filterText: ""
     property int maxVisibleItems: 8
     property bool spotlightMode: false
 
-    // --- Local State ---
-    property point lastCursorPos: Qt.point(-1, -1)
+    property point _lastCursorPos: Qt.point(-1, -1)
     property var _appIndex: []
     property var _defaultAppModel: []
     property var _commandIndex: []
     property var _iconPathCache: ({})
-    property var foundEntries: []
-    property var filteredCommands: []
-    property var unifiedModel: []
+    property var _foundEntries: []
+    property var _filteredCommands: []
+    property var _unifiedModel: []
     property bool _isCategorized: false
-
-    readonly property bool commandMode: filterText.length > 0 && filterText.charAt(0) === '>'
+    readonly property bool _commandMode: filterText.length > 0 && filterText.charAt(0) === '>'
     readonly property size _iconDecodeSize: Qt.size(Math.round(Theming.iconSizeXl * Screen.devicePixelRatio), Math.round(Theming.iconSizeXl * Screen.devicePixelRatio))
     readonly property var _appsHeader: ({
             "key": "hdr:apps",
@@ -47,23 +43,21 @@ Item {
     signal closeRequested
     signal commandActivated(var cmd)
 
-    // --- Selection ---
-    function firstSelectable() {
-        for (let i = 0; i < unifiedModel.length; i++) {
-            if (!unifiedModel[i].header)
+    function _firstSelectable() {
+        for (let i = 0; i < _unifiedModel.length; i++) {
+            if (!_unifiedModel[i].header)
                 return i
         }
         return -1
     }
 
-    // Section headers are non-interactive — skip them in keyboard navigation.
-    function stepSelectable(dir) {
-        const count = unifiedModel.length
+    function _stepSelectable(dir) {
+        const count = _unifiedModel.length
         if (count === 0)
             return
         let idx = list.currentIndex + dir
         while (idx >= 0 && idx < count) {
-            if (!unifiedModel[idx].header) {
+            if (!_unifiedModel[idx].header) {
                 list.currentIndex = idx
                 list.positionViewAtIndex(idx, ListView.Contain)
                 return
@@ -73,15 +67,15 @@ Item {
     }
 
     function selectUp() {
-        stepSelectable(-1)
+        _stepSelectable(-1)
     }
 
     function selectDown() {
-        stepSelectable(1)
+        _stepSelectable(1)
     }
 
     function activateCurrent() {
-        const item = unifiedModel[list.currentIndex]
+        const item = _unifiedModel[list.currentIndex]
         if (!item || item.header)
             return
         if (item.kind === "cmd") {
@@ -100,8 +94,7 @@ Item {
         }
     }
 
-    // --- Search ---
-    function resolveIconPath(iconName) {
+    function _resolveIconPath(iconName) {
         if (!iconName)
             return ""
         const cached = _iconPathCache[iconName]
@@ -112,7 +105,7 @@ Item {
         return resolved
     }
 
-    function buildAppIndex() {
+    function _buildAppIndex() {
         const source = DesktopEntries.applications.values
         const idx = []
         const defModel = []
@@ -139,7 +132,7 @@ Item {
         _defaultAppModel = defModel
     }
 
-    function ensureCommandIndex() {
+    function _ensureCommandIndex() {
         if (_commandIndex.length > 0)
             return
         const cmds = LauncherCommands.commands
@@ -165,9 +158,9 @@ Item {
         _commandIndex = idx
     }
 
-    function filterApps() {
+    function _filterApps() {
         if (_appIndex.length === 0)
-            buildAppIndex()
+            _buildAppIndex()
         const query = filterText.toLowerCase().trim()
         const results = []
         const source = _appIndex
@@ -178,12 +171,12 @@ Item {
                     break
             }
         }
-        foundEntries = results
+        _foundEntries = results
     }
 
-    function filterCommands() {
-        ensureCommandIndex()
-        const query = commandMode ? filterText.substring(1).toLowerCase().trim() : filterText.toLowerCase().trim()
+    function _filterCommands() {
+        _ensureCommandIndex()
+        const query = _commandMode ? filterText.substring(1).toLowerCase().trim() : filterText.toLowerCase().trim()
         const results = []
         const source = _commandIndex
         for (let i = 0; i < source.length; i++) {
@@ -193,59 +186,54 @@ Item {
             if (query.length === 0 || item.searchBlob.indexOf(query) !== -1)
                 results.push(item.row)
         }
-        filteredCommands = results
+        _filteredCommands = results
     }
 
-    // Flat model for the single categorized list: section headers interleaved
-    // with their rows (header = { header, title, icon }; row = app/cmd item).
-    function rebuildModel() {
+    function _rebuildModel() {
         const m = []
-        if (!commandMode && foundEntries.length > 0) {
+        if (!_commandMode && _foundEntries.length > 0) {
             m.push(_appsHeader)
-            for (let i = 0; i < foundEntries.length; i++)
-                m.push(foundEntries[i])
+            for (let i = 0; i < _foundEntries.length; i++)
+                m.push(_foundEntries[i])
         }
-        if (filteredCommands.length > 0) {
+        if (_filteredCommands.length > 0) {
             m.push(_cmdsHeader)
-            for (let i = 0; i < filteredCommands.length; i++)
-                m.push(filteredCommands[i])
+            for (let i = 0; i < _filteredCommands.length; i++)
+                m.push(_filteredCommands[i])
         }
         _isCategorized = true
-        unifiedModel = m
+        _unifiedModel = m
         unifiedScriptModel.values = m
-        list.currentIndex = firstSelectable()
+        list.currentIndex = _firstSelectable()
         if (list.currentIndex >= 0)
             list.positionViewAtIndex(0, ListView.Beginning)
     }
 
-    // View contract entry point — re-filter from the current filterText.
-    // When no search query is active, bypass filtering/command logic and restore
-    // the cached default application list immediately.
     function refresh() {
         searchDebounceTimer.stop()
         if (filterText.trim().length === 0) {
-            filteredCommands = []
-            foundEntries = []
+            _filteredCommands = []
+            _foundEntries = []
             _isCategorized = false
             if (root.spotlightMode) {
-                unifiedModel = []
+                _unifiedModel = []
                 unifiedScriptModel.values = []
                 list.currentIndex = -1
                 return
             }
             if (_defaultAppModel.length === 0)
-                buildAppIndex()
-            unifiedModel = _defaultAppModel
+                _buildAppIndex()
+            _unifiedModel = _defaultAppModel
             unifiedScriptModel.values = _defaultAppModel
-            list.currentIndex = firstSelectable()
+            list.currentIndex = _firstSelectable()
             if (list.currentIndex >= 0)
                 list.positionViewAtIndex(0, ListView.Beginning)
             return
         }
 
-        filterApps()
-        filterCommands()
-        rebuildModel()
+        _filterApps()
+        _filterCommands()
+        _rebuildModel()
     }
 
     function dismiss() {
@@ -261,7 +249,7 @@ Item {
         }
         searchDebounceTimer.restart()
     }
-    implicitHeight: (unifiedModel.length === 0 && filterText.length > 0) ? noResultsText.height : list.height
+    implicitHeight: (_unifiedModel.length === 0 && filterText.length > 0) ? noResultsText.height : list.height
 
     ScriptModel {
         id: unifiedScriptModel
@@ -344,11 +332,11 @@ Item {
                 id: row
 
                 readonly property bool isCmd: !rowItem.isHeader && rowItem.modelData && rowItem.modelData.kind === "cmd"
-                readonly property string iconSource: !rowItem.isHeader && rowItem.modelData && rowItem.modelData.iconName ? root.resolveIconPath(rowItem.modelData.iconName) : ""
+                readonly property string iconSource: !rowItem.isHeader && rowItem.modelData && rowItem.modelData.iconName ? root._resolveIconPath(rowItem.modelData.iconName) : ""
                 readonly property string iconText: isCmd ? (rowItem.modelData.iconText || "") : ""
                 readonly property string subtitleText: !rowItem.isHeader && rowItem.modelData ? (rowItem.modelData.subtitle || "") : ""
-                readonly property bool groupFirst: root._isCategorized && (rowItem.index === 0 || (root.unifiedModel[rowItem.index - 1]?.header === true))
-                readonly property bool groupLast: root._isCategorized && (rowItem.index === root.unifiedModel.length - 1 || (root.unifiedModel[rowItem.index + 1]?.header === true))
+                readonly property bool groupFirst: root._isCategorized && (rowItem.index === 0 || (root._unifiedModel[rowItem.index - 1]?.header === true))
+                readonly property bool groupLast: root._isCategorized && (rowItem.index === root._unifiedModel.length - 1 || (root._unifiedModel[rowItem.index + 1]?.header === true))
 
                 visible: !rowItem.isHeader
                 anchors.fill: parent
@@ -429,10 +417,10 @@ Item {
                         root.activateCurrent()
                     }
                     onPositionChanged: function (mouse) {
-                        var globalPos = mapToGlobal(mouse.x, mouse.y)
-                        if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                        const globalPos = mapToGlobal(mouse.x, mouse.y)
+                        if (globalPos.x === root._lastCursorPos.x && globalPos.y === root._lastCursorPos.y)
                             return
-                        root.lastCursorPos = globalPos
+                        root._lastCursorPos = globalPos
                         if (list.currentIndex !== rowItem.index)
                             list.currentIndex = rowItem.index
                     }
@@ -441,7 +429,7 @@ Item {
         }
     }
 
-    // Empty state when a query matches nothing.
+    // Empty state
     MatusText {
         id: noResultsText
 
@@ -449,8 +437,8 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: list.rowHeight
-        visible: root.unifiedModel.length === 0 && root.filterText.length > 0
-        text: root.commandMode ? "No commands found" : "No results found"
+        visible: root._unifiedModel.length === 0 && root.filterText.length > 0
+        text: root._commandMode ? "No commands found" : "No results found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeNormal
         weight: MatusText.Weight.DemiBold

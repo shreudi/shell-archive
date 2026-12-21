@@ -9,108 +9,79 @@ import qs.Components.Buttons
 import qs.Components.Overlays
 import qs.Components.Shapes
 
-// Dock widget: horizontal strip of pinned apps, a separator, then running apps
-// for this monitor, with hover-reveal and pinned space reservation.
 Item {
     id: root
 
-    // --- Public API ---
     property var panelScreen: null
     property bool hovered: false
     property bool previewCardHovered: false
-
-    // --- State Exposed to Host ---
-    readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-    readonly property bool isActive: {
-        if (MatusEditMode.active)
-            return MatusEditMode.showDock && MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0
-        return MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0 && !fullscreenActive && ((MatusConfig.dock.pinned && !visHideDock) || root.hovered || (!hasWindows && !visHideDock))
-    }
-    readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
-    readonly property int desiredHeight: Theming.dockHeight
-    readonly property int exclusiveZoneHeight: (MatusConfig.dock.enabled && MatusConfig.dock.pinned && !visHideDock && !fullscreenActive) ? Theming.dockHeight : 0
-
-    // --- Local State ---
-    // When the visualiser is active and auto-hide-dock is on, treat the dock as hover reveal only
-    readonly property bool visHideDock: MatusConfig.visualiser.enabled && MatusConfig.visualiser.autoHideDock && MatusCavaService.active
-    property string pendingUnpinAppId: ""
-
-    // --- Preview State ---
-    // Hover-sustain machine: a candidate must sit under the cursor for
-    // previewDelay (600ms) to open the card; while the card is open, moving
-    // across icons swaps instantly, and the card dies 150ms after neither
-    // the icons nor the card are hovered.
-    property var previewCandidate: null
     property var previewApp: null
     property real previewAnchorX: 0
 
-    // --- Workspace State ---
-    // Use the per-monitor active workspace (not Hyprland.focusedWorkspace which
-    // is the globally focused workspace) so multi-monitor setups report the
-    // correct window state for THIS monitor's dock.
-    readonly property var currentMonitor: Hyprland.monitorFor(root.panelScreen)
-    readonly property string visibleSpecialWorkspaceName: {
-        if (!currentMonitor || !currentMonitor.lastIpcObject)
+    readonly property bool isActive: {
+        if (MatusEditMode.active)
+            return MatusEditMode.showDock && MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0
+        return MatusConfig.dock.enabled && MatusTaskbarService.apps.length > 0 && !_fullscreenActive && ((MatusConfig.dock.pinned && !visHideDock) || root.hovered || (!_hasWindows && !visHideDock))
+    }
+    readonly property int desiredWidth: Math.max(Theming.dockMinWidth, dockRow.implicitWidth + Theming.spacingLg * 2)
+    readonly property int desiredHeight: Theming.dockHeight
+    readonly property int exclusiveZoneHeight: (MatusConfig.dock.enabled && MatusConfig.dock.pinned && !visHideDock && !_fullscreenActive) ? Theming.dockHeight : 0
+    readonly property bool visHideDock: MatusConfig.visualiser.enabled && MatusConfig.visualiser.autoHideDock && MatusCavaService.active
+
+    readonly property bool _dockAtTop: MatusConfig.bar.position === "bottom"
+    readonly property var _currentMonitor: Hyprland.monitorFor(root.panelScreen)
+    readonly property string _visibleSpecialWorkspaceName: {
+        if (!_currentMonitor || !_currentMonitor.lastIpcObject)
             return ""
-        const sp = currentMonitor.lastIpcObject.specialWorkspace
+        const sp = _currentMonitor.lastIpcObject.specialWorkspace
         return (sp && sp.name) ? sp.name : ""
     }
-
-    // Special workspace handling
-    // Make sure to hide dock when a special workspace is active, even if it has no windows
-    readonly property var specialWorkspace: {
-        if (visibleSpecialWorkspaceName === "")
+    readonly property var _specialWorkspace: {
+        if (_visibleSpecialWorkspaceName === "")
             return null
         const wsValues = Hyprland.workspaces.values
         for (let i = 0; i < wsValues.length; i++) {
-            if (wsValues[i].name === visibleSpecialWorkspaceName)
+            if (wsValues[i].name === _visibleSpecialWorkspaceName)
                 return wsValues[i]
         }
         return null
     }
-    readonly property bool hasWindows: {
-        if (specialWorkspace)
-            return specialWorkspace.toplevels.values.length > 0
-        return (currentMonitor && currentMonitor.activeWorkspace) ? (currentMonitor.activeWorkspace.toplevels.values.length > 0) : false
+    readonly property bool _hasWindows: {
+        if (_specialWorkspace)
+            return _specialWorkspace.toplevels.values.length > 0
+        return (_currentMonitor && _currentMonitor.activeWorkspace) ? (_currentMonitor.activeWorkspace.toplevels.values.length > 0) : false
     }
-    readonly property bool fullscreenActive: MatusHyprlandState.isMonitorFullscreen(currentMonitor)
+    readonly property bool _fullscreenActive: MatusHyprlandState.isMonitorFullscreen(_currentMonitor)
+    property string _pendingUnpinAppId: ""
+    property var _previewCandidate: null
 
     signal launcherRequested
 
-    // --- Functions ---
-    function reportPreviewHover(entry, hovered) {
+    function _reportPreviewHover(entry, hovered) {
         if (!MatusConfig.dock.previewEnabled)
             return
         if (!hovered) {
-            if (previewCandidate === entry)
-                previewCandidate = null
+            if (_previewCandidate === entry)
+                _previewCandidate = null
             return
         }
 
-        previewCandidate = entry
+        _previewCandidate = entry
         previewAnchorX = entry.mapToItem(root, entry.width / 2, 0).x
 
-        // Card already open: follow the cursor with no re-delay; pinned
-        // (window-less) icons close the card instead of swapping.
+        // Card already open: swap immediately; window-less icons close it.
         if (previewApp !== null) {
             previewApp = entry.appIsRunning ? entry.appToplevel : null
-        } else {
-            // No card yet: (re)arm the dwell deadline for THIS candidate so
-            // sweeping A→B mid-delay doesn't inherit A's original timer.
-            // Window-less (pinned, not running) candidates have nothing to
-            // preview — never arm the timer for them.
-            if (entry.appIsRunning)
-                previewDelayTimer.restart()
+        } else if (entry.appIsRunning) {
+            previewDelayTimer.restart()
         }
     }
 
-    // When no candidate is hovered anymore, drop all preview state
     onHoveredChanged: {
         if (!hovered)
-            previewCandidate = null
+            _previewCandidate = null
     }
 
-    // Dock content
     RowLayout {
         id: dockRow
 
@@ -122,8 +93,6 @@ Item {
 
             visible: MatusConfig.dock.showPinButton
             iconName: "keep"
-            // Material style: primaryContainer chip, primary on hover and
-            // while pinned; icon follows the bg on-color.
             iconColor: {
                 if (!Theming.dockMaterial)
                     return Theming.surfaceOn
@@ -140,7 +109,7 @@ Item {
             buttonSize: Theming.dockMaterial ? Theming.dockContainerSize : Theming.iconCircleSize
             active: MatusConfig.dock.pinned
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root._dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
 
             onClicked: {
                 MatusConfig.dock.pinned = !MatusConfig.dock.pinned
@@ -148,11 +117,11 @@ Item {
             }
         }
 
-        // Divider between the pin action and the app list.
+        // Divider
         Rectangle {
             visible: pinButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root._dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -169,32 +138,29 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 appToplevel: modelData
 
-                // App quit while it was the preview candidate/target: drop
-                // the stale references so timer bindings stop dereferencing
-                // a destroyed delegate/toplevel.
                 Component.onDestruction: {
-                    if (root.previewCandidate === appEntry)
-                        root.previewCandidate = null
+                    if (root._previewCandidate === appEntry)
+                        root._previewCandidate = null
                     if (root.previewApp === appEntry.appToplevel)
                         root.previewApp = null
                 }
 
                 onUnpinRequested: function (appId) {
-                    root.pendingUnpinAppId = appId
+                    root._pendingUnpinAppId = appId
                     unpinPopup.show("Unpin App", "", "Are you sure you want to remove this app from the dock?", "Unpin")
                 }
 
                 onPreviewHoverChanged: function (hovered) {
-                    root.reportPreviewHover(appEntry, hovered)
+                    root._reportPreviewHover(appEntry, hovered)
                 }
             }
         }
 
-        // Divider between the app list and the launcher opener.
+        // Divider
         Rectangle {
             visible: launcherButton.visible
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root._dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
             implicitWidth: 2
             implicitHeight: Theming.dockIconSize * 0.6
             color: Theming.withAlpha(Theming.surfaceOn, 0.15)
@@ -205,7 +171,6 @@ Item {
 
             visible: MatusConfig.dock.showLauncherButton
             iconName: "apps"
-            // Material style: primaryContainer chip, primary on hover
             iconColor: Theming.dockMaterial ? (launcherButton.hovered ? Theming.primaryOn : Theming.primaryContainerOn) : Theming.surfaceOn
             bgColor: Theming.dockMaterial ? Theming.primaryContainer : null
             hoverColor: Theming.dockMaterial ? Theming.primary : null
@@ -215,18 +180,16 @@ Item {
             engage: Theming.dockMaterial ? MatusIconButton.Engage.Morph : MatusIconButton.Engage.Leap
             buttonSize: Theming.dockMaterial ? Theming.dockContainerSize : Theming.iconCircleSize
             Layout.alignment: Qt.AlignVCenter
-            Layout.topMargin: (root.dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset // in connected mode shift towards frame
+            Layout.topMargin: (root._dockAtTop ? -1 : 1) * Theming.dockConnectedYOffset
 
             onClicked: root.launcherRequested()
         }
     }
 
-    // Preview feature toggled off in the Hub: tear down open state so the
-    // card doesn't stay until the next hover cycle.
     Connections {
         function onPreviewEnabledChanged() {
             if (!MatusConfig.dock.previewEnabled) {
-                root.previewCandidate = null
+                root._previewCandidate = null
                 root.previewApp = null
             }
         }
@@ -234,24 +197,23 @@ Item {
         target: MatusConfig.dock
     }
 
-    // the preview card is shown after a 600ms delay
     Timer {
         id: previewDelayTimer
 
         interval: 600
-        running: root.previewCandidate !== null && root.previewCandidate.appIsRunning && root.previewApp === null
-        onTriggered: root.previewApp = root.previewCandidate.appToplevel
+        running: root._previewCandidate !== null && root._previewCandidate.appIsRunning && root.previewApp === null
+        onTriggered: root.previewApp = root._previewCandidate.appToplevel
     }
 
     Timer {
         id: previewHideTimer
 
         interval: 150
-        running: root.previewApp !== null && root.previewCandidate === null && !root.previewCardHovered
+        running: root.previewApp !== null && root._previewCandidate === null && !root.previewCardHovered
         onTriggered: root.previewApp = null
     }
 
-    // Confirm popup for unpinning
+    // Unpin confirmation popup
     MatusConfirmPopup {
         id: unpinPopup
 
@@ -261,8 +223,8 @@ Item {
         confirmColor: Theming.error
         confirmTextColor: Theming.errorOn
         onConfirmed: {
-            if (root.pendingUnpinAppId !== "")
-                MatusTaskbarService.togglePin(root.pendingUnpinAppId)
+            if (root._pendingUnpinAppId !== "")
+                MatusTaskbarService.togglePin(root._pendingUnpinAppId)
         }
     }
 }

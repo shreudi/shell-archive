@@ -10,58 +10,45 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Wallpaper carousel — M3-expressive center-snap carousel of wallpaper thumbnails
-// ↑↓ wheel browse
-// ←→ source-colour select an index as a live
+// Center-snap wallpaper carousel view.
 Item {
     id: root
 
-    // --- Public API ---
     property string filterText: ""
 
-    // --- Local State ---
-    property string searchQuery: ""
-    property string selectedWallpaperUrl: ""
-    property bool indexSeeded: false
-    property bool suspended: false
-    property bool carouselGliding: false
-    property bool applyingWallpaper: false
-    property real lastCarouselMove: 0
-    property int lastPreviewIndex: -1
-
-    // --- Carousel Geometry ---
-    readonly property int cardHeight: Math.round(200 * Theming.paddingMultiplier)
-    readonly property int cardWidthMax: Math.round(cardHeight * 16 / 9)
-    readonly property int midWidth: cardHeight
-    readonly property int pillWidth: Math.round(cardHeight * 9 / 16)
-    readonly property int parallaxPad: Math.round(cardWidthMax * 0.2)
-    readonly property int carouselSpacing: Theming.spacing
-    readonly property real focusFalloff: cardWidthMax / 2 + carouselSpacing + cardHeight / 2
-    readonly property int edgePad: Math.max(0, Math.round((carousel.width - root.cardWidthMax) / 2) - root.carouselSpacing)
-
-    // Source-colour chooser gate
-    readonly property bool sourceChooserActive: root.indexSeeded && !Theming.isCustomSource && MatusConfig.wallpaper.enabled && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(root.currentItemUrl())
-    readonly property bool sourcePreviewActive: root.sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
-
+    property string _searchQuery: ""
+    property string _selectedWallpaperUrl: ""
+    property bool _indexSeeded: false
+    property bool _suspended: false
+    property bool _carouselGliding: false
+    property bool _applyingWallpaper: false
+    property real _lastCarouselMove: 0
+    property int _lastPreviewIndex: -1
+    readonly property int _cardHeight: Math.round(200 * Theming.paddingMultiplier)
+    readonly property int _cardWidthMax: Math.round(_cardHeight * 16 / 9)
+    readonly property int _midWidth: _cardHeight
+    readonly property int _pillWidth: Math.round(_cardHeight * 9 / 16)
+    readonly property int _parallaxPad: Math.round(_cardWidthMax * 0.2)
+    readonly property int _carouselSpacing: Theming.spacing
+    readonly property real _focusFalloff: _cardWidthMax / 2 + _carouselSpacing + _cardHeight / 2
+    readonly property int _edgePad: Math.max(0, Math.round((carousel.width - root._cardWidthMax) / 2) - root._carouselSpacing)
+    readonly property bool _sourceChooserActive: root._indexSeeded && !Theming.isCustomSource && MatusConfig.wallpaper.enabled && MatusMatugenService.sourceColors.length > 0 && MatusWallpaperService.isCurrentWallpaper(root._currentItemUrl())
+    readonly property bool _sourcePreviewActive: root._sourceChooserActive && MatusMatugenService.previewSourceIndex >= 0
     property var _entryCache: ({})
+    readonly property var _unifiedModel: {
+        const items = []
+        const cache = root._entryCache
+        const rawQ = root._searchQuery.toLowerCase().trim()
+        const isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0
+        const weSubQuery = isWeQuery ? rawQ.replace(/^we:?\s*/, "").trim() : rawQ
 
-    // Unified model merging local directory wallpapers and Wallpaper Engine workshop items
-    readonly property var unifiedModel: {
-        var items = []
-        var cache = root._entryCache
-        var rawQ = root.searchQuery.toLowerCase().trim()
-        var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0
-        var weSubQuery = isWeQuery ? rawQ.replace(/^we:?\s*/, "").trim() : rawQ
-
-        // 1. Local wallpapers (from FolderListModel)
-        // Omit local files when the user explicitly searches for "we"
         if (!isWeQuery && wallModel.status === FolderListModel.Ready) {
-            for (var i = 0; i < wallModel.count; i++) {
-                var u = wallModel.get(i, "fileUrl")
-                var fname = wallModel.get(i, "fileName")
-                var anim = MatusWallpaperService.isAnimated(u)
-                var key = String(u)
-                var cached = cache[key]
+            for (let i = 0; i < wallModel.count; i++) {
+                const u = wallModel.get(i, "fileUrl")
+                const fname = wallModel.get(i, "fileName")
+                const anim = MatusWallpaperService.isAnimated(u)
+                const key = String(u)
+                let cached = cache[key]
                 if (!cached || cached.fileName !== fname || cached.isWE || cached.isAnimated !== anim) {
                     cached = {
                         "fileUrl": u,
@@ -76,34 +63,33 @@ Item {
             }
         }
 
-        // 2. Wallpaper Engine items
         if (MatusWallpaperService.weAvailable && MatusWallpaperService.weItems) {
-            var list = MatusWallpaperService.weItems
-            for (var j = 0; j < list.length; j++) {
-                var it = list[j]
+            const list = MatusWallpaperService.weItems
+            for (let j = 0; j < list.length; j++) {
+                const it = list[j]
                 if (!it)
                     continue
                 if (rawQ !== "") {
                     if (isWeQuery) {
                         if (weSubQuery !== "") {
-                            var matchSubTitle = it.title && it.title.toLowerCase().indexOf(weSubQuery) !== -1
-                            var matchSubId = it.id && it.id.indexOf(weSubQuery) !== -1
+                            const matchSubTitle = it.title && it.title.toLowerCase().indexOf(weSubQuery) !== -1
+                            const matchSubId = it.id && it.id.indexOf(weSubQuery) !== -1
                             if (!matchSubTitle && !matchSubId)
                                 continue
                         }
                     } else {
-                        var matchTitle = it.title && it.title.toLowerCase().indexOf(rawQ) !== -1
-                        var matchId = it.id && it.id.indexOf(rawQ) !== -1
-                        var matchTag = rawQ === "wallpaper engine" || rawQ === "we"
-                        var matchType = it.type && it.type.toLowerCase() === rawQ
+                        const matchTitle = it.title && it.title.toLowerCase().indexOf(rawQ) !== -1
+                        const matchId = it.id && it.id.indexOf(rawQ) !== -1
+                        const matchTag = rawQ === "wallpaper engine" || rawQ === "we"
+                        const matchType = it.type && it.type.toLowerCase() === rawQ
                         if (!matchTitle && !matchId && !matchTag && !matchType)
                             continue
                     }
                 }
 
-                var weUrl = "file://" + it.path
-                var weName = it.title || it.id || ""
-                var weCached = cache[weUrl]
+                const weUrl = "file://" + it.path
+                const weName = it.title || it.id || ""
+                let weCached = cache[weUrl]
                 if (!weCached || weCached.fileName !== weName || !weCached.isWE || weCached.weItem !== it) {
                     weCached = {
                         "fileUrl": weUrl,
@@ -123,81 +109,72 @@ Item {
 
     signal closeRequested
 
-    // --- Helpers ---
-    function currentItemUrl() {
-        // unifiedModel is the source of truth
-        if (carousel.currentIndex < 0 || carousel.currentIndex >= root.unifiedModel.length)
+    function _currentItemUrl() {
+        if (carousel.currentIndex < 0 || carousel.currentIndex >= root._unifiedModel.length)
             return ""
-        var item = root.unifiedModel[carousel.currentIndex]
+        const item = root._unifiedModel[carousel.currentIndex]
         return item ? item.fileUrl : ""
     }
 
-    // --- View Contract ---
-    function resetToCurrent() {
-        root.applyingWallpaper = false
-        if (root.unifiedModel.length === 0) {
-            root.indexSeeded = false
-            root.lastPreviewIndex = -1
+    function _resetToCurrent() {
+        root._applyingWallpaper = false
+        if (root._unifiedModel.length === 0) {
+            root._indexSeeded = false
+            root._lastPreviewIndex = -1
             return
         }
-        root.indexSeeded = true
-        var targetIdx = 0
-        for (var i = 0; i < root.unifiedModel.length; i++) {
-            if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[i].fileUrl)) {
+        root._indexSeeded = true
+        let targetIdx = 0
+        for (let i = 0; i < root._unifiedModel.length; i++) {
+            if (MatusWallpaperService.isCurrentWallpaper(root._unifiedModel[i].fileUrl)) {
                 targetIdx = i
                 break
             }
         }
         carousel.currentIndex = targetIdx
-        root.selectedWallpaperUrl = root.unifiedModel[targetIdx].fileUrl
+        root._selectedWallpaperUrl = root._unifiedModel[targetIdx].fileUrl
         carousel.positionViewAtIndex(targetIdx, ListView.Center)
-        root.lastPreviewIndex = targetIdx
+        root._lastPreviewIndex = targetIdx
         if (MatusConfig.wallpaper.livePreview)
-            root.updatePreview()
+            root._updatePreview()
     }
 
-    // Signal handlers read a not-yet-flushed unifiedModel so always seed one tick
-    // late stacked calls converge on the gates below
-    function seedCurrentIndex() {
-        Qt.callLater(root.seedCurrentIndexNow)
+    // Seed one tick late so stacked signal handlers see a flushed _unifiedModel.
+    function _seedCurrentIndex() {
+        Qt.callLater(root._seedCurrentIndexNow)
     }
 
-    function seedCurrentIndexNow() {
-        var rawQ = root.searchQuery.toLowerCase().trim()
-        var isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0
-        // Seed only on a settled local listing
+    function _seedCurrentIndexNow() {
+        const rawQ = root._searchQuery.toLowerCase().trim()
+        const isWeQuery = rawQ === "we" || rawQ === "wallpaper engine" || rawQ.indexOf("we ") === 0 || rawQ.indexOf("we:") === 0
         if (!isWeQuery && wallModel.status !== FolderListModel.Ready)
             return
-        if (root.indexSeeded || root.unifiedModel.length === 0)
+        if (root._indexSeeded || root._unifiedModel.length === 0)
             return
-        root.resetToCurrent()
+        root._resetToCurrent()
     }
 
     function refresh() {
-        suspended = false
+        _suspended = false
         searchDebounce.stop()
-        searchQuery = filterText.trim()
-        seedCurrentIndex()
+        _searchQuery = filterText.trim()
+        _seedCurrentIndex()
     }
 
-    // Launcher closed mid-flick: stop/revert the live preview now and block
-    // further ones, if not will keep running while hidden, and each
-    // settled index would otherwise preview on the real desktop.
     function dismiss() {
-        suspended = true
-        // Drop any live search
+        _suspended = true
         searchDebounce.stop()
-        searchQuery = ""
+        _searchQuery = ""
         previewDebounce.stop()
         glideResetTimer.stop()
-        carouselGliding = false
-        lastCarouselMove = 0
-        lastPreviewIndex = -1
+        _carouselGliding = false
+        _lastCarouselMove = 0
+        _lastPreviewIndex = -1
         MatusMatugenService.previewSourceIndex = -1
-        if (!root.applyingWallpaper && MatusWallpaperService.previewPath.length > 0)
+        if (!root._applyingWallpaper && MatusWallpaperService.previewPath.length > 0)
             MatusWallpaperService.stopPreview()
-        root.selectedWallpaperUrl = ""
-        root.indexSeeded = false
+        root._selectedWallpaperUrl = ""
+        root._indexSeeded = false
     }
 
     function cancelPending() {
@@ -212,9 +189,8 @@ Item {
         carousel.incrementCurrentIndex()
     }
 
-    // ←/→ (view contract): cycle the source-colour dry-run preview
     function cycleSourceIndex(delta) {
-        if (!root.sourceChooserActive)
+        if (!root._sourceChooserActive)
             return false
         const count = MatusMatugenService.sourceColors.length
         const current = MatusMatugenService.previewSourceIndex >= 0 ? MatusMatugenService.previewSourceIndex : MatusMatugenService.sourceIndex
@@ -222,40 +198,36 @@ Item {
         return true
     }
 
-    // Live-previews the centered wallpaper on the background (no matugen run so its fast)
-    function updatePreview() {
-        if (!MatusConfig.wallpaper.livePreview || root.applyingWallpaper)
+    function _updatePreview() {
+        if (!MatusConfig.wallpaper.livePreview || root._applyingWallpaper)
             return
-        if (root.suspended || !root.indexSeeded || root.unifiedModel.length === 0)
+        if (root._suspended || !root._indexSeeded || root._unifiedModel.length === 0)
             return
-        const targetUrl = root.currentItemUrl()
+        const targetUrl = root._currentItemUrl()
         if (!targetUrl || targetUrl.length === 0)
             return
         if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isAnimated(targetUrl))
             return
-        // If carousel moved drop any live source-colour dry run
         MatusMatugenService.previewSourceIndex = -1
-        const dir = root.lastPreviewIndex >= 0 ? (carousel.currentIndex > root.lastPreviewIndex ? 1 : carousel.currentIndex < root.lastPreviewIndex ? -1 : 0) : 0
-        root.lastPreviewIndex = carousel.currentIndex
+        const dir = root._lastPreviewIndex >= 0 ? (carousel.currentIndex > root._lastPreviewIndex ? 1 : carousel.currentIndex < root._lastPreviewIndex ? -1 : 0) : 0
+        root._lastPreviewIndex = carousel.currentIndex
         MatusWallpaperService.startPreview(targetUrl, dir)
     }
 
     function activateCurrent() {
-        if (root.applyingWallpaper)
+        if (root._applyingWallpaper)
             return
-        if (root.unifiedModel.length === 0)
+        if (root._unifiedModel.length === 0)
             return
-        const targetUrl = root.currentItemUrl()
+        const targetUrl = root._currentItemUrl()
         if (!targetUrl || targetUrl.length === 0)
             return
         if (MatusConfig.wallpaper.parallaxEnabled && MatusWallpaperService.isAnimated(targetUrl)) {
             MatusLogger.warn("Launcher", "Cannot apply animated wallpaper while parallax is active")
             return
         }
-        // After choosing wallpaper hold the preview colour for abit before using colour
-        // from applyWallpaper (as matugen can take some time doing user's posthook)
-        // so colour doesnt flicker briefly to previous.
-        if (root.sourcePreviewActive) {
+        // Hold preview colour while matugen finishes to avoid flickering back.
+        if (root._sourcePreviewActive) {
             MatusSoundService.playUi("ui-nav")
             MatusMatugenService.holdPreview()
             MatusMatugenService.setSourceIndex(MatusMatugenService.previewSourceIndex)
@@ -264,53 +236,48 @@ Item {
             closeRequested()
             return
         }
-        root.applyingWallpaper = true
+        root._applyingWallpaper = true
         MatusSoundService.playUi("ui-nav")
         MatusWallpaperService.applyWallpaper(targetUrl, !MatusConfig.wallpaper.livePreview)
         MatusLogger.log("Launcher", "Applied wallpaper from carousel")
         closeRequested()
     }
 
-    // The card row: 16:9 main focus, 1:1 side and 9:16 flanks
-    implicitWidth: cardWidthMax + 2 * (carouselSpacing + midWidth) + 2 * (carouselSpacing + pillWidth)
-    implicitHeight: cardHeight
+    implicitWidth: _cardWidthMax + 2 * (_carouselSpacing + _midWidth) + 2 * (_carouselSpacing + _pillWidth)
+    implicitHeight: _cardHeight
 
     onFilterTextChanged: searchDebounce.schedule()
 
-    onSearchQueryChanged: {
-        root.indexSeeded = false
-        root.seedCurrentIndex()
+    on_SearchQueryChanged: {
+        root._indexSeeded = false
+        root._seedCurrentIndex()
     }
 
-    onUnifiedModelChanged: {
-        if (!root.indexSeeded)
-            root.seedCurrentIndex()
+    on_UnifiedModelChanged: {
+        if (!root._indexSeeded)
+            root._seedCurrentIndex()
     }
 
-    // Mode switch / view swap / launcher close destroys the instance and revert
-    // any live preview.
     Component.onDestruction: {
         previewDebounce.stop()
         glideResetTimer.stop()
         MatusMatugenService.previewSourceIndex = -1
-        if (!root.applyingWallpaper && MatusWallpaperService.previewPath.length > 0)
+        if (!root._applyingWallpaper && MatusWallpaperService.previewPath.length > 0)
             MatusWallpaperService.stopPreview()
     }
 
-    // Debounces keystrokes before re-filtering
     MatusDebounce {
         id: searchDebounce
 
         interval: 150
-        onTriggered: root.searchQuery = root.filterText.trim()
+        onTriggered: root._searchQuery = root.filterText.trim()
     }
 
-    // Debounces rapid scrolling before updating the background preview
     MatusDebounce {
         id: previewDebounce
 
         interval: 120
-        onTriggered: root.updatePreview()
+        onTriggered: root._updatePreview()
     }
 
     Timer {
@@ -318,7 +285,7 @@ Item {
 
         interval: MatusMotion.durationFastSpatial
         repeat: false
-        onTriggered: root.carouselGliding = false
+        onTriggered: root._carouselGliding = false
     }
 
     Connections {
@@ -328,13 +295,13 @@ Item {
                 if (MatusWallpaperService.previewPath.length > 0)
                     MatusWallpaperService.stopPreview()
             } else {
-                root.updatePreview()
+                root._updatePreview()
             }
         }
 
         function onParallaxEnabledChanged() {
-            root.indexSeeded = false
-            root.seedCurrentIndex()
+            root._indexSeeded = false
+            root._seedCurrentIndex()
         }
 
         target: MatusConfig.wallpaper
@@ -342,18 +309,17 @@ Item {
 
     Connections {
         function onWeItemsChanged() {
-            root.indexSeeded = false
-            root.seedCurrentIndex()
+            root._indexSeeded = false
+            root._seedCurrentIndex()
         }
 
         target: MatusWallpaperService
     }
 
-    // Re-center once seed is known
     Connections {
         function onCurrentPathChanged() {
-            root.indexSeeded = false
-            root.seedCurrentIndex()
+            root._indexSeeded = false
+            root._seedCurrentIndex()
         }
 
         target: MatusWallpaperService
@@ -364,12 +330,10 @@ Item {
 
         folder: MatusWallpaperService.effectiveDirectory
         nameFilters: {
-            // Parallax renders stills only in QML — animated sources (GIF +
-            // video) delegate to skwd and are excluded from the picker.
             const stillExts = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif"]
             const animatedExts = ["*.gif", "*.mp4", "*.m4v", "*.mkv", "*.webm", "*.mov", "*.avi"]
             const exts = MatusConfig.wallpaper.parallaxEnabled ? stillExts : stillExts.concat(animatedExts)
-            const q = root.searchQuery
+            const q = root._searchQuery
             if (q === "")
                 return exts
             const typed = q.replace(/^\*+/, "")
@@ -388,13 +352,13 @@ Item {
         sortCaseSensitive: false
         onStatusChanged: {
             if (status === FolderListModel.Ready) {
-                root.indexSeeded = false
-                root.seedCurrentIndex()
+                root._indexSeeded = false
+                root._seedCurrentIndex()
             }
         }
         onCountChanged: {
-            if (status === FolderListModel.Ready && !root.indexSeeded)
-                root.seedCurrentIndex()
+            if (status === FolderListModel.Ready && !root._indexSeeded)
+                root._seedCurrentIndex()
         }
     }
 
@@ -403,23 +367,23 @@ Item {
 
         objectProp: "fileUrl"
         comparisonMode: ObjectComparison.Identity
-        values: root.unifiedModel
+        values: root._unifiedModel
         onValuesChanged: {
-            if (root.suspended || root.unifiedModel.length === 0)
+            if (root._suspended || root._unifiedModel.length === 0)
                 return
-            var targetUrl = root.selectedWallpaperUrl
-            var targetIdx = -1
+            const targetUrl = root._selectedWallpaperUrl
+            let targetIdx = -1
             if (targetUrl.length > 0) {
-                for (var i = 0; i < root.unifiedModel.length; i++) {
-                    if (root.unifiedModel[i].fileUrl === targetUrl) {
+                for (let i = 0; i < root._unifiedModel.length; i++) {
+                    if (root._unifiedModel[i].fileUrl === targetUrl) {
                         targetIdx = i
                         break
                     }
                 }
             }
             if (targetIdx < 0) {
-                for (var j = 0; j < root.unifiedModel.length; j++) {
-                    if (MatusWallpaperService.isCurrentWallpaper(root.unifiedModel[j].fileUrl)) {
+                for (let j = 0; j < root._unifiedModel.length; j++) {
+                    if (MatusWallpaperService.isCurrentWallpaper(root._unifiedModel[j].fileUrl)) {
                         targetIdx = j
                         break
                     }
@@ -428,12 +392,12 @@ Item {
             if (targetIdx >= 0) {
                 carousel.currentIndex = targetIdx
                 carousel.positionViewAtIndex(targetIdx, ListView.Center)
-                root.lastPreviewIndex = targetIdx
+                root._lastPreviewIndex = targetIdx
             }
         }
     }
 
-    // Center-snapping thumbnail carousel
+    // Center-snap carousel
     ListView {
         id: carousel
 
@@ -441,33 +405,29 @@ Item {
         clip: true
         orientation: ListView.Horizontal
         reuseItems: true
-        cacheBuffer: root.cardWidthMax * 2
-        spacing: root.carouselSpacing
+        cacheBuffer: root._cardWidthMax * 2
+        spacing: root._carouselSpacing
         boundsBehavior: Flickable.StopAtBounds
         snapMode: ListView.SnapToItem
         highlightRangeMode: ListView.StrictlyEnforceRange
-        // Single step = FastSpatial snap
-        // held key / wheel spool = Large glide
-        highlightMoveDuration: root.carouselGliding ? MatusMotion.durationLarge : MatusMotion.durationFastSpatial
-        preferredHighlightBegin: (width - root.cardWidthMax) / 2
+        highlightMoveDuration: root._carouselGliding ? MatusMotion.durationLarge : MatusMotion.durationFastSpatial
+        preferredHighlightBegin: (width - root._cardWidthMax) / 2
         preferredHighlightEnd: preferredHighlightBegin
         onCurrentIndexChanged: {
-            // Index churn during a model reset (search filter change) is not user
-            // navigation: re-baseline so the settle can never latch a glide.
             if (wallModel.status === FolderListModel.Ready || MatusWallpaperService.weAvailable) {
                 const now = Date.now()
-                root.carouselGliding = now - root.lastCarouselMove < MatusMotion.durationFastSpatial
-                root.lastCarouselMove = now
+                root._carouselGliding = now - root._lastCarouselMove < MatusMotion.durationFastSpatial
+                root._lastCarouselMove = now
                 glideResetTimer.restart()
             } else {
-                root.lastCarouselMove = 0
-                root.carouselGliding = false
+                root._lastCarouselMove = 0
+                root._carouselGliding = false
                 glideResetTimer.stop()
             }
-            if (!root.suspended && root.indexSeeded) {
-                var newUrl = root.currentItemUrl()
+            if (!root._suspended && root._indexSeeded) {
+                const newUrl = root._currentItemUrl()
                 if (newUrl.length > 0)
-                    root.selectedWallpaperUrl = newUrl
+                    root._selectedWallpaperUrl = newUrl
                 MatusMatugenService.previewSourceIndex = -1
                 if (MatusConfig.wallpaper.livePreview)
                     previewDebounce.schedule()
@@ -488,11 +448,11 @@ Item {
             readonly property bool isCurrent: ListView.isCurrentItem
             readonly property bool isBlockedByParallax: wpCard.isAnimated && MatusConfig.wallpaper.parallaxEnabled
             readonly property bool isApplied: MatusWallpaperService.isCurrentWallpaper(wpCard.fileUrl)
-            readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root.focusFalloff
+            readonly property real centerNorm: (wpCard.x - carousel.contentX + wpCard.width / 2 - carousel.width / 2) / root._focusFalloff
             readonly property int indexOffset: wpCard.index - carousel.currentIndex
 
-            width: wpCard.indexOffset === 0 ? root.cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root.midWidth : root.pillWidth
-            height: root.cardHeight
+            width: wpCard.indexOffset === 0 ? root._cardWidthMax : Math.abs(wpCard.indexOffset) === 1 ? root._midWidth : root._pillWidth
+            height: root._cardHeight
             z: isCurrent ? 2 : 1
 
             Behavior on width {
@@ -501,7 +461,6 @@ Item {
                 }
             }
 
-            // Thumbnail card
             Rectangle {
                 id: thumb
 
@@ -522,14 +481,14 @@ Item {
 
                         readonly property real parallaxNorm: Math.max(-1, Math.min(1, wpCard.centerNorm))
 
-                        x: -root.parallaxPad - parallaxNorm * root.parallaxPad
-                        width: root.cardWidthMax + 2 * root.parallaxPad
+                        x: -root._parallaxPad - parallaxNorm * root._parallaxPad
+                        width: root._cardWidthMax + 2 * root._parallaxPad
                         height: parent.height
                         path: wpCard.fileUrl
                     }
                 }
 
-                // Animated-source chip (video vs GIF vs WE glyph)
+                // Animated-source badge
                 Rectangle {
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
@@ -548,7 +507,7 @@ Item {
                     }
                 }
 
-                // Wallpaper Engine badge (top-left) — distinct indicator with "toys" glyph + "WE" text
+                // Wallpaper Engine badge
                 Rectangle {
                     id: weBadge
 
@@ -612,7 +571,7 @@ Item {
                     }
                 }
 
-                // Filename pill (top-left) on the current wallpaper
+                // Filename pill
                 Rectangle {
                     id: namePill
 
@@ -667,18 +626,17 @@ Item {
             }
         }
 
-        // Leading/trailing spacers so first/last results center like the rest
         header: Item {
-            width: root.edgePad
+            width: root._edgePad
             height: 1
         }
 
         footer: Item {
-            width: root.edgePad
+            width: root._edgePad
             height: 1
         }
 
-        // Horizontal Flickable ignores the vertical mouse wheel.
+        // Map vertical wheel to horizontal carousel scroll
         WheelHandler {
             id: wheel
 
@@ -699,8 +657,7 @@ Item {
         }
     }
 
-    // Source-colour dock — single shared overlay over the centered current card
-    // instead of instantiating per-delegate Repeaters and CurveRenderer Shapes.
+    // Source-colour swatch dock
     Rectangle {
         id: swatchDock
 
@@ -712,7 +669,7 @@ Item {
         implicitHeight: swatchRow.implicitHeight + 2 * Theming.spacing
         radius: height / 2
         color: Theming.withAlpha(Theming.surfaceContainerHighest, MatusConfig.appearance.layerTransparency)
-        opacity: root.sourceChooserActive ? 1.0 : 0.0
+        opacity: root._sourceChooserActive ? 1.0 : 0.0
         visible: opacity > 0.01
 
         Behavior on opacity {
@@ -766,7 +723,7 @@ Item {
         }
     }
 
-    // Empty state, manager disabled, empty directory, or no search matches.
+    // Empty state
     Column {
         id: emptyState
 
@@ -776,7 +733,7 @@ Item {
 
         MatusIcon {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.searchQuery !== "" ? "search_off" : "wallpaper"
+            text: root._searchQuery !== "" ? "search_off" : "wallpaper"
             color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
             font.pixelSize: Theming.iconSizeXXl
         }
@@ -786,8 +743,8 @@ Item {
             text: {
                 if (!MatusConfig.wallpaper.enabled)
                     return "Wallpaper manager is disabled"
-                if (root.searchQuery !== "")
-                    return "No wallpapers match \"" + root.searchQuery + "\""
+                if (root._searchQuery !== "")
+                    return "No wallpapers match \"" + root._searchQuery + "\""
                 return "No wallpapers found in\n" + MatusWallpaperService.effectiveDirectory
             }
             horizontalAlignment: Text.AlignHCenter

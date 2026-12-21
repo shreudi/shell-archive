@@ -1,32 +1,30 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Core
 import qs.Services
 
-// Launcher panel: hosts LauncherContent and exposes the open/close/toggle
-// entry points consumed by the drawers host.
 Item {
     id: root
 
     property bool isOpen: false
     property bool spotlightMode: false
     readonly property bool hasContent: launcherContent.hasContent
-    readonly property bool dockAtTop: MatusConfig.bar.position === "bottom"
-    readonly property int contentPad: spotlightMode ? Theming.spacing : Theming.panelPaddingLg
-    readonly property int topMargin: {
+
+    readonly property bool _dockAtTop: MatusConfig.bar.position === "bottom"
+    readonly property int _contentPad: spotlightMode ? Theming.spacing : Theming.panelPaddingLg
+    readonly property int _topMargin: {
         if (spotlightMode)
             return Theming.spacing
-        return (MatusConfig.launcher.style === "simple" && root.dockAtTop) ? Theming.spacingMd : Theming.panelPaddingLg
+        return (MatusConfig.launcher.style === "simple" && root._dockAtTop) ? Theming.spacingMd : Theming.panelPaddingLg
     }
-    readonly property int bottomMargin: spotlightMode ? Theming.spacing : (root.dockAtTop ? Theming.spacingMd : Theming.spacing)
+    readonly property int _bottomMargin: spotlightMode ? Theming.spacing : (root._dockAtTop ? Theming.spacingMd : Theming.spacing)
 
     function open() {
         present("", "")
     }
 
-    // No content reset here — swapping the loader back to AppView mid-close
-    // would flash it over the fading view; present() resets synchronously on
-    // next open (same frame as isOpen = true), so the swap is never visible.
-    // notifyClosed() pauses live effects and clears the search instead.
+    // Don't reset content mid-close; present() resets synchronously on next open.
     function close() {
         isOpen = false
         launcherContent.notifyClosed()
@@ -69,8 +67,8 @@ Item {
         launcherContent.forceSearchFocus()
     }
 
-    implicitHeight: launcherContent.implicitHeight + topMargin + bottomMargin
-    implicitWidth: launcherContent.implicitWidth + 2 * root.contentPad
+    implicitHeight: launcherContent.implicitHeight + _topMargin + _bottomMargin
+    implicitWidth: launcherContent.implicitWidth + 2 * root._contentPad
     onIsOpenChanged: {
         if (spotlightMode)
             MatusSoundService.play(isOpen ? MatusSoundService.keys.uiToggleOn : MatusSoundService.keys.uiToggleOff)
@@ -79,7 +77,6 @@ Item {
     }
     focus: true
 
-    // Launcher UI content — search field, results list, and command views.
     LauncherContent {
         id: launcherContent
 
@@ -89,10 +86,10 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.leftMargin: root.contentPad
-        anchors.rightMargin: root.contentPad
-        anchors.topMargin: root.topMargin
-        anchors.bottomMargin: root.bottomMargin
+        anchors.leftMargin: root._contentPad
+        anchors.rightMargin: root._contentPad
+        anchors.topMargin: root._topMargin
+        anchors.bottomMargin: root._bottomMargin
         focus: true
         onCloseRequested: root.close()
     }

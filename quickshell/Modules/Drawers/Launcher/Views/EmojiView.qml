@@ -4,27 +4,23 @@ import "../../../../assets/emojis.js" as EmojiDB
 import QtQuick
 import Quickshell
 import qs.Core
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Components
 
-// Emoji/symbol search view — copies the selected entry to the clipboard.
+// Emoji and symbol search view.
 Item {
     id: root
 
-    // --- Public API ---
     property string filterText: ""
     property int maxVisibleItems: 8
 
-    // --- Local State ---
-    property point lastCursorPos: Qt.point(-1, -1)
-    readonly property int maxResults: 50
-    property var filteredEmojis: []
+    property point _lastCursorPos: Qt.point(-1, -1)
+    readonly property int _maxResults: 50
+    property var _filteredEmojis: []
     property var _defaultEmojis: []
 
     signal closeRequested
 
-    // --- Selection & Search ---
     function selectUp() {
         emojiList.decrementCurrentIndex()
     }
@@ -35,7 +31,7 @@ Item {
 
     function activateCurrent() {
         if (emojiList.currentIndex >= 0 && emojiList.currentIndex < emojiList.count) {
-            const entry = filteredEmojis[emojiList.currentIndex]
+            const entry = _filteredEmojis[emojiList.currentIndex]
             if (!entry)
                 return
             Quickshell.clipboardText = entry.u
@@ -44,35 +40,34 @@ Item {
         }
     }
 
-    function updateFilteredEmojis() {
+    function _updateFilteredEmojis() {
         const query = filterText.toLowerCase().trim()
 
         if (query.length === 0) {
             if (_defaultEmojis.length === 0)
-                _defaultEmojis = EmojiDB.data.slice(0, root.maxResults)
-            filteredEmojis = _defaultEmojis
+                _defaultEmojis = EmojiDB.data.slice(0, root._maxResults)
+            _filteredEmojis = _defaultEmojis
         } else {
-            // Early-bailout loop — cap results to keep filtering off the QML thread.
             const results = []
             const source = EmojiDB.data
             for (let i = 0; i < source.length; i++) {
                 if (source[i].s.indexOf(query) !== -1) {
                     results.push(source[i])
-                    if (results.length >= maxResults)
+                    if (results.length >= _maxResults)
                         break
                 }
             }
-            filteredEmojis = results
+            _filteredEmojis = results
         }
 
-        emojiScriptModel.values = filteredEmojis
-        emojiList.currentIndex = filteredEmojis.length > 0 ? 0 : -1
+        emojiScriptModel.values = _filteredEmojis
+        emojiList.currentIndex = _filteredEmojis.length > 0 ? 0 : -1
         emojiList.positionViewAtIndex(0, ListView.Beginning)
     }
 
     function refresh() {
         searchDebounce.stop()
-        updateFilteredEmojis()
+        _updateFilteredEmojis()
     }
 
     function dismiss() {
@@ -81,7 +76,7 @@ Item {
 
     onFilterTextChanged: searchDebounce.restart()
 
-    implicitHeight: filteredEmojis.length === 0 ? emptyText.height : emojiList.height
+    implicitHeight: _filteredEmojis.length === 0 ? emptyText.height : emojiList.height
 
     ScriptModel {
         id: emojiScriptModel
@@ -90,16 +85,15 @@ Item {
         comparisonMode: ObjectComparison.Identity
     }
 
-    // Debounces keystrokes before re-filtering.
     Timer {
         id: searchDebounce
 
         interval: 60
         repeat: false
-        onTriggered: root.updateFilteredEmojis()
+        onTriggered: root._updateFilteredEmojis()
     }
 
-    // Emoji/symbol results list.
+    // Results list
     LauncherList {
         id: emojiList
 
@@ -192,9 +186,9 @@ Item {
                 }
                 onPositionChanged: function (mouse) {
                     var globalPos = mapToGlobal(mouse.x, mouse.y)
-                    if (globalPos.x === root.lastCursorPos.x && globalPos.y === root.lastCursorPos.y)
+                    if (globalPos.x === root._lastCursorPos.x && globalPos.y === root._lastCursorPos.y)
                         return
-                    root.lastCursorPos = globalPos
+                    root._lastCursorPos = globalPos
                     if (emojiList.currentIndex !== emojiDelegate.index)
                         emojiList.currentIndex = emojiDelegate.index
                 }
@@ -202,7 +196,7 @@ Item {
         }
     }
 
-    // Empty state label — shown while the emoji DB loads or on no matches.
+    // Empty state
     MatusText {
         id: emptyText
 
@@ -210,7 +204,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: emojiList.rowHeight
-        visible: root.filteredEmojis.length === 0
+        visible: root._filteredEmojis.length === 0
         text: EmojiDB.data.length === 0 ? "Loading emojis..." : "No emojis found"
         color: Theming.withAlpha(Theming.surfaceOn, Theming.opacityHint)
         size: Theming.fontSizeLarger

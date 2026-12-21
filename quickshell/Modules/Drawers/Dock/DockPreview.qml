@@ -38,8 +38,6 @@ Item {
     readonly property real _floatCloseScale: Math.max(0, Math.min(1, root.bgHeight / Math.max(1, root.height)))
 
     onAppChanged: {
-        // Swapped to another app mid-hover: restart the scroll at its first
-        // window instead of inheriting the previous app's offset.
         cardsView.resetScroll()
         if (app !== null)
             _displayApp = app
@@ -69,7 +67,7 @@ Item {
         }
     }
 
-    // Morph size smoothly only when swapping apps while already open; snap when closed.
+    // Morph only while open; snap when closed.
     Behavior on implicitWidth {
         enabled: root.shown || root._spatialProgress > 0
 
@@ -94,7 +92,7 @@ Item {
         id: previewHover
     }
 
-    // Floating popout motion wrapper matching BarPopout
+    // Floating popout motion wrapper
     Item {
         id: animatedWrapper
 
@@ -135,7 +133,7 @@ Item {
                     }
                 ]
 
-                // Clips scrolling cards to the rounded card silhouette
+                // Clips scrolling cards to card radius
                 ClippingRectangle {
                     id: clipContainer
 
@@ -143,12 +141,11 @@ Item {
                     color: "transparent"
                     radius: MatusConfig.dock.floatRadius
 
-                    // Scrollable window preview cards
                     DockPreviewCards {
                         id: cardsView
 
                         anchors.fill: parent
-                        // Don't let card MouseAreas steal hover from the dock while sliding across the gap.
+                        // Avoid stealing hover from the dock while sliding across the gap.
                         enabled: root.shown && Math.abs(root.floatOffsetY) <= Theming.spacing
                         app: root._displayApp
                         active: root.visible

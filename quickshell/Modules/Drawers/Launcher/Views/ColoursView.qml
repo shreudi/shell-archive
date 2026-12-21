@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import qs.Core
 import qs.Services
-import qs.Components.Animations
 import qs.Components.Visual
 import qs.Modules.Drawers.Launcher.Components
 

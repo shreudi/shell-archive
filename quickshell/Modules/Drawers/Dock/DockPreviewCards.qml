@@ -33,7 +33,7 @@ Item {
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
 
-        // Maps vertical wheel/trackpad scrolling to the horizontal axis
+        // Maps vertical wheel scrolling to horizontal axis
         WheelHandler {
             onWheel: event => {
                 const max = cardsFlickable.contentWidth - cardsFlickable.width
@@ -45,15 +45,12 @@ Item {
         Row {
             id: cardsRow
 
-            // Centered when it fits, left-aligned when it overflows
-            // (scrollable). Explicit x/y — anchoring Flickable children
-            // fights content management.
+            // Centered when fitting, left-aligned when overflowing.
             x: Math.max(0, (cardsFlickable.width - width) / 2)
             y: Math.max(0, (cardsFlickable.height - height) / 2)
             spacing: root.cardPadding
 
             Repeater {
-                // Model by toplevel object so a card keeps its own window when the list shifts
                 model: root.app && root.active ? root.app.toplevels : []
 
                 delegate: Item {
@@ -61,22 +58,22 @@ Item {
 
                     required property var modelData
 
-                    readonly property var toplevel: modelData ?? null
+                    readonly property var _toplevel: modelData ?? null
                     property bool _closing: false
-                    readonly property bool cardHovered: cardHover.containsMouse
-                    readonly property bool cardOnScreen: card.x + card.width > cardsFlickable.contentX && card.x < cardsFlickable.contentX + cardsFlickable.width
+                    readonly property bool _cardHovered: cardHover.containsMouse
+                    readonly property bool _cardOnScreen: card.x + card.width > cardsFlickable.contentX && card.x < cardsFlickable.contentX + cardsFlickable.width
 
                     width: root.thumbWidth
                     height: cardColumn.implicitHeight
 
-                    // Deferred close: lets the screencopy teardown reach the compositor first
+                    // Defer close so screencopy teardown reaches compositor first
                     Timer {
                         id: closeTimer
 
                         interval: MatusMotion.durationShort2
                         onTriggered: {
-                            if (card.toplevel)
-                                card.toplevel.close()
+                            if (card._toplevel)
+                                card._toplevel.close()
                         }
                     }
 
@@ -84,7 +81,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theming.radiusMd
-                        color: card.cardHovered ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
+                        color: card._cardHovered ? Theming.withAlpha(Theming.surfaceOn, Theming.opacityHover) : "transparent"
 
                         Behavior on color {
                             MatusColorAnim {
@@ -93,7 +90,7 @@ Item {
                         }
                     }
 
-                    // Activate the window; the close button consumes its own clicks first.
+                    // Activate window
                     MouseArea {
                         id: cardHover
 
@@ -101,8 +98,8 @@ Item {
                         hoverEnabled: true
 
                         onClicked: {
-                            if (card.toplevel)
-                                card.toplevel.activate()
+                            if (card._toplevel)
+                                card._toplevel.activate()
                         }
                     }
 
@@ -126,7 +123,7 @@ Item {
                                 anchors.leftMargin: Theming.spacingMd
                                 anchors.rightMargin: Theming.spacingMd
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: card.toplevel?.title ?? ""
+                                text: card._toplevel?.title ?? ""
                                 elide: Text.ElideRight
                                 size: Theming.fontSizeSmall
                             }
@@ -142,7 +139,7 @@ Item {
                                 hoverEnabled: true
 
                                 onClicked: {
-                                    if (!card.toplevel || card._closing)
+                                    if (!card._toplevel || card._closing)
                                         return
                                     card._closing = true
                                     closeTimer.start()
@@ -157,9 +154,7 @@ Item {
                             }
                         }
 
-                        // Thumbnail holder: fixed frame, capture aspect-fits inside.
-                        // Capture runs only while the card is visible and inside
-                        // the scroll viewport.
+                        // Live window thumbnail
                         Rectangle {
                             width: parent.width
                             height: root.thumbHeight
@@ -169,8 +164,8 @@ Item {
 
                             ScreencopyView {
                                 anchors.centerIn: parent
-                                visible: card.toplevel !== null
-                                captureSource: root.active && card.cardOnScreen && card.toplevel && !card._closing ? card.toplevel : null
+                                visible: card._toplevel !== null
+                                captureSource: root.active && card._cardOnScreen && card._toplevel && !card._closing ? card._toplevel : null
                                 live: true
                                 paintCursor: true
                                 constraintSize: Qt.size(root.thumbWidth, root.thumbHeight)

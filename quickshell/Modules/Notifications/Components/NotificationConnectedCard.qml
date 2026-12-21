@@ -4,9 +4,7 @@ import QtQuick
 import qs.Core
 import qs.Components.Animations
 
-// Dynamic connected rectangle for notification cards:
-// Corner radii smoothly interpolate between radiusTrack and radiusLg based on topFree and bottomFree edge freedom,
-// with animated corner morphing and color transitions.
+// Connected notification card segment with dynamic corner radii.
 Rectangle {
     id: root
 

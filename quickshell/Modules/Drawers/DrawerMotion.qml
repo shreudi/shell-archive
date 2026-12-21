@@ -1,18 +1,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.Core
 
-// Open-motion state for the drawer panel (Dock + Launcher surface).
-//
-// Two motions, latched at open so a session never flips mid-slide:
-//   Morph (isSlide false) — dock present: the panel morphs between dock
-//                  strip and launcher view, sizes animated.
-//   Slide (isSlide true)  — no dock: the drawer slides in/out at frozen size.
+// Open-motion state latched at open (Morph with dock, Slide without).
 Item {
     id: root
 
-    // --- Public API ---
     property bool isSlide: false
     property int slideWidth: 0
     property int slideHeight: 0
@@ -21,10 +14,7 @@ Item {
     property real revealProgress: 0
     property var launcherItem: null
 
-    // --- Functions ---
-    // Latch before the open is requested, so size Behaviors are already
-    // disabled when the open target flips from dock desiredWidth to the
-    // launcher view width (no wide-dock shrink-in).
+    // Latch before open flips target width from dock to launcher.
     function latchMotion() {
         if (!launcherActive) {
             isSlide = !dockEnabled
@@ -33,7 +23,6 @@ Item {
         }
     }
 
-    // --- Event Handlers & Connections ---
     onLauncherActiveChanged: {
         if (launcherActive)
             latchMotion()
