@@ -1,11 +1,9 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for screen locking actions (target: "lock").
 IpcHandler {
     id: root
 

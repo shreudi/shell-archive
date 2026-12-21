@@ -8,34 +8,26 @@ import qs.Services
 import qs.Components.Animations
 import qs.Modules.Osd.Components
 
-// Standalone OSD window host: progress (volume/brightness/battery) and text
-// OSD surfaces anchored to the top bar, plus the volume/brightness
-// GlobalShortcuts. Reactive OSD detection lives in MatusOsdModel (shared with
-// the DynamicIsland rest state) — this file renders its state. The windows are
-// suppressed when the island's OSD add-on owns display (island bar mode +
-// bar.island.osd); disabling the add-on falls back to this standalone surface.
 Item {
     id: root
 
     property var barRef: null
-    readonly property bool isDynamicIslandMode: (barRef ? barRef.geometry.isDynamicIslandActive : false) && MatusConfig.bar.island.osd
-    readonly property bool showProgressOsd: !isDynamicIslandMode && MatusOsdModel.progressActive
-    readonly property bool showTextOsd: !isDynamicIslandMode && MatusOsdModel.textActive
 
-    onShowProgressOsdChanged: {
-        if (showProgressOsd && !osdProgressLoader.active)
+    readonly property bool _isDynamicIslandMode: (root.barRef ? root.barRef.geometry.isDynamicIslandActive : false) && MatusConfig.bar.island.osd
+    readonly property bool _showProgressOsd: !root._isDynamicIslandMode && MatusOsdModel.progressActive
+    readonly property bool _showTextOsd: !root._isDynamicIslandMode && MatusOsdModel.textActive
+
+    on_ShowProgressOsdChanged: {
+        if (root._showProgressOsd && !osdProgressLoader.active)
             osdProgressLoader.active = true
     }
 
-    onShowTextOsdChanged: {
-        if (showTextOsd && !osdTextLoader.active)
+    on_ShowTextOsdChanged: {
+        if (root._showTextOsd && !osdTextLoader.active)
             osdTextLoader.active = true
     }
 
-    // Volume/brightness GlobalShortcuts — volume binds are the PC fallback
-    // (Super+up/down/m). XF86Audio binds are intentionally NOT registered in
-    // Hyprland config to avoid double-stepping on laptops where wireplumber
-    // also handles those keys. See .agents/docs/architecture/system-services.md §3.
+    // Volume shortcuts are PC fallbacks; XF86Audio is left to wireplumber to avoid double-stepping
     GlobalShortcut {
         appid: "matushell"
         name: "volumeUp"
@@ -90,8 +82,7 @@ Item {
         }
     }
 
-    // Progress OSD window (volume, brightness, battery)
-    // Lazy-init-then-persist: loads on first use, never destroyed
+    // Progress OSD (lazy-init-then-persist)
     LazyLoader {
         id: osdProgressLoader
 
@@ -101,26 +92,26 @@ Item {
             barRef: root.barRef
             implicitWidth: osdBar.implicitWidth
             implicitHeight: osdBar.implicitHeight + Theming.spacingMd
-            visible: root.showProgressOsd || osdBar.showProgress > 0
+            visible: root._showProgressOsd || osdBar._showProgress > 0
 
             OsdProgress {
                 id: osdBar
 
-                property bool ready: false
-                property real showProgress: (ready && root.showProgressOsd) ? 1 : 0
+                property bool _ready: false
+                property real _showProgress: (_ready && root._showProgressOsd) ? 1 : 0
 
                 iconName: MatusOsdModel.progressIcon
                 value: MatusOsdModel.progressMuted ? 0 : MatusOsdModel.progressValue / 100
                 label: MatusOsdModel.progressMuted ? "Mute" : Math.round(MatusOsdModel.progressValue) + "%"
-                opacity: root.showProgressOsd ? 1 : showProgress
+                opacity: root._showProgressOsd ? 1 : _showProgress
                 transformOrigin: Item.Top
-                scale: showProgress * 0.08 + 0.92
-                y: Theming.spacingMd + (1 - showProgress) * -Theming.spacingMd
-                layer.enabled: showProgress > 0 && showProgress < 1
+                scale: _showProgress * 0.08 + 0.92
+                y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
+                layer.enabled: _showProgress > 0 && _showProgress < 1
                 layer.smooth: true
-                Component.onCompleted: ready = true
+                Component.onCompleted: _ready = true
 
-                Behavior on showProgress {
+                Behavior on _showProgress {
                     MatusAnim {
                         type: MatusAnim.StandardSmall
                     }
@@ -129,8 +120,7 @@ Item {
         }
     }
 
-    // Text OSD window (network, bluetooth, keyboard, low battery)
-    // Lazy-init-then-persist: loads on first use, never destroyed
+    // Text OSD (lazy-init-then-persist)
     LazyLoader {
         id: osdTextLoader
 
@@ -140,25 +130,25 @@ Item {
             barRef: root.barRef
             implicitWidth: textOsdInner.implicitWidth
             implicitHeight: textOsdInner.implicitHeight + Theming.spacingMd
-            visible: root.showTextOsd || textOsdInner.showProgress > 0
+            visible: root._showTextOsd || textOsdInner._showProgress > 0
 
             OsdText {
                 id: textOsdInner
 
-                property bool ready: false
-                property real showProgress: (ready && root.showTextOsd) ? 1 : 0
+                property bool _ready: false
+                property real _showProgress: (_ready && root._showTextOsd) ? 1 : 0
 
                 iconName: MatusOsdModel.textIcon
                 text: MatusOsdModel.textText
-                opacity: root.showTextOsd ? 1 : showProgress
+                opacity: root._showTextOsd ? 1 : _showProgress
                 transformOrigin: Item.Top
-                scale: showProgress * 0.08 + 0.92
-                y: Theming.spacingMd + (1 - showProgress) * -Theming.spacingMd
-                layer.enabled: showProgress > 0 && showProgress < 1
+                scale: _showProgress * 0.08 + 0.92
+                y: Theming.spacingMd + (1 - _showProgress) * -Theming.spacingMd
+                layer.enabled: _showProgress > 0 && _showProgress < 1
                 layer.smooth: true
-                Component.onCompleted: ready = true
+                Component.onCompleted: _ready = true
 
-                Behavior on showProgress {
+                Behavior on _showProgress {
                     MatusAnim {
                         type: MatusAnim.StandardSmall
                     }

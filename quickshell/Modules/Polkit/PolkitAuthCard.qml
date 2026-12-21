@@ -8,65 +8,59 @@ import qs.Components.Buttons
 import qs.Components.Inputs
 import qs.Components.Visual
 
-// Reusable Polkit authentication credential form:
-// Shared between the floating PolkitDialog window and DynamicIsland expanded state.
-// Reacts to async D-Bus flow updates from MatusPolkitService.
+// Credential form shared between PolkitDialog and DynamicIsland.
 Item {
     id: root
 
-    // --- Public API ---
     property bool isOpen: false
 
-    // --- Local State ---
-    readonly property var flow: MatusPolkitService.activeFlow
-    readonly property string flowUser: (flow && flow.selectedIdentity) ? (flow.selectedIdentity.displayName || flow.selectedIdentity.string) : ""
-    property string errorText: ""
-    property bool inputPasswordVisible: flow ? flow.responseVisible : false
-    property bool failurePending: false
+    readonly property var _flow: MatusPolkitService.activeFlow
+    readonly property string _flowUser: (root._flow && root._flow.selectedIdentity) ? (root._flow.selectedIdentity.displayName || root._flow.selectedIdentity.string) : ""
+    property string _errorText: ""
+    property bool _inputPasswordVisible: root._flow ? root._flow.responseVisible : false
+    property bool _failurePending: false
 
     signal cancelled
 
-    // --- JavaScript Functions ---
-    function forceFocusInput() {
+    function forceFocusInput(): void {
         Qt.callLater(function () {
             inputField.forceActiveFocus()
         })
     }
 
-    function resetFields() {
+    function _resetFields(): void {
         inputField.text = ""
-        root.errorText = ""
-        root.failurePending = false
+        root._errorText = ""
+        root._failurePending = false
         failureTimer.stop()
         errorClearTimer.stop()
     }
 
-    function cancel() {
+    function _cancel(): void {
         const f = MatusPolkitService.activeFlow
         if (f)
             f.cancelAuthenticationRequest()
         root.cancelled()
     }
 
-    function submit() {
+    function _submit(): void {
         const f = MatusPolkitService.activeFlow
         if (inputField.text.length > 0 && f && f.isResponseRequired)
             f.submit(inputField.text)
     }
 
-    // --- Layout & Geometry ---
     implicitWidth: Math.round(400 * Theming.paddingMultiplier)
     implicitHeight: authColumn.implicitHeight
 
     onIsOpenChanged: {
-        if (isOpen) {
-            resetFields()
+        if (root.isOpen) {
+            root._resetFields()
             root.forceFocusInput()
         }
     }
 
     Keys.onEscapePressed: event => {
-        root.cancel()
+        root._cancel()
         event.accepted = true
     }
 
@@ -76,39 +70,43 @@ Item {
         anchors.fill: parent
         spacing: Theming.spacingMd
 
+        // Prompt header
         MatusText {
             Layout.fillWidth: true
-            text: root.flowUser ? "Authentication Required (" + root.flowUser + ")" : "Authentication Required"
+            text: root._flowUser ? "Authentication Required (" + root._flowUser + ")" : "Authentication Required"
             size: Theming.fontSizeLarge
             weight: MatusText.Weight.DemiBold
             wrapMode: Text.WordWrap
         }
 
+        // Polkit flow message
         MatusText {
             Layout.fillWidth: true
-            visible: root.flow && root.flow.message !== ""
-            text: root.flow ? root.flow.message : ""
+            visible: root._flow && root._flow.message !== ""
+            text: root._flow ? root._flow.message : ""
             textFormat: Text.PlainText
             color: Theming.surfaceVariantOn
             size: Theming.fontSizeSmallie
             wrapMode: Text.WordWrap
         }
 
+        // Password input
         StyledTextInput {
             id: inputField
 
             Layout.fillWidth: true
             Layout.topMargin: Theming.spacingSm
-            placeholderText: (root.flow && root.flow.inputPrompt) ? root.flow.inputPrompt : "Password"
-            passwordToggle: root.flow ? !root.flow.responseVisible : true
-            passwordVisible: root.inputPasswordVisible
-            onPasswordVisibleChanged: root.inputPasswordVisible = passwordVisible
-            onAccepted: root.submit()
+            placeholderText: (root._flow && root._flow.inputPrompt) ? root._flow.inputPrompt : "Password"
+            passwordToggle: root._flow ? !root._flow.responseVisible : true
+            passwordVisible: root._inputPasswordVisible
+            onPasswordVisibleChanged: root._inputPasswordVisible = passwordVisible
+            onAccepted: root._submit()
         }
 
+        // Error message row
         RowLayout {
             Layout.fillWidth: true
-            visible: root.errorText !== ""
+            visible: root._errorText !== ""
             spacing: Theming.spacingSm
 
             MatusIcon {
@@ -120,13 +118,14 @@ Item {
 
             MatusText {
                 Layout.fillWidth: true
-                text: root.errorText
+                text: root._errorText
                 color: Theming.error
                 size: Theming.fontSizeSmallie
                 wrapMode: Text.WordWrap
             }
         }
 
+        // Action buttons
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Theming.spacingSm
@@ -137,7 +136,7 @@ Item {
                 text: "Cancel"
                 size: MatusButton.Size.S
                 textAlignment: Text.AlignHCenter
-                onClicked: root.cancel()
+                onClicked: root._cancel()
             }
 
             MatusButton {
@@ -148,27 +147,27 @@ Item {
                 customTextColor: Theming.primaryOn
                 size: MatusButton.Size.S
                 textAlignment: Text.AlignHCenter
-                onClicked: root.submit()
+                onClicked: root._submit()
             }
         }
     }
 
     Connections {
         function onAuthenticationFailed() {
-            root.errorText = "Authentication failed, please try again."
+            root._errorText = "Authentication failed, please try again."
             inputField.text = ""
             root.forceFocusInput()
-            root.failurePending = true
+            root._failurePending = true
             failureTimer.restart()
         }
 
         function onSupplementaryMessageChanged() {
-            if (root.failurePending)
+            if (root._failurePending)
                 return
             const f = MatusPolkitService.activeFlow
             if (f && f.supplementaryMessage) {
                 errorClearTimer.stop()
-                root.errorText = f.supplementaryMessage
+                root._errorText = f.supplementaryMessage
             } else {
                 errorClearTimer.restart()
             }
@@ -193,7 +192,7 @@ Item {
         id: errorClearTimer
 
         interval: 3000
-        onTriggered: root.errorText = ""
+        onTriggered: root._errorText = ""
     }
 
     Timer {
@@ -201,9 +200,9 @@ Item {
 
         interval: 3000
         onTriggered: {
-            root.failurePending = false
+            root._failurePending = false
             const f = MatusPolkitService.activeFlow
-            root.errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : ""
+            root._errorText = (f && f.supplementaryMessage) ? f.supplementaryMessage : ""
         }
     }
 }

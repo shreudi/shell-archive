@@ -1,17 +1,14 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 import qs.Services
 
-// IPC handler for Do Not Disturb mode (target: "dnd").
-// Controls notification suppression and popup dismissals.
 IpcHandler {
     id: root
 
     function disable(): string {
-        var err = MatusGamemodeService.checkIpcLock("dnd", "DND")
+        const err = MatusGamemodeService.checkIpcLock("dnd", "DND")
         if (err !== "")
             return err
         MatusNotificationService.setDnd(false)
@@ -20,7 +17,7 @@ IpcHandler {
     }
 
     function enable(): string {
-        var err = MatusGamemodeService.checkIpcLock("dnd", "DND")
+        const err = MatusGamemodeService.checkIpcLock("dnd", "DND")
         if (err !== "")
             return err
         MatusNotificationService.setDnd(true)
@@ -29,7 +26,7 @@ IpcHandler {
     }
 
     function toggle(): string {
-        var err = MatusGamemodeService.checkIpcLock("dnd", "DND")
+        const err = MatusGamemodeService.checkIpcLock("dnd", "DND")
         if (err !== "")
             return err
         MatusNotificationService.toggleDnd()
@@ -38,7 +35,7 @@ IpcHandler {
     }
 
     function setEnabled(enabled: bool): string {
-        var err = MatusGamemodeService.checkIpcLock("dnd", "DND")
+        const err = MatusGamemodeService.checkIpcLock("dnd", "DND")
         if (err !== "")
             return err
         MatusNotificationService.setDnd(enabled)

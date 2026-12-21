@@ -1,21 +1,20 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
 import Quickshell.Io
 import qs.Core
 
 IpcHandler {
     id: root
 
-    function toggle() {
+    function toggle(): void {
         MatusOverlays.toggleOverview()
     }
 
-    function open() {
+    function open(): void {
         MatusOverlays.openOverview()
     }
 
-    function close() {
+    function close(): void {
         MatusOverlays.closeOverview()
     }
 
