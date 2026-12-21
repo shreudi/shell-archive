@@ -8,7 +8,6 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 import qs.Modules.Hub
-import qs.Modules.Hub.Pages.BackgroundWidgets.Subpages as BWSubpages
 
 // Per-widget options panel hosting the widget's Hub settings subpage.
 Item {
@@ -50,33 +49,6 @@ Item {
     property bool _frozen: false
     property real _frozenX: 0
     property real _frozenY: 0
-
-    // settingsRoute -> settings page file
-    readonly property var _pageFiles: ({
-            "widgets/cookie-clock": "CookieClockSettings.qml",
-            "widgets/pixel-clock": "PixelClockSettings.qml",
-            "widgets/stacked-clock": "StackedClockSettings.qml",
-            "widgets/smooth-clock": "SmoothClockSettings.qml",
-            "widgets/weather-pill": "WeatherPillSettings.qml",
-            "widgets/weather-card": "WeatherCardSettings.qml",
-            "widgets/at-a-glance": "AtAGlanceSettings.qml",
-            "widgets/calendar": "CalendarSettings.qml",
-            "widgets/todo": "TodoSettings.qml",
-            "widgets/notes": "NotesSettings.qml",
-            "widgets/timers": "TimersSettings.qml",
-            "widgets/resources": "ResourcesSettings.qml",
-            "widgets/media": "MediaSettings.qml",
-            "widgets/visualiser": "VisualiserSettings.qml",
-            "widgets/images": "ImagesSettings.qml",
-            "widgets/custom-text": "CustomTextSettings.qml",
-            "widgets/user-card": "UserCardSettings.qml",
-            "widgets/stickers": "StickerSettings.qml",
-            "widgets/lyrics": "LyricsSettings.qml"
-        })
-    readonly property url _pageUrl: {
-        var f = root._pageFiles[root._settingsRoute]
-        return f ? Qt.resolvedUrl("../../Hub/Pages/BackgroundWidgets/Subpages/" + f) : ""
-    }
 
     implicitWidth: Math.round(580 * Theming.paddingMultiplier)
     // Fits the loaded page's rows exactly (scrolls past the cap); the max-height fallback only applies while hidden pre-load
@@ -265,7 +237,7 @@ Item {
 
                     anchors.fill: parent
                     active: MatusEditMode.widgetMenuOpen || root._shown || root.visible
-                    source: root._pageUrl
+                    sourceComponent: HubRegistry.componentForRoute(root._settingsRoute)
                     asynchronous: true
                     onLoaded: {
                         item.isSubPage = false

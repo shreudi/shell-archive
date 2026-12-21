@@ -27,7 +27,11 @@ META_FILES = [
 
 # Top-level domains of MatusConfig (property JsonObject declarations)
 CONFIG_QML = "quickshell/Core/MatusConfig.qml"
+REGISTRY_QML = "quickshell/Modules/Hub/HubRegistry.qml"
 KNOWN_DOMAINS = set(re.findall(r"property JsonObject (\w+):", Path(ROOT, CONFIG_QML).read_text()))
+KNOWN_ROUTES = set(re.findall(r'"([a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)*)":\s*comp\w+', Path(ROOT, REGISTRY_QML).read_text())) | set(
+    re.findall(r'slug:\s*"([a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)*)"', Path(ROOT, REGISTRY_QML).read_text())
+)
 
 REQUIRED = ["route", "section", "title", "keywords", "controlType"]
 VALID_CONTROL = {"toggle", "stepper", "slider", "option", "nav"}
@@ -157,8 +161,11 @@ def main() -> int:
                 elif key.split(".")[0] not in KNOWN_DOMAINS:
                     failures.append(f"{where}: configKey root {key.split('.')[0]!r} is not a MatusConfig domain")
             route = field(entry, "route")
-            if route is not None and not ROUTE_RE.match(route):
-                failures.append(f"{where}: malformed route {route!r}")
+            if route is not None:
+                if not ROUTE_RE.match(route):
+                    failures.append(f"{where}: malformed route {route!r}")
+                elif route not in KNOWN_ROUTES:
+                    failures.append(f"{where}: unknown route {route!r} (not in HubRegistry)")
             # nav and row controls may share (route, title)
             ident = (route, field(entry, "title"), field(entry, "controlType"))
             if ident in seen:

@@ -615,11 +615,11 @@ Singleton {
     }
 
     // Helper for precise HSL color adjustment, preserving alpha and avoiding NaN
-    function adjustHsl(col, deltaH, multS, multL) {
-        var c = Qt.color(col)
-        var h = c.hslHue
-        var s = c.hslSaturation
-        var l = c.hslLightness
+    function adjustHsl(col: color, deltaH: real, multS: real, multL: real): color {
+        const c = Qt.color(col)
+        let h = c.hslHue
+        let s = c.hslSaturation
+        let l = c.hslLightness
 
         if (isNaN(h) || h < 0) {
             h = 0
@@ -641,17 +641,17 @@ Singleton {
     }
 
     // Helper to tint an M3 surface tier with a thematic tint color
-    function tintSurface(surfaceCol, tintCol, tintAmount) {
-        var s = Qt.color(surfaceCol)
-        var t = Qt.color(tintCol)
-        var ratio = Math.max(0.0, Math.min(1.0, 1.0 - tintAmount))
+    function tintSurface(surfaceCol: color, tintCol: color, tintAmount: real): color {
+        const s = Qt.color(surfaceCol)
+        const t = Qt.color(tintCol)
+        const ratio = Math.max(0.0, Math.min(1.0, 1.0 - tintAmount))
         return Qt.rgba(ratio * s.r + (1.0 - ratio) * t.r, ratio * s.g + (1.0 - ratio) * t.g, ratio * s.b + (1.0 - ratio) * t.b, isNaN(s.a) ? 1.0 : s.a)
     }
 
     // Derives per-card tonal tokens { bg, cont, on, acc, accOn, row, well, hueType, variant }
     // from a hueType ("primary", "secondary", "tertiary") and variant index (0, 1, 2)
-    function deriveTone(hueType, variant) {
-        var baseCont, baseOn, baseAcc, baseAccOn
+    function deriveTone(hueType: string, variant: int): var {
+        let baseCont, baseOn, baseAcc, baseAccOn
         if (hueType === "secondary") {
             baseCont = Theming.secondaryContainer
             baseOn = Theming.secondaryContainerOn
@@ -669,23 +669,23 @@ Singleton {
             baseAccOn = Theming.primaryOn
         }
 
-        var isDark = Theming.isDark
-        var bg, on, acc, accOn
+        const isDark = Theming.isDark
+        let bg, on, acc, accOn
 
         if (variant === 1) {
             // Variant 1: Vibrant & warm-shifted (higher saturation, subtle warm hue nudge)
-            var deltaH = 0.008
-            var multS = 1.12
-            var multL = isDark ? 1.04 : 0.97
+            const deltaH = 0.008
+            const multS = 1.12
+            const multL = isDark ? 1.04 : 0.97
             bg = adjustHsl(baseCont, deltaH, multS, multL)
             on = adjustHsl(baseOn, deltaH, 1.0, 1.0)
             acc = adjustHsl(baseAcc, deltaH, 1.07, isDark ? 1.02 : 0.98)
             accOn = adjustHsl(baseAccOn, deltaH, 1.0, 1.0)
         } else if (variant === 2) {
             // Variant 2: Deep & cool-shifted (rich tone, subtle cool hue nudge)
-            var deltaH = -0.008
-            var multS = isDark ? 0.98 : 1.06
-            var multL = isDark ? 0.95 : 0.96
+            const deltaH = -0.008
+            const multS = isDark ? 0.98 : 1.06
+            const multL = isDark ? 0.95 : 0.96
             bg = adjustHsl(baseCont, deltaH, multS, multL)
             on = adjustHsl(baseOn, deltaH, 1.0, 1.0)
             acc = adjustHsl(baseAcc, deltaH, 1.04, isDark ? 0.98 : 1.02)
@@ -699,10 +699,10 @@ Singleton {
         }
 
         // Tinted surface containers for lowest container, rows (normal container), and items on top
-        var surfaceCont = tintSurface(Theming.surfaceContainer, bg, 0.22)
-        var surfaceContLow = tintSurface(Theming.surfaceContainerLow, bg, 0.28)
-        var surfaceContHigh = tintSurface(Theming.surfaceContainerHigh, bg, 0.22)
-        var surfaceContHighest = tintSurface(Theming.surfaceContainerHighest, bg, 0.22)
+        const surfaceCont = tintSurface(Theming.surfaceContainer, bg, 0.22)
+        const surfaceContLow = tintSurface(Theming.surfaceContainerLow, bg, 0.28)
+        const surfaceContHigh = tintSurface(Theming.surfaceContainerHigh, bg, 0.22)
+        const surfaceContHighest = tintSurface(Theming.surfaceContainerHighest, bg, 0.22)
 
         return {
             bg: bg,
@@ -726,24 +726,18 @@ Singleton {
         }
     }
 
-    // Resolves card tone by chapter slug ("style", "bar", ...), chapter object, hueType string, or chapter index
-    function toneFor(target) {
-        if (typeof target === "string") {
-            const ch = root.chapterBySlug(target)
-            if (ch)
-                return deriveTone(ch.hueType ?? "primary", ch.variant ?? 0)
+    // Resolves card tone by chapter slug ("style", "bar", ...) or hueType ("primary", "secondary", "tertiary")
+    function toneFor(target: string): var {
+        const ch = root.chapterBySlug(target)
+        if (ch)
+            return deriveTone(ch.hueType ?? "primary", ch.variant ?? 0)
+        if (target === "primary" || target === "secondary" || target === "tertiary")
             return deriveTone(target, 0)
-        } else if (typeof target === "number") {
-            const ch = root.chapters[target]
-            if (ch)
-                return deriveTone(ch.hueType ?? "primary", ch.variant ?? 0)
-        } else if (typeof target === "object" && target !== null) {
-            return deriveTone(target.hueType ?? "primary", target.variant ?? 0)
-        }
+        MatusLogger.warn("Hub", "HubRegistry.toneFor: unknown chapter slug '" + target + "'")
         return deriveTone("primary", 0)
     }
 
-    function cardTone(target) {
+    function cardTone(target: string): var {
         return toneFor(target)
     }
 

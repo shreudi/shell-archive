@@ -11,7 +11,7 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// Shared widget catalog card with live preview, add chip, and tune button
+// Shared widget catalog card with live preview and add chip
 Rectangle {
     id: card
 
@@ -170,19 +170,6 @@ Rectangle {
                             MatusSoundService.playUi(card._added ? "ui-toggle-off" : "ui-toggle-on")
                             card.toggleRequested()
                         }
-                    }
-
-                    MatusIconButton {
-                        visible: card.entry && card.entry.subPageIdx >= 0
-                        Layout.alignment: Qt.AlignVCenter
-                        iconName: "tune"
-                        buttonSize: Theming.iconCircleSize
-                        iconSize: Theming.iconSizeSm
-                        bgColor: card._added ? (card.effTone ? card.effTone.acc : Theming.primary) : (card.effTone ? card.effTone.pill : Theming.surfaceContainerHighest)
-                        iconColor: card._added ? (card.effTone ? card.effTone.accOn : Theming.primaryOn) : (card.effTone ? card.effTone.on : Theming.surfaceOn)
-                        restShape: MaterialShape.Shape.Circle
-                        morphShape: MaterialShape.Shape.Cookie9Sided
-                        onClicked: card.settingsRequested()
                     }
                 }
             }
