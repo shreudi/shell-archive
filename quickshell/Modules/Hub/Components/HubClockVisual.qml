@@ -22,7 +22,7 @@ Item {
     property color colOnDateContainer: effTone.on
     property bool showDate: false
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubTone: effTone
     readonly property bool _clockActive: root.visible && (QsWindow.window ? (QsWindow.window.isOpen ?? QsWindow.window.visible ?? false) : true)
     readonly property real baseSize: 230

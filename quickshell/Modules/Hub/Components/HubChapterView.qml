@@ -13,7 +13,7 @@ ColumnLayout {
     required property HubState hubState
     readonly property alias currentItem: chapterContent.currentItem
 
-    readonly property var tone: HubChapters.toneFor(root.hubState.currentChapterIdx)
+    readonly property var tone: HubRegistry.toneFor(root.hubState.currentChapterSlug)
 
     spacing: Math.round(16 * Theming.spacingMultiplier)
 
@@ -61,7 +61,7 @@ ColumnLayout {
                 Layout.minimumWidth: Math.round(280 * Theming.paddingMultiplier)
                 Layout.fillWidth: false
                 Layout.fillHeight: true
-                chapterIdx: root.hubState.currentChapterIdx
+                chapterSlug: root.hubState.currentChapterSlug
                 hubState: root.hubState
             }
 

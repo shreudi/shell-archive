@@ -25,7 +25,7 @@ Item {
     property bool showBrokenIcon: false
     property real cascadeT: 1.0
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     signal activated
 

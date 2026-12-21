@@ -17,7 +17,7 @@ Item {
     property real initialY: 100
     property bool resizable: true
     property string resizeMode: "diagonal"
-    property int settingsSubPage: -1
+    property string settingsRoute: ""
     // MatusWidgetRegistry id — drives edit-mode selection, menu and drawer drops
     property string registryId: ""
     // Pre-gesture state for edit-mode undo entries (read by BackgroundWidgetEntry)
@@ -405,7 +405,7 @@ Item {
 
     // Corner selection pips behind the sweep
     Repeater {
-        model: ((root._isSelected || (MatusEditMode.active && wrapperHover.hovered)) && root._editKnobsIn && !root.dragging) ? ((!root._dragLocked && (root.resizable || root.availableModes.length > 1 || root.settingsSubPage >= 0)) ? [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1)] : [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1), Qt.point(1, 1)]) : []
+        model: ((root._isSelected || (MatusEditMode.active && wrapperHover.hovered)) && root._editKnobsIn && !root.dragging) ? ((!root._dragLocked && (root.resizable || root.availableModes.length > 1 || root.settingsRoute !== "")) ? [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1)] : [Qt.point(0, 0), Qt.point(1, 0), Qt.point(0, 1), Qt.point(1, 1)]) : []
 
         Rectangle {
             required property point modelData
@@ -630,7 +630,7 @@ Item {
             Rectangle {
                 id: settingsHandle
 
-                visible: root.settingsSubPage >= 0
+                visible: root.settingsRoute !== ""
                 width: 24
                 height: 24
                 radius: 8
@@ -646,7 +646,7 @@ Item {
 
                     onClicked: {
                         if (root.registryId === "") {
-                            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [root.settingsSubPage])
+                            MatusOverlays.requestOverlay("hub", "toggleWidgetSettings", [root.settingsRoute])
                             return
                         }
                         // Edit mode: gear opens the per-widget config menu

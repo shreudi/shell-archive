@@ -10,8 +10,7 @@ Singleton {
     // Search metadata for the Lockscreen chapter — colocated with the pages it describes.
     readonly property var entries: [
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "BACKGROUND & EFFECTS",
             title: "Blur strength",
             subtitle: "Lockscreen wallpaper blur amount",
@@ -25,8 +24,7 @@ Singleton {
             defaultValue: 100
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "BACKGROUND & EFFECTS",
             title: "Blur tint opacity",
             subtitle: "Color wash opacity over wallpaper blur",
@@ -40,8 +38,7 @@ Singleton {
             defaultValue: 0
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "BACKGROUND & EFFECTS",
             title: "Blur tint color",
             subtitle: "Tint wash color role",
@@ -52,8 +49,7 @@ Singleton {
             options: ["shadow", "surface"]
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "BACKGROUND & EFFECTS",
             title: "Vignette strength",
             subtitle: "Radial edge vignette falloff",
@@ -67,8 +63,7 @@ Singleton {
             defaultValue: 65
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "BACKGROUND & EFFECTS",
             title: "Vignette color",
             subtitle: "Vignette color role",
@@ -79,8 +74,7 @@ Singleton {
             options: ["shadow", "surface"]
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "BACKGROUND & EFFECTS",
             title: "Match wallpaper parallax",
             subtitle: "Lockscreen background matches active workspace wallpaper position",
@@ -90,8 +84,7 @@ Singleton {
             configKey: "lockscreen.parallaxEnabled"
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "ELEMENT TRANSPARENCY",
             title: "Element transparency",
             subtitle: "Password field, tools, power menu, toast, and notification background opacity",
@@ -105,8 +98,7 @@ Singleton {
             defaultValue: 88
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "ELEMENT VISIBILITY",
             title: "Clock & Date",
             subtitle: "Digital clock, date, and weather shown",
@@ -116,8 +108,7 @@ Singleton {
             configKey: "lockscreen.showClock"
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "ELEMENT VISIBILITY",
             title: "At a Glance",
             subtitle: "Media playback status and quotes shown",
@@ -127,8 +118,7 @@ Singleton {
             configKey: "lockscreen.showAtAGlance"
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "ELEMENT VISIBILITY",
             title: "Notifications",
             subtitle: "Notification deck shown on lockscreen",
@@ -138,8 +128,7 @@ Singleton {
             configKey: "lockscreen.showNotifications"
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "ELEMENT VISIBILITY",
             title: "User avatar",
             subtitle: "Profile picture shown above username",
@@ -149,8 +138,7 @@ Singleton {
             configKey: "lockscreen.showAvatar"
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "ELEMENT VISIBILITY",
             title: "Quick tools menu",
             subtitle: "Bottom-left quick toggles (DND, Night Light, etc.) shown",
@@ -160,8 +148,7 @@ Singleton {
             configKey: "lockscreen.showQuickTools"
         },
         {
-            chapterIdx: 4,
-            subPageIdx: -1,
+            route: "lockscreen",
             section: "ELEMENT VISIBILITY",
             title: "Power menu",
             subtitle: "Poweroff, Reboot and Suspend actions shown",

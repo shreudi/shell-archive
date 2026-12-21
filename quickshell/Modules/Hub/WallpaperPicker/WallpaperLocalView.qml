@@ -17,7 +17,7 @@ Item {
     property int activeCategory: 0
     property int activeSort: 0 // Default: Date added (newest first)
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     readonly property var _staticExts: ["jpg", "jpeg", "png", "webp", "avif"]
     readonly property var _gifExts: ["gif"]

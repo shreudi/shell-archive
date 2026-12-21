@@ -10,8 +10,7 @@ Singleton {
     // Search metadata for the Background Widgets chapter — colocated with the pages it describes.
     readonly property var entries: [
         {
-            chapterIdx: 1,
-            subPageIdx: -1,
+            route: "widgets",
             section: "DESKTOP WIDGETS",
             title: "Enable background widgets",
             subtitle: "Load background widgets on the desktop",
@@ -21,8 +20,7 @@ Singleton {
             configKey: "backgroundWidgets.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: -1,
+            route: "widgets",
             section: "DESKTOP WIDGETS",
             title: "Widget style",
             subtitle: "One preset for every widget. Per-widget overrides show as Custom.",
@@ -30,8 +28,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "WIDGETS",
             title: "Cookie Clock",
             keywords: "cookie clock time shape material morphing dial",
@@ -39,8 +36,7 @@ Singleton {
             iconName: "schedule"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 1,
+            route: "widgets/pixel-clock",
             section: "WIDGETS",
             title: "Pixel Clock",
             keywords: "pixel clock digital dot digits typography",
@@ -48,8 +44,7 @@ Singleton {
             iconName: "dialpad"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "WIDGETS",
             title: "Stacked Clock",
             keywords: "stacked clock typography day time text",
@@ -57,8 +52,7 @@ Singleton {
             iconName: "view_agenda"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 3,
+            route: "widgets/smooth-clock",
             section: "WIDGETS",
             title: "Smooth Clock",
             keywords: "smooth clock lockscreen digital date weather",
@@ -66,8 +60,7 @@ Singleton {
             iconName: "access_time"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 4,
+            route: "widgets/weather-pill",
             section: "WIDGETS",
             title: "Weather Pill",
             keywords: "weather pill temperature condition compact",
@@ -75,8 +68,7 @@ Singleton {
             iconName: "cloud"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WIDGETS",
             title: "Weather Card",
             keywords: "weather card forecast multi metric detailed",
@@ -84,8 +76,7 @@ Singleton {
             iconName: "partly_cloudy_day"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "WIDGETS",
             title: "At a Glance",
             keywords: "glance greeting date quote weather media ambient",
@@ -93,8 +84,7 @@ Singleton {
             iconName: "dashboard"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 7,
+            route: "widgets/calendar",
             section: "WIDGETS",
             title: "Calendar",
             keywords: "calendar month grid date agenda",
@@ -102,8 +92,7 @@ Singleton {
             iconName: "calendar_today"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 8,
+            route: "widgets/todo",
             section: "WIDGETS",
             title: "Todo Checklist",
             keywords: "todo tasks checklist list items done",
@@ -111,8 +100,7 @@ Singleton {
             iconName: "checklist"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 9,
+            route: "widgets/notes",
             section: "WIDGETS",
             title: "Sticky Notes",
             keywords: "notes sticky scratchpad memo text editor",
@@ -120,8 +108,7 @@ Singleton {
             iconName: "description"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 10,
+            route: "widgets/timers",
             section: "WIDGETS",
             title: "Productivity Timers",
             keywords: "timer stopwatch countdown pomodoro alarm time",
@@ -129,8 +116,7 @@ Singleton {
             iconName: "hourglass_bottom"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "WIDGETS",
             title: "System Resources",
             keywords: "resources cpu ram memory gpu disk battery monitor hardware",
@@ -138,8 +124,7 @@ Singleton {
             iconName: "memory"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 12,
+            route: "widgets/media",
             section: "WIDGETS",
             title: "Media Player",
             keywords: "media player music album art lyrics track desktop",
@@ -147,8 +132,7 @@ Singleton {
             iconName: "music_note"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "WIDGETS",
             title: "Audio Visualiser",
             keywords: "visualiser visualizer audio cava spectrum bars glow desktop",
@@ -156,8 +140,7 @@ Singleton {
             iconName: "graphic_eq"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 14,
+            route: "widgets/images",
             section: "WIDGETS",
             title: "Custom Images",
             keywords: "images photos pictures pinned desktop custom",
@@ -165,8 +148,7 @@ Singleton {
             iconName: "image"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 15,
+            route: "widgets/custom-text",
             section: "WIDGETS",
             title: "Custom Text",
             keywords: "custom text free desktop typography",
@@ -174,8 +156,7 @@ Singleton {
             iconName: "title"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 16,
+            route: "widgets/user-card",
             section: "WIDGETS",
             title: "User Card",
             keywords: "user card profile avatar greeting session",
@@ -183,8 +164,7 @@ Singleton {
             iconName: "person"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 17,
+            route: "widgets/stickers",
             section: "WIDGETS",
             title: "Stickers",
             keywords: "stickers pictures pin desktop fun",
@@ -192,8 +172,7 @@ Singleton {
             iconName: "note"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 18,
+            route: "widgets/lyrics",
             section: "WIDGETS",
             title: "Image Converter",
             keywords: "image converter format convert webp png jpg drop",
@@ -201,8 +180,7 @@ Singleton {
             iconName: "transform"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "WIDGETS",
             title: "Lyrics",
             keywords: "lyrics synced karaoke music song lrc",
@@ -210,8 +188,7 @@ Singleton {
             iconName: "lyrics"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Cookie clock",
             subtitle: "M3 Expressive morphing cookie dial",
@@ -221,8 +198,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.cookie.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Cookie preset",
             subtitle: "Ambient glass reflection, frosted blur or solid Material surface",
@@ -233,8 +209,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Dial style",
             subtitle: "Numeral markers or clean dial silhouette",
@@ -245,8 +220,7 @@ Singleton {
             options: ["full", "cardinal", "minimal", "none"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Hour hand",
             subtitle: "Width and visual weight of the hour hand",
@@ -257,8 +231,7 @@ Singleton {
             options: ["fill", "hollow", "classic", "hide"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Minute hand",
             subtitle: "Width and visual weight of the minute hand",
@@ -269,8 +242,7 @@ Singleton {
             options: ["medium", "bold", "thin", "classic", "hide"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Second hand",
             subtitle: "Continuous sweep, stepping or hidden second hand",
@@ -281,8 +253,7 @@ Singleton {
             options: ["dot", "line", "classic", "hide"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Date style",
             subtitle: "Date chip format and container shape",
@@ -293,8 +264,7 @@ Singleton {
             options: ["bubble", "rect", "border", "hide"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Cookie shape",
             subtitle: "M3 Expressive morphing cookie lobe count",
@@ -305,8 +275,7 @@ Singleton {
             options: ["Gem", "Cookie4Sided", "Pentagon", "Cookie7Sided", "Cookie9Sided", "Cookie12Sided", "Circle", "Square", "Sunny", "Clover4Leaf", "Heart", "Pill"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Time indicators",
             subtitle: "Digital time readout inside the clock dial",
@@ -316,8 +285,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.cookie.timeIndicators"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 0,
+            route: "widgets/cookie-clock",
             section: "COOKIE CLOCK",
             title: "Rotate shape",
             subtitle: "Slow continuous rotation of the outer cookie lobe shape",
@@ -327,8 +295,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.cookie.constantlyRotate"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 1,
+            route: "widgets/pixel-clock",
             section: "PIXEL CLOCK",
             title: "Pixel clock",
             subtitle: "Google Pixel-style large digit typography",
@@ -338,8 +305,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.pixel.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 1,
+            route: "widgets/pixel-clock",
             section: "PIXEL CLOCK",
             title: "Digit layout",
             subtitle: "Stacked 2x2 grid or single horizontal row",
@@ -350,8 +316,7 @@ Singleton {
             options: ["vertical", "horizontal"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 1,
+            route: "widgets/pixel-clock",
             section: "PIXEL CLOCK",
             title: "Soft color",
             subtitle: "Tonal role for dimmed digits and secondary elements",
@@ -362,8 +327,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 1,
+            route: "widgets/pixel-clock",
             section: "PIXEL CLOCK",
             title: "Bold color",
             subtitle: "Tonal role for active digits and high-emphasis elements",
@@ -374,8 +338,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 1,
+            route: "widgets/pixel-clock",
             section: "PIXEL CLOCK",
             title: "Typography",
             subtitle: "Display typeface for digit rendering",
@@ -386,8 +349,7 @@ Singleton {
             options: ["gsans", "titan"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Stacked clock",
             subtitle: "Stacked day and time text layout",
@@ -397,8 +359,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.stacked.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Date stack",
             subtitle: "Weekday and ordinal day above the time",
@@ -408,8 +369,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.stacked.showDate"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Time color",
             subtitle: "Matugen role for digits",
@@ -420,8 +380,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Label color",
             subtitle: "Matugen role for date and day labels",
@@ -432,8 +391,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Alignment",
             subtitle: "Text alignment of the stacked elements",
@@ -444,8 +402,7 @@ Singleton {
             options: ["left", "center", "right"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Time font weight",
             subtitle: "Weight applied to the time digits",
@@ -456,8 +413,7 @@ Singleton {
             options: ["light", "regular", "medium", "bold"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Label font weight",
             subtitle: "Weight applied to date and secondary text",
@@ -468,8 +424,7 @@ Singleton {
             options: ["light", "regular", "medium", "bold"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Time size",
             subtitle: "Pixel size of the time and day number",
@@ -483,8 +438,7 @@ Singleton {
             defaultValue: 84
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 2,
+            route: "widgets/stacked-clock",
             section: "STACKED CLOCK",
             title: "Label size",
             subtitle: "Pixel size of the weekday and meridian text",
@@ -498,8 +452,7 @@ Singleton {
             defaultValue: 42
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 3,
+            route: "widgets/smooth-clock",
             section: "SMOOTH CLOCK",
             title: "Smooth clock",
             subtitle: "Lockscreen-style digital clock layout",
@@ -509,8 +462,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.smooth.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 3,
+            route: "widgets/smooth-clock",
             section: "SMOOTH CLOCK",
             title: "Date & weather",
             subtitle: "Show date and live weather information alongside time",
@@ -520,8 +472,7 @@ Singleton {
             configKey: "backgroundWidgets.clock.smooth.showDateAndWeather"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 4,
+            route: "widgets/weather-pill",
             section: "WEATHER PILL",
             title: "Weather pill",
             subtitle: "Compact circular weather pill tile",
@@ -531,8 +482,7 @@ Singleton {
             configKey: "backgroundWidgets.weather.pill.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 4,
+            route: "widgets/weather-pill",
             section: "WEATHER PILL",
             title: "Pill backdrop",
             subtitle: "Ambient glass reflection, frosted blur or solid Material surface",
@@ -543,8 +493,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 4,
+            route: "widgets/weather-pill",
             section: "WEATHER PILL",
             title: "Pill background",
             subtitle: "Matugen role for the pill surface",
@@ -555,8 +504,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 4,
+            route: "widgets/weather-pill",
             section: "WEATHER PILL",
             title: "Pill accent",
             subtitle: "Matugen role for the condition icon and temperature",
@@ -567,8 +515,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WEATHER CARD",
             title: "Weather Card 1×1",
             subtitle: "Show the 1×1 weather card on the desktop",
@@ -578,8 +525,7 @@ Singleton {
             configKey: "backgroundWidgets.weather.card.v1x1.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WEATHER CARD",
             title: "Weather Card 1×2",
             subtitle: "Show the 1×2 weather card on the desktop",
@@ -589,8 +535,7 @@ Singleton {
             configKey: "backgroundWidgets.weather.card.v1x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WEATHER CARD",
             title: "Weather Card 1×3",
             subtitle: "Show the 1×3 weather card on the desktop",
@@ -600,8 +545,7 @@ Singleton {
             configKey: "backgroundWidgets.weather.card.v1x3.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WEATHER CARD",
             title: "Weather Card 2×3",
             subtitle: "Show the 2×3 weather card on the desktop",
@@ -611,8 +555,7 @@ Singleton {
             configKey: "backgroundWidgets.weather.card.v2x3.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WEATHER CARD",
             title: "Card backdrop",
             subtitle: "Glass, frosted Blur, or solid Material surface",
@@ -623,8 +566,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WEATHER CARD",
             title: "Card background",
             subtitle: "Matugen role for the card surface",
@@ -635,8 +577,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 5,
+            route: "widgets/weather-card",
             section: "WEATHER CARD",
             title: "Card accent",
             subtitle: "Matugen role for temperature, icons and highlights",
@@ -647,8 +588,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "At a glance",
             subtitle: "Greeting, date and rotating quote on the desktop",
@@ -658,8 +598,7 @@ Singleton {
             configKey: "backgroundWidgets.atAGlance.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Greeting line",
             subtitle: "Time-of-day greeting above the date",
@@ -669,8 +608,7 @@ Singleton {
             configKey: "backgroundWidgets.atAGlance.showGreeting"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Date line",
             subtitle: "Full weekday and month-day date",
@@ -680,8 +618,7 @@ Singleton {
             configKey: "backgroundWidgets.atAGlance.showDate"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Rotating content",
             subtitle: "Bluetooth battery or a time-of-day quote, shown when weather isn't",
@@ -691,8 +628,7 @@ Singleton {
             configKey: "backgroundWidgets.atAGlance.showQuote"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Weather line",
             subtitle: "Temperature and conditions, Pixel-style ambient line",
@@ -702,8 +638,7 @@ Singleton {
             configKey: "backgroundWidgets.atAGlance.showWeather"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Now Playing",
             subtitle: "Swap to song title and artist while media plays",
@@ -713,8 +648,7 @@ Singleton {
             configKey: "backgroundWidgets.atAGlance.showMedia"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Alignment",
             subtitle: "Horizontal alignment of the text stack",
@@ -725,8 +659,7 @@ Singleton {
             options: ["left", "center", "right"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Base size",
             subtitle: "Pixel size of the date line; greeting and content scale off it",
@@ -740,8 +673,7 @@ Singleton {
             defaultValue: 24
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Max line width",
             subtitle: "Fixed width of the text stack; longer lines elide cleanly",
@@ -755,8 +687,7 @@ Singleton {
             defaultValue: 440
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Greeting color",
             subtitle: "Matugen role for the greeting line",
@@ -767,8 +698,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Date color",
             subtitle: "Matugen role for the date line",
@@ -779,8 +709,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 6,
+            route: "widgets/at-a-glance",
             section: "AT A GLANCE",
             title: "Content color",
             subtitle: "Matugen role for the quote and battery line",
@@ -791,8 +720,7 @@ Singleton {
             optionsFrom: "singleRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 7,
+            route: "widgets/calendar",
             section: "CALENDAR",
             title: "Calendar 1×1",
             subtitle: "Show the 1×1 calendar on the desktop",
@@ -802,8 +730,7 @@ Singleton {
             configKey: "backgroundWidgets.calendar.v1x1.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 7,
+            route: "widgets/calendar",
             section: "CALENDAR",
             title: "Calendar 1×2",
             subtitle: "Show the 1×2 calendar on the desktop",
@@ -813,8 +740,7 @@ Singleton {
             configKey: "backgroundWidgets.calendar.v1x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 7,
+            route: "widgets/calendar",
             section: "CALENDAR",
             title: "Calendar 2×2",
             subtitle: "Show the 2×2 calendar on the desktop",
@@ -824,8 +750,7 @@ Singleton {
             configKey: "backgroundWidgets.calendar.v2x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 7,
+            route: "widgets/calendar",
             section: "CALENDAR",
             title: "Calendar 2×3",
             subtitle: "Show the 2×3 calendar on the desktop",
@@ -835,8 +760,7 @@ Singleton {
             configKey: "backgroundWidgets.calendar.v2x3.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 7,
+            route: "widgets/calendar",
             section: "CALENDAR",
             title: "Calendar preset",
             subtitle: "Glass, frosted Blur, or solid Material surface",
@@ -847,8 +771,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 8,
+            route: "widgets/todo",
             section: "TODO CHECKLIST",
             title: "Todo Checklist 1×1",
             subtitle: "Show the 1×1 todo checklist on the desktop",
@@ -858,8 +781,7 @@ Singleton {
             configKey: "backgroundWidgets.todo.v1x1.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 8,
+            route: "widgets/todo",
             section: "TODO CHECKLIST",
             title: "Todo Checklist 1×2",
             subtitle: "Show the 1×2 todo checklist on the desktop",
@@ -869,8 +791,7 @@ Singleton {
             configKey: "backgroundWidgets.todo.v1x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 8,
+            route: "widgets/todo",
             section: "TODO CHECKLIST",
             title: "Todo Checklist 2×2",
             subtitle: "Show the 2×2 todo checklist on the desktop",
@@ -880,8 +801,7 @@ Singleton {
             configKey: "backgroundWidgets.todo.v2x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 8,
+            route: "widgets/todo",
             section: "TODO CHECKLIST",
             title: "Todo Checklist 2×3",
             subtitle: "Show the 2×3 todo checklist on the desktop",
@@ -891,8 +811,7 @@ Singleton {
             configKey: "backgroundWidgets.todo.v2x3.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 8,
+            route: "widgets/todo",
             section: "TODO CHECKLIST",
             title: "Todo preset",
             subtitle: "Ambient glass, solid Material, or liquid frosted blur",
@@ -903,8 +822,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 9,
+            route: "widgets/notes",
             section: "STICKY NOTES",
             title: "Sticky Notes 1×1",
             subtitle: "Show the 1×1 sticky notes on the desktop",
@@ -914,8 +832,7 @@ Singleton {
             configKey: "backgroundWidgets.notes.v1x1.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 9,
+            route: "widgets/notes",
             section: "STICKY NOTES",
             title: "Sticky Notes 1×2",
             subtitle: "Show the 1×2 sticky notes on the desktop",
@@ -925,8 +842,7 @@ Singleton {
             configKey: "backgroundWidgets.notes.v1x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 9,
+            route: "widgets/notes",
             section: "STICKY NOTES",
             title: "Sticky Notes 2×2",
             subtitle: "Show the 2×2 sticky notes on the desktop",
@@ -936,8 +852,7 @@ Singleton {
             configKey: "backgroundWidgets.notes.v2x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 9,
+            route: "widgets/notes",
             section: "STICKY NOTES",
             title: "Notes preset",
             subtitle: "Ambient glass, solid Material, or liquid frosted blur",
@@ -948,8 +863,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 10,
+            route: "widgets/timers",
             section: "PRODUCTIVITY TIMERS",
             title: "Productivity timers",
             subtitle: "Pomodoro, stopwatch and countdown cards",
@@ -959,8 +873,7 @@ Singleton {
             configKey: "backgroundWidgets.timers.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 10,
+            route: "widgets/timers",
             section: "PRODUCTIVITY TIMERS",
             title: "Timers preset",
             subtitle: "Ambient glass reflection, frosted blur or solid Material surface",
@@ -971,8 +884,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 10,
+            route: "widgets/timers",
             section: "PRODUCTIVITY TIMERS",
             title: "Vertical layout",
             subtitle: "Stack the three timer cards instead of a row",
@@ -982,8 +894,7 @@ Singleton {
             configKey: "backgroundWidgets.timers.vertical"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "System resources",
             subtitle: "Hardware usage and stat cards",
@@ -993,8 +904,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Free positioning",
             subtitle: "Drag and position each resource card freely across the desktop",
@@ -1004,8 +914,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.freePositioning"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Vertical layout",
             subtitle: "Stack stat cards vertically instead of in a row",
@@ -1015,8 +924,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.vertical"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Fill style",
             subtitle: "Animated wave, smooth linear level, or morphing M3 shape",
@@ -1027,8 +935,7 @@ Singleton {
             options: ["wave", "linear", "shape"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Resources preset",
             subtitle: "Glass, frosted Blur, or solid Material surface",
@@ -1039,8 +946,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Processor (CPU)",
             subtitle: "CPU load percentage and core temperature",
@@ -1050,8 +956,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.showCpu"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Memory (RAM)",
             subtitle: "Memory usage and used/total gigabytes",
@@ -1061,8 +966,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.showRam"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Graphics (GPU)",
             subtitle: "GPU utilization and temperature",
@@ -1072,8 +976,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.showGpu"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Storage (Disk)",
             subtitle: "Primary disk utilization and capacity",
@@ -1083,8 +986,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.showDisk"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 11,
+            route: "widgets/resources",
             section: "SYSTEM RESOURCES",
             title: "Battery",
             subtitle: "Laptop battery percentage and charging state",
@@ -1094,8 +996,7 @@ Singleton {
             configKey: "backgroundWidgets.resources.showBattery"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 12,
+            route: "widgets/media",
             section: "MEDIA PLAYER",
             title: "Media Player 1×1",
             subtitle: "Show the 1×1 media player on the desktop",
@@ -1105,8 +1006,7 @@ Singleton {
             configKey: "backgroundWidgets.media.v1x1.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 12,
+            route: "widgets/media",
             section: "MEDIA PLAYER",
             title: "Media Player 1×2",
             subtitle: "Show the 1×2 media player on the desktop",
@@ -1116,8 +1016,7 @@ Singleton {
             configKey: "backgroundWidgets.media.v1x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 12,
+            route: "widgets/media",
             section: "MEDIA PLAYER",
             title: "Media Player 2×2",
             subtitle: "Show the 2×2 media player on the desktop",
@@ -1127,8 +1026,7 @@ Singleton {
             configKey: "backgroundWidgets.media.v2x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 12,
+            route: "widgets/media",
             section: "MEDIA PLAYER",
             title: "Media Player 1×3",
             subtitle: "Show the 1×3 media player on the desktop",
@@ -1138,8 +1036,7 @@ Singleton {
             configKey: "backgroundWidgets.media.v1x3.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 12,
+            route: "widgets/media",
             section: "MEDIA PLAYER",
             title: "Media preset",
             subtitle: "Glass, frosted Blur, or solid Material surface",
@@ -1150,8 +1047,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 12,
+            route: "widgets/media",
             section: "MEDIA PLAYER",
             title: "Background",
             subtitle: "Blur album art thumbnail or desktop wallpaper",
@@ -1162,8 +1058,7 @@ Singleton {
             options: ["art", "wallpaper"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Audio visualiser",
             subtitle: "Background audio spectrum bars driven by CAVA",
@@ -1173,8 +1068,7 @@ Singleton {
             configKey: "visualiser.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Auto-hide dock",
             subtitle: "Hide the dock while the visualiser is active",
@@ -1184,8 +1078,7 @@ Singleton {
             configKey: "visualiser.autoHideDock"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Position",
             subtitle: "Screen edge the visualiser grows from",
@@ -1196,8 +1089,7 @@ Singleton {
             options: ["top", "left", "bottom", "right"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Style",
             subtitle: "Wave, bars or ambient edge glow",
@@ -1208,8 +1100,7 @@ Singleton {
             options: ["wave", "wave_outlined", "bars", "glow"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Corner rounding",
             subtitle: "Rounding of bar inner corners",
@@ -1224,8 +1115,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Bar spacing",
             subtitle: "Gap between individual frequency bars",
@@ -1240,8 +1130,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Color palette",
             subtitle: "Theme color palette for the visualiser",
@@ -1252,8 +1141,7 @@ Singleton {
             optionsFrom: "pairRoles"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Frame rate",
             subtitle: "Higher is smoother and costs more CPU",
@@ -1264,8 +1152,7 @@ Singleton {
             options: [15, 30, 60, 90, 120]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Frequency bars",
             subtitle: "Number of FFT bars sent by cava",
@@ -1278,8 +1165,7 @@ Singleton {
             step: 10
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Gain",
             subtitle: "Amplitude gain of the visualiser",
@@ -1293,8 +1179,7 @@ Singleton {
             step: 0.1
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Glow brightness",
             subtitle: "Output brightness of the ambient glow",
@@ -1308,8 +1193,7 @@ Singleton {
             step: 0.1
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 13,
+            route: "widgets/visualiser",
             section: "AUDIO VISUALISER",
             title: "Input device",
             subtitle: "Audio source for the visualiser",
@@ -1317,8 +1201,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 14,
+            route: "widgets/images",
             section: "CUSTOM IMAGES",
             title: "Custom images on desktop",
             subtitle: "Display pinned photos on your desktop wallpaper",
@@ -1328,8 +1211,7 @@ Singleton {
             configKey: "backgroundWidgets.customImage.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 15,
+            route: "widgets/custom-text",
             section: "CUSTOM TEXT",
             title: "Custom text",
             subtitle: "Free text on the desktop, edited here",
@@ -1339,8 +1221,7 @@ Singleton {
             configKey: "backgroundWidgets.customText.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 15,
+            route: "widgets/custom-text",
             section: "CUSTOM TEXT",
             title: "Text content",
             subtitle: "Free text shown on the desktop",
@@ -1348,8 +1229,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 15,
+            route: "widgets/custom-text",
             section: "CUSTOM TEXT",
             title: "Font size",
             subtitle: "Pixel size of the free text",
@@ -1363,8 +1243,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 15,
+            route: "widgets/custom-text",
             section: "CUSTOM TEXT",
             title: "Font style",
             subtitle: "Regular, bold, thin, slanted, or smooth typography",
@@ -1375,8 +1254,7 @@ Singleton {
             options: ["regular", "bold", "thin", "slanted", "smooth"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 15,
+            route: "widgets/custom-text",
             section: "CUSTOM TEXT",
             title: "Alignment",
             subtitle: "Text alignment inside the widget",
@@ -1387,8 +1265,7 @@ Singleton {
             options: ["left", "center", "right"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 16,
+            route: "widgets/user-card",
             section: "USER CARD",
             title: "User Card 1×2",
             subtitle: "Show the 1×2 user card on the desktop",
@@ -1398,8 +1275,7 @@ Singleton {
             configKey: "backgroundWidgets.usercard.v1x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 16,
+            route: "widgets/user-card",
             section: "USER CARD",
             title: "User Card 2×2",
             subtitle: "Show the 2×2 user card on the desktop",
@@ -1409,8 +1285,7 @@ Singleton {
             configKey: "backgroundWidgets.usercard.v2x2.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 16,
+            route: "widgets/user-card",
             section: "USER CARD",
             title: "User Card 2×3",
             subtitle: "Show the 2×3 user card on the desktop",
@@ -1420,8 +1295,7 @@ Singleton {
             configKey: "backgroundWidgets.usercard.v2x3.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 16,
+            route: "widgets/user-card",
             section: "USER CARD",
             title: "User card preset",
             subtitle: "Glass, frosted Blur, or solid Material surface",
@@ -1432,8 +1306,7 @@ Singleton {
             options: ["glass", "material", "blur"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 17,
+            route: "widgets/stickers",
             section: "STICKERS",
             title: "Stickers on desktop",
             subtitle: "Display stickers on your desktop wallpaper",
@@ -1443,8 +1316,7 @@ Singleton {
             configKey: "backgroundWidgets.sticker.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "LYRICS WIDGET",
             title: "Lyrics widget",
             subtitle: "Desktop synced lyrics with playback follow and karaoke sweep",
@@ -1454,8 +1326,7 @@ Singleton {
             configKey: "backgroundWidgets.lyrics.enabled"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "LYRICS WIDGET",
             title: "Widget size",
             subtitle: "Vertical lyrics display height (Small, Medium [default], Large)",
@@ -1466,8 +1337,7 @@ Singleton {
             options: ["small", "medium", "large"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "LYRICS WIDGET",
             title: "Font size",
             subtitle: "Native font pixel size for crisp, unscaled lyrics text",
@@ -1482,8 +1352,7 @@ Singleton {
             defaultValue: 20
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "LYRICS WIDGET",
             title: "Background card",
             subtitle: "Show background backdrop behind lyrics or float transparently",
@@ -1493,8 +1362,7 @@ Singleton {
             configKey: "backgroundWidgets.lyrics.showBackground"
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "LYRICS WIDGET",
             title: "Background style",
             subtitle: "Solid card with accent shapes, blurred album art, wallpaper blur, or subtle shadow scrim",
@@ -1505,8 +1373,7 @@ Singleton {
             options: ["default", "art", "blur", "shadow"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "LYRICS WIDGET",
             title: "Text alignment",
             subtitle: "Align lyrics to middle, left, or right",
@@ -1517,8 +1384,7 @@ Singleton {
             options: ["left", "center", "right"]
         },
         {
-            chapterIdx: 1,
-            subPageIdx: 19,
+            route: "widgets/category",
             section: "LYRICS WIDGET",
             title: "Invert colors",
             subtitle: "Invert lyrics colors for better contrast on light wallpapers",

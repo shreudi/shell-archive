@@ -253,6 +253,6 @@ HubPageBase {
         iconName: "dashboard"
         title: "Dashboard Settings"
         subtitle: "Configure Dashboard navigation rail and vertical Dashboard style"
-        onClicked: root.hubState.openSubPage(17)
+        onClicked: root.hubState.openSubPage("bar/dashboard")
     }
 }

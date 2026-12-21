@@ -13,7 +13,7 @@ Item {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? HubChapters.cardTone(6)
+    readonly property var effTone: root.tone ?? HubRegistry.cardTone("devices")
     readonly property color activeColor: effTone.acc
     readonly property color activeColorOn: effTone.accOn
 

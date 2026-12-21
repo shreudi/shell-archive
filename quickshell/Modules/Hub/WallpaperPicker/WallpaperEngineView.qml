@@ -23,7 +23,7 @@ Item {
     property int wsSortIndex: 0
     property int wsCategory: 0
     readonly property bool canUnsubscribe: !MatusConfig.wallpaper.parallaxEnabled && root.weMode === WallpaperPickerTypes.WeMode.Installed && MatusWallpaperService.steamConnected && root._currentSelectedWeItem !== null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     property string _wsQuery: ""
     property string _selectedWeId: ""

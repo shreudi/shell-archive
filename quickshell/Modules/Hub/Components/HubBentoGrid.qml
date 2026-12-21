@@ -141,9 +141,9 @@ Item {
 
                     width: root.styleWidth
                     height: root.row1Height
-                    chapterIdx: 0
+                    chapterSlug: "style"
                     hubState: root.hubState
-                    cascadeT: cascade.tFor(chapterIdx)
+                    cascadeT: cascade.tFor(HubRegistry.chapterIndex(chapterSlug))
 
                     // Background wallpaper masked to card silhouette
                     ClippingRectangle {
@@ -392,7 +392,7 @@ Item {
                                             if (!Theming.isCustomSource && swatchSlot.hasRealSource)
                                                 MatusMatugenService.setSourceIndex(swatchSlot.index)
                                             else
-                                                cardStyle.hubState.openChapter(0)
+                                                cardStyle.hubState.openRoute("style")
                                         }
                                     }
                                 }
@@ -410,9 +410,9 @@ Item {
 
                     width: root.widgetsWidth
                     height: root.row1Height
-                    chapterIdx: 1
+                    chapterSlug: "widgets"
                     hubState: root.hubState
-                    cascadeT: cascade.tFor(chapterIdx)
+                    cascadeT: cascade.tFor(HubRegistry.chapterIndex(chapterSlug))
 
                     // 1. Clock Visualiser — clipped to card's rounded corner, positioned at bottom-right (7/10 visible)
                     ClippingRectangle {
@@ -489,9 +489,9 @@ Item {
 
                     width: root.halfWidth
                     height: root.row2Height
-                    chapterIdx: 2
+                    chapterSlug: "bar"
                     hubState: root.hubState
-                    cascadeT: cascade.tFor(chapterIdx)
+                    cascadeT: cascade.tFor(HubRegistry.chapterIndex(chapterSlug))
 
                     // Left-Side: Vertical Floating Status Bar Illustrator
                     HubBarIllustrator {
@@ -561,9 +561,9 @@ Item {
 
                     width: root.usableWidth - root.gridGap - root.halfWidth
                     height: root.row2Height
-                    chapterIdx: 3
+                    chapterSlug: "dock"
                     hubState: root.hubState
-                    cascadeT: cascade.tFor(chapterIdx)
+                    cascadeT: cascade.tFor(HubRegistry.chapterIndex(chapterSlug))
 
                     // Top-Left: Large Chapter Shape Badge
                     MaterialShapeIcon {
@@ -633,9 +633,9 @@ Item {
 
                     width: root.lockWidth
                     height: root.row3Height
-                    chapterIdx: 4
+                    chapterSlug: "lockscreen"
                     hubState: root.hubState
-                    cascadeT: cascade.tFor(chapterIdx)
+                    cascadeT: cascade.tFor(HubRegistry.chapterIndex(chapterSlug))
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -684,9 +684,9 @@ Item {
 
                     width: root.row3RemainWidth
                     height: root.row3Height
-                    chapterIdx: 5
+                    chapterSlug: "services"
                     hubState: root.hubState
-                    cascadeT: cascade.tFor(chapterIdx)
+                    cascadeT: cascade.tFor(HubRegistry.chapterIndex(chapterSlug))
 
                     RowLayout {
                         anchors.fill: parent
@@ -749,9 +749,9 @@ Item {
 
                     width: Math.max(140, root.usableWidth - root.lockWidth - root.row3RemainWidth - 2 * root.gridGap)
                     height: root.row3Height
-                    chapterIdx: 6
+                    chapterSlug: "devices"
                     hubState: root.hubState
-                    cascadeT: cascade.tFor(chapterIdx)
+                    cascadeT: cascade.tFor(HubRegistry.chapterIndex(chapterSlug))
 
                     RowLayout {
                         anchors.fill: parent
@@ -819,14 +819,14 @@ Item {
                 StripCard {
                     id: cardPlugins
 
-                    chapterIdx: 7
+                    chapterSlug: "plugins"
                 }
 
                 // 09 About & Updates (Strip Card)
                 StripCard {
                     id: cardAbout
 
-                    chapterIdx: 8
+                    chapterSlug: "about"
                     width: root.usableWidth - root.gridGap - root.halfWidth
                 }
             }
@@ -839,7 +839,7 @@ Item {
         width: root.halfWidth
         height: root.row4Height
         hubState: root.hubState
-        cascadeT: cascade.tFor(stripRoot.chapterIdx)
+        cascadeT: cascade.tFor(HubRegistry.chapterIndex(stripRoot.chapterSlug))
 
         RowLayout {
             anchors.fill: parent

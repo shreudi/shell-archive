@@ -20,7 +20,7 @@ Item {
     property bool active: false
     property int rowHeight: Math.round(36 * Theming.paddingMultiplier)
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     signal clicked
 

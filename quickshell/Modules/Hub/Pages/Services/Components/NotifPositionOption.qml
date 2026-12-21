@@ -16,7 +16,7 @@ MatusConnectedRect {
     property var tone: null
     property string position: "bottom-right"
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubTone: effTone
     readonly property bool _isLeft: root.position.indexOf("left") !== -1
     readonly property bool _isTop: root.position.indexOf("top") !== -1

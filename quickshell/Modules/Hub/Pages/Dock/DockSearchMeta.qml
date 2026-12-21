@@ -10,8 +10,7 @@ Singleton {
     // Search metadata for the Dock & Launcher chapter — colocated with the pages it describes.
     readonly property var entries: [
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK BEHAVIOR",
             title: "Enable dock",
             subtitle: "Show applications dock at the bottom of the screen",
@@ -21,8 +20,7 @@ Singleton {
             configKey: "dock.enabled"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK BEHAVIOR",
             title: "Pin dock",
             subtitle: "Keep the dock always visible instead of auto-hiding",
@@ -32,8 +30,7 @@ Singleton {
             configKey: "dock.pinned"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK BEHAVIOR",
             title: "Show pin button",
             subtitle: "Show a quick pin toggle at the start of the dock",
@@ -43,8 +40,7 @@ Singleton {
             configKey: "dock.showPinButton"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK BEHAVIOR",
             title: "Show launcher button",
             subtitle: "Show a button that opens the app launcher at the end of the dock",
@@ -54,8 +50,7 @@ Singleton {
             configKey: "dock.showLauncherButton"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK LOOK",
             title: "Dock mode",
             subtitle: "Floating or frame-connected dock",
@@ -66,8 +61,7 @@ Singleton {
             options: ["float", "connected"]
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK LOOK",
             title: "Dock style",
             subtitle: "Simple or material icon chrome",
@@ -78,8 +72,7 @@ Singleton {
             options: ["simple", "material"]
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK LOOK",
             title: "Edge margin",
             subtitle: "Gap between the dock and the screen edge",
@@ -93,8 +86,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK LOOK",
             title: "Corner radius",
             subtitle: "Rounding size of the dock corners",
@@ -108,8 +100,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK LOOK",
             title: "Round corner size",
             subtitle: "Rounding size of the concaved edge corners",
@@ -123,8 +114,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK ICONS",
             title: "Icon color",
             subtitle: "Show all dock icons with their original colors",
@@ -135,8 +125,7 @@ Singleton {
             options: [0, 1]
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK ICONS",
             title: "Tint strength",
             subtitle: "How strongly icons take the theme color",
@@ -150,8 +139,7 @@ Singleton {
             defaultValue: 90
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK ICONS",
             title: "Saturation",
             subtitle: "Color intensity — negative desaturates",
@@ -165,8 +153,7 @@ Singleton {
             defaultValue: 0
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK ICONS",
             title: "Contrast",
             subtitle: "Difference between light and dark areas",
@@ -180,8 +167,7 @@ Singleton {
             defaultValue: 0
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK ICONS",
             title: "Brightness",
             subtitle: "Lightness of the tinted icons",
@@ -195,8 +181,7 @@ Singleton {
             defaultValue: 25
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK ICONS",
             title: "Icon size",
             subtitle: "Size of the application icons",
@@ -211,8 +196,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "DOCK ICONS",
             title: "Icon spacing",
             subtitle: "Gap between dock icons",
@@ -227,8 +211,7 @@ Singleton {
             suffix: " px"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "WINDOW PREVIEWS",
             title: "Window previews",
             subtitle: "Hover a dock icon to peek at its open windows",
@@ -238,8 +221,7 @@ Singleton {
             configKey: "dock.previewEnabled"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: -1,
+            route: "dock",
             section: "PINNED APPS",
             title: "Pinned applications",
             subtitle: "Comma-separated list of application desktop IDs",
@@ -247,8 +229,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 3,
-            subPageIdx: 0,
+            route: "dock/launcher",
             section: "LAUNCHER LOOK",
             title: "Launcher mode",
             subtitle: "Merged with dock or centered Spotlight",
@@ -259,8 +240,7 @@ Singleton {
             options: ["merge", "spotlight"]
         },
         {
-            chapterIdx: 3,
-            subPageIdx: 0,
+            route: "dock/launcher",
             section: "LAUNCHER LOOK",
             title: "Launcher style",
             subtitle: "Visual style of the app launcher",

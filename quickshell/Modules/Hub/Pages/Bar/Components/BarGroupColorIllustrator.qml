@@ -17,7 +17,7 @@ MatusConnectedRect {
     // Color roles offered for bar widget-group chrome ({ text, value }).
     property var roles: []
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     signal colorSelected(string role)
 

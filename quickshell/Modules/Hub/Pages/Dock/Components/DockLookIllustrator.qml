@@ -27,7 +27,7 @@ MatusConnectedRect {
     readonly property int _activeIdx: 2
     readonly property real _iconPixel: root._material ? MatusConfig.dock.iconSize * 0.55 : MatusConfig.dock.iconSize * 0.62
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     // Fake app tiles for the preview strip
     readonly property var _tiles: ["folder", "terminal", "music_note", "image", "mail", "chat_bubble"]

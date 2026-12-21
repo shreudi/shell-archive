@@ -30,7 +30,7 @@ ColumnLayout {
     property int headerRestShape: MaterialShape.Shape.Cookie9Sided
     property int headerMorphShape: MaterialShape.Shape.SoftBurst
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubTone: effTone
     readonly property color accColor: effTone.acc
     readonly property color textColor: effTone.on

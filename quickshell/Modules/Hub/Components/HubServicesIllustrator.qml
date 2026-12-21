@@ -13,7 +13,7 @@ Item {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? HubChapters.cardTone(5)
+    readonly property var effTone: root.tone ?? HubRegistry.cardTone("services")
     readonly property real availH: Math.min(root.height, Math.round(98 * Theming.paddingMultiplier))
     readonly property real largeSize: Math.min(availH, Math.round(76 * Theming.paddingMultiplier))
     readonly property real rowSpacing: Math.round(6 * Theming.spacingMultiplier)

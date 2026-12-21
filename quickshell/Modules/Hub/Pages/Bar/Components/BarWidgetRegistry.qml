@@ -14,7 +14,7 @@ Singleton {
             id: "osIcon",
             name: "OS Icon",
             icon: "dvr",
-            subPageIdx: 15,
+            settingsRoute: "bar/os-icon",
             styleOptions: [
                 {
                     text: "Simple",
@@ -30,14 +30,14 @@ Singleton {
             id: "activeWindow",
             name: "Active Window",
             icon: "desktop_windows",
-            subPageIdx: 9,
+            settingsRoute: "bar/active-window",
             styleOptions: []
         },
         {
             id: "mediaPlayer",
             name: "Media Player",
             icon: "music_note",
-            subPageIdx: 11,
+            settingsRoute: "bar/media-player",
             styleOptions: [
                 {
                     text: "Filled",
@@ -57,7 +57,7 @@ Singleton {
             id: "wallpaperToggle",
             name: "Wallpaper",
             icon: "wallpaper",
-            subPageIdx: -1,
+            settingsRoute: "",
             styleOptions: [
                 {
                     text: "Material",
@@ -73,7 +73,7 @@ Singleton {
             id: "colorPicker",
             name: "Color Picker",
             icon: "colorize",
-            subPageIdx: -1,
+            settingsRoute: "",
             styleOptions: [
                 {
                     text: "Material",
@@ -89,7 +89,7 @@ Singleton {
             id: "notes",
             name: "Notes",
             icon: "edit_note",
-            subPageIdx: -1,
+            settingsRoute: "",
             styleOptions: [
                 {
                     text: "Material",
@@ -105,7 +105,7 @@ Singleton {
             id: "powerMenuToggle",
             name: "Power Menu",
             icon: "power_settings_new",
-            subPageIdx: 13,
+            settingsRoute: "bar/power-menu",
             styleOptions: [
                 {
                     text: "Simple",
@@ -121,7 +121,7 @@ Singleton {
             id: "clock",
             name: "Clock",
             icon: "schedule",
-            subPageIdx: 6,
+            settingsRoute: "bar/clock",
             styleOptions: [
                 {
                     text: "Simple",
@@ -141,14 +141,14 @@ Singleton {
             id: "clockTools",
             name: "Clock Tools",
             icon: "timer",
-            subPageIdx: 16,
+            settingsRoute: "bar/clock-tools",
             styleOptions: []
         },
         {
             id: "weather",
             name: "Weather",
             icon: "cloudy",
-            subPageIdx: 7,
+            settingsRoute: "bar/weather",
             styleOptions: [
                 {
                     text: "Material",
@@ -164,7 +164,7 @@ Singleton {
             id: "workspaces",
             name: "Workspaces",
             icon: "apps",
-            subPageIdx: 4,
+            settingsRoute: "bar/workspaces",
             styleOptions: [
                 {
                     text: "Material",
@@ -188,14 +188,14 @@ Singleton {
             id: "systemTray",
             name: "System Tray",
             icon: "grid_view",
-            subPageIdx: 5,
+            settingsRoute: "bar/tray",
             styleOptions: []
         },
         {
             id: "taskbar",
             name: "Taskbar",
             icon: "apps",
-            subPageIdx: 19,
+            settingsRoute: "bar/taskbar",
             styleOptions: [
                 {
                     text: "Simple",
@@ -211,7 +211,7 @@ Singleton {
             id: "settingsToggle",
             name: "Settings",
             icon: "settings",
-            subPageIdx: -1,
+            settingsRoute: "",
             styleOptions: [
                 {
                     text: "Material",
@@ -227,7 +227,7 @@ Singleton {
             id: "systemMonitor",
             name: "System Monitor",
             icon: "memory",
-            subPageIdx: 8,
+            settingsRoute: "bar/system-monitor",
             styleOptions: [
                 {
                     text: "Filled",
@@ -247,7 +247,7 @@ Singleton {
             id: "controlCenterToggle",
             name: "Control Center",
             icon: "tune",
-            subPageIdx: 14,
+            settingsRoute: "bar/control-center",
             styleOptions: [
                 {
                     text: "Simple",
@@ -263,7 +263,7 @@ Singleton {
             id: "powerProfileToggle",
             name: "Power Profile",
             icon: "battery_charging_full",
-            subPageIdx: 12,
+            settingsRoute: "bar/power-profile",
             styleOptions: [
                 {
                     text: "Material",
@@ -279,7 +279,7 @@ Singleton {
             id: "notificationToggle",
             name: "Notifications",
             icon: "notifications",
-            subPageIdx: 18,
+            settingsRoute: "bar/notifications",
             styleOptions: [
                 {
                     text: "Material",
@@ -295,7 +295,7 @@ Singleton {
             id: "themeToggle",
             name: "Theme",
             icon: "light_mode",
-            subPageIdx: -1,
+            settingsRoute: "",
             styleOptions: [
                 {
                     text: "Material",
@@ -311,7 +311,7 @@ Singleton {
             id: "idleToggle",
             name: "Idle",
             icon: "visibility",
-            subPageIdx: -1,
+            settingsRoute: "",
             styleOptions: [
                 {
                     text: "Material",
@@ -327,7 +327,7 @@ Singleton {
             id: "audioVisualiser",
             name: "Audio Visualiser",
             icon: "graphic_eq",
-            subPageIdx: 10,
+            settingsRoute: "bar/audio-visualiser",
             repeatable: true,
             styleOptions: []
         },
@@ -335,7 +335,7 @@ Singleton {
             id: "dotSpacer",
             name: "Dot Spacer",
             icon: "lens",
-            subPageIdx: -1,
+            settingsRoute: "",
             repeatable: true,
             styleOptions: []
         },
@@ -343,7 +343,7 @@ Singleton {
             id: "verticalSpacer",
             name: "Vertical Spacer",
             icon: "align_self_stretch",
-            subPageIdx: -1,
+            settingsRoute: "",
             repeatable: true,
             styleOptions: []
         }
@@ -358,7 +358,7 @@ Singleton {
             id: id,
             name: id,
             icon: "widgets",
-            subPageIdx: -1,
+            settingsRoute: "",
             styleOptions: []
         }
     }

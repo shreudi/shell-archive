@@ -18,8 +18,8 @@ Item {
     // Latched while shown so the close fade keeps its widget (target clears on close)
     property string _shownTargetId: ""
     readonly property var _entry: root._shownTargetId !== "" ? MatusWidgetRegistry.get(root._shownTargetId) : null
-    readonly property int _subPageIdx: _entry ? _entry.subPageIdx : -1
-    readonly property bool _shown: MatusEditMode.widgetMenuOpen && MatusEditMode.widgetMenuConfigOpen && root._subPageIdx >= 0
+    readonly property string _settingsRoute: _entry ? (_entry.settingsRoute ?? "") : ""
+    readonly property bool _shown: MatusEditMode.widgetMenuOpen && MatusEditMode.widgetMenuConfigOpen && root._settingsRoute !== ""
     // Beside the widget: right if it sits left of the screen center, else left
     readonly property var _anchor: {
         var r = MatusEditMode.widgetMenuRect
@@ -51,10 +51,30 @@ Item {
     property real _frozenX: 0
     property real _frozenY: 0
 
-    // subPageIdx -> settings page file (index-correlated with Hub subpages, 0 unused)
-    readonly property var _pageFiles: ["", "CookieClockSettings.qml", "PixelClockSettings.qml", "StackedClockSettings.qml", "SmoothClockSettings.qml", "WeatherPillSettings.qml", "WeatherCardSettings.qml", "AtAGlanceSettings.qml", "CalendarSettings.qml", "TodoSettings.qml", "NotesSettings.qml", "TimersSettings.qml", "ResourcesSettings.qml", "MediaSettings.qml", "VisualiserSettings.qml", "ImagesSettings.qml", "CustomTextSettings.qml", "UserCardSettings.qml", "StickerSettings.qml", "LyricsSettings.qml"]
+    // settingsRoute -> settings page file
+    readonly property var _pageFiles: ({
+            "widgets/cookie-clock": "CookieClockSettings.qml",
+            "widgets/pixel-clock": "PixelClockSettings.qml",
+            "widgets/stacked-clock": "StackedClockSettings.qml",
+            "widgets/smooth-clock": "SmoothClockSettings.qml",
+            "widgets/weather-pill": "WeatherPillSettings.qml",
+            "widgets/weather-card": "WeatherCardSettings.qml",
+            "widgets/at-a-glance": "AtAGlanceSettings.qml",
+            "widgets/calendar": "CalendarSettings.qml",
+            "widgets/todo": "TodoSettings.qml",
+            "widgets/notes": "NotesSettings.qml",
+            "widgets/timers": "TimersSettings.qml",
+            "widgets/resources": "ResourcesSettings.qml",
+            "widgets/media": "MediaSettings.qml",
+            "widgets/visualiser": "VisualiserSettings.qml",
+            "widgets/images": "ImagesSettings.qml",
+            "widgets/custom-text": "CustomTextSettings.qml",
+            "widgets/user-card": "UserCardSettings.qml",
+            "widgets/stickers": "StickerSettings.qml",
+            "widgets/lyrics": "LyricsSettings.qml"
+        })
     readonly property url _pageUrl: {
-        var f = root._pageFiles[root._subPageIdx]
+        var f = root._pageFiles[root._settingsRoute]
         return f ? Qt.resolvedUrl("../../Hub/Pages/BackgroundWidgets/Subpages/" + f) : ""
     }
 

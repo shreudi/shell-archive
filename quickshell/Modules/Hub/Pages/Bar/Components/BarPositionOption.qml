@@ -13,7 +13,7 @@ MatusConnectedRect {
     property var tone: null
     property string position: "top"
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     signal positionSelected(string position)
 

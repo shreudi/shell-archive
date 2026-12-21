@@ -16,7 +16,7 @@ Item {
     property int weMode: WallpaperPickerTypes.WeMode.Installed
     property bool hasOpenPopup: false
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     readonly property var _hubWindow: QsWindow.window
 
     signal providerSelected(int index)

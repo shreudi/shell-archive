@@ -96,7 +96,7 @@ Item {
                 nudgeOnHover: false
                 iconName: "tune"
                 title: "Widget options"
-                enabled: root._entry !== null && root._entry.subPageIdx >= 0
+                enabled: root._entry !== null && (root._entry.settingsRoute ?? "") !== ""
                 onClicked: MatusEditMode.widgetMenuConfigOpen = true
             }
 

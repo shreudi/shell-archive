@@ -90,7 +90,7 @@ Singleton {
             name: "Cookie Clock",
             category: "Clocks",
             icon: "schedule",
-            subPageIdx: 1,
+            settingsRoute: "widgets/cookie-clock",
             configPath: "clock.cookie"
         },
         {
@@ -98,7 +98,7 @@ Singleton {
             name: "Pixel Clock",
             category: "Clocks",
             icon: "dialpad",
-            subPageIdx: 2,
+            settingsRoute: "widgets/pixel-clock",
             configPath: "clock.pixel"
         },
         {
@@ -106,7 +106,7 @@ Singleton {
             name: "Stacked Clock",
             category: "Clocks",
             icon: "view_agenda",
-            subPageIdx: 3,
+            settingsRoute: "widgets/stacked-clock",
             configPath: "clock.stacked"
         },
         {
@@ -114,7 +114,7 @@ Singleton {
             name: "Smooth Clock",
             category: "Clocks",
             icon: "access_time",
-            subPageIdx: 4,
+            settingsRoute: "widgets/smooth-clock",
             configPath: "clock.smooth"
         },
         {
@@ -122,7 +122,7 @@ Singleton {
             name: "Weather Pill",
             category: "Weather",
             icon: "cloud",
-            subPageIdx: 5,
+            settingsRoute: "widgets/weather-pill",
             configPath: "weather.pill"
         },
         {
@@ -130,7 +130,7 @@ Singleton {
             name: "Weather Card 1×1",
             category: "Weather",
             icon: "partly_cloudy_day",
-            subPageIdx: 6,
+            settingsRoute: "widgets/weather-card",
             configPath: "weather.card.v1x1"
         },
         {
@@ -138,7 +138,7 @@ Singleton {
             name: "Weather Card 1×2",
             category: "Weather",
             icon: "partly_cloudy_day",
-            subPageIdx: 6,
+            settingsRoute: "widgets/weather-card",
             configPath: "weather.card.v1x2"
         },
         {
@@ -146,7 +146,7 @@ Singleton {
             name: "Weather Card 1×3",
             category: "Weather",
             icon: "partly_cloudy_day",
-            subPageIdx: 6,
+            settingsRoute: "widgets/weather-card",
             configPath: "weather.card.v1x3"
         },
         {
@@ -154,7 +154,7 @@ Singleton {
             name: "Weather Card 2×3",
             category: "Weather",
             icon: "partly_cloudy_day",
-            subPageIdx: 6,
+            settingsRoute: "widgets/weather-card",
             configPath: "weather.card.v2x3"
         },
         {
@@ -162,7 +162,7 @@ Singleton {
             name: "Calendar 1×1",
             category: "Calendar",
             icon: "calendar_today",
-            subPageIdx: 8,
+            settingsRoute: "widgets/calendar",
             configPath: "calendar.v1x1"
         },
         {
@@ -170,7 +170,7 @@ Singleton {
             name: "Calendar 1×2",
             category: "Calendar",
             icon: "calendar_today",
-            subPageIdx: 8,
+            settingsRoute: "widgets/calendar",
             configPath: "calendar.v1x2"
         },
         {
@@ -178,7 +178,7 @@ Singleton {
             name: "Calendar 2×2",
             category: "Calendar",
             icon: "calendar_today",
-            subPageIdx: 8,
+            settingsRoute: "widgets/calendar",
             configPath: "calendar.v2x2"
         },
         {
@@ -186,7 +186,7 @@ Singleton {
             name: "Calendar 2×3",
             category: "Calendar",
             icon: "calendar_today",
-            subPageIdx: 8,
+            settingsRoute: "widgets/calendar",
             configPath: "calendar.v2x3"
         },
         {
@@ -194,7 +194,7 @@ Singleton {
             name: "Media Player 1×1",
             category: "Media",
             icon: "music_note",
-            subPageIdx: 13,
+            settingsRoute: "widgets/media",
             configPath: "media.v1x1"
         },
         {
@@ -202,7 +202,7 @@ Singleton {
             name: "Media Player 1×2",
             category: "Media",
             icon: "music_note",
-            subPageIdx: 13,
+            settingsRoute: "widgets/media",
             configPath: "media.v1x2"
         },
         {
@@ -210,7 +210,7 @@ Singleton {
             name: "Media Player 2×2",
             category: "Media",
             icon: "music_note",
-            subPageIdx: 13,
+            settingsRoute: "widgets/media",
             configPath: "media.v2x2"
         },
         {
@@ -218,7 +218,7 @@ Singleton {
             name: "Media Player 1×3",
             category: "Media",
             icon: "music_note",
-            subPageIdx: 13,
+            settingsRoute: "widgets/media",
             configPath: "media.v1x3"
         },
         {
@@ -226,7 +226,7 @@ Singleton {
             name: "Lyrics",
             category: "Media",
             icon: "lyrics",
-            subPageIdx: 19,
+            settingsRoute: "widgets/lyrics",
             configPath: "lyrics"
         },
         {
@@ -234,7 +234,7 @@ Singleton {
             name: "Audio Visualiser",
             category: "Media",
             icon: "graphic_eq",
-            subPageIdx: 14,
+            settingsRoute: "widgets/visualiser",
             configPath: "visualiser"
         },
         {
@@ -242,7 +242,7 @@ Singleton {
             name: "Todo Checklist 1×1",
             category: "Productivity",
             icon: "checklist",
-            subPageIdx: 9,
+            settingsRoute: "widgets/todo",
             configPath: "todo.v1x1"
         },
         {
@@ -250,7 +250,7 @@ Singleton {
             name: "Todo Checklist 1×2",
             category: "Productivity",
             icon: "checklist",
-            subPageIdx: 9,
+            settingsRoute: "widgets/todo",
             configPath: "todo.v1x2"
         },
         {
@@ -258,7 +258,7 @@ Singleton {
             name: "Todo Checklist 2×2",
             category: "Productivity",
             icon: "checklist",
-            subPageIdx: 9,
+            settingsRoute: "widgets/todo",
             configPath: "todo.v2x2"
         },
         {
@@ -266,7 +266,7 @@ Singleton {
             name: "Todo Checklist 2×3",
             category: "Productivity",
             icon: "checklist",
-            subPageIdx: 9,
+            settingsRoute: "widgets/todo",
             configPath: "todo.v2x3"
         },
         {
@@ -274,7 +274,7 @@ Singleton {
             name: "Sticky Notes 1×1",
             category: "Productivity",
             icon: "description",
-            subPageIdx: 10,
+            settingsRoute: "widgets/notes",
             configPath: "notes.v1x1"
         },
         {
@@ -282,7 +282,7 @@ Singleton {
             name: "Sticky Notes 1×2",
             category: "Productivity",
             icon: "description",
-            subPageIdx: 10,
+            settingsRoute: "widgets/notes",
             configPath: "notes.v1x2"
         },
         {
@@ -290,7 +290,7 @@ Singleton {
             name: "Sticky Notes 2×2",
             category: "Productivity",
             icon: "description",
-            subPageIdx: 10,
+            settingsRoute: "widgets/notes",
             configPath: "notes.v2x2"
         },
         {
@@ -298,7 +298,7 @@ Singleton {
             name: "Productivity Timers",
             category: "Productivity",
             icon: "hourglass_bottom",
-            subPageIdx: 11,
+            settingsRoute: "widgets/timers",
             configPath: "timers"
         },
         {
@@ -306,7 +306,7 @@ Singleton {
             name: "System Resources",
             category: "System",
             icon: "memory",
-            subPageIdx: 12,
+            settingsRoute: "widgets/resources",
             configPath: "resources"
         },
         {
@@ -314,7 +314,7 @@ Singleton {
             name: "At a Glance",
             category: "Personal",
             icon: "dashboard",
-            subPageIdx: 7,
+            settingsRoute: "widgets/at-a-glance",
             configPath: "atAGlance"
         },
         {
@@ -322,7 +322,7 @@ Singleton {
             name: "Custom Text",
             category: "Personal",
             icon: "title",
-            subPageIdx: 16,
+            settingsRoute: "widgets/custom-text",
             configPath: "customText"
         },
         {
@@ -330,7 +330,7 @@ Singleton {
             name: "User Card 1×2",
             category: "Personal",
             icon: "person",
-            subPageIdx: 17,
+            settingsRoute: "widgets/user-card",
             configPath: "usercard.v1x2"
         },
         {
@@ -338,7 +338,7 @@ Singleton {
             name: "User Card 2×2",
             category: "Personal",
             icon: "person",
-            subPageIdx: 17,
+            settingsRoute: "widgets/user-card",
             configPath: "usercard.v2x2"
         },
         {
@@ -346,7 +346,7 @@ Singleton {
             name: "User Card 2×3",
             category: "Personal",
             icon: "person",
-            subPageIdx: 17,
+            settingsRoute: "widgets/user-card",
             configPath: "usercard.v2x3"
         },
         {
@@ -354,7 +354,7 @@ Singleton {
             name: "Stickers",
             category: "Personal",
             icon: "note",
-            subPageIdx: 18,
+            settingsRoute: "widgets/stickers",
             configPath: "sticker"
         },
         {
@@ -362,7 +362,7 @@ Singleton {
             name: "Custom Image",
             category: "Images",
             icon: "image",
-            subPageIdx: 15,
+            settingsRoute: "widgets/images",
             configPath: "customImage"
         }
     ]

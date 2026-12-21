@@ -1,9 +1,10 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.Core
 import qs.Modules.Hub
 
-// Navigation state machine, chapter tracking, and search query owner
+// Navigation state machine, route tracking, and search query owner
 QtObject {
     id: root
 
@@ -15,18 +16,18 @@ QtObject {
     }
 
     property int viewMode: HubState.ViewMode.Home
-    property int currentChapterIdx: 0
-    property int currentSubPageIdx: -1 // -1 is Overview
+    property string currentChapterSlug: "style"
+    property string currentSubPageSlug: "" // "" is Overview
     property string searchQuery: ""
-    // Parameter for the Background Widgets category subpage (pageCompId 20)
-    property string bgWidgetCategory: ""
+    // Optional parameter extracted from parameterized routes (e.g. "widgets/category/<name>")
+    property string routeParam: ""
 
-    property list<int> subPageIdxStack
+    property list<string> subPageStack
     property bool pageTransitioning: false
 
     property int _previousViewMode: HubState.ViewMode.Home
 
-    signal subPageOpened(idx: int)
+    signal subPageOpened(slug: string)
     signal subPageClosed
     signal subPagesReset
     signal homeRequested
@@ -34,7 +35,8 @@ QtObject {
     function openHome(): void {
         viewMode = HubState.ViewMode.Home
         searchQuery = ""
-        currentSubPageIdx = -1
+        currentSubPageSlug = ""
+        routeParam = ""
         resetSubPages()
         homeRequested()
     }
@@ -54,49 +56,46 @@ QtObject {
         }
     }
 
-    function openChapter(chapterIdx: int, subPageIdx): void {
-        const targetSubPageIdx = typeof subPageIdx === "number" ? subPageIdx : -1
-        if (chapterIdx === 0 && targetSubPageIdx === 0) {
+    function openRoute(route: string): void {
+        const resolved = HubRegistry.resolveRoute(route)
+        if (!resolved) {
+            MatusLogger.warn("Hub", "HubState: unknown route '" + route + "'")
+            return
+        }
+        if (resolved.isHome) {
+            openHome()
+            return
+        }
+        if (resolved.action === "wallpaper-picker") {
             openWallpaperPicker()
             return
         }
-        const isChapterChange = currentChapterIdx !== chapterIdx
-        currentChapterIdx = chapterIdx
+
+        const isChapterChange = currentChapterSlug !== resolved.chapterSlug
+        currentChapterSlug = resolved.chapterSlug
         viewMode = HubState.ViewMode.Chapter
         searchQuery = ""
+        routeParam = resolved.param
 
-        if (chapterIdx >= 0 && chapterIdx < HubChapters.chapters.length) {
-            const ch = HubChapters.chapters[chapterIdx]
-            if (targetSubPageIdx >= 0 && ch.subpages && targetSubPageIdx < ch.subpages.length) {
-                currentSubPageIdx = targetSubPageIdx
-                const sub = ch.subpages[targetSubPageIdx]
-                const compId = sub.pageCompId ?? 0
-                if (isChapterChange) {
-                    subPageIdxStack.length = 0
-                    if (compId > 0) {
-                        subPageIdxStack.push(compId)
-                    }
-                } else if (compId > 0) {
-                    if (subPageIdxStack.length === 1 && subPageIdxStack[0] === compId) {
-                        return
-                    }
-                    subPageIdxStack.length = 0
-                    subPageIdxStack.push(compId)
-                    subPageOpened(compId)
-                } else {
-                    subPageIdxStack.length = 0
-                    subPagesReset()
-                }
+        if (resolved.subPageSlug !== "") {
+            currentSubPageSlug = resolved.subPageSlug
+            if (isChapterChange) {
+                subPageStack.length = 0
+                subPageStack.push(resolved.subPageSlug)
             } else {
-                // Overview: clear subpage stack to show pages[0]
-                currentSubPageIdx = -1
-                if (subPageIdxStack.length > 0) {
-                    subPageIdxStack.length = 0
-                    subPagesReset()
-                }
+                if (subPageStack.length === 1 && subPageStack[0] === resolved.subPageSlug)
+                    return
+                subPageStack.length = 0
+                subPageStack.push(resolved.subPageSlug)
+                subPageOpened(resolved.subPageSlug)
             }
         } else {
-            currentSubPageIdx = -1
+            // Overview: clear subpage stack to show chapter overview
+            currentSubPageSlug = ""
+            if (subPageStack.length > 0) {
+                subPageStack.length = 0
+                subPagesReset()
+            }
         }
     }
 
@@ -106,51 +105,35 @@ QtObject {
     }
 
     function openUserAccount(): void {
-        // User account is subpage 1 of Chapter 8 (About & Updates)
-        openChapter(8, 1)
+        openRoute("about/account")
     }
 
     // Stack Navigation API
-    function openSubPage(idx: int): void {
-        subPageIdxStack.push(idx)
-        if (viewMode === HubState.ViewMode.Chapter) {
-            const ch = HubChapters.chapters[currentChapterIdx]
-            if (ch && ch.subpages) {
-                for (let i = 0; i < ch.subpages.length; i++) {
-                    if (ch.subpages[i].pageCompId === idx) {
-                        currentSubPageIdx = i
-                        break
-                    }
-                }
-            }
-        }
-        subPageOpened(idx)
+    function openSubPage(route: string): void {
+        const resolved = HubRegistry.resolveRoute(route)
+        const slug = resolved && resolved.subPageSlug !== "" ? resolved.subPageSlug : route
+        if (resolved && resolved.param !== "")
+            routeParam = resolved.param
+        subPageStack.push(slug)
+        if (viewMode === HubState.ViewMode.Chapter)
+            currentSubPageSlug = slug
+        subPageOpened(slug)
     }
 
     function closeSubPage(): void {
         subPageClosed()
-        subPageIdxStack.pop()
+        subPageStack.pop()
         if (viewMode === HubState.ViewMode.Chapter) {
-            if (subPageIdxStack.length === 0) {
-                currentSubPageIdx = -1
-            } else {
-                const topIdx = subPageIdxStack[subPageIdxStack.length - 1]
-                const ch = HubChapters.chapters[currentChapterIdx]
-                if (ch && ch.subpages) {
-                    for (let i = 0; i < ch.subpages.length; i++) {
-                        if (ch.subpages[i].pageCompId === topIdx) {
-                            currentSubPageIdx = i
-                            break
-                        }
-                    }
-                }
-            }
+            if (subPageStack.length === 0)
+                currentSubPageSlug = ""
+            else
+                currentSubPageSlug = subPageStack[subPageStack.length - 1]
         }
     }
 
     function resetSubPages(): void {
-        subPageIdxStack.length = 0
-        currentSubPageIdx = -1
+        subPageStack.length = 0
+        currentSubPageSlug = ""
         subPagesReset()
     }
 }

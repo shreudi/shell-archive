@@ -10,8 +10,7 @@ Singleton {
     // Search metadata for the Style & Theming chapter — colocated with the pages it describes.
     readonly property var entries: [
         {
-            chapterIdx: 0,
-            subPageIdx: 0,
+            route: "style/wallpaper-picker",
             section: "STYLE",
             title: "Wallpaper picker",
             subtitle: "Browse local wallpapers, Wallhaven, and Wallpaper Engine workshop",
@@ -19,8 +18,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "STYLE",
             title: "Wallpaper Settings",
             subtitle: "Manage wallpapers, parallax and transitions",
@@ -28,8 +26,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 2,
+            route: "style/theme",
             section: "STYLE",
             title: "Theme Settings",
             subtitle: "Configure theme mode and color schemes",
@@ -37,8 +34,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "STYLE",
             title: "Appearance Settings",
             subtitle: "Customise appearance, scaling and animations",
@@ -46,8 +42,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "WALLPAPER",
             title: "Wallpaper manager",
             subtitle: "Manage wallpapers, parallax and background layers from Matushell",
@@ -57,8 +52,7 @@ Singleton {
             configKey: "wallpaper.enabled"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "PARALLAX & MOTION",
             title: "Wallpaper parallax (Static images only)",
             subtitle: "Subtly shift wallpaper across workspaces and towards open panels",
@@ -68,8 +62,7 @@ Singleton {
             configKey: "wallpaper.parallaxEnabled"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "PARALLAX & MOTION",
             title: "Panel parallax",
             subtitle: "Shift the wallpaper toward open panels, sidebar, and the expanded island",
@@ -79,8 +72,7 @@ Singleton {
             configKey: "wallpaper.parallaxPanel"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "PARALLAX & MOTION",
             title: "Launcher zoom",
             subtitle: "Zoom the wallpaper further in when the app launcher opens",
@@ -90,8 +82,7 @@ Singleton {
             configKey: "wallpaper.launcherZoom"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "PARALLAX & MOTION",
             title: "Launcher zoom amount",
             subtitle: "How far the wallpaper zooms in for the launcher",
@@ -108,8 +99,7 @@ Singleton {
             defaultValue: 1.05
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "PARALLAX & MOTION",
             title: "Parallax zoom depth",
             subtitle: "Overall wallpaper overscan and 3D depth margin",
@@ -126,8 +116,7 @@ Singleton {
             defaultValue: 1.07
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "DESKTOP LIVE PREVIEW",
             title: "Live desktop preview",
             subtitle: "Preview wallpapers directly on the desktop canvas while browsing in launcher",
@@ -137,8 +126,7 @@ Singleton {
             configKey: "wallpaper.livePreview"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "LIVE & VIDEO WALLPAPERS",
             title: "Pause on window appear",
             subtitle: "Pause playback when windows are visible on the workspace to conserve GPU resources",
@@ -148,8 +136,7 @@ Singleton {
             configKey: "wallpaper.pauseOnWindow"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "LIVE & VIDEO WALLPAPERS",
             title: "Pause on battery power",
             subtitle: "Pause playback while running on battery power",
@@ -159,8 +146,7 @@ Singleton {
             configKey: "wallpaper.pauseOnBattery"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "LIVE & VIDEO WALLPAPERS",
             title: "Optimize scenes on battery",
             subtitle: "Clamp Wallpaper Engine scenes on battery (1280p cap, fewer effects, no particles)",
@@ -168,8 +154,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "WINDOW BLUR",
             title: "Blur when windows open",
             subtitle: "Frost the wallpaper and desktop widgets while windows are visible on the workspace",
@@ -179,8 +164,7 @@ Singleton {
             configKey: "wallpaper.windowBlur.enabled"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "WINDOW BLUR",
             title: "Dim strength",
             subtitle: "Tint the frost toward the theme surface color · 0% is pure frost",
@@ -197,8 +181,7 @@ Singleton {
             defaultValue: 60
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "WINDOW BLUR",
             title: "Blur strength",
             subtitle: "Frost intensity applied over the blurred desktop",
@@ -216,8 +199,7 @@ Singleton {
             defaultValue: 100
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "WINDOW BLUR",
             title: "Fade duration",
             subtitle: "Frost fade on shell-managed wallpapers · 0 snaps in instantly",
@@ -235,8 +217,7 @@ Singleton {
             defaultValue: 300
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 1,
+            route: "style/wallpaper",
             section: "WALLPAPER ENGINE",
             title: "Steam Workshop path",
             subtitle: "Wallpaper Engine workshop directory",
@@ -244,8 +225,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 2,
+            route: "style/theme",
             section: "THEME",
             title: "Colour source",
             subtitle: "Switch between dynamic wallpaper colours and custom palettes",
@@ -253,8 +233,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 2,
+            route: "style/theme",
             section: "THEME",
             title: "Theme mode",
             subtitle: "Dark, light, or smart system-following theme",
@@ -262,8 +241,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 2,
+            route: "style/theme",
             section: "THEME",
             title: "Source color",
             subtitle: "Matugen source color index",
@@ -271,8 +249,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 2,
+            route: "style/theme",
             section: "THEME",
             title: "Scheme type",
             subtitle: "Material You scheme variant",
@@ -283,8 +260,7 @@ Singleton {
             options: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"]
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 2,
+            route: "style/theme",
             section: "THEME",
             title: "Custom colours",
             subtitle: "Tokyo Night, Gruvbox, Catppuccin, Nord and user JSON palettes",
@@ -292,8 +268,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SHELL EFFECTS",
             title: "Background blur",
             subtitle: "Blur shell surfaces (may reduce performance)",
@@ -303,8 +278,7 @@ Singleton {
             configKey: "appearance.blurEnabled"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SHELL EFFECTS",
             title: "Drop shadows",
             subtitle: "Depth elevation behind shell surfaces",
@@ -314,8 +288,7 @@ Singleton {
             configKey: "appearance.shadowsEnabled"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "OLED MODE",
             title: "OLED mode",
             subtitle: "All-black surfaces with no transparency, locked to dark theme",
@@ -325,8 +298,7 @@ Singleton {
             configKey: "appearance.oledMode"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "OLED MODE",
             title: "Surface override scope",
             subtitle: "Where the black surface override applies",
@@ -337,8 +309,7 @@ Singleton {
             options: ["shell", "matugen"]
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SCREEN CORNERS",
             title: "Screen corners",
             subtitle: "Rounded laptop-bezel style display corners",
@@ -349,8 +320,7 @@ Singleton {
             options: [0, 1, 2]
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SCREEN CORNERS",
             title: "Corner radius",
             subtitle: "Rounded screen corner size",
@@ -365,8 +335,7 @@ Singleton {
             defaultValue: 23
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "TRANSPARENCY",
             title: "Transparency preset",
             subtitle: "Frosted glass, subtle, or opaque surface presets",
@@ -374,8 +343,7 @@ Singleton {
             controlType: "nav"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "TRANSPARENCY",
             title: "Base transparency",
             subtitle: "Status bar, launcher, and panel backgrounds",
@@ -391,8 +359,7 @@ Singleton {
             updateOnRelease: true
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "TRANSPARENCY",
             title: "Layers transparency",
             subtitle: "Pills, buttons, and row interface backgrounds",
@@ -408,8 +375,7 @@ Singleton {
             updateOnRelease: true
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "ANIMATION",
             title: "M3's Expressive motion",
             subtitle: "Bouncy spatial curves with overshoot",
@@ -419,8 +385,7 @@ Singleton {
             configKey: "animation.overshootEnabled"
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "ANIMATION",
             title: "Overshoot strength",
             subtitle: "How bouncy the expressive motion feels",
@@ -434,8 +399,7 @@ Singleton {
             defaultValue: 100
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "ANIMATION",
             title: "Duration scale",
             subtitle: "Lower is faster animation, higher is slower animation",
@@ -449,8 +413,7 @@ Singleton {
             defaultValue: 100
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "MOTION",
             title: "Deform scale",
             subtitle: "How bouncy the blob jelly effect feels",
@@ -464,8 +427,7 @@ Singleton {
             defaultValue: 100
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SCALING & METRICS",
             title: "Font size",
             subtitle: "Scale all text sizes",
@@ -479,8 +441,7 @@ Singleton {
             step: 1
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SCALING & METRICS",
             title: "Padding",
             subtitle: "Scale component sizes and heights",
@@ -494,8 +455,7 @@ Singleton {
             step: 1
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SCALING & METRICS",
             title: "Spacing",
             subtitle: "Scale gaps and margins",
@@ -509,8 +469,7 @@ Singleton {
             step: 1
         },
         {
-            chapterIdx: 0,
-            subPageIdx: 3,
+            route: "style/appearance",
             section: "SCALING & METRICS",
             title: "Corner roundness",
             subtitle: "Scale border radius (0 = sharp)",

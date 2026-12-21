@@ -16,7 +16,7 @@ MatusConnectedRect {
 
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
     // Effective per-section styles — unified sections share the master style.
     readonly property string _leftStyle: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle : MatusConfig.bar.leftGroupStyle
     readonly property string _middleStyle: MatusConfig.bar.unifyGroupStyle ? MatusConfig.bar.groupStyle : MatusConfig.bar.middleGroupStyle

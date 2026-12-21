@@ -210,7 +210,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.cookie
-                        settingsSubPage: 1
+                        settingsRoute: "widgets/cookie-clock"
                         logTag: "Cookie clock"
                         registryId: "clock.cookie"
                         defaultX: Math.round((canvasWindow.width - 230) / 2)
@@ -226,7 +226,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.pixel
-                        settingsSubPage: 2
+                        settingsRoute: "widgets/pixel-clock"
                         logTag: "Pixel clock"
                         registryId: "clock.pixel"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -242,7 +242,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.stacked
-                        settingsSubPage: 3
+                        settingsRoute: "widgets/stacked-clock"
                         logTag: "Stacked clock"
                         registryId: "clock.stacked"
                         defaultX: Math.round((canvasWindow.width - 230) / 2)
@@ -258,7 +258,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.clock.smooth
-                        settingsSubPage: 4
+                        settingsRoute: "widgets/smooth-clock"
                         logTag: "Smooth clock"
                         registryId: "clock.smooth"
                         defaultX: Math.round((canvasWindow.width - 400) / 2)
@@ -274,7 +274,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.atAGlance
-                        settingsSubPage: 7
+                        settingsRoute: "widgets/at-a-glance"
                         logTag: "At a Glance"
                         registryId: "atAGlance"
                         defaultX: 144
@@ -290,7 +290,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.weather.card.v1x1
-                        settingsSubPage: 6
+                        settingsRoute: "widgets/weather-card"
                         logTag: "Weather Card 1x1"
                         registryId: "weather.card.1x1"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
@@ -312,7 +312,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.weather.card.v1x2
-                        settingsSubPage: 6
+                        settingsRoute: "widgets/weather-card"
                         logTag: "Weather Card 1x2"
                         registryId: "weather.card.1x2"
                         defaultX: Math.round((canvasWindow.width - 420) / 2) + 36
@@ -334,7 +334,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.weather.card.v1x3
-                        settingsSubPage: 6
+                        settingsRoute: "widgets/weather-card"
                         logTag: "Weather Card 1x3"
                         registryId: "weather.card.1x3"
                         defaultX: Math.round((canvasWindow.width - 420) / 2) + 72
@@ -356,7 +356,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.weather.card.v2x3
-                        settingsSubPage: 6
+                        settingsRoute: "widgets/weather-card"
                         logTag: "Weather Card 2x3"
                         registryId: "weather.card.2x3"
                         defaultX: Math.round((canvasWindow.width - 420) / 2) + 108
@@ -378,7 +378,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.weather.pill
-                        settingsSubPage: 5
+                        settingsRoute: "widgets/weather-pill"
                         logTag: "Weather pill"
                         registryId: "weather.pill"
                         defaultX: Math.round((canvasWindow.width - 240) / 2)
@@ -394,7 +394,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.customText
-                        settingsSubPage: 16
+                        settingsRoute: "widgets/custom-text"
                         logTag: "Custom text"
                         registryId: "customText"
                         defaultX: 64
@@ -410,7 +410,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.calendar.v1x1
-                        settingsSubPage: 8
+                        settingsRoute: "widgets/calendar"
                         logTag: "Calendar 1x1"
                         registryId: "calendar.1x1"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -430,7 +430,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.calendar.v1x2
-                        settingsSubPage: 8
+                        settingsRoute: "widgets/calendar"
                         logTag: "Calendar 1x2"
                         registryId: "calendar.1x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
@@ -450,7 +450,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.calendar.v2x2
-                        settingsSubPage: 8
+                        settingsRoute: "widgets/calendar"
                         logTag: "Calendar 2x2"
                         registryId: "calendar.2x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
@@ -470,7 +470,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.calendar.v2x3
-                        settingsSubPage: 8
+                        settingsRoute: "widgets/calendar"
                         logTag: "Calendar 2x3"
                         registryId: "calendar.2x3"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 108
@@ -490,7 +490,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.todo.v1x1
-                        settingsSubPage: 9
+                        settingsRoute: "widgets/todo"
                         logTag: "Todo 1x1"
                         registryId: "todo.1x1"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -510,7 +510,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.todo.v1x2
-                        settingsSubPage: 9
+                        settingsRoute: "widgets/todo"
                         logTag: "Todo 1x2"
                         registryId: "todo.1x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
@@ -530,7 +530,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.todo.v2x2
-                        settingsSubPage: 9
+                        settingsRoute: "widgets/todo"
                         logTag: "Todo 2x2"
                         registryId: "todo.2x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
@@ -550,7 +550,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.todo.v2x3
-                        settingsSubPage: 9
+                        settingsRoute: "widgets/todo"
                         logTag: "Todo 2x3"
                         registryId: "todo.2x3"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 108
@@ -570,7 +570,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.notes.v1x1
-                        settingsSubPage: 10
+                        settingsRoute: "widgets/notes"
                         logTag: "Notes 1x1"
                         registryId: "notes.1x1"
                         defaultX: Math.round((canvasWindow.width - 276) / 2)
@@ -590,7 +590,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.notes.v1x2
-                        settingsSubPage: 10
+                        settingsRoute: "widgets/notes"
                         logTag: "Notes 1x2"
                         registryId: "notes.1x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
@@ -610,7 +610,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.notes.v2x2
-                        settingsSubPage: 10
+                        settingsRoute: "widgets/notes"
                         logTag: "Notes 2x2"
                         registryId: "notes.2x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
@@ -630,7 +630,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.timers
-                        settingsSubPage: 11
+                        settingsRoute: "widgets/timers"
                         logTag: "Timers"
                         registryId: "timers"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
@@ -648,7 +648,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
-                        settingsSubPage: 12
+                        settingsRoute: "widgets/resources"
                         logTag: "Resources"
                         registryId: "resources"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
@@ -666,7 +666,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
-                        settingsSubPage: 12
+                        settingsRoute: "widgets/resources"
                         logTag: "CPU card"
                         posXKey: "cpuX"
                         registryId: "resources"
@@ -686,7 +686,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
-                        settingsSubPage: 12
+                        settingsRoute: "widgets/resources"
                         logTag: "RAM card"
                         posXKey: "ramX"
                         registryId: "resources"
@@ -706,7 +706,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
-                        settingsSubPage: 12
+                        settingsRoute: "widgets/resources"
                         logTag: "GPU card"
                         posXKey: "gpuX"
                         registryId: "resources"
@@ -726,7 +726,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
-                        settingsSubPage: 12
+                        settingsRoute: "widgets/resources"
                         logTag: "Disk card"
                         posXKey: "diskX"
                         registryId: "resources"
@@ -746,7 +746,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.resources
-                        settingsSubPage: 12
+                        settingsRoute: "widgets/resources"
                         logTag: "Battery card"
                         posXKey: "batteryX"
                         registryId: "resources"
@@ -766,7 +766,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.usercard.v1x2
-                        settingsSubPage: 17
+                        settingsRoute: "widgets/user-card"
                         logTag: "User Card 1x2"
                         registryId: "usercard.1x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 36
@@ -786,7 +786,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.usercard.v2x2
-                        settingsSubPage: 17
+                        settingsRoute: "widgets/user-card"
                         logTag: "User Card 2x2"
                         registryId: "usercard.2x2"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 72
@@ -806,7 +806,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.usercard.v2x3
-                        settingsSubPage: 17
+                        settingsRoute: "widgets/user-card"
                         logTag: "User Card 2x3"
                         registryId: "usercard.2x3"
                         defaultX: Math.round((canvasWindow.width - 276) / 2) + 108
@@ -826,7 +826,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.media.v1x1
-                        settingsSubPage: 13
+                        settingsRoute: "widgets/media"
                         logTag: "Media Player 1x1"
                         registryId: "media.1x1"
                         defaultX: Math.round((canvasWindow.width - 420) / 2)
@@ -847,7 +847,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.media.v1x2
-                        settingsSubPage: 13
+                        settingsRoute: "widgets/media"
                         logTag: "Media Player 1x2"
                         registryId: "media.1x2"
                         defaultX: Math.round((canvasWindow.width - 420) / 2) + 36
@@ -868,7 +868,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.media.v2x2
-                        settingsSubPage: 13
+                        settingsRoute: "widgets/media"
                         logTag: "Media Player 2x2"
                         registryId: "media.2x2"
                         defaultX: Math.round((canvasWindow.width - 420) / 2) + 72
@@ -889,7 +889,7 @@ Variants {
 
                     sourceComponent: BackgroundWidgetEntry {
                         cfg: MatusConfig.backgroundWidgets.media.v1x3
-                        settingsSubPage: 13
+                        settingsRoute: "widgets/media"
                         logTag: "Media Player 1x3"
                         registryId: "media.1x3"
                         defaultX: Math.round((canvasWindow.width - 420) / 2) + 108
@@ -912,7 +912,7 @@ Variants {
                         id: lyricsEntry
 
                         cfg: MatusConfig.backgroundWidgets.lyrics
-                        settingsSubPage: 19
+                        settingsRoute: "widgets/lyrics"
                         logTag: "Lyrics"
                         registryId: "lyrics"
                         scaleToFontSize: true
@@ -940,7 +940,7 @@ Variants {
                         cfg: imageWrapper.modelData
                         logTag: "Custom image"
                         registryId: imageWrapper.modelData.id ? ("customImage:" + imageWrapper.modelData.id) : ""
-                        settingsSubPage: 15
+                        settingsRoute: "widgets/images"
                         defaultX: Math.round((gridCanvas.width - 200) / 2)
                         defaultY: 200
                         resizable: true
@@ -1011,7 +1011,7 @@ Variants {
                         cfg: stickerWrapper.modelData
                         logTag: "Sticker"
                         registryId: stickerWrapper.modelData.id ? ("sticker:" + stickerWrapper.modelData.id) : ""
-                        settingsSubPage: 18
+                        settingsRoute: "widgets/stickers"
                         defaultX: Math.round((gridCanvas.width - 200) / 2)
                         defaultY: 300
                         resizable: true

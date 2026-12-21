@@ -13,7 +13,7 @@ Row {
     property real markWidth: Math.round(16 * Theming.paddingMultiplier)
     property var tone: null
 
-    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     spacing: Math.round(6 * Theming.spacingMultiplier)
 

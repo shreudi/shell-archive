@@ -21,7 +21,7 @@ Item {
 
     property real barHeight: autoBarHeight
 
-    readonly property var effTone: root.tone ?? HubChapters.cardTone(2)
+    readonly property var effTone: root.tone ?? HubRegistry.cardTone("bar")
     readonly property color barBgColor: effTone.row
     readonly property color accColor: effTone.acc
     readonly property color pillMuted: Theming.withAlpha(root.accColor, 0.28)

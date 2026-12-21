@@ -14,7 +14,7 @@ RowLayout {
 
     required property HubState hubState
     property var tone: null
-    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubChapters.cardTone(0)
+    readonly property var effTone: tone ?? QsWindow.window?.currentTone ?? HubRegistry.cardTone("style")
 
     // Reach the enclosing Hub window for system window move dragging
     readonly property var hubWindow: QsWindow.window
@@ -37,10 +37,10 @@ RowLayout {
         morphShape: MaterialShape.Shape.Circle
         engage: MatusIconButton.Engage.Morph
         onClicked: {
-            if (root.hubState.subPageIdxStack.length > 1) {
+            if (root.hubState.subPageStack.length > 1) {
                 root.hubState.closeSubPage()
-            } else if (root.hubState.currentSubPageIdx !== -1 || root.hubState.subPageIdxStack.length > 0) {
-                root.hubState.openChapter(root.hubState.currentChapterIdx, -1)
+            } else if (root.hubState.currentSubPageSlug !== "" || root.hubState.subPageStack.length > 0) {
+                root.hubState.openRoute(root.hubState.currentChapterSlug)
             } else {
                 root.hubState.openHome()
             }

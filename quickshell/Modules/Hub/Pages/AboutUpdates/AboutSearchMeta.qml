@@ -10,8 +10,7 @@ Singleton {
     // Search metadata for the System, Plugins, About chapter — colocated with the pages it describes.
     readonly property var entries: [
         {
-            chapterIdx: 6,
-            subPageIdx: 0,
+            route: "devices/display",
             section: "SYSTEM & DEVICES",
             title: "Display & monitors",
             subtitle: "Monitors, resolution, refresh rates, and scaling",
@@ -20,8 +19,7 @@ Singleton {
             iconName: "desktop_windows"
         },
         {
-            chapterIdx: 6,
-            subPageIdx: 1,
+            route: "devices/network",
             section: "SYSTEM & DEVICES",
             title: "Network & Wi-Fi",
             subtitle: "Wi-Fi, ethernet, and VPN connections",
@@ -30,8 +28,7 @@ Singleton {
             iconName: "wifi"
         },
         {
-            chapterIdx: 6,
-            subPageIdx: 2,
+            route: "devices/connected",
             section: "SYSTEM & DEVICES",
             title: "Connected devices",
             subtitle: "Bluetooth devices and pairing",
@@ -40,8 +37,7 @@ Singleton {
             iconName: "devices"
         },
         {
-            chapterIdx: 6,
-            subPageIdx: 3,
+            route: "devices/audio",
             section: "SYSTEM & DEVICES",
             title: "Audio & sound",
             subtitle: "App volume mixer and sound devices",
@@ -50,8 +46,7 @@ Singleton {
             iconName: "volume_up"
         },
         {
-            chapterIdx: 7,
-            subPageIdx: 0,
+            route: "plugins/manager",
             section: "PLUGINS",
             title: "Plugins",
             subtitle: "Manage shell plugins and extensions",
@@ -60,8 +55,7 @@ Singleton {
             iconName: "extension"
         },
         {
-            chapterIdx: 8,
-            subPageIdx: 0,
+            route: "about/updates",
             section: "ABOUT",
             title: "System updates",
             subtitle: "Check for system and shell updates",
@@ -70,8 +64,7 @@ Singleton {
             iconName: "update"
         },
         {
-            chapterIdx: 8,
-            subPageIdx: 1,
+            route: "about/account",
             section: "ABOUT",
             title: "User account",
             subtitle: "Profile, avatar, and session info",
