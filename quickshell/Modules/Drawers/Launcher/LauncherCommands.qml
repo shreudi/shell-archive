@@ -11,12 +11,25 @@ import qs.Modules.Drawers.Launcher.Views
 QtObject {
     id: root
 
-    property Component clipboardView: ClipboardView {}
-    property Component emojiView: EmojiView {}
-    property Component calculatorView: CalculatorView {}
-    property Component wallpaperView: WallpaperView {}
-    property Component schemeView: SchemeView {}
-    property Component coloursView: ColoursView {}
+    readonly property Component appView: AppView {}
+    readonly property Component clipboardView: ClipboardView {}
+    readonly property Component emojiView: EmojiView {}
+    readonly property Component calculatorView: CalculatorView {}
+    readonly property Component wallpaperView: WallpaperView {}
+    readonly property Component schemeView: SchemeView {}
+    readonly property Component coloursView: ColoursView {}
+
+    readonly property var views: [
+        {
+            "name": "apps",
+            "view": appView,
+            "eager": true
+        }
+    ].concat(commands.filter(c => !!c.view).map(c => ({
+                "name": c.name,
+                "view": c.view,
+                "eager": false
+            })))
 
     readonly property var commands: [
         {
