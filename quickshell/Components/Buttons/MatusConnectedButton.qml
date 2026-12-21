@@ -8,7 +8,7 @@ import qs.Services
 import qs.Components.Animations
 import qs.Components.Visual
 
-// MatusConnectedButton — Material 3 Expressive Segmented Button
+// M3 expressive segmented button.
 Item {
     id: root
 

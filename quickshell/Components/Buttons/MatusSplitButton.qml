@@ -22,7 +22,6 @@ Item {
         IconOnly
     }
 
-    // --- Public API ---
     property var model: []
     property int currentIndex: 0
     property int type: MatusSplitButton.Type.Filled
@@ -43,7 +42,6 @@ Item {
     property var tone: null
     property bool soundEnabled: true
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property bool hovered: (leftMouse.containsMouse || rightMouse.containsMouse) && enabled
     readonly property var currentItem: model.length > currentIndex ? model[currentIndex] : null
@@ -57,11 +55,9 @@ Item {
     readonly property color disabledBgColor: Theming.withAlpha(Theming.surfaceOn, 0.12)
     readonly property color disabledFgColor: Theming.withAlpha(Theming.surfaceOn, Theming.opacityDisabled)
 
-    // --- Signals ---
     signal selected(int index)
     signal actionClicked
 
-    // --- Functions ---
     function itemText(item, preferActive) {
         if (!item)
             return ""
@@ -93,7 +89,7 @@ Item {
         anchors.centerIn: root.customWidth > 0 ? undefined : parent
         spacing: 2
 
-        // --- Left half (action / active display) ---
+        // Left half (action / active display)
         Rectangle {
             id: leftHalf
 
@@ -202,7 +198,7 @@ Item {
             }
         }
 
-        // --- Right half (chevron toggle) ---
+        // Right half (chevron toggle)
         Rectangle {
             id: rightHalf
 
@@ -298,9 +294,7 @@ Item {
         }
     }
 
-    // --- Flyout menu ---
-    // Gated by a Loader so the parent binding (rightHalf.QsWindow.contentItem)
-    // never fires during PanelWindow creation
+    // Flyout menu (Loader-gated so QsWindow.contentItem isn't read during PanelWindow creation)
     Loader {
         active: root.expanded
         visible: active
@@ -313,9 +307,7 @@ Item {
                 anchors.fill: parent
                 z: 9999
 
-                // Tracks geometry changes along the item chain (rightHalf → Flickable
-                // contentItem → window contentItem) so the menu follows the button
-                // during scroll, layout reflow, and window resize.
+                // Track item-chain geometry so the menu follows scroll, reflow, and resize.
                 TransformWatcher {
                     id: watcher
 

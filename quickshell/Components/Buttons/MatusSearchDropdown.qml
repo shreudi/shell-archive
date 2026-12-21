@@ -8,12 +8,10 @@ import qs.Components.Animations
 import qs.Components.Inputs
 import qs.Components.Visual
 
-// Searchable dropdown with Material 3 Expressive tactile feedback,
-// squircle corner morphing, and animated flyout search menu.
+// Searchable dropdown with animated flyout search menu.
 Item {
     id: root
 
-    // --- Public API ---
     property var entries: [] // [{label, value}] — value defaults to label when omitted
     property var selectedValue: null
     property string promptText: "Select"
@@ -31,13 +29,11 @@ Item {
     property real pressScale: 0.97
     property real nudgeY: Math.round(-1.5 * Theming.paddingMultiplier)
 
-    // --- Local State ---
     readonly property bool hovered: button.hovered
     readonly property bool isEngaged: button.isEngaged
     readonly property var currentEntry: entries.find(e => (e.value ?? e.label) === selectedValue) ?? null
     readonly property string currentText: currentEntry ? currentEntry.label : promptText
 
-    // --- Signals ---
     signal entrySelected(var entry)
 
     implicitHeight: buttonHeight
@@ -49,7 +45,7 @@ Item {
     onEnabledChanged: if (!enabled && expanded)
         expanded = false
 
-    // ── Pill trigger ──
+    // Pill trigger
     Rectangle {
         id: button
 
@@ -173,9 +169,7 @@ Item {
         }
     }
 
-    // ── Flyout card ──
-    // Gated by a Loader so the parent binding (button.QsWindow.contentItem)
-    // never fires during window-less construction
+    // Flyout card (Loader-gated so QsWindow.contentItem isn't read during window-less construction)
     Loader {
         active: root.expanded
         visible: active
@@ -188,9 +182,7 @@ Item {
                 anchors.fill: parent
                 z: 9999
 
-                // Tracks geometry changes along the item chain (button → window
-                // contentItem) so the card follows the button during scroll,
-                // layout reflow, and window resize.
+                // Track item-chain geometry so the card follows scroll, reflow, and resize.
                 TransformWatcher {
                     id: watcher
 

@@ -6,7 +6,6 @@ import qs.Components.Animations
 MatusIconButton {
     id: root
 
-    // --- Public API ---
     property bool isModified: false
     // Kept for API compatibility — MatusIconButton always shows PointingHandCursor when visible.
     property bool showCursor: false
