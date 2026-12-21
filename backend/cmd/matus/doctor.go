@@ -11,6 +11,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"matus/internal/supervisor"
 )
 
 type checkStatus string
@@ -579,7 +581,8 @@ func checkFonts(section string) []doctorCheck {
 
 func checkRuntime(section string) []doctorCheck {
 	var checks []doctorCheck
-	target := qsTargetArgs()
+	mgr := supervisor.NewManager()
+	target := mgr.QSTargetArgs()
 	var shellDir string
 	if len(target) == 2 && target[0] == "-p" {
 		if _, err := os.Stat(target[1]); err == nil {
@@ -611,8 +614,8 @@ func checkRuntime(section string) []doctorCheck {
 		checks = append(checks, checkCompiledShaders(section, shellDir))
 	}
 
-	if pid, running := isDaemonRunning(); running {
-		sockPath := defaultSocketPath()
+	if st := mgr.Status(); st.Running {
+		sockPath := st.SocketPath
 		conn, err := net.DialTimeout("unix", sockPath, 1*time.Second)
 		if err == nil {
 			_ = conn.Close()
@@ -620,14 +623,14 @@ func checkRuntime(section string) []doctorCheck {
 				Section: section,
 				Name:    "matus-daemon",
 				Status:  statusOK,
-				Detail:  fmt.Sprintf("running (PID %d, socket %s)", pid, sockPath),
+				Detail:  fmt.Sprintf("running (PID %d, socket %s)", st.PID, sockPath),
 			})
 		} else {
 			checks = append(checks, doctorCheck{
 				Section: section,
 				Name:    "matus-daemon",
 				Status:  statusWarn,
-				Detail:  fmt.Sprintf("PID %d alive, but socket %s unreachable", pid, sockPath),
+				Detail:  fmt.Sprintf("PID %d alive, but socket %s unreachable", st.PID, sockPath),
 				Hint:    "Run 'matus restart' to recover the daemon",
 			})
 		}
