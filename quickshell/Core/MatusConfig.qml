@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
-import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Services
@@ -11,15 +10,11 @@ import qs.Services
 Item {
     id: root
 
-    // --- Public API: Configuration Path & Metadata ---
-
     readonly property string configPath: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/matushell/config.json"
     readonly property bool gamemodeEffectiveDirectScanout: services.gamemode.hyprDirectScanout && services.gamemode.hyprHwCursor && services.gamemode.disableShellOnFullscreen
     readonly property bool configLoaded: configFile._fileLoaded
 
-    // Canonical default sidebar quick-toggle layout — lives outside the JSON
-    // adapter so it is never serialized; also the reset target of the
-    // edit-mode tray.
+    // Default quick-toggle layout (outside JsonAdapter so it is never serialized).
     readonly property var defaultSidebarPages: [[
             {
                 "id": "network",
@@ -207,8 +202,6 @@ Item {
             }
         ]]
 
-    // --- Public API: Domain Objects ---
-
     property JsonObject bar: adapter.bar
     property JsonObject dock: adapter.dock
     property JsonObject launcher: adapter.launcher
@@ -313,8 +306,6 @@ Item {
         }
     }
 
-    // --- Dynamic Hyprland Layer Rules ---
-
     function updateHyprlandLayerRules() {
         // OLED mode forces every surface opaque, so no blur/ignore_alpha rules.
         var isTransparent = !appearance.oledMode && appearance.baseTransparency > 0 && appearance.baseTransparency < 1.0
@@ -334,8 +325,6 @@ Item {
         else
             root._pendingHyprLayerRules = false
     }
-
-    // --- Icon Widget Styles ---
 
     function iconWidgetStyle(id) {
         const map = bar.iconWidgetStyles
@@ -412,8 +401,6 @@ Item {
         onTriggered: root.updateHyprlandLayerRules()
     }
 
-    // --- Persistence & File Synchronization ---
-
     Timer {
         id: blockReloadTimer
 
@@ -433,7 +420,6 @@ Item {
         }
     }
 
-    // used for burst property write
     Timer {
         id: writeDebounceTimer
 

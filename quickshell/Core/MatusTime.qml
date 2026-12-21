@@ -3,11 +3,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Shared clock-face time formatting for the timer/pomodoro services.
-// Stopwatch keeps its own formatter (centiseconds display diverges).
+// Shared clock-face time formatting (h:mm:ss above 1h, mm:ss below).
 QtObject {
-    // h:mm:ss above one hour, mm:ss below — expects non-negative seconds;
-    // callers own any sign handling.
+    // Expects non-negative seconds; callers handle sign.
     function formatClock(totalSeconds) {
         const s = Math.floor(totalSeconds)
         const h = Math.floor(s / 3600)

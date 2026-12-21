@@ -4,17 +4,10 @@ import QtQuick
 import Quickshell
 import qs.Services
 
-// Cross-module coordination hub for the unified shell. Three concerns:
-//   1. REGISTRY — content modules publish themselves here during construction
-//      (Component.onCompleted); parents and siblings read the references back.
-//   2. TOGGLE SIGNALS — bar widgets and GlobalShortcuts emit; shell hosts
-//      consume. Emitters never hold overlay references.
-//   3. LIFECYCLE — overlay registry: warm-panel flush/evict policy (macro
-//      transitions, shared idle eviction timer).
+// Cross-module registry, toggle signals, and warm overlay lifecycle.
 Singleton {
     id: root
 
-    // --- Registry (written by content modules, read by shell hosts) ---
     property int activePopups: 0
     property int pendingBarReveals: 0
     property var barContent: null
@@ -22,20 +15,17 @@ Singleton {
     property var systemTrayPopup: null
     property var taskbarPreviewPopup: null
     property var activeOverlay: null
-    property var _prevActiveOverlay: null
     // Overlays currently visible or animating closed (rendered by background feeders).
     property var visibleOverlays: []
+    property int evictionInterval: 300000
 
-    // Composite readiness gate.
     readonly property bool shellReady: MatusConfig.configLoaded === true && barContent !== null && drawersContent !== null
 
-    // --- Overlay Lifecycle Registry ---
-    property int evictionInterval: 300000
-    property var registry: ({})
-    property var lastUsed: ({})
-    property int warmCount: 0
+    property var _prevActiveOverlay: null
+    property var _registry: ({})
+    property var _lastUsed: ({})
+    property int _warmCount: 0
 
-    // --- Toggle Signals (emitted by widgets + shortcuts, consumed by hosts) ---
     signal toggleSystemTray(var anchorWidget, var trayItemData)
     signal showTaskbarPreview(var anchorWidget, var appData)
     signal hideTaskbarPreview
@@ -64,14 +54,13 @@ Singleton {
     signal openOverview
     signal closeOverview
 
-    // --- Helpers ---
     function registerOverlay(key, loader, warm, interval) {
-        const entries = registry
+        const entries = _registry
         const wasWarm = entries[key] && entries[key].warm
         if (warm && !wasWarm)
-            warmCount++
+            _warmCount++
         else if (!warm && wasWarm)
-            warmCount--
+            _warmCount--
         entries[key] = {
             "loader": loader,
             "warm": warm,
@@ -79,22 +68,22 @@ Singleton {
             "pendingMethod": "",
             "pendingArgs": null
         }
-        registry = entries
+        _registry = entries
         touchOverlay(key)
     }
 
     function unregisterOverlay(key) {
-        const entries = registry
+        const entries = _registry
         if (entries[key] && entries[key].warm)
-            warmCount--
+            _warmCount--
         delete entries[key]
-        registry = entries
+        _registry = entries
     }
 
     function touchOverlay(key) {
-        const stamps = lastUsed
+        const stamps = _lastUsed
         stamps[key] = Date.now()
-        lastUsed = stamps
+        _lastUsed = stamps
     }
 
     function addVisibleOverlay(overlay: var): void {
@@ -148,12 +137,11 @@ Singleton {
     }
 
     function flushOverlay(key) {
-        const entry = registry[key]
+        const entry = _registry[key]
         if (entry && entry.loader) {
             if (entry.loader.active && (!entry.loader.item || !entry.loader.item.isOpen)) {
                 entry.loader.active = false
-                // A mid-load flush must drop the queued toggle, or the stale
-                // method/args replay on the next activation
+                // Drop queued toggle on mid-load flush so stale args don't replay.
                 entry.pendingMethod = ""
                 entry.pendingArgs = null
             }
@@ -161,13 +149,13 @@ Singleton {
     }
 
     function flushWarmOverlays() {
-        for (const key in registry)
-            if (registry[key].warm)
+        for (const key in _registry)
+            if (_registry[key].warm)
                 flushOverlay(key)
     }
 
     function requestOverlay(key, methodName, args) {
-        const entry = registry[key]
+        const entry = _registry[key]
         if (!entry || !entry.loader)
             return
         touchOverlay(key)
@@ -184,7 +172,7 @@ Singleton {
     }
 
     function notifyLoaded(key) {
-        const entry = registry[key]
+        const entry = _registry[key]
         if (!entry || !entry.loader || !entry.loader.item)
             return
         if (entry.pendingMethod !== "") {
@@ -204,8 +192,8 @@ Singleton {
 
     function evictStaleOverlays() {
         const now = Date.now()
-        for (const key in registry) {
-            const entry = registry[key]
+        for (const key in _registry) {
+            const entry = _registry[key]
             if (!entry.warm || !entry.loader || !entry.loader.active)
                 continue
             const item = entry.loader.item
@@ -213,7 +201,7 @@ Singleton {
                 touchOverlay(key)
                 continue
             }
-            if (now - (lastUsed[key] || 0) >= entry.interval) {
+            if (now - (_lastUsed[key] || 0) >= entry.interval) {
                 MatusLogger.log("Ovl", "Evicting idle warm overlay: " + key)
                 flushOverlay(key)
             }
@@ -267,7 +255,7 @@ Singleton {
 
         interval: 60000
         repeat: true
-        running: root.warmCount > 0
+        running: root._warmCount > 0
         onTriggered: root.evictStaleOverlays()
     }
 

@@ -5,31 +5,18 @@ import QtQuick
 import QtCore
 import Quickshell.Io
 
-// Design token singleton — the single facade for all visual tokens: matugen
-// color roles, typography, scale multipliers, and dimension tokens. Motion
-// tokens live in MatusMotion; runtime volatile state in MatusState.
+// Design token singleton: colors, typography, scale multipliers, and dimensions.
 Item {
     id: root
 
-    // --- Public API: Theme Mode ---
-
-    // Active mode ("dark"/"light"), re-derived from the palette's `current`
-    // entry on every palette swap — recolors and wallpaper previews alike
-    // (see updateAutoTheme). Locked to "dark" in OLED mode.
+    // Active mode ("dark"/"light"), locked to "dark" in OLED mode.
     property string currentTheme: "dark"
     readonly property bool isDark: currentTheme === "dark"
 
-    // OLED mode — replaces the old bezel mode. Surfaces render pure black, the
-    // shell locks to dark theme, and the shell surface gate below overrides
-    // transparency off.
     readonly property bool oledMode: MatusConfig.appearance.oledMode
-
-    // Whether the OLED surface override is additionally baked into the daemon's
-    // matugen generation (scope "matugen") or applied purely shell-side
-    // (scope "shell").
+    // "shell" patches shell tokens only; "matugen" also bakes black into palette generation.
     readonly property bool oledMatugenScope: oledMode && MatusConfig.appearance.oledScope === "matugen"
 
-    // Active color source ("wallpaper" dynamic vs "custom" preset JSON).
     readonly property bool isCustomSource: MatusConfig.theme.source === "custom"
     readonly property bool canRecolor: isCustomSource || MatusConfig.wallpaper.enabled
 
@@ -42,9 +29,7 @@ Item {
     readonly property bool supportsLight: !isCustomSource || customSupportsLight
     readonly property bool oledAllowed: !isCustomSource || customSupportsDark
 
-    // The mode matugen actually runs with: OLED forces dark; single-mode custom
-    // palettes lock to their only available mode; "smart" in custom mode resolves
-    // to currentTheme while keeping the persisted preference intact for dynamic mode.
+    // Mode passed to matugen (OLED forces dark; single-mode custom locks to its mode).
     readonly property string effectiveMode: {
         if (oledMode)
             return "dark"
@@ -58,13 +43,8 @@ Item {
         }
         return overrideMode.length > 0 ? overrideMode : MatusConfig.theme.mode
     }
-    property bool _initialColorsLoaded: false
-    property bool _revertingOled: false
 
-    // --- Public API: Color Roles ---
-    // 1:1 mapping of the internal palette JSON (M3 roles per mode) to Theming
-    // tokens. Keep the mapping complete — do not consume Theming.colors.* directly.
-
+    // 1:1 mapping of M3 palette JSON roles; do not consume Theming.colors.* directly.
     readonly property color primary: colors.primary
     readonly property color primaryOn: colors.on_primary
     readonly property color primaryContainer: adaptContainer(colors.primary_container)
@@ -92,9 +72,7 @@ Item {
     readonly property color onTertiaryFixed: colors.on_tertiary_fixed
     readonly property color onTertiaryFixedVariant: colors.on_tertiary_fixed_variant
 
-    // OLED mode forces the surface role itself to pure black shell-side, so the
-    // override is instant and independent of the matugen scope; scope "matugen"
-    // additionally bakes it into the generated palette (daemon --import-json).
+    // Force surface to pure black shell-side so OLED toggle is instant.
     readonly property color surface: oledMode ? "#000000" : colors.surface
     readonly property color surfaceOn: colors.on_surface
     readonly property color surfaceVariant: colors.surface_variant
@@ -127,26 +105,11 @@ Item {
     readonly property color background: colors.background
     readonly property color backgroundOn: colors.on_background
 
-    // Bar widget-group chrome color — resolved from bar.groupColor role
-    // (explicit chain keeps matugen recolors live), softened by the user's
-    // layer transparency like every other bar layer.
     readonly property color barGroupColor: resolveBarGroupColor(MatusConfig.bar.groupColor)
 
-    // --- Public API: Shell Surface Gate (single surface token) ---
-
-    // THE one gate for every shell root surface: the themed surface combined
-    // with the user's base transparency. Two forms of the same gate — OLED mode
-    // forces both opaque (the palette surface itself is generated #000000):
-    // - shellSurfaceOpacity: Item-opacity form, consumed ONCE by the unified
-    //   shell's shared shellBackground layer (never per container — junction
-    //   bleed double-blend; Item opacity keeps Hyprland blur/ignore_alpha
-    //   rules working). Canonical doc: .agents/docs/architecture/bar-panels.md §1.4.
-    // - shellSurface: color-alpha form for surfaces painted outside that layer
-    //   (OSD, modals, Hub window, island, popout content chrome).
+    // Item-opacity form for shared shellBackground layer; color-alpha form for standalone surfaces.
     readonly property real shellSurfaceOpacity: oledMode ? 1.0 : MatusConfig.appearance.baseTransparency
     readonly property color shellSurface: withAlpha(surface, shellSurfaceOpacity)
-
-    // --- Public API: Typography ---
 
     readonly property string fontFamily: flexLoader.name
     readonly property string fontFamilyDisplay: titanOneLoader.name
@@ -161,7 +124,7 @@ Item {
     readonly property int fontWeightDemiBold: Font.DemiBold
     readonly property int fontWeightBold: Font.Bold
 
-    // Qt 6.7+ Font.variableAxes. Variable axis mappings for Google Sans Flex text.
+    // Variable axis mappings for Google Sans Flex (Qt 6.7+).
     readonly property var fontAxesLight: ({
             "wght": 300,
             "wdth": 100
@@ -183,18 +146,13 @@ Item {
             "wdth": 100
         })
 
-    // Grade compensation for dark mode (icons get lighter grade so light-on-dark
-    // reads as the same visual weight as dark-on-light).
+    // Darker-bg icons need lighter grade for equal visual weight.
     readonly property int fontIconGrad: currentTheme === "dark" ? -25 : 0
-
-    // --- Public API: Scale Multipliers ---
 
     readonly property real fontMultiplier: 0.6 + ((MatusConfig.appearance?.fontScale ?? 5) * 0.08)
     readonly property real paddingMultiplier: 0.6 + ((MatusConfig.appearance?.paddingScale ?? 5) * 0.08)
     readonly property real spacingMultiplier: 0.6 + ((MatusConfig.appearance?.spacingScale ?? 5) * 0.08)
     readonly property real radiusMultiplier: (MatusConfig.appearance?.radiusScale ?? 5) / 5.0
-
-    // --- Public API: Font Size Tokens (scaled by fontMultiplier) ---
 
     readonly property int fontSizeSmallest: Math.round(10 * fontMultiplier)
     readonly property int fontSizeSmaller: Math.round(12 * fontMultiplier)
@@ -209,8 +167,6 @@ Item {
     readonly property int fontSizeTitle: Math.round(26 * fontMultiplier)
     readonly property int fontSizeDisplay: Math.round(30 * fontMultiplier)
 
-    // --- Public API: Icon Size Tokens (scaled by fontMultiplier) ---
-
     readonly property int iconSizeSm: Math.round(16 * fontMultiplier)
     readonly property int iconSize: Math.round(18 * fontMultiplier)
     readonly property int iconSizeMd: Math.round(20 * fontMultiplier)
@@ -218,16 +174,12 @@ Item {
     readonly property int iconSizeXl: Math.round(24 * fontMultiplier)
     readonly property int iconSizeXXl: Math.round(28 * fontMultiplier)
 
-    // --- Public API: Spacing Tokens (scaled by spacingMultiplier) ---
-
     readonly property int spacingXs: Math.round(2 * spacingMultiplier)
     readonly property int spacingSm: Math.round(4 * spacingMultiplier)
     readonly property int spacing: Math.round(8 * spacingMultiplier)
     readonly property int spacingMd: Math.round(12 * spacingMultiplier)
     readonly property int spacingLg: Math.round(16 * spacingMultiplier)
     readonly property int spacingXl: Math.round(20 * spacingMultiplier)
-
-    // --- Public API: Radius Tokens (scaled by radiusMultiplier) ---
 
     readonly property int radiusTrack: Math.round(4 * radiusMultiplier)
     readonly property int radiusHandle: Math.round(5 * radiusMultiplier)
@@ -239,8 +191,6 @@ Item {
     readonly property int bulgeSizeSm: Math.round(22 * radiusMultiplier)
     readonly property int radiusLockCard: 75
     readonly property int radiusPill: 999
-
-    // --- Public API: Padding / Dimension Tokens (scaled by paddingMultiplier) ---
 
     readonly property int rowHeight: Math.round(48 * paddingMultiplier)
     readonly property int rowHeightSlim: Math.round(40 * paddingMultiplier)
@@ -262,8 +212,6 @@ Item {
     readonly property int progressSize: Math.round(48 * paddingMultiplier)
     readonly property int progressThickness: Math.round(4 * paddingMultiplier)
 
-    // --- Public API: Dock Dimension Tokens (scaled) ---
-
     readonly property int dockIconSize: Math.round(MatusConfig.dock.iconSize * paddingMultiplier)
     readonly property int dockIconSpacing: Math.round(MatusConfig.dock.iconSpacing * spacingMultiplier)
     // Material dock style: icons sit inside Material shape containers
@@ -280,8 +228,6 @@ Item {
     readonly property int dockConnectedYOffset: Math.round(dockDotStripBase * paddingMultiplier)
     readonly property int launcherRowHeight: Math.round(52 * paddingMultiplier)
 
-    // --- Public API: Opacity Tokens (unscaled) ---
-
     readonly property real opacityHover: 0.05
     readonly property real opacityPress: 0.12
     readonly property real opacityDisabled: 0.38
@@ -292,23 +238,16 @@ Item {
     readonly property real opacityScrimHeavy: 0.5
     readonly property real opacityScrimModal: 0.45
 
-    // --- Public API: Shadow Tokens (unified shell surface + modals) ---
-
     readonly property color shellShadowColor: shadow
     readonly property real shellShadowOpacity: 0.4
     readonly property int shellShadowBlurMax: 20
 
-    // Adaptive contrast scrim gradient stops (bar-edge shadow, shared by
-    // AdaptiveShadow.qml and the float illustrator preview), scaled by
-    // bar.shadowStrength in consumers
+    // Adaptive contrast scrim gradient stops (scaled by bar.shadowStrength).
     readonly property real scrimAlphaNear: 0.7
     readonly property real scrimAlphaMid: 0.35
     readonly property real scrimAlphaSoft: 0.12
     readonly property real scrimAlphaFade: 0.03
 
-    // --- Public API: Pickable Role Colors ---
-
-    // One registry of user-pickable role-color
     readonly property var pickableRoles: [
         // Singles — clock digit/label colors
         {
@@ -359,42 +298,23 @@ Item {
         }
     ]
 
-    // Registry slices by swatch count (a trio slice)
-    readonly property var singleRoles: pickableRoles.filter(r => r.colors.length === 1)
     readonly property var pairRoles: pickableRoles.filter(r => r.colors.length === 2)
 
-    // --- Local State ---
-
-    // Session-only override set by ThemeToggle (bar widget). When non-empty,
-    // matugen uses this instead of the persisted colorScheme. Cleared by
-    // clearModeOverride() (next wallpaper reverts to the persisted preference)
-    // and by setThemeMode() (Settings selection takes precedence).
+    // Session-only override set by ThemeToggle; cleared by clearModeOverride()/setThemeMode().
     property string overrideMode: ""
-
-    // Applied palette, written internally by MatusMatugenService after each
-    // recolor; falls back to the baked-in scheme below until the first
-    // successful parse.
     property var appliedPalette: fallbackPalette
-
-    // Live wallpaper-preview palette (launcher carousel). Set by
-    // MatusMatugenService from a dry-run generation for the previewed
-    // wallpaper; never persisted. Null when not previewing.
+    // Dry-run preview palette (never persisted); null when inactive.
     property var previewPalette: null
+    property bool _initialColorsLoaded: false
+    property bool _revertingOled: false
 
-    // Single read point for all color consumers — a preview palette fully
-    // replaces the applied one while active (caelestia-style flag swap).
     readonly property var paletteData: root.previewPalette !== null ? root.previewPalette : root.appliedPalette
-
     readonly property var darkColors: paletteData.colors ? paletteData.colors.dark : ({})
     readonly property var lightColors: paletteData.colors ? paletteData.colors.light : ({})
     readonly property var colors: currentTheme === "dark" ? darkColors : lightColors
-
-    // matugen's `current` output — the source of truth for theme detection.
     readonly property color currentColor: paletteData.current
 
-    // Baked-in fallback scheme used until the first palette parse (and on
-    // parse failure) — same shape as the internal palette file the service
-    // writes (~/.cache/matushell/colors.json).
+    // Baked-in fallback matching ~/.cache/matushell/colors.json shape.
     readonly property var fallbackPalette: ({
             "current": "#1a1110",
             "colors": {
@@ -505,63 +425,28 @@ Item {
             }
         })
 
-    // --- Signals ---
-
-    // Emitted to request a matugen recolor. MatusMatugenService connects to
-    // re-run matugen. Emitted by setThemeMode (theme toggle).
-    // Auto-detect (updateAutoTheme) does NOT emit this.
     signal recolorRequested
-
-    // Emitted only by setThemeMode on a user dark/light mode change. OSD
-    // connects to show instant feedback.
     signal themeModeChanged
-
-    // Emitted when a theme mode change is rejected (OLED dark-lock). The shared
-    // OSD connects once, so every caller (launcher, Hub, shortcuts, widget)
-    // gets the same blocked feedback; IPC additionally surfaces the reason.
     signal themeChangeBlocked(string reason)
 
-    // --- Theme Mode Functions ---
-
-    // Re-derive the displayed theme from matugen's `current` output (the source of
-    // truth). Runs on colorFile load + onCurrentColorChanged, so it catches both
-    // shell-initiated runs and external `matugen -m <mode>` runs. When the detected
-    // mode differs, sync currentTheme. colorScheme is also synced — except when set
-    // to "smart", which is a user preference that must survive auto-detection.
+    // Re-derive currentTheme from palette output; preserve persisted "smart" preference.
     function updateAutoTheme(suppressPersist) {
-        // OLED mode is dark-locked; the palette is always generated dark there.
         var detected = oledMode ? "dark" : (Qt.colorEqual(currentColor, lightColors.background) ? "light" : "dark")
         if (currentTheme !== detected) {
             currentTheme = detected
             MatusLogger.log("Theme", "Synced to " + detected + " (from palette output)")
         }
-        // A preview palette describes the previewed wallpaper, not the applied
-        // one — never rewrite the persisted preference from it. The sync
-        // happens naturally when the preview ends and the applied palette
-        // (whose current always matches its generation mode) re-binds. While
-        // OLED mode is on the persisted preference is never rewritten either
-        // (detected is forced "dark"). On OLED exit the applied palette is
-        // still stale OLED-dark until the restorative recolor lands, so the
-        // caller suppresses the persisted write there; the authoritative sync
-        // happens on the fresh palette load in colorFile.onLoaded. In-memory
-        // currentTheme is restored immediately even if that recolor never
-        // comes (daemon down).
+        // Skip persisting during preview, OLED, or stale post-OLED-exit palettes.
         const persistableCustom = !isCustomSource || (customSupportsDark && customSupportsLight)
         if (!suppressPersist && !oledMode && previewPalette === null && persistableCustom && MatusConfig.theme.mode !== "smart" && MatusConfig.theme.mode !== detected)
             MatusConfig.theme.mode = detected
     }
 
-    // Swaps the live preview palette (null clears). Input is a fully
-    // validated palette from MatusMatugenService — same shape as the
-    // persisted palette file.
     function setPreviewPalette(palette) {
         root.previewPalette = palette
     }
 
-    // User-requested mode change: persist + flip currentTheme immediately + trigger a
-    // matugen recolor. "smart" skips the instant flip (currentTheme is set later by
-    // updateAutoTheme when matugen completes) and the OSD signal (which says Dark/Light).
-    // Returns "" on success, or the rejection reason (OLED dark-lock / single-mode custom).
+    // Returns "" on success or rejection reason (OLED lock / single-mode custom).
     function setThemeMode(mode): string {
         if (oledMode) {
             const reason = "Blocked by OLED mode (dark theme locked)"
@@ -601,10 +486,7 @@ Item {
         return ""
     }
 
-    // ThemeToggle (bar): session-only override — does NOT persist to theme.mode.
-    // If the user set "smart" in Settings, that preference survives; the override
-    // is cleared on the next applyWallpaper() or colour source change.
-    // Returns "" on success, or the rejection reason (OLED dark-lock / single-mode custom).
+    // Session-only toggle; does not persist to theme.mode.
     function toggleTheme(): string {
         if (oledMode) {
             const reason = "Blocked by OLED mode (dark theme locked)"
@@ -628,12 +510,9 @@ Item {
         return ""
     }
 
-    // Drops any session override so the persisted colorScheme applies again.
     function clearModeOverride() {
         overrideMode = ""
     }
-
-    // --- Color Helper Functions ---
 
     function resolveBarGroupColor(role) {
         if (role === "surfaceContainerLow")
@@ -760,10 +639,7 @@ Item {
         }
     }
 
-    // --- Internal Functions ---
-
-    // Scales RGB channels uniformly to darken/saturate container colors in light theme
-    // preventing them from washing out on transparent/blurred panels.
+    // Darken/saturate containers in light theme so they don't wash out on blur.
     function adaptContainer(c) {
         if (currentTheme === "dark")
             return c
@@ -803,16 +679,7 @@ Item {
     }
     onCurrentColorChanged: updateAutoTheme()
 
-    // OLED toggle: the mode handler owns the always-needed DISABLE recolor;
-    // matugen-scope ENABLE recolors are owned by onOledMatugenScopeChanged
-    // (oledMatugenScope flips false→true on enable; its `if (oledMode)` guard
-    // excludes the disable transition). Shell-scope black lands instantly
-    // through the surface override above. updateAutoTheme(!oledMode) applies
-    // the dark lock on entry and restores currentTheme on exit, even when no
-    // recolor fires (shell scope) or the daemon is down — suppressing the
-    // persisted write there because the applied palette is still stale
-    // OLED-dark until the recolor; the authoritative persisted sync happens
-    // on the fresh palette load in colorFile.onLoaded.
+    // Suppress persist on OLED exit until fresh palette loads; disable recolor owned here.
     onOledModeChanged: {
         if (_revertingOled)
             return
@@ -831,8 +698,7 @@ Item {
             recolorRequested()
     }
 
-    // Handles startup races or late catalog arrival where oledMode was already
-    // persisted true alongside a light-only custom palette.
+    // Guard against persisted oledMode=true with a light-only custom palette.
     onOledAllowedChanged: {
         if (!oledAllowed && oledMode) {
             const reason = "OLED mode disabled (light-only custom palette)"
@@ -842,17 +708,13 @@ Item {
         }
     }
 
-    // Scope flip while OLED is on changes whether generation carries the
-    // override — regenerate the palette to match.
     onOledMatugenScopeChanged: if (oledMode)
         recolorRequested()
-
-    // --- Palette Persistence ---
 
     Timer {
         id: colorReloadTimer
 
-        // speed up color read after matugen writes the file, but don't read half-written JSON
+        // Debounce to avoid reading half-written palette JSON after matugen writes.
         interval: 100
         repeat: false
         onTriggered: colorFile.reload()
@@ -861,13 +723,9 @@ Item {
     FileView {
         id: colorFile
 
-        // Written by MatusMatugenService.
-        // Internal to matushell — external consumers (nvim) read their own
-        // matugen template output under ~/.cache/matugen/ instead.
         path: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/colors.json"
         blockLoading: true
         watchChanges: true
-        // ponytail: debounce to avoid reading half-written palette JSON
         onFileChanged: colorReloadTimer.restart()
         onLoaded: {
             if (!root._initialColorsLoaded) {

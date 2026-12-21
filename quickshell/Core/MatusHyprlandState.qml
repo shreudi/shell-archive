@@ -4,22 +4,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Live Hyprland window-state for shell surfaces. Consumed by reservation
-// hiding, shell reveal gating, dock/bar/background widgets.
+// Live Hyprland window-state for shell surfaces.
 Singleton {
     id: root
 
-    // --- Public API ---
-
-    // True when the focused monitor (or any monitor) has windows on its visible workspace
     readonly property bool hasVisibleWindows: {
         const mon = Hyprland.focusedMonitor || (Hyprland.monitors.values.length > 0 ? Hyprland.monitors.values[0] : null)
         return monitorHasWindows(mon)
     }
 
-    // --- Functions ---
-
-    // True when any toplevel exists on this monitor's visible workspace
     function monitorHasWindows(monitor) {
         if (!monitor)
             return false
@@ -39,7 +32,7 @@ Singleton {
         })
     }
 
-    // True when any toplevel on this monitor's visible workspace is true
+    // True when any toplevel on this monitor's visible workspace is true fullscreen (mode 2).
     function isMonitorFullscreen(monitor) {
         if (!monitor)
             return false
@@ -59,8 +52,7 @@ Singleton {
                 if (!toplevel)
                     return false
 
-                // Hyprland fullscreen enum: 0 none, 1 maximized, 2 fullscreen
-                // Only mode 2 true fullscreen hides.
+                // Only mode 2 (true fullscreen) hides; 1 is maximized.
                 const isWaylandFs = Boolean(toplevel.wayland && toplevel.wayland.fullscreen)
                 const fs = toplevel.lastIpcObject ? toplevel.lastIpcObject.fullscreen : 0
                 const isIpcFs = fs === true || fs === 2
@@ -94,7 +86,6 @@ Singleton {
         target: Hyprland
     }
 
-    // make sure to always keep special workspaces up to date
     MatusDebounce {
         id: specialWsRefresh
 
@@ -105,7 +96,6 @@ Singleton {
         }
     }
 
-    // make sure to always keep toplevels up to date
     MatusDebounce {
         id: toplevelsRefresh
 

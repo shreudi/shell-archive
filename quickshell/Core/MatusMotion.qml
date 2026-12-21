@@ -7,8 +7,6 @@ import qs.Core
 Item {
     id: root
 
-    // --- Public API: Duration Tokens ---
-
     readonly property int durationShort1: scaledMs(50)
     readonly property int durationShort2: scaledMs(100)
     readonly property int durationShort3: scaledMs(150)
@@ -29,8 +27,6 @@ Item {
     readonly property int durationExtraLong3: scaledMs(900)
     readonly property int durationExtraLong4: scaledMs(1000)
 
-    // --- Public API: Expressive & Standard Duration Tokens ---
-
     readonly property int durationSmall: durationShort4
     readonly property int durationNormal: durationMedium4
     readonly property int durationLarge: durationLong4
@@ -46,8 +42,6 @@ Item {
     readonly property int durationFastEffects: durationShort3
     readonly property int durationDefaultEffects: durationShort4
     readonly property int durationSlowEffects: durationMedium2
-
-    // --- Public API: Easing Curves (BezierSpline) ---
 
     // Spatial curves (scheme-aware: expressive bounce vs standard clean)
     readonly property var curveFastSpatial: MatusConfig.animation.overshootEnabled ? [0.42, 1.67, 0.21, 0.9, 1, 1] : [0.27, 1.06, 0.18, 1, 1, 1]
@@ -72,16 +66,12 @@ Item {
     // Trailing-indicator glide (ease-in-out sine)
     readonly property var curveGlide: [0.37, 0, 0.63, 1, 1, 1]
 
-    // --- Public API: Overshoot Geometry Tokens ---
-
     readonly property real overshootMultiplier: MatusConfig.animation.overshootStrength / 100.0
     readonly property real panelOvershootScale: 0.88 * overshootMultiplier
     readonly property real panelOvershootOffset: 44 * overshootMultiplier
     readonly property int panelOvershootBuffer: Math.round(33 * overshootMultiplier)
 
     readonly property var _spatialLut: _buildSpatialLut(curveDefaultSpatial)
-
-    // --- Public API: Scaling Functions ---
 
     function scaledMs(base: int): int {
         return Math.max(1, Math.round(base * (MatusConfig.animation.speedScale / 100.0)))
