@@ -9,14 +9,10 @@ import qs.Core
 Item {
     id: root
 
-    // --- Public API ---
     readonly property string themeName: "yet-another-monochrome-icon-set"
     readonly property bool ready: scanDone
+    property int revision: 0 // read by resolve() to re-evaluate bindings after scan
 
-    // Read by resolve() so dependent bindings re-evaluate when the scan lands
-    property int revision: 0
-
-    // --- Local State ---
     property bool scanDone: false
     property bool _scanStarted: false
     property var paths: ({}) // lowercase icon name -> absolute file path
@@ -33,7 +29,6 @@ Item {
     // Returns a file:// URL for the icon within the theme, or "" if unknown.
     function resolve(name) {
         const rev = root.revision
-        // binding dependency: map arrives async
         if (!name)
             return ""
         if (!root.scanDone) {
@@ -68,10 +63,7 @@ Item {
         target: MatusConfig.dock
     }
 
-    // Lazy one-shot scan triggered only when material dock style is active.
-    // The index overwrites per line, so ordering matters: system paths first,
-    // user-local last (XDG override precedence), and sort() lists fixed-size
-    // dirs (16/) before scalable/ so the scalable variant wins within each root.
+    // System paths first, user-local last (XDG precedence); sort() puts scalable/ after fixed-size dirs.
     Process {
         id: scanProcess
 

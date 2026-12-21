@@ -1,11 +1,10 @@
 import QtQuick
 import qs.Core
 
-// Material Design 3 determinate linear progress bar with gap and stop indicator.
+// Material Design 3 determinate linear progress bar with gap and stop indicator
 Item {
     id: root
 
-    // --- Public API ---
     property real progress: 0.0
     property color progressColor: Theming.primary
     property color trackColor: Theming.secondaryContainer
@@ -16,18 +15,16 @@ Item {
     property bool animate: true
     property int animationDuration: 100
 
-    // --- Local State ---
-    // Animated progress to smooth out discrete updates.
-    property real animatedProgress: progress
-    readonly property real activeWidth: width * animatedProgress
-    readonly property bool dotVisible: showStopIndicator && (width - activeWidth >= dotSize + gapSize)
-    readonly property real trackX: activeWidth > 0 ? (activeWidth + gapSize) : 0
-    readonly property real trackWidth: Math.max(0, (showStopIndicator && dotVisible ? (width - dotSize - gapSize) : width) - trackX)
+    property real _animatedProgress: progress
+    readonly property real _activeWidth: width * _animatedProgress
+    readonly property bool _dotVisible: showStopIndicator && (width - _activeWidth >= dotSize + gapSize)
+    readonly property real _trackX: _activeWidth > 0 ? (_activeWidth + gapSize) : 0
+    readonly property real _trackWidth: Math.max(0, (showStopIndicator && _dotVisible ? (width - dotSize - gapSize) : width) - _trackX)
 
     implicitHeight: thickness
     implicitWidth: 200
 
-    Behavior on animatedProgress {
+    Behavior on _animatedProgress {
         enabled: root.animate
 
         NumberAnimation {
@@ -40,7 +37,7 @@ Item {
     Rectangle {
         x: 0
         y: (root.height - root.thickness) / 2
-        width: root.activeWidth
+        width: root._activeWidth
         height: root.thickness
         radius: height / 2
         color: root.progressColor
@@ -49,9 +46,9 @@ Item {
 
     // Remaining track capsule
     Rectangle {
-        x: root.trackX
+        x: root._trackX
         y: (root.height - root.thickness) / 2
-        width: root.trackWidth
+        width: root._trackWidth
         height: root.thickness
         radius: height / 2
         color: root.trackColor
@@ -66,6 +63,6 @@ Item {
         height: root.dotSize
         radius: height / 2
         color: root.progressColor
-        visible: root.dotVisible
+        visible: root._dotVisible
     }
 }

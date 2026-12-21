@@ -1,15 +1,10 @@
 import QtQuick
 import qs.Core
 
-// M3 shape settle entrance preset: a long expressive scale spring paired with
-// a rotation decel (~1120ms base — longer than any house motion token, so it
-// stays a raw scaled value). Set rotating: false for scale-only hosts; the
-// rotation leg collapses to zero duration. Hosts call reset() to restore the
-// pre-entrance state, then start().
+// M3 shape settle entrance preset: long scale spring + optional rotation decel.
 SequentialAnimation {
     id: root
 
-    // --- Public API ---
     property Item target: null
     property int delayBase: 80
     property int settleBase: 1120

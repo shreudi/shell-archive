@@ -6,36 +6,22 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// GPU usage and temperature metrics for the system monitor and settings.
-// Fed natively by the Go daemon (matus) over Unix socket.
+// GPU usage and temperature metrics fed by the Go daemon (matus).
 Item {
     id: root
 
-    // --- Public API ---
     property int gpuUsage: 0
     property int gpuTemp: 0
-
-    // "detecting" until the first metrics frame, then "nvidia", "generic" or "none".
-    property string gpuType: "detecting"
+    property string gpuType: "detecting" // "detecting" | "nvidia" | "generic" | "none"
     readonly property bool gpuAvailable: gpuType === "nvidia" || gpuType === "generic"
-
-    // Why usage is what it is: "active" (sampling), "sleeping" (PCI runtime-suspended,
-    // deliberately not sampled) or "unsupported" (driver cannot report utilization).
-    property string gpuState: "active"
+    property string gpuState: "active" // "active" | "sleeping" | "unsupported"
     readonly property bool gpuReporting: gpuState === "active"
-
-    // Detected GPUs: [{ key, name, slot, type, driver }]
     property var gpuList: []
     readonly property int gpuCount: gpuList.length
-
-    // Selection persists in MatusConfig and is clamped against the list
     readonly property int selectedIndex: gpuCount > 0 ? Math.max(0, Math.min(MatusConfig.bar.widgets.monitors.gpuSelection || 0, gpuCount - 1)) : 0
     readonly property var selectedGpu: gpuCount > 0 ? gpuList[selectedIndex] : null
     readonly property string gpuName: selectedGpu ? selectedGpu.name : ""
 
-    // --- Local Functions ---
-
-    // Commit one sample
     function commitSample(usage, temp) {
         if (!isNaN(usage))
             root.gpuUsage = Math.max(0, Math.min(100, usage))
@@ -43,9 +29,6 @@ Item {
             root.gpuTemp = temp
     }
 
-    // --- Bindings & Listeners ---
-
-    // Notify Go daemon when user changes the monitored GPU
     Connections {
         function onGpuSelectionChanged() {
             if (root.gpuCount < 2)
@@ -70,9 +53,7 @@ Item {
             if (gpu.state && gpu.state !== root.gpuState)
                 MatusLogger.log("Gpu", "Sampling state: " + root.gpuState + " -> " + gpu.state)
             root.gpuState = gpu.state || "active"
-            // Arrays crossing the metricsReceived signal arrive as
-            // V4Sequence, for which Array.isArray() is false — a truthiness
-            // check is the only guard that lets the list through.
+            // Arrays from metricsReceived arrive as V4Sequence where Array.isArray() is false.
             if (gpu.list && !MatusEqual.objectArrayEqual(root.gpuList, gpu.list))
                 root.gpuList = gpu.list
 

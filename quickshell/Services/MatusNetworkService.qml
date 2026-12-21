@@ -6,12 +6,9 @@ import Quickshell.Io
 import Quickshell.Networking
 import qs.Core
 
-// Network service backed by the Quickshell.Networking API (reactive DBus bindings).
-// The only Process spawn is getEthernetIP — the native API exposes no IP addresses.
+// Network service backed by Quickshell.Networking (only IP lookup and EAP use Process).
 Item {
     id: root
-
-    // ── Derived status ────────────────────────────────────────────────────────
 
     readonly property string networkStatus: {
         if (ethernetConnected)
@@ -29,9 +26,6 @@ Item {
         return ""
     }
 
-    // ── Internal device handles ───────────────────────────────────────────────
-
-    // Flat JS arrays from the reactive ObjectModel.
     readonly property var allDevices: Networking.devices?.values ?? []
 
     // First wifi / wired device (covers the typical single-device case).
@@ -51,14 +45,10 @@ Item {
         return null
     }
 
-    // ── Ethernet properties ───────────────────────────────────────────────────
-
     property string ethernetIP: ""
     readonly property string ethernetInterface: wiredDev?.name ?? ""
     readonly property bool ethernetConnected: wiredDev?.connected ?? false
     readonly property string ethernetName: wiredDev?.network?.name ?? ""
-
-    // ── WiFi properties ───────────────────────────────────────────────────────
 
     readonly property string wifiInterface: wifiDev?.name ?? ""
     readonly property bool wifiConnected: wifiDev?.connected ?? false
@@ -83,8 +73,6 @@ Item {
             return "lan"
         return "signal_wifi_off"
     }
-
-    // ── WiFi networks list ────────────────────────────────────────────────────
 
     readonly property alias wifiNetworks: wifiListModel
 
@@ -119,10 +107,7 @@ Item {
     // Scanning state — reactive; set scannerEnabled on the device to control.
     readonly property bool isScanning: wifiDev?.scannerEnabled ?? false
 
-    // ── Connection state ──────────────────────────────────────────────────────
-
-    // Derived from pendingSSID so external code cannot desync the connect-flow
-    // state machine. All transitions happen via pendingSSID assignment.
+    // Derived from pendingSSID so the connect-flow state machine cannot desync.
     readonly property bool isConnecting: pendingSSID !== ""
     property string connectingSSID: ""
     property string connectionError: ""
@@ -143,19 +128,13 @@ Item {
         return wifiDev.networks?.values?.find(n => n.name === pendingSSID) ?? null
     }
 
-    // ── Signals ───────────────────────────────────────────────────────────────
-
     signal networksUpdated
     signal connectionChanged
     signal passwordRequired(string ssid)
     signal enterpriseCredentialsRequired(string ssid)
     signal connectionResult(string status)
 
-    // ── WiFi operations ───────────────────────────────────────────────────────
-
-    // Enterprise (WPA-EAP / 802.1X) security types share the nmcli EAP flow in
-    // connectToEnterpriseWifi — the native WifiNetwork API only handles PSK/SAE.
-    // One helper drives model tagging, proactive prompting, and failure classification.
+    // Enterprise (WPA-EAP / 802.1X) uses nmcli; native WifiNetwork only handles PSK/SAE.
     function isEnterpriseSecurity(security) {
         return security === WifiSecurityType.Wpa2Eap || security === WifiSecurityType.WpaEap || security === WifiSecurityType.Leap || security === WifiSecurityType.DynamicWep
     }
@@ -393,8 +372,6 @@ Item {
         network.forget()
     }
 
-    // ── Reactive side-effects ─────────────────────────────────────────────────
-
     onNetworksTriggerChanged: rebuildTimer.restart()
     onWifiDevChanged: syncWifiModel()
     onWifiEnabledChanged: syncWifiModel()
@@ -424,11 +401,7 @@ Item {
             statusClearTimer.restart()
     }
 
-    // ── Connections: pending network result tracking ──────────────────────────
-
-    // Watches the in-flight connect target for success / failure signals.
     Connections {
-        // Functions must appear before bindings per Qt convention.
         function onConnectionFailed(reason) {
             MatusLogger.warn("Net", "Connection failed: " + ConnectionFailReason.toString(reason) + " for " + root.pendingSSID)
             // Capture target SSID + security before clearing pendingSSID below.
@@ -477,8 +450,6 @@ Item {
         target: root.pendingNetwork
     }
 
-    // ── Timers ────────────────────────────────────────────────────────────────
-
     ListModel {
         id: wifiListModel
     }
@@ -519,8 +490,6 @@ Item {
         }
     }
 
-    // ── IP address (single unavoidable Process — native API exposes no IPs) ───
-
     Process {
         id: getEthernetIP
 
@@ -536,8 +505,7 @@ Item {
         }
     }
 
-    // ── Enterprise Wi-Fi (nmcli one-shot — native API can't add EAP profiles) ─
-
+    // Enterprise Wi-Fi via nmcli (PEAP/MSCHAPv2 only); native API cannot create EAP profiles.
     Process {
         id: eapConnectProcess
 

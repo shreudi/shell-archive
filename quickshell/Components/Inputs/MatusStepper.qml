@@ -27,12 +27,12 @@ Item {
     property var tone: null
     property bool soundEnabled: true
 
+    property bool _isEditing: false
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property color _activeColor: root.effTone ? root.effTone.acc : Theming.primary
     readonly property color _activeColorOn: root.effTone ? root.effTone.accOn : Theming.primaryOn
     readonly property color _inactiveColor: root.effTone ? root.effTone.bg : Theming.secondaryContainer
     readonly property color _inactiveColorOn: root.effTone ? root.effTone.on : Theming.secondaryContainerOn
-    property bool _isEditing: false
 
     readonly property bool _canDecrement: root.enabled && root.value > root.from
     readonly property bool _canIncrement: root.enabled && root.value < root.to

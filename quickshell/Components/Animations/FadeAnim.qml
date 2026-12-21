@@ -1,13 +1,10 @@
 import QtQuick
 import qs.Core
 
-// Fade-in entrance preset: opacity-only reveal (slow effects) after a
-// speed-scaled stagger delay — the lightest entrance for secondary text.
-// Hosts call reset() to restore the pre-entrance state, then start().
+// Fade-in entrance preset (opacity-only) with speed-scaled delay.
 SequentialAnimation {
     id: root
 
-    // --- Public API ---
     property Item target: null
     property int delayBase: 0
 

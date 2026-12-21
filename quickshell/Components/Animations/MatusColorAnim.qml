@@ -5,9 +5,7 @@ import qs.Components.Animations
 ColorAnimation {
     id: root
 
-    // Reuses MatusAnim.Type. Only effects-family values are meaningful —
-    // color transitions must never overshoot, so anything else falls back
-    // to the slow effects token.
+    // Effects-family MatusAnim.Type only; others fall back to SlowEffects.
     property int type: MatusAnim.SlowEffects
 
     duration: {

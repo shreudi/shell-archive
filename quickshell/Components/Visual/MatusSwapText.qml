@@ -5,12 +5,10 @@ import QtQuick.Layouts
 import qs.Core
 import qs.Components.Animations
 
-// Expressive text label with animated vertical slide + fade transition on text swap.
-// Wraps MatusText and swaps content via standard M3 motion curves.
+// Text label with vertical slide and fade transition on text changes.
 Item {
     id: root
 
-    // --- Public API ---
     property string text: ""
     property color color: Theming.surfaceOn
     property int weight: MatusText.Weight.Regular
@@ -25,17 +23,16 @@ Item {
     property real swapShift: Math.round(6 * Theming.paddingMultiplier)
     property bool animated: true
 
-    // --- Local State ---
-    property string shownText: ""
+    property string _shownText: ""
 
     function beginSwap() {
-        if (root.text === root.shownText)
+        if (root.text === root._shownText)
             return
-        if (!root.animated || !root.visible || root.shownText === "") {
+        if (!root.animated || !root.visible || root._shownText === "") {
             swapAnim.stop()
             swapSlide.y = 0
             label.opacity = 1
-            root.shownText = root.text
+            root._shownText = root.text
             return
         }
         swapAnim.restart()
@@ -48,14 +45,14 @@ Item {
     clip: true
 
     Component.onCompleted: {
-        root.shownText = root.text
+        root._shownText = root.text
     }
 
     MatusText {
         id: label
 
         anchors.fill: parent
-        text: root.shownText
+        text: root._shownText
         color: root.color
         weight: root.weight
         size: root.size
@@ -74,7 +71,7 @@ Item {
     SequentialAnimation {
         id: swapAnim
 
-        // Exit — old text slides upward and fades out
+        // Exit
         ParallelAnimation {
             NumberAnimation {
                 target: swapSlide
@@ -97,11 +94,11 @@ Item {
 
         ScriptAction {
             script: {
-                root.shownText = root.text
+                root._shownText = root.text
             }
         }
 
-        // Enter — new text slides in from below and fades in
+        // Enter
         ParallelAnimation {
             NumberAnimation {
                 target: swapSlide

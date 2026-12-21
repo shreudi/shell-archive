@@ -6,41 +6,29 @@ import Quickshell.Hyprland
 import qs.Core
 import qs.Services
 
-// Shared OSD detection model: the single reactive watcher for every OSD source
-// (audio, brightness, battery, network, bluetooth, keyboard layout/locks, theme,
-// config reload, external MatusOverlays requests). Both views — the standalone
-// OSD window (Modules/Osd) and the DynamicIsland rest state — bind to the state
-// below and render it their own way, so a new OSD source is added here once,
-// never per view. See .agents/docs/architecture/system-services.md §3 for the OSD split.
+// Shared OSD detection model consumed by Modules/Osd and DynamicIsland.
 Item {
     id: root
 
-    // --- Public API ---
-    // Progress OSD (volume / brightness / battery) — value is clamped 0-100,
-    // zeroed while muted.
+    // Progress OSD (volume / brightness / battery); value is clamped 0-100, zeroed while muted
     property bool progressActive: false
     property string progressIcon: "volume_up"
     property real progressValue: 0
     property bool progressMuted: false
-    // Text OSD (network / bluetooth / keyboard / theme / external requests).
     property bool textActive: false
     property string textIcon: ""
     property string textText: ""
+    property bool capslockOn: false
 
     readonly property bool fullscreenActive: MatusHyprlandState.isMonitorFullscreen(Hyprland.focusedMonitor)
     readonly property bool fullscreenSuppressed: fullscreenActive && (!MatusConfig.appearance.osdFullscreenPopups || MatusState.disableShellOnFullscreen)
 
-    // --- Local State ---
-    // 2-second startup grace — Pipewire and backlight report initial values
-    // which would trigger false OSD popups; services' own osdSuppressed flags
-    // cover CC slider interactions on top of this.
-    property bool suppressOsd: true
-    property bool capslockOn: false
-    property bool numlockOn: true
+    // 2s startup grace avoids false OSD popups from initial Pipewire/backlight reports
+    property bool _suppressOsd: true
+    property bool _numlockOn: true
 
-    // --- Functions ---
     function showProgressOsd(icon, value, muted) {
-        if (root.suppressOsd || root.fullscreenSuppressed)
+        if (root._suppressOsd || root.fullscreenSuppressed)
             return
         root.textActive = false
         root.progressIcon = icon
@@ -51,7 +39,7 @@ Item {
     }
 
     function showTextOsd(icon, text) {
-        if (root.suppressOsd || root.fullscreenSuppressed)
+        if (root._suppressOsd || root.fullscreenSuppressed)
             return
         root.progressActive = false
         root.textIcon = icon
@@ -79,16 +67,13 @@ Item {
         }
     }
 
-    // 2-second startup grace period (needed)
     Timer {
         interval: 2000
         running: true
         repeat: false
-        onTriggered: root.suppressOsd = false
+        onTriggered: root._suppressOsd = false
     }
 
-    // Auto-hide countdown shared by both OSD kinds — showing one kind replaces
-    // the other (single-OSD-at-a-time semantics).
     Timer {
         id: hideTimer
 
@@ -99,7 +84,6 @@ Item {
         }
     }
 
-    // External modules (ColorPicker etc.) request text OSDs through MatusOverlays
     Connections {
         function onShowTextOsd(icon, text) {
             root.showTextOsd(icon, text)
@@ -108,12 +92,6 @@ Item {
         target: MatusOverlays
     }
 
-    // Reactive volume OSD — watches Pipewire-driven property changes in
-    // MatusAudioService. This covers all external volume changes (wireplumber
-    // handling laptop XF86Audio keys, wpctl, pavucontrol, etc.). For PC users
-    // who bind volume to non-XF86 keys (Super+up/down), the GlobalShortcuts in
-    // the OSD window host handle both volume change and OSD display — the
-    // reactive show here is redundant but harmless (just restarts the hide timer).
     Connections {
         function onOutputVolumeChanged() {
             if (MatusAudioService.osdSuppressed)
@@ -132,10 +110,6 @@ Item {
         target: MatusAudioService
     }
 
-    // Reactive brightness OSD — watches daemon-driven property changes in
-    // MatusDisplayService. Covers external changes (laptop ACPI Fn keys,
-    // sysfs changes polled by the daemon, or logind). Dragging CC sliders
-    // calls suppressOsd().
     Connections {
         function onBrightnessChanged() {
             if (MatusDisplayService.osdSuppressed || !MatusDisplayService.available)
@@ -148,9 +122,6 @@ Item {
         target: MatusDisplayService
     }
 
-    // Reactive battery OSD — charging state transitions show a progress OSD;
-    // discharging threshold crossings show a text OSD, and the lowest threshold
-    // also raises a persistent notification (survives in the history panel).
     Connections {
         id: batteryConn
 
@@ -158,13 +129,12 @@ Item {
         property int lastThresholdFired: -1
 
         function onIsChargingChanged() {
-            if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent)
+            if (root._suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent)
                 return
             const charging = MatusBatteryService.isCharging
             if (charging) {
                 root.showProgressOsd("battery_charging_full", MatusBatteryService.percentage, false)
                 batteryConn.lastThresholdFired = -1
-                // reset so thresholds re-fire next discharge
             } else if (batteryConn.prevCharging) {
                 root.showProgressOsd("battery_full", MatusBatteryService.percentage, false)
             }
@@ -173,10 +143,9 @@ Item {
         }
 
         function onPercentageChanged() {
-            if (root.suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
+            if (root._suppressOsd || MatusBatteryService.testActive || !MatusBatteryService.isPresent || MatusBatteryService.isCharging)
                 return
             const pct = MatusBatteryService.percentage
-            // ponytail: thresholds hardcoded; add MatusConfig.lowBatteryThreshold if users ask.
             const thresholds = [20, 15, 10]
             let fired = -1
             for (let i = thresholds.length - 1; i >= 0; i--) {
@@ -185,17 +154,13 @@ Item {
                     break
                 }
             }
-            // Only fire when crossing into a new (lower) threshold — avoids repeat OSD
-            // on every 1% drop within the same band. Resets when charging starts.
+            // Only fire when crossing into a new lower threshold; resets when charging starts
             if (fired !== -1 && fired !== batteryConn.lastThresholdFired) {
                 batteryConn.lastThresholdFired = fired
                 const icon = fired <= 10 ? "battery_alert" : "battery_1_bar"
                 root.showTextOsd(icon, "Low Battery: " + pct + "%")
                 MatusLogger.log("OSD", "Low battery threshold " + fired + " crossed (" + pct + "%)")
 
-                // Persistent notification at the lowest threshold — survives in
-                // the notification history panel. Routes through Matushell's own
-                // NotificationServer via D-Bus (fire-and-forget).
                 if (fired <= 10) {
                     MatusNotificationService.sendNotification("battery_alert", "Critical Battery", "Battery at " + pct + "% — connect charger", true, "Matushell")
                 }
@@ -206,7 +171,6 @@ Item {
         Component.onCompleted: batteryConn.prevCharging = MatusBatteryService.isCharging
     }
 
-    // Reactive network OSD — status transitions and wifi connect failures.
     Connections {
         id: networkConn
 
@@ -215,7 +179,7 @@ Item {
 
         function onNetworkStatusChanged() {
             const current = MatusNetworkService.networkStatus
-            if (root.suppressOsd) {
+            if (root._suppressOsd) {
                 networkConn.prevStatus = current
                 return
             }
@@ -238,13 +202,13 @@ Item {
             const ssid = MatusNetworkService.currentWifiSSID
             if (ssid !== "") {
                 networkConn.prevSSID = ssid
-                if (!root.suppressOsd && MatusNetworkService.networkStatus === "wifi")
+                if (!root._suppressOsd && MatusNetworkService.networkStatus === "wifi")
                     root.showTextOsd("network_wifi", "Connected: " + ssid)
             }
         }
 
         function onConnectionResult(status) {
-            if (root.suppressOsd)
+            if (root._suppressOsd)
                 return
             if (status === "failed" || status === "timeout" || status === "invalid_password") {
                 const ssid = MatusNetworkService.connectingSSID
@@ -256,7 +220,6 @@ Item {
         target: MatusNetworkService
     }
 
-    // Reactive bluetooth OSD — device connect/disconnect/failure transitions.
     Connections {
         id: bluetoothConn
 
@@ -268,7 +231,7 @@ Item {
             if (device !== "")
                 bluetoothConn.prevDevice = device
 
-            if (root.suppressOsd)
+            if (root._suppressOsd)
                 return
             if (status === "connected")
                 root.showTextOsd("bluetooth", "Connected: " + (device || bluetoothConn.prevDevice))
@@ -281,7 +244,6 @@ Item {
         target: MatusBluetoothService
     }
 
-    // Keyboard layout OSD — Hyprland emits activelayout on every layout switch.
     Connections {
         function onRawEvent(event) {
             if (event.name === "activelayout") {
@@ -297,8 +259,7 @@ Item {
         target: Hyprland
     }
 
-    // Caps/Num lock OSD — the Go daemon pushes keyboard lock state; the
-    // first received payload only seeds state (no OSD on boot).
+    // First daemon payload seeds lock state without firing an OSD on boot
     Connections {
         property bool initialized: false
 
@@ -313,7 +274,7 @@ Item {
                     root.showTextOsd(newCaps ? "shift_lock" : "shift_lock_off", "Caps Lock: " + (newCaps ? "On" : "Off"))
                     MatusLogger.log("OSD", "Caps lock: " + (newCaps ? "on" : "off"))
                 }
-                if (root.numlockOn !== newNum) {
+                if (root._numlockOn !== newNum) {
                     root.showTextOsd("keyboard_lock", "Num Lock: " + (newNum ? "On" : "Off"))
                     MatusLogger.log("OSD", "Num lock: " + (newNum ? "on" : "off"))
                 }
@@ -322,7 +283,7 @@ Item {
             }
 
             root.capslockOn = newCaps
-            root.numlockOn = newNum
+            root._numlockOn = newNum
         }
 
         function onIsConnectedChanged() {
@@ -333,10 +294,9 @@ Item {
         target: MatusDaemonService
     }
 
-    // Theme switch OSD.
     Connections {
         function onThemeModeChanged() {
-            if (root.suppressOsd)
+            if (root._suppressOsd)
                 return
             const icon = Theming.currentTheme === "dark" ? "dark_mode" : "light_mode"
             const label = Theming.currentTheme === "dark" ? "Dark Theme" : "Light Theme"
@@ -346,8 +306,6 @@ Item {
         target: Theming
     }
 
-    // Theme change rejected (OLED dark-lock) — shared feedback for every
-    // caller: launcher commands, Hub theme tiles, shortcuts, widget, IPC.
     Connections {
         function onThemeChangeBlocked(reason) {
             root.showTextOsd("block", reason)
@@ -356,10 +314,9 @@ Item {
         target: Theming
     }
 
-    // External config reload OSD.
     Connections {
         function onConfigReloadedExternally() {
-            if (!root.suppressOsd)
+            if (!root._suppressOsd)
                 root.showTextOsd("sync", "Config Reloaded")
         }
 

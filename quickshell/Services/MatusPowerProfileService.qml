@@ -9,13 +9,11 @@ import qs.Services
 Item {
     id: root
 
-    // --- Public API ---
     property string activeProfile: "balanced"
     property var availableProfiles: ["balanced"]
     property bool available: false
     property string backend: "none"
 
-    // --- Public Functions ---
     function setProfile(profile) {
         if (!root.available || root.backend === "none")
             return
@@ -41,7 +39,6 @@ Item {
             MatusDaemonService.send("get_power_profile")
     }
 
-    // --- Listeners ---
     Connections {
         function onPowerReceived(data) {
             if (!data)

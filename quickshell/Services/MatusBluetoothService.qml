@@ -7,48 +7,17 @@ import Quickshell.Bluetooth
 import Quickshell.Io
 import qs.Core
 
-// Bluetooth service backed by the Quickshell.Bluetooth API (reactive BlueZ
-// DBus bindings). Device lists are exposed as identity-diffed ScriptModels so
-// delegates are reused instead of rebuilt on every state change. bluetoothctl
-// is only used to initiate pairing — Quickshell's Bluetooth API has no pairing
-// agent yet, so interactive PIN flows need bluetoothctl's agent. A pair exit
-// code of 0 is verified against BlueZ's paired flag before continuing —
-// one-shot bluetoothctl exits 0 even when bonding failed.
+// Bluetooth service backed by Quickshell.Bluetooth; uses bluetoothctl only for pairing.
 Item {
     id: root
 
-    // --- Adapter State ---
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool available: adapter !== null
     readonly property bool btEnabled: (adapter && adapter.enabled) ?? false
     readonly property bool discovering: (adapter && adapter.discovering) ?? false
     readonly property bool connected: devices?.values.some(dev => dev && dev.connected) ?? false
-
-    // State glyph shared by the bar pill, CC section, and dashboard
     readonly property string statusIcon: connected ? "bluetooth_connected" : (btEnabled ? "bluetooth" : "bluetooth_disabled")
-
-    // Latch between issuing discovering = true and BlueZ confirming it via
-    // PropertiesChanged — quickshell has no in-flight de-dup, so a second
-    // write in that window sends a duplicate StartDiscovery and gets
-    // org.bluez.Error.InProgress back.
-    property bool discoveryPending: false
-
-    // True while WE turned discoverability on for the scan/pairing window and
-    // must restore the previous (usually off) state afterwards
-    property bool discoverabilityLent: false
-
-    // All device objects known to BlueZ. Paired devices persist here with
-    // their real names while disconnected and even while the adapter is
-    // powered off — they leave only when forgotten or culled by BlueZ.
     readonly property var devices: adapter ? adapter.devices : null
-
-    // --- Device Lists ---
-    // Cached arrays recomputed imperatively by _refreshDeviceLists() —
-    // filtering/sorting inside the ScriptModel values bindings re-ran on
-    // every per-device property flip during scans (performance.md §6–§7).
-    // Identity-diffed ScriptModels still reuse/move delegates in place.
-    property var _pairedDevices: []
-    property var _availableDevices: []
 
     property ScriptModel pairedDevicesModel: ScriptModel {
         comparisonMode: ObjectComparison.Identity
@@ -60,28 +29,22 @@ Item {
         values: root._availableDevices
     }
 
-    // --- Connection State ---
-    // Single-operation state machine: one connect/pair/disconnect at a time,
-    // tracked via activeDevice. Native connect()/disconnect() report no
-    // errors to QML — success arrives as a connected flip, failure as a
-    // state revert without one, both watched in activeDeviceConnections.
     property var activeDevice: null
     property string connectingDevice: ""
     property string connectingDeviceAddress: ""
     property bool isPairing: false
     property string connectionStatus: ""
-    // Terminal statuses show transient feedback (detail status bar, OSD) and are
-    // auto-cleared by statusClearTimer. Mirrors MatusNetworkService.hasTerminalStatus.
     readonly property bool hasTerminalStatus: connectionStatus === "connected" || connectionStatus === "disconnected" || connectionStatus === "failed"
-    // Deferred reconnect attempts used on the current fresh-bond connect (max 3)
-    property int connectRetriesUsed: 0
 
-    // One imperative recompute: paired always listed, unpaired only while
-    // discovering (capped at 20) — same sortDevices ordering as before.
-    // Triggers: devices list changes, discovering flips, and per-device
-    // paired/connected/name flips (Repeater at the bottom) — the old
-    // binding tracked those per-device properties, so a devices-only
-    // trigger would miss them.
+    // Latch between setting discovering = true and BlueZ confirming via PropertiesChanged.
+    property bool _discoveryPending: false
+    // True while discoverability was turned on temporarily for scanning/pairing.
+    property bool _discoverabilityLent: false
+    // Cached arrays updated imperatively so per-device scan churn doesn't re-run ScriptModel bindings.
+    property var _pairedDevices: []
+    property var _availableDevices: []
+    property int _connectRetriesUsed: 0
+
     function _refreshDeviceLists() {
         if (!root.devices) {
             root._pairedDevices = []
@@ -197,8 +160,8 @@ Item {
             MatusLogger.warn("BT", "No adapter available")
             return
         }
-        // A pending start counts as discovering — a stop issued mid-start races BlueZ
-        if (adapter.discovering || discoveryPending) {
+        // A pending start counts as discovering — a stop issued mid-start races BlueZ.
+        if (adapter.discovering || _discoveryPending) {
             stopDiscovery()
         } else {
             startDiscovery()
@@ -210,10 +173,10 @@ Item {
             MatusLogger.warn("BT", "No adapter available")
             return
         }
-        if (adapter.discovering || discoveryPending)
+        if (adapter.discovering || _discoveryPending)
             return
         MatusLogger.log("BT", "Starting discovery")
-        discoveryPending = true
+        _discoveryPending = true
         discoveryPendingFallback.restart()
         lendDiscoverability()
         adapter.discovering = true
@@ -224,18 +187,16 @@ Item {
             MatusLogger.warn("BT", "No adapter available")
             return
         }
-        if (!adapter.discovering && !discoveryPending)
+        if (!adapter.discovering && !_discoveryPending)
             return
         MatusLogger.log("BT", "Stopping discovery")
-        discoveryPending = false
+        _discoveryPending = false
         discoveryPendingFallback.stop()
         retractDiscoverability()
         adapter.discovering = false
     }
 
-    // BlueZ persists adapter capability flags — Pairable:no survives restarts
-    // and silently blocks pairing initiated from headsets. Pairable is
-    // required for bonding from either direction; force it on.
+    // BlueZ persists Pairable:no across restarts, which silently blocks headset-initiated pairing.
     function normalizeAdapterCapabilities() {
         if (!adapter || !adapter.enabled)
             return
@@ -245,19 +206,18 @@ Item {
         }
     }
 
-    // Headset-initiated pairing needs the host visible — lend discoverability
-    // for the scan window only and restore afterwards (GNOME-style)
+    // Temporarily enable discoverability for the scan window so headsets can see the host.
     function lendDiscoverability() {
         if (!adapter || !adapter.enabled || adapter.discoverable)
             return
-        discoverabilityLent = true
+        _discoverabilityLent = true
         adapter.discoverable = true
     }
 
     function retractDiscoverability() {
-        if (!discoverabilityLent)
+        if (!_discoverabilityLent)
             return
-        discoverabilityLent = false
+        _discoverabilityLent = false
         if (adapter && adapter.discoverable)
             adapter.discoverable = false
     }
@@ -367,16 +327,8 @@ Item {
         dev.forget()
     }
 
-    // Post-bond continuation of the pair chain. Devices routinely self-connect
-    // right after bonding — calling connect() then trips quickshell's "is
-    // already connected" critical and the status machine would time out into
-    // a false "failed". Trust is a native writable property — no process.
+    // Devices often open a bare post-bond ACL link without profiles and drop it; verify it holds.
     function continuePairAfterBond(device) {
-        // Many devices open a bare post-bond ACL link with no profiles
-        // attached (audio sinks/sources never come up) and drop it moments
-        // later — quickshell refuses connect() on a connected device, so the
-        // link can't be upgraded in place. Hold the status open and confirm
-        // the link survives before declaring success.
         if (device.connected || device.state === BluetoothDeviceState.Connected) {
             MatusLogger.log("BT", "Connected after bonding, verifying link holds: " + getDisplayName(device))
             bondHoldVerify.restart()
@@ -390,10 +342,8 @@ Item {
         connectionStatus = "connecting"
         operationTimeout.restart()
         device.trusted = true
-        connectRetriesUsed = 0
-        // A device holding its own post-bond self-connect reports Connecting —
-        // piling a second Connect() on top trips quickshell's "already
-        // connecting" guard, so let the in-flight attempt resolve on its own
+        _connectRetriesUsed = 0
+        // Skip duplicate Connect() while a self-connect is already in flight.
         if (device.state === BluetoothDeviceState.Connecting)
             return
         device.connect()
@@ -402,7 +352,7 @@ Item {
     function finishOperation(status) {
         MatusLogger.log("BT", "Operation finished: " + status)
         operationTimeout.stop()
-        // Status first — Osd reads connectingDevice while handling the change
+        // Set status first so OSD reads connectingDevice before it is cleared.
         connectionStatus = status
         clearOperation()
     }
@@ -412,7 +362,7 @@ Item {
         connectingDeviceAddress = ""
         activeDevice = null
         isPairing = false
-        connectRetriesUsed = 0
+        _connectRetriesUsed = 0
     }
 
     onConnectionStatusChanged: {
@@ -431,21 +381,14 @@ Item {
         _refreshDeviceLists()
     }
 
-    // Hot-plugged adapters sync their persisted flags during construction —
-    // enabled/pairable never emit changed signals for those initial values,
-    // so normalize explicitly on every adapter swap
+    // Hot-plugged adapters don't emit initial changed signals for persisted flags.
     onAdapterChanged: normalizeAdapterCapabilities()
 
     onDevicesChanged: _refreshDeviceLists()
 
     onDiscoveringChanged: _refreshDeviceLists()
 
-    // Native connect/disconnect completion tracking on the active device.
-    // connectedChanged covers success; stateChanged reverting to a settled
-    // state without a connected flip covers DBus failure (the API reports no
-    // errors to QML, only the optimistic state rollback). Fresh bonds get
-    // deferred reconnect attempts with backoff before surfacing the failure —
-    // see pairConnectRetry.
+    // Native connect/disconnect reports no QML errors; track success via connectedChanged and rollback via stateChanged.
     Connections {
         function onConnectedChanged() {
             if (root.activeDevice.connected && root.connectionStatus === "connecting") {
@@ -457,12 +400,10 @@ Item {
 
         function onStateChanged() {
             if (root.connectionStatus === "connecting" && root.activeDevice.state === BluetoothDeviceState.Disconnected) {
-                // BlueZ needs a beat to register a fresh bond's profiles, so
-                // early post-bond connects can fail transiently — retry with
-                // backoff before reporting the failure to the user
-                if (root.isPairing && root.connectRetriesUsed < 3) {
-                    pairConnectRetry.interval = [1000, 3000, 5000][root.connectRetriesUsed]
-                    root.connectRetriesUsed++
+                // Retry fresh-bond connects with backoff while BlueZ registers profiles.
+                if (root.isPairing && root._connectRetriesUsed < 3) {
+                    pairConnectRetry.interval = [1000, 3000, 5000][root._connectRetriesUsed]
+                    root._connectRetriesUsed++
                     pairConnectRetry.restart()
                     return
                 }
@@ -475,8 +416,7 @@ Item {
         target: root.activeDevice
     }
 
-    // adapter.devices is a CONSTANT ObjectModel: device add/remove emits
-    // valuesChanged on it, never devicesChanged — refresh on both paths
+    // adapter.devices is a constant ObjectModel; add/remove emits valuesChanged, not devicesChanged.
     Connections {
         function onValuesChanged() {
             root._refreshDeviceLists()
@@ -517,36 +457,26 @@ Item {
         }
     }
 
-    // --- bluetoothctl process (pair initiation only) ---
-
     Process {
         id: btPair
 
         running: false
 
         onExited: function (exitCode) {
-            // Stale if the operation was already finished (timeout)
             if (root.connectingDeviceAddress === "")
                 return
 
-            // A bond can land even when bluetoothctl reports failure (agent
-            // noise) — let the bond gate decide instead of failing instantly
+            // Verify against BlueZ paired state regardless of exit code.
             if (exitCode !== 0)
                 MatusLogger.warn("BT", "Pair command exited " + exitCode + " for " + root.connectingDevice + ", verifying bond anyway")
 
-            // Exit 0 does not imply a bond either — verify against BlueZ before trusting
             MatusLogger.log("BT", "Pair command finished, verifying bond for " + root.connectingDevice)
             pairVerify.triesLeft = 32
-            // ~8s at the 250ms interval
             pairVerify.restart()
         }
     }
 
-    // Confirms the pair command produced a real BlueZ bond before the chain
-    // continues — polling findDevice().paired reads reactive state,
-    // no bluetoothctl output parsing. The immediate first tick catches bonds
-    // that landed before process exit; exhausting the ticks means the device
-    // never bonded (typically: not in pairing mode).
+    // Polls reactive BlueZ paired state for up to ~8s after bluetoothctl exits.
     Timer {
         id: pairVerify
 
@@ -575,10 +505,7 @@ Item {
         }
     }
 
-    // Deferred reconnects for the fresh-bond transient failure window —
-    // Connect() issued immediately after bonding can fail while BlueZ is
-    // still registering the bond's profiles; backoff retries cover it.
-    // interval is set per attempt in onStateChanged before each restart
+    // Backoff reconnect for fresh bonds while BlueZ registers profiles.
     Timer {
         id: pairConnectRetry
 
@@ -597,9 +524,7 @@ Item {
         }
     }
 
-    // Confirms a device's own post-bond self-connect actually holds — bare
-    // ACL links without profiles drop within seconds, and the drop must be
-    // caught inside the pair operation (before the row ever shows "Saved")
+    // Confirms a device's post-bond self-connect holds before declaring success.
     Timer {
         id: bondHoldVerify
 
@@ -620,10 +545,7 @@ Item {
         }
     }
 
-    // Client-side cap on each connect/pair/disconnect stage — the native
-    // API has no timeout of its own and bluetoothctl pair can hang on
-    // unavailable devices. Pair gets a longer cap because interactive
-    // PIN/passkey confirmation routinely outlasts BlueZ's ~30s agent window.
+    // Client-side timeout cap (60s for interactive pairing, 20s otherwise).
     Timer {
         id: operationTimeout
 
@@ -649,9 +571,7 @@ Item {
         }
     }
 
-    // Safety valve for the discovery latch: if StartDiscovery errored,
-    // Discovering never flips true and the latch must clear itself —
-    // including releasing the discoverability it borrowed
+    // Safety valve if StartDiscovery fails and Discovering never flips true.
     Timer {
         id: discoveryPendingFallback
 
@@ -660,14 +580,11 @@ Item {
         onTriggered: {
             if (root.adapter && root.adapter.discovering)
                 return
-            // confirmation raced in late — latch already cleared
-            root.discoveryPending = false
+            root._discoveryPending = false
             root.retractDiscoverability()
         }
     }
 
-    // Adapter change handling: clears the discovery latch once BlueZ confirms
-    // the session (state itself is consumed via bindings)
     Connections {
         function onEnabledChanged() {
             MatusLogger.log("BT", "Adapter enabled: " + root.adapter.enabled)
@@ -676,8 +593,8 @@ Item {
         }
 
         function onDiscoveringChanged() {
-            if (root.discoveryPending && root.adapter.discovering) {
-                root.discoveryPending = false
+            if (root._discoveryPending && root.adapter.discovering) {
+                root._discoveryPending = false
                 discoveryPendingFallback.stop()
             }
             MatusLogger.log("BT", "Adapter discovering: " + root.adapter.discovering)

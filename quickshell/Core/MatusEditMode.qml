@@ -28,13 +28,11 @@ Singleton {
     property string drawerSection: "widgets"
     property bool widgetMenuOpen: false
     property string widgetMenuTarget: ""
-    // Menu and config panel are mutually exclusive; the rect is the target
-    // widget's scene-space box both anchor beside
+    // Menu and config panel are mutually exclusive; rect is the target widget's scene box.
     property bool widgetMenuConfigOpen: false
     property var widgetMenuRect: null
     property string selectedWidget: ""
-    // Live wrapper instance behind selectedWidget (arrow-key nudge target);
-    // instance-based because free-positioning resources cards share one registryId
+    // Live wrapper instance (free-positioning cards share one registryId).
     property var selectedItem: null
     property bool confirmOpen: false
 
@@ -59,9 +57,7 @@ Singleton {
             y: 0.0
         })
 
-    // Shrunken-card geometry for the edit screen (primary v1). Real bar and dock
-    // shrink inside the card; only the top concaved toolbar and left drawer
-    // reserve space outside it.
+    // Edit-mode card geometry for the primary screen.
     readonly property var viewport: {
         var screen = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
         if (!screen)
@@ -129,8 +125,6 @@ Singleton {
         root.desktopMenuOpen = false
     }
 
-    // Edit mode state
-
     function _setStaleSpecial(monName, val) {
         if (!monName)
             return
@@ -171,8 +165,7 @@ Singleton {
         entryDelayTimer.restart()
     }
 
-    // Prepare the monitor on an empty workspace before entering edit mode,
-    // without restoring back on exit so closing lands seamlessly on empty desktop.
+    // Move monitor to an empty workspace before entering edit mode.
     // Returns true when a workspace switch or focus-clear bounce was dispatched.
     function _prepareWorkspace(monName) {
         if (!monName) {
@@ -216,10 +209,8 @@ Singleton {
         var activeTopBusy = activeTop !== null && activeTop.activated === true
         if (!hasWindows && curWs < MatusLockService.workspaceIdSentinel) {
             root.targetWorkspaceId = curWs
-            // In Hyprland, closing a special workspace onto an empty regular workspace
-            // leaves Desktop::focusState()->m_focusWindow pointing to the special window,
-            // and ws.activate() on the same workspace early-returns without clearing it.
-            // Bounce through an unoccupied workspace so changeWorkspace calls fullWindowFocus(nullptr).
+            // Closing a special workspace onto an empty one leaves Hyprland focus stale;
+            // bounce through an unoccupied workspace to clear it.
             var needFocusClear = hadSpecialOpen || (root._staleSpecialFocus[monName] === true) || activeTopBusy
             if (needFocusClear) {
                 var bounceMap = MatusLockService.allocateEmptyWorkspaces({
@@ -559,8 +550,7 @@ Singleton {
         MatusLogger.log("Edit", "Removed widget " + registryId)
     }
 
-    // Undoable raw config mutation helper used by menu actions: applies a patch
-    // to a widget node (or array-backed image/sticker item) and records the reverse.
+    // Undoable config patch for menu actions on a widget node or array item.
     function patchWidget(registryId, patch, undoPatch) {
         var node = MatusWidgetRegistry.configNode(registryId)
         if (!node)
@@ -647,8 +637,7 @@ Singleton {
             item.finishNudge()
     }
 
-    // Arrow-key nudge routed here from the chrome window (which owns keyboard
-    // focus in edit mode); returns false when nothing selected can move
+    // Arrow-key nudge routed from the chrome window; false if nothing can move.
     function nudgeSelected(key, coarse) {
         if (!root.selectedItem || !root.selectionActive)
             return false

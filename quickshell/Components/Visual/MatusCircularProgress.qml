@@ -5,8 +5,7 @@ import QtQuick.Shapes
 import qs.Core
 import qs.Components.Animations
 
-// Circular progress indicator supporting both classic Material 3 smooth arcs
-// and GPU-accelerated expressive wavy rings (Type.Wavy).
+// Circular progress indicator supporting smooth arcs and wavy SDF rings
 Item {
     id: root
 
@@ -15,7 +14,6 @@ Item {
         Wavy
     }
 
-    // --- Public API ---
     property int type: MatusCircularProgress.Type.Normal
     property real value: 0
     property bool indeterminate: false
@@ -34,42 +32,36 @@ Item {
     property real startAngle: -90
     property bool countdown: false
     property int animationType: MatusAnim.FastSpatial
-
-    // --- Wavy Properties ---
     property int frequency: 8
     property real amplitudeMultiplier: 0.30
     readonly property real amplitude: Math.max(1.0, thickness * amplitudeMultiplier)
     property real phase: 0
     property bool animated: true
-
-    // --- Geometry & Calculations ---
     readonly property real effectiveStartAngle: countdown ? (startAngle + (360 - _sweepAngle)) : startAngle
+    property alias contentItem: centerLoader.sourceComponent
+
     readonly property real _radius: (type === MatusCircularProgress.Type.Wavy) ? (size - thickness) / 2 - amplitude : (size - thickness) / 2
     readonly property real _cx: size / 2
     readonly property real _cy: size / 2
-    // Delayed reveal gate — true once revealActive has been held for revealDelay
-    property bool revealed: revealDelay === 0 && revealActive
+    property bool _revealed: revealDelay === 0 && revealActive
     readonly property real _targetSweep: {
         if (indeterminate)
             return 120
 
-        if (!revealed)
+        if (!_revealed)
             return 0
 
         return Math.max(0, Math.min(360, value * 360))
     }
     property real _sweepAngle: _targetSweep
-    property alias contentItem: centerLoader.sourceComponent
+    property real _currentPhase: phase + _waveProgress * 2 * Math.PI
+    property real _waveProgress: 0
 
-    property real currentPhase: phase + waveProgress * 2 * Math.PI
-    property real waveProgress: 0
-
-    // --- Functions ---
     function startReveal() {
         if (revealDelay > 0)
             revealTimer.restart()
         else
-            revealed = true
+            _revealed = true
     }
 
     implicitWidth: size
@@ -87,12 +79,11 @@ Item {
             startReveal()
         else {
             revealTimer.stop()
-            revealed = false
+            _revealed = false
         }
     }
 
-    // Construction while already open (delayed hosts) — the changed handler
-    // above never fires, so kick the reveal from here instead
+    // Kick reveal immediately if constructed while already open
     Component.onCompleted: {
         if (revealDelay > 0 && revealActive)
             startReveal()
@@ -189,7 +180,7 @@ Item {
         property real gapAngle: (root.gapAngle * Math.PI) / 180
         property real amplitude: root.amplitude
         property real frequency: root.frequency
-        property real phase: root.currentPhase
+        property real phase: root._currentPhase
         property real showTrack: (!root.indeterminate && (360 - root._sweepAngle) > (root.gapAngle * 2)) ? 1.0 : 0.0
         property real showStop: root.showStopIndicator && !root.indeterminate ? 1.0 : 0.0
         property real pad0: 0.0
@@ -236,10 +227,10 @@ Item {
         id: revealTimer
 
         interval: MatusMotion.scaledMs(root.revealDelay)
-        onTriggered: root.revealed = true
+        onTriggered: root._revealed = true
     }
 
-    NumberAnimation on waveProgress {
+    NumberAnimation on _waveProgress {
         running: root.visible && root.revealActive && (root.type === MatusCircularProgress.Type.Wavy ? root.animated : root.indeterminate)
         from: 0
         to: 1

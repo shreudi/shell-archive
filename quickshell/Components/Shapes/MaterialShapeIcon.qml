@@ -7,11 +7,10 @@ import qs.Components.Animations
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// MaterialShapeIcon — Material 3 Expressive Spinning & Morphing Shape Icon
+// Spinning and morphing M3 shape container with an upright centered icon.
 MaterialShape {
     id: root
 
-    // --- Public API ---
     property string iconName: ""
     property real iconSize: Math.round(20 * Theming.fontSizeMultiplier)
     property real iconFill: 1.0
@@ -37,14 +36,10 @@ MaterialShape {
     property bool leapOnHover: false
     property bool leapOnActive: false
 
-    // Target rotation accumulated via continuous rotation or advanceShape()
     property real targetRotation: 0
-
-    // Spring leap state
     property real leapRotation: 0
     property bool springSettled: true
 
-    // Underdamped spring constants
     readonly property real stiffness: 180
     readonly property real dampingRatio: 0.99
     readonly property real visibilityThreshold: 0.005
@@ -55,14 +50,12 @@ MaterialShape {
     readonly property real springR: springZa / springWd
     readonly property real springDuration: Math.log(visibilityThreshold * Math.sqrt(1 - dampingRatio * dampingRatio)) / (-springZa)
 
-    // Advance to the next shape in cycleShapes and spin by one division
     function advanceShape() {
         cyclingEnabled = true
         currentShapeIndex = (currentShapeIndex + 1) % cycleShapes.length
         targetRotation += (360 / cycleShapes.length)
     }
 
-    // Trigger an underdamped spring leap
     function triggerLeap() {
         if (!springSettled)
             return
@@ -117,8 +110,7 @@ MaterialShape {
         }
     }
 
-    // Counter-rotating glyph container: cancels the shape's rotation exactly
-    // around the centre so the icon glyph stays upright at all angles.
+    // Counter-rotate so the glyph stays upright at all angles.
     Item {
         id: glyphHolder
 
@@ -152,7 +144,7 @@ MaterialShape {
         }
     }
 
-    // Optional hover leap detector
+    // Hover leap detector
     MouseArea {
         anchors.fill: parent
         enabled: root.leapOnHover

@@ -13,7 +13,6 @@ MaterialShape {
         IconAndText
     }
 
-    // --- Public API ---
     property string iconName: ""
     property string labelText: ""
     property real verticalCenterOffset: 0
@@ -24,11 +23,9 @@ MaterialShape {
     property color textColor: Theming.primaryContainerOn
     property real size: 112 * Theming.paddingMultiplier
 
-    // --- Animations & State ---
     property real leapRotation: 0
     property bool springSettled: true
 
-    // --- Physics Constants ---
     readonly property real stiffness: 180
     readonly property real dampingRatio: 0.99
     readonly property real visibilityThreshold: 0.005

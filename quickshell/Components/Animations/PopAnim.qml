@@ -1,14 +1,10 @@
 import QtQuick
 import qs.Core
 
-// Text pop-in entrance preset: opacity fade (slow effects) paired with a
-// springy scale settle (fast spatial), staggered by a speed-scaled delay.
-// Hosts call reset() to restore the pre-entrance state, then start() — the
-// warm-loader restart pattern (see HomeClock / SystemMonitor cards).
+// Pop-in entrance preset: opacity fade + scale settle with speed-scaled delay.
 SequentialAnimation {
     id: root
 
-    // --- Public API ---
     property Item target: null
     property int delayBase: 0
     property real fromScale: 0.9

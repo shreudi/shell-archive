@@ -462,9 +462,6 @@ Singleton {
         return true
     }
 
-    // Shared catalog queries + direct config writes for Hub surfaces (the
-    // edit-mode drawer keeps its undo-aware MatusEditMode paths instead)
-
     function categories() {
         var out = []
         var seen = {}

@@ -6,14 +6,12 @@ import qs.Components.Inputs
 MatusConnectedRow {
     id: root
 
-    // --- Public API ---
     property real value: 0
     property real from: 0
     property real to: 100
     property real stepSize: 1
     property string suffix: ""
-    // Opt-in: when set, value commits go to this config path itself.
-    // Pages keep only side-effect handlers on valueModified.
+    // Opt-in config path for direct value commits.
     property string configKey: ""
     // Opt-in: enables the reset button (shown left of the stepper).
     property var defaultValue: undefined
@@ -37,7 +35,7 @@ MatusConnectedRow {
             isModified: root.defaultValue !== undefined && root.value !== root.defaultValue
             onClicked: root._resetToDefault()
 
-            // Keep visible as long as reset exists for this row, but fade/disable until modified.
+            // Keep visible while reset exists to avoid layout jump.
             visible: root.defaultValue !== undefined
             opacity: isModified ? (hovered ? 1 : Theming.opacityHint) : 0
             enabled: isModified && root.enabled

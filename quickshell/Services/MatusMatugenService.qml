@@ -5,42 +5,25 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Everything color generation: delegates active recolors, live launcher
-// carousel preview dry-runs, scheme type batches, and source color trios
-// to the Go daemon (matus) over Unix socket.
+// Color generation facade delegating recolors, previews, and palette caches to the Go daemon.
 Item {
     id: root
-
-    // --- Public API ---
 
     readonly property var schemeTypes: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", "scheme-smart"]
     property var schemePreviews: ({})
     property var sourceColors: []
     property var customSchemes: []
     property bool customSchemesSettled: false
-
     readonly property bool isCustomMode: Theming.isCustomSource
-
-    // Chosen source index for the current wallpaper; 0 = matugen default.
     readonly property int sourceIndex: root.indexFor(root.wallpaperKey)
-
     property bool indexesSettled: false
     property bool sourceColorsSettled: false
     property bool schemeCacheSettled: false
 
-    // --- Local State ---
-
-    // Cache key: djb2 of the resolved wallpaper path.
     readonly property string wallpaperKey: MatusWallpaperService.hashPath(MatusWallpaperService.resolvedPath())
     readonly property string schemeCacheKey: root.wallpaperKey + "-" + root.sourceIndex
-
-    // Trios are tied to the scheme type (invalidated on change).
     readonly property string trioKey: MatusConfig.theme.matugenType
-
-    // Internal palette file (Theming.qml watches it).
     readonly property string palettePath: MatusWallpaperService.cacheDir + "/colors.json"
-
-    // Live color-preview contract for the launcher carousel.
     readonly property string previewKey: {
         if (root.isCustomMode || !MatusConfig.wallpaper.enabled)
             return ""
@@ -69,17 +52,11 @@ Item {
 
     property var indexes: ({})
 
-    // A recolor requested before the persisted index map lands over the socket;
-    // flushed when it does, or on daemon reconnect.
+    // Queued when recolor is requested before persisted source indexes arrive or daemon connects.
     property bool _recolorQueued: false
-
-    // index (as string) → {"c": {dark, light}, "s": {dark, light}}
-    property var sourceTrios: ({})
+    property var sourceTrios: ({}) // index string -> {"c": {dark, light}, "s": {dark, light}}
     property string sourceTriosType: ""
 
-    // --- Public Functions ---
-
-    // Chosen source index for a wallpaper cache key; 0 = matugen default.
     function indexFor(key) {
         var idx = root.indexes[key]
         return typeof idx === "number" ? Math.max(0, Math.min(idx, 4)) : 0
@@ -355,8 +332,6 @@ Item {
             root.ensureSourceColors()
         }
     }
-
-    // --- Listeners & Timers ---
 
     Connections {
         function onMessageReceived(type, data) {

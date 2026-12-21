@@ -9,11 +9,10 @@ import qs.Components.Buttons
 import qs.Components.Shapes
 import qs.Components.Visual
 
-// MatusFabMenu — Material 3 Expressive Speed Dial FAB Menu
+// M3 expressive speed dial FAB menu.
 Item {
     id: root
 
-    // --- Public API ---
     property var model: []
     property bool expanded: false
     property string iconName: "menu"
@@ -39,10 +38,8 @@ Item {
     Rectangle {
         id: scrim
 
-        // Can't anchor to QsWindow.contentItem (not a parent/sibling), so size/position
-        // manually and stay a root child to keep stacking below fab/menu.
-        // shortcut: offset isn't re-tracked if ancestors move while expanded; add a
-        // TransformWatcher (see MatusSearchDropdown) if a consumer needs that.
+        // Manual sizing because QsWindow.contentItem isn't a parent/sibling.
+        // Offset isn't re-tracked if ancestors move while expanded (see MatusSearchDropdown).
         readonly property var _windowContent: root.QsWindow ? root.QsWindow.contentItem : null
 
         visible: root.enableScrim && opacity > 0

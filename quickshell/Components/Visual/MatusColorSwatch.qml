@@ -4,14 +4,10 @@ import QtQuick
 import QtQuick.Shapes
 import qs.Core
 
-// 3-segment color swatch circle — top = first color, bottom-left = second,
-// bottom-right = third. Two colors render as top/bottom halves. Falls back to
-// a full circle of the first color while the trio is incomplete; renders
-// nothing while empty.
+// 1-, 2-, or 3-segment circular color swatch
 Item {
     id: root
 
-    // --- Public API ---
     property var colors: []
 
     readonly property int _count: root.colors ? root.colors.length : 0

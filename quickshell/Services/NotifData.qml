@@ -35,7 +35,6 @@ Item {
     readonly property bool isLow: urgency === NotificationUrgency.Low
     readonly property string displayAppName: appName || "Unknown"
 
-    // --- Image & Persistence Cache ---
     property string cachedImagePath: ""
     property bool imageCaching: false
     readonly property string cacheDir: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation).toString().replace(/^file:\/\//, "") + "/matushell/notif-images"
@@ -115,8 +114,7 @@ Item {
         var hash = generateHash(appName + "_" + summary + "_" + notifId + "_" + rawImage)
         var targetFile = cacheDir + "/" + hash + ".png"
 
-        // Provider-backed pixels (image-data hint, e.g. Discord avatars) live only on the
-        // Notification object — cp can't fetch them, so render+save via the service grabber
+        // Provider-backed pixels live only on the Notification object, so save via the service grabber.
         if (rawImage.startsWith("image://qsimage/")) {
             imageCaching = true
             MatusNotificationService.cacheProviderImage(rawImage, targetFile, function (savedPath) {
@@ -154,8 +152,7 @@ Item {
         }
     }
 
-    // Delayed self-reclaim (service calls this on removal): a fuse instead of
-    // a synchronous destroy so exit animations finish reading bindings
+    // Delayed self-reclaim so exit animations finish reading bindings.
     function scheduleDestroy() {
         reclaimTimer.restart()
     }
@@ -173,9 +170,7 @@ Item {
         root.timerPaused = false
     }
 
-    // Full reset unlike resumeTimer — restarts the countdown from the full timeout.
-    // Deliberately does NOT clear timerPaused: a hover pause survives duplicate
-    // arrivals while the popup is already open (onPopupChanged un-pauses fresh popups).
+    // Deliberately keeps timerPaused so hover pause survives duplicate arrivals.
     function restartTimer() {
         root.popup = true
         root.remainingTime = root.effectiveTimeout
@@ -201,8 +196,6 @@ Item {
         MatusLogger.log("Notif", "New notification: " + root.summary + " from " + root.displayAppName)
     }
 
-    // Property mirroring is handled by the bindings above; only handlers with
-    // side effects live here
     Connections {
         function onAppIconChanged() {
             root.cacheNotificationImage()

@@ -5,12 +5,10 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Open-Meteo weather service: backed by the Go daemon (matus) over Unix socket.
-// Handles current metrics, hourly forecast (next 24h), and 7-day daily forecast.
+// Open-Meteo weather service backed by the matus daemon.
 Item {
     id: root
 
-    // --- Test Mode ---
     enum TestMode {
         Off,
         ClearDay,
@@ -79,7 +77,6 @@ Item {
     ]
     readonly property var testFixture: testActive ? testFixtures[testMode] : null
 
-    // --- Public API ---
     property bool loading: true
     // Canonical daemon unit is Celsius; unit conversion happens here so every surface re-lays out from one setting.
     readonly property string weatherUnit: {
@@ -109,8 +106,7 @@ Item {
     property string description: testFixture ? testFixture.desc : liveDescription
     property string lastFetchedLocation: ""
 
-    // --- Live Storage ---
-    // Daemon payloads are always Celsius ("26°C" / "26°"); kept canonical and formatted on read.
+    // Daemon payloads are always Celsius; kept canonical and formatted on read.
     property real liveTemperatureCelsius: NaN
     property string liveLocation: ""
     property string liveCondition: ""
@@ -124,17 +120,13 @@ Item {
     property bool liveIsDay: true
     property string liveDescription: ""
     property int lastFetchedAt: 0
-    property bool initialStaleRefreshSent: false
 
     property var liveHourlyRaw: []
     property var liveDailyRaw: []
 
-    // hourlyForecast: array of { time, temp, weatherCode, icon, isDay, precipProb }
     property var hourlyForecast: buildHourly(root.weatherUnit)
-    // dailyForecast: array of { date, label, high, low, weatherCode, icon, precipProb }
     property var dailyForecast: buildDaily(root.weatherUnit)
 
-    // Coarse condition class driving themed artwork
     readonly property string weatherEffect: {
         const icon = (iconName || "").toLowerCase()
         const desc = (description || "").toLowerCase()
@@ -151,7 +143,8 @@ Item {
         return "clear"
     }
 
-    // --- Public Functions ---
+    property bool _initialStaleRefreshSent: false
+
     function parseCelsius(text) {
         var value = parseFloat(text)
         return isNaN(value) ? NaN : value
@@ -234,7 +227,6 @@ Item {
         root.syncWeather()
     }
 
-    // --- Listeners & Timers ---
     Timer {
         id: staleCheckTimer
 
@@ -285,12 +277,12 @@ Item {
 
             // If initial data is stale (> 30m), ensure a fresh update is requested
             var ageSec = data.fetchedAt ? Math.floor(Date.now() / 1000) - data.fetchedAt : 0
-            if (ageSec >= 1800 && !root.initialStaleRefreshSent) {
-                root.initialStaleRefreshSent = true
+            if (ageSec >= 1800 && !root._initialStaleRefreshSent) {
+                root._initialStaleRefreshSent = true
                 MatusLogger.log("Wx", "Cached data is " + Math.round(ageSec / 60) + "m old, requesting refresh")
                 root.fetchWeather()
             } else if (ageSec < 1800) {
-                root.initialStaleRefreshSent = false
+                root._initialStaleRefreshSent = false
             }
         }
 

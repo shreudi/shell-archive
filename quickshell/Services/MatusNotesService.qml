@@ -3,32 +3,21 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtCore
-import Quickshell
 import Quickshell.Io
 import qs.Core
 
-// Persistent user notes ({ id, title, body, color, pinned, updatedAt }). This service is the
-// sole writer of the backing file (no watchChanges — hot-reload parse-wipe
-// gotcha); updateNote() mutates entries in place and the save timer coalesces
-// keystroke bursts into a single disk write.
+// Persistent user notes with coalesced single-writer saves (no watchChanges).
 Item {
     id: root
 
-    // --- Public API ---
     property var notes: []
     property string viewMode: "grid"
-    // Keep-style pastel tints (first entry = theme default). Fixed hexes so
-    // colored cards read the same across wallpaper recolors — card text
-    // stays theme-colored by design
+    // Fixed Keep-style pastel tints so colored cards stay consistent across wallpaper recolors.
     readonly property var notePalette: ["", "#ef9a9a", "#ffe082", "#a5d6a7", "#90caf9", "#ce93d8"]
 
-    // --- Local State ---
     property int idCounter: 0
-    // False until a clean load (or first-create) — blocks saves so a corrupt
-    // file is never overwritten with empty defaults
-    property bool canSave: false
+    property bool canSave: false // blocks saves until clean load so corrupt files aren't wiped
 
-    // --- Functions ---
     function setViewMode(mode) {
         if (mode === "grid" || mode === "list") {
             root.viewMode = mode
@@ -102,12 +91,7 @@ Item {
         save()
     }
 
-    // Flips the pin and floats pinned notes above unpinned ones (stable sort —
-    // relative order inside each group is kept).
-    // Two reassignments, deliberately: quickshell's ScriptModel diff drops
-    // value updates that land together with a row move (it moves the stale
-    // object and never emits dataChanged — scriptmodel.cpp updateValuesUnique).
-    // Flip first (aligned index → dataChanged), then reorder refs (pure move).
+    // Two assignments: ScriptModel drops value updates combined with a row move (emit dataChanged first, then reorder).
     function togglePin(id) {
         root.notes = root.notes.map(n => n.id === id ? Object.assign({}, n, {
                 pinned: !n.pinned

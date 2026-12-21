@@ -5,19 +5,16 @@ import QtQuick
 import qs.Core
 import qs.Services
 
-// Night light (blue light filter) service: supervised by the Go daemon (matus).
-// Manages schedule determination, manual overrides, and hyprsunset lifecycle.
+// Night light schedule and override service supervised by the Go daemon.
 Item {
     id: root
 
-    // --- Public API ---
     property bool nightLightEnabled: false
     property bool available: false
     property int currentTemp: 4500
     property string currentMode: "night"
     property bool scheduleOverride: false
 
-    // --- Internal Functions ---
     function _setEnabled(enabled: bool): void {
         root.nightLightEnabled = enabled
         if (MatusState.stateLoaded)
@@ -54,9 +51,7 @@ Item {
         root.applySettings()
     }
 
-    // --- Public Functions ---
-    // Kept as no-ops for MatusServiceRef compatibility; scheduleTimer stays
-    // active whenever night light is enabled so scheduled transitions run headless.
+    // No-ops kept for MatusServiceRef compatibility; scheduleTimer stays active whenever enabled.
     function retain() {
     }
 
@@ -124,7 +119,6 @@ Item {
         })
     }
 
-    // --- Internal Functions ---
     function parseTime(str, fallback) {
         var parts = (str || "").split(":")
         return parts.length === 2 ? parseInt(parts[0]) * 60 + parseInt(parts[1]) : fallback
@@ -160,7 +154,6 @@ Item {
         root.syncAndApply()
     }
 
-    // --- Listeners & Timers ---
     Timer {
         id: scheduleTimer
 

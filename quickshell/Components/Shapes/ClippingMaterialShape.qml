@@ -4,12 +4,10 @@ import QtQuick
 import qs.Core
 import qs.Components.Shapes
 
-// Clips arbitrary content through a MaterialShape using Quickshell's native
-// cliprect shader, preserving the shape's analytic anti-aliasing.
+// Clips content through a MaterialShape with analytic anti-aliasing.
 Item {
     id: root
 
-    // --- Public API ---
     property var shape: MaterialShape.Shape.Circle
     property color color: "transparent"
     property real maskRotation: 0

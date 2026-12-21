@@ -8,11 +8,7 @@ import Quickshell.Io
 Item {
     id: root
 
-    // --- State Storage Path ---
-
     readonly property string statePath: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/matushell/state.json"
-
-    // --- Public API ---
 
     property alias idleInhibited: adapter.idleInhibited
     property alias lastPlayerIdentity: adapter.lastPlayerIdentity
@@ -35,8 +31,6 @@ Item {
     property alias nightLightEnabled: adapter.nightLightEnabled
     property alias nightLightScheduleOverride: adapter.nightLightScheduleOverride
     property alias nightLightOverrideUntil: adapter.nightLightOverrideUntil
-
-    // --- Local State & Synchronization ---
 
     Timer {
         id: blockReloadTimer

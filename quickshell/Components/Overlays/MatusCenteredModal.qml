@@ -7,7 +7,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     property var bar: null
     property bool isOpen: false
     property int modalWidth: 400
@@ -16,7 +15,6 @@ Item {
     property string windowNamespace: ""
     default property alias contentData: contentSlot.data
 
-    // --- Animation Config ---
     property string animationType: "scale"
     property int animationDuration: MatusMotion.durationFastSpatial
     property real animationScaleCollapsed: 0.94
@@ -24,19 +22,17 @@ Item {
     property var animationEnterCurve: MatusMotion.curveDefaultEffects
     property var animationExitCurve: MatusMotion.curveFastEffects
 
-    // --- Local State ---
-    property bool animating: false
-    property real openProgress: isOpen ? 1 : 0
+    property bool _animating: false
+    property real _openProgress: isOpen ? 1 : 0
 
-    readonly property real animX: animationType === "slide" ? 15 * (1 - openProgress) : 0
-    readonly property real animY: animationType === "slide" ? -30 * (1 - openProgress) : animationOffset * (1 - openProgress)
-    readonly property real scaleValue: animationScaleCollapsed + (1.0 - animationScaleCollapsed) * openProgress
-    readonly property real opacityValue: isOpen ? 1 : Math.min(1, openProgress)
+    readonly property real _animX: animationType === "slide" ? 15 * (1 - _openProgress) : 0
+    readonly property real _animY: animationType === "slide" ? -30 * (1 - _openProgress) : animationOffset * (1 - _openProgress)
+    readonly property real _scaleValue: animationScaleCollapsed + (1.0 - animationScaleCollapsed) * _openProgress
+    readonly property real _opacityValue: isOpen ? 1 : Math.min(1, _openProgress)
 
     signal closeRequested
     signal closeFinished
 
-    // --- Functions ---
     function open() {
         if (!bar || isOpen)
             return
@@ -63,19 +59,18 @@ Item {
     }
 
     onIsOpenChanged: {
-        animating = true
-        openProgress = isOpen ? 1 : 0
+        _animating = true
+        _openProgress = isOpen ? 1 : 0
     }
 
-    // --- Child Objects ---
-    Behavior on openProgress {
+    Behavior on _openProgress {
         NumberAnimation {
             duration: root.animationDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.isOpen ? root.animationEnterCurve : root.animationExitCurve
             onRunningChanged: {
-                if (!running && root.animating) {
-                    root.animating = false
+                if (!running && root._animating) {
+                    root._animating = false
                     if (!root.isOpen) {
                         panelWindow.visible = false
                         root.closeFinished()
@@ -102,11 +97,11 @@ Item {
             right: true
         }
 
-        // Fullscreen dark scrim + click-outside catcher.
+        // Fullscreen dark scrim
         Rectangle {
             anchors.fill: parent
-            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim * root.openProgress)
-            visible: root.openProgress > 0
+            color: Theming.withAlpha(Theming.scrim, Theming.opacityScrim * root._openProgress)
+            visible: root._openProgress > 0
 
             MouseArea {
                 anchors.fill: parent
@@ -126,10 +121,10 @@ Item {
 
                 anchors.fill: parent
                 focus: true
-                opacity: root.opacityValue
-                scale: root.scaleValue
-                x: root.animX
-                y: root.animY
+                opacity: root._opacityValue
+                scale: root._scaleValue
+                x: root._animX
+                y: root._animY
                 transformOrigin: Item.Center
 
                 Keys.onPressed: function (event) {
@@ -139,10 +134,7 @@ Item {
                     }
                 }
 
-                // Consume clicks inside the card and return focus to the wrapper.
-                // hoverEnabled turns this into a full-card hover sink (gotchas
-                // §14): confirm popup bodies re-instantiate on every open and
-                // power menu rows materialize under a stationary cursor.
+                // Consume clicks inside the card; hoverEnabled sinks hover under a stationary cursor (gotchas §14)
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true

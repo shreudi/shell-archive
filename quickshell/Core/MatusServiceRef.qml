@@ -1,30 +1,25 @@
 import QtQuick
 
-// Declarative refcount hold on a retain()/release() service: retains on
-// completion and releases on destruction
-// Consumer usage:
-// MatusServiceRef { service: MatusGpuService }
+// Declarative refcount hold for retain()/release() services.
 QtObject {
-    // --- Public API ---
     required property var service
     property var modules: null
     property bool active: true
 
-    // --- Local State ---
-    property bool held: false
+    property bool _held: false
     property var _heldService: null
 
     function _releaseHeld() {
-        if (!held || !_heldService)
+        if (!_held || !_heldService)
             return
         const target = _heldService
-        held = false
+        _held = false
         _heldService = null
         modules ? target.release(modules) : target.release()
     }
 
     function sync(wanted) {
-        if (wanted && held && _heldService === service)
+        if (wanted && _held && _heldService === service)
             return
         if (!wanted) {
             _releaseHeld()
@@ -34,13 +29,13 @@ QtObject {
             _releaseHeld()
         if (!service)
             return
-        held = true
+        _held = true
         _heldService = service
         modules ? service.retain(modules) : service.retain()
     }
 
     onServiceChanged: {
-        if (held && _heldService !== service)
+        if (_held && _heldService !== service)
             _releaseHeld()
         sync(active)
     }

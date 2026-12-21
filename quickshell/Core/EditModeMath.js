@@ -1,16 +1,11 @@
-// Pure edit-mode math — trimmed port of ii-p3drovfx edit_mode.js adapted to
-// Matushell's single-desktop scope (no tabs/lockscreen/bar-drag machinery).
-// All functions are pure; callers pass screen/config values in.
+// Pure edit-mode geometry and history helpers.
 .pragma library
 
 var undoLimit = 50
 var minCardScale = 0.35
 var maxCardScale = 0.86
 
-// Shrunken card rect: the desktop scaled to fit beside the floating drawer (left)
-// and toolbar band (top), centered horizontally when closed and shifted right when open.
-// input: { screenWidth, screenHeight, insetTop, insetBottom, insetLeft, insetRight,
-//          toolbarBand, drawerWidth, drawerGap, margin }
+// Shrunken desktop card rect beside the floating drawer (left) and toolbar band (top).
 function viewportGeometry(input) {
     var drawerGap = input.drawerGap !== undefined ? input.drawerGap : 16
     var availW = input.screenWidth - input.insetLeft - input.insetRight - input.drawerWidth - drawerGap - 2 * input.margin
@@ -34,8 +29,7 @@ function viewportGeometry(input) {
     var usableRight = input.screenWidth - input.insetRight - input.margin
     var usableW = Math.max(0, usableRight - usableLeft)
     var centerX = Math.round(usableLeft + Math.max(0, (usableW - width) / 2))
-    // Flush drawer: edge-connected sidebar pinned to the inset corner at full
-    // bleed; otherwise the drawer+card group centers as a unit when open
+    // Flush drawer pins to the inset corner; otherwise center drawer+card as a unit.
     var flushDrawer = input.flushDrawer === true
     var drawerX = flushDrawer ? input.insetLeft : Math.round(usableLeft + Math.max(0, (usableW - (width + drawerGap + input.drawerWidth)) / 2))
     var shiftedX = drawerX + input.drawerWidth + drawerGap
@@ -64,8 +58,7 @@ function cardX(geometry, drawerT) {
     return geometry.centerX + (geometry.shiftedX - geometry.centerX) * d
 }
 
-// Animated transform of the fullscreen canvas at progress t (0..1) and drawerT (0..1):
-// interpolates from identity to the centered/shifted card placement.
+// Fullscreen canvas transform interpolating from identity to the card placement.
 function atProgress(geometry, t, drawerT) {
     var targetX = cardX(geometry, drawerT)
     return {
@@ -110,8 +103,7 @@ function undoPop(stack) {
     }
 }
 
-// Panel anchor beside a widget rect: right of widgets on the left screen half,
-// left of widgets on the right half; clamped into the window.
+// Anchors panel beside rect (opposite screen half), clamped within window.
 function anchorBeside(rect, panelW, panelH, winW, winH, spacingGap) {
     var gap = spacingGap !== undefined ? spacingGap : 8
     var x = rect.x + rect.width / 2 <= winW / 2 ? rect.x + rect.width + gap : rect.x - panelW - gap
@@ -124,7 +116,6 @@ function anchorBeside(rect, panelW, panelH, winW, winH, spacingGap) {
 }
 
 // Escape precedence ladder: first match wins.
-// state: { widgetMenuOpen, drawerOpen, selectionActive }
 function resolveEscape(state) {
     if (state.widgetMenuOpen)
         return "closeWidgetMenu"

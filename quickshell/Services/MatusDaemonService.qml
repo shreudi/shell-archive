@@ -6,17 +6,13 @@ import Quickshell
 import Quickshell.Io
 import qs.Core
 
-// Central Unix domain socket bridge to the Go daemon (matus).
-// Manages the connection lifecycle, receives broadcast metrics,
-// and serializes outgoing action requests.
+// Unix domain socket bridge to the Go daemon (matus).
 Item {
     id: root
 
-    // --- Public API ---
     readonly property bool isConnected: socketLoader.item ? socketLoader.item.connected : false
     property string socketPath: Quickshell.env("XDG_RUNTIME_DIR") ? (Quickshell.env("XDG_RUNTIME_DIR") + "/matus.sock") : "/tmp/matus.sock"
 
-    // Typed hot-path and domain-specific signals from daemon
     signal cavaReceived(var data)
     signal cavaStateReceived(var data)
     signal metricsReceived(var data)
@@ -32,10 +28,8 @@ Item {
     signal clipboardImageDecoded(var data)
     signal hyprOptionReceived(string option, var data)
 
-    // Fallback for rare/dynamic actions
     signal messageReceived(string type, var data)
 
-    // Serializes and sends an action command to the Go daemon over the Unix socket.
     function send(action, params) {
         var sock = socketLoader.item
         if (!sock || !sock.connected) {
@@ -66,9 +60,7 @@ Item {
         })
     }
 
-    // A failed or closed Quickshell Socket keeps its dead internal handle, so
-    // setting `connected = true` again is a no-op — the socket must be
-    // destroyed and recreated (Loader active bounce) to retry the connect.
+    // Recreate the Socket via Loader because dead sockets ignore connected = true.
     Timer {
         id: reconnectTimer
 

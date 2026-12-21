@@ -4,11 +4,9 @@ import QtQuick
 import qs.Core
 
 // Sinusoidal wavy divider line rendered via GPU SDF shader.
-// Phase animates continuously so the wave appears to flow along the line.
 Item {
     id: root
 
-    // --- Public API ---
     property bool running: true
     property bool horizontal: false
     property color lineColor: Theming.primaryContainerOn

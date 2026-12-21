@@ -5,21 +5,15 @@ import Quickshell
 import qs.Core
 import qs.Components.Shapes
 
-// MaterialLoadingIndicator — circular loading indicator with a morphing M3
-// shape inside. Cycles through 6 M3 Expressive shapes (SoftBurst -> Cookie9Sided
-// -> Pill -> Sunny -> Cookie4Sided -> Oval). Pentagon is excluded — its
-// centroid is off-center (AABB-centered != centroid-centered).
-// The tokens here are purposely hard coded to match the M3 spec. The shapes are animated with a spring-based
+// Circular loading indicator morphing between M3 shapes (Pentagon excluded: off-center centroid).
 Rectangle {
     id: root
 
-    // --- Public API ---
     property bool loading: true
     property real implicitSize: 48
     property color containerColor: Theming.primaryContainer
     property color shapeColor: Theming.primary
 
-    // --- Local State ---
     readonly property var shapes: [MaterialShape.Shape.SoftBurst, MaterialShape.Shape.Cookie9Sided, MaterialShape.Shape.Pill, MaterialShape.Shape.Sunny, MaterialShape.Shape.Cookie4Sided, MaterialShape.Shape.Oval]
 
     readonly property real stiffness: 180

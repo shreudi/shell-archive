@@ -5,29 +5,25 @@ Item {
     id: root
 
     property color rippleColor: Theming.primary
-    // Uniform radius fallback for hosts with a single corner radius.
+    // Uniform radius fallback; per-corner radii override individually when set.
     property real cornerRadius: 0
-    // Optional per-corner radii (uniform-radius hosts only set cornerRadius).
-    // Unset corners fall back to cornerRadius, keeping existing usages valid.
     property real topLeftRadius: root.cornerRadius
     property real topRightRadius: root.cornerRadius
     property real bottomLeftRadius: root.cornerRadius
     property real bottomRightRadius: root.cornerRadius
     property bool rippleEnabled: true
-    // True from press until the fade completes (growth may finish earlier), so
-    // hosts can gate layer.enabled on it.
+    // True from press until fade completes, so hosts can gate layer.enabled on it.
     readonly property bool running: root._active
     property real _rippleMaxRadius: 0
     property bool _active: false
-    // Guard against duplicate press events synthesized during Wayland focus
-    // transitions when a new window is mapped (QSG_RENDER_LOOP=threaded).
+    // Guard against duplicate press events during Wayland focus transitions.
     property var _lastTriggerTime: 0
 
     function triggerRipple(px, py) {
         if (!root.rippleEnabled)
             return
 
-        // Ignore duplicate triggers within 150ms of the previous one.
+        // Ignore duplicate triggers within 150ms.
         var now = Date.now()
         if (now - root._lastTriggerTime < 150)
             return
@@ -44,13 +40,11 @@ Item {
         rippleFx.rippleOpacity = Theming.opacityPress
         root._active = true
         rippleGrowAnim.restart()
-        // Fallback release for callers that never call fadeRipple() (most
-        // MouseAreas only handle onPressed); fadeRipple() stops this timer.
+        // Fallback release for callers that only handle onPressed.
         _autoFadeTimer.restart()
     }
 
-    // Release fade (ii-p3drovfx RippleButton): call from onReleased/
-    // onCanceled. Growth keeps running underneath while the disc fades.
+    // Call from onReleased/onCanceled to fade while growth finishes.
     function fadeRipple() {
         _autoFadeTimer.stop()
         if (root._active)

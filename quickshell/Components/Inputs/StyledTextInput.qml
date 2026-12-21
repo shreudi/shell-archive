@@ -10,7 +10,6 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     property string text: ""
     property string placeholderText: ""
     property color textColor: Theming.surfaceOn
@@ -25,7 +24,6 @@ Item {
     property bool showUnfocusedBorder: true
     property bool alignTop: false
 
-    // Converted to standard 'radius' property so consumers can use it naturally
     property real radius: Theming.radiusSm
     property real rightPadding: root.passwordToggle ? Math.round(44 * Theming.paddingMultiplier) : root.horizontalPadding
     property var tone: null
@@ -33,7 +31,6 @@ Item {
     readonly property bool acceptableInput: inputField.acceptableInput
     property alias textInput: inputField
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property bool hasIcon: iconName.length > 0
     readonly property bool fieldFocused: inputField.activeFocus
@@ -41,25 +38,22 @@ Item {
     readonly property real leadingInset: hasIcon && !labelFloated ? Theming.spacingMd + Theming.iconSize + Theming.spacingSm : horizontalPadding
     readonly property real labelScale: Theming.fontSizeSmaller / Theming.fontSizeNormal
 
-    // Clamped radius ensuring valid arcs within item bounds
+    // Clamped radius keeps corner arcs inside bounds
     readonly property real clampedRadius: Math.max(0, Math.min(root.radius, (height - path.strokeWidth) / 2, (width - path.strokeWidth) / 2))
     readonly property real horizontalPadding: Math.max(Theming.spacingMd, clampedRadius + Theming.spacingSm)
     readonly property real gapX: horizontalPadding - Theming.spacingSm
     readonly property real gapWidth: placeholderText.length > 0 ? Math.min(Math.max(0, width - gapX - clampedRadius - path.strokeWidth), label.implicitWidth * labelScale + Theming.spacingSm * 2) : 0
 
-    // --- Signals ---
     signal textEdited(string text)
     signal accepted
     signal tabPressed(var event)
     signal backtabPressed(var event)
     signal focusLost
 
-    // --- JavaScript Functions ---
     function forceActiveFocus() {
         inputField.forceActiveFocus()
     }
 
-    // --- Object Properties ---
     implicitWidth: Math.round(200 * Theming.paddingMultiplier)
     implicitHeight: Theming.rowHeightSlim
 
@@ -81,7 +75,6 @@ Item {
         ShapePath {
             id: path
 
-            // --- Local State ---
             readonly property real inset: strokeWidth / 2
             property real gapScale: root.labelFloated ? 1 : 0
 
@@ -169,20 +162,16 @@ Item {
         id: hoverHandler
     }
 
-    // Clicks on empty space around the text line still focus the input —
-    // the TextInput itself only covers the text line in tall alignTop editors
+    // Focus input when clicking empty space around the text line in tall alignTop editors
     TapHandler {
         cursorShape: Qt.IBeamCursor
         onTapped: inputField.forceActiveFocus()
     }
 
-    // Viewport for wrapped fields — tracks the cursor so long bodies stay
-    // editable; single-line fields fit by construction and never scroll
+    // Scrollable viewport so the caret stays visible in wrapped fields
     Flickable {
         id: inputScroll
 
-        // Qt TextEditor example pattern — nudges content so the caret stays
-        // inside the viewport as it moves
         function ensureCursorVisible() {
             const cursor = inputField.cursorRectangle
             const rectX = inputField.x + cursor.x
@@ -254,10 +243,7 @@ Item {
         }
     }
 
-    // Floating label: rests as the placeholder, shrinks onto the top border gap when floated.
-    // Resting alignment follows the input alignment so centered inputs read centered;
-    // floated always docks left into the border gap. Disabled in icon mode — the
-    // placeholder rests inline after the icon instead (M3 search-bar styling).
+    // Floating label: rests as placeholder, docks left on the top border gap when floated
     MatusText {
         id: label
 
@@ -322,8 +308,7 @@ Item {
         }
     }
 
-    // Leading icon (search-bar mode) — visible while resting, hides once the
-    // label floats up onto the border gap
+    // Leading icon (hides when label floats)
     MatusIcon {
         visible: root.hasIcon && !root.labelFloated
         x: Theming.spacingMd
@@ -339,7 +324,7 @@ Item {
         }
     }
 
-    // password visibility toggle button
+    // Password visibility toggle button
     MatusIconButton {
         visible: root.passwordToggle
         anchors.right: parent.right

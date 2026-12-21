@@ -28,8 +28,7 @@ MatusConnectedRect {
 
     signal clicked
 
-    // Implicit mirrors keep ColumnLayout-managed instances sized from live
-    // bindings (fallback-hint capture collapses after StackView hide/show).
+    // Implicit mirrors keep ColumnLayout instances sized from live bindings.
     width: parent ? parent.width : 200
     implicitWidth: parent ? parent.width : 200
     implicitHeight: (subtitle !== "" && !rowLayout._compact) ? Theming.rowHeightTall : Theming.rowHeight

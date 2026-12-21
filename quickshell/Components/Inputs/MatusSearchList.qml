@@ -11,33 +11,29 @@ import qs.Components.Visual
 Item {
     id: root
 
-    // --- Public API ---
     property var entries: [] // [{label, value}] — value defaults to label when omitted
     property var selectedValue: null
     property int maxResults: 60
     property int listHeight: Math.round(240 * Theming.paddingMultiplier)
     property string placeholderText: "Search..."
 
-    // --- Local State ---
-    property string searchText: ""
-
-    property var filteredEntries: []
+    property string _searchText: ""
+    property var _filteredEntries: []
 
     signal entrySelected(var entry)
 
-    // --- Functions ---
     function forceActiveFocus() {
         searchField.forceActiveFocus()
     }
 
     function clearSearch() {
         searchField.text = ""
-        root.searchText = ""
+        root._searchText = ""
     }
 
-    // Early-bailout filter — never Array.filter over the full source per keystroke.
-    function applyFilter() {
-        const query = root.searchText.toLowerCase().trim()
+    // Early-bailout filter to avoid Array.filter over the full list per keystroke
+    function _applyFilter() {
+        const query = root._searchText.toLowerCase().trim()
         const source = root.entries
         const results = []
         for (let i = 0; i < source.length; i++) {
@@ -47,29 +43,27 @@ Item {
                     break
             }
         }
-        root.filteredEntries = results
+        root._filteredEntries = results
     }
 
-    onSearchTextChanged: filterDebounce.restart()
-    onEntriesChanged: applyFilter()
-    onFilteredEntriesChanged: {
-        if (root.filteredEntries.length > 0)
+    implicitHeight: Theming.rowHeightSlim + Theming.spacingSm + root.listHeight
+
+    on_SearchTextChanged: filterDebounce.restart()
+    onEntriesChanged: _applyFilter()
+    on_FilteredEntriesChanged: {
+        if (root._filteredEntries.length > 0)
             optionList.currentIndex = 0
         else
             optionList.currentIndex = -1
     }
-    Component.onCompleted: applyFilter()
+    Component.onCompleted: _applyFilter()
 
-    // Fixed footprint: search pill + list. The empty state overlays the list area.
-    implicitHeight: Theming.rowHeightSlim + Theming.spacingSm + root.listHeight
-
-    // Debounces keystrokes before re-filtering.
     Timer {
         id: filterDebounce
 
         interval: 60
         repeat: false
-        onTriggered: root.applyFilter()
+        onTriggered: root._applyFilter()
     }
 
     ColumnLayout {
@@ -91,21 +85,21 @@ Item {
                 showUnfocusedBorder: false
                 radius: height / 2
                 placeholderText: root.placeholderText
-                onTextEdited: text => root.searchText = text
+                onTextEdited: text => root._searchText = text
                 onAccepted: {
-                    if (optionList.currentIndex >= 0 && optionList.currentIndex < root.filteredEntries.length)
-                        root.entrySelected(root.filteredEntries[optionList.currentIndex])
+                    if (optionList.currentIndex >= 0 && optionList.currentIndex < root._filteredEntries.length)
+                        root.entrySelected(root._filteredEntries[optionList.currentIndex])
                 }
 
                 Keys.onDownPressed: function (event) {
-                    if (root.filteredEntries.length === 0)
+                    if (root._filteredEntries.length === 0)
                         return
-                    optionList.currentIndex = Math.min(root.filteredEntries.length - 1, optionList.currentIndex + 1)
+                    optionList.currentIndex = Math.min(root._filteredEntries.length - 1, optionList.currentIndex + 1)
                     optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain)
                     event.accepted = true
                 }
                 Keys.onUpPressed: function (event) {
-                    if (root.filteredEntries.length === 0)
+                    if (root._filteredEntries.length === 0)
                         return
                     optionList.currentIndex = Math.max(0, optionList.currentIndex - 1)
                     optionList.positionViewAtIndex(optionList.currentIndex, ListView.Contain)
@@ -120,7 +114,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: root.listHeight
             clip: true
-            model: root.filteredEntries
+            model: root._filteredEntries
             spacing: Theming.spacingXs
 
             ScrollBar.vertical: MatusScrollBar {
@@ -198,7 +192,7 @@ Item {
         anchors.right: parent.right
         y: Theming.rowHeightSlim + Theming.spacingSm
         height: root.listHeight
-        visible: root.filteredEntries.length === 0
+        visible: root._filteredEntries.length === 0
 
         ColumnLayout {
             anchors.centerIn: parent

@@ -6,21 +6,10 @@ import Quickshell.Services.Mpris
 import qs.Core
 import qs.Services
 
-// Synchronized lyrics service for the active MPRIS player, ported from
-// Dux Shell's LyricsController. Fetching (6 providers raced with
-// word-sync priority + sidecar files) and disk caching live in the Go daemon
-// (dux-go/lyrics + internal/lyrics shaping of synced lines). QML owns the
-// playback clock: an anchor+rate extrapolation with 0.05s seek tolerance and a single event-driven timer armed at each next
-// lyric cue — no per-frame polling. Accuracy is anchored by a periodic DBus
-// position probe through the daemon (Quickshell only fetches Position on
-// track, state and seek events, so a player that reported a lagged position
-// stays off until the next seek otherwise) with two-sample validation, plus
-// floored-echo / stale-track guards. Requests run two-phase: cache-only
-// first so cached tracks answer instantly, then a network retry.
+// Synchronized lyrics service for the active MPRIS player (fetching/caching in Go daemon).
 Item {
     id: root
 
-    // --- Public API ---
     property var player: MatusMprisService.activePlayer
     property string state: "idle" // idle | loading | ready | instrumental | none
     readonly property bool loading: state === "loading"
@@ -29,16 +18,12 @@ Item {
     readonly property bool stopped: player ? player.playbackState === MprisPlaybackState.Stopped : true
     readonly property real rate: player && player.rate > 0 ? player.rate : 1
     readonly property bool canSeekLines: player?.canSeek ?? false
-    // Track key of the last request, echoed so views can reset on track change
     readonly property string trackKey: requestedKey
-    // Unique D-Bus bus name of the player — the daemon position probe's target
     property string busName: player ? player.dbusName : ""
     property bool synced: false
     property var lines: []
-    // Plain (unsynced) lyrics as one string per line, synced=false companion of lines
     property var plainLines: []
-    // activeIndex is time-exact; followIndex leads it by the line's move-paced
-    // lead-in so the view scrolls to a line as it starts singing, not after
+    // followIndex leads activeIndex by move-paced lead-in so views scroll as a line starts.
     property int activeIndex: -1
     property int followIndex: -1
     property real sampleTime: 0
@@ -47,11 +32,8 @@ Item {
     property string attributionUrl: ""
     property string attributionText: ""
     property bool following: true
-    // True while a user seek is landing: lines it leaves behind jump straight
-    // to inactive instead of lingering over their old fill
-    property bool jumping: false
+    property bool jumping: false // skips lingering fill transitions during a user seek
 
-    // --- Internal State ---
     property real anchorPosition: 0
     property real anchorWall: 0
     property bool anchorPlaying: false
@@ -66,11 +48,8 @@ Item {
     property bool positionTrusted: true
     property int probeSerial: 0
 
-    // Emitted when new lyrics land so the view can re-center
     signal repositionRequested
 
-    // Interpolated playback position in seconds; accurate between the 1.5s
-    // MPRIS position pushes via anchor + rate extrapolation.
     function currentTime() {
         if (!anchorPlaying)
             return anchorPosition
@@ -213,12 +192,7 @@ Item {
             return
         }
 
-        // Synced lines arrive pre-shaped from the daemon (shapeLines in
-        // backend/internal/lyrics): grouped parts with inferred ends, plus
-        // the cueTimes index. Open ends cross JSON as null (Infinity has no
-        // JSON literal) and are restored here, at the service boundary, so
-        // LyricsLayout/LyricsLine keep their Number.isFinite(e) semantics.
-        // Absent shaped (non-conforming reply) falls through to plain below.
+        // Restore open ends sent as JSON null back to Infinity for Number.isFinite(e) consumers.
         const result = Array.isArray(data.shaped) ? data.shaped : []
         for (const group of result) {
             if (group.e === null)
@@ -274,10 +248,7 @@ Item {
         attributionText = ""
     }
 
-    // --- Playback Clock (anchor + rate extrapolation + probe) ---
-    // A position landing back near zero while the clock is well past the start
-    // is usually a track change whose metadata has not landed yet; blank the
-    // clock briefly instead of flashing line 0 of the old lyrics
+    // Guard against track change before metadata lands; blank clock briefly instead of flashing line 0.
     function noteRestart(observed) {
         if (observed < 1 && anchorPlaying && currentTime() > 5)
             restartHoldUntil = Date.now() + 1500
@@ -438,7 +409,6 @@ Item {
             loadLyrics()
     }
 
-    // --- Listeners & Timers ---
     Timer {
         id: tick
 
@@ -456,9 +426,7 @@ Item {
         onTriggered: root.reanchor(false)
     }
 
-    // Periodic truth probe through the daemon: Quickshell only fetches
-    // Position on track, state and seek events, so a player whose Position
-    // lagged at fetch time would stay off until the next seek
+    // Periodic DBus probe via daemon because Quickshell only fetches Position on track/state/seek events.
     Timer {
         id: positionProbe
 
@@ -519,9 +487,7 @@ Item {
 
         function onPositionChanged() {
             const observed = player?.position ?? 0
-            // pear-desktop floors Position to whole seconds on pause/resume/
-            // track events; a push lagging the clock by <1s that sits on a
-            // whole second is echo, not truth
+            // Ignore floored whole-second Position echoes from pear-desktop on pause/resume/track events.
             const lead = currentTime() - observed
             if (lead >= 0 && lead < 1 && Math.abs(observed - Math.round(observed)) < 0.005)
                 return

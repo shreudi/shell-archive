@@ -8,12 +8,10 @@ import Quickshell.Services.Pam
 import qs.Core
 import qs.Services
 
-// Manages lockscreen state, PAM authentication, dedicated empty workspaces allocation,
-// workspace save/restore lifecycle, and window eviction during lock.
+// Lockscreen state, PAM authentication, dedicated empty workspaces, and window eviction.
 Item {
     id: root
 
-    // --- Public API ---
     property bool locked: false
     property bool lockPending: false
     property bool unlocking: false
@@ -21,25 +19,17 @@ Item {
     property var temporaryWorkspaces: ({})
     property var savedPinnedAddresses: []
     property string unlockFocusedMonitor: ""
-
-    // --- Auth State ---
     property string buffer: ""
     property bool isError: false
     property bool isAuthenticating: false
-    // Daemon-synced via MatusOsdModel (never write here); request a refresh by sending "get_keyboard_locks".
+    // Daemon-synced via MatusOsdModel (never write here); refresh via "get_keyboard_locks".
     readonly property bool capsLock: MatusOsdModel.capslockOn
     property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || ""
-
-    // Workspace ids above this sentinel are Hyprland-internal/special workspaces —
-    // lock allocation, restore, eviction, and the bar must never treat them as user workspaces.
+    // Workspace IDs above this sentinel are Hyprland-internal/special, not user workspaces.
     readonly property int workspaceIdSentinel: 1000000
 
-    // --- Signals ---
     signal lockInitiated
 
-    // --- Functions ---
-
-    // Calculates distinct closest empty workspaces for each monitor
     function allocateEmptyWorkspaces(params) {
         params = params || {}
         const monitors = params.monitors || []

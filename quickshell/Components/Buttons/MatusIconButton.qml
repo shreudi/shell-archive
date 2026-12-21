@@ -9,7 +9,6 @@ import qs.Components.Visual
 Rectangle {
     id: root
 
-    // --- Public API ---
     property string iconName: ""
     // Variable-font fill axis for the icon (0 outlined → 1 filled)
     property real iconFill: 0
@@ -44,7 +43,6 @@ Rectangle {
     property bool soundEnabled: true
     property alias hovered: ma.containsMouse
 
-    // --- Local State ---
     readonly property var effTone: root.tone ?? QsWindow.window?.currentTone ?? null
     readonly property bool showCookie: (root.clickable && ma.containsMouse) || root.active
 
@@ -61,15 +59,13 @@ Rectangle {
         materialSpringClock.restart()
     }
 
-    // Morph + leap on every showCookie engage (hover/active) — steady-shape
-    // buttons included, so inactive ones still spin on hover.
+    // Runs on every hover/active edge so non-morphing buttons still leap.
     onShowCookieChanged: {
         if (root.showCookie)
             root.triggerLeap()
     }
 
-    // Active buttons never see a showCookie edge on hover — replay the leap
-    // only if the consumer opted in.
+    // Active buttons don't see a showCookie edge on hover; replay only if opted in.
     onHoveredChanged: {
         if (root.hovered && root.active && root.leapOnActiveHover)
             root.triggerLeap()
@@ -162,8 +158,7 @@ Rectangle {
 
         anchors.fill: parent
         cornerRadius: root.radius
-        // Per-corner overrides (Rectangle built-ins, 0 = unset) for hosts that
-        // need seam-aware clipping; fall back to the uniform circle radius.
+        // Per-corner overrides (0 = unset) fall back to the uniform circle radius.
         topLeftRadius: root.topLeftRadius > 0 ? root.topLeftRadius : root.radius
         topRightRadius: root.topRightRadius > 0 ? root.topRightRadius : root.radius
         bottomLeftRadius: root.bottomLeftRadius > 0 ? root.bottomLeftRadius : root.radius

@@ -4,12 +4,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// Stopwatch service: high-precision stopwatch driven by wall-clock
-// timestamps, so elapsed time stays correct across suspend/resume.
+// Wall-clock stopwatch service (stays accurate across suspend/resume).
 Item {
     id: root
 
-    // --- Public API ---
     property bool active: false
     property double elapsedMs: 0
 
@@ -18,11 +16,9 @@ Item {
 
     readonly property string timeString: formatTime(elapsedMs)
 
-    // --- Local State ---
-    property double startTimestamp: 0
-    property double accumulatedMs: 0
+    property double _startTimestamp: 0
+    property double _accumulatedMs: 0
 
-    // --- Functions ---
     function retain() {
         root.retainedCount++
         root.updateElapsed()
@@ -36,7 +32,7 @@ Item {
     function updateElapsed() {
         if (root.active) {
             const now = Date.now()
-            root.elapsedMs = root.accumulatedMs + (now - root.startTimestamp)
+            root.elapsedMs = root._accumulatedMs + (now - root._startTimestamp)
         }
     }
 
@@ -58,7 +54,7 @@ Item {
     }
 
     function start() {
-        startTimestamp = Date.now()
+        _startTimestamp = Date.now()
         active = true
         updateElapsed()
         MatusLogger.log("Stopw", "Stopwatch started")
@@ -69,15 +65,15 @@ Item {
             return
         updateElapsed()
         active = false
-        accumulatedMs = elapsedMs
+        _accumulatedMs = elapsedMs
         MatusLogger.log("Stopw", "Stopwatch paused at " + timeString)
     }
 
     function reset() {
         active = false
-        accumulatedMs = 0
+        _accumulatedMs = 0
         elapsedMs = 0
-        startTimestamp = 0
+        _startTimestamp = 0
         MatusLogger.log("Stopw", "Stopwatch reset")
     }
 

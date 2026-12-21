@@ -3,13 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Core
 
-// Standardized styled text primitive for all UI labels across Matushell.
-// Encapsulates Google Sans Flex variable font axes (wght/wdth), default colors,
-// and auto-scaling font size tokens.
+// Standardized text primitive wrapping Google Sans Flex axes and theme tokens.
 Text {
     id: root
 
-    // --- Public API ---
     enum Weight {
         Light,
         Regular,
@@ -23,11 +20,10 @@ Text {
     property alias features: root.font.features
     property var axes: null
 
-    // Tracked outside the font group: a binding that reads font.* while writing
-    // font.variableAxes depends on its own write (fontChanged) -> binding loop.
+    // Tracked outside the font group to avoid a fontChanged binding loop.
     property string family: Theming.fontFamily
 
-    // True while this text or any ancestor is scaled or rotated (switches to distance-field QtRendering)
+    // True while this text or any ancestor is scaled or rotated (uses QtRendering).
     readonly property bool transformed: {
         for (var p = root; p; p = p.parent) {
             if (Math.abs(p.scale - 1.0) > 0.001 || p.rotation % 360 !== 0)
@@ -36,13 +32,11 @@ Text {
         return false
     }
 
-    // --- Helper Functions ---
-    function resolvedAxes() {
+    function _resolvedAxes() {
         if (axes !== null)
             return axes
 
-        // Non-variable families (mono/nerd/icon): empty map clears Flex axes
-        // without tripping a binding error from an undefined QVariantMap.
+        // Empty map clears Flex axes on non-variable families without a binding error.
         if (family !== Theming.fontFamily)
             return ({})
 
@@ -62,7 +56,7 @@ Text {
         }
     }
 
-    function resolvedWeight() {
+    function _resolvedWeight() {
         switch (weight) {
         case MatusText.Weight.Light:
             return Theming.fontWeightLight
@@ -79,15 +73,14 @@ Text {
         }
     }
 
-    // --- Layout & Styling ---
     renderType: root.transformed ? Text.QtRendering : Text.NativeRendering
     antialiasing: true
     smooth: true
     verticalAlignment: Text.AlignVCenter
     font.family: root.family
     font.pixelSize: Theming.fontSizeSmall
-    font.variableAxes: resolvedAxes()
-    font.weight: resolvedWeight()
+    font.variableAxes: _resolvedAxes()
+    font.weight: _resolvedWeight()
     color: Theming.surfaceOn
     linkColor: Theming.primary
 }

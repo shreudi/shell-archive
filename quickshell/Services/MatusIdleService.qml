@@ -2,9 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Wayland
 import qs.Core
 import qs.Services
@@ -13,6 +11,7 @@ Item {
     id: root
 
     property bool idleInhibited: MatusState.idleInhibited
+    property bool screenIsOff: false // tracks dpms-off so wakeMonitor only runs when needed
 
     readonly property bool _lockEnabled: MatusConfig.services.idle.lockEnabled
     readonly property int _lockTimeout: MatusConfig.services.idle.lockTimeout
@@ -20,10 +19,6 @@ Item {
     readonly property int _screenOffTimeout: MatusConfig.services.idle.screenOffTimeout
     readonly property bool _suspendEnabled: MatusConfig.services.idle.suspendEnabled
     readonly property int _suspendTimeout: MatusConfig.services.idle.suspendTimeout
-
-    // Tracks whether the screen is currently off via dpms, so the wakeMonitor
-    // can be enabled only when needed and dpms on is issued on real activity.
-    property bool screenIsOff: false
 
     signal lockRequested
     signal sleepRequested
@@ -151,10 +146,7 @@ Item {
                 }
             }
 
-            // Dedicated short-timeout monitor that only activates when the screen
-            // is off. This avoids the state-desync bug where screenOffMonitor's
-            // isIdle stays false after the lock surface triggers an artificial wake,
-            // preventing it from ever catching real user activity.
+            // Only active while screen is off so lock-surface artificial wake doesn't desync screenOffMonitor.
             IdleMonitor {
                 id: wakeMonitor
 
